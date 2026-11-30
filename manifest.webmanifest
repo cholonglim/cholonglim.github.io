@@ -1,0 +1,15 @@
+{
+  "name": "임초롱Tr. 물리 · CMS 주말과학 포털",
+  "short_name": "임초롱 물리",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f7",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
