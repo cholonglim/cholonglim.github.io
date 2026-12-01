@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261201143200"></script>
+    <script src="/sci-edge-shim.js?v=20261201144607"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1168,7 +1168,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261201143200">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261201144607">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1423,11 +1423,11 @@
           duration: "고교 현행과정 심화 정규",
           textbook: "심화 자체 교재",
           target: "물리학(상·하) 또는 물리학 FT 수료 후 고교 현행과정(역학과 에너지 / 전자기와 양자)을 심화 탐구하는 학생",
-          curriculum: "2022 개정 교육과정 진로선택 과목인 역학과 에너지(2차원 운동·강체·열역학 심화) 및 전자기와 양자(개설 미정)를 체계적으로 완성합니다.",
+          curriculum: "Ⅰ. 시공간과 운동(힘의 합성·포물선·원운동·진자·케플러·탈출속도·일반상대성, 1~5주), Ⅱ. 열과 에너지(단열·열팽창·이상기체·열역학 1·2법칙, 6~8주), Ⅲ. 탄성파와 소리(단진동·탄성파·도플러·간섭·정상파, 9~11주) 및 총괄평가(12주)",
           prereqText: "물리학(하) 또는 물리학 FT",
           nextIds: [],
-          displayUnits: ["역학과 에너지", "전자기와 양자(예정)"],
-          linkedUnits: ["운동량", "역학적에너지", "일과에너지", "전기력", "전기장", "전자기유도", "열역학", "상대성이론"],
+          displayUnits: ["시공간과 운동", "중력·상대성", "열과 에너지", "탄성파와 소리"],
+          linkedUnits: ["힘의합성", "포물선", "원운동", "진자", "케플러", "중력", "탈출속도", "상대성이론", "열팽창", "이상기체", "열역학", "엔트로피", "단진동", "탄성파", "도플러", "음파", "정상파", "운동량", "역학적에너지"],
           accent: "#0f766e",
           accentDark: "#2dd4bf",
           accentSoft: "rgba(15, 118, 110, 0.16)",
@@ -1447,10 +1447,10 @@
           duration: "주 3h · 자체 교재 (경시·영재 입시 과정)",
           textbook: "자체 교재",
           target: "물리학(상·하) 또는 물리학 FT 수료 학생 (영재학교·물리대회 역학 심화)",
-          curriculum: "힘의 평형·돌림힘·정역학, 상대운동·포물선·원운동, 뉴턴 역학·비관성계, 운동량·충돌·보존법칙, 유체·열역학 심화 및 TPL 중급 대비",
+          curriculum: "힘(1~2주), 물체의 운동Ⅰ(3주), 물체의 운동Ⅱ(4~5주), 힘의 평형(6주), 뉴턴 역학(7~8주), 역학적 에너지 보존(9주), 유체 역학(10주), 열역학(11주), 총괄 평가(12주)",
           prereqText: "물리학(하) 또는 물리학 FT",
           nextIds: ["tpl_mid"],
-          displayUnits: ["정역학·돌림힘", "운동학·원운동", "뉴턴·비관성계", "충돌·에너지", "유체·열역학"],
+          displayUnits: ["힘·평형", "물체의 운동Ⅰ·Ⅱ", "뉴턴 역학", "역학적 에너지", "유체·열역학"],
           linkedUnits: ["돌림힘", "힘의평형", "평형과안정성", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "충격량", "일과에너지", "역학적에너지", "유체", "열역학", "열기관"],
           accent: "#6d28d9",
           accentDark: "#a78bfa",
@@ -1608,39 +1608,53 @@
           ]
         },
         phys_adv: {
-          quarterTitle: "물리심화 (구. 물Ⅱ) — 고교 현행과정",
-          time: "고교 현행과정 심화 정규",
-          book: "심화 자체 교재",
+          quarterTitle: "물리심화 (구. 물Ⅱ) — 역학과 에너지 12주 수강계획표",
+          time: "12주 과정 (일정 추후 공지)",
+          book: "역학과 에너지 (2022 개정)",
           teacher: "임초롱",
           hasPartCol: true,
+          partColLabel: "대단원",
+          hideDateCol: true,
           rows: [
-            { w: "1~3", d: "1단계", part: "역학과 에너지<br>(정규 개설)", partSpan: 3, t: "힘의 합성과 평형 · 돌림힘 · 강체의 평형 · 포물선/원운동" },
-            { w: "4~6", d: "2단계", t: "일반 상대성 원리 · 등가 원리 · 중력장 및 행성의 운동" },
-            { w: "7~9", d: "3단계", t: "일과 에너지 확장 · 열역학 심화 · 복합 역학 종합 탐구" },
-            { w: "추후", d: "개설 미정", part: "전자기와 양자<br>(개설 미정)", partSpan: 1, t: "전기장·자기장 정량 해석, 전자기파, 양자 물리 심화 (개설 일정 추후 공지)", holiday: true }
+            { w: "1", part: "Ⅰ. 시공간과 운동", partSpan: 5, t: "힘의 합성" },
+            { w: "2", t: "포물선 운동" },
+            { w: "3", t: "등속 원운동과 진자 운동" },
+            { w: "4", t: "케플러 법칙과 중력 · 탈출 속도" },
+            { w: "5", t: "일반 상대성 이론" },
+            { w: "6", part: "Ⅱ. 열과 에너지", partSpan: 3, t: "단열과 열팽창 · 이상 기체 법칙" },
+            { w: "7", t: "열역학 제1법칙" },
+            { w: "8", t: "열역학 제2법칙 (열기관과 엔트로피)" },
+            { w: "9", part: "Ⅲ. 탄성파와 소리", partSpan: 3, t: "단진동 · 탄성파" },
+            { w: "10", t: "도플러 효과" },
+            { w: "11", t: "음파의 간섭 · 정상파" },
+            { w: "12", part: "마무리", partSpan: 1, t: "전 범위 핵심 정리 및 총괄 평가" }
           ],
           notes: [
-            "*고교 현행과정(2022 개정 진로선택: 역학과 에너지 / 전자기와 양자) 기반 심화 트랙",
-            "**물리학(하) 또는 물리학 FT 수료 후 수강 권장 (전자기와 양자 과정은 현재 개설 미정)"
+            "*고교 현행과정 물리심화(구. 물Ⅱ) 중 [역학과 에너지] 12주 커리큘럼입니다. (전자기와 양자: 개설 미정)",
+            "**개강 일정 확정 시 주차별 일자가 반영되며, 학습 성취도에 따라 진도 계획은 달라질 수 있습니다."
           ]
         },
         creative_mech: {
-          quarterTitle: "창의물리 역학 — 경시·영재 입시 과정",
-          time: "경시·영재 입시 정규 (주 3h)",
+          quarterTitle: "창의물리 역학 12주 수강계획표",
+          time: "12주 과정 (일정 추후 공지)",
           book: "자체 교재",
           teacher: "임초롱",
           hasPartCol: false,
+          hideDateCol: true,
           rows: [
-            { w: "1~2", d: "1단계", t: "힘의 평형 · 돌림힘 · 정역학 및 구조 안정성 탐구" },
-            { w: "3~4", d: "2단계", t: "상대운동 · 포물선 운동 · 원운동 및 구속 조건 해석" },
-            { w: "5~6", d: "3단계", t: "뉴턴 운동 법칙 심화 · 비관성계 · 관성력 문제풀이" },
-            { w: "7~8", d: "4단계", t: "운동량·충격량 · 탄성/비탄성 충돌 · 질량중심 좌표계" },
-            { w: "9~10", d: "5단계", t: "역학적 에너지 보존 심화 · 단진동 · 유체 역학 기초" },
-            { w: "11~12", d: "6단계", t: "열역학 법칙 심화 · 경시/영재 실전 총괄평가 (TPL 중급 대비)" }
+            { w: "1~2", t: "힘" },
+            { w: "3", t: "물체의 운동 Ⅰ" },
+            { w: "4~5", t: "물체의 운동 Ⅱ" },
+            { w: "6", t: "힘의 평형" },
+            { w: "7~8", t: "뉴턴 역학" },
+            { w: "9", t: "역학적 에너지 보존" },
+            { w: "10", t: "유체 역학" },
+            { w: "11", t: "열역학" },
+            { w: "12", t: "총괄 평가" }
           ],
           notes: [
-            "*경시·영재 입시 과정(창의물리 역학 · 전자기·파동) 이수 후 TPL 중급(2월·8월) 응시 연계",
-            "**학습 성취도에 따라 진도 계획은 달라질 수 있음"
+            "*경시·영재 입시 과정(창의물리 역학 · 전자기·파동) 이수 후 TPL 중급(2월·8월) 응시와 연계됩니다.",
+            "**개강 일정 확정 시 주차별 일자가 반영되며, 학습 성취도에 따라 진도 계획은 달라질 수 있습니다."
           ]
         },
         creative: {
@@ -2754,9 +2768,14 @@
           "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
           "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
 
-        const theadHtml = syl.hasPartCol
-          ? "<tr><th style=\"width:62px;\">주차</th><th style=\"width:118px;\">일자</th><th style=\"width:118px;\">교재 구분</th><th>진도 계획</th></tr>"
-          : "<tr><th style=\"width:66px;\">주차</th><th style=\"width:120px;\">일자</th><th>진도 계획</th></tr>";
+        const hideDate = !!syl.hideDateCol;
+        const partLbl = escHtml_(syl.partColLabel || "교재 구분");
+        const theadHtml = "<tr>" +
+          "<th style=\"width:" + (hideDate ? "74px" : (syl.hasPartCol ? "62px" : "66px")) + ";\">주차</th>" +
+          (hideDate ? "" : ("<th style=\"width:" + (syl.hasPartCol ? "118px" : "120px") + ";\">일자</th>")) +
+          (syl.hasPartCol ? ("<th style=\"width:" + (hideDate ? "148px" : "118px") + ";\">" + partLbl + "</th>") : "") +
+          "<th>진도 계획</th>" +
+        "</tr>";
 
         const tbodyHtml = (syl.rows || []).map(function(r) {
           const trCls = r.holiday ? " class=\"is-holiday\"" : "";
@@ -2765,7 +2784,7 @@
             : "";
           return "<tr" + trCls + ">" +
             "<td>" + escHtml_(r.w) + "</td>" +
-            "<td>" + escHtml_(r.d) + "</td>" +
+            (hideDate ? "" : ("<td>" + escHtml_(r.d) + "</td>")) +
             partCell +
             "<td class=\"syl-topic\">" + escHtml_(r.t) + "</td>" +
           "</tr>";
