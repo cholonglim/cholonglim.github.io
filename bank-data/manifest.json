@@ -1,0 +1,33 @@
+{
+  "version": "2.0",
+  "builtAt": "2026-12-01 14:37:33",
+  "packs": [
+    {
+      "id": "kice",
+      "sourceGroup": "KICE",
+      "label": "평가원 수능·모평 (2020~2027 전량)",
+      "url": "https://cholonglim.github.io/bank-data/kice-full.json",
+      "count": 924
+    },
+    {
+      "id": "hak",
+      "sourceGroup": "HAKPYEONG",
+      "label": "교육청 학평 (2024~2026 전량)",
+      "url": "https://cholonglim.github.io/bank-data/hakpyeong-full.json",
+      "count": 443
+    },
+    {
+      "id": "sshs",
+      "sourceGroup": "SSHS",
+      "label": "서울과고 물리 내신 (2011~2026 전량)",
+      "url": "https://cholonglim.github.io/bank-data/sshs-full.json",
+      "count": 1451
+    }
+  ],
+  "totals": {
+    "kice_extra": 924,
+    "hak_extra": 443,
+    "sshs_extra": 1451,
+    "grand_extra": 2818
+  }
+}
