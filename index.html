@@ -1,17 +1,3588 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="임초롱 물리">
-  <meta name="theme-color" content="#f4f5f7">
-  <script src="./sci-shell.js"></script>
-  <script>window.SCI_MOUNT_SHELL("");</script>
-</head>
-<body></body>
+  <head>
+    <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
+    <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-subtle: #eaecf0;
+        --border-control: #d0d5dd;
+        --border-row: #f1f3f5;
+        --navy-950: #111827;
+        --navy-800: #1f2937;
+        --slate-600: #374151;
+        --slate-500: #6b7280;
+        --slate-400: #9ca3af;
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --rose: #dc2626;
+        --rose-soft: #fef2f2;
+        --emerald: #16a34a;
+        --emerald-soft: #f0fdf4;
+        --amber: #d97706;
+        --amber-soft: #fffbeb;
+        --fs-scale: 1;
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+      html {
+        max-width: 100%;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        background: var(--bg-page);
+        color: var(--navy-950);
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        max-width: 100%;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+        touch-action: manipulation;
+      }
+
+      .hub-center-stage {
+        flex: 1;
+        width: 100%;
+        padding: 20px 16px calc(36px + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      /* ★ 선생님 전용 학부모 화면 미리보기 컨트롤 바 */
+      .teacher-preview-bar {
+        display: none;
+        width: 100%;
+        position: sticky;
+        top: 0;
+        z-index: 70;
+        background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+        border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+        color: #f8fafc;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+      }
+      .tp-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tp-left, .tp-right {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .tp-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.18);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        color: #7dd3fc;
+        font-size: 11.5px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .tp-select {
+        height: 32px;
+        min-width: 210px;
+        max-width: 300px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 12.5px;
+        font-weight: 800;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .tp-btn {
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(255, 255, 255, 0.08);
+        color: #f1f5f9;
+        font-size: 12px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .tp-btn:hover { background: rgba(255, 255, 255, 0.18); }
+      .tp-btn.active { background: #2563eb; border-color: #60a5fa; color: #ffffff; }
+      .tp-btn.back { background: #0ea5e9; border-color: #38bdf8; color: #ffffff; font-weight: 800; }
+      .tp-btn.back:hover { background: #0284c7; }
+      .tp-step-btn {
+        width: 30px;
+        height: 32px;
+        padding: 0;
+        justify-content: center;
+      }
+      .btn-teacher-preview-shortcut {
+        display: none;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1.5px solid #93c5fd;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 13.5px;
+        font-weight: 800;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .btn-teacher-preview-shortcut:hover { background: #dbeafe; }
+
+      body.is-teacher-preview .hub-sub-nav { top: 49px; }
+
+      /* ★ PC에서 학부모 스마트폰 화면(390px) 실시간 시뮬레이션 모드 */
+      body.preview-mobile-sim .hub-center-stage {
+        max-width: 416px;
+        margin: 14px auto 32px;
+        padding: 12px 10px 28px;
+        background: var(--bg-page);
+        border: 7px solid #1e293b;
+        border-radius: 30px;
+        box-shadow: 0 22px 54px rgba(15, 23, 42, 0.24);
+      }
+      body.preview-mobile-sim .hub-sub-nav-inner { max-width: 416px; padding: 6px 8px; gap: 4px; }
+      body.preview-mobile-sim .hub-nav-stu-badge { display: none; }
+      body.preview-mobile-sim .report-container,
+      body.preview-mobile-sim .attendance-container { padding: 14px 11px 20px; border-radius: 16px; }
+      body.preview-mobile-sim .content-wrapper { flex-direction: column; gap: 14px; }
+      body.preview-mobile-sim .subject-section,
+      body.preview-mobile-sim .radar-section { width: 100%; min-width: 0; }
+      body.preview-mobile-sim .filter-box { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+      body.preview-mobile-sim .styled-select { max-width: none; width: 100%; }
+      body.preview-mobile-sim .report-util-actions { margin-left: 0; width: 100%; justify-content: space-between; }
+      body.preview-mobile-sim .desktop-score-wrap { display: none; }
+      body.preview-mobile-sim .mobile-score-wrap { display: block; }
+      body.preview-mobile-sim .diag-metrics-grid { grid-template-columns: 1fr; }
+      body.preview-mobile-sim .diag-metric-cell { border-right: none; border-bottom: 1px solid var(--border-row); }
+      body.preview-mobile-sim .col-hide-mob { display: none; }
+      body.preview-mobile-sim .unit-sub-meta-mob { display: block; }
+      body.preview-mobile-sim .q-chip-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+      body.preview-mobile-sim .q-chip { min-width: 0; padding: 6px 2px; }
+      body.preview-mobile-sim .att-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      body.preview-mobile-sim .att-cal-card { padding: 12px 10px 14px; }
+      body.preview-mobile-sim .att-cal-head { flex-direction: column; align-items: stretch; gap: 8px; }
+      body.preview-mobile-sim .att-cal-nav-row { justify-content: space-between; }
+      body.preview-mobile-sim .att-cal-grid { gap: 3px; }
+      body.preview-mobile-sim .att-cal-cell { min-height: 48px; padding: 4px 2px; border-radius: 7px; }
+      body.preview-mobile-sim .att-cal-day-num { font-size: 11px; }
+      body.preview-mobile-sim .att-cal-cls-txt { display: none; }
+      body.preview-mobile-sim .att-cal-chip { padding: 1.5px 4px; font-size: 9.5px; justify-content: center; }
+      body.preview-mobile-sim .att-cal-today-tag { display: none; }
+      body.preview-mobile-sim .mobile-quick-nav { display: flex; }
+      body.preview-mobile-sim .mobile-chart-tabs.has-tabs { display: flex; }
+      body.preview-mobile-sim .radar-box.mob-tab-item { display: none; }
+      body.preview-mobile-sim .radar-box.mob-tab-item.active-mob-chart { display: block; }
+      body.preview-mobile-sim .main-score-box { width: 112px; }
+      body.preview-mobile-sim .ms-score { font-size: calc(26px * var(--fs-scale)); }
+      body.preview-mobile-sim .ip-wide-btn { display: none; }
+      @media print {
+        .teacher-preview-bar, .btn-teacher-preview-shortcut { display: none !important; }
+      }
+
+      /* ★ 학부모 포털 2-앱 홈 런처 (CMS평촌 ParentHub 통일 디자인) */
+      .hub-home-container {
+        display: none;
+        width: 100%;
+        max-width: 450px;
+        margin: 5vh auto auto;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid var(--border-subtle);
+        border-radius: 24px;
+        padding: 32px 24px 26px;
+        box-shadow: 0 12px 36px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.03);
+        text-align: center;
+      }
+      .hub-stu-greeting { font-size: 22px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.03em; margin: 2px 0 6px; }
+      .hub-stu-meta {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 12.5px; font-weight: 600; color: var(--slate-500);
+        background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        padding: 4px 12px; border-radius: 999px; margin-bottom: 28px;
+      }
+      .ios-app-grid {
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+        max-width: 330px; margin: 0 auto 26px;
+      }
+      .ios-app-item {
+        appearance: none; -webkit-appearance: none; border: none; background: transparent;
+        padding: 10px 6px; border-radius: 20px; cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; gap: 10px;
+        font-family: inherit; transition: transform 0.16s ease, background-color 0.16s ease;
+      }
+      .ios-app-item:hover { transform: translateY(-3px); background: rgba(37, 99, 235, 0.04); }
+      .ios-app-item:active { transform: scale(0.95); }
+      .ios-squircle-wrap { position: relative; display: inline-flex; }
+      .ios-squircle {
+        position: relative; width: 92px; height: 92px; border-radius: 23px;
+        display: flex; align-items: center; justify-content: center; color: #ffffff; overflow: hidden;
+      }
+      .ios-squircle::before {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 48%, rgba(0,0,0,0.06) 100%);
+        pointer-events: none;
+      }
+      .ios-squircle.att {
+        background: linear-gradient(145deg, #10b981 0%, #059669 54%, #047857 100%);
+        box-shadow: 0 12px 24px -6px rgba(5, 150, 105, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      }
+      .ios-squircle.rep {
+        background: linear-gradient(145deg, #3b82f6 0%, #2563eb 54%, #1d4ed8 100%);
+        box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      }
+      .ios-app-badge {
+        position: absolute; top: -6px; right: -8px; z-index: 2;
+        padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #ffffff;
+        background: #dc2626; border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(220, 38, 38, 0.35);
+        white-space: nowrap;
+      }
+      .ios-app-badge.blue { background: #1d4ed8; box-shadow: 0 3px 8px rgba(29, 78, 216, 0.28); }
+      .ios-app-label { font-size: 15px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; }
+      .ios-app-desc { font-size: 11.5px; font-weight: 600; color: var(--slate-500); margin-top: -6px; line-height: 1.3; word-break: keep-all; }
+      .hub-home-footer {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding-top: 16px; border-top: 1px solid var(--border-subtle);
+        font-size: 12px; color: var(--slate-400); font-weight: 600;
+      }
+      .btn-hub-logout-ghost {
+        border: 1px solid var(--border-control); background: #ffffff; color: var(--slate-600);
+        font-family: inherit; font-size: 12px; font-weight: 700; padding: 7px 13px; border-radius: 8px; cursor: pointer;
+      }
+
+      /* ★ 앱 실행 중 상단 글로벌 전환 바 (홈 · 출석부/영상 · 과학 성적표) */
+      .hub-sub-nav {
+        display: none; position: sticky; top: 0; z-index: 500; width: 100%;
+        background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .hub-sub-nav-inner {
+        max-width: 1080px; margin: 0 auto; min-height: 50px; padding: 6px 14px;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .hub-nav-left, .hub-nav-right { display: flex; align-items: center; gap: 6px; }
+      .btn-hub-home {
+        display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 11px;
+        border-radius: 8px; border: 1px solid var(--border-control); background: #ffffff;
+        color: var(--navy-950); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      }
+      .hub-nav-stu-badge { font-size: 12.5px; font-weight: 700; color: var(--slate-600); padding: 0 4px; }
+      .hub-app-seg { display: inline-flex; background: #eef2f6; padding: 3px; border-radius: 9px; gap: 2px; }
+      .hub-seg-btn {
+        border: none; background: transparent; color: var(--slate-500); font-family: inherit;
+        font-size: 12.5px; font-weight: 800; padding: 6px 12px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+      }
+      .hub-seg-btn.active { background: #ffffff; color: var(--navy-950); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
+      .hub-seg-dot {
+        display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #dc2626;
+        margin-left: 4px; vertical-align: middle;
+      }
+      .btn-util-att {
+        background: #ecfdf5 !important; border-color: #a7f3d0 !important; color: #047857 !important; font-weight: 800 !important;
+      }
+
+      /* ★ 학부모용 출석부 · 결석 보강영상 뷰 */
+      .attendance-container {
+        display: none;
+        background: var(--bg-card); padding: 26px 28px 32px; border-radius: 14px;
+        border: 1px solid var(--border-subtle); box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+        width: 100%; max-width: 960px;
+      }
+      .att-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+      .att-kpi-card {
+        background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 10px;
+        padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; text-align: center;
+      }
+      .att-kpi-lbl { font-size: calc(11.5px * var(--fs-scale)); font-weight: 700; color: var(--slate-500); }
+      .att-kpi-val { font-size: calc(21px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); }
+      .att-kpi-val.ok { color: #059669; }
+      .att-kpi-val.warn { color: #d97706; }
+      .att-kpi-val.vid { color: var(--primary); }
+
+      .vid-section-box {
+        background: #f8fbff; border: 1px solid #bfdbfe; border-radius: 12px;
+        padding: 16px 18px; margin-bottom: 18px;
+      }
+      .vid-section-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .vid-section-title { font-size: calc(15px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); display: inline-flex; align-items: center; gap: 7px; }
+      .vid-card-list { display: flex; flex-direction: column; gap: 10px; }
+      .vid-card {
+        background: #ffffff; border: 1px solid #dbeafe; border-left: 4px solid var(--primary);
+        border-radius: 10px; padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .vid-card.is-playing {
+        border-color: #93c5fd;
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.10);
+      }
+      .vid-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .vid-card-meta { font-size: calc(13.5px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); }
+      .vid-card-info { font-size: calc(12.5px * var(--fs-scale)); color: var(--slate-600); line-height: 1.5; word-break: keep-all; }
+      .vid-btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
+      .btn-watch-video {
+        appearance: none; -webkit-appearance: none; border: none; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        min-height: 40px; padding: 8px 15px; border-radius: 9px; text-decoration: none;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        color: #ffffff; font-size: calc(13px * var(--fs-scale)); font-weight: 800;
+        box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); transition: filter 0.13s ease, background 0.13s ease;
+      }
+      .btn-watch-video:hover { filter: brightness(1.06); }
+      .btn-watch-video.is-active {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.24);
+      }
+      .btn-handout-link {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        min-height: 40px; padding: 8px 13px; border-radius: 9px; text-decoration: none;
+        background: #ffffff; border: 1px solid var(--border-control);
+        color: var(--navy-800); font-size: calc(12.5px * var(--fs-scale)); font-weight: 800;
+        transition: background 0.13s ease, color 0.13s ease, border-color 0.13s ease;
+      }
+      .btn-handout-link:hover { background: var(--bg-subtle); }
+      .btn-handout-link.is-active {
+        background: #0f766e; border-color: #0f766e; color: #ffffff;
+      }
+      .vid-wait-chip {
+        display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px;
+        background: #f3f4f6; color: var(--slate-500); font-size: calc(12px * var(--fs-scale)); font-weight: 700;
+      }
+
+      /* ★ 인라인 수업영상 · 교안 미니 플레이어 드로어 (하단 펼침 → 크게 보기 → 전체화면) */
+      .ip-mount:empty { display: none; }
+      .ip-mount { margin-top: 6px; }
+      .inline-player {
+        border-radius: 11px; overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: #0b1120; color: #f8fafc;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      }
+      .ip-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; flex-wrap: wrap; padding: 8px 12px;
+        background: #0f172a; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .ip-info { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+      .ip-live-dot {
+        width: 7px; height: 7px; border-radius: 50%; background: #38bdf8;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); flex-shrink: 0;
+      }
+      .ip-live-dot.handout { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24); }
+      .ip-title { font-size: 12.5px; font-weight: 800; color: #f8fafc; letter-spacing: -0.02em; }
+      .ip-sub { font-size: 11.5px; font-weight: 500; color: #94a3b8; }
+      .ip-parts { display: inline-flex; align-items: center; gap: 4px; padding-left: 2px; }
+      .ip-part-btn {
+        height: 23px; padding: 0 8px; border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.06);
+        color: #cbd5e1; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+      }
+      .ip-part-btn.active { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
+      .ip-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .ip-btn {
+        height: 28px; padding: 0 10px; border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.17); background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0; font-family: inherit; font-size: 11.5px; font-weight: 700;
+        display: inline-flex; align-items: center; gap: 5px; cursor: pointer; text-decoration: none;
+        transition: background 0.13s ease, color 0.13s ease;
+      }
+      .ip-btn:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+      .ip-btn.primary { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
+      .ip-btn.primary:hover { background: #1d4ed8; }
+      .ip-body {
+        padding: 10px 12px 12px; display: flex; justify-content: center; align-items: center;
+        background: radial-gradient(circle at 50% 0%, #131c31 0%, #090d16 100%);
+      }
+      .ip-frame-wrap {
+        width: 100%; max-width: 550px; aspect-ratio: 16 / 9;
+        border-radius: 9px; overflow: hidden; background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        position: relative; transition: max-width 0.18s ease;
+      }
+      .inline-player.is-wide .ip-frame-wrap { max-width: 920px; }
+      .ip-media-frame { width: 100%; height: 100%; border: 0; display: block; background: #000000; }
+      .ip-doc-body { width: 100%; height: 480px; background: #ffffff; }
+      .inline-player.is-wide .ip-doc-body { height: 700px; }
+      .ip-doc-body iframe { width: 100%; height: 100%; border: 0; display: block; background: #ffffff; }
+
+      /* 전체화면 모드 (브라우저 네이티브 :fullscreen + 뷰포트 100% 폴백 공통) */
+      .inline-player:fullscreen,
+      .inline-player:-webkit-full-screen,
+      .inline-player.is-pseudo-fullscreen {
+        position: fixed !important; inset: 0 !important;
+        width: 100vw !important; height: 100vh !important; max-width: none !important;
+        z-index: 99999 !important; display: flex !important; flex-direction: column !important;
+        border: none !important; border-radius: 0 !important; background: #050811 !important;
+      }
+      .inline-player:fullscreen .ip-wide-btn,
+      .inline-player:-webkit-full-screen .ip-wide-btn,
+      .inline-player.is-pseudo-fullscreen .ip-wide-btn { display: none !important; }
+      .inline-player:fullscreen .ip-body,
+      .inline-player:-webkit-full-screen .ip-body,
+      .inline-player.is-pseudo-fullscreen .ip-body {
+        flex: 1 1 auto !important; min-height: 0 !important; padding: 8px 10px 10px !important;
+      }
+      .inline-player:fullscreen .ip-frame-wrap,
+      .inline-player:-webkit-full-screen .ip-frame-wrap,
+      .inline-player.is-pseudo-fullscreen .ip-frame-wrap {
+        max-width: none !important; width: 100% !important; height: 100% !important;
+        aspect-ratio: auto !important; border-radius: 8px !important;
+      }
+      .inline-player:fullscreen .ip-doc-body,
+      .inline-player:-webkit-full-screen .ip-doc-body,
+      .inline-player.is-pseudo-fullscreen .ip-doc-body {
+        flex: 1 1 auto !important; height: calc(100vh - 50px) !important;
+      }
+      .att-all-good {
+        background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 10px;
+        padding: 14px 16px; font-size: calc(13px * var(--fs-scale)); font-weight: 700; text-align: center;
+      }
+      .att-status-pill {
+        display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: calc(11px * var(--fs-scale)); font-weight: 800; white-space: nowrap;
+      }
+      .asp-출석 { background: #ecfdf5; color: #047857; }
+      .asp-지각 { background: #fffbeb; color: #b45309; }
+      .asp-조퇴 { background: #fff7ed; color: #c2410c; }
+      .asp-결석 { background: #fef2f2; color: #dc2626; }
+      .asp-영상보강 { background: #eff6ff; color: #1d4ed8; }
+      .asp-보강완료 { background: #f0fdfa; color: #0f766e; }
+
+      /* ★ 학부모 출석부 월별 시각 출결 달력 */
+      .att-cal-card {
+        background: #ffffff; border: 1px solid var(--border-subtle); border-radius: 12px;
+        padding: 16px 18px 18px; margin-bottom: 18px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      }
+      .att-cal-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        flex-wrap: wrap; margin-bottom: 11px;
+      }
+      .att-cal-nav-row {
+        display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      }
+      .att-cal-title {
+        font-size: calc(15px * var(--fs-scale)); font-weight: 800; color: var(--navy-950);
+        display: inline-flex; align-items: center; gap: 6px; margin-right: 4px;
+      }
+      .att-cal-nav-grp {
+        display: inline-flex; align-items: center; gap: 4px;
+        background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        border-radius: 9px; padding: 3px 4px;
+      }
+      .att-cal-nav-btn {
+        appearance: none; -webkit-appearance: none; border: none; background: transparent;
+        width: 28px; height: 26px; border-radius: 6px; cursor: pointer; font-family: inherit;
+        font-size: 12px; font-weight: 800; color: var(--slate-600);
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .att-cal-nav-btn:hover { background: #ffffff; color: var(--navy-950); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+      .att-cal-ym-label {
+        min-width: 92px; text-align: center;
+        font-size: calc(13.5px * var(--fs-scale)); font-weight: 800; color: var(--navy-950);
+        letter-spacing: -0.02em;
+      }
+      .att-cal-jump-btn {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        height: 28px; padding: 0 9px; border-radius: 7px;
+        border: 1px solid var(--border-control); background: #ffffff; color: var(--slate-600);
+        font-size: 11.5px; font-weight: 700; transition: all 0.12s ease;
+      }
+      .att-cal-jump-btn:hover { background: var(--bg-subtle); color: var(--navy-950); }
+      .att-cal-summary-pill {
+        display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+        border-radius: 999px; background: #f1f5f9; color: var(--navy-800);
+        font-size: calc(11.5px * var(--fs-scale)); font-weight: 800;
+      }
+      .att-cal-legend {
+        display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+        font-size: 11px; font-weight: 700; color: var(--slate-500);
+      }
+      .att-cal-leg-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .att-cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+      .att-cal-dot.present { background: #10b981; }
+      .att-cal-dot.late { background: #f59e0b; }
+      .att-cal-dot.early { background: #f97316; }
+      .att-cal-dot.absent { background: #ef4444; }
+      .att-cal-dot.video { background: #2563eb; }
+      .att-cal-dot.done { background: #0d9488; }
+      .att-cal-month-pills {
+        display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 10px;
+      }
+      .att-cal-mpill {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle);
+        background: var(--bg-subtle); color: var(--slate-600);
+        font-size: 11.5px; font-weight: 700; transition: all 0.12s ease;
+      }
+      .att-cal-mpill:hover { border-color: #93c5fd; color: var(--primary-dark); background: #eff6ff; }
+      .att-cal-mpill.active { background: var(--navy-950); border-color: var(--navy-950); color: #ffffff; }
+      .att-cal-dow-row {
+        display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px;
+        margin-bottom: 5px;
+      }
+      .att-cal-dow {
+        text-align: center; font-size: 11.5px; font-weight: 800; color: var(--slate-500);
+        padding: 4px 0;
+      }
+      .att-cal-dow.sun { color: #dc2626; }
+      .att-cal-dow.sat { color: #2563eb; }
+      .att-cal-grid {
+        display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px;
+      }
+      .att-cal-cell {
+        appearance: none; -webkit-appearance: none; font-family: inherit; text-align: left;
+        min-height: 66px; padding: 6px 6px 5px; border-radius: 9px;
+        border: 1px solid #eef2f6; background: #fafbfc;
+        display: flex; flex-direction: column; gap: 3px; min-width: 0;
+        cursor: default; transition: border-color 0.13s ease, box-shadow 0.13s ease, transform 0.12s ease, background 0.13s ease;
+      }
+      .att-cal-cell.is-cur { background: #ffffff; border-color: #e5e7eb; }
+      .att-cal-cell.is-out { opacity: 0.34; background: #f8fafc; }
+      .att-cal-cell.has-rec { cursor: pointer; }
+      .att-cal-cell.has-rec:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08); }
+      .att-cal-cell.st-present { background: #f0fdf4; border-color: #86efac; }
+      .att-cal-cell.st-late { background: #fffbeb; border-color: #fcd34d; }
+      .att-cal-cell.st-early { background: #fff7ed; border-color: #fdba74; }
+      .att-cal-cell.st-absent { background: #fef2f2; border-color: #fca5a5; }
+      .att-cal-cell.st-video { background: #eff6ff; border-color: #93c5fd; }
+      .att-cal-cell.st-done { background: #f0fdfa; border-color: #5eead4; }
+      .att-cal-cell.is-today { border-color: #1e293b; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.18); }
+      .att-cal-cell.is-selected {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.22) !important;
+      }
+      .att-cal-day-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 3px; width: 100%;
+      }
+      .att-cal-day-num {
+        font-size: calc(12px * var(--fs-scale)); font-weight: 800; color: var(--navy-800); line-height: 1.1;
+      }
+      .att-cal-cell.is-sun .att-cal-day-num { color: #dc2626; }
+      .att-cal-cell.is-sat .att-cal-day-num { color: #2563eb; }
+      .att-cal-today-tag {
+        font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 999px;
+        background: var(--navy-950); color: #ffffff; line-height: 1.25;
+      }
+      .att-cal-vid-dot {
+        font-size: 9.5px; font-weight: 800; color: #1d4ed8; background: #dbeafe;
+        border-radius: 4px; padding: 0 4px; line-height: 1.35;
+      }
+      .att-cal-chips { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
+      .att-cal-chip {
+        display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+        padding: 2px 5px; border-radius: 5px; font-size: 10.5px; font-weight: 800;
+        line-height: 1.2; overflow: hidden;
+      }
+      .att-cal-chip.st-present { background: #10b981; color: #ffffff; }
+      .att-cal-chip.st-late { background: #f59e0b; color: #ffffff; }
+      .att-cal-chip.st-early { background: #f97316; color: #ffffff; }
+      .att-cal-chip.st-absent { background: #ef4444; color: #ffffff; }
+      .att-cal-chip.st-video { background: #2563eb; color: #ffffff; }
+      .att-cal-chip.st-done { background: #0d9488; color: #ffffff; }
+      .att-cal-cls-txt {
+        font-weight: 700; opacity: 0.94; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      }
+      .att-cal-foot-hint {
+        margin-top: 9px; display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--slate-500); font-weight: 600;
+      }
+      .att-cal-filter-badge {
+        display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+        border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe;
+        color: #1d4ed8; font-size: 11.5px; font-weight: 800;
+      }
+      .att-cal-filter-clear {
+        appearance: none; -webkit-appearance: none; border: none; background: #1d4ed8; color: #ffffff;
+        border-radius: 999px; padding: 1px 7px; font-size: 10.5px; font-weight: 800;
+        cursor: pointer; font-family: inherit;
+      }
+      .att-cal-filter-clear:hover { background: #1e40af; }
+      .att-rec-item.is-cal-focus {
+        border-color: #93c5fd; background: #f8fbff;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+      }
+      .att-record-list { display: flex; flex-direction: column; gap: 8px; }
+      .att-rec-item {
+        border: 1px solid var(--border-subtle); border-radius: 10px; padding: 11px 14px;
+        background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      }
+      .att-rec-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+      .att-rec-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: calc(13.5px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); }
+      .att-rec-sub { font-size: calc(12px * var(--fs-scale)); color: var(--slate-500); font-weight: 600; word-break: keep-all; }
+      .btn-mini-vid {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 4px; padding: 7px 11px; border-radius: 8px;
+        background: var(--primary-soft); border: 1px solid #bfdbfe; color: var(--primary-dark);
+        text-decoration: none; font-size: 12px; font-weight: 800; white-space: nowrap;
+      }
+      .btn-mini-vid:hover { background: #dbeafe; }
+
+      /* 학부모 글자 크기 조절 모드 (작게 / 기본 / 크게) */
+      body.fs-sm { --fs-scale: 0.92; }
+      body.fs-md { --fs-scale: 1; }
+      body.fs-lg { --fs-scale: 1.12; }
+
+      /* 상단 다크 네이비 HUD 로딩 진행률 팝오버 */
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0;
+        background: transparent; pointer-events: none;
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes cmsHudDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+      @keyframes rowFlash { 0% { background-color: #dbeafe; } 100% { background-color: transparent; } }
+      .q-row-flash td { animation: rowFlash 1.4s ease; }
+
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 24px)); box-sizing: border-box;
+        padding: 11.5px 15px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44);
+        box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50);
+        color: #f8fafc; text-align: left;
+        animation: cmsHudDropIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 3px 9px; border-radius: 999px;
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 34%, #0d9488 72%, #10b981 100%);
+        color: #ffffff; font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      }
+      .loading-text {
+        font-size: 13px; font-weight: 800; color: #f8fafc; margin: 0;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+      }
+      .cms-hud-right { display: flex; align-items: baseline; gap: 8px; flex-shrink: 0; }
+      .cms-hud-stage { font-size: 11.5px; font-weight: 700; color: #7194b8; white-space: nowrap; }
+      .progress-container { width: 100%; height: 6px; background-color: #1e2d42; border-radius: 999px; overflow: hidden; margin: 0; }
+      .progress-fill {
+        width: 0%; height: 100%;
+        background: linear-gradient(90deg, #93c5fd 0%, #38bdf8 48%, #10b981 100%);
+        border-radius: 999px; transition: width 0.08s linear;
+      }
+      .progress-text { font-size: 14px; font-weight: 800; color: #38bdf8; text-align: right; min-width: 35px; line-height: 1; }
+
+      /* 로그인 카드 */
+      .login-container {
+        background-color: var(--bg-card);
+        padding: 36px 28px;
+        border-radius: 16px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 18px rgba(17, 24, 39, 0.06);
+        width: 100%;
+        max-width: 396px;
+        text-align: center;
+        margin: auto;
+        margin-top: 5vh;
+      }
+      .brand-chip {
+        display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
+        border: 1px solid #dbeafe;
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; padding: 4px 10px;
+        border-radius: 6px; margin-bottom: 12px;
+      }
+      .login-title { font-size: 22px; font-weight: 800; color: var(--navy-950); margin-bottom: 6px; letter-spacing: -0.03em; }
+      .login-subtitle { font-size: 13px; color: var(--slate-500); margin-bottom: 22px; line-height: 1.45; }
+      .input-group { margin-bottom: 14px; text-align: left; }
+      .input-group label { display: block; font-size: 12.5px; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+      .input-group input {
+        width: 100%; padding: 12px 13px; background: #ffffff;
+        border: 1px solid var(--border-control); border-radius: 10px;
+        font-size: 16px; font-family: inherit; color: var(--navy-950);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .input-group input:focus {
+        outline: none; border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+      .login-hint {
+        font-size: 12px; color: var(--slate-500); background: var(--bg-subtle);
+        border: 1px solid var(--border-subtle); border-radius: 9px;
+        padding: 9px 11px; margin-bottom: 14px; text-align: left; line-height: 1.45;
+      }
+      .btn-login {
+        width: 100%; min-height: 48px; padding: 12px; background: var(--primary); color: #ffffff;
+        border: 1px solid var(--primary); border-radius: 10px; font-size: 15.5px; font-weight: 800;
+        cursor: pointer; margin-bottom: 10px; font-family: inherit; transition: background 0.15s ease;
+      }
+      .btn-login:hover { background: var(--primary-dark); }
+      .btn-toggle-pw {
+        width: 100%; min-height: 42px; padding: 9.5px; background-color: #ffffff; color: var(--slate-600);
+        border: 1px solid var(--border-control); border-radius: 10px; font-size: 13px; font-weight: 700;
+        cursor: pointer; font-family: inherit;
+      }
+      .pw-change-box {
+        display: none; background-color: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        padding: 16px; border-radius: 12px; margin-top: 14px; text-align: left;
+      }
+      .pw-change-title {
+        font-size: 13.5px; font-weight: 800; color: var(--navy-950);
+        margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;
+      }
+      .btn-change-pw {
+        width: 100%; min-height: 44px; padding: 11px; background-color: var(--navy-950); color: #ffffff;
+        border: none; border-radius: 9px; font-size: 14px; font-weight: 700;
+        cursor: pointer; margin-top: 6px; font-family: inherit;
+      }
+      .login-error-msg {
+        display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 9px;
+        background: var(--rose-soft); border: 1px solid #fecaca; color: var(--rose);
+        font-size: 13px; font-weight: 700; text-align: left; line-height: 1.4;
+      }
+
+      /* 리포트 메인 컨테이너 */
+      .report-container {
+        background-color: var(--bg-card);
+        padding: 28px 32px 34px;
+        border-radius: 14px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+        width: 100%;
+        max-width: 1080px;
+        display: none;
+      }
+
+      /* 상단 필터 바 + 화면 보기 조절 바 */
+      .filter-box {
+        display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+        background: var(--bg-subtle); padding: 10px 14px;
+        border-radius: 10px; border: 1px solid var(--border-subtle); align-items: center;
+      }
+      .filter-label {
+        font-weight: 800; color: var(--navy-800); font-size: 12.5px; margin-right: 4px;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .filter-label::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--primary); }
+      .styled-select {
+        flex: 1; min-width: 180px; max-width: 340px; height: 40px; padding: 0 12px; font-size: 14px;
+        border: 1px solid var(--border-control); border-radius: 8px;
+        background-color: #ffffff; color: var(--navy-950); font-weight: 700;
+        cursor: pointer; font-family: inherit;
+      }
+      .styled-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+      .report-util-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+      .btn-util {
+        height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-control);
+        background: #ffffff; color: var(--slate-600); font-size: 12.5px; font-weight: 700;
+        cursor: pointer; font-family: inherit; white-space: nowrap;
+      }
+      .btn-util:hover { background: var(--bg-subtle); color: var(--navy-950); }
+
+      /* 글자 크기 조절 컨트롤 */
+      .font-scale-group {
+        display: inline-flex; align-items: center; gap: 2px;
+        background: #e5e7eb; padding: 3px; border-radius: 8px;
+      }
+      .fs-btn {
+        border: none; background: transparent; padding: 5px 8px; border-radius: 6px;
+        font-size: 11.5px; font-weight: 800; color: var(--slate-600); cursor: pointer; font-family: inherit;
+        white-space: nowrap;
+      }
+      .fs-btn.active { background: #ffffff; color: var(--primary-dark); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+
+      /* 모바일 전용 상단 고정 빠른 섹션 이동 탭 */
+      .mobile-quick-nav {
+        display: none;
+        position: sticky; top: 0; z-index: 40;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 12px;
+        gap: 4px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      }
+      .mqn-btn {
+        flex: 1; border: none; background: transparent; padding: 8px 4px; border-radius: 7px;
+        font-size: 12px; font-weight: 800; color: var(--slate-600); cursor: pointer; font-family: inherit;
+        white-space: nowrap;
+      }
+      .mqn-btn.active { background: var(--navy-950); color: #ffffff; }
+
+      /* 리포트 헤더 & 종합 점수 히어로 영역 */
+      .report-header-wrapper { margin-bottom: 20px; }
+      .teacher-comment-card {
+        margin-top: 10px;
+        padding: 13px 16px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #1d4ed8;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .tcc-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 7px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0;
+      }
+      .tcc-title {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: calc(12.5px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em;
+      }
+      .tcc-author {
+        display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+        font-size: calc(11px * var(--fs-scale)); font-weight: 800;
+      }
+      .tcc-body {
+        font-size: calc(13px * var(--fs-scale)); line-height: 1.68; color: #1f2937;
+        font-weight: 500; white-space: pre-wrap; word-break: keep-all;
+      }
+      .title-area {
+        display: flex; flex-direction: column; gap: 4px;
+        padding: 0 0 12px 0; margin-bottom: 14px;
+        border-bottom: 1.5px solid var(--navy-950);
+      }
+      .report-eyebrow {
+        font-size: calc(11px * var(--fs-scale)); font-weight: 800; letter-spacing: 0.08em; color: var(--slate-500); text-transform: uppercase;
+      }
+      .title-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .header-title { font-size: calc(24px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); margin: 0; letter-spacing: -0.03em; }
+      .header-subtitle {
+        font-size: calc(13px * var(--fs-scale)); color: var(--primary-dark); font-weight: 700;
+        background: var(--primary-soft); border: 1px solid #dbeafe;
+        padding: 3px 10px; border-radius: 6px;
+      }
+
+      .info-hero-card {
+        background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        border-radius: 12px; overflow: hidden;
+      }
+      .info-and-score-area {
+        display: flex; justify-content: space-between; align-items: stretch; gap: 16px;
+        padding: 16px 20px;
+      }
+      .info-grid { display: grid; grid-template-columns: 74px 1fr; gap: 6px 12px; align-items: center; min-width: 0; flex: 1; }
+      .info-label { font-size: calc(11.5px * var(--fs-scale)); font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: 0.04em; }
+      .info-value { font-size: calc(16px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; word-break: keep-all; }
+      .info-value.school-val { color: var(--slate-600); font-weight: 700; }
+      .info-exam-strip {
+        padding: 8px 20px; background: #f1f5f9; border-top: 1px solid var(--border-subtle);
+        font-size: calc(12px * var(--fs-scale)); font-weight: 700; color: var(--slate-600);
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+
+      .main-score-box {
+        width: 186px; flex-shrink: 0; background: var(--navy-950);
+        border-radius: 10px; display: flex; flex-direction: column;
+        justify-content: space-between; text-align: center; overflow: hidden;
+      }
+      .ms-title { color: #9ca3af; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 9px 8px 2px; }
+      .ms-score { font-size: calc(38px * var(--fs-scale)); font-weight: 800; padding: 2px 0 8px; color: #ffffff; letter-spacing: -1.2px; line-height: 1.05; }
+      .ms-percent {
+        display: flex; align-items: center; justify-content: space-between; gap: 4px;
+        background: rgba(255, 255, 255, 0.07); padding: 7px 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .ms-percent-label { color: #9ca3af; font-size: 11px; font-weight: 600; }
+      .ms-percent-val { color: #93c5fd; font-size: calc(12.5px * var(--fs-scale)); font-weight: 800; white-space: nowrap; }
+
+      /* 종합 학습 시그널 배너 */
+      .overall-signal-banner {
+        margin-top: 10px; background: #ffffff;
+        border: 1px solid var(--border-subtle); border-left: 3.5px solid var(--primary);
+        border-radius: 10px; padding: 11px 14px; display: flex; flex-direction: column; gap: 6px;
+      }
+      .overall-signal-banner.tier-top { border-left-color: #2563eb; }
+      .overall-signal-banner.tier-good { border-left-color: #16a34a; }
+      .overall-signal-banner.tier-warn { border-left-color: #d97706; }
+      .overall-signal-banner.tier-danger { border-left-color: #dc2626; }
+      .overall-signal-banner.tier-muted { border-left-color: #9ca3af; }
+      .osb-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .osb-head-left { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .osb-eyebrow { font-size: calc(12.5px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); }
+      .osb-meta { font-size: calc(11.5px * var(--fs-scale)); font-weight: 700; color: var(--slate-500); }
+      .osb-desc { font-size: calc(12.5px * var(--fs-scale)); color: var(--slate-600); line-height: 1.55; word-break: keep-all; }
+      .highlight { color: var(--primary-dark); font-weight: 800; }
+
+      .sig-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 3.5px 9px; border-radius: 999px; font-size: calc(11.5px * var(--fs-scale)); font-weight: 800; line-height: 1.2; white-space: nowrap;
+      }
+      .sig-dot { width: 6.5px; height: 6.5px; border-radius: 50%; display: inline-block; }
+      .sig-top { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; } .sig-top .sig-dot { background: #2563eb; }
+      .sig-good { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; } .sig-good .sig-dot { background: #16a34a; }
+      .sig-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; } .sig-warn .sig-dot { background: #d97706; }
+      .sig-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; } .sig-danger .sig-dot { background: #dc2626; }
+      .sig-muted { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; } .sig-muted .sig-dot { background: #9ca3af; }
+
+      /* 시험 빠른 전환 칩 */
+      .exam-quick-tabs { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+      .exam-quick-tabs.show { display: flex; }
+      .eq-tab {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-control);
+        background: #ffffff; color: var(--slate-600); font-size: calc(13px * var(--fs-scale)); font-weight: 700;
+        cursor: pointer; font-family: inherit;
+      }
+      .eq-tab.active { background: var(--navy-950); border-color: var(--navy-950); color: #ffffff; }
+      .eq-score { background: var(--primary-soft); color: var(--primary-dark); padding: 2px 7px; border-radius: 5px; font-size: 11.5px; font-weight: 800; }
+      .eq-tab.active .eq-score { background: rgba(255, 255, 255, 0.16); color: #93c5fd; }
+
+      /* 본문 2단 레이아웃 */
+      .content-wrapper { display: flex; gap: 22px; align-items: flex-start; }
+      .subject-section { flex: 1.85; min-width: 0; }
+      .radar-section { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 14px; }
+
+      .subject-block {
+        background: var(--bg-card); border: 1px solid var(--border-subtle);
+        border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;
+      }
+      .subject-title {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        color: var(--navy-950); font-weight: 800; padding: 0 0 10px 0; font-size: calc(16px * var(--fs-scale));
+        border-bottom: 1.5px solid var(--navy-950); letter-spacing: -0.02em; margin-bottom: 12px;
+      }
+      .subj-title-main { display: inline-flex; align-items: center; gap: 8px; }
+      .subj-title-main::before { content: ""; width: 3px; height: 15px; border-radius: 2px; background: var(--primary); }
+      .subj-meta-txt { font-size: calc(11.5px * var(--fs-scale)); font-weight: 600; color: var(--slate-500); }
+
+      /* 데스크톱 / 모바일 성적 요약 테이블 분리 */
+      .desktop-score-wrap { display: block; }
+      .mobile-score-wrap { display: none; }
+      .mobile-score-sub { border-top: 1px solid var(--border-subtle); }
+      .mobile-score-sub th { background-color: #f1f5f9; }
+
+      /* 테이블 카드 */
+      .table-card { border: 1px solid var(--border-subtle); border-radius: 9px; overflow: hidden; background: #ffffff; }
+      table { width: 100%; border-collapse: collapse; text-align: center; font-size: calc(13px * var(--fs-scale)); table-layout: fixed; }
+      th, td {
+        border-bottom: 1px solid var(--border-row); border-right: 1px solid var(--border-row);
+        padding: 8px 4px; line-height: 1.32;
+      }
+      th:last-child, td:last-child { border-right: none; }
+      tr:last-child td { border-bottom: none; }
+      th { background-color: var(--bg-subtle); color: var(--slate-500); font-size: calc(11.5px * var(--fs-scale)); font-weight: 700; }
+
+      .score-blue { color: var(--primary); font-weight: 800; font-size: calc(15.5px * var(--fs-scale)); background: #f8fbff; }
+      .score-dark { color: var(--navy-800); font-weight: 700; font-size: calc(14px * var(--fs-scale)); }
+      .score-muted { color: var(--slate-500); font-weight: 600; font-size: calc(13.5px * var(--fs-scale)); }
+      .pct-pill {
+        display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
+        font-weight: 800; font-size: calc(11.5px * var(--fs-scale)); padding: 2px 6px; border-radius: 5px; white-space: nowrap;
+      }
+
+      /* 핵심 3지표 진단 카드 */
+      .learning-signal-card {
+        margin-top: 12px; border: 1px solid var(--border-subtle);
+        border-radius: 9px; background: #ffffff; overflow: hidden;
+      }
+      .diag-metrics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border-row); }
+      .diag-metric-cell {
+        padding: 10px 12px; border-right: 1px solid var(--border-row);
+        display: flex; flex-direction: column; gap: 3px; min-width: 0;
+      }
+      .diag-metric-cell:last-child { border-right: none; }
+      .dm-label { font-size: calc(11px * var(--fs-scale)); font-weight: 700; color: var(--slate-400); }
+      .dm-val { font-size: calc(13.5px * var(--fs-scale)); font-weight: 800; color: var(--navy-950); word-break: keep-all; }
+      .dm-sub { font-size: calc(11px * var(--fs-scale)); font-weight: 600; color: var(--slate-500); }
+      .dm-track { margin-top: 4px; width: 100%; height: 4px; background: #e5e7eb; border-radius: 999px; position: relative; overflow: hidden; }
+      .dm-track-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: #9ca3af; z-index: 2; }
+      .dm-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+      .dm-fill.good { background: #16a34a; } .dm-fill.warn { background: #d97706; } .dm-fill.danger { background: #dc2626; }
+      .diag-narrative-box { padding: 10px 12px; background: var(--bg-subtle); font-size: calc(12px * var(--fs-scale)); color: var(--slate-600); line-height: 1.55; word-break: keep-all; }
+
+      /* 섹션 소제목 & 세그먼트 탭 */
+      .section-sub-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-top: 18px; margin-bottom: 8px; scroll-margin-top: 56px;
+      }
+      .section-sub-title {
+        display: flex; align-items: center; gap: 6px;
+        font-weight: 800; color: var(--navy-950); font-size: calc(13.5px * var(--fs-scale)); letter-spacing: -0.02em;
+      }
+      .section-sub-title .dot { width: 3px; height: 13px; border-radius: 1.5px; background: var(--primary); display: inline-block; }
+      .section-sub-title .dot.slate { background: var(--slate-400); }
+      .seg-tabs { display: inline-flex; background: #e5e7eb; padding: 2.5px; border-radius: 8px; gap: 2px; }
+      .seg-btn {
+        border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+        font-size: calc(11.5px * var(--fs-scale)); font-weight: 700; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .seg-btn.active { background: #ffffff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
+
+      /* 단원 보조 텍스트 (모바일에서만 표 열 대신 단원명 아래 표시) */
+      .unit-sub-meta-mob { display: none; font-size: 10.5px; color: var(--slate-400); font-weight: 600; margin-top: 1px; }
+
+      /* 성취도 미니 바 */
+      .achv-cell-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+      .achv-mini-track { width: 74%; max-width: 52px; height: 3.5px; background: #e5e7eb; border-radius: 2px; overflow: hidden; }
+      .achv-mini-fill { height: 100%; border-radius: 2px; background: var(--primary); }
+      .achv-mini-fill.below { background: var(--slate-400); }
+
+      /* 문항별 정오 칩 스트립 */
+      .q-chip-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+      .q-chip {
+        min-width: 36px; padding: 5px 6px; border-radius: 8px; text-align: center;
+        border: 1px solid var(--border-subtle); background: #ffffff;
+        display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer;
+      }
+      .q-chip:active { transform: scale(0.95); }
+      .q-chip-num { font-size: 10px; font-weight: 700; color: var(--slate-500); line-height: 1; }
+      .q-chip-mark { font-size: 12px; font-weight: 800; line-height: 1.15; }
+      .q-chip.st-full { background: #eff6ff; border-color: #bfdbfe; } .q-chip.st-full .q-chip-mark { color: #1d4ed8; }
+      .q-chip.st-partial { background: #fffbeb; border-color: #fde68a; } .q-chip.st-partial .q-chip-mark { color: #b45309; }
+      .q-chip.st-zero { background: #fef2f2; border-color: #fecaca; } .q-chip.st-zero .q-chip-mark { color: #dc2626; }
+      .q-chip.st-empty { background: #f9fafb; border-color: #e5e7eb; } .q-chip.st-empty .q-chip-mark { color: #9ca3af; }
+
+      .q-status-pill { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: calc(11px * var(--fs-scale)); font-weight: 800; white-space: nowrap; }
+      .q-status-pill.st-full { background: #eff6ff; color: #1d4ed8; }
+      .q-status-pill.st-partial { background: #fffbeb; color: #b45309; }
+      .q-status-pill.st-zero { background: #fef2f2; color: #dc2626; }
+      .q-status-pill.st-empty { background: #f3f4f6; color: #6b7280; }
+
+      /* 우측 차트 카드 & 모바일 차트 탭 */
+      .mobile-chart-tabs { display: none; background: #e2e8f0; padding: 3px; border-radius: 10px; gap: 3px; }
+      .mchart-btn {
+        flex: 1; border: none; background: transparent; padding: 8px 6px; border-radius: 8px;
+        font-size: 12px; font-weight: 800; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .mchart-btn.active { background: #ffffff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
+
+      .radar-box {
+        border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;
+        text-align: center; background: var(--bg-card); scroll-margin-top: 56px;
+      }
+      .radar-title-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        background-color: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        border-radius: 7px; padding: 5px 8px 5px 10px; margin-bottom: 10px;
+      }
+      .radar-title-txt { color: var(--navy-950); font-size: calc(12.5px * var(--fs-scale)); font-weight: 800; }
+      .mini-chart-toggle { display: inline-flex; background: #e5e7eb; padding: 2px; border-radius: 6px; gap: 2px; }
+      .mct-btn {
+        border: none; background: transparent; padding: 3px 7px; border-radius: 4px;
+        font-size: 10.5px; font-weight: 800; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .mct-btn.active { background: #ffffff; color: var(--primary-dark); }
+
+      .radar-chart-container { width: 100%; height: 265px; }
+      .radar-chart-container.bar-tall { height: 320px; }
+      .dist-chart-container { width: 100%; height: 185px; }
+      .chart-note { font-size: calc(11px * var(--fs-scale)); color: var(--slate-500); margin-top: 6px; font-weight: 600; word-break: keep-all; }
+
+      .empty-exam-box {
+        padding: 36px 20px; text-align: center; background: var(--bg-subtle);
+        border: 1px dashed var(--border-control); border-radius: 12px;
+        color: var(--slate-500); font-size: 13.5px; font-weight: 600; line-height: 1.6;
+      }
+
+      /* 태블릿(960px 이하) */
+      @media screen and (max-width: 960px) {
+        .content-wrapper { flex-direction: column; gap: 16px; }
+        .subject-section, .radar-section { width: 100%; min-width: 0; }
+      }
+
+      /* 스마트폰(768px 이하) 전용 레이아웃 최적화 */
+      @media screen and (max-width: 768px) {
+        .hub-center-stage { padding: 10px 8px calc(28px + env(safe-area-inset-bottom, 0px)); }
+        .hub-home-container { padding: 26px 18px 22px; margin-top: 3vh; border-radius: 20px; }
+        .ios-squircle { width: 84px; height: 84px; border-radius: 20px; }
+        .hub-sub-nav-inner { padding: 6px 8px; gap: 4px; flex-wrap: nowrap; min-height: 48px; }
+        .hub-nav-stu-badge { display: none; }
+        .btn-hub-home { height: 32px; padding: 0 8px; font-size: 11.5px; white-space: nowrap; }
+        .hub-seg-btn { font-size: 11.5px; padding: 5px 8px; }
+        .hub-nav-right .btn-hub-logout-ghost { padding: 6px 8px; font-size: 11.5px; white-space: nowrap; }
+        .attendance-container { padding: 15px 12px 22px; border-radius: 15px; }
+        .att-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .att-cal-card { padding: 13px 10px 14px; }
+        .att-cal-head { flex-direction: column; align-items: stretch; gap: 8px; }
+        .att-cal-nav-row { justify-content: space-between; }
+        .att-cal-grid { gap: 3px; }
+        .att-cal-cell { min-height: 50px; padding: 4px 2px; border-radius: 7px; }
+        .att-cal-day-num { font-size: 11px; }
+        .att-cal-cls-txt { display: none; }
+        .att-cal-chip { padding: 1.5px 4px; font-size: 9.5px; justify-content: center; }
+        .att-cal-today-tag { display: none; }
+        .vid-section-box { padding: 13px 12px; }
+        .btn-watch-video { flex: 1; }
+        .ip-bar { padding: 7px 10px; gap: 6px; }
+        .ip-body { padding: 8px; }
+        .ip-wide-btn { display: none; }
+        .ip-doc-body { height: 380px; }
+        .login-container { padding: 28px 20px; margin-top: 3vh; border-radius: 16px; }
+        .report-container { padding: 14px 12px 20px; border-radius: 15px; }
+        .mobile-quick-nav { top: 49px; }
+
+        .filter-box {
+          display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+          padding: 10px 11px; margin-bottom: 10px; border-radius: 11px;
+        }
+        .filter-label { font-size: 12px; margin: 0; }
+        .styled-select { max-width: none; width: 100%; height: 42px; font-size: 15.5px; }
+        .report-util-actions { margin-left: 0; width: 100%; justify-content: space-between; }
+        .report-util-actions .btn-util { flex: 1; height: 38px; padding: 0 8px; font-size: 12px; }
+
+        .mobile-quick-nav { display: flex; }
+
+        .header-title { font-size: calc(20px * var(--fs-scale)); }
+        .header-subtitle { font-size: calc(12px * var(--fs-scale)); padding: 3px 8px; }
+        .title-area { padding-bottom: 10px; margin-bottom: 12px; }
+
+        .info-and-score-area { padding: 12px 12px; gap: 10px; align-items: center; }
+        .info-grid { grid-template-columns: 50px 1fr; gap: 4px 6px; }
+        .info-label { font-size: calc(10.5px * var(--fs-scale)); }
+        .info-value { font-size: calc(14.5px * var(--fs-scale)); }
+        .info-exam-strip { padding: 8px 12px; font-size: calc(11.5px * var(--fs-scale)); }
+
+        .main-score-box { width: 116px; border-radius: 10px; }
+        .ms-title { font-size: 9.5px; padding: 7px 4px 1px; }
+        .ms-score { font-size: calc(27px * var(--fs-scale)); padding: 2px 0 6px; }
+        .ms-percent { padding: 5px 8px; }
+        .ms-percent-label { font-size: 9.5px; }
+        .ms-percent-val { font-size: calc(11px * var(--fs-scale)); }
+
+        .subject-block { padding: 14px 11px; border-radius: 13px; margin-bottom: 12px; }
+        .subject-title { font-size: calc(14.5px * var(--fs-scale)); padding-bottom: 8px; }
+
+        /* 모바일 2단 성적 테이블 활성화 */
+        .desktop-score-wrap { display: none; }
+        .mobile-score-wrap { display: block; }
+        .mobile-score-wrap th { font-size: calc(11px * var(--fs-scale)); padding: 7px 2px; }
+        .mobile-score-wrap td { padding: 8px 2px; }
+
+        .diag-metrics-grid { grid-template-columns: 1fr; }
+        .diag-metric-cell { border-right: none; border-bottom: 1px solid var(--border-row); padding: 9px 11px; }
+        .diag-metric-cell:last-child { border-bottom: none; }
+
+        /* 모바일 단원 성취도 표: 별도 문항수 열 접고 4열에 여유 공간 배분 */
+        .col-hide-mob { display: none; }
+        .unit-sub-meta-mob { display: block; }
+        .achv-table th, .achv-table td { padding: 7px 3px; }
+        .achv-table td:first-child { padding-left: 8px !important; }
+
+        /* 문항 정오 칩 5열 대칭 그리드 */
+        .q-chip-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+        .q-chip { min-width: 0; padding: 6px 2px; }
+        .q-detail-table th, .q-detail-table td { padding: 7px 2px; font-size: calc(12px * var(--fs-scale)); }
+        .q-detail-table td:nth-child(2) { padding-left: 6px !important; }
+
+        /* 모바일 차트 전환 탭 활성화 */
+        .mobile-chart-tabs.has-tabs { display: flex; }
+        .radar-box.mob-tab-item { display: none; }
+        .radar-box.mob-tab-item.active-mob-chart { display: block; }
+        .radar-chart-container { height: 280px; }
+      }
+
+      @media screen and (max-width: 400px) {
+        .main-score-box { width: 106px; }
+        .ms-score { font-size: calc(24px * var(--fs-scale)); }
+        .mqn-btn { font-size: 11px; padding: 7px 2px; }
+      }
+
+      @media print {
+        body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; --fs-scale: 1 !important; }
+        .hub-center-stage { padding: 0; }
+        .report-container, .attendance-container { box-shadow: none; border: none; padding: 8px; max-width: 100%; }
+        .hub-sub-nav, .hub-home-container, .filter-box, .exam-quick-tabs, .mobile-quick-nav, .mobile-chart-tabs, .mini-chart-toggle, .seg-tabs, .no-print { display: none !important; }
+        .desktop-score-wrap { display: block !important; }
+        .mobile-score-wrap { display: none !important; }
+        .col-hide-mob { display: table-cell !important; }
+        .unit-sub-meta-mob { display: none !important; }
+        .radar-box.mob-tab-item { display: block !important; }
+        .content-wrapper { display: flex; flex-direction: row; gap: 16px; }
+        .subject-section { flex: 1.85; }
+        .radar-section { flex: 1; min-width: 240px; }
+        .subject-block, .radar-box, .overall-signal-banner, .learning-signal-card { break-inside: avoid; page-break-inside: avoid; }
+      }
+    </style>
+  </head>
+  <body class="fs-md">
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57" stroke-dashoffset="0"/>
+              <circle cx="12" cy="12" r="9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 57" stroke-dashoffset="-14"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge">분석 중</span>
+            <div class="loading-text" id="loadingText">과학 성적 리포트를 불러오는 중입니다...</div>
+          </div>
+          <div class="cms-hud-right">
+            <span class="cms-hud-stage" id="loadingStage">서버 연결</span>
+            <div class="progress-text" id="progressText">0%</div>
+          </div>
+        </div>
+        <div class="progress-container">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 선생님 전용 학부모 화면 미리보기 상단 컨트롤 바 -->
+    <div class="teacher-preview-bar" id="teacherPreviewBar">
+      <div class="tp-inner">
+        <div class="tp-left">
+          <span class="tp-badge">👁 선생님용 학부모 화면 미리보기</span>
+          <button type="button" class="tp-btn tp-step-btn" id="tpBtnPrev" onclick="stepTeacherPreviewStudent(-1)" title="이전 학생">◀</button>
+          <select id="tpStudentSel" class="tp-select" onchange="onTeacherPreviewStudentChange()"></select>
+          <button type="button" class="tp-btn tp-step-btn" id="tpBtnNext" onclick="stepTeacherPreviewStudent(1)" title="다음 학생">▶</button>
+        </div>
+        <div class="tp-right">
+          <button type="button" class="tp-btn active" id="tpBtnPc" onclick="setPreviewDeviceMode(false)">🖥 PC 화면</button>
+          <button type="button" class="tp-btn" id="tpBtnMob" onclick="setPreviewDeviceMode(true)">📱 스마트폰 보기</button>
+          <a class="tp-btn back" id="tpBackTeacherLink" href="javascript:void(0)">← 선생님 화면</a>
+          <button type="button" class="tp-btn" onclick="exitTeacherPreview()">로그인 화면</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 앱 실행 중 상단 고정 전환 바 (홈 · 출석부/결석영상 · 과학 성적표) -->
+    <div class="hub-sub-nav" id="hubSubNav">
+      <div class="hub-sub-nav-inner">
+        <div class="hub-nav-left">
+          <button type="button" class="btn-hub-home" onclick="openHubHome_()">← 홈</button>
+          <span class="hub-nav-stu-badge" id="hubNavStuBadge"></span>
+        </div>
+        <div class="hub-app-seg">
+          <button type="button" class="hub-seg-btn" id="hubSegAtt" onclick="openHubApp('attendance')">출석부 · 결석 영상<span class="hub-seg-dot" id="hubSegAttDot" style="display:none;"></span></button>
+          <button type="button" class="hub-seg-btn" id="hubSegRep" onclick="openHubApp('report')">과학 성적표</button>
+        </div>
+        <div class="hub-nav-right">
+          <button type="button" class="btn-hub-logout-ghost" onclick="doStudentLogout()">로그아웃</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hub-center-stage">
+      <!-- 학부모·학생 로그인 화면 -->
+      <div class="login-container" id="loginBox">
+        <div class="brand-chip" id="brandChip">CMS 영재관</div>
+        <div class="login-title" id="loginTitle">과학 성적표 · 출석부</div>
+        <div class="login-subtitle" id="loginSubtitle">학부모 및 학생 전용 과학 성적 분석 · 결석 보강 영상 포털</div>
+
+        <div class="login-error-msg" id="loginErrorMsg"></div>
+
+        <div class="input-group">
+          <label for="sName">학생 이름</label>
+          <input type="text" id="sName" placeholder="예: 홍길동" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label for="sErp">ERP ID (숫자)</label>
+          <input type="text" id="sErp" placeholder="예: 1234567" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label for="sKey">비밀번호 (Key)</label>
+          <input type="password" id="sKey" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doStudentLogin()">
+        </div>
+
+        <div class="login-hint" id="initialPwHint">최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.</div>
+
+        <button class="btn-login" onclick="doStudentLogin()">로그인하기</button>
+        <button type="button" class="btn-teacher-preview-shortcut" id="btnTeacherPreviewFromLogin" onclick="enterTeacherPreviewFromLogin()">👁 선생님 권한으로 학부모 화면 바로 미리보기</button>
+        <button class="btn-toggle-pw" onclick="togglePwBox()">비밀번호 변경하기 ▼</button>
+
+        <div class="pw-change-box" id="pwChangeBox">
+          <div class="pw-change-title">비밀번호 변경</div>
+          <div class="input-group">
+            <label for="sNewKey">새 비밀번호 (4자리 이상)</label>
+            <input type="password" id="sNewKey" placeholder="새로운 비밀번호">
+          </div>
+          <div class="input-group">
+            <label for="sNewKeyConfirm">새 비밀번호 확인</label>
+            <input type="password" id="sNewKeyConfirm" placeholder="새로운 비밀번호 재입력" onkeypress="if(event.key==='Enter') doChangePw()">
+          </div>
+          <button class="btn-change-pw" onclick="doChangePw()">변경 내용 저장</button>
+        </div>
+      </div>
+
+      <!-- 로그인 후 학부모 2-메뉴 홈 런처 (출석부·결석영상 / 과학 성적표) -->
+      <div class="hub-home-container" id="hubHomeBox">
+        <div class="brand-chip" id="hubBrandChip">CMS 영재관</div>
+        <div class="hub-stu-greeting"><span id="hubStuName">학생</span>님, 안녕하세요</div>
+        <div class="hub-stu-meta" id="hubStuMeta">-</div>
+
+        <div class="ios-app-grid">
+          <button type="button" class="ios-app-item" onclick="openHubApp('attendance')">
+            <div class="ios-squircle-wrap">
+              <div class="ios-squircle att">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <polygon points="10 13 15 16 10 19 10 13" fill="currentColor" stroke="none"></polygon>
+                </svg>
+              </div>
+              <span class="ios-app-badge" id="hubBadgeAtt" style="display:none;">영상 0</span>
+            </div>
+            <div class="ios-app-label">출석부 · 결석 영상</div>
+            <div class="ios-app-desc" id="hubDescAtt">출결 현황 · 결석일 보강 영상</div>
+          </button>
+
+          <button type="button" class="ios-app-item" onclick="openHubApp('report')">
+            <div class="ios-squircle-wrap">
+              <div class="ios-squircle rep">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                  <line x1="3" y1="20" x2="21" y2="20"></line>
+                </svg>
+              </div>
+              <span class="ios-app-badge blue" id="hubBadgeRep" style="display:none;">0회</span>
+            </div>
+            <div class="ios-app-label" id="hubLabelRep">과학 성적표</div>
+            <div class="ios-app-desc" id="hubDescRep">단원 성취도 · 문항 분석 차트</div>
+          </button>
+        </div>
+
+        <div class="hub-home-footer">
+          <span>확인할 메뉴를 선택해주세요</span>
+          <button type="button" class="btn-hub-logout-ghost" onclick="doStudentLogout()">로그아웃</button>
+        </div>
+      </div>
+
+      <!-- 메뉴 1: 학부모용 출석부 · 결석 보강 영상 화면 -->
+      <div class="attendance-container" id="attendanceView">
+        <div class="title-area" style="margin-bottom:16px;">
+          <div class="report-eyebrow">Attendance &amp; Makeup Video</div>
+          <div class="title-row">
+            <div class="header-title" id="attCenterName">CMS 영재관</div>
+            <div class="header-subtitle">출석부 · 결석 보강 영상</div>
+          </div>
+        </div>
+
+        <div class="filter-box" style="margin-bottom:16px;">
+          <span class="filter-label">반 / 과목 필터</span>
+          <select id="attClassFilter" class="styled-select" onchange="onAttClassFilterChange()"></select>
+          <div class="report-util-actions">
+            <div class="font-scale-group" title="화면 글자 크기 조절">
+              <button type="button" class="fs-btn" id="attFsSm" onclick="setFontScale('sm')">작게</button>
+              <button type="button" class="fs-btn active" id="attFsMd" onclick="setFontScale('md')">기본</button>
+              <button type="button" class="fs-btn" id="attFsLg" onclick="setFontScale('lg')">크게</button>
+            </div>
+            <button type="button" class="btn-util" onclick="openHubApp('report')">성적표 보기 →</button>
+          </div>
+        </div>
+
+        <div class="att-kpi-grid" id="attKpiGrid"></div>
+
+        <div class="vid-section-box" id="attVideoSection">
+          <div class="vid-section-head">
+            <div class="vid-section-title">▶ 결석 · 보강 수업 영상 바로보기</div>
+            <span style="font-size:11.5px; color:var(--slate-500); font-weight:700;">결석·조퇴·영상보강 날짜의 수업 영상만 표시됩니다</span>
+          </div>
+          <div class="vid-card-list" id="attVideoCards"></div>
+        </div>
+
+        <div class="att-cal-card" id="attCalendarCard"></div>
+
+        <div class="section-sub-row" style="margin-top:8px;">
+          <div class="section-sub-title"><span class="dot slate"></span>전체 출결 기록 <span id="attCalDateFilterWrap"></span></div>
+          <span id="attRecordCountMeta" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
+        </div>
+        <div class="att-record-list" id="attRecordList"></div>
+      </div>
+
+      <!-- 메뉴 2: 성적표 리포트 메인 -->
+      <div class="report-container" id="dashboard">
+        <div class="filter-box">
+          <span class="filter-label">열람할 시험 선택</span>
+          <select id="selQuarter" class="styled-select" style="display:none; flex:0 0 auto; min-width:110px; max-width:140px;" onchange="onParentQuarterChange()"><option value="">전체 분기</option></select>
+          <select id="selExam" class="styled-select" onchange="onExamChange()"></select>
+          <div class="report-util-actions">
+            <div class="font-scale-group" title="화면 글자 크기 조절">
+              <button type="button" class="fs-btn" id="fsSm" onclick="setFontScale('sm')">작게</button>
+              <button type="button" class="fs-btn active" id="fsMd" onclick="setFontScale('md')">기본</button>
+              <button type="button" class="fs-btn" id="fsLg" onclick="setFontScale('lg')">크게</button>
+            </div>
+            <button type="button" class="btn-util btn-util-att" onclick="openHubApp('attendance')">▶ 결석 영상</button>
+            <button type="button" class="btn-util" onclick="window.print()">인쇄 / PDF</button>
+          </div>
+        </div>
+
+      <div class="exam-quick-tabs" id="examQuickTabs"></div>
+
+      <!-- 스마트폰 전용 상단 고정 빠른 섹션 이동 바 -->
+      <div class="mobile-quick-nav" id="mobileQuickNav">
+        <button type="button" class="mqn-btn active" onclick="jumpToSection('secSummary', this)">성적 요약</button>
+        <button type="button" class="mqn-btn" onclick="jumpToSection('secUnits', this)">단원 성취도</button>
+        <button type="button" class="mqn-btn" onclick="jumpToSection('secQuestions', this)">문항 정오표</button>
+        <button type="button" class="mqn-btn" onclick="jumpToSection('radarContainer', this)">분석 차트</button>
+      </div>
+
+      <div id="reportContent">
+        <div class="report-header-wrapper" id="secSummary">
+          <div class="title-area">
+            <div class="report-eyebrow">Academic Performance Report</div>
+            <div class="title-row">
+              <div class="header-title" id="rCenterName">CMS 영재관</div>
+              <div class="header-subtitle" id="rHeaderSub">과학 성적표</div>
+            </div>
+          </div>
+
+          <div class="info-hero-card">
+            <div class="info-and-score-area">
+              <div class="info-grid">
+                <div class="info-label">School</div><div class="info-value school-val" id="rSchool">-</div>
+                <div class="info-label">Grade</div><div class="info-value" id="rGrade">-</div>
+                <div class="info-label">Name</div><div class="info-value" id="rName">-</div>
+              </div>
+              <div class="main-score-box">
+                <div class="ms-title">Score (100)</div>
+                <div class="ms-score" id="rTotalScore">-</div>
+                <div class="ms-percent">
+                  <span class="ms-percent-label">상위(정규분포)</span>
+                  <span class="ms-percent-val" id="rTotalPct">- %</span>
+                </div>
+              </div>
+            </div>
+            <div class="info-exam-strip">
+              <span id="rExamMeta">-</span>
+            </div>
+          </div>
+
+          <div id="overallSignalBanner" class="overall-signal-banner tier-muted" style="display: none;"></div>
+          <div id="teacherCommentBox" class="teacher-comment-card" style="display: none;"></div>
+        </div>
+
+        <div id="emptyExamNotice" class="empty-exam-box" style="display: none;"></div>
+
+        <div class="content-wrapper" id="reportBodyGrid">
+          <div class="subject-section" id="subjectContainer"></div>
+          <div class="radar-section" id="radarContainer"></div>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <script>
+      Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+      Chart.defaults.color = "#64748b";
+
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const BASE_URL = "/router.html" || "";
+      const SSR_PREVIEW = (function(){try{var s=new URLSearchParams(location.search);return {preview:s.get("preview")==="1",erp:s.get("erp")||"",view:(s.get("view")||"").toLowerCase()};}catch(_){return {preview:false,erp:"",view:""};}})() || { preview: false, erp: "", view: "" };
+      const IN_SHELL = true === true;
+      const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
+      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+      let appConfig = Object.assign({
+        centerName: "CMS 영재관",
+        reportSubtitle: "과학 성적표",
+        loginSubtitle: "학부모 및 학생 전용 과학 성적 · 결석 보강 영상 포털",
+        initialPwHint: "최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다."
+      }, SSR_CONFIG);
+
+      let currentStudent = null;
+      let studentExams = [];
+      let studentAttendance = null;
+      let selectedAttClass = "__ALL__";
+      let attCalYear = null;
+      let attCalMonth = null;
+      let attCalSelectedDate = "";
+      let attVideoSlots = {};
+      let activeInlineMedia = null; // { kind: "video"|"handout", slotId, idx, rawUrl, embedUrl, isDirectMedia, provider }
+      let inlineVideoWide = (function() { try { return localStorage.getItem("sci_vid_wide_v1") === "1"; } catch (e) { return false; } })();
+      let inlinePseudoFs = false;
+      let currentHubView = "login"; // "login" | "home" | "attendance" | "report"
+      let selectedParentQuarter = "";
+      let currentExamIndex = 0;
+      let subUnitViewMode = "exam"; // "exam" | "cumul"
+      let onlyWrongQuestions = false;
+      let unitChartStyle = (window.innerWidth <= 540) ? "bar" : "radar"; // 모바일은 가독성 높은 가로막대 기본, 토글로 레이더 전환 가능
+      let activeMobileChartIdx = 0;
+      let activeCharts = [];
+
+      // 선생님 전용 학부모 화면 미리보기 상태
+      let isTeacherPreviewMode = false;
+      let teacherPreviewPw = "";
+      let teacherPreviewStudents = [];
+      let previewMobileSim = false;
+
+      function applyBrandConfig_(cfg) {
+        if (cfg) appConfig = Object.assign(appConfig, cfg);
+        document.getElementById("brandChip").textContent = appConfig.centerName;
+        document.getElementById("hubBrandChip").textContent = appConfig.centerName;
+        document.getElementById("attCenterName").textContent = appConfig.centerName;
+        document.getElementById("loginTitle").textContent = appConfig.reportSubtitle + " · 출석부";
+        document.getElementById("loginSubtitle").textContent = appConfig.loginSubtitle;
+        document.getElementById("initialPwHint").textContent = appConfig.initialPwHint;
+        document.getElementById("rCenterName").textContent = appConfig.centerName;
+        document.getElementById("hubLabelRep").textContent = appConfig.reportSubtitle;
+        document.getElementById("hubSegRep").textContent = appConfig.reportSubtitle;
+      }
+      applyBrandConfig_(appConfig);
+
+      // HUD 로딩 진행률 컨트롤러 상태
+      let hudTimer = null;
+      let hudPct = 0;
+
+      // 글자 크기 조절 + 저장 (성적표 · 출석부 양쪽 버튼 동기화)
+      function setFontScale(mode) {
+        const m = (mode === "sm" || mode === "lg") ? mode : "md";
+        document.body.classList.remove("fs-sm", "fs-md", "fs-lg");
+        document.body.classList.add("fs-" + m);
+        ["fsSm", "attFsSm"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("active", m === "sm");
+        });
+        ["fsMd", "attFsMd"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("active", m === "md");
+        });
+        ["fsLg", "attFsLg"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("active", m === "lg");
+        });
+        try { localStorage.setItem("sci_parent_fs_v1", m); } catch (e) {}
+      }
+      (function restoreFontScale_() {
+        try {
+          const saved = localStorage.getItem("sci_parent_fs_v1");
+          if (saved) setFontScale(saved);
+        } catch (e) {}
+      })();
+
+      function jumpToSection(elId, btn) {
+        document.querySelectorAll("#mobileQuickNav .mqn-btn").forEach(function(b) {
+          b.classList.toggle("active", b === btn);
+        });
+        const target = document.getElementById(elId);
+        if (target && typeof target.scrollIntoView === "function") {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      // HUD 로딩 진행률 컨트롤러
+      function showHud(text, stage) {
+        clearInterval(hudTimer);
+        hudPct = 10;
+        document.getElementById("loadingText").textContent = text || "데이터를 불러오는 중입니다...";
+        document.getElementById("loadingStage").textContent = stage || "서버 연결";
+        document.getElementById("progressFill").style.width = "10%";
+        document.getElementById("progressText").textContent = "10%";
+        document.getElementById("loadingOverlay").style.display = "flex";
+        hudTimer = setInterval(function() {
+          if (hudPct < 88) {
+            hudPct += Math.max(1, Math.round((90 - hudPct) * 0.14));
+            document.getElementById("progressFill").style.width = hudPct + "%";
+            document.getElementById("progressText").textContent = hudPct + "%";
+          }
+        }, 120);
+      }
+      function hideHud(success) {
+        clearInterval(hudTimer);
+        if (success) {
+          document.getElementById("progressFill").style.width = "100%";
+          document.getElementById("progressText").textContent = "100%";
+          setTimeout(function() { document.getElementById("loadingOverlay").style.display = "none"; }, 180);
+        } else {
+          document.getElementById("loadingOverlay").style.display = "none";
+        }
+      }
+
+      function escHtml_(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function isSafeHttpUrl_(u) {
+        return /^https?:\/\/[^\s"'<>]+$/i.test(String(u || "").trim());
+      }
+
+      function getStatusPillClass_(st) {
+        const s = String(st || "").replace(/\s+/g, "");
+        if (s === "출석") return "asp-출석";
+        if (s === "지각") return "asp-지각";
+        if (s.indexOf("조퇴") !== -1) return "asp-조퇴";
+        if (s.indexOf("결석") !== -1) return "asp-결석";
+        if (s.indexOf("보강완료") !== -1) return "asp-보강완료";
+        if (s.indexOf("영상") !== -1 || s.indexOf("보강") !== -1) return "asp-영상보강";
+        return "asp-출석";
+      }
+
+      function showLoginErr_(msg) {
+        const el = document.getElementById("loginErrorMsg");
+        if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      function togglePwBox() {
+        const box = document.getElementById("pwChangeBox");
+        box.style.display = (box.style.display === "block") ? "none" : "block";
+      }
+
+      function updateHubHomeMeta_() {
+        if (!currentStudent) return;
+        const att = studentAttendance || {
+          totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
+          absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
+        };
+        const stuMetaParts = [];
+        if (currentStudent.school) stuMetaParts.push(currentStudent.school);
+        if (currentStudent.grade) stuMetaParts.push(formatGradeLabel_(currentStudent.grade));
+        if (currentStudent.erp) stuMetaParts.push("ERP " + currentStudent.erp);
+
+        document.getElementById("hubStuName").textContent = currentStudent.name || "학생";
+        document.getElementById("hubStuMeta").textContent = stuMetaParts.join(" · ") || "학생 포털";
+        document.getElementById("hubNavStuBadge").textContent = (currentStudent.name || "") + (currentStudent.school ? (" (" + currentStudent.school + ")") : "");
+
+        const vidCnt = Number(att.videoAvailableCount) || 0;
+        const absAllCnt = (Number(att.absentCount) || 0) + (Number(att.earlyLeaveCount) || 0) + (Number(att.makeupCount) || 0);
+        const attBadge = document.getElementById("hubBadgeAtt");
+        const attDot = document.getElementById("hubSegAttDot");
+        if (vidCnt > 0) {
+          attBadge.textContent = "영상 " + vidCnt;
+          attBadge.style.display = "inline-block";
+          attDot.style.display = "inline-block";
+          document.getElementById("hubDescAtt").textContent = "시청 가능한 보강 영상 " + vidCnt + "건";
+        } else if (absAllCnt > 0) {
+          attBadge.textContent = "결석 " + absAllCnt;
+          attBadge.style.display = "inline-block";
+          attDot.style.display = "none";
+          document.getElementById("hubDescAtt").textContent = "출석 기록 " + (att.totalDays || 0) + "일 · 영상 대기";
+        } else {
+          attBadge.style.display = "none";
+          attDot.style.display = "none";
+          document.getElementById("hubDescAtt").textContent = (att.totalDays > 0)
+            ? ("출석 " + att.presentCount + "일 / 총 " + att.totalDays + "일")
+            : "출결 현황 · 결석일 보강 영상";
+        }
+
+        const testedExamCnt = studentExams.filter(function(ex) { return ex.student && !ex.student.isAbsent; }).length;
+        const repBadge = document.getElementById("hubBadgeRep");
+        if (studentExams.length > 0) {
+          repBadge.textContent = studentExams.length + "과목";
+          repBadge.style.display = "inline-block";
+          document.getElementById("hubDescRep").textContent = testedExamCnt > 0
+            ? ("응시 완료 " + testedExamCnt + "회 · 상세 분석")
+            : "등록된 시험 " + studentExams.length + "과목";
+        } else {
+          repBadge.style.display = "none";
+          document.getElementById("hubDescRep").textContent = "단원 성취도 · 문항 분석 차트";
+        }
+      }
+
+      function openHubHome_() {
+        closeInlineMedia(true);
+        currentHubView = "home";
+        updateHubHomeMeta_();
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("hubSubNav").style.display = "none";
+        document.getElementById("attendanceView").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("hubHomeBox").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function openHubApp(appName) {
+        if (!currentStudent) return;
+        const target = (appName === "attendance") ? "attendance" : "report";
+        if (target !== "attendance") closeInlineMedia(true);
+        currentHubView = target;
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("hubHomeBox").style.display = "none";
+        document.getElementById("hubSubNav").style.display = "block";
+        document.getElementById("hubSegAtt").classList.toggle("active", target === "attendance");
+        document.getElementById("hubSegRep").classList.toggle("active", target === "report");
+
+        if (target === "attendance") {
+          document.getElementById("dashboard").style.display = "none";
+          document.getElementById("attendanceView").style.display = "block";
+          renderAttendanceView_();
+        } else {
+          document.getElementById("attendanceView").style.display = "none";
+          document.getElementById("dashboard").style.display = "block";
+          if (studentExams.length > 0) {
+            renderSelectedExam_(studentExams[currentExamIndex]);
+            requestAnimationFrame(function() {
+              activeCharts.forEach(function(c) { try { c.resize(); } catch (e) {} });
+            });
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      function populateAttendanceFilter_() {
+        const sel = document.getElementById("attClassFilter");
+        sel.innerHTML = "";
+        const recs = (studentAttendance && Array.isArray(studentAttendance.records)) ? studentAttendance.records : [];
+        const classSet = {};
+        const classes = [];
+        recs.forEach(function(r) {
+          const nm = String(r.className || "").trim();
+          if (nm && !classSet[nm]) {
+            classSet[nm] = true;
+            classes.push(nm);
+          }
+        });
+        const allOpt = document.createElement("option");
+        allOpt.value = "__ALL__";
+        allOpt.textContent = "전체 반/과목 (" + recs.length + "건)";
+        sel.appendChild(allOpt);
+        classes.forEach(function(cls) {
+          const opt = document.createElement("option");
+          opt.value = cls;
+          opt.textContent = cls;
+          sel.appendChild(opt);
+        });
+        selectedAttClass = "__ALL__";
+        attCalYear = null;
+        attCalMonth = null;
+        attCalSelectedDate = "";
+        sel.value = "__ALL__";
+      }
+
+      function onAttClassFilterChange() {
+        closeInlineMedia(true);
+        selectedAttClass = document.getElementById("attClassFilter").value || "__ALL__";
+        attCalYear = null;
+        attCalMonth = null;
+        attCalSelectedDate = "";
+        renderAttendanceView_();
+      }
+
+      // ★ 인라인 영상 · 교안 미니 플레이어 유틸 (유튜브 · 드라이브 · 비메오 · MP4 자동 변환)
+      function parseYoutubeStartSec_(rawUrl) {
+        const m = String(rawUrl || "").match(/[?&#](?:t|start)=([0-9hms]+)/i);
+        if (!m) return 0;
+        const token = m[1].toLowerCase();
+        if (/^\d+$/.test(token)) return parseInt(token, 10) || 0;
+        let sec = 0;
+        const h = token.match(/(\d+)h/);
+        const min = token.match(/(\d+)m/);
+        const s = token.match(/(\d+)s/);
+        if (h) sec += parseInt(h[1], 10) * 3600;
+        if (min) sec += parseInt(min[1], 10) * 60;
+        if (s) sec += parseInt(s[1], 10);
+        return sec;
+      }
+
+      function buildVideoEmbedSpec_(rawUrl) {
+        const raw = String(rawUrl || "").trim();
+        if (!raw) return { embedUrl: "", isDirectMedia: false, provider: "unknown" };
+
+        if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(raw)) {
+          return { embedUrl: raw, isDirectMedia: true, provider: "file" };
+        }
+
+        let ytId = "";
+        let ytList = "";
+        const listMatch = raw.match(/[?&]list=([A-Za-z0-9_-]+)/);
+        if (listMatch) ytList = listMatch[1];
+
+        const shortMatch = raw.match(/youtu\.be\/([A-Za-z0-9_-]{6,32})/i);
+        const watchMatch = raw.match(/youtube(?:-nocookie)?\.com\/watch\?[^#]*v=([A-Za-z0-9_-]{6,32})/i);
+        const pathMatch = raw.match(/youtube(?:-nocookie)?\.com\/(?:embed|live|shorts|v)\/([A-Za-z0-9_-]{6,32})/i);
+        if (shortMatch) ytId = shortMatch[1];
+        else if (watchMatch) ytId = watchMatch[1];
+        else if (pathMatch) ytId = pathMatch[1];
+
+        if (ytId) {
+          const startSec = parseYoutubeStartSec_(raw);
+          const qs = ["autoplay=1", "rel=0", "playsinline=1", "modestbranding=1"];
+          if (ytList) qs.push("list=" + encodeURIComponent(ytList));
+          if (startSec > 0) qs.push("start=" + startSec);
+          return {
+            embedUrl: "https://www.youtube.com/embed/" + encodeURIComponent(ytId) + "?" + qs.join("&"),
+            isDirectMedia: false,
+            provider: "youtube"
+          };
+        }
+
+        if (ytList && /youtube(?:-nocookie)?\.com\/playlist/i.test(raw)) {
+          return {
+            embedUrl: "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(ytList) + "&autoplay=1&rel=0&playsinline=1",
+            isDirectMedia: false,
+            provider: "youtube"
+          };
+        }
+
+        const driveMatch = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i) || raw.match(/drive\.google\.com\/open\?[^#]*id=([A-Za-z0-9_-]+)/i);
+        if (driveMatch) {
+          return {
+            embedUrl: "https://drive.google.com/file/d/" + encodeURIComponent(driveMatch[1]) + "/preview",
+            isDirectMedia: false,
+            provider: "gdrive"
+          };
+        }
+
+        const vimeoMatch = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+        if (vimeoMatch) {
+          return {
+            embedUrl: "https://player.vimeo.com/video/" + encodeURIComponent(vimeoMatch[1]) + "?autoplay=1",
+            isDirectMedia: false,
+            provider: "vimeo"
+          };
+        }
+
+        return { embedUrl: raw, isDirectMedia: false, provider: "iframe" };
+      }
+
+      function buildHandoutEmbedUrl_(rawUrl) {
+        const raw = String(rawUrl || "").trim();
+        if (!raw) return "";
+        const gd = raw.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i) || raw.match(/drive\.google\.com\/open\?[^#]*id=([A-Za-z0-9_-]+)/i);
+        if (gd) return "https://drive.google.com/file/d/" + encodeURIComponent(gd[1]) + "/preview";
+        return raw;
+      }
+
+      function isInlineNativeFs_() {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+        const box = document.getElementById("sciInlinePlayerBox");
+        return Boolean(fsEl && box && (fsEl === box || box.contains(fsEl)));
+      }
+
+      function syncInlineFullscreenUi_() {
+        const box = document.getElementById("sciInlinePlayerBox");
+        const nativeFs = isInlineNativeFs_();
+        const isFs = Boolean(nativeFs || inlinePseudoFs);
+        if (box) {
+          box.classList.toggle("is-pseudo-fullscreen", Boolean(inlinePseudoFs && !nativeFs));
+        }
+        if (!isFs && document.body && document.body.style.overflow === "hidden") {
+          document.body.style.overflow = "";
+        }
+        const lbl = document.getElementById("sciInlineFsLabel");
+        if (lbl) lbl.textContent = isFs ? "전체화면 종료" : "전체화면";
+      }
+
+      document.addEventListener("fullscreenchange", syncInlineFullscreenUi_);
+      document.addEventListener("webkitfullscreenchange", syncInlineFullscreenUi_);
+      document.addEventListener("keydown", function(ev) {
+        if (ev.key === "Escape" && inlinePseudoFs) {
+          inlinePseudoFs = false;
+          syncInlineFullscreenUi_();
+        }
+      });
+
+      function closeInlineMedia(silent) {
+        if (isInlineNativeFs_()) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (exitFn) {
+            try { exitFn.call(document); } catch (e) {}
+          }
+        }
+        inlinePseudoFs = false;
+        if (document.body && document.body.style.overflow === "hidden") {
+          document.body.style.overflow = "";
+        }
+        activeInlineMedia = null;
+        if (!silent) syncInlinePlayerDom_(false);
+      }
+
+      function toggleInlineVideo(slotId, urlIdx, keepOpenAndScroll) {
+        const slot = attVideoSlots[slotId];
+        if (!slot || !Array.isArray(slot.urls) || !slot.urls.length) return;
+        const idx = Math.max(0, Math.min(slot.urls.length - 1, Number(urlIdx) || 0));
+
+        if (!keepOpenAndScroll && activeInlineMedia && activeInlineMedia.kind === "video" && activeInlineMedia.slotId === slotId && activeInlineMedia.idx === idx) {
+          closeInlineMedia(false);
+          return;
+        }
+
+        const rawUrl = slot.urls[idx];
+        const spec = buildVideoEmbedSpec_(rawUrl);
+        activeInlineMedia = {
+          kind: "video",
+          slotId: slotId,
+          idx: idx,
+          rawUrl: rawUrl,
+          embedUrl: spec.embedUrl,
+          isDirectMedia: spec.isDirectMedia,
+          provider: spec.provider
+        };
+        syncInlinePlayerDom_(true);
+      }
+
+      function toggleInlineHandout(slotId, hIdx) {
+        const slot = attVideoSlots[slotId];
+        if (!slot || !Array.isArray(slot.handouts) || !slot.handouts.length) return;
+        const idx = Math.max(0, Math.min(slot.handouts.length - 1, Number(hIdx) || 0));
+
+        if (activeInlineMedia && activeInlineMedia.kind === "handout" && activeInlineMedia.slotId === slotId && activeInlineMedia.idx === idx) {
+          closeInlineMedia(false);
+          return;
+        }
+
+        const rawUrl = slot.handouts[idx];
+        activeInlineMedia = {
+          kind: "handout",
+          slotId: slotId,
+          idx: idx,
+          rawUrl: rawUrl,
+          embedUrl: buildHandoutEmbedUrl_(rawUrl),
+          isDirectMedia: false,
+          provider: "handout"
+        };
+        syncInlinePlayerDom_(true);
+      }
+
+      function switchInlineMediaPart(idx) {
+        if (!activeInlineMedia) return;
+        if (activeInlineMedia.kind === "handout") {
+          toggleInlineHandout(activeInlineMedia.slotId, idx);
+        } else {
+          toggleInlineVideo(activeInlineMedia.slotId, idx, true);
+        }
+      }
+
+      function toggleInlineVideoWide() {
+        inlineVideoWide = !inlineVideoWide;
+        try { localStorage.setItem("sci_vid_wide_v1", inlineVideoWide ? "1" : "0"); } catch (e) {}
+        const box = document.getElementById("sciInlinePlayerBox");
+        if (box) box.classList.toggle("is-wide", inlineVideoWide);
+        const wBtn = document.getElementById("sciInlineWideBtn");
+        if (wBtn) wBtn.textContent = inlineVideoWide ? "기본 크기" : "크게 보기";
+      }
+
+      function toggleInlineVideoFullscreen() {
+        const box = document.getElementById("sciInlinePlayerBox");
+        if (!box) return;
+
+        if (isInlineNativeFs_()) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (exitFn) { try { exitFn.call(document); } catch (e) {} }
+          inlinePseudoFs = false;
+          syncInlineFullscreenUi_();
+          return;
+        }
+        if (inlinePseudoFs) {
+          inlinePseudoFs = false;
+          syncInlineFullscreenUi_();
+          return;
+        }
+
+        const reqFn = box.requestFullscreen || box.webkitRequestFullscreen || box.msRequestFullscreen;
+        if (reqFn) {
+          try {
+            const res = reqFn.call(box);
+            if (res && typeof res.then === "function") {
+              res.then(function() {
+                syncInlineFullscreenUi_();
+              }).catch(function() {
+                inlinePseudoFs = true;
+                if (document.body) document.body.style.overflow = "hidden";
+                syncInlineFullscreenUi_();
+              });
+              return;
+            }
+            syncInlineFullscreenUi_();
+            return;
+          } catch (e) {}
+        }
+
+        inlinePseudoFs = true;
+        if (document.body) document.body.style.overflow = "hidden";
+        syncInlineFullscreenUi_();
+      }
+
+      function syncInlinePlayerDom_(autoScroll) {
+        const act = activeInlineMedia;
+        const cards = document.querySelectorAll("#attVideoCards .vid-card");
+        let openedBox = null;
+
+        cards.forEach(function(cardEl) {
+          const sId = cardEl.getAttribute("data-vid-slot") || "";
+          const isCardActive = Boolean(act && act.slotId === sId && attVideoSlots[sId]);
+          cardEl.classList.toggle("is-playing", isCardActive);
+
+          cardEl.querySelectorAll(".btn-watch-video").forEach(function(btn) {
+            const bIdx = Number(btn.getAttribute("data-vid-idx") || 0);
+            const total = Number(btn.getAttribute("data-vid-total") || 1);
+            const isOn = isCardActive && act.kind === "video" && act.idx === bIdx;
+            btn.classList.toggle("is-active", isOn);
+            btn.textContent = total > 1
+              ? (isOn ? ("▲ 보강 영상 " + (bIdx + 1) + " 접기") : ("▶ 보강 영상 " + (bIdx + 1) + " 보기"))
+              : (isOn ? "▲ 수업 영상 접기" : "▶ 수업 영상 보기");
+          });
+
+          cardEl.querySelectorAll(".btn-handout-link").forEach(function(btn) {
+            const hIdx = Number(btn.getAttribute("data-ho-idx") || 0);
+            const total = Number(btn.getAttribute("data-ho-total") || 1);
+            const isOn = isCardActive && act.kind === "handout" && act.idx === hIdx;
+            btn.classList.toggle("is-active", isOn);
+            btn.textContent = total > 1
+              ? (isOn ? ("▲ 교안 " + (hIdx + 1) + " 접기") : ("📄 교안 " + (hIdx + 1) + " 보기"))
+              : (isOn ? "▲ 교안 접기" : "📄 교안 · 자료 보기");
+          });
+
+          const mount = cardEl.querySelector(".ip-mount");
+          if (!mount) return;
+          if (!isCardActive) {
+            if (mount.innerHTML) mount.innerHTML = "";
+            return;
+          }
+
+          const slot = attVideoSlots[sId];
+          const embedKey = sId + "::" + act.kind + "::" + act.idx + "::" + act.embedUrl;
+          const existingFrame = mount.querySelector(".ip-active-frame");
+          if (existingFrame && existingFrame.getAttribute("data-embed-key") === embedKey) {
+            openedBox = mount.querySelector("#sciInlinePlayerBox");
+            syncInlineFullscreenUi_();
+            return;
+          }
+
+          const fsIconSvg =
+            "<svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" +
+              "<polyline points='15 3 21 3 21 9'/><polyline points='9 21 3 21 3 15'/>" +
+              "<line x1='21' y1='3' x2='14' y2='10'/><line x1='3' y1='21' x2='10' y2='14'/>" +
+            "</svg>";
+
+          if (act.kind === "handout") {
+            let hoParts = "";
+            if (slot.handouts.length > 1) {
+              hoParts = "<div class='ip-parts'>" + slot.handouts.map(function(_, pIdx) {
+                return "<button type='button' class='ip-part-btn" + (pIdx === act.idx ? " active" : "") + "' onclick=\"switchInlineMediaPart(" + pIdx + ")\">교안 " + (pIdx + 1) + "</button>";
+              }).join("") + "</div>";
+            }
+            mount.innerHTML =
+              "<div id='sciInlinePlayerBox' class='inline-player" + (inlineVideoWide ? " is-wide" : "") + (inlinePseudoFs ? " is-pseudo-fullscreen" : "") + "'>" +
+                "<div class='ip-bar'>" +
+                  "<div class='ip-info'>" +
+                    "<span class='ip-live-dot handout'></span>" +
+                    "<span class='ip-title'>📄 수업 교안 · 자료</span>" +
+                    "<span class='ip-sub'>· " + escHtml_(slot.title) + "</span>" +
+                    hoParts +
+                  "</div>" +
+                  "<div class='ip-actions'>" +
+                    "<button type='button' id='sciInlineWideBtn' class='ip-btn ip-wide-btn' onclick='toggleInlineVideoWide()'>" + (inlineVideoWide ? "기본 크기" : "크게 보기") + "</button>" +
+                    "<button type='button' class='ip-btn primary' onclick='toggleInlineVideoFullscreen()'>" + fsIconSvg + "<span id='sciInlineFsLabel'>전체화면</span></button>" +
+                    "<a class='ip-btn' href='" + escHtml_(act.rawUrl) + "' target='_blank' rel='noopener noreferrer'>새 창 ↗</a>" +
+                    "<button type='button' class='ip-btn' onclick='closeInlineMedia()'>닫기 ✕</button>" +
+                  "</div>" +
+                "</div>" +
+                "<div class='ip-doc-body'>" +
+                  "<iframe class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' src='" + escHtml_(act.embedUrl) + "' title='수업 교안 미리보기'></iframe>" +
+                "</div>" +
+              "</div>";
+            openedBox = mount.querySelector("#sciInlinePlayerBox");
+            syncInlineFullscreenUi_();
+            return;
+          }
+
+          let partsHtml = "";
+          if (slot.urls.length > 1) {
+            partsHtml = "<div class='ip-parts'>" + slot.urls.map(function(_, pIdx) {
+              return "<button type='button' class='ip-part-btn" + (pIdx === act.idx ? " active" : "") + "' onclick=\"switchInlineMediaPart(" + pIdx + ")\">영상 " + (pIdx + 1) + "</button>";
+            }).join("") + "</div>";
+          }
+
+          const mediaHtml = act.isDirectMedia
+            ? "<video class='ip-media-frame ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' src='" + escHtml_(act.embedUrl) + "' controls autoplay playsinline></video>"
+            : "<iframe class='ip-media-frame ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' src='" + escHtml_(act.embedUrl) + "' title='" + escHtml_(slot.title + " 보강영상") + "' allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen></iframe>";
+
+          const fallbackNewTab = (act.provider === "iframe")
+            ? "<a class='ip-btn' href='" + escHtml_(act.rawUrl) + "' target='_blank' rel='noopener noreferrer'>새 창 ↗</a>"
+            : "";
+
+          mount.innerHTML =
+            "<div id='sciInlinePlayerBox' class='inline-player" + (inlineVideoWide ? " is-wide" : "") + (inlinePseudoFs ? " is-pseudo-fullscreen" : "") + "'>" +
+              "<div class='ip-bar'>" +
+                "<div class='ip-info'>" +
+                  "<span class='ip-live-dot'></span>" +
+                  "<span class='ip-title'>" + escHtml_(slot.title) + "</span>" +
+                  (slot.subtitle ? "<span class='ip-sub'>· " + escHtml_(slot.subtitle) + "</span>" : "") +
+                  partsHtml +
+                "</div>" +
+                "<div class='ip-actions'>" +
+                  "<button type='button' id='sciInlineWideBtn' class='ip-btn ip-wide-btn' onclick='toggleInlineVideoWide()'>" + (inlineVideoWide ? "기본 크기" : "크게 보기") + "</button>" +
+                  "<button type='button' class='ip-btn primary' onclick='toggleInlineVideoFullscreen()'>" + fsIconSvg + "<span id='sciInlineFsLabel'>전체화면</span></button>" +
+                  fallbackNewTab +
+                  "<button type='button' class='ip-btn' onclick='closeInlineMedia()'>닫기 ✕</button>" +
+                "</div>" +
+              "</div>" +
+              "<div class='ip-body'>" +
+                "<div class='ip-frame-wrap'>" + mediaHtml + "</div>" +
+              "</div>" +
+            "</div>";
+
+          openedBox = mount.querySelector("#sciInlinePlayerBox");
+          syncInlineFullscreenUi_();
+        });
+
+        if (autoScroll && openedBox && !isInlineNativeFs_() && !inlinePseudoFs) {
+          requestAnimationFrame(function() {
+            const rect = openedBox.getBoundingClientRect();
+            const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+            if (rect.top < 64 || rect.bottom > vh - 12) {
+              openedBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          });
+        }
+      }
+
+      function normalizeAttDateKey_(raw) {
+        const m = String(raw || "").trim().match(/^(\d{4})[-./\s]+(\d{1,2})[-./\s]+(\d{1,2})/);
+        if (!m) return "";
+        const y = parseInt(m[1], 10);
+        const mo = parseInt(m[2], 10);
+        const d = parseInt(m[3], 10);
+        if (!isFinite(y) || mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+        return y + "-" + (mo < 10 ? "0" + mo : String(mo)) + "-" + (d < 10 ? "0" + d : String(d));
+      }
+
+      function getAttCalStatusInfo_(st) {
+        const s = String(st || "").replace(/\s+/g, "");
+        if (s.indexOf("결석") !== -1) return { key: "absent", shortLabel: "결석", priority: 6 };
+        if (s.indexOf("조퇴") !== -1) return { key: "early", shortLabel: "조퇴", priority: 5 };
+        if (s === "지각") return { key: "late", shortLabel: "지각", priority: 4 };
+        if (s.indexOf("보강완료") !== -1) return { key: "done", shortLabel: "완료", priority: 2 };
+        if (s.indexOf("영상") !== -1 || s.indexOf("보강") !== -1) return { key: "video", shortLabel: "보강", priority: 3 };
+        return { key: "present", shortLabel: "출석", priority: 1 };
+      }
+
+      function stepAttCalMonth(delta) {
+        if (attCalYear === null || attCalMonth === null) {
+          const now = new Date();
+          attCalYear = now.getFullYear();
+          attCalMonth = now.getMonth() + 1;
+        }
+        let m = attCalMonth + delta;
+        let y = attCalYear;
+        while (m < 1) { m += 12; y -= 1; }
+        while (m > 12) { m -= 12; y += 1; }
+        attCalYear = y;
+        attCalMonth = m;
+        attCalSelectedDate = "";
+        renderAttendanceView_();
+      }
+
+      function jumpAttCalMonth(ym) {
+        const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
+        if (!m) return;
+        attCalYear = parseInt(m[1], 10);
+        attCalMonth = parseInt(m[2], 10);
+        attCalSelectedDate = "";
+        renderAttendanceView_();
+      }
+
+      function onAttCalDateClick(isoDate) {
+        if (!isoDate) return;
+        attCalSelectedDate = (attCalSelectedDate === isoDate) ? "" : isoDate;
+        renderAttendanceView_();
+      }
+
+      function clearAttCalDateFilter() {
+        attCalSelectedDate = "";
+        renderAttendanceView_();
+      }
+
+      function renderAttendanceCalendar_(recs) {
+        const card = document.getElementById("attCalendarCard");
+        if (!card) return;
+
+        const byDate = {};
+        const monthCounts = {};
+        recs.forEach(function(r) {
+          const iso = normalizeAttDateKey_(r.date);
+          if (!iso) return;
+          if (!byDate[iso]) byDate[iso] = [];
+          byDate[iso].push(r);
+          const ym = iso.slice(0, 7);
+          monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+        });
+
+        const monthKeys = Object.keys(monthCounts).sort();
+        const latestYm = monthKeys.length ? monthKeys[monthKeys.length - 1] : "";
+
+        const now = new Date();
+        const todayY = now.getFullYear();
+        const todayM = now.getMonth() + 1;
+        const todayD = now.getDate();
+        const todayYm = todayY + "-" + (todayM < 10 ? "0" + todayM : String(todayM));
+        const todayIso = todayYm + "-" + (todayD < 10 ? "0" + todayD : String(todayD));
+
+        if (attCalYear === null || attCalMonth === null) {
+          const initYm = latestYm || todayYm;
+          attCalYear = parseInt(initYm.slice(0, 4), 10);
+          attCalMonth = parseInt(initYm.slice(5, 7), 10);
+        }
+
+        const curYm = attCalYear + "-" + (attCalMonth < 10 ? "0" + attCalMonth : String(attCalMonth));
+
+        // 현재 달 요약 카운트
+        let mTotal = 0;
+        let mPresent = 0;
+        let mAlert = 0;
+        Object.keys(byDate).forEach(function(iso) {
+          if (iso.slice(0, 7) !== curYm) return;
+          byDate[iso].forEach(function(r) {
+            mTotal++;
+            const info = getAttCalStatusInfo_(r.status);
+            if (info.key === "present" || info.key === "done") mPresent++;
+            else mAlert++;
+          });
+        });
+
+        const mSummaryTxt = mTotal > 0
+          ? ("이달 " + mTotal + "회 · 출석 " + mPresent + (mAlert > 0 ? (" · 기타 " + mAlert) : ""))
+          : "이달 출결 기록 없음";
+
+        let jumpBtnHtml = "";
+        if (latestYm && latestYm !== curYm) {
+          jumpBtnHtml = "<button type=\"button\" class=\"att-cal-jump-btn\" onclick=\"jumpAttCalMonth('" + latestYm + "')\">최근 수업월</button>";
+        } else if (todayYm !== curYm) {
+          jumpBtnHtml = "<button type=\"button\" class=\"att-cal-jump-btn\" onclick=\"jumpAttCalMonth('" + todayYm + "')\">오늘</button>";
+        }
+
+        let monthPillsHtml = "";
+        if (monthKeys.length > 0) {
+          monthPillsHtml = "<div class=\"att-cal-month-pills\">" +
+            monthKeys.slice(-8).map(function(ym) {
+              const act = ym === curYm ? " active" : "";
+              const lbl = ym.replace("-", ".") + " (" + monthCounts[ym] + ")";
+              return "<button type=\"button\" class=\"att-cal-mpill" + act + "\" onclick=\"jumpAttCalMonth('" + ym + "')\">" + lbl + "</button>";
+            }).join("") +
+          "</div>";
+        }
+
+        const firstDow = new Date(attCalYear, attCalMonth - 1, 1).getDay();
+        const daysInMonth = new Date(attCalYear, attCalMonth, 0).getDate();
+        const prevMonthLastDay = new Date(attCalYear, attCalMonth - 1, 0).getDate();
+        const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+
+        let cellsHtml = "";
+        for (let idx = 0; idx < totalCells; idx++) {
+          const dow = idx % 7;
+          const dayNum = idx - firstDow + 1;
+          const isSun = (dow === 0);
+          const isSat = (dow === 6);
+
+          if (dayNum < 1) {
+            const prevD = prevMonthLastDay + dayNum;
+            cellsHtml += "<div class=\"att-cal-cell is-out" + (isSun ? " is-sun" : (isSat ? " is-sat" : "")) + "\">" +
+              "<div class=\"att-cal-day-top\"><span class=\"att-cal-day-num\">" + prevD + "</span></div></div>";
+            continue;
+          }
+          if (dayNum > daysInMonth) {
+            const nextD = dayNum - daysInMonth;
+            cellsHtml += "<div class=\"att-cal-cell is-out" + (isSun ? " is-sun" : (isSat ? " is-sat" : "")) + "\">" +
+              "<div class=\"att-cal-day-top\"><span class=\"att-cal-day-num\">" + nextD + "</span></div></div>";
+            continue;
+          }
+
+          const iso = curYm + "-" + (dayNum < 10 ? "0" + dayNum : String(dayNum));
+          const dayRecs = byDate[iso] || [];
+          const isToday = (iso === todayIso);
+          const isSelected = (attCalSelectedDate === iso);
+
+          let cellCls = "att-cal-cell is-cur";
+          if (isSun) cellCls += " is-sun";
+          else if (isSat) cellCls += " is-sat";
+          if (isToday) cellCls += " is-today";
+          if (isSelected) cellCls += " is-selected";
+
+          if (dayRecs.length === 0) {
+            cellsHtml += "<div class=\"" + cellCls + "\">" +
+              "<div class=\"att-cal-day-top\">" +
+                "<span class=\"att-cal-day-num\">" + dayNum + "</span>" +
+                (isToday ? "<span class=\"att-cal-today-tag\">오늘</span>" : "") +
+              "</div></div>";
+            continue;
+          }
+
+          // 대표 상태(결석 > 조퇴 > 지각 > 영상보강 > 보강완료 > 출석)
+          let primaryInfo = getAttCalStatusInfo_(dayRecs[0].status);
+          let hasVid = false;
+          dayRecs.forEach(function(r) {
+            const info = getAttCalStatusInfo_(r.status);
+            if (info.priority > primaryInfo.priority) primaryInfo = info;
+            if (r.videoAllowed && (r.videoUrls || []).some(isSafeHttpUrl_)) hasVid = true;
+          });
+          cellCls += " has-rec st-" + primaryInfo.key;
+
+          const visibleChips = dayRecs.slice(0, 2).map(function(r) {
+            const info = getAttCalStatusInfo_(r.status);
+            const clsNm = String(r.className || "").trim();
+            return "<span class=\"att-cal-chip st-" + info.key + "\">" +
+              "<span>" + escHtml_(info.shortLabel) + "</span>" +
+              (clsNm ? "<span class=\"att-cal-cls-txt\">" + escHtml_(clsNm) + "</span>" : "") +
+            "</span>";
+          }).join("");
+          const extraHtml = dayRecs.length > 2
+            ? ("<span style=\"font-size:9.5px; font-weight:800; color:var(--slate-500);\">+" + (dayRecs.length - 2) + "건</span>")
+            : "";
+
+          const titleTip = dayRecs.map(function(r) {
+            return (r.status || "출석") + (r.className ? (" · " + r.className) : "");
+          }).join(" / ");
+
+          cellsHtml += "<button type=\"button\" class=\"" + cellCls + "\" title=\"" + escHtml_(iso + " : " + titleTip) + "\" onclick=\"onAttCalDateClick('" + iso + "')\">" +
+            "<div class=\"att-cal-day-top\">" +
+              "<span class=\"att-cal-day-num\">" + dayNum + "</span>" +
+              (hasVid ? "<span class=\"att-cal-vid-dot\" title=\"보강 영상 있음\">▶</span>" : (isToday ? "<span class=\"att-cal-today-tag\">오늘</span>" : "")) +
+            "</div>" +
+            "<div class=\"att-cal-chips\">" + visibleChips + extraHtml + "</div>" +
+          "</button>";
+        }
+
+        const dows = [
+          { t: "일", c: "sun" }, { t: "월", c: "" }, { t: "화", c: "" },
+          { t: "수", c: "" }, { t: "목", c: "" }, { t: "금", c: "" }, { t: "토", c: "sat" }
+        ];
+        const dowHtml = "<div class=\"att-cal-dow-row\">" + dows.map(function(d) {
+          return "<div class=\"att-cal-dow" + (d.c ? (" " + d.c) : "") + "\">" + d.t + "</div>";
+        }).join("") + "</div>";
+
+        let selDetailHtml = "";
+        if (attCalSelectedDate && byDate[attCalSelectedDate] && byDate[attCalSelectedDate].length > 0) {
+          const selRecs = byDate[attCalSelectedDate];
+          selDetailHtml =
+            "<div style=\"margin-top:10px; padding:10px 12px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe;\">" +
+              "<div style=\"display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;\">" +
+                "<strong style=\"font-size:12.5px; color:#1e3a8a;\">📌 " + escHtml_(attCalSelectedDate) + " 수업 출결 (" + selRecs.length + "건)</strong>" +
+                "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">선택 해제 ✕</button>" +
+              "</div>" +
+              selRecs.map(function(r) {
+                const info = getAttCalStatusInfo_(r.status);
+                const metaLine = [r.className, r.topic, r.note ? ("메모: " + r.note) : ""].filter(Boolean).join(" · ");
+                return "<div style=\"display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:12px; color:#0f172a; padding:3px 0;\">" +
+                  "<span class=\"att-cal-chip st-" + info.key + "\">" + escHtml_(r.status || "출석") + "</span>" +
+                  "<span style=\"font-weight:700;\">" + escHtml_(metaLine || "과학 수업") + "</span>" +
+                "</div>";
+              }).join("") +
+            "</div>";
+        }
+
+        card.innerHTML =
+          "<div class=\"att-cal-head\">" +
+            "<div class=\"att-cal-nav-row\">" +
+              "<div class=\"att-cal-title\">📅 출결 달력</div>" +
+              "<div class=\"att-cal-nav-grp\">" +
+                "<button type=\"button\" class=\"att-cal-nav-btn\" onclick=\"stepAttCalMonth(-1)\" title=\"이전 달\">◀</button>" +
+                "<span class=\"att-cal-ym-label\">" + attCalYear + "년 " + attCalMonth + "월</span>" +
+                "<button type=\"button\" class=\"att-cal-nav-btn\" onclick=\"stepAttCalMonth(1)\" title=\"다음 달\">▶</button>" +
+              "</div>" +
+              jumpBtnHtml +
+              "<span class=\"att-cal-summary-pill\">" + escHtml_(mSummaryTxt) + "</span>" +
+            "</div>" +
+            "<div class=\"att-cal-legend\">" +
+              "<span class=\"att-cal-leg-item\"><span class=\"att-cal-dot present\"></span>출석</span>" +
+              "<span class=\"att-cal-leg-item\"><span class=\"att-cal-dot late\"></span>지각</span>" +
+              "<span class=\"att-cal-leg-item\"><span class=\"att-cal-dot early\"></span>조퇴</span>" +
+              "<span class=\"att-cal-leg-item\"><span class=\"att-cal-dot absent\"></span>결석</span>" +
+              "<span class=\"att-cal-leg-item\"><span class=\"att-cal-dot video\"></span>영상보강</span>" +
+              "<span class=\"att-cal-leg-item\"><span class=\"att-cal-dot done\"></span>보강완료</span>" +
+            "</div>" +
+          "</div>" +
+          monthPillsHtml +
+          dowHtml +
+          "<div class=\"att-cal-grid\">" + cellsHtml + "</div>" +
+          selDetailHtml +
+          "<div class=\"att-cal-foot-hint\">" +
+            "<span>출결이 표시된 날짜를 누르면 해당 날짜의 상세 내용과 아래 출결 기록이 바로 필터링됩니다.</span>" +
+          "</div>";
+      }
+
+      function renderAttendanceView_() {
+        const att = studentAttendance || {
+          totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
+          absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
+        };
+        const allRecs = Array.isArray(att.records) ? att.records : [];
+        const recs = (selectedAttClass === "__ALL__")
+          ? allRecs
+          : allRecs.filter(function(r) { return String(r.className || "").trim() === selectedAttClass; });
+
+        // 필터 기준 KPI 재계산 (달력 요약과 일관: 보강완료는 출석·보강완료로 집계)
+        let presentC = 0;
+        let lateC = 0;
+        let absentOrMakeupC = 0;
+        let videoAvailC = 0;
+        const eligibleRecs = [];
+
+        recs.forEach(function(r) {
+          const st = String(r.status || "").trim();
+          const calInfo = getAttCalStatusInfo_(st);
+          if (calInfo.key === "present" || calInfo.key === "done") presentC++;
+          else if (calInfo.key === "late") lateC++;
+          else if (r.videoAllowed) absentOrMakeupC++;
+
+          if (r.videoAllowed) {
+            eligibleRecs.push(r);
+            const safeVids = (r.videoUrls || []).filter(isSafeHttpUrl_);
+            if (safeVids.length > 0) videoAvailC++;
+          }
+        });
+
+        document.getElementById("attKpiGrid").innerHTML =
+          "<div class=\"att-kpi-card\"><span class=\"att-kpi-lbl\">전체 수업일</span><span class=\"att-kpi-val\">" + recs.length + "일</span></div>" +
+          "<div class=\"att-kpi-card\"><span class=\"att-kpi-lbl\">출석 · 보강완료</span><span class=\"att-kpi-val ok\">" + presentC + "일</span></div>" +
+          "<div class=\"att-kpi-card\"><span class=\"att-kpi-lbl\">결석 · 조퇴 · 영상보강</span><span class=\"att-kpi-val warn\">" + absentOrMakeupC + "건</span></div>" +
+          "<div class=\"att-kpi-card\"><span class=\"att-kpi-lbl\">시청 가능 영상</span><span class=\"att-kpi-val vid\">" + videoAvailC + "건</span></div>";
+
+        attVideoSlots = {};
+        const slotIdByRecKey = {};
+
+        // 1) 결석·조퇴·보강일 영상 카드 (클릭 시 하단 작은 창 인라인 플레이어 펼침 + 전체화면 확대 지원)
+        const videoWrap = document.getElementById("attVideoCards");
+        if (eligibleRecs.length === 0) {
+          if (recs.length === 0) {
+            videoWrap.innerHTML =
+              "<div class=\"empty-exam-box\" style=\"padding:24px 14px; background:#ffffff;\">아직 등록된 출석 기록이 없습니다.<br>선생님이 출석부에 출결 및 보강 영상을 등록하면 이곳에 자동으로 표시됩니다.</div>";
+          } else {
+            videoWrap.innerHTML =
+              "<div class=\"att-all-good\">🎉 결석 또는 영상 보강 대상 수업이 없습니다. 성실하게 출석하고 있어요!</div>";
+          }
+        } else {
+          let cardsHtml = "";
+          eligibleRecs.forEach(function(r, eIdx) {
+            const slotId = "vid_" + eIdx;
+            const safeVids = (r.videoUrls || []).filter(isSafeHttpUrl_);
+            const safeHandouts = (r.handoutUrls || []).filter(isSafeHttpUrl_);
+            const pillCls = getStatusPillClass_(r.status);
+
+            attVideoSlots[slotId] = {
+              slotId: slotId,
+              title: (r.date || "") + " · " + (r.className || "과학 수업"),
+              subtitle: r.topic || (r.teacher ? ("담당 " + r.teacher) : ""),
+              urls: safeVids,
+              handouts: safeHandouts
+            };
+            slotIdByRecKey[r.date + "|" + (r.className || "")] = slotId;
+
+            const infoParts = [];
+            if (r.topic) infoParts.push("<strong>수업 진도:</strong> " + escHtml_(r.topic));
+            if (r.homework) infoParts.push("<strong>과제:</strong> " + escHtml_(r.homework));
+            if (r.teacher) infoParts.push("<strong>담당:</strong> " + escHtml_(r.teacher));
+            if (r.note) infoParts.push("<strong>비고:</strong> " + escHtml_(r.note));
+            if (r.lessonNote) infoParts.push("<strong>수업 안내:</strong> " + escHtml_(r.lessonNote));
+
+            let btnsHtml = "";
+            if (safeVids.length > 0) {
+              safeVids.forEach(function(_, idx) {
+                const lbl = safeVids.length === 1 ? "▶ 수업 영상 보기" : ("▶ 보강 영상 " + (idx + 1) + " 보기");
+                btnsHtml +=
+                  "<button type=\"button\" class=\"btn-watch-video\" data-vid-idx=\"" + idx + "\" data-vid-total=\"" + safeVids.length + "\" onclick=\"toggleInlineVideo('" + slotId + "'," + idx + ",false)\">" + lbl + "</button>";
+              });
+            } else {
+              btnsHtml += "<span class=\"vid-wait-chip\">⏳ 보강 영상 업로드 대기 중 (등록 시 자동 연결)</span>";
+            }
+            safeHandouts.forEach(function(_, idx) {
+              const hLbl = safeHandouts.length === 1 ? "📄 교안 · 자료 보기" : ("📄 교안 " + (idx + 1) + " 보기");
+              btnsHtml +=
+                "<button type=\"button\" class=\"btn-handout-link\" data-ho-idx=\"" + idx + "\" data-ho-total=\"" + safeHandouts.length + "\" onclick=\"toggleInlineHandout('" + slotId + "'," + idx + ")\">" + hLbl + "</button>";
+            });
+
+            cardsHtml +=
+              "<div class=\"vid-card\" data-vid-slot=\"" + slotId + "\">" +
+                "<div class=\"vid-card-top\">" +
+                  "<span class=\"vid-card-meta\">" + escHtml_(r.date) + " · " + escHtml_(r.className || "과학 수업") + "</span>" +
+                  "<span class=\"att-status-pill " + pillCls + "\">" + escHtml_(r.status) + "</span>" +
+                "</div>" +
+                (infoParts.length > 0 ? "<div class=\"vid-card-info\">" + infoParts.join("<br>") + "</div>" : "") +
+                "<div class=\"vid-btn-row\">" + btnsHtml + "</div>" +
+                "<div class=\"ip-mount\"></div>" +
+              "</div>";
+          });
+          videoWrap.innerHTML = cardsHtml;
+        }
+
+        // 1.5) 월별 시각 출결 달력 렌더
+        renderAttendanceCalendar_(recs);
+
+        // 2) 전체 출결 리스트 (출석/지각 행에는 영상 버튼 절대 미노출 · 달력 날짜 선택 시 연동 필터)
+        const visibleRecs = attCalSelectedDate
+          ? recs.filter(function(r) { return normalizeAttDateKey_(r.date) === attCalSelectedDate; })
+          : recs;
+        const filterWrapEl = document.getElementById("attCalDateFilterWrap");
+        if (filterWrapEl) {
+          filterWrapEl.innerHTML = attCalSelectedDate
+            ? ("<span class=\"att-cal-filter-badge\">📅 " + escHtml_(attCalSelectedDate) +
+               " <button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">전체 보기 ✕</button></span>")
+            : "";
+        }
+        document.getElementById("attRecordCountMeta").textContent = attCalSelectedDate
+          ? ("선택일 " + visibleRecs.length + "건 / 전체 " + recs.length + "건")
+          : ("총 " + recs.length + "건" + (lateC > 0 ? (" · 지각 " + lateC + "회") : ""));
+        const recListEl = document.getElementById("attRecordList");
+        if (visibleRecs.length === 0) {
+          recListEl.innerHTML = "<div class=\"empty-exam-box\" style=\"padding:24px 14px;\">표시할 출결 기록이 없습니다.</div>";
+          return;
+        }
+
+        let listHtml = "";
+        visibleRecs.forEach(function(r) {
+          const pillCls = getStatusPillClass_(r.status);
+          const safeVids = r.videoAllowed ? (r.videoUrls || []).filter(isSafeHttpUrl_) : [];
+          const subPieces = [];
+          if (r.topic) subPieces.push(r.topic);
+          if (r.note) subPieces.push("메모: " + r.note);
+
+          let rightAction = "";
+          if (r.videoAllowed) {
+            const linkedSlotId = slotIdByRecKey[r.date + "|" + (r.className || "")];
+            if (safeVids.length > 0 && linkedSlotId) {
+              rightAction = "<button type=\"button\" class=\"btn-mini-vid\" onclick=\"toggleInlineVideo('" + linkedSlotId + "',0,true)\">▶ 보강 영상</button>";
+            } else {
+              rightAction = "<span style=\"font-size:11.5px; color:var(--slate-400); font-weight:700;\">영상 대기</span>";
+            }
+          }
+
+          listHtml +=
+            "<div class=\"att-rec-item" + (attCalSelectedDate ? " is-cal-focus" : "") + "\">" +
+              "<div class=\"att-rec-left\">" +
+                "<div class=\"att-rec-head\">" +
+                  "<span>" + escHtml_(r.date) + "</span>" +
+                  "<span class=\"att-status-pill " + pillCls + "\">" + escHtml_(r.status || "-") + "</span>" +
+                  "<span style=\"color:var(--slate-600); font-weight:700; font-size:calc(12.5px * var(--fs-scale));\">" + escHtml_(r.className || "") + "</span>" +
+                "</div>" +
+                (subPieces.length > 0 ? "<div class=\"att-rec-sub\">" + escHtml_(subPieces.join(" · ")) + "</div>" : "") +
+              "</div>" +
+              rightAction +
+            "</div>";
+        });
+        recListEl.innerHTML = listHtml;
+
+        if (activeInlineMedia && attVideoSlots[activeInlineMedia.slotId]) {
+          syncInlinePlayerDom_(false);
+        }
+      }
+
+      function doStudentLogin() {
+        showLoginErr_("");
+        const name = document.getElementById("sName").value.trim();
+        const erp = document.getElementById("sErp").value.trim();
+        const key = document.getElementById("sKey").value.trim();
+        if (!name || !erp || !key) {
+          showLoginErr_("학생 이름, ERP ID, 비밀번호를 모두 입력해주세요.");
+          return;
+        }
+        showHud("학생 인증 및 성적 · 출석부 데이터를 불러오는 중입니다...", "인증 · 분석");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              hideHud(false);
+              showLoginErr_((res && res.msg) || "로그인에 실패했습니다.");
+              return;
+            }
+            applyBrandConfig_(res.config);
+            currentStudent = res.info || { name: name, erp: erp };
+            studentExams = Array.isArray(res.exams) ? res.exams : [];
+            studentAttendance = res.attendance || {
+              totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
+              absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
+            };
+            populateExamControls_(false);
+            populateAttendanceFilter_();
+            renderAttendanceView_();
+            openHubHome_();
+            hideHud(true);
+          })
+          .withFailureHandler(function(err) {
+            hideHud(false);
+            showLoginErr_("서버 연결 오류: " + (err && err.message ? err.message : err));
+          })
+          .loginAndGetScienceReport(name, erp, key);
+      }
+
+      function doChangePw() {
+        showLoginErr_("");
+        const name = document.getElementById("sName").value.trim();
+        const erp = document.getElementById("sErp").value.trim();
+        const curKey = document.getElementById("sKey").value.trim();
+        const newKey = document.getElementById("sNewKey").value.trim();
+        const confirmKey = document.getElementById("sNewKeyConfirm").value.trim();
+
+        if (!name || !erp || !curKey) { showLoginErr_("상단의 학생 이름, ERP ID, 현재 비밀번호를 먼저 입력해주세요."); return; }
+        if (!newKey || newKey.length < 4) { showLoginErr_("새 비밀번호는 4자리 이상으로 입력해주세요."); return; }
+        if (newKey !== confirmKey) { showLoginErr_("새 비밀번호와 확인 비밀번호가 일치하지 않습니다."); return; }
+
+        showHud("비밀번호를 안전하게 변경하는 중입니다...", "보안 업데이트");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (res && res.success) {
+              alert(res.msg || "비밀번호가 변경되었습니다.");
+              document.getElementById("sKey").value = "";
+              document.getElementById("sNewKey").value = "";
+              document.getElementById("sNewKeyConfirm").value = "";
+              document.getElementById("pwChangeBox").style.display = "none";
+            } else {
+              showLoginErr_((res && res.msg) || "비밀번호 변경에 실패했습니다.");
+            }
+          })
+          .withFailureHandler(function(err) {
+            hideHud(false);
+            showLoginErr_("서버 연결 오류: " + (err && err.message ? err.message : err));
+          })
+          .changeScienceStudentKey(name, erp, curKey, newKey);
+      }
+
+      function doStudentLogout() {
+        if (isTeacherPreviewMode) {
+          exitTeacherPreview();
+          return;
+        }
+        closeInlineMedia(true);
+        currentStudent = null;
+        studentExams = [];
+        studentAttendance = null;
+        attVideoSlots = {};
+        selectedAttClass = "__ALL__";
+        attCalYear = null;
+        attCalMonth = null;
+        attCalSelectedDate = "";
+        selectedParentQuarter = "";
+        currentHubView = "login";
+        destroyCharts_();
+        document.getElementById("sKey").value = "";
+        document.getElementById("hubSubNav").style.display = "none";
+        document.getElementById("hubHomeBox").style.display = "none";
+        document.getElementById("attendanceView").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+
+      function destroyCharts_() {
+        activeCharts.forEach(function(c) { try { c.destroy(); } catch (e) {} });
+        activeCharts = [];
+      }
+
+      function formatGradeLabel_(g) {
+        const s = String(g || "").trim();
+        if (!s) return "-";
+        return /학년$/.test(s) ? s : (s + "학년");
+      }
+
+      function getExamDisplayName_(ex) {
+        if (!ex) return "";
+        return (ex.meta && ex.meta.displayLabel) ? ex.meta.displayLabel : (ex.examName || "");
+      }
+
+      function parseQuarterOrder_(qStr) {
+        const m = String(qStr || "").match(/(\d+)/);
+        return m ? parseInt(m[1], 10) : 99;
+      }
+
+      function populateExamControls_(renderNow) {
+        const shouldRender = (renderNow !== false);
+        const selQ = document.getElementById("selQuarter");
+        const sel = document.getElementById("selExam");
+        const tabs = document.getElementById("examQuickTabs");
+        sel.innerHTML = "";
+        tabs.innerHTML = "";
+        tabs.className = "exam-quick-tabs";
+
+        if (!studentExams.length) {
+          if (selQ) selQ.style.display = "none";
+          document.getElementById("rName").textContent = currentStudent.name || "-";
+          document.getElementById("rSchool").textContent = currentStudent.school || "-";
+          document.getElementById("rGrade").textContent = formatGradeLabel_(currentStudent.grade);
+          document.getElementById("rExamMeta").textContent = "응시 기록 없음";
+          document.getElementById("rTotalScore").textContent = "-";
+          document.getElementById("rTotalPct").textContent = "- %";
+          document.getElementById("overallSignalBanner").style.display = "none";
+          document.getElementById("teacherCommentBox").style.display = "none";
+          document.getElementById("reportBodyGrid").style.display = "none";
+          const empty = document.getElementById("emptyExamNotice");
+          empty.style.display = "block";
+          empty.innerHTML = "현재 등록된 과학 시험 성적 데이터가 없습니다.<br>선생님이 성적을 입력하면 자동으로 리포트가 표시됩니다.";
+          return;
+        }
+
+        // 2개 이상 분기가 존재할 때만 학부모 화면에 분기 필터 자동 노출
+        if (selQ) {
+          const qSeen = {};
+          const quarters = [];
+          studentExams.forEach(function(ex) {
+            const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+            if (q && !qSeen[q]) { qSeen[q] = true; quarters.push(q); }
+          });
+          quarters.sort(function(a, b) { return parseQuarterOrder_(a) - parseQuarterOrder_(b) || a.localeCompare(b, "ko"); });
+          if (quarters.length >= 2) {
+            selQ.style.display = "block";
+            selQ.innerHTML = "<option value=\"\">전체 분기</option>" +
+              quarters.map(function(q) { return "<option value=\"" + escHtml_(q) + "\">" + escHtml_(q) + "</option>"; }).join("");
+            if (selectedParentQuarter && quarters.indexOf(selectedParentQuarter) === -1) selectedParentQuarter = "";
+            selQ.value = selectedParentQuarter;
+          } else {
+            selectedParentQuarter = "";
+            selQ.style.display = "none";
+          }
+        }
+
+        const visibleItems = [];
+        studentExams.forEach(function(ex, idx) {
+          const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+          if (selectedParentQuarter && q !== selectedParentQuarter) return;
+          visibleItems.push({ ex: ex, idx: idx });
+        });
+        const items = visibleItems.length ? visibleItems : studentExams.map(function(ex, idx) { return { ex: ex, idx: idx }; });
+
+        let defaultItem = items.find(function(it) { return it.ex.student && !it.ex.student.isAbsent; }) || items[0];
+        currentExamIndex = defaultItem.idx;
+
+        items.forEach(function(it) {
+          const opt = document.createElement("option");
+          opt.value = String(it.idx);
+          const scTxt = (it.ex.student && !it.ex.student.isAbsent) ? (" (" + it.ex.student.score100 + "점)") : " (성적 대기)";
+          opt.textContent = getExamDisplayName_(it.ex) + scTxt;
+          sel.appendChild(opt);
+        });
+
+        if (items.length > 1) {
+          tabs.classList.add("show");
+          items.forEach(function(it) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "eq-tab" + (it.idx === currentExamIndex ? " active" : "");
+            btn.setAttribute("data-exam-idx", String(it.idx));
+            const badge = (it.ex.student && !it.ex.student.isAbsent) ? (it.ex.student.score100 + "점") : "대기";
+            btn.innerHTML = "<span>" + escHtml_(getExamDisplayName_(it.ex)) + "</span><span class=\"eq-score\">" + escHtml_(badge) + "</span>";
+            btn.onclick = function() {
+              sel.value = String(it.idx);
+              onExamChange();
+            };
+            tabs.appendChild(btn);
+          });
+        }
+
+        sel.value = String(currentExamIndex);
+        if (shouldRender) onExamChange();
+      }
+
+      function onParentQuarterChange() {
+        const selQ = document.getElementById("selQuarter");
+        selectedParentQuarter = selQ ? (selQ.value || "") : "";
+        populateExamControls_(true);
+      }
+
+      function onExamChange() {
+        const idx = parseInt(document.getElementById("selExam").value, 10) || 0;
+        currentExamIndex = Math.max(0, Math.min(studentExams.length - 1, idx));
+        activeMobileChartIdx = 0;
+        const tabBtns = document.querySelectorAll("#examQuickTabs .eq-tab");
+        tabBtns.forEach(function(b) {
+          b.classList.toggle("active", parseInt(b.getAttribute("data-exam-idx"), 10) === currentExamIndex);
+        });
+        renderSelectedExam_(studentExams[currentExamIndex]);
+      }
+
+      function evaluateScienceSignal_(ex) {
+        const stu = ex.student;
+        const st = ex.examStats || {};
+        if (!stu || stu.isAbsent) {
+          return {
+            tier: "muted",
+            label: stu && stu.absentReason === "미응시" ? "미응시" : "성적 대기",
+            desc: stu && stu.absentReason === "미응시"
+              ? "이번 시험은 미응시로 기록되어 있습니다. 보강 응시 후 점수가 반영되면 상세 분석 리포트가 자동 생성됩니다."
+              : "아직 성적 입력 전입니다. 채점 점수가 입력되면 단원별 성취도와 분석 차트가 자동으로 표시됩니다."
+          };
+        }
+
+        const sc = Number(stu.score100) || 0;
+        const avg = Number(st.avg100) || 0;
+        const diff = Number(stu.diffFromAvg) || 0;
+        const pct = Number(stu.percentile) || 100;
+
+        const subs = (stu.subStats || []).slice();
+        subs.sort(function(a, b) { return b.myPct - a.myPct; });
+        const bestSub = subs.length > 0 ? subs[0] : null;
+        const weakSub = subs.length > 0 ? subs[subs.length - 1] : null;
+        const unitComment = (bestSub && weakSub && bestSub.name !== weakSub.name)
+          ? (" <span class=\"highlight\">" + escHtml_(bestSub.name) + "</span>(" + bestSub.myPct + "%) 영역에서 강점을 보였으며, <span class=\"highlight\">" + escHtml_(weakSub.name) + "</span>(" + weakSub.myPct + "%) 단원의 핵심 개념·오답 복습을 권장합니다.")
+          : "";
+
+        if ((sc >= 90 && pct <= 20) || (sc >= 95)) {
+          return { tier: "top", label: "최상위 안정", desc: "시험 평균(" + avg.toFixed(1) + "점) 대비 <span class=\"highlight\">+" + diff.toFixed(1) + "점</span>으로 최상위권 성취도를 달성했습니다." + unitComment };
+        }
+        if (sc >= 80 && diff >= 0) {
+          return { tier: "good", label: "우수 성취", desc: "시험 평균(" + avg.toFixed(1) + "점)을 상회하는 우수한 성적(상위 " + pct.toFixed(1) + "%)을 기록했습니다." + unitComment };
+        }
+        if (diff >= -5 && sc >= 65) {
+          return { tier: "good", label: "안정 흐름", desc: "전체 평균(" + avg.toFixed(1) + "점)과 유사한 안정적 수준을 유지하고 있습니다." + unitComment };
+        }
+        if (sc >= 55 || diff >= -15) {
+          return { tier: "warn", label: "보완 권장", desc: "시험 평균(" + avg.toFixed(1) + "점) 대비 " + diff.toFixed(1) + "점으로 취약 소단원 집중 보완이 필요한 구간입니다." + unitComment };
+        }
+        return {
+          tier: "danger",
+          label: "집중 주의",
+          desc: "핵심 개념 정립과 오답 재풀이가 시급한 단계입니다. 아래 문항별 정오표에서 정답률이 높았던 오답 문항부터 우선 복습하세요." + unitComment
+        };
+      }
+
+      function renderSelectedExam_(ex) {
+        destroyCharts_();
+        if (!ex) return;
+        const stu = ex.student;
+        const sig = evaluateScienceSignal_(ex);
+        const dispName = getExamDisplayName_(ex);
+        const dateSuffix = (ex.meta && ex.meta.examDate) ? (" · " + ex.meta.examDate) : "";
+
+        document.getElementById("rHeaderSub").textContent = dispName + " · " + appConfig.reportSubtitle;
+        document.getElementById("rSchool").textContent = stu.school || currentStudent.school || "-";
+        document.getElementById("rGrade").textContent = formatGradeLabel_(stu.grade || currentStudent.grade);
+        document.getElementById("rName").textContent = (stu.name || currentStudent.name || "-");
+        document.getElementById("rExamMeta").textContent =
+          dispName + dateSuffix + " · 총 " + ex.questionCount + "문항 (" + ex.totalMaxScore + "점 만점) · 응시 " + ex.testedCount + "명";
+
+        if (stu.isAbsent) {
+          document.getElementById("rTotalScore").textContent = "-";
+          document.getElementById("rTotalPct").textContent = "- %";
+        } else {
+          document.getElementById("rTotalScore").textContent = Number(stu.score100).toFixed(1);
+          document.getElementById("rTotalPct").textContent = Number(stu.percentile).toFixed(1) + "%";
+        }
+
+        const banner = document.getElementById("overallSignalBanner");
+        banner.className = "overall-signal-banner tier-" + sig.tier;
+        banner.style.display = "flex";
+        const metaRight = stu.isAbsent
+          ? (dispName + " · " + sig.label)
+          : ("응시 " + ex.testedCount + "명 · 평균 대비 " + (stu.diffFromAvg >= 0 ? "+" : "") + stu.diffFromAvg.toFixed(1) + "점");
+        banner.innerHTML =
+          "<div class=\"osb-top-row\">" +
+            "<div class=\"osb-head-left\">" +
+              "<span class=\"osb-eyebrow\">종합 학습 시그널</span>" +
+              "<span class=\"sig-badge sig-" + sig.tier + "\"><span class=\"sig-dot\"></span>" + escHtml_(sig.label) + "</span>" +
+            "</div>" +
+            "<span class=\"osb-meta\">" + escHtml_(metaRight) + "</span>" +
+          "</div>" +
+          "<div class=\"osb-desc\">" + sig.desc + "</div>";
+
+        // 담당 선생님 총평 표시 (작성된 경우에만 깔끔하게 노출)
+        const cmtBox = document.getElementById("teacherCommentBox");
+        const cmtText = String((stu && stu.teacherComment) || "").trim();
+        if (cmtText) {
+          const rawAuthor = String((stu && stu.teacherCommentAuthor) || "").trim();
+          const authorLabel = rawAuthor ? (/선생님$/.test(rawAuthor) ? rawAuthor : (rawAuthor + " 선생님")) : "담당 선생님";
+          cmtBox.style.display = "block";
+          cmtBox.innerHTML =
+            "<div class=\"tcc-head\">" +
+              "<span class=\"tcc-title\">💬 담당 선생님 총평</span>" +
+              "<span class=\"tcc-author\">" + escHtml_(authorLabel) + "</span>" +
+            "</div>" +
+            "<div class=\"tcc-body\">" + escHtml_(cmtText) + "</div>";
+        } else {
+          cmtBox.style.display = "none";
+          cmtBox.innerHTML = "";
+        }
+
+        const emptyNotice = document.getElementById("emptyExamNotice");
+        const bodyGrid = document.getElementById("reportBodyGrid");
+
+        if (stu.isAbsent) {
+          bodyGrid.style.display = "none";
+          emptyNotice.style.display = "block";
+          emptyNotice.innerHTML =
+            "<strong>" + escHtml_(dispName) + "</strong> 시험의 성적이 아직 " + escHtml_(stu.absentReason || "미입력") + " 상태입니다.<br>" +
+            "시험 구성: 총 " + ex.questionCount + "문항 (" + ex.totalMaxScore + "점 만점)";
+          return;
+        }
+
+        emptyNotice.style.display = "none";
+        bodyGrid.style.display = "flex";
+
+        renderLeftSection_(ex);
+        renderRightCharts_(ex);
+      }
+
+      function focusQuestionRow(qNum) {
+        if (onlyWrongQuestions) {
+          const ex = studentExams[currentExamIndex];
+          const found = ex && (ex.questions || []).find(function(q) { return String(q.num) === String(qNum); });
+          if (found && found.myStatus === "full") {
+            onlyWrongQuestions = false;
+            renderSelectedExam_(ex);
+          }
+        }
+        setTimeout(function() {
+          const row = document.getElementById("qrow_" + qNum);
+          if (row) {
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+            row.classList.remove("q-row-flash");
+            void row.offsetWidth;
+            row.classList.add("q-row-flash");
+          }
+        }, 30);
+      }
+
+      function renderLeftSection_(ex) {
+        const stu = ex.student;
+        const st = ex.examStats || {};
+        const container = document.getElementById("subjectContainer");
+
+        const diffSign = (stu.diffFromAvg >= 0 ? "+" : "") + stu.diffFromAvg.toFixed(1) + "점";
+        const diffBarPct = Math.max(5, Math.min(95, 50 + (stu.diffFromAvg * 1.4)));
+        const diffCls = stu.diffFromAvg >= 5 ? "good" : (stu.diffFromAvg >= -5 ? "" : (stu.diffFromAvg >= -15 ? "warn" : "danger"));
+
+        const majorBrief = (stu.majorStats || []).map(function(m) {
+          return m.name + " " + m.myPct + "%";
+        }).join(" · ") || "-";
+
+        const hasMultiExams = studentExams.filter(function(x) { return x.student && !x.student.isAbsent; }).length > 1;
+        if (!hasMultiExams) subUnitViewMode = "exam";
+
+        // 대단원 성취도 행
+        let majorRowsHtml = "";
+        (stu.majorStats || []).forEach(function(m) {
+          const above = m.myPct >= m.examAvgPct;
+          const myStyle = above ? "color:var(--primary); font-weight:800;" : "color:var(--navy-800); font-weight:700;";
+          majorRowsHtml +=
+            "<tr>" +
+              "<td style=\"text-align:left; padding-left:12px; font-weight:700;\">" + escHtml_(m.name) +
+                "<span class=\"unit-sub-meta-mob\">" + m.qCount + "문항 · " + m.maxPts + "점</span></td>" +
+              "<td class=\"col-hide-mob\" style=\"color:var(--slate-500); font-weight:600;\">" + m.qCount + "문항 (" + m.maxPts + "점)</td>" +
+              "<td><div class=\"achv-cell-inner\"><span style=\"" + myStyle + "\">" + m.myPct + "%</span>" +
+                "<div class=\"achv-mini-track\"><div class=\"achv-mini-fill" + (above ? "" : " below") + "\" style=\"width:" + Math.max(0, Math.min(100, m.myPct)) + "%;\"></div></div></div></td>" +
+              "<td style=\"color:var(--slate-600); font-weight:700;\">" + m.examAvgPct + "%</td>" +
+              "<td><span class=\"pct-pill\">" + m.percentile.toFixed(1) + "%</span></td>" +
+            "</tr>";
+        });
+
+        // 소단원 성취도 행
+        let subRowsHtml = "";
+        (stu.subStats || []).forEach(function(s) {
+          const isCumul = (subUnitViewMode === "cumul");
+          const myV = isCumul ? s.cumulMyPct : s.myPct;
+          const avgV = isCumul ? s.cumulAvgPct : s.examAvgPct;
+          const pctV = isCumul ? s.cumulPct : s.percentile;
+          const above = myV >= avgV;
+          const myStyle = above ? "color:var(--primary); font-weight:800;" : "color:var(--navy-800); font-weight:700;";
+          subRowsHtml +=
+            "<tr>" +
+              "<td style=\"text-align:left; padding-left:12px; font-weight:700; word-break:keep-all;\">" +
+                escHtml_(s.name) +
+                "<span class=\"unit-sub-meta-mob\">" + escHtml_(s.major) + " · " + s.qCount + "문항</span>" +
+                " <span class=\"col-hide-mob\" style=\"font-size:10.5px; color:var(--slate-400); font-weight:600;\">(" + escHtml_(s.major) + ")</span>" +
+              "</td>" +
+              "<td class=\"col-hide-mob\" style=\"color:var(--slate-500); font-weight:600;\">" + s.qCount + "문항</td>" +
+              "<td><div class=\"achv-cell-inner\"><span style=\"" + myStyle + "\">" + myV + "%</span>" +
+                "<div class=\"achv-mini-track\"><div class=\"achv-mini-fill" + (above ? "" : " below") + "\" style=\"width:" + Math.max(0, Math.min(100, myV)) + "%;\"></div></div></div></td>" +
+              "<td style=\"color:var(--slate-600); font-weight:700;\">" + avgV + "%</td>" +
+              "<td><span class=\"pct-pill\">" + Number(pctV).toFixed(1) + "%</span></td>" +
+            "</tr>";
+        });
+
+        // 최다오답 문항 산출 (응시 2명 이상 & 전체 정답률 45% 이하 중 정답률 하위 3문항 및 동률)
+        const lowRateQs = (ex.testedCount >= 2
+          ? (ex.questions || []).filter(function(q) { return q.avgRate <= 45; })
+          : []).slice().sort(function(a, b) { return a.avgRate - b.avgRate; });
+        const mostWrongNumSet = {};
+        if (lowRateQs.length > 0) {
+          const cutoffRate = lowRateQs[Math.min(2, lowRateQs.length - 1)].avgRate;
+          lowRateQs.forEach(function(q) {
+            if (q.avgRate <= cutoffRate) mostWrongNumSet[String(q.num)] = true;
+          });
+        }
+
+        // 문항별 칩 & 정오표
+        let qChipsHtml = "";
+        let qTableRowsHtml = "";
+        (ex.questions || []).forEach(function(q) {
+          const stCls = "st-" + (q.myStatus || "empty");
+          const markTxt = q.myStatus === "full" ? "O" : (q.myStatus === "partial" ? "△" : (q.myStatus === "zero" ? "X" : "-"));
+          const isMostWrong = !!mostWrongNumSet[String(q.num)];
+          qChipsHtml +=
+            "<button type=\"button\" class=\"q-chip " + stCls + "\" onclick=\"focusQuestionRow('" + escHtml_(q.num) + "')\" title=\"" + escHtml_(q.num + "번 · " + q.sub + (isMostWrong ? " · 최다오답" : "")) + "\">" +
+              "<span class=\"q-chip-num\">" + escHtml_(q.num) + "</span>" +
+              "<span class=\"q-chip-mark\">" + markTxt + "</span>" +
+            "</button>";
+
+          if (onlyWrongQuestions && q.myStatus === "full") return;
+          const scDisplay = (q.myScore === null || q.myScore === undefined) ? "-" : (q.myScore + "/" + q.maxPts);
+          const statusLabel = q.myStatus === "full" ? "정답" : (q.myStatus === "partial" ? "부분" : "오답");
+          const wrongTagHtml = isMostWrong
+            ? " <span style=\"display:inline-block; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; font-size:9.5px; font-weight:800; padding:1px 4px; border-radius:4px; vertical-align:middle; white-space:nowrap;\">최다오답</span>"
+            : "";
+          qTableRowsHtml +=
+            "<tr id=\"qrow_" + escHtml_(q.num) + "\">" +
+              "<td style=\"font-weight:800;\">" + escHtml_(q.num) + "번</td>" +
+              "<td style=\"text-align:left; padding-left:10px; font-weight:600; word-break:keep-all;\">" +
+                escHtml_(q.sub) + "<span class=\"unit-sub-meta-mob\">" + escHtml_(q.major) + "</span>" +
+                " <span class=\"col-hide-mob\" style=\"font-size:10.5px; color:var(--slate-400);\">" + escHtml_(q.major) + "</span></td>" +
+              "<td style=\"font-weight:700;\">" + escHtml_(scDisplay) + "</td>" +
+              "<td><span class=\"q-status-pill " + stCls + "\">" + statusLabel + "</span></td>" +
+              "<td style=\"color:var(--slate-600); font-weight:700;\">" + q.avgRate + "%" + wrongTagHtml + "</td>" +
+            "</tr>";
+        });
+
+        if (!qTableRowsHtml) {
+          qTableRowsHtml = "<tr><td colspan=\"5\" style=\"padding:16px; color:var(--emerald); font-weight:700;\">감점 또는 오답 문항이 없습니다! 전 문항 만점입니다.</td></tr>";
+        }
+
+        const easyMissed = (ex.questions || []).filter(function(q) { return q.myStatus !== "full" && q.avgRate >= 65; });
+        const mostWrongSolved = lowRateQs.filter(function(q) { return q.myStatus === "full" && mostWrongNumSet[String(q.num)]; });
+        let qInsightTxt = "전체 " + ex.questionCount + "문항 중 완전 정답 " + stu.fullCount + "문항, 부분 점수 " + stu.partialCount + "문항, 오답 " + stu.zeroCount + "문항입니다.";
+        if (mostWrongSolved.length > 0) {
+          qInsightTxt += " 최다오답 문항(" + mostWrongSolved.slice(0, 4).map(function(q) { return q.num + "번·정답률 " + q.avgRate + "%"; }).join(", ") + ")을 정확히 해결했습니다.";
+        }
+        if (easyMissed.length > 0) {
+          qInsightTxt += " 정답률이 높았던 " + easyMissed.map(function(q) { return q.num + "번(" + q.sub + ")"; }).slice(0, 4).join(", ") + " 문항의 실수 점검을 추천합니다.";
+        }
+
+        container.innerHTML =
+          "<div class=\"subject-block\">" +
+            "<div class=\"subject-title\">" +
+              "<span class=\"subj-title-main\">" + escHtml_(getExamDisplayName_(ex)) + "</span>" +
+              "<span class=\"subj-meta-txt\">응시 " + ex.testedCount + "명 · 평균 " + Number(st.avg100).toFixed(1) + "점 · 최고 " + Number(st.max100).toFixed(1) + "점</span>" +
+            "</div>" +
+
+            /* PC용 5열 성적 테이블 (정규분포 백분율 표시) */
+            "<div class=\"table-card desktop-score-wrap\">" +
+              "<table>" +
+                "<tr><th>원점수</th><th>환산(100)</th><th>시험 평균</th><th>최고점</th><th>백분율 (정규분포)</th></tr>" +
+                "<tr>" +
+                  "<td class=\"score-dark\">" + stu.rawScore + " / " + ex.totalMaxScore + "</td>" +
+                  "<td class=\"score-blue\">" + Number(stu.score100).toFixed(1) + "</td>" +
+                  "<td class=\"score-dark\">" + Number(st.avg100).toFixed(1) + "</td>" +
+                  "<td class=\"score-muted\">" + Number(st.max100).toFixed(1) + "</td>" +
+                  "<td><span class=\"pct-pill\">상위 " + Number(stu.percentile).toFixed(1) + "%</span></td>" +
+                "</tr>" +
+              "</table>" +
+            "</div>" +
+
+            /* 스마트폰 전용 2단(3열×2행) 성적 테이블 */
+            "<div class=\"table-card mobile-score-wrap\">" +
+              "<table>" +
+                "<tr><th>환산점수(100)</th><th>시험 평균</th><th>백분율 (정규분포)</th></tr>" +
+                "<tr>" +
+                  "<td class=\"score-blue\">" + Number(stu.score100).toFixed(1) + "점</td>" +
+                  "<td class=\"score-dark\">" + Number(st.avg100).toFixed(1) + "점</td>" +
+                  "<td><span class=\"pct-pill\">상위 " + Number(stu.percentile).toFixed(1) + "%</span></td>" +
+                "</tr>" +
+              "</table>" +
+              "<table class=\"mobile-score-sub\">" +
+                "<tr><th>원점수</th><th>최고점</th><th>응시인원</th></tr>" +
+                "<tr>" +
+                  "<td class=\"score-dark\">" + stu.rawScore + " / " + ex.totalMaxScore + "</td>" +
+                  "<td class=\"score-muted\">" + Number(st.max100).toFixed(1) + "점</td>" +
+                  "<td class=\"score-dark\">" + ex.testedCount + "명</td>" +
+                "</tr>" +
+              "</table>" +
+            "</div>" +
+
+            "<div class=\"learning-signal-card\">" +
+              "<div class=\"diag-metrics-grid\">" +
+                "<div class=\"diag-metric-cell\">" +
+                  "<span class=\"dm-label\">평균 대비 위치</span>" +
+                  "<span class=\"dm-val\">" + escHtml_(diffSign) + "</span>" +
+                  "<span class=\"dm-sub\">중앙값 " + Number(st.median100).toFixed(1) + "점 · 표준편차 " + Number(st.stdDev100).toFixed(1) + "</span>" +
+                  "<div class=\"dm-track\"><span class=\"dm-track-mid\"></span><div class=\"dm-fill " + diffCls + "\" style=\"width:" + diffBarPct + "%;\"></div></div>" +
+                "</div>" +
+                "<div class=\"diag-metric-cell\">" +
+                  "<span class=\"dm-label\">대단원 성취 균형</span>" +
+                  "<span class=\"dm-val\">" + escHtml_(majorBrief) + "</span>" +
+                  "<span class=\"dm-sub\">대단원 " + (stu.majorStats || []).length + "개 영역</span>" +
+                "</div>" +
+                "<div class=\"diag-metric-cell\">" +
+                  "<span class=\"dm-label\">문항 정오 현황</span>" +
+                  "<span class=\"dm-val\">정답 " + stu.fullCount + " · 부분 " + stu.partialCount + " · 오답 " + stu.zeroCount + "</span>" +
+                  "<span class=\"dm-sub\">완전 정답률 " + Math.round((stu.fullCount / Math.max(1, ex.questionCount)) * 100) + "%</span>" +
+                "</div>" +
+              "</div>" +
+              "<div class=\"diag-narrative-box\">" + escHtml_(qInsightTxt) + "</div>" +
+            "</div>" +
+
+            "<div class=\"section-sub-row\" id=\"secUnits\">" +
+              "<div class=\"section-sub-title\"><span class=\"dot\"></span>대단원별 성취도</div>" +
+            "</div>" +
+            "<div class=\"table-card\">" +
+              "<table class=\"achv-table\">" +
+                "<tr><th style=\"width:30%;\">대단원</th><th class=\"col-hide-mob\" style=\"width:20%;\">출제 비중</th><th style=\"width:18%;\">내 성취도</th><th style=\"width:14%;\">평균</th><th style=\"width:18%;\">백분율(정규분포)</th></tr>" +
+                majorRowsHtml +
+              "</table>" +
+            "</div>" +
+
+            "<div class=\"section-sub-row\">" +
+              "<div class=\"section-sub-title\"><span class=\"dot\"></span>세부 단원별 성취도" + (subUnitViewMode === "cumul" ? " (전체누적)" : "") + "</div>" +
+              (hasMultiExams
+                ? "<div class=\"seg-tabs\">" +
+                    "<button type=\"button\" class=\"seg-btn" + (subUnitViewMode === "exam" ? " active" : "") + "\" onclick=\"setSubUnitMode('exam')\">이번 시험</button>" +
+                    "<button type=\"button\" class=\"seg-btn" + (subUnitViewMode === "cumul" ? " active" : "") + "\" onclick=\"setSubUnitMode('cumul')\">전체 누적</button>" +
+                  "</div>"
+                : "") +
+            "</div>" +
+            "<div class=\"table-card\">" +
+              "<table class=\"achv-table\">" +
+                "<tr><th style=\"width:35%;\">세부 단원</th><th class=\"col-hide-mob\" style=\"width:14%;\">문항</th><th style=\"width:18%;\">성취도</th><th style=\"width:15%;\">평균</th><th style=\"width:18%;\">백분율(정규분포)</th></tr>" +
+                subRowsHtml +
+              "</table>" +
+            "</div>" +
+
+            "<div class=\"section-sub-row\" id=\"secQuestions\">" +
+              "<div class=\"section-sub-title\"><span class=\"dot slate\"></span>문항별 정오표 · 정답률</div>" +
+              "<div class=\"seg-tabs no-print\">" +
+                "<button type=\"button\" class=\"seg-btn" + (!onlyWrongQuestions ? " active" : "") + "\" onclick=\"setWrongFilter(false)\">전체</button>" +
+                "<button type=\"button\" class=\"seg-btn" + (onlyWrongQuestions ? " active" : "") + "\" onclick=\"setWrongFilter(true)\">오답·감점만</button>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"q-chip-grid\">" + qChipsHtml + "</div>" +
+            "<div class=\"table-card\">" +
+              "<table class=\"q-detail-table\">" +
+                "<tr><th style=\"width:14%;\">번호</th><th style=\"width:34%;\">세부 단원</th><th style=\"width:18%;\">득점</th><th style=\"width:15%;\">결과</th><th style=\"width:19%;\">전체정답률</th></tr>" +
+                qTableRowsHtml +
+              "</table>" +
+            "</div>" +
+          "</div>";
+      }
+
+      function setSubUnitMode(mode) {
+        subUnitViewMode = mode;
+        renderSelectedExam_(studentExams[currentExamIndex]);
+      }
+
+      function setWrongFilter(flag) {
+        onlyWrongQuestions = !!flag;
+        renderSelectedExam_(studentExams[currentExamIndex]);
+      }
+
+      function setUnitChartStyle(style) {
+        unitChartStyle = (style === "bar") ? "bar" : "radar";
+        renderSelectedExam_(studentExams[currentExamIndex]);
+      }
+
+      function switchMobileChartTab(idx) {
+        activeMobileChartIdx = idx;
+        document.querySelectorAll("#mobileChartTabs .mchart-btn").forEach(function(b, i) {
+          b.classList.toggle("active", i === idx);
+        });
+        document.querySelectorAll("#radarContainer .radar-box.mob-tab-item").forEach(function(bx, i) {
+          bx.classList.toggle("active-mob-chart", i === idx);
+        });
+        requestAnimationFrame(function() {
+          activeCharts.forEach(function(c) { try { c.resize(); } catch (e) {} });
+        });
+      }
+
+      function wrapLabelForRadar_(str) {
+        const s = String(str || "");
+        if (s.length <= 5) return s;
+        const mid = Math.ceil(s.length / 2);
+        return [s.slice(0, mid), s.slice(mid)];
+      }
+
+      function renderRightCharts_(ex) {
+        const stu = ex.student;
+        const st = ex.examStats || {};
+        const radarContainer = document.getElementById("radarContainer");
+        radarContainer.innerHTML = "";
+
+        const subs = stu.subStats || [];
+        const validExams = studentExams.filter(function(x) { return x.student && !x.student.isAbsent; });
+        const chartTabs = [];
+        if (subs.length > 0) chartTabs.push("단원 성취도");
+        chartTabs.push("점수 분포");
+        if (validExams.length >= 2) chartTabs.push("시험 추이");
+
+        if (activeMobileChartIdx >= chartTabs.length) activeMobileChartIdx = 0;
+
+        if (chartTabs.length > 1) {
+          const tabBar = document.createElement("div");
+          tabBar.id = "mobileChartTabs";
+          tabBar.className = "mobile-chart-tabs has-tabs";
+          chartTabs.forEach(function(lbl, idx) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "mchart-btn" + (idx === activeMobileChartIdx ? " active" : "");
+            btn.textContent = lbl;
+            btn.onclick = function() { switchMobileChartTab(idx); };
+            tabBar.appendChild(btn);
+          });
+          radarContainer.appendChild(tabBar);
+        }
+
+        let boxIdx = 0;
+
+        // 1) 세부 단원 성취도 차트 (레이더 ↔ 가로막대 전환 지원)
+        if (subs.length > 0) {
+          const useBar = (subs.length < 3) || (unitChartStyle === "bar");
+          const barHeight = Math.max(230, subs.length * 30 + 48);
+          const box = document.createElement("div");
+          box.className = "radar-box mob-tab-item" + (boxIdx === activeMobileChartIdx ? " active-mob-chart" : "");
+          box.innerHTML =
+            "<div class=\"radar-title-row\">" +
+              "<span class=\"radar-title-txt\">단원별 성취도 분포</span>" +
+              (subs.length >= 3
+                ? "<div class=\"mini-chart-toggle\">" +
+                    "<button type=\"button\" class=\"mct-btn" + (!useBar ? " active" : "") + "\" onclick=\"setUnitChartStyle('radar')\">레이더</button>" +
+                    "<button type=\"button\" class=\"mct-btn" + (useBar ? " active" : "") + "\" onclick=\"setUnitChartStyle('bar')\">막대</button>" +
+                  "</div>"
+                : "") +
+            "</div>" +
+            "<div class=\"radar-chart-container\" style=\"height:" + (useBar ? barHeight : 275) + "px;\"><canvas id=\"sciRadarCanvas\"></canvas></div>" +
+            "<div class=\"chart-note\">파란색: 내 성취도(%) · 회색: 시험 평균(%)</div>";
+          radarContainer.appendChild(box);
+          boxIdx++;
+
+          const myArr = subs.map(function(s) { return subUnitViewMode === "cumul" ? s.cumulMyPct : s.myPct; });
+          const avgArr = subs.map(function(s) { return subUnitViewMode === "cumul" ? s.cumulAvgPct : s.examAvgPct; });
+          const ctx = document.getElementById("sciRadarCanvas");
+
+          let ch;
+          if (useBar) {
+            ch = new Chart(ctx, {
+              type: "bar",
+              data: {
+                labels: subs.map(function(s) { return s.name; }),
+                datasets: [
+                  { label: "내 성취도", data: myArr, backgroundColor: "rgba(37, 99, 235, 0.88)", borderRadius: 4, barPercentage: 0.72 },
+                  { label: "시험 평균", data: avgArr, backgroundColor: "rgba(107, 114, 128, 0.45)", borderRadius: 4, barPercentage: 0.72 }
+                ]
+              },
+              options: {
+                indexAxis: "y",
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 8, usePointStyle: true, font: { size: 11, weight: "600" } } } },
+                scales: {
+                  x: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 10 } }, grid: { color: "#eaecf0" } },
+                  y: { grid: { display: false }, ticks: { color: "#111827", font: { size: 11, weight: "700" } } }
+                }
+              }
+            });
+          } else {
+            const isNarrow = window.innerWidth <= 540;
+            ch = new Chart(ctx, {
+              type: "radar",
+              data: {
+                labels: subs.map(function(s) { return isNarrow ? wrapLabelForRadar_(s.name) : s.name; }),
+                datasets: [
+                  {
+                    label: "내 성취도", data: myArr,
+                    borderColor: "#2563eb", backgroundColor: "rgba(37, 99, 235, 0.16)",
+                    borderWidth: 2, pointRadius: 2.8, pointBackgroundColor: "#2563eb"
+                  },
+                  {
+                    label: "시험 평균", data: avgArr,
+                    borderColor: "#4b5563", backgroundColor: "transparent",
+                    borderWidth: 1.5, borderDash: [4, 4], pointRadius: 2, pointBackgroundColor: "#4b5563"
+                  }
+                ]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                layout: { padding: { left: 6, right: 6, top: 4, bottom: 4 } },
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 8, usePointStyle: true, font: { size: 11, weight: "600" } } } },
+                scales: {
+                  r: {
+                    min: 0, max: 100,
+                    ticks: { display: false, stepSize: 25 },
+                    grid: { color: "#eaecf0" }, angleLines: { color: "#eaecf0" },
+                    pointLabels: { color: "#111827", font: { size: isNarrow ? 9.5 : 10.5, weight: "700" } }
+                  }
+                }
+              }
+            });
+          }
+          activeCharts.push(ch);
+        }
+
+        // 2) 시험 점수 구간 분포도
+        const bandLabels = st.bandLabels || ["0~49", "50~59", "60~69", "70~79", "80~89", "90~100"];
+        const bandCounts = st.bandCounts || [0, 0, 0, 0, 0, 0];
+        const sc = Number(stu.score100) || 0;
+        const myBandIdx = sc < 50 ? 0 : (sc < 60 ? 1 : (sc < 70 ? 2 : (sc < 80 ? 3 : (sc < 90 ? 4 : 5))));
+        const barColors = bandCounts.map(function(_, i) {
+          return i === myBandIdx ? "rgba(37, 99, 235, 0.90)" : "rgba(156, 163, 175, 0.48)";
+        });
+
+        const distBox = document.createElement("div");
+        distBox.className = "radar-box mob-tab-item" + (boxIdx === activeMobileChartIdx ? " active-mob-chart" : "");
+        distBox.innerHTML =
+          "<div class=\"radar-title-row\"><span class=\"radar-title-txt\">점수 구간 분포 (내 위치)</span></div>" +
+          "<div class=\"dist-chart-container\"><canvas id=\"sciDistCanvas\"></canvas></div>" +
+          "<div class=\"chart-note\">파란 막대: 내 점수 구간 (" + bandLabels[myBandIdx] + "점대 · 총 " + ex.testedCount + "명)</div>";
+        radarContainer.appendChild(distBox);
+        boxIdx++;
+
+        activeCharts.push(new Chart(document.getElementById("sciDistCanvas"), {
+          type: "bar",
+          data: {
+            labels: bandLabels,
+            datasets: [{ label: "인원(명)", data: bandCounts, backgroundColor: barColors, borderRadius: 5, maxBarThickness: 28 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 10.5, weight: "700" }, color: "#374151" } },
+              y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, font: { size: 10 } }, grid: { color: "#eaecf0" } }
+            }
+          }
+        }));
+
+        // 3) 다회차 시험 성적 추이
+        if (validExams.length >= 2) {
+          const trendBox = document.createElement("div");
+          trendBox.className = "radar-box mob-tab-item" + (boxIdx === activeMobileChartIdx ? " active-mob-chart" : "");
+          trendBox.innerHTML =
+            "<div class=\"radar-title-row\"><span class=\"radar-title-txt\">시험별 성적 비교 추이</span></div>" +
+            "<div class=\"dist-chart-container\"><canvas id=\"sciTrendCanvas\"></canvas></div>" +
+            "<div class=\"chart-note\">막대: 내 점수(100점 환산) · 점선: 시험 평균</div>";
+          radarContainer.appendChild(trendBox);
+
+          activeCharts.push(new Chart(document.getElementById("sciTrendCanvas"), {
+            type: "bar",
+            data: {
+              labels: validExams.map(function(x) { return getExamDisplayName_(x); }),
+              datasets: [
+                { type: "bar", label: "내 점수", data: validExams.map(function(x) { return x.student.score100; }), backgroundColor: "rgba(37, 99, 235, 0.85)", borderRadius: 5, maxBarThickness: 32 },
+                { type: "line", label: "시험 평균", data: validExams.map(function(x) { return x.examStats.avg100; }), borderColor: "#374151", backgroundColor: "#374151", borderWidth: 2, borderDash: [4, 3], pointRadius: 3 }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { position: "bottom", labels: { boxWidth: 8, usePointStyle: true, font: { size: 11, weight: "600" } } } },
+              scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 10.5, weight: "700" } } },
+                y: { min: 0, max: 100, ticks: { stepSize: 25, font: { size: 10 } }, grid: { color: "#eaecf0" } }
+              }
+            }
+          }));
+        }
+      }
+
+      window.addEventListener("resize", function() {
+        requestAnimationFrame(function() {
+          activeCharts.forEach(function(c) { try { c.resize(); } catch (e) {} });
+        });
+      });
+
+      // =========================================================================
+      // ★ 선생님 전용 학부모 화면 미리보기 엔진 (학생 비번 없이 즉시 조회 · PC/모바일 전환)
+      // =========================================================================
+      function readSavedTeacherAuth_() {
+        try {
+          const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
+              return { pw: obj.pw, name: obj.name || "선생님" };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function populateTeacherPreviewStudentSelect_(selectedErp) {
+        const sel = document.getElementById("tpStudentSel");
+        if (!sel) return;
+        sel.innerHTML = "";
+        teacherPreviewStudents.forEach(function(st) {
+          const opt = document.createElement("option");
+          opt.value = st.erp;
+          const meta = [st.school, st.grade ? formatGradeLabel_(st.grade) : "", st.examCount > 0 ? ("시험 " + st.examCount) : ""].filter(Boolean).join(" · ");
+          opt.textContent = st.name + (meta ? (" (" + meta + ")") : (" (" + st.erp + ")"));
+          sel.appendChild(opt);
+        });
+        if (selectedErp) sel.value = selectedErp;
+        updateTeacherPreviewNavBtns_();
+      }
+
+      function updateTeacherPreviewNavBtns_() {
+        const sel = document.getElementById("tpStudentSel");
+        const prevBtn = document.getElementById("tpBtnPrev");
+        const nextBtn = document.getElementById("tpBtnNext");
+        if (!sel || !teacherPreviewStudents.length) return;
+        const idx = teacherPreviewStudents.findIndex(function(s) { return String(s.erp) === String(sel.value); });
+        if (prevBtn) prevBtn.disabled = (idx <= 0);
+        if (nextBtn) nextBtn.disabled = (idx < 0 || idx >= teacherPreviewStudents.length - 1);
+      }
+
+      function setPreviewDeviceMode(isMobile) {
+        previewMobileSim = !!isMobile;
+        document.body.classList.toggle("preview-mobile-sim", previewMobileSim);
+        const btnPc = document.getElementById("tpBtnPc");
+        const btnMob = document.getElementById("tpBtnMob");
+        if (btnPc) btnPc.classList.toggle("active", !previewMobileSim);
+        if (btnMob) btnMob.classList.toggle("active", previewMobileSim);
+
+        if (currentHubView === "report" && studentExams.length > 0) {
+          unitChartStyle = previewMobileSim ? "bar" : "radar";
+          renderSelectedExam_(studentExams[currentExamIndex]);
+        }
+        requestAnimationFrame(function() {
+          activeCharts.forEach(function(c) { try { c.resize(); } catch (e) {} });
+        });
+      }
+
+      function loadTeacherParentPreview_(targetErp, targetView) {
+        if (!teacherPreviewPw) {
+          const auth = readSavedTeacherAuth_();
+          if (!auth) {
+            document.getElementById("loginBox").style.display = "block";
+            return;
+          }
+          teacherPreviewPw = auth.pw;
+        }
+        showHud("선생님 권한으로 학부모 화면을 미리 불러오는 중입니다...", "미리보기");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              hideHud(false);
+              if (res && res.authError) {
+                exitTeacherPreview();
+                showLoginErr_("선생님 세션이 만료되었습니다. 선생님 화면에서 다시 로그인해 주세요.");
+                return;
+              }
+              alert((res && res.msg) || "학부모 화면을 불러오지 못했습니다.");
+              if (!isTeacherPreviewMode) document.getElementById("loginBox").style.display = "block";
+              return;
+            }
+            isTeacherPreviewMode = true;
+            document.body.classList.add("is-teacher-preview");
+            document.getElementById("teacherPreviewBar").style.display = "block";
+            if (BASE_URL) {
+              const backEl = document.getElementById("tpBackTeacherLink");
+              backEl.href = BASE_URL + "?mode=teacher";
+              if (IN_SHELL && !backEl.dataset.shellBound) {
+                backEl.dataset.shellBound = "1";
+                backEl.addEventListener("click", function(ev) {
+                  ev.preventDefault();
+                  try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: "?mode=teacher", shellPath: "/teacher/" }, "*"); } catch (_) {}
+                });
+              }
+            }
+
+            applyBrandConfig_(res.config);
+            teacherPreviewStudents = Array.isArray(res.students) ? res.students : [];
+            currentStudent = res.info || null;
+            studentExams = Array.isArray(res.exams) ? res.exams : [];
+            studentAttendance = res.attendance || {
+              totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
+              absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
+            };
+            selectedParentQuarter = "";
+            populateTeacherPreviewStudentSelect_(currentStudent ? currentStudent.erp : "");
+            populateExamControls_(false);
+            populateAttendanceFilter_();
+            renderAttendanceView_();
+
+            const wantView = targetView || (currentHubView === "report" || currentHubView === "attendance" ? currentHubView : "home");
+            if (wantView === "report") openHubApp("report");
+            else if (wantView === "attendance") openHubApp("attendance");
+            else openHubHome_();
+            hideHud(true);
+          })
+          .withFailureHandler(function(err) {
+            hideHud(false);
+            alert("미리보기 로드 오류: " + (err && err.message ? err.message : err));
+            if (!isTeacherPreviewMode) document.getElementById("loginBox").style.display = "block";
+          })
+          .getScienceParentPreviewForTeacher(teacherPreviewPw, targetErp || "");
+      }
+
+      function onTeacherPreviewStudentChange() {
+        const sel = document.getElementById("tpStudentSel");
+        if (!sel || !sel.value) return;
+        updateTeacherPreviewNavBtns_();
+        loadTeacherParentPreview_(sel.value, currentHubView);
+      }
+
+      function stepTeacherPreviewStudent(delta) {
+        const sel = document.getElementById("tpStudentSel");
+        if (!sel || !teacherPreviewStudents.length) return;
+        const curIdx = teacherPreviewStudents.findIndex(function(s) { return String(s.erp) === String(sel.value); });
+        const nextIdx = curIdx + delta;
+        if (nextIdx < 0 || nextIdx >= teacherPreviewStudents.length) return;
+        sel.value = teacherPreviewStudents[nextIdx].erp;
+        onTeacherPreviewStudentChange();
+      }
+
+      function enterTeacherPreviewFromLogin() {
+        const auth = readSavedTeacherAuth_();
+        if (!auth) {
+          showLoginErr_("먼저 선생님 화면에서 로그인한 뒤 학부모 화면 미리보기를 이용해주세요.");
+          return;
+        }
+        teacherPreviewPw = auth.pw;
+        loadTeacherParentPreview_("", "home");
+      }
+
+      function exitTeacherPreview() {
+        closeInlineMedia(true);
+        isTeacherPreviewMode = false;
+        previewMobileSim = false;
+        currentStudent = null;
+        studentExams = [];
+        studentAttendance = null;
+        attVideoSlots = {};
+        selectedAttClass = "__ALL__";
+        attCalYear = null;
+        attCalMonth = null;
+        attCalSelectedDate = "";
+        selectedParentQuarter = "";
+        currentHubView = "login";
+        destroyCharts_();
+        document.body.classList.remove("is-teacher-preview", "preview-mobile-sim");
+        document.getElementById("teacherPreviewBar").style.display = "none";
+        document.getElementById("hubSubNav").style.display = "none";
+        document.getElementById("hubHomeBox").style.display = "none";
+        document.getElementById("attendanceView").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+        const auth = readSavedTeacherAuth_();
+        const scBtn = document.getElementById("btnTeacherPreviewFromLogin");
+        if (scBtn) scBtn.style.display = auth ? "block" : "none";
+      }
+
+      // 선생님 미리보기 자동 진입 부팅 (스크립트 최하단 실행 · TDZ 안전)
+      (function bootParentPreview_() {
+        const auth = readSavedTeacherAuth_();
+        const scBtn = document.getElementById("btnTeacherPreviewFromLogin");
+        if (scBtn && auth) scBtn.style.display = "block";
+
+        if (SSR_PREVIEW && SSR_PREVIEW.preview && auth) {
+          teacherPreviewPw = auth.pw;
+          document.getElementById("loginBox").style.display = "none";
+          loadTeacherParentPreview_(SSR_PREVIEW.erp || "", SSR_PREVIEW.view || "home");
+        }
+      })();
+    </script>
+  </body>
 </html>

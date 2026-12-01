@@ -1,17 +1,3168 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>임초롱Tr. 물리 · 성적 입력 · 설정</title>
-  <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../icon.svg">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="임초롱 물리">
-  <meta name="theme-color" content="#f4f5f7">
-  <script src="../sci-shell.js"></script>
-  <script>window.SCI_MOUNT_SHELL("input");</script>
-</head>
-<body></body>
+  <head>
+    <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
+    <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <title>임초롱Tr. 물리 · 성적 입력 · 설정</title>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-subtle: #eaecf0;
+        --border-strong: #d0d5dd;
+        --navy-950: #111827;
+        --slate-600: #374151;
+        --slate-500: #6b7280;
+        --slate-400: #9ca3af;
+        --accent: #2563eb;
+        --accent-dark: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --rose: #dc2626;
+        --emerald: #16a34a;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        background: var(--bg-page); color: var(--navy-950); margin: 0; padding: 16px 20px 36px;
+        display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+      }
+
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0; background: transparent; pointer-events: none;
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 28px)); padding: 11.5px 16px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44); box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50); color: #f8fafc;
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge { padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, #0284c7, #10b981); color: #ffffff; font-size: 11px; font-weight: 800; }
+      .loading-text { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .progress-container { width: 100%; height: 6px; background: #1e2d42; border-radius: 999px; overflow: hidden; }
+      .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #93c5fd, #38bdf8, #10b981); border-radius: 999px; transition: width 0.08s linear; }
+      .progress-text { font-size: 14px; font-weight: 800; color: #38bdf8; min-width: 35px; text-align: right; }
+
+      .login-container {
+        display: none;
+        background: var(--bg-card); padding: 36px 30px; border-radius: 14px; border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06); width: 100%; max-width: 390px; text-align: center; margin: auto; margin-top: 7vh;
+      }
+      .boot-card {
+        display: none;
+        background: var(--bg-card); padding: 28px 26px; border-radius: 14px; border: 1px solid var(--border-subtle);
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05); width: 100%; max-width: 360px; text-align: center;
+        margin: auto; margin-top: 12vh; color: var(--slate-600); font-size: 13.5px; font-weight: 700;
+      }
+      .brand-chip { display: inline-flex; background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #dbeafe; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
+      .login-title { font-size: 21px; font-weight: 800; color: var(--navy-950); margin-bottom: 6px; }
+      .login-subtitle { font-size: 13px; color: var(--slate-500); margin-bottom: 22px; }
+      .input-group { margin-bottom: 14px; text-align: left; }
+      .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+      .input-group input { width: 100%; padding: 11px 13px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 14.5px; font-family: inherit; }
+      .btn-login { width: 100%; padding: 12.5px; background: var(--accent); color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .login-err { display: none; margin-bottom: 12px; padding: 9px 11px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: var(--rose); font-size: 12.5px; font-weight: 700; text-align: left; }
+
+      .shell { width: 100%; max-width: 1480px; display: none; }
+      .header-box {
+        background: var(--bg-card); padding: 16px 22px 16px; border-radius: 12px;
+        border: 1px solid var(--border-subtle); margin-bottom: 14px;
+      }
+      .header-top-row {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+      }
+      .header-brand-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .page-h1 { font-size: 18px; font-weight: 800; color: var(--navy-950); margin: 0; letter-spacing: -0.03em; }
+      .mode-nav-pills { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); padding: 3px; border-radius: 8px; }
+      .mode-pill { text-decoration: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--slate-600); }
+      .mode-pill:hover { background: #ffffff; color: var(--navy-950); }
+      .mode-pill.active { background: var(--navy-950); color: #ffffff; }
+
+      .btn-top {
+        height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+        background: #ffffff; color: var(--slate-600); font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+      }
+      .btn-top:hover { background: var(--bg-subtle); color: var(--navy-950); }
+      .btn-save {
+        height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--accent-dark);
+        background: var(--accent); color: #ffffff; font-size: 13px; font-weight: 800; font-family: inherit; cursor: pointer;
+      }
+      .btn-save:hover { background: var(--accent-dark); }
+      .btn-save:disabled, .btn-emerald:disabled, .btn-soft:disabled { opacity: 0.58; cursor: not-allowed; }
+      .btn-emerald {
+        height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #0f766e;
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+        color: #ffffff; font-size: 13px; font-weight: 800; font-family: inherit; cursor: pointer;
+      }
+      .btn-emerald:hover { filter: brightness(1.06); }
+      .btn-soft {
+        height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #bfdbfe;
+        background: var(--accent-soft); color: var(--accent-dark); font-size: 12.5px; font-weight: 800; font-family: inherit; cursor: pointer;
+      }
+      .btn-soft:hover { background: #dbeafe; }
+
+      /* 실시간 자동저장 상태 배지 (출석부와 통일) */
+      @keyframes asPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .autosave-pill {
+        margin-left: auto;
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 36px; padding: 0 13px; border-radius: 999px;
+        font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+        border: 1px solid var(--border-subtle); background: var(--bg-subtle); color: var(--slate-500);
+        transition: all 0.16s ease; user-select: none; cursor: pointer;
+      }
+      .autosave-pill .as-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--slate-400); flex-shrink: 0; }
+      .autosave-pill.is-pending { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+      .autosave-pill.is-pending .as-dot { background: #f59e0b; }
+      .autosave-pill.is-saving { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+      .autosave-pill.is-saving .as-dot { background: #2563eb; animation: asPulse 0.85s ease-in-out infinite; }
+      .autosave-pill.is-saved { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+      .autosave-pill.is-saved .as-dot { background: #10b981; }
+      .autosave-pill.is-error { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+      .autosave-pill.is-error .as-dot { background: #dc2626; }
+
+      .meta-settings-bar {
+        background: #f8fafc; border: 1px solid #dbeafe; border-radius: 10px;
+        padding: 10px 14px 12px; margin-bottom: 12px;
+      }
+      .meta-bar-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .meta-bar-title { font-size: 12px; font-weight: 800; color: var(--accent-dark); }
+      .meta-bar-sub { font-size: 11px; font-weight: 700; color: var(--slate-500); }
+      .meta-grid { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+      .meta-field { display: flex; flex-direction: column; gap: 4px; }
+      .meta-field label { font-size: 11px; font-weight: 700; color: var(--slate-600); }
+      .meta-field select, .meta-field input {
+        height: 34px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: 7px;
+        background: #ffffff; font-size: 12.5px; font-weight: 700; color: var(--navy-950); font-family: inherit;
+      }
+      .meta-field select:focus, .meta-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+      .builder-meta-grid {
+        display: grid; grid-template-columns: 0.72fr 0.82fr 1.4fr 0.92fr 1.05fr; gap: 10px; align-items: end;
+        background: #ffffff; border: 1px solid #dbeafe; border-radius: 9px; padding: 11px 12px; margin-bottom: 12px;
+      }
+
+      .sub-tabs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .view-tabs { display: inline-flex; background: #e5e7eb; padding: 3px; border-radius: 9px; gap: 3px; flex-wrap: wrap; }
+      .vtab-btn {
+        border: none; background: transparent; padding: 7px 14px; border-radius: 7px;
+        font-size: 12.5px; font-weight: 700; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .vtab-btn.active { background: #ffffff; color: var(--accent-dark); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
+      .card {
+        background: var(--bg-card); padding: 18px 22px 24px; border-radius: 12px;
+        border: 1px solid var(--border-subtle);
+      }
+
+      .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+      .toolbar select {
+        height: 38px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+        font-size: 13.5px; font-weight: 800; color: var(--navy-950); background: #ffffff; font-family: inherit; min-width: 220px;
+      }
+      .tip-banner {
+        font-size: 12px; color: var(--slate-600); background: #eff6ff; border: 1px solid #bfdbfe;
+        border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; line-height: 1.5;
+      }
+
+      .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 9px; }
+      table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12px; white-space: nowrap; }
+      th, td { border-bottom: 1px solid #f1f3f5; border-right: 1px solid #f1f3f5; padding: 6px 5px; }
+      th { background: var(--bg-subtle); color: var(--slate-600); font-weight: 800; position: sticky; top: 0; z-index: 2; }
+      .sticky-name { position: sticky; left: 0; background: #ffffff; z-index: 1; text-align: left; padding-left: 10px; min-width: 132px; }
+      th.sticky-name { background: var(--bg-subtle); z-index: 3; }
+
+      .sc-input {
+        width: 46px; height: 30px; text-align: center; font-size: 12.5px; font-weight: 700;
+        border: 1px solid #d0d5dd; border-radius: 6px; font-family: inherit; color: var(--navy-950); background: #ffffff;
+      }
+      .sc-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.16); }
+      .sc-input.is-full { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+      .sc-input.is-zero { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+      .sc-input.is-partial { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+      .sc-input:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+      .row-action-btn {
+        border: 1px solid var(--border-strong); background: #ffffff; border-radius: 5px;
+        padding: 3px 6px; font-size: 10.5px; font-weight: 700; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .row-action-btn:hover { background: var(--accent-soft); color: var(--accent-dark); border-color: #93c5fd; }
+      .dirty-badge {
+        display: none; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+        background: #fffbeb; color: #b45309; border: 1px solid #fde68a;
+      }
+      .dirty-badge.show { display: inline-flex; align-items: center; }
+
+      /* 새 과목·시험 빌더 스타일 */
+      .builder-mode-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+      }
+      .builder-section {
+        border: 1px solid var(--border-subtle); border-radius: 10px; padding: 15px 18px;
+        background: var(--bg-subtle); margin-bottom: 14px;
+      }
+      .builder-step-title {
+        font-size: 14px; font-weight: 800; color: var(--navy-950); margin: 0 0 11px 0;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .step-num {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 21px; height: 21px; border-radius: 6px; background: var(--navy-950); color: #ffffff;
+        font-size: 11.5px; font-weight: 800; margin-right: 6px;
+      }
+      .grid-4 { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1.2fr; gap: 10px; align-items: end; }
+      .grid-5 { display: grid; grid-template-columns: 0.7fr 0.7fr 1.2fr 1.4fr 0.8fr auto; gap: 8px; align-items: end; }
+      .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+      .preset-chip {
+        padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-strong);
+        background: #ffffff; font-size: 11.5px; font-weight: 700; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .preset-chip:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+
+      .q-edit-input {
+        width: 100%; height: 31px; padding: 0 8px; border: 1px solid #d0d5dd; border-radius: 6px;
+        font-size: 12.5px; font-weight: 600; font-family: inherit; background: #ffffff; color: var(--navy-950);
+      }
+      .q-edit-input:focus { outline: none; border-color: var(--accent); }
+      .cmt-grid-input {
+        width: 240px; min-height: 36px; padding: 6px 8px;
+        border: 1px solid #d0d5dd; border-radius: 6px;
+        font-size: 12px; line-height: 1.45; font-family: inherit;
+        background: #ffffff; color: var(--navy-950); resize: vertical;
+        vertical-align: middle;
+      }
+      .cmt-grid-input:focus { outline: none; border-color: var(--accent); background: #f8fbff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+      .jdg-select {
+        width: 96px; height: 32px; padding: 0 6px; border: 1px solid #d0d5dd; border-radius: 6px;
+        font-size: 11.5px; font-weight: 800; font-family: inherit; background: #ffffff; color: var(--slate-600);
+        cursor: pointer; text-align: center;
+      }
+      .jdg-select.is-pass { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+      .jdg-select.is-retake { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+      .jdg-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+      .q-edit-select {
+        width: 100%; height: 31px; padding: 0 8px; border: 1px solid #d0d5dd; border-radius: 6px;
+        font-size: 12.5px; font-weight: 700; font-family: inherit; background: #ffffff; color: var(--navy-950);
+        cursor: pointer;
+      }
+      .q-edit-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+      .q-custom-wrap { display: flex; align-items: center; gap: 4px; }
+      .q-custom-wrap .q-edit-input { flex: 1; min-width: 90px; border-color: var(--accent); background: #f8fbff; }
+      .q-mini-ok {
+        height: 31px; padding: 0 9px; border: none; border-radius: 6px; background: var(--accent);
+        color: #ffffff; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap;
+      }
+      .q-mini-cancel {
+        height: 31px; padding: 0 7px; border: 1px solid var(--border-strong); border-radius: 6px; background: #ffffff;
+        color: var(--slate-500); font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap;
+      }
+      .rng-custom-input {
+        margin-top: 5px; width: 100%; height: 33px !important; padding: 0 9px !important;
+        border: 1.5px solid var(--accent) !important; background: #f8fbff !important; font-size: 12.5px !important;
+      }
+      .unit-add-box {
+        background: #ffffff; border: 1px dashed #93c5fd; border-radius: 8px;
+        padding: 10px 12px; margin-bottom: 10px;
+      }
+      .unit-add-grid { display: grid; grid-template-columns: 1fr 1.8fr auto; gap: 8px; align-items: end; }
+      .q-edit-num { text-align: center; font-weight: 800; width: 64px; }
+      .pts-badge {
+        display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+        font-size: 12px; font-weight: 800;
+      }
+      .pts-badge.ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+      .pts-badge.warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+      .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .form-panel { border: 1px solid var(--border-subtle); border-radius: 10px; padding: 18px 20px; background: var(--bg-subtle); }
+      .form-panel h3 { margin: 0 0 12px 0; font-size: 15px; font-weight: 800; color: var(--navy-950); }
+      .f-row { margin-bottom: 10px; }
+      .f-row label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 5px; }
+      .f-row input, .f-row select, .f-row textarea {
+        width: 100%; padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: 8px;
+        background: #ffffff; font-size: 13px; font-family: inherit; color: var(--navy-950);
+      }
+      .f-row input, .f-row select { height: 37px; }
+      .f-row textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+      .f-help { font-size: 11px; color: var(--slate-500); margin-top: 4px; line-height: 1.45; }
+
+      @media screen and (max-width: 960px) {
+        .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge">성적 관리</span>
+            <div class="loading-text" id="loadingText">처리 중입니다...</div>
+          </div>
+          <div class="progress-text" id="progressText">0%</div>
+        </div>
+        <div class="progress-container"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div class="boot-card" id="bootCard">성적 입력 · 과목 관리 화면으로 전환 중입니다...</div>
+
+    <div class="login-container" id="loginBox">
+      <div class="brand-chip" id="brandChip">CMS 영재관 · 선생님용</div>
+      <div class="login-title">CMS 주말 과학(물리) 성적, 과목 관리</div>
+      <div class="login-subtitle">선생님 인증 후 새 과목 생성, 성적 입력, 센터 설정</div>
+      <div class="login-err" id="loginErr"></div>
+      <div class="input-group">
+        <label for="tName">선생님 성함</label>
+        <input type="text" id="tName" placeholder="예: 홍길동 선생님">
+      </div>
+      <div class="input-group">
+        <label for="tPw">선생님 비밀번호</label>
+        <input type="password" id="tPw" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doTeacherLogin()">
+      </div>
+      <button class="btn-login" onclick="doTeacherLogin()">접속하기</button>
+    </div>
+
+    <div class="shell" id="dashboard">
+      <div class="header-box">
+        <div class="header-top-row">
+          <div class="header-brand-wrap">
+            <h1 class="page-h1" id="pageH1">CMS 주말 과학(물리) 성적, 과목 관리</h1>
+            <div class="mode-nav-pills">
+              <a class="mode-pill" id="navTeacher" href="javascript:void(0)">학생별 조회</a>
+              <a class="mode-pill" id="navPivot" href="javascript:void(0)">피벗 · 문항분석</a>
+              <a class="mode-pill" id="navAttendance" href="javascript:void(0)">출석부 · 영상</a>
+              <a class="mode-pill" id="navManage" href="javascript:void(0)">반 · 학생 관리</a>
+              <a class="mode-pill active" id="navInput" href="javascript:void(0)">성적 입력 · 설정</a>
+              <a class="mode-pill" id="navTestbank" href="javascript:void(0)">테스트 · 문제은행</a>
+              <a class="mode-pill" id="navParent" href="javascript:void(0)">학부모 화면</a>
+            </div>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button type="button" class="btn-top" onclick="manualRefreshScores()">시트 다시 불러오기</button>
+            <button type="button" class="btn-top" onclick="doTeacherLogout()">로그아웃</button>
+          </div>
+        </div>
+
+        <div class="sub-tabs-row">
+          <div class="view-tabs">
+            <button type="button" class="vtab-btn active" id="tabScores" onclick="switchTab('scores')">1. 문항별 성적 입력</button>
+            <button type="button" class="vtab-btn" id="tabBuilder" onclick="switchTab('builder')">2. 새 과목·시험 만들기 / 문항 편집</button>
+            <button type="button" class="vtab-btn" id="tabStudents" onclick="switchTab('students')">3. 학생 추가 · 비번 초기화</button>
+            <button type="button" class="vtab-btn" id="tabSettings" onclick="switchTab('settings')">4. 센터명 · 비밀번호 설정</button>
+          </div>
+          <span id="examInputMeta" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
+        </div>
+      </div>
+
+      <!-- 탭 1: 문항별 성적 입력 -->
+      <div class="card" id="panelScores">
+        <div class="toolbar">
+          <select id="selQuarterFilter" style="min-width:118px;" onchange="onQuarterFilterChange()">
+            <option value="__ALL__">전체 분기</option>
+          </select>
+          <select id="selExamInput" onchange="onExamInputChange()"></select>
+          <button type="button" class="btn-emerald" id="btnNextRound" onclick="openNextRoundFromCurrent()" title="현재 시험의 분기·과목·문항·학생 명단을 그대로 복제하여 다음 회차(예: 4분기 1회) 시험을 바로 만듭니다">+ 다음 회차 만들기</button>
+          <button type="button" class="btn-soft" onclick="openNewExamBuilder()">+ 새 시험 추가</button>
+          <button type="button" class="btn-soft" onclick="openEditCurrentExamMeta()">문항·배점 편집</button>
+          <button type="button" id="btnDeleteExam" onclick="deleteCurrentExamUI()" style="height:38px; padding:0 12px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit;" title="잘못 만든 시험·회차 시트를 삭제합니다">회차 삭제</button>
+          <span class="autosave-pill is-saved" id="scoreAutoSaveBadge" onclick="onScoreAutoSaveBadgeClick()" title="점수·총평·분기/회차 수정 시 저장 버튼 없이 자동으로 구글 시트에 연동됩니다">
+            <span class="as-dot"></span><span id="scoreAutoSaveText">자동 연동 준비됨 (입력 즉시 자동 저장)</span>
+          </span>
+        </div>
+
+        <div class="meta-settings-bar" id="inputMetaBar">
+          <div class="meta-bar-head" style="margin-bottom:0;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="meta-bar-title">📌 현재 시험 분류</span>
+              <span class="meta-bar-sub" id="inMetaPreviewChip" style="color:var(--navy-950); font-weight:800;">성적표 표기 미리보기</span>
+            </div>
+            <button type="button" id="btnToggleMetaEdit" class="btn-soft" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="toggleInputMetaEdit()">✎ 이 시험의 분기·회차 수정</button>
+          </div>
+          <div id="inMetaEditPanel" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+            <div style="font-size:11.5px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:6px 10px; margin-bottom:9px; font-weight:700;">
+              ⚠️ 아래 수정은 <strong>현재 열린 기존 시험의 분류명만 변경</strong>합니다. 새 분기·새 회차 시험을 만들려면 상단의 <strong>[+ 다음 회차 만들기]</strong> 또는 <strong>[+ 새 시험 추가]</strong> 버튼을 사용하세요.
+            </div>
+            <div class="meta-grid">
+              <div class="meta-field" style="width:110px;">
+                <label for="inMetaYear">학년도</label>
+                <select id="inMetaYear" onchange="onInputMetaChange()"></select>
+              </div>
+              <div class="meta-field" style="width:138px;">
+                <label for="inMetaQuarter">분기 (3·6·9·12월)</label>
+                <select id="inMetaQuarter" onchange="onInputMetaChange()">
+                  <option value="1분기">1분기 (3~5월)</option>
+                  <option value="2분기">2분기 (6~8월)</option>
+                  <option value="3분기">3분기 (9~11월)</option>
+                  <option value="4분기">4분기 (12~2월)</option>
+                  <option value="특강">특강 · 기타</option>
+                </select>
+              </div>
+              <div class="meta-field" style="min-width:155px; flex:1;">
+                <label for="inMetaSubject">과목 / 반</label>
+                <input type="text" id="inMetaSubject" list="subjectSuggestList" placeholder="예: 물리학(상), 화학(상)" oninput="onInputMetaChange()">
+              </div>
+              <div class="meta-field" style="width:118px;">
+                <label for="inMetaRound">회차</label>
+                <select id="inMetaRound" onchange="onInputMetaRoundChange()">
+                  <option value="1회">1회</option>
+                  <option value="2회">2회</option>
+                  <option value="3회">3회</option>
+                  <option value="4회">4회</option>
+                  <option value="5회">5회</option>
+                  <option value="6회">6회</option>
+                  <option value="7회">7회</option>
+                  <option value="8회">8회</option>
+                  <option value="9회">9회</option>
+                  <option value="10회">10회</option>
+                  <option value="11회">11회</option>
+                  <option value="12회">12회</option>
+                  <option value="중간평가">중간평가</option>
+                  <option value="기말평가">기말평가</option>
+                  <option value="총괄">총괄</option>
+                  <option value="__CUSTOM__">직접 입력...</option>
+                </select>
+              </div>
+              <div class="meta-field" id="inMetaRoundCustomWrap" style="width:110px; display:none;">
+                <label for="inMetaRoundCustom">회차 직접입력</label>
+                <input type="text" id="inMetaRoundCustom" placeholder="예: 13회, 진단" oninput="onInputMetaChange()">
+              </div>
+              <div class="meta-field" style="width:142px;">
+                <label for="inMetaDate">시험일 (선택)</label>
+                <input type="date" id="inMetaDate" onchange="onInputMetaChange()">
+              </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:7px; margin-top:9px;">
+              <button type="button" class="btn-soft" style="height:31px; font-size:12px;" onclick="cancelInputMetaEdit()">취소</button>
+              <button type="button" class="btn-save" style="height:31px; padding:0 14px; font-size:12px;" onclick="saveInputMetaExplicit()">분류 수정 저장</button>
+            </div>
+          </div>
+        </div>
+        <datalist id="subjectSuggestList"></datalist>
+
+        <div class="tip-banner">
+          <strong>실시간 자동 저장 · 빠른 입력:</strong> 출석부와 동일하게 <strong>저장 버튼 없이</strong> 점수 · 선생님 총평을 입력하면 자동으로 구글 시트와 학부모 성적표에 연동됩니다. 점수 칸에서 <strong>O</strong> 키(만점) / <strong>X</strong> 키(0점) / <strong>더블클릭</strong>(만점↔0점)을 사용할 수 있으며, 수정하지 않은 학생의 기존 총평은 안전하게 보존됩니다.
+        </div>
+        <div class="table-scroll" id="scoreGridWrap"></div>
+      </div>
+
+      <!-- 탭 2: 새 과목·시험 만들기 / 기존 시험 문항·배점 편집 -->
+      <div class="card" id="panelBuilder" style="display:none;">
+        <div class="builder-mode-bar">
+          <div class="view-tabs">
+            <button type="button" class="vtab-btn active" id="bModeCreate" onclick="setBuilderMode('create')">새 과목·시험 만들기</button>
+            <button type="button" class="vtab-btn" id="bModeEdit" onclick="setBuilderMode('edit')">기존 과목 문항·배점 수정</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <a id="btnGoTestbankFromBuilder" class="btn-soft" style="height:31px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center;" href="javascript:void(0)">📝 테스트 · 문제은행에서 만들기 ↗</a>
+            <span class="pts-badge ok" id="builderTotalBadge">총 20문항 · 배점 합계 100점</span>
+          </div>
+        </div>
+
+        <!-- Step 1: 과목 기본 정보 -->
+        <div class="builder-section">
+          <div class="builder-step-title">
+            <span><span class="step-num">1</span><span id="bStep1Title">새 과목(시험) 분기 · 회차 및 문항 수 설정</span></span>
+          </div>
+
+          <div id="bEditFields" style="display:none; margin-bottom:12px;">
+            <div class="toolbar" style="margin:0;">
+              <select id="bEditExamSel" onchange="loadExamIntoBuilderForEdit()"></select>
+              <button type="button" onclick="deleteBuilderExamUI()" style="height:38px; padding:0 12px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; border-radius:8px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:inherit;">이 회차 삭제</button>
+              <span class="f-help" style="margin:0;">선택한 시험의 분기·회차·대단원·소단원·배점·문항 수를 웹에서 바로 수정합니다. (기존 입력된 학생 점수는 유지됩니다.)</span>
+            </div>
+          </div>
+
+          <!-- 공통 분기 · 회차 · 과목 설정 -->
+          <div class="builder-meta-grid">
+            <div class="f-row" style="margin:0;">
+              <label for="bMetaYear">학년도</label>
+              <select id="bMetaYear" onchange="onBuilderMetaFieldChange()"></select>
+            </div>
+            <div class="f-row" style="margin:0;">
+              <label for="bMetaQuarter">분기 (3·6·9·12월)</label>
+              <select id="bMetaQuarter" onchange="onBuilderMetaFieldChange()">
+                <option value="1분기">1분기 (3~5월)</option>
+                <option value="2분기">2분기 (6~8월)</option>
+                <option value="3분기">3분기 (9~11월)</option>
+                <option value="4분기">4분기 (12~2월)</option>
+                <option value="특강">특강 · 기타</option>
+              </select>
+            </div>
+            <div class="f-row" style="margin:0;">
+              <label for="bMetaSubject">과목 / 반 이름</label>
+              <input type="text" id="bMetaSubject" list="subjectSuggestList" placeholder="예: 물리학(상), 화학(상)" oninput="onBuilderMetaFieldChange()">
+            </div>
+            <div class="f-row" style="margin:0;">
+              <label for="bMetaRound">회차</label>
+              <select id="bMetaRound" onchange="onBuilderRoundSelChange()">
+                <option value="1회">1회</option>
+                <option value="2회">2회</option>
+                <option value="3회">3회</option>
+                <option value="4회">4회</option>
+                <option value="5회">5회</option>
+                <option value="6회">6회</option>
+                <option value="7회">7회</option>
+                <option value="8회">8회</option>
+                <option value="9회">9회</option>
+                <option value="10회">10회</option>
+                <option value="11회">11회</option>
+                <option value="12회">12회</option>
+                <option value="중간평가">중간평가</option>
+                <option value="기말평가">기말평가</option>
+                <option value="총괄">총괄</option>
+                <option value="__CUSTOM__">직접 입력...</option>
+              </select>
+              <input type="text" id="bMetaRoundCustom" class="rng-custom-input" style="display:none;" placeholder="예: 13회, 진단평가" oninput="onBuilderMetaFieldChange()">
+            </div>
+            <div class="f-row" style="margin:0;">
+              <label for="bMetaDate">시험일 (선택)</label>
+              <input type="date" id="bMetaDate">
+            </div>
+          </div>
+
+          <div id="bCreateFields">
+            <div class="grid-4">
+              <div class="f-row" style="margin:0;">
+                <label for="bExamName">시험 시트 이름 (분기·회차·과목으로 자동 생성 · 직접 수정 가능)</label>
+                <input type="text" id="bExamName" placeholder="예: 1분기 2회 물리학(상), 1분기 총괄 화학(상)" oninput="onBuilderExamNameManualInput()">
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label>문항 수 (입력 즉시 표 반영)</label>
+                <input type="number" id="bQCount" min="1" max="60" value="20" onchange="resizeBuilderQuestionCount()" onkeypress="if(event.key==='Enter'){event.preventDefault(); resizeBuilderQuestionCount();}">
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label>기본 배점</label>
+                <input type="number" id="bDefaultPts" min="0.5" max="100" step="0.5" value="5">
+              </div>
+              <div>
+                <button type="button" class="btn-soft" style="width:100%; height:37px;" onclick="regenerateBuilderQuestions()">문항 수·기본배점 일괄 적용</button>
+              </div>
+            </div>
+            <div class="preset-row">
+              <span style="font-size:11.5px; font-weight:700; color:var(--slate-500);">빠른 양식:</span>
+              <button type="button" class="preset-chip" onclick="applyQuickPreset(20, 5)">20문항 × 5점 (100점)</button>
+              <button type="button" class="preset-chip" onclick="applyQuickPreset(25, 4)">25문항 × 4점 (100점)</button>
+              <button type="button" class="preset-chip" onclick="applyQuickPreset(10, 10)">10문항 × 10점 (100점)</button>
+              <select id="bCloneTemplateSel" style="height:28px; padding:0 8px; border:1px solid var(--border-strong); border-radius:6px; font-size:11.5px; font-weight:700; font-family:inherit; background:#fff;" onchange="cloneExistingExamTemplate()">
+                <option value="">기존 시험 문항구조 불러오기...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: 단원 범위 빠른 채우기 + 문항별 표 -->
+        <div class="builder-section">
+          <div class="builder-step-title">
+            <span><span class="step-num">2</span>문항별 대단원 · 소단원 · 배점 설정</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <span style="display:inline-flex; align-items:center; gap:4px; background:#ffffff; border:1px solid var(--border-strong); border-radius:7px; padding:2px 6px 2px 8px;">
+                <label for="bQuickQCount" style="font-size:11.5px; font-weight:800; color:var(--slate-600); margin:0;">총 문항 수</label>
+                <input type="number" id="bQuickQCount" min="1" max="60" value="20" style="width:52px; height:24px; padding:0 4px; border:1px solid #cbd5e1; border-radius:5px; text-align:center; font-size:12px; font-weight:800; font-family:inherit;" onchange="applyQuickQuestionCount()" onkeypress="if(event.key==='Enter'){event.preventDefault(); applyQuickQuestionCount();}">
+                <button type="button" class="btn-soft" style="height:24px; padding:0 8px; font-size:11px; border-radius:5px;" onclick="applyQuickQuestionCount()">맞춤</button>
+              </span>
+              <button type="button" class="btn-soft" style="height:30px; font-size:11.5px;" onclick="toggleUnitAddBox()">+ 새 대단원·소단원 등록</button>
+              <button type="button" class="btn-soft" style="height:30px; font-size:11.5px;" onclick="addOneBuilderQuestion()">+ 문항 1개 추가</button>
+            </div>
+          </div>
+
+          <!-- 아예 새 대단원·소단원을 드롭박스 목록에 미리 등록하는 바 -->
+          <div class="unit-add-box" id="unitAddBox" style="display:none;">
+            <div style="font-size:11.5px; font-weight:800; color:var(--accent-dark); margin-bottom:7px;">
+              새 대단원 · 소단원 드롭박스 목록에 추가 (새 과목 준비 시 한 번에 여러 소단원을 쉼표로 등록할 수 있습니다)
+            </div>
+            <div class="unit-add-grid">
+              <div class="f-row" style="margin:0;">
+                <label>새 대단원명</label>
+                <input type="text" id="newCatMajor" placeholder="예: 물질의구성, 유전, 파동">
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label>새 소단원명 (쉼표로 여러 개 입력 가능)</label>
+                <input type="text" id="newCatSubs" placeholder="예: 원자구조, 주기율표, 화학결합" onkeypress="if(event.key==='Enter') registerCustomUnitsFromBar()">
+              </div>
+              <div>
+                <button type="button" class="btn-emerald" style="height:37px; white-space:nowrap;" onclick="registerCustomUnitsFromBar()">드롭박스에 등록</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#ffffff; border:1px solid #dbeafe; border-radius:8px; padding:10px 12px; margin-bottom:12px;">
+            <div style="font-size:11.5px; font-weight:800; color:var(--accent-dark); margin-bottom:7px;">빠른 범위 일괄 입력 (드롭박스 선택 또는 '직접 입력'으로 새 단원 바로 작성)</div>
+            <div class="grid-5">
+              <div class="f-row" style="margin:0;">
+                <label>시작 번호</label>
+                <input type="number" id="rngStart" min="1" value="1">
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label>끝 번호</label>
+                <input type="number" id="rngEnd" min="1" value="10">
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label>대단원</label>
+                <select id="rngMajorSel" onchange="onRngMajorSelChange()"></select>
+                <input type="text" id="rngMajorCustom" class="rng-custom-input" style="display:none;" placeholder="새 대단원명 입력 (예: 물질의구성)">
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label>소단원 (세부유형)</label>
+                <select id="rngSubSel" onchange="onRngSubSelChange()"></select>
+                <input type="text" id="rngSubCustom" class="rng-custom-input" style="display:none;" placeholder="새 소단원명 입력 (예: 화학결합)">
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label>배점(선택)</label>
+                <input type="number" id="rngPts" step="0.5" placeholder="유지">
+              </div>
+              <div>
+                <button type="button" class="btn-save" style="height:37px; white-space:nowrap;" onclick="applyRangeFill()">범위 적용</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-scroll" style="max-height:360px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:76px;">문항번호</th>
+                  <th>대단원 (같은 대단원은 시트 자동 병합)</th>
+                  <th>소단원 (세부 유형)</th>
+                  <th style="width:95px;">배점</th>
+                  <th style="width:70px;">삭제</th>
+                </tr>
+              </thead>
+              <tbody id="builderQBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Step 3: 새 과목 생성 시 학생 명단 불러오기 -->
+        <div class="builder-section" id="bStudentsSection">
+          <div class="builder-step-title">
+            <span><span class="step-num">3</span>학생 명단 가져오기</span>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label id="bRosterIncludeInactiveWrap" style="display:none; align-items:center; gap:4px; font-size:11.5px; font-weight:700; color:var(--slate-600); cursor:pointer;">
+                <input type="checkbox" id="bRosterIncludeInactive" onchange="updateRosterPreview_()" style="width:auto; height:auto;">
+                퇴원·휴원생 포함
+              </label>
+              <span id="bRosterCountBadge" style="font-size:12px; font-weight:800; color:var(--accent-dark);"></span>
+            </div>
+          </div>
+
+          <div class="f-row" style="margin-bottom:10px;">
+            <label>명단 가져오기 방식</label>
+            <select id="bRosterSource" onchange="onRosterSourceChange()">
+              <option value="period">반관리 명부에서 선택 (학년도 · 분기 · 반)</option>
+              <option value="empty">빈 명단으로 시작 (나중에 학생 추가)</option>
+            </select>
+          </div>
+
+          <!-- 반관리 학년도 · 분기 · 반 선택기 -->
+          <div id="bPeriodPickerWrap" style="background:#f8fbff; border:1px solid #bfdbfe; border-radius:9px; padding:12px 14px; margin-bottom:10px;">
+            <div style="display:grid; grid-template-columns:130px 150px 1fr; gap:10px; align-items:end;">
+              <div class="f-row" style="margin:0;">
+                <label for="bRosterYear" style="color:var(--accent-dark);">학년도</label>
+                <select id="bRosterYear" onchange="onBuilderPeriodYearChange(true)"></select>
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label for="bRosterQuarter" style="color:var(--accent-dark);">분기</label>
+                <select id="bRosterQuarter" onchange="onBuilderPeriodQuarterChange(true)"></select>
+              </div>
+              <div class="f-row" style="margin:0;">
+                <label for="bRosterClass" style="color:var(--accent-dark);">계열 · 반 선택</label>
+                <select id="bRosterClass" onchange="onBuilderPeriodClassChange(true)"></select>
+              </div>
+            </div>
+            <div class="f-help" style="margin-top:6px;">반관리 학생명부에 등록된 <strong>학년도 · 분기 · 반</strong> 기준으로 해당 시점의 학생 명단을 정확히 불러옵니다.</div>
+          </div>
+
+          <div class="f-row" id="bPasteWrap" style="margin:0 0 10px 0; display:none;">
+            <label>명단 직접 붙여넣기 (한 줄에 1명: ERP [탭/쉼표/공백] 이름 [학교] [학년])</label>
+            <textarea id="bPasteRoster" placeholder="예:&#10;1234567	홍길동	한국중	1&#10;1234568	김철수	대한중	2" oninput="updateRosterPreview_()"></textarea>
+          </div>
+
+          <div id="bRosterPreviewBox" style="display:none; background:#ffffff; border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--slate-600); line-height:1.55;"></div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+          <button type="button" class="btn-top" onclick="switchTab('scores')">취소</button>
+          <button type="button" class="btn-save" id="btnSubmitBuilder" onclick="submitBuilderAction()">새 과목·시험 생성하고 바로 성적 입력하기</button>
+        </div>
+      </div>
+
+      <!-- 탭 3: 학생 추가 · 비번 초기화 -->
+      <div class="card" id="panelStudents" style="display:none;">
+        <div class="two-col">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="form-panel" style="background:#f8fbff; border-color:#bfdbfe;">
+              <h3 style="color:var(--accent-dark);">반관리 명부에서 일괄 가져오기 (학년도 · 분기 · 반)</h3>
+              <div class="f-row">
+                <label>추가할 시험 시트</label>
+                <select id="impRosterExam"></select>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                <div class="f-row" style="margin:0;">
+                  <label>학년도</label>
+                  <select id="impRosterYear" onchange="onImportPeriodYearChange()"></select>
+                </div>
+                <div class="f-row" style="margin:0;">
+                  <label>분기</label>
+                  <select id="impRosterQuarter" onchange="onImportPeriodQuarterChange()"></select>
+                </div>
+              </div>
+              <div class="f-row">
+                <label>계열 · 반 선택</label>
+                <select id="impRosterClass" onchange="updateImportPeriodPreview_()"></select>
+                <div class="f-help" id="impRosterPreview" style="color:var(--accent-dark); font-weight:700;"></div>
+              </div>
+              <button type="button" class="btn-save" onclick="submitImportPeriodRoster()">선택 반 명단 시험에 일괄 추가</button>
+            </div>
+
+            <div class="form-panel">
+              <h3>시험에 학생 개별 추가</h3>
+              <div class="f-row">
+                <label>추가할 시험 시트</label>
+                <select id="addStuExam"></select>
+              </div>
+              <div class="f-row">
+                <label>ERP ID (숫자)</label>
+                <input type="text" id="addStuErp" placeholder="예: 1234567">
+              </div>
+              <div class="f-row">
+                <label>학생 이름</label>
+                <input type="text" id="addStuName" placeholder="예: 홍길동">
+              </div>
+              <div class="f-row">
+                <label>학교</label>
+                <input type="text" id="addStuSchool" placeholder="예: 한국중">
+              </div>
+              <div class="f-row">
+                <label>학년</label>
+                <input type="text" id="addStuGrade" placeholder="예: 1">
+              </div>
+              <button type="button" class="btn-save" onclick="submitAddStudent()">학생 1명 추가</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="form-panel">
+              <h3>학생 명단 엑셀 일괄 붙여넣기</h3>
+              <div class="f-row">
+                <label>추가할 시험 시트</label>
+                <select id="bulkStuExam"></select>
+              </div>
+              <div class="f-row">
+                <label>명단 붙여넣기 (ERP · 이름 · 학교 · 학년 순서, 엑셀 복사/붙여넣기 가능)</label>
+                <textarea id="bulkStuText" placeholder="예:&#10;1234567	홍길동	한국중	1&#10;1234568	김철수	대한중	2"></textarea>
+              </div>
+              <button type="button" class="btn-emerald" onclick="submitBulkAddStudents()">명단 일괄 추가</button>
+            </div>
+
+            <div class="form-panel">
+              <h3>학부모·학생 비밀번호 초기화</h3>
+              <div class="f-row">
+                <label>초기화할 학생 ERP ID</label>
+                <input type="text" id="resetKeyErp" placeholder="예: 1234567">
+                <div class="f-help">비밀번호를 분실한 학생의 비밀번호를 최초 값(ERP ID)으로 되돌립니다.</div>
+              </div>
+              <button type="button" class="btn-save" style="background:var(--navy-950); border-color:var(--navy-950);" onclick="submitResetKey()">ERP ID로 비밀번호 초기화</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭 4: 센터 설정 -->
+      <div class="card" id="panelSettings" style="display:none;">
+        <div class="form-panel" style="max-width:640px;">
+          <h3>센터 브랜드 및 성적표 설정 (구글 시트 '설정' 탭 연동)</h3>
+          <div class="f-row">
+            <label>센터명 (성적표 상단·로그인 화면에 즉시 표시)</label>
+            <input type="text" id="cfgCenterName" placeholder="예: CMS 분당 입시관">
+          </div>
+          <div class="f-row">
+            <label>성적표 부제</label>
+            <input type="text" id="cfgReportSubtitle" placeholder="예: 과학 성적표">
+          </div>
+          <div class="f-row">
+            <label>학부모 로그인 화면 안내문</label>
+            <input type="text" id="cfgLoginSubtitle">
+          </div>
+          <div class="f-row">
+            <label>초기 비밀번호 안내 문구</label>
+            <input type="text" id="cfgInitialPwHint">
+          </div>
+          <div class="f-row">
+            <label>물리학 로드맵 자동 진급 기준 점수 (100점 환산)</label>
+            <input type="number" id="cfgPassCutScore" min="1" max="100" value="70" style="max-width:140px;">
+            <div class="f-help">기준 점수 이상이면 '다음 단계 가능', 미만이면 '현 과정 보완'으로 자동 판정됩니다. 학생별 예외(진급/보완)는 <strong>[1. 문항별 성적 입력]</strong> 표 우측 '진급 판정' 열에서 학생마다 설정할 수 있습니다.</div>
+          </div>
+          <div class="f-row">
+            <label>성적표에서 숨길 시트 탭 이름 (쉼표 구분, 선택)</label>
+            <input type="text" id="cfgHiddenSheets" placeholder="예: 임시테스트, 백업">
+          </div>
+          <div class="f-row">
+            <label>새 선생님 비밀번호 변경 (변경 시에만 입력, 4자리 이상)</label>
+            <input type="password" id="cfgNewTeacherPw" placeholder="변경하지 않으려면 비워두세요">
+          </div>
+          <button type="button" class="btn-save" onclick="submitUpdateSettings()">설정 저장하기</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      try { if (document.documentElement) document.documentElement.setAttribute("data-cms-portal-app", "1"); } catch (_) {}
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const BASE_URL = "/router.html" || "";
+      let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
+
+      let teacherPwSession = "";
+      let teacherNameSession = "";
+      let allExams = [];
+      let allRosterClasses = [];
+      let rosterByPeriod = { years: [], quarters: [], items: [] };
+      let currentExam = null;
+      let dirtyRows = {};
+      let dirtyComments = {};
+      let dirtyJudges = {};
+      let isMetaDirty = false;
+      let selectedQuarterFilter = "__ALL__";
+      let pendingSelectExamName = "";
+      let activeSubTab = "scores";
+
+      // 실시간 자동 저장 엔진 상태 (출석부와 동일한 직렬 큐 + 디바운스)
+      let scoreAutoSaveTimer = null;
+      let scoreSaveInFlight = false;
+      let scoreSaveQueue = []; // [{ examName, updatesByErp, dirtyMeta, meta }]
+      let lastFailedScoreJob = null;
+      let reloadScoresAfterDrain = false;
+
+      // 과목·문항 빌더 상태
+      let builderMode = "create"; // "create" | "edit"
+      let builderQuestions = [];
+      let bExamNameManual = false;
+      let bPeriodRosterManual = false;
+      let rowCustomEdit = {}; // { "idx_major": true, "idx_sub": true }
+      const CUSTOM_UNITS_LS_KEY_ = "sci_custom_units_v1";
+      let unitCatalog = { majors: [], subsByMajor: {}, allSubs: [] };
+
+      const IN_SHELL = true === true;
+      if (BASE_URL) {
+        [
+          ["navTeacher", "?mode=teacher", "/teacher/"],
+          ["navPivot", "?mode=pivot", "/pivot/"],
+          ["navAttendance", "?mode=attendance", "/att/"],
+          ["navManage", "?mode=manage", "/manage/"],
+          ["navInput", "?mode=input", "/input/"],
+          ["navTestbank", "?mode=testbank", "/bank/"],
+          ["navParent", "?preview=1", "/?preview=1"],
+          ["btnGoTestbankFromBuilder", "?mode=testbank", "/bank/"]
+        ].forEach(function(it) {
+          const el = document.getElementById(it[0]);
+          if (!el) return;
+          el.href = BASE_URL + it[1];
+          if (IN_SHELL) {
+            el.addEventListener("click", function(ev) {
+              ev.preventDefault();
+              try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: it[1], shellPath: it[2] }, "*"); } catch (_) {}
+            });
+          }
+        });
+      }
+
+      function applyBrand_(cfg) {
+        if (cfg) appConfig = Object.assign(appConfig, cfg);
+        document.getElementById("brandChip").textContent = appConfig.centerName + " · 선생님용";
+        document.getElementById("pageH1").textContent = "CMS 주말 과학(물리) 성적, 과목 관리";
+      }
+      applyBrand_(appConfig);
+
+      let hudTimer = null, hudPct = 0;
+      function showHud(msg) {
+        clearInterval(hudTimer); hudPct = 15;
+        document.getElementById("loadingText").textContent = msg || "처리 중...";
+        document.getElementById("progressFill").style.width = "15%";
+        document.getElementById("progressText").textContent = "15%";
+        document.getElementById("loadingOverlay").style.display = "flex";
+        hudTimer = setInterval(function() {
+          if (hudPct < 88) {
+            hudPct += Math.max(1, Math.round((90 - hudPct) * 0.14));
+            document.getElementById("progressFill").style.width = hudPct + "%";
+            document.getElementById("progressText").textContent = hudPct + "%";
+          }
+        }, 120);
+      }
+      function hideHud(ok) {
+        clearInterval(hudTimer);
+        if (ok) {
+          document.getElementById("progressFill").style.width = "100%";
+          document.getElementById("progressText").textContent = "100%";
+          setTimeout(function() { document.getElementById("loadingOverlay").style.display = "none"; }, 160);
+        } else {
+          document.getElementById("loadingOverlay").style.display = "none";
+        }
+      }
+      function escHtml_(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
+      const TEACHER_BUNDLE_SS_KEY_ = "sci_teacher_bundle_v3";
+      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+
+      function saveTeacherAuth_(pw, name) {
+        try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
+        try { localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() })); } catch (e) {}
+      }
+      function readSavedTeacherAuth_() {
+        try {
+          const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
+              return { pw: obj.pw, name: obj.name || "선생님" };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+      function clearTeacherAuth_() {
+        try {
+          sessionStorage.removeItem("sci_teacher_pw");
+          sessionStorage.removeItem("sci_teacher_name");
+          sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_);
+        } catch (e) {}
+        try { localStorage.removeItem(TEACHER_AUTH_LS_KEY_); } catch (e) {}
+      }
+      function clearBundleCache_() {
+        try {
+          sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_);
+          sessionStorage.removeItem("sci_teacher_bundle_v2");
+        } catch (e) {}
+      }
+      function saveBundleCache_(res) {
+        try { sessionStorage.setItem(TEACHER_BUNDLE_SS_KEY_, JSON.stringify({ ts: Date.now(), res: res })); } catch (e) {}
+      }
+      function readBundleCache_() {
+        try {
+          const raw = sessionStorage.getItem(TEACHER_BUNDLE_SS_KEY_);
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (obj && obj.res && obj.res.success && (Date.now() - (obj.ts || 0)) < 90000) return obj;
+        } catch (e) {}
+        return null;
+      }
+      function applyBundleResponse_(res) {
+        applyBrand_(res.config);
+        allExams = Array.isArray(res.exams) ? res.exams : [];
+        allRosterClasses = Array.isArray(res.rosterClasses) ? res.rosterClasses : [];
+        rosterByPeriod = (res.rosterByPeriod && Array.isArray(res.rosterByPeriod.items))
+          ? res.rosterByPeriod
+          : { years: [], quarters: [], items: [] };
+        if (res.settingsForAdmin) {
+          document.getElementById("cfgCenterName").value = res.settingsForAdmin.centerName || "";
+          document.getElementById("cfgReportSubtitle").value = res.settingsForAdmin.reportSubtitle || "";
+          document.getElementById("cfgLoginSubtitle").value = res.settingsForAdmin.loginSubtitle || "";
+          document.getElementById("cfgInitialPwHint").value = res.settingsForAdmin.initialPwHint || "";
+          document.getElementById("cfgPassCutScore").value = String(res.settingsForAdmin.passCutScore || (res.config && res.config.passCutScore) || 70);
+          document.getElementById("cfgHiddenSheets").value = res.settingsForAdmin.hiddenSheets || "";
+          document.getElementById("cfgNewTeacherPw").value = "";
+        }
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        populateExamSelectors_();
+        if (!builderQuestions.length) regenerateBuilderQuestions();
+      }
+
+      function doTeacherLogin() {
+        const err = document.getElementById("loginErr"); err.style.display = "none";
+        const name = document.getElementById("tName").value.trim() || "선생님";
+        const pw = document.getElementById("tPw").value.trim();
+        if (!pw) { err.textContent = "비밀번호를 입력해주세요."; err.style.display = "block"; return; }
+        showHud("선생님 인증 및 시트 데이터를 불러오는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { hideHud(false); err.textContent = (res && res.msg) || "인증 실패"; err.style.display = "block"; return; }
+            teacherPwSession = pw;
+            teacherNameSession = name;
+            saveTeacherAuth_(pw, name);
+            applyBrand_(res.config);
+            loadTeacherData(false);
+          })
+          .withFailureHandler(function(e) { hideHud(false); err.textContent = "서버 오류: " + e.message; err.style.display = "block"; })
+          .verifyScienceTeacherLogin(name, pw, "선생님 성적입력");
+      }
+
+      function formatTimeNow_() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+      }
+
+      function setScoreAutoSaveUi_(state, text) {
+        const badge = document.getElementById("scoreAutoSaveBadge");
+        const txt = document.getElementById("scoreAutoSaveText");
+        if (!badge || !txt) return;
+        badge.className = "autosave-pill is-" + (state || "saved");
+        txt.textContent = text || "";
+      }
+
+      function onScoreAutoSaveBadgeClick() {
+        if (lastFailedScoreJob) {
+          const retryJob = lastFailedScoreJob;
+          lastFailedScoreJob = null;
+          enqueueScoreJob_(retryJob);
+          return;
+        }
+        if (Object.keys(dirtyRows).length > 0 || isMetaDirty) {
+          flushScoreDirtyNow_();
+        }
+      }
+
+      function isUserEditingScores_() {
+        if (scoreSaveInFlight || scoreSaveQueue.length > 0 || isMetaDirty) return true;
+        if (Object.keys(dirtyRows).length > 0 || Object.keys(dirtyComments).length > 0 || Object.keys(dirtyJudges).length > 0) return true;
+        if (activeSubTab !== "scores") return true;
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) {
+          const panel = document.getElementById("panelScores");
+          if (panel && panel.contains(ae)) return true;
+        }
+        return false;
+      }
+
+      function manualRefreshScores() {
+        flushScoreDirtyNow_();
+        if (scoreSaveInFlight || scoreSaveQueue.length > 0) {
+          reloadScoresAfterDrain = true;
+          setScoreAutoSaveUi_("saving", "자동 저장 완료 후 새로고침...");
+          return;
+        }
+        loadTeacherData(true);
+      }
+
+      function loadTeacherData(forceRefresh, silentBg) {
+        if (forceRefresh) clearBundleCache_();
+        if (!silentBg) showHud("시험 시트와 설정 정보를 불러오는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              if (!silentBg) hideHud(false);
+              if (res && res.authError) { doTeacherLogout(); return; }
+              if (!silentBg) alert((res && res.msg) || "불러오기 실패");
+              return;
+            }
+            saveBundleCache_(res);
+            // 백그라운드 갱신 시 선생님이 성적·총평·회차·새시험을 입력 중이면 화면을 덮어쓰지 않음
+            if (!(silentBg && isUserEditingScores_())) {
+              applyBundleResponse_(res);
+              if (!silentBg) setScoreAutoSaveUi_("saved", "자동 연동 준비됨 (입력 즉시 자동 저장)");
+            }
+            if (!silentBg) hideHud(true);
+          })
+          .withFailureHandler(function(e) {
+            if (!silentBg) { hideHud(false); document.getElementById("bootCard").style.display = "none"; alert("서버 오류: " + e.message); }
+          })
+          .getScienceTeacherBundle(teacherPwSession, !!forceRefresh);
+      }
+
+      function doTeacherLogout() {
+        flushScoreDirtyNow_();
+        teacherPwSession = "";
+        clearTeacherAuth_();
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+
+      function switchTab(t) {
+        if (activeSubTab === "scores" && t !== "scores") flushScoreDirtyNow_();
+        activeSubTab = t;
+        ["scores", "builder", "students", "settings"].forEach(function(k) {
+          const tabId = "tab" + k.charAt(0).toUpperCase() + k.slice(1);
+          const panelId = "panel" + k.charAt(0).toUpperCase() + k.slice(1);
+          const tabEl = document.getElementById(tabId);
+          const panelEl = document.getElementById(panelId);
+          if (tabEl) tabEl.classList.toggle("active", t === k);
+          if (panelEl) panelEl.style.display = (t === k) ? "block" : "none";
+        });
+      }
+
+      function getExamDisplayName_(ex) {
+        if (!ex) return "";
+        return (ex.meta && ex.meta.displayLabel) ? ex.meta.displayLabel : (ex.examName || "");
+      }
+
+      function parseQuarterOrder_(qStr) {
+        const m = String(qStr || "").match(/(\d+)/);
+        return m ? parseInt(m[1], 10) : 99;
+      }
+
+      // 분당 학사 기준: N학년도 1분기(3~5월), 2분기(6~8월), 3분기(9~11월), 4분기(12~익년2월)
+      function getBundangAcademicPeriod_(optDate) {
+        const d = (optDate instanceof Date && !isNaN(optDate.getTime())) ? optDate : new Date();
+        const calY = d.getFullYear();
+        const m = d.getMonth() + 1;
+        if (m >= 3 && m <= 5) return { year: String(calY), quarter: "1분기", quarterNum: 1 };
+        if (m >= 6 && m <= 8) return { year: String(calY), quarter: "2분기", quarterNum: 2 };
+        if (m >= 9 && m <= 11) return { year: String(calY), quarter: "3분기", quarterNum: 3 };
+        if (m === 12) return { year: String(calY), quarter: "4분기", quarterNum: 4 };
+        return { year: String(calY - 1), quarter: "4분기", quarterNum: 4 };
+      }
+
+      function populateYearOptions_(selId, selectedVal) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const curY = parseInt(getBundangAcademicPeriod_().year, 10) || new Date().getFullYear();
+        const set = [String(curY - 1), String(curY), String(curY + 1), String(curY + 2)];
+        const want = String(selectedVal || curY).trim();
+        if (want && set.indexOf(want) === -1) set.push(want);
+        set.sort().reverse();
+        sel.innerHTML = set.map(function(y) {
+          return "<option value=\"" + escHtml_(y) + "\">" + escHtml_(y) + "학년도</option>";
+        }).join("");
+        sel.value = want || String(curY);
+      }
+
+      function setQuarterSelectValue_(selId, qVal) {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const v = String(qVal || getBundangAcademicPeriod_().quarter).trim() || "1분기";
+        let has = false;
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === v) { has = true; break; }
+        }
+        if (!has) {
+          const opt = document.createElement("option");
+          opt.value = v; opt.textContent = v;
+          sel.insertBefore(opt, sel.firstChild);
+        }
+        sel.value = v;
+      }
+
+      function setRoundSelectValue_(selId, customId, wrapId, rVal) {
+        const sel = document.getElementById(selId);
+        const cust = document.getElementById(customId);
+        const wrap = wrapId ? document.getElementById(wrapId) : null;
+        if (!sel) return;
+        const v = String(rVal || "1회").trim() || "1회";
+        let matched = false;
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === v && v !== "__CUSTOM__") { matched = true; break; }
+        }
+        if (matched) {
+          sel.value = v;
+          if (cust) { cust.value = ""; if (!wrap) cust.style.display = "none"; }
+          if (wrap) wrap.style.display = "none";
+        } else {
+          sel.value = "__CUSTOM__";
+          if (cust) { cust.value = v; if (!wrap) cust.style.display = "block"; }
+          if (wrap) wrap.style.display = "flex";
+        }
+      }
+
+      function readRoundSelectValue_(selId, customId) {
+        const sel = document.getElementById(selId);
+        if (!sel) return "1회";
+        if (sel.value === "__CUSTOM__") {
+          const cust = document.getElementById(customId);
+          return (cust && cust.value.trim()) ? cust.value.trim() : "1회";
+        }
+        return sel.value || "1회";
+      }
+
+      function computeNextRoundAndQuarter_(curYear, curQ, curR) {
+        const yrNum = parseInt(curYear, 10) || parseInt(getBundangAcademicPeriod_().year, 10);
+        const q = String(curQ || getBundangAcademicPeriod_().quarter).trim() || "1분기";
+        const r = String(curR || "1회").trim() || "1회";
+        if (r.indexOf("총괄") !== -1 || r.indexOf("기말") !== -1) {
+          const qm = q.match(/(\d+)/);
+          const qNum = qm ? parseInt(qm[1], 10) : 1;
+          if (qNum >= 4) {
+            return { year: String(yrNum + 1), quarter: "1분기", round: "1회" };
+          }
+          return { year: String(yrNum), quarter: (qNum + 1) + "분기", round: "1회" };
+        }
+        const rm = r.match(/(\d+)\s*회/);
+        if (rm) {
+          return { year: String(yrNum), quarter: q, round: (parseInt(rm[1], 10) + 1) + "회" };
+        }
+        return { year: String(yrNum), quarter: q, round: "2회" };
+      }
+
+      function refreshSubjectSuggestList_() {
+        const dl = document.getElementById("subjectSuggestList");
+        if (!dl) return;
+        const seen = {};
+        const names = [];
+        const pushNm = function(v) {
+          const s = String(v || "").trim();
+          if (s && !seen[s]) { seen[s] = true; names.push(s); }
+        };
+        (allExams || []).forEach(function(ex) {
+          if (ex.meta && ex.meta.subject) pushNm(ex.meta.subject);
+          else pushNm(ex.examName);
+        });
+        (allRosterClasses || []).forEach(function(rc) {
+          if (rc.ban) pushNm(rc.ban);
+          if (rc.gyeyeol) pushNm(rc.gyeyeol);
+        });
+        dl.innerHTML = names.map(function(n) { return "<option value=\"" + escHtml_(n) + "\"></option>"; }).join("");
+      }
+
+      function composeAutoExamName_(quarter, round, subject) {
+        const parts = [];
+        if (quarter) parts.push(quarter);
+        if (round) parts.push(round);
+        if (subject) parts.push(subject);
+        return parts.join(" ").trim();
+      }
+
+      function onBuilderRoundSelChange() {
+        const sel = document.getElementById("bMetaRound");
+        const cust = document.getElementById("bMetaRoundCustom");
+        const isCust = (sel && sel.value === "__CUSTOM__");
+        if (cust) {
+          cust.style.display = isCust ? "block" : "none";
+          if (isCust) cust.focus();
+        }
+        onBuilderMetaFieldChange();
+      }
+
+      function onBuilderMetaFieldChange() {
+        if (builderMode !== "create") return;
+        const y = document.getElementById("bMetaYear").value;
+        const q = document.getElementById("bMetaQuarter").value;
+        const r = readRoundSelectValue_("bMetaRound", "bMetaRoundCustom");
+        const subj = document.getElementById("bMetaSubject").value.trim();
+        if (!bExamNameManual) {
+          document.getElementById("bExamName").value = composeAutoExamName_(q, r, subj);
+        }
+        if (!bPeriodRosterManual && document.getElementById("bRosterSource").value === "period") {
+          syncBuilderPeriodFromStep1_(y, q, subj);
+        }
+      }
+
+      function onBuilderExamNameManualInput() {
+        const val = document.getElementById("bExamName").value.trim();
+        bExamNameManual = (val !== "");
+      }
+
+      function collectBuilderMeta_() {
+        const curP = getBundangAcademicPeriod_();
+        return {
+          year: document.getElementById("bMetaYear").value || curP.year,
+          quarter: document.getElementById("bMetaQuarter").value || curP.quarter,
+          subject: document.getElementById("bMetaSubject").value.trim() || document.getElementById("bExamName").value.trim(),
+          round: readRoundSelectValue_("bMetaRound", "bMetaRoundCustom"),
+          examDate: document.getElementById("bMetaDate").value || ""
+        };
+      }
+
+      function openNewExamBuilder() {
+        switchTab("builder");
+        setBuilderMode("create");
+        const curP = getBundangAcademicPeriod_();
+        populateYearOptions_("bMetaYear", curP.year);
+        const curQ = (selectedQuarterFilter && selectedQuarterFilter !== "__ALL__") ? selectedQuarterFilter : curP.quarter;
+        setQuarterSelectValue_("bMetaQuarter", curQ);
+        document.getElementById("bMetaSubject").value = "";
+        setRoundSelectValue_("bMetaRound", "bMetaRoundCustom", null, "1회");
+        document.getElementById("bMetaDate").value = "";
+        bExamNameManual = false;
+        bPeriodRosterManual = false;
+        document.getElementById("bExamName").value = "";
+        if (rosterByPeriod && rosterByPeriod.items && rosterByPeriod.items.length > 0) {
+          document.getElementById("bRosterSource").value = "period";
+          populatePeriodPicker_("b", curP.year, curQ, "");
+          onRosterSourceChange();
+        }
+        document.getElementById("bMetaSubject").focus();
+      }
+
+      function openNextRoundFromCurrent() {
+        if (!currentExam) { openNewExamBuilder(); return; }
+        const srcExam = currentExam;
+        const srcOrigIdx = allExams.findIndex(function(x) { return x.examName === srcExam.examName; });
+        const curMeta = srcExam.meta || {};
+        const curP = getBundangAcademicPeriod_();
+        const nextRQ = computeNextRoundAndQuarter_(curMeta.year || curP.year, curMeta.quarter || curP.quarter, curMeta.round || "1회");
+        const subj = curMeta.subject || srcExam.examName;
+
+        switchTab("builder");
+        setBuilderMode("create");
+        populateYearOptions_("bMetaYear", nextRQ.year);
+        setQuarterSelectValue_("bMetaQuarter", nextRQ.quarter);
+        document.getElementById("bMetaSubject").value = subj;
+        setRoundSelectValue_("bMetaRound", "bMetaRoundCustom", null, nextRQ.round);
+        document.getElementById("bMetaDate").value = "";
+        bExamNameManual = false;
+        bPeriodRosterManual = false;
+        document.getElementById("bExamName").value = composeAutoExamName_(nextRQ.quarter, nextRQ.round, subj);
+
+        // 현재 시험의 문항 구조와 학생 명단을 그대로 복제!
+        builderQuestions = (srcExam.questions || []).map(function(q, idx) {
+          return {
+            num: String(q.num || (idx + 1)),
+            major: q.major || "공통",
+            sub: q.sub || "공통",
+            maxPts: Number(q.maxPts) || 0
+          };
+        });
+        rowCustomEdit = {};
+        document.getElementById("bQCount").value = String(builderQuestions.length || 20);
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+
+        const sRoster = document.getElementById("bRosterSource");
+        const matchedPeriodIdx = findMatchingPeriodItemIdx_(nextRQ.year, nextRQ.quarter, subj);
+        if (matchedPeriodIdx >= 0) {
+          sRoster.value = "period";
+          populatePeriodPicker_("b", nextRQ.year, nextRQ.quarter, subj);
+          onRosterSourceChange();
+        } else if (srcOrigIdx >= 0) {
+          const wantVal = "exam:" + srcOrigIdx;
+          for (let i = 0; i < sRoster.options.length; i++) {
+            if (sRoster.options[i].value === wantVal) {
+              sRoster.value = wantVal;
+              break;
+            }
+          }
+          onRosterSourceChange();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        document.getElementById("bExamName").focus();
+      }
+
+      function openEditCurrentExamMeta() {
+        if (!currentExam) return;
+        switchTab("builder");
+        setBuilderMode("edit");
+        const sel = document.getElementById("bEditExamSel");
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === currentExam.examName) {
+            sel.value = currentExam.examName;
+            break;
+          }
+        }
+        loadExamIntoBuilderForEdit();
+      }
+
+      function collectAllUniqueStudents_() {
+        const seen = {};
+        const out = [];
+        allExams.forEach(function(ex) {
+          (ex.students || []).forEach(function(st) {
+            if (!st.erp || !st.name || seen[st.erp]) return;
+            seen[st.erp] = true;
+            out.push({ erp: st.erp, name: st.name, school: st.school || "", grade: st.grade || "" });
+          });
+        });
+        ((rosterByPeriod && rosterByPeriod.items) || []).forEach(function(it) {
+          (it.students || []).forEach(function(st) {
+            if (!st.erp || !st.name || seen[st.erp]) return;
+            seen[st.erp] = true;
+            out.push({ erp: st.erp, name: st.name, school: st.school || "", grade: st.grade || "" });
+          });
+        });
+        return out;
+      }
+
+      function populateExamSelectors_() {
+        const sQ = document.getElementById("selQuarterFilter");
+        const s2 = document.getElementById("addStuExam");
+        const s3 = document.getElementById("bulkStuExam");
+        const sImp = document.getElementById("impRosterExam");
+        const sEdit = document.getElementById("bEditExamSel");
+        const sClone = document.getElementById("bCloneTemplateSel");
+        const sRoster = document.getElementById("bRosterSource");
+
+        const prevName = pendingSelectExamName || (currentExam ? currentExam.examName : "");
+        pendingSelectExamName = "";
+
+        // 분기 필터 드롭다운 구성
+        const qSeen = {};
+        const quarters = [];
+        allExams.forEach(function(ex) {
+          const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+          if (q && !qSeen[q]) { qSeen[q] = true; quarters.push(q); }
+        });
+        quarters.sort(function(a, b) {
+          return parseQuarterOrder_(a) - parseQuarterOrder_(b) || a.localeCompare(b, "ko");
+        });
+        sQ.innerHTML = "<option value=\"__ALL__\">전체 분기 (" + allExams.length + ")</option>" +
+          quarters.map(function(q) {
+            const cnt = allExams.filter(function(x) { return (x.meta && x.meta.quarter) === q; }).length;
+            return "<option value=\"" + escHtml_(q) + "\">" + escHtml_(q) + " (" + cnt + ")</option>";
+          }).join("");
+        if (selectedQuarterFilter !== "__ALL__" && quarters.indexOf(selectedQuarterFilter) === -1) {
+          selectedQuarterFilter = "__ALL__";
+        }
+        sQ.value = selectedQuarterFilter;
+
+        s2.innerHTML = "";
+        s3.innerHTML = "";
+        sImp.innerHTML = "";
+        sEdit.innerHTML = "";
+        sClone.innerHTML = "<option value=\"\">기존 시험 문항구조 불러오기...</option>";
+
+        allExams.forEach(function(ex, i) {
+          const disp = getExamDisplayName_(ex);
+          [s2, s3, sImp, sEdit].forEach(function(sel) {
+            const o = document.createElement("option");
+            o.value = ex.examName;
+            o.textContent = disp + " (" + ex.totalStudents + "명)";
+            sel.appendChild(o);
+          });
+
+          const oc = document.createElement("option");
+          oc.value = String(i);
+          oc.textContent = disp + " 양식 복사 (" + ex.questionCount + "문항)";
+          sClone.appendChild(oc);
+        });
+
+        // 학생 명단 가져오기 드롭다운 구성 (학년도 · 분기 · 반 선택 최우선 + 기존 시험 명단)
+        const allUniq = collectAllUniqueStudents_();
+        const hasPeriodRoster = !!(rosterByPeriod && rosterByPeriod.items && rosterByPeriod.items.length > 0);
+        sRoster.innerHTML = "";
+        if (hasPeriodRoster) {
+          const oPeriod = document.createElement("option");
+          oPeriod.value = "period";
+          oPeriod.textContent = "반관리 명부에서 선택 (학년도 · 분기 · 반)";
+          sRoster.appendChild(oPeriod);
+        }
+        allExams.forEach(function(ex, i) {
+          const o = document.createElement("option");
+          o.value = "exam:" + i;
+          o.textContent = "기존 시험 명단 복사: " + getExamDisplayName_(ex) + " (" + ex.totalStudents + "명)";
+          sRoster.appendChild(o);
+        });
+        if (allUniq.length > 0) {
+          const oAll = document.createElement("option");
+          oAll.value = "all";
+          oAll.textContent = "전체 등록 학생 통합 복사 (" + allUniq.length + "명)";
+          sRoster.appendChild(oAll);
+        }
+        const oPaste = document.createElement("option");
+        oPaste.value = "paste";
+        oPaste.textContent = "엑셀/텍스트 명단 직접 붙여넣기";
+        sRoster.appendChild(oPaste);
+        const oEmpty = document.createElement("option");
+        oEmpty.value = "empty";
+        oEmpty.textContent = "빈 명단으로 시작 (나중에 학생 추가)";
+        sRoster.appendChild(oEmpty);
+
+        const curP = getBundangAcademicPeriod_();
+        populatePeriodPicker_("b", curP.year, curP.quarter, "");
+        populatePeriodPicker_("imp", curP.year, curP.quarter, "");
+        onRosterSourceChange();
+        updateImportPeriodPreview_();
+
+        refreshSubjectSuggestList_();
+        populateYearOptions_("inMetaYear", curP.year);
+        populateYearOptions_("bMetaYear", curP.year);
+        renderExamInputSelect_(prevName);
+        rebuildUnitCatalog_();
+        consumePendingBankBuilderDraft_();
+      }
+
+      function consumePendingBankBuilderDraft_() {
+        let raw = "";
+        try { raw = sessionStorage.getItem("CMS_SCI_PENDING_BUILDER_EXAM_V1") || ""; } catch (_) {}
+        if (!raw) {
+          try { raw = localStorage.getItem("CMS_SCI_PENDING_BUILDER_EXAM_V1") || ""; } catch (_) {}
+        }
+        if (!raw) return;
+        try { sessionStorage.removeItem("CMS_SCI_PENDING_BUILDER_EXAM_V1"); } catch (_) {}
+        try { localStorage.removeItem("CMS_SCI_PENDING_BUILDER_EXAM_V1"); } catch (_) {}
+        let draft = null;
+        try { draft = JSON.parse(raw); } catch (_) { return; }
+        if (!draft || !Array.isArray(draft.rows) || !draft.rows.length) return;
+        if (draft.ts && (Date.now() - Number(draft.ts)) > 10 * 60 * 1000) return;
+
+        draft.rows.forEach(function(r) {
+          if (typeof saveCustomUnitToStorage_ === "function") {
+            saveCustomUnitToStorage_(r.major, r.sub);
+          }
+        });
+        setBuilderMode("create");
+        populateYearOptions_("bMetaYear", draft.year || getBundangAcademicPeriod_().year);
+        setQuarterSelectValue_("bMetaQuarter", draft.quarter || getBundangAcademicPeriod_().quarter);
+        document.getElementById("bMetaSubject").value = draft.subject || "창의물리(전자기/파동)";
+        setRoundSelectValue_("bMetaRound", "bMetaRoundCustom", null, draft.round || "1회");
+        if (draft.date) document.getElementById("bMetaDate").value = draft.date;
+        bExamNameManual = false;
+        onBuilderMetaFieldChange();
+
+        builderQuestions = draft.rows.map(function(r, idx) {
+          return {
+            num: String(idx + 1),
+            major: r.major || "전기",
+            sub: r.sub || "세부유형",
+            maxPts: Number(r.pts) || 0
+          };
+        });
+        rowCustomEdit = {};
+        syncQuestionCountInputs_(builderQuestions.length);
+        document.getElementById("rngStart").value = "1";
+        document.getElementById("rngEnd").value = String(builderQuestions.length);
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+        switchTab("builder");
+        setTimeout(function() {
+          alert("테스트 · 문제은행에서 보낸 " + (draft.majorCount || "") + "대문항(" + draft.rows.length + "문항)을 [2. 새 과목·시험 만들기]에 자동 반영했습니다.\n명단을 확인하신 뒤 하단 [새 과목 시트 생성] 버튼을 눌러 마무리해 주세요.");
+        }, 120);
+      }
+
+      function renderExamInputSelect_(preferExamName) {
+        const s1 = document.getElementById("selExamInput");
+        s1.innerHTML = "";
+        const matching = [];
+        allExams.forEach(function(ex, i) {
+          const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+          if (selectedQuarterFilter !== "__ALL__" && q !== selectedQuarterFilter) return;
+          matching.push({ ex: ex, idx: i });
+        });
+        matching.forEach(function(item) {
+          const o1 = document.createElement("option");
+          o1.value = String(item.idx);
+          o1.textContent = getExamDisplayName_(item.ex) + " (" + item.ex.questionCount + "문항 · " + item.ex.totalStudents + "명)";
+          s1.appendChild(o1);
+        });
+        if (matching.length > 0) {
+          let pick = matching[0].idx;
+          if (preferExamName) {
+            const hit = matching.find(function(m) { return m.ex.examName === preferExamName; });
+            if (hit) pick = hit.idx;
+          }
+          s1.value = String(pick);
+          onExamInputChange(true);
+        } else {
+          currentExam = null;
+          document.getElementById("inputMetaBar").style.display = "none";
+          document.getElementById("examInputMeta").textContent = "표시할 시험 없음";
+          document.getElementById("scoreGridWrap").innerHTML =
+            "<div style=\"padding:36px; text-align:center; color:var(--slate-500); font-weight:600;\">선택한 분기에 등록된 시험이 없습니다. 상단 <strong>[+ 새 시험 추가]</strong>로 새 분기 시험을 만들어보세요.</div>";
+        }
+      }
+
+      function onQuarterFilterChange() {
+        flushScoreDirtyNow_();
+        const sQ = document.getElementById("selQuarterFilter");
+        selectedQuarterFilter = sQ.value || "__ALL__";
+        renderExamInputSelect_(currentExam ? currentExam.examName : "");
+      }
+
+      // =========================================================================
+      // ★ 대단원 · 소단원 드롭박스 카탈로그 & 새 단원 직접입력 엔진
+      // =========================================================================
+      function readStoredCustomUnits_() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_UNITS_LS_KEY_);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && typeof obj === "object") return obj;
+          }
+        } catch (e) {}
+        return { majors: [], subsByMajor: {} };
+      }
+
+      function saveCustomUnitToStorage_(majorName, subName) {
+        const stored = readStoredCustomUnits_();
+        if (!Array.isArray(stored.majors)) stored.majors = [];
+        if (!stored.subsByMajor || typeof stored.subsByMajor !== "object") stored.subsByMajor = {};
+
+        const m = String(majorName || "").trim();
+        const s = String(subName || "").trim();
+        if (m && stored.majors.indexOf(m) === -1) stored.majors.push(m);
+        if (s) {
+          const targetMajor = m || "__기타__";
+          if (!Array.isArray(stored.subsByMajor[targetMajor])) stored.subsByMajor[targetMajor] = [];
+          if (stored.subsByMajor[targetMajor].indexOf(s) === -1) stored.subsByMajor[targetMajor].push(s);
+        }
+        try { localStorage.setItem(CUSTOM_UNITS_LS_KEY_, JSON.stringify(stored)); } catch (e) {}
+      }
+
+      function rebuildUnitCatalog_() {
+        const majors = [];
+        const subsByMajor = {};
+        const allSubs = [];
+
+        const addMajor = function(m) {
+          const v = String(m || "").trim();
+          if (!v) return;
+          if (majors.indexOf(v) === -1) majors.push(v);
+          if (!subsByMajor[v]) subsByMajor[v] = [];
+        };
+        const addSub = function(m, s) {
+          const sv = String(s || "").trim();
+          if (!sv) return;
+          if (allSubs.indexOf(sv) === -1) allSubs.push(sv);
+          const mv = String(m || "").trim();
+          if (mv) {
+            addMajor(mv);
+            if (subsByMajor[mv].indexOf(sv) === -1) subsByMajor[mv].push(sv);
+          }
+        };
+
+        // 1) 구글 시트의 모든 시험 탭에서 사용된 대단원·소단원 수집
+        (allExams || []).forEach(function(ex) {
+          (ex.questions || []).forEach(function(q) {
+            if (q.major) addMajor(q.major);
+            if (q.sub) addSub(q.major, q.sub);
+          });
+        });
+
+        // 2) 현재 빌더 표에서 입력된 대단원·소단원 수집
+        (builderQuestions || []).forEach(function(q) {
+          if (q.major) addMajor(q.major);
+          if (q.sub) addSub(q.major, q.sub);
+        });
+
+        // 3) 선생님이 새로 추가한 사용자 정의 단원 병합
+        const stored = readStoredCustomUnits_();
+        (stored.majors || []).forEach(function(m) { addMajor(m); });
+        Object.keys(stored.subsByMajor || {}).forEach(function(mKey) {
+          const realM = (mKey === "__기타__") ? "" : mKey;
+          (stored.subsByMajor[mKey] || []).forEach(function(s) { addSub(realM, s); });
+        });
+
+        unitCatalog = { majors: majors, subsByMajor: subsByMajor, allSubs: allSubs };
+        refreshRangeUnitDropdowns_();
+      }
+
+      function buildSubOptionsHtml_(selectedMajor, currentVal, includeKeepOpt) {
+        const cur = String(currentVal || "").trim();
+        const majorSubs = (selectedMajor && unitCatalog.subsByMajor[selectedMajor])
+          ? unitCatalog.subsByMajor[selectedMajor]
+          : [];
+        const otherSubs = unitCatalog.allSubs.filter(function(s) { return majorSubs.indexOf(s) === -1; });
+
+        let html = "";
+        if (includeKeepOpt) {
+          html += "<option value=\"\">(유지 / 선택안함)</option>";
+        }
+        if (cur && majorSubs.indexOf(cur) === -1 && otherSubs.indexOf(cur) === -1) {
+          html += "<option value=\"" + escHtml_(cur) + "\" selected>" + escHtml_(cur) + "</option>";
+        }
+        if (majorSubs.length > 0) {
+          html += "<optgroup label=\"" + escHtml_(selectedMajor) + " 소단원\">";
+          majorSubs.forEach(function(s) {
+            html += "<option value=\"" + escHtml_(s) + "\"" + (s === cur ? " selected" : "") + ">" + escHtml_(s) + "</option>";
+          });
+          html += "</optgroup>";
+        }
+        if (otherSubs.length > 0) {
+          html += "<optgroup label=\"" + (majorSubs.length > 0 ? "기타 전체 소단원" : "등록된 소단원") + "\">";
+          otherSubs.forEach(function(s) {
+            html += "<option value=\"" + escHtml_(s) + "\"" + (s === cur ? " selected" : "") + ">" + escHtml_(s) + "</option>";
+          });
+          html += "</optgroup>";
+        }
+        html += "<option value=\"__CUSTOM__\">＋ 새 소단원 직접 입력...</option>";
+        return html;
+      }
+
+      function refreshRangeUnitDropdowns_() {
+        const mSel = document.getElementById("rngMajorSel");
+        const sSel = document.getElementById("rngSubSel");
+        if (!mSel || !sSel) return;
+
+        const prevM = mSel.value;
+        const prevS = sSel.value;
+
+        let mHtml = "<option value=\"\">(유지 / 선택안함)</option>";
+        unitCatalog.majors.forEach(function(m) {
+          mHtml += "<option value=\"" + escHtml_(m) + "\"" + (m === prevM ? " selected" : "") + ">" + escHtml_(m) + "</option>";
+        });
+        mHtml += "<option value=\"__CUSTOM__\">＋ 새 대단원 직접 입력...</option>";
+        mSel.innerHTML = mHtml;
+        if (prevM === "__CUSTOM__") mSel.value = "__CUSTOM__";
+
+        const activeMajor = (mSel.value && mSel.value !== "__CUSTOM__") ? mSel.value : "";
+        sSel.innerHTML = buildSubOptionsHtml_(activeMajor, prevS === "__CUSTOM__" ? "" : prevS, true);
+        if (prevS === "__CUSTOM__") sSel.value = "__CUSTOM__";
+
+        document.getElementById("rngMajorCustom").style.display = (mSel.value === "__CUSTOM__") ? "block" : "none";
+        document.getElementById("rngSubCustom").style.display = (sSel.value === "__CUSTOM__") ? "block" : "none";
+      }
+
+      function onRngMajorSelChange() {
+        const mSel = document.getElementById("rngMajorSel");
+        const mCust = document.getElementById("rngMajorCustom");
+        const isCust = (mSel.value === "__CUSTOM__");
+        mCust.style.display = isCust ? "block" : "none";
+        if (isCust) mCust.focus();
+
+        // 대단원이 바뀌면 소단원 드롭박스도 해당 대단원 소속을 상단으로 재정렬
+        const sSel = document.getElementById("rngSubSel");
+        const prevS = sSel.value;
+        const activeMajor = (!isCust && mSel.value) ? mSel.value : "";
+        sSel.innerHTML = buildSubOptionsHtml_(activeMajor, prevS === "__CUSTOM__" ? "" : prevS, true);
+        if (prevS === "__CUSTOM__") sSel.value = "__CUSTOM__";
+      }
+
+      function onRngSubSelChange() {
+        const sSel = document.getElementById("rngSubSel");
+        const sCust = document.getElementById("rngSubCustom");
+        const isCust = (sSel.value === "__CUSTOM__");
+        sCust.style.display = isCust ? "block" : "none";
+        if (isCust) sCust.focus();
+      }
+
+      function toggleUnitAddBox() {
+        const box = document.getElementById("unitAddBox");
+        const show = (box.style.display === "none" || !box.style.display);
+        box.style.display = show ? "block" : "none";
+        if (show) document.getElementById("newCatMajor").focus();
+      }
+
+      function registerCustomUnitsFromBar() {
+        const m = document.getElementById("newCatMajor").value.trim();
+        const subsRaw = document.getElementById("newCatSubs").value.trim();
+        const subsList = subsRaw ? subsRaw.split(",").map(function(x) { return x.trim(); }).filter(Boolean) : [];
+        if (!m && subsList.length === 0) {
+          alert("등록할 새 대단원명 또는 소단원명을 입력해주세요.");
+          return;
+        }
+        if (subsList.length > 0) {
+          subsList.forEach(function(s) { saveCustomUnitToStorage_(m, s); });
+        } else {
+          saveCustomUnitToStorage_(m, "");
+        }
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+
+        // 방금 등록한 단원을 범위 일괄 입력 드롭박스에 바로 선택해두기
+        if (m) {
+          document.getElementById("rngMajorSel").value = m;
+          onRngMajorSelChange();
+        }
+        if (subsList.length > 0) {
+          document.getElementById("rngSubSel").value = subsList[0];
+          onRngSubSelChange();
+        }
+        document.getElementById("newCatMajor").value = "";
+        document.getElementById("newCatSubs").value = "";
+        alert("드롭박스 목록에 등록되었습니다! 이제 범위 입력과 각 문항 드롭박스에서 바로 선택할 수 있습니다.");
+      }
+
+      // =========================================================================
+      // ★ 새 과목·시험 만들기 / 문항 편집 빌더 로직
+      // =========================================================================
+      function setBuilderMode(mode) {
+        builderMode = mode;
+        document.getElementById("bModeCreate").classList.toggle("active", mode === "create");
+        document.getElementById("bModeEdit").classList.toggle("active", mode === "edit");
+        document.getElementById("bCreateFields").style.display = (mode === "create") ? "block" : "none";
+        document.getElementById("bEditFields").style.display = (mode === "edit") ? "block" : "none";
+        document.getElementById("bStudentsSection").style.display = (mode === "create") ? "block" : "none";
+        document.getElementById("bStep1Title").textContent = (mode === "create")
+          ? "새 과목(시험) 기본 정보 및 문항 수 설정"
+          : "수정할 기존 과목(시험) 선택";
+        document.getElementById("btnSubmitBuilder").textContent = (mode === "create")
+          ? "새 과목·시험 생성하고 바로 성적 입력하기"
+          : "문항 · 단원 · 배점 수정 내용 저장";
+
+        if (mode === "edit") {
+          loadExamIntoBuilderForEdit();
+        } else if (!builderQuestions.length) {
+          regenerateBuilderQuestions();
+        }
+      }
+
+      function syncQuestionCountInputs_(cnt) {
+        const v = String(Math.max(1, parseInt(cnt, 10) || 1));
+        const q1 = document.getElementById("bQCount");
+        const q2 = document.getElementById("bQuickQCount");
+        if (q1) q1.value = v;
+        if (q2) q2.value = v;
+      }
+
+      function applyQuickPreset(cnt, pts) {
+        syncQuestionCountInputs_(cnt);
+        document.getElementById("bDefaultPts").value = String(pts);
+        regenerateBuilderQuestions();
+      }
+
+      // 기존 문항의 단원·배점은 유지한 채 문항 수만 즉시 늘리거나 축소 (예: 25문항 -> 9문항)
+      function resizeBuilderQuestionCount(optCnt) {
+        const raw = (optCnt !== undefined && optCnt !== null) ? optCnt : document.getElementById("bQCount").value;
+        const cnt = Math.max(1, Math.min(60, parseInt(raw, 10) || builderQuestions.length || 20));
+        const defPts = Number(document.getElementById("bDefaultPts").value) || 5;
+        const last = builderQuestions[builderQuestions.length - 1] || { major: "1단원", sub: "세부단원", maxPts: defPts };
+        const next = [];
+        for (let i = 0; i < cnt; i++) {
+          const prev = builderQuestions[i];
+          if (prev) {
+            next.push({
+              num: String(i + 1),
+              major: prev.major || "공통",
+              sub: prev.sub || "세부단원",
+              maxPts: Number(prev.maxPts) || 0
+            });
+          } else {
+            next.push({
+              num: String(i + 1),
+              major: last.major || "1단원",
+              sub: last.sub || "세부단원",
+              maxPts: defPts
+            });
+          }
+        }
+        builderQuestions = next;
+        rowCustomEdit = {};
+        syncQuestionCountInputs_(cnt);
+        document.getElementById("rngStart").value = "1";
+        document.getElementById("rngEnd").value = String(cnt);
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+      }
+
+      function applyQuickQuestionCount() {
+        const q2 = document.getElementById("bQuickQCount");
+        if (!q2) return;
+        resizeBuilderQuestionCount(q2.value);
+      }
+
+      function regenerateBuilderQuestions() {
+        const cnt = Math.max(1, Math.min(60, parseInt(document.getElementById("bQCount").value, 10) || 20));
+        const pts = Number(document.getElementById("bDefaultPts").value) || 5;
+        const next = [];
+        for (let i = 0; i < cnt; i++) {
+          const prev = builderQuestions[i];
+          next.push({
+            num: String(i + 1),
+            major: (prev && prev.major) ? prev.major : "1단원",
+            sub: (prev && prev.sub) ? prev.sub : "세부단원",
+            maxPts: pts
+          });
+        }
+        builderQuestions = next;
+        rowCustomEdit = {};
+        syncQuestionCountInputs_(cnt);
+        document.getElementById("rngStart").value = "1";
+        document.getElementById("rngEnd").value = String(Math.min(cnt, 10));
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+      }
+
+      function cloneExistingExamTemplate() {
+        const v = document.getElementById("bCloneTemplateSel").value;
+        if (v === "") return;
+        const ex = allExams[parseInt(v, 10)];
+        if (!ex) return;
+        builderQuestions = (ex.questions || []).map(function(q, idx) {
+          return {
+            num: String(q.num || (idx + 1)),
+            major: q.major || "공통",
+            sub: q.sub || "공통",
+            maxPts: Number(q.maxPts) || 0
+          };
+        });
+        rowCustomEdit = {};
+        syncQuestionCountInputs_(builderQuestions.length);
+        document.getElementById("bCloneTemplateSel").value = "";
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+      }
+
+      function loadExamIntoBuilderForEdit() {
+        const examName = document.getElementById("bEditExamSel").value;
+        const ex = allExams.find(function(x) { return x.examName === examName; });
+        if (!ex) return;
+        const m = ex.meta || {};
+        populateYearOptions_("bMetaYear", m.year || String(new Date().getFullYear()));
+        setQuarterSelectValue_("bMetaQuarter", m.quarter || "1분기");
+        document.getElementById("bMetaSubject").value = m.subject || ex.examName;
+        setRoundSelectValue_("bMetaRound", "bMetaRoundCustom", null, m.round || "1회");
+        document.getElementById("bMetaDate").value = m.examDate || "";
+
+        builderQuestions = (ex.questions || []).map(function(q, idx) {
+          return {
+            num: String(q.num || (idx + 1)),
+            major: q.major || "공통",
+            sub: q.sub || "공통",
+            maxPts: Number(q.maxPts) || 0
+          };
+        });
+        rowCustomEdit = {};
+        syncQuestionCountInputs_(builderQuestions.length);
+        document.getElementById("rngStart").value = "1";
+        document.getElementById("rngEnd").value = String(builderQuestions.length);
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+      }
+
+      function addOneBuilderQuestion() {
+        if (builderQuestions.length >= 60) { alert("최대 60문항까지 추가할 수 있습니다."); return; }
+        const last = builderQuestions[builderQuestions.length - 1] || { major: "공통", sub: "세부단원", maxPts: 5 };
+        builderQuestions.push({
+          num: String(builderQuestions.length + 1),
+          major: last.major,
+          sub: last.sub,
+          maxPts: last.maxPts
+        });
+        syncQuestionCountInputs_(builderQuestions.length);
+        renderBuilderQuestionsTable_();
+      }
+
+      function removeBuilderQuestion(idx) {
+        if (builderQuestions.length <= 1) { alert("문항은 최소 1개 이상 필요합니다."); return; }
+        builderQuestions.splice(idx, 1);
+        builderQuestions.forEach(function(q, i) { q.num = String(i + 1); });
+        syncQuestionCountInputs_(builderQuestions.length);
+        renderBuilderQuestionsTable_();
+      }
+
+      function deleteExamByName_(examName, fromBuilder) {
+        const cleanName = String(examName || "").trim();
+        if (!cleanName) { alert("삭제할 시험(회차)을 먼저 선택해주세요."); return; }
+        const ex = allExams.find(function(x) { return x.examName === cleanName; });
+        const disp = ex ? getExamDisplayName_(ex) : cleanName;
+        const testedCnt = ex ? (Number(ex.testedCount) || 0) : 0;
+
+        if (testedCnt > 0) {
+          if (!confirm("⚠️ 주의: '" + disp + "'에는 이미 " + testedCnt + "명의 채점 점수가 입력되어 있습니다!\n삭제하면 해당 회차 시트와 입력된 점수·총평이 모두 영구 삭제됩니다.\n\n정말 삭제할까요?")) return;
+          if (!confirm("한 번 더 확인합니다.\n'" + disp + "' (시트: " + cleanName + ") 회차를 영구 삭제할까요?")) return;
+        } else {
+          if (!confirm("'" + disp + "' (시트: " + cleanName + ") 회차를 삭제할까요?\n구글 시트와 시험목록에서 완전히 삭제됩니다.")) return;
+        }
+
+        if (currentExam && currentExam.examName === cleanName) {
+          clearTimeout(scoreAutoSaveTimer);
+          dirtyRows = {};
+          dirtyComments = {};
+          isMetaDirty = false;
+        }
+
+        showHud("'" + disp + "' 회차를 삭제하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "회차 삭제 실패"); return; }
+            clearBundleCache_();
+            if (currentExam && currentExam.examName === cleanName) currentExam = null;
+            pendingSelectExamName = "";
+            alert(res.msg || "삭제되었습니다.");
+            if (fromBuilder) switchTab("scores");
+            loadTeacherData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("삭제 오류: " + e.message); })
+          .deleteScienceExamSheet(teacherPwSession, cleanName, teacherNameSession);
+      }
+
+      function deleteCurrentExamUI() {
+        if (!currentExam) { alert("삭제할 회차가 선택되어 있지 않습니다."); return; }
+        deleteExamByName_(currentExam.examName, false);
+      }
+
+      function deleteBuilderExamUI() {
+        const name = document.getElementById("bEditExamSel").value;
+        if (!name) { alert("삭제할 회차를 선택해주세요."); return; }
+        deleteExamByName_(name, true);
+      }
+
+      function onBuilderCellChange(idx, field, val) {
+        if (!builderQuestions[idx]) return;
+        if (field === "maxPts") {
+          const n = Number(val);
+          builderQuestions[idx].maxPts = (isFinite(n) && n >= 0) ? n : 0;
+          updateBuilderTotalBadge_();
+        } else {
+          builderQuestions[idx][field] = String(val || "").trim();
+        }
+      }
+
+      function applyRangeFill() {
+        const s = Math.max(1, parseInt(document.getElementById("rngStart").value, 10) || 1);
+        const e = Math.min(builderQuestions.length, parseInt(document.getElementById("rngEnd").value, 10) || builderQuestions.length);
+
+        const mSelVal = document.getElementById("rngMajorSel").value;
+        const maj = (mSelVal === "__CUSTOM__")
+          ? document.getElementById("rngMajorCustom").value.trim()
+          : mSelVal.trim();
+
+        const sSelVal = document.getElementById("rngSubSel").value;
+        const sub = (sSelVal === "__CUSTOM__")
+          ? document.getElementById("rngSubCustom").value.trim()
+          : sSelVal.trim();
+
+        const ptsRaw = document.getElementById("rngPts").value.trim();
+        const ptsNum = ptsRaw !== "" ? Number(ptsRaw) : NaN;
+
+        if (s > e) { alert("시작 번호가 끝 번호보다 큽니다."); return; }
+        if (!maj && !sub && !isFinite(ptsNum)) { alert("적용할 대단원, 소단원 또는 배점을 선택(또는 입력)해주세요."); return; }
+
+        if (mSelVal === "__CUSTOM__" && maj) saveCustomUnitToStorage_(maj, sub);
+        else if (sSelVal === "__CUSTOM__" && sub) saveCustomUnitToStorage_(maj, sub);
+
+        for (let i = s - 1; i <= e - 1; i++) {
+          if (maj) builderQuestions[i].major = maj;
+          if (sub) builderQuestions[i].sub = sub;
+          if (isFinite(ptsNum) && ptsNum > 0) builderQuestions[i].maxPts = ptsNum;
+        }
+
+        rebuildUnitCatalog_();
+        if (mSelVal === "__CUSTOM__" && maj) {
+          document.getElementById("rngMajorSel").value = maj;
+          document.getElementById("rngMajorCustom").value = "";
+          onRngMajorSelChange();
+        }
+        if (sSelVal === "__CUSTOM__" && sub) {
+          document.getElementById("rngSubSel").value = sub;
+          document.getElementById("rngSubCustom").value = "";
+          onRngSubSelChange();
+        }
+
+        // 다음 범위 입력 편의를 위해 시작번호를 끝번호+1로 자동 이동
+        if (e < builderQuestions.length) {
+          document.getElementById("rngStart").value = String(e + 1);
+          document.getElementById("rngEnd").value = String(builderQuestions.length);
+        }
+        renderBuilderQuestionsTable_();
+      }
+
+      function onRowUnitSelectChange(idx, field, selVal) {
+        if (!builderQuestions[idx]) return;
+        const editKey = idx + "_" + field;
+        if (selVal === "__CUSTOM__") {
+          rowCustomEdit[editKey] = true;
+          renderBuilderQuestionsTable_();
+          setTimeout(function() {
+            const inp = document.getElementById("rowCust_" + editKey);
+            if (inp) inp.focus();
+          }, 10);
+          return;
+        }
+        delete rowCustomEdit[editKey];
+        builderQuestions[idx][field] = String(selVal || "").trim();
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+      }
+
+      function commitRowCustomUnit(idx, field) {
+        const editKey = idx + "_" + field;
+        const inp = document.getElementById("rowCust_" + editKey);
+        const val = inp ? inp.value.trim() : "";
+        if (!val) {
+          cancelRowCustomUnit(idx, field);
+          return;
+        }
+        builderQuestions[idx][field] = val;
+        if (field === "major") saveCustomUnitToStorage_(val, builderQuestions[idx].sub);
+        else saveCustomUnitToStorage_(builderQuestions[idx].major, val);
+        delete rowCustomEdit[editKey];
+        rebuildUnitCatalog_();
+        renderBuilderQuestionsTable_();
+      }
+
+      function cancelRowCustomUnit(idx, field) {
+        delete rowCustomEdit[idx + "_" + field];
+        renderBuilderQuestionsTable_();
+      }
+
+      function updateBuilderTotalBadge_() {
+        let sum = 0;
+        builderQuestions.forEach(function(q) { sum += (Number(q.maxPts) || 0); });
+        sum = Math.round(sum * 100) / 100;
+        const badge = document.getElementById("builderTotalBadge");
+        badge.textContent = "총 " + builderQuestions.length + "문항 · 배점 합계 " + sum + "점";
+        badge.className = "pts-badge " + (sum === 100 ? "ok" : "warn");
+        syncQuestionCountInputs_(builderQuestions.length);
+      }
+
+      function buildMajorOptionsHtml_(currentVal) {
+        const cur = String(currentVal || "").trim();
+        let html = "";
+        if (cur && unitCatalog.majors.indexOf(cur) === -1) {
+          html += "<option value=\"" + escHtml_(cur) + "\" selected>" + escHtml_(cur) + "</option>";
+        }
+        unitCatalog.majors.forEach(function(m) {
+          html += "<option value=\"" + escHtml_(m) + "\"" + (m === cur ? " selected" : "") + ">" + escHtml_(m) + "</option>";
+        });
+        html += "<option value=\"__CUSTOM__\">＋ 새 대단원 직접 입력...</option>";
+        return html;
+      }
+
+      function renderBuilderQuestionsTable_() {
+        const body = document.getElementById("builderQBody");
+        body.innerHTML = builderQuestions.map(function(q, i) {
+          const mKey = i + "_major";
+          const sKey = i + "_sub";
+
+          const majorCell = rowCustomEdit[mKey]
+            ? ("<div class=\"q-custom-wrap\">" +
+                "<input type=\"text\" class=\"q-edit-input\" id=\"rowCust_" + mKey + "\" value=\"" + escHtml_(q.major) + "\" placeholder=\"새 대단원 입력\" onkeydown=\"if(event.key==='Enter'){event.preventDefault();commitRowCustomUnit(" + i + ",'major');}else if(event.key==='Escape'){cancelRowCustomUnit(" + i + ",'major');}\">" +
+                "<button type=\"button\" class=\"q-mini-ok\" onclick=\"commitRowCustomUnit(" + i + ",'major')\">적용</button>" +
+                "<button type=\"button\" class=\"q-mini-cancel\" onclick=\"cancelRowCustomUnit(" + i + ",'major')\">취소</button>" +
+              "</div>")
+            : ("<select class=\"q-edit-select\" onchange=\"onRowUnitSelectChange(" + i + ",'major',this.value)\">" + buildMajorOptionsHtml_(q.major) + "</select>");
+
+          const subCell = rowCustomEdit[sKey]
+            ? ("<div class=\"q-custom-wrap\">" +
+                "<input type=\"text\" class=\"q-edit-input\" id=\"rowCust_" + sKey + "\" value=\"" + escHtml_(q.sub) + "\" placeholder=\"새 소단원 입력\" onkeydown=\"if(event.key==='Enter'){event.preventDefault();commitRowCustomUnit(" + i + ",'sub');}else if(event.key==='Escape'){cancelRowCustomUnit(" + i + ",'sub');}\">" +
+                "<button type=\"button\" class=\"q-mini-ok\" onclick=\"commitRowCustomUnit(" + i + ",'sub')\">적용</button>" +
+                "<button type=\"button\" class=\"q-mini-cancel\" onclick=\"cancelRowCustomUnit(" + i + ",'sub')\">취소</button>" +
+              "</div>")
+            : ("<select class=\"q-edit-select\" onchange=\"onRowUnitSelectChange(" + i + ",'sub',this.value)\">" + buildSubOptionsHtml_(q.major, q.sub, false) + "</select>");
+
+          return "<tr>" +
+            "<td style=\"font-weight:800; color:var(--slate-600);\">" + escHtml_(q.num) + "번</td>" +
+            "<td>" + majorCell + "</td>" +
+            "<td>" + subCell + "</td>" +
+            "<td><input type=\"number\" step=\"0.5\" class=\"q-edit-input q-edit-num\" value=\"" + escHtml_(q.maxPts) + "\" oninput=\"onBuilderCellChange(" + i + ",'maxPts',this.value)\"></td>" +
+            "<td><button type=\"button\" class=\"row-action-btn\" onclick=\"removeBuilderQuestion(" + i + ")\">삭제</button></td>" +
+          "</tr>";
+        }).join("");
+        updateBuilderTotalBadge_();
+      }
+
+      function parsePastedRoster_(text) {
+        const lines = String(text || "").split(/\r?\n/);
+        const out = [];
+        const seen = {};
+        lines.forEach(function(line) {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          const parts = trimmed.split(/[\t,]+/).map(function(x) { return x.trim(); }).filter(Boolean);
+          const cols = (parts.length >= 2) ? parts : trimmed.split(/\s+/);
+          if (cols.length < 2) return;
+          const c0 = cols[0], c1 = cols[1];
+          // 헤더 행('ERP', '이름') 자동 스킵
+          if (/^erp$/i.test(c0) || c1 === "이름" || c0 === "이름") return;
+          const erp = c0, name = c1;
+          if (!erp || !name || seen[erp]) return;
+          seen[erp] = true;
+          out.push({ erp: erp, name: name, school: cols[2] || "", grade: cols[3] || "" });
+        });
+        return out;
+      }
+
+      function normClassKeyClient_(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/[·ㆍ•\/\-]+/g, "/")
+          .replace(/\s+/g, "")
+          .toLowerCase();
+      }
+
+      function formatPeriodQuarterLabel_(q) {
+        const s = String(q || "").trim();
+        if (s === "1분기") return "1분기 (3~5월)";
+        if (s === "2분기") return "2분기 (6~8월)";
+        if (s === "3분기") return "3분기 (9~11월)";
+        if (s === "4분기") return "4분기 (12~2월)";
+        return s;
+      }
+
+      function findMatchingPeriodItemIdx_(year, quarter, subj) {
+        const items = (rosterByPeriod && rosterByPeriod.items) ? rosterByPeriod.items : [];
+        const targetSubj = normClassKeyClient_(subj);
+        if (!targetSubj) return -1;
+        let partialHit = -1;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (year && it.year !== String(year)) continue;
+          if (quarter && it.quarter !== String(quarter)) continue;
+          const kb = normClassKeyClient_(it.ban);
+          const kg = normClassKeyClient_(it.gyeyeol);
+          if (kb === targetSubj || kg === targetSubj) return i;
+          if (partialHit < 0 && ((kb && kb.indexOf(targetSubj) !== -1) || (targetSubj.indexOf(kb) !== -1 && kb.length >= 2))) {
+            partialHit = i;
+          }
+        }
+        return partialHit;
+      }
+
+      function populatePeriodPicker_(prefix, preferYear, preferQuarter, preferBanOrSubj) {
+        const yEl = document.getElementById(prefix + "RosterYear");
+        const qEl = document.getElementById(prefix + "RosterQuarter");
+        const cEl = document.getElementById(prefix + "RosterClass");
+        if (!yEl || !qEl || !cEl) return;
+
+        const items = (rosterByPeriod && rosterByPeriod.items) ? rosterByPeriod.items : [];
+        const years = [...new Set(items.map(function(it) { return it.year; }).filter(Boolean))].sort().reverse();
+        if (!years.length) {
+          yEl.innerHTML = "<option value=\"\">등록 명부 없음</option>";
+          qEl.innerHTML = "<option value=\"\">-</option>";
+          cEl.innerHTML = "<option value=\"\">반관리에서 명부를 먼저 등록하세요</option>";
+          return;
+        }
+        yEl.innerHTML = years.map(function(y) {
+          return "<option value=\"" + escHtml_(y) + "\">" + escHtml_(y) + "학년도</option>";
+        }).join("");
+        yEl.value = (preferYear && years.indexOf(String(preferYear)) !== -1) ? String(preferYear) : years[0];
+        populatePeriodQuarters_(prefix, preferQuarter, preferBanOrSubj);
+      }
+
+      function populatePeriodQuarters_(prefix, preferQuarter, preferBanOrSubj) {
+        const yEl = document.getElementById(prefix + "RosterYear");
+        const qEl = document.getElementById(prefix + "RosterQuarter");
+        if (!yEl || !qEl) return;
+        const yr = yEl.value;
+        const items = (rosterByPeriod && rosterByPeriod.items) ? rosterByPeriod.items : [];
+        const quarters = [...new Set(items.filter(function(it) { return it.year === yr; }).map(function(it) { return it.quarter; }))].sort(function(a, b) {
+          return (parseQuarterOrder_(a) - parseQuarterOrder_(b)) || String(a).localeCompare(String(b), "ko");
+        });
+        if (!quarters.length) {
+          qEl.innerHTML = "<option value=\"\">분기 없음</option>";
+          populatePeriodClasses_(prefix, "");
+          return;
+        }
+        qEl.innerHTML = quarters.map(function(q) {
+          return "<option value=\"" + escHtml_(q) + "\">" + escHtml_(formatPeriodQuarterLabel_(q)) + "</option>";
+        }).join("");
+        qEl.value = (preferQuarter && quarters.indexOf(String(preferQuarter)) !== -1)
+          ? String(preferQuarter)
+          : quarters[quarters.length - 1];
+        populatePeriodClasses_(prefix, preferBanOrSubj);
+      }
+
+      function populatePeriodClasses_(prefix, preferBanOrSubj) {
+        const yEl = document.getElementById(prefix + "RosterYear");
+        const qEl = document.getElementById(prefix + "RosterQuarter");
+        const cEl = document.getElementById(prefix + "RosterClass");
+        if (!yEl || !qEl || !cEl) return;
+        const yr = yEl.value;
+        const qt = qEl.value;
+        const items = (rosterByPeriod && rosterByPeriod.items) ? rosterByPeriod.items : [];
+        const matched = [];
+        items.forEach(function(it, idx) {
+          if (it.year === yr && it.quarter === qt) matched.push({ it: it, idx: idx });
+        });
+        if (!matched.length) {
+          cEl.innerHTML = "<option value=\"\">해당 분기 반 없음</option>";
+          return;
+        }
+
+        const uniqActive = {};
+        let html = matched.map(function(m) {
+          const it = m.it;
+          let actCnt = 0, inactCnt = 0;
+          (it.students || []).forEach(function(s) {
+            if (s.isInactive) inactCnt++;
+            else { actCnt++; uniqActive[s.erp] = true; }
+          });
+          const gLbl = (it.gyeyeol && it.gyeyeol !== it.ban) ? (it.gyeyeol + " / ") : "";
+          const cntTxt = actCnt + "명" + (inactCnt > 0 ? (" · 퇴원 " + inactCnt) : "");
+          return "<option value=\"item:" + m.idx + "\">" + escHtml_(gLbl + it.ban + " (" + cntTxt + ")") + "</option>";
+        }).join("");
+
+        if (matched.length >= 2) {
+          html += "<option value=\"__ALL__\">" + escHtml_(qt + " 전체 반 통합 (" + Object.keys(uniqActive).length + "명)") + "</option>";
+        }
+        cEl.innerHTML = html;
+
+        if (preferBanOrSubj) {
+          const hitIdx = findMatchingPeriodItemIdx_(yr, qt, preferBanOrSubj);
+          if (hitIdx >= 0) {
+            cEl.value = "item:" + hitIdx;
+          }
+        }
+      }
+
+      function getPeriodPickerSelection_(prefix, includeInactive) {
+        const yEl = document.getElementById(prefix + "RosterYear");
+        const qEl = document.getElementById(prefix + "RosterQuarter");
+        const cEl = document.getElementById(prefix + "RosterClass");
+        if (!yEl || !qEl || !cEl) return { students: [], inactiveCount: 0, label: "" };
+
+        const yr = yEl.value;
+        const qt = qEl.value;
+        const cVal = cEl.value;
+        const items = (rosterByPeriod && rosterByPeriod.items) ? rosterByPeriod.items : [];
+        const out = [];
+        const seen = {};
+        let inactiveCount = 0;
+        let label = "";
+
+        const collectFrom = function(stList) {
+          (stList || []).forEach(function(s) {
+            if (!s.erp || !s.name) return;
+            if (s.isInactive) inactiveCount++;
+            if (!includeInactive && s.isInactive) return;
+            if (seen[s.erp]) return;
+            seen[s.erp] = true;
+            out.push({ erp: s.erp, name: s.name, school: s.school || "", grade: s.grade || "" });
+          });
+        };
+
+        if (cVal === "__ALL__") {
+          items.forEach(function(it) {
+            if (it.year === yr && it.quarter === qt) collectFrom(it.students);
+          });
+          label = yr + "학년도 " + qt + " 전체 반";
+        } else if (cVal.indexOf("item:") === 0) {
+          const it = items[parseInt(cVal.slice(5), 10)];
+          if (it) {
+            collectFrom(it.students);
+            const gLbl = (it.gyeyeol && it.gyeyeol !== it.ban) ? (it.gyeyeol + " / ") : "";
+            label = it.year + "학년도 " + it.quarter + " " + gLbl + it.ban;
+          }
+        }
+        return { students: out, inactiveCount: inactiveCount, label: label };
+      }
+
+      function syncBuilderPeriodFromStep1_(year, quarter, subj) {
+        const items = (rosterByPeriod && rosterByPeriod.items) ? rosterByPeriod.items : [];
+        if (!items.length) return;
+        const yEl = document.getElementById("bRosterYear");
+        const qEl = document.getElementById("bRosterQuarter");
+        if (!yEl || !qEl) return;
+        let changed = false;
+        if (year && yEl.value !== String(year)) {
+          for (let i = 0; i < yEl.options.length; i++) {
+            if (yEl.options[i].value === String(year)) {
+              yEl.value = String(year);
+              populatePeriodQuarters_("b", quarter, subj);
+              changed = true;
+              break;
+            }
+          }
+        }
+        if (!changed && quarter && qEl.value !== String(quarter)) {
+          for (let i = 0; i < qEl.options.length; i++) {
+            if (qEl.options[i].value === String(quarter)) {
+              qEl.value = String(quarter);
+              populatePeriodClasses_("b", subj);
+              changed = true;
+              break;
+            }
+          }
+        }
+        if (!changed && subj) {
+          const hitIdx = findMatchingPeriodItemIdx_(yEl.value, qEl.value, subj);
+          if (hitIdx >= 0) {
+            document.getElementById("bRosterClass").value = "item:" + hitIdx;
+          }
+        }
+        updateRosterPreview_();
+      }
+
+      function onBuilderPeriodYearChange(isManual) {
+        if (isManual) bPeriodRosterManual = true;
+        populatePeriodQuarters_("b", "", "");
+        updateRosterPreview_();
+      }
+
+      function onBuilderPeriodQuarterChange(isManual) {
+        if (isManual) bPeriodRosterManual = true;
+        populatePeriodClasses_("b", "");
+        updateRosterPreview_();
+      }
+
+      function onBuilderPeriodClassChange(isManual) {
+        if (isManual) bPeriodRosterManual = true;
+        updateRosterPreview_();
+      }
+
+      function onImportPeriodYearChange() {
+        populatePeriodQuarters_("imp", "", "");
+        updateImportPeriodPreview_();
+      }
+
+      function onImportPeriodQuarterChange() {
+        populatePeriodClasses_("imp", "");
+        updateImportPeriodPreview_();
+      }
+
+      function updateImportPeriodPreview_() {
+        const box = document.getElementById("impRosterPreview");
+        if (!box) return;
+        const sel = getPeriodPickerSelection_("imp", false);
+        if (!sel.students.length) {
+          box.textContent = "선택된 반에 등록된 학생이 없습니다.";
+          return;
+        }
+        const preview = sel.students.slice(0, 6).map(function(s) { return s.name; }).join(", ");
+        const extra = sel.students.length > 6 ? (" 외 " + (sel.students.length - 6) + "명") : "";
+        box.textContent = "선택 명단 (" + sel.students.length + "명): " + preview + extra;
+      }
+
+      function submitImportPeriodRoster() {
+        const examName = document.getElementById("impRosterExam").value;
+        if (!examName) { alert("학생을 추가할 시험 시트를 먼저 선택해주세요."); return; }
+        const sel = getPeriodPickerSelection_("imp", false);
+        if (!sel.students.length) { alert("가져올 학생 명단이 비어 있습니다. 학년도 · 분기 · 반을 다시 선택해주세요."); return; }
+        if (!confirm("[" + sel.label + "] 학생 " + sel.students.length + "명을\n[" + examName + "] 시험에 일괄 추가할까요?\n(이미 시험에 있는 학생은 중복 추가되지 않습니다.)")) return;
+
+        showHud(sel.label + " 명단(" + sel.students.length + "명)을 시험에 추가하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            alert((res && res.msg) || "완료되었습니다.");
+            if (res && res.success) {
+              pendingSelectExamName = examName;
+              loadTeacherData(true);
+            }
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .addScienceStudentsBulk(teacherPwSession, examName, sel.students, teacherNameSession);
+      }
+
+      function getSelectedBuilderStudents_() {
+        const src = document.getElementById("bRosterSource").value;
+        if (src === "empty") return [];
+        if (src === "all") return collectAllUniqueStudents_();
+        if (src === "paste") return parsePastedRoster_(document.getElementById("bPasteRoster").value);
+        if (src === "period") {
+          const inc = !!(document.getElementById("bRosterIncludeInactive") && document.getElementById("bRosterIncludeInactive").checked);
+          return getPeriodPickerSelection_("b", inc).students;
+        }
+        if (src.indexOf("roster:") === 0) {
+          const rc = allRosterClasses[parseInt(src.slice(7), 10)];
+          return rc ? (rc.students || []).map(function(s) {
+            return { erp: s.erp, name: s.name, school: s.school || "", grade: s.grade || "" };
+          }) : [];
+        }
+        if (src.indexOf("exam:") === 0) {
+          const ex = allExams[parseInt(src.slice(5), 10)];
+          return ex ? (ex.students || []).map(function(s) {
+            return { erp: s.erp, name: s.name, school: s.school || "", grade: s.grade || "" };
+          }) : [];
+        }
+        return [];
+      }
+
+      function onRosterSourceChange() {
+        const src = document.getElementById("bRosterSource").value;
+        const pWrap = document.getElementById("bPeriodPickerWrap");
+        if (pWrap) pWrap.style.display = (src === "period") ? "block" : "none";
+        document.getElementById("bPasteWrap").style.display = (src === "paste") ? "block" : "none";
+        updateRosterPreview_();
+      }
+
+      function updateRosterPreview_() {
+        const src = document.getElementById("bRosterSource").value;
+        const incWrap = document.getElementById("bRosterIncludeInactiveWrap");
+        if (incWrap) {
+          if (src === "period") {
+            const probe = getPeriodPickerSelection_("b", true);
+            incWrap.style.display = probe.inactiveCount > 0 ? "inline-flex" : "none";
+          } else {
+            incWrap.style.display = "none";
+          }
+        }
+        const list = getSelectedBuilderStudents_();
+        document.getElementById("bRosterCountBadge").textContent = "포함될 학생: " + list.length + "명";
+        const box = document.getElementById("bRosterPreviewBox");
+        if (box) {
+          if (list.length > 0) {
+            const names = list.slice(0, 10).map(function(s) { return escHtml_(s.name); }).join(", ");
+            const more = list.length > 10 ? (" 외 " + (list.length - 10) + "명") : "";
+            box.innerHTML = "<strong style=\"color:var(--navy-950);\">포함 학생 미리보기 (" + list.length + "명):</strong> " + names + more;
+            box.style.display = "block";
+          } else {
+            box.style.display = "none";
+          }
+        }
+      }
+
+      function submitBuilderAction() {
+        if (!builderQuestions.length) { alert("문항을 최소 1개 이상 설정해주세요."); return; }
+        const meta = collectBuilderMeta_();
+
+        if (builderMode === "create") {
+          let examName = document.getElementById("bExamName").value.trim();
+          if (!examName) {
+            examName = composeAutoExamName_(meta.quarter, meta.round, meta.subject);
+            if (examName) document.getElementById("bExamName").value = examName;
+          }
+          if (!examName) { alert("과목 이름 또는 시험 시트 이름을 입력해주세요. (예: 1분기 2회 물리학(상))"); document.getElementById("bMetaSubject").focus(); return; }
+          const students = getSelectedBuilderStudents_();
+
+          showHud("'" + examName + "' 새 시험 시트를 생성하는 중입니다...");
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.success) { hideHud(false); alert((res && res.msg) || "생성 실패"); return; }
+              pendingSelectExamName = res.examName || examName;
+              selectedQuarterFilter = "__ALL__";
+              bExamNameManual = false;
+              document.getElementById("bExamName").value = "";
+              document.getElementById("bMetaSubject").value = "";
+              document.getElementById("bPasteRoster").value = "";
+              alert(res.msg || "생성되었습니다!");
+              switchTab("scores");
+              loadTeacherData(true);
+            })
+            .withFailureHandler(function(e) { hideHud(false); alert("생성 오류: " + e.message); })
+            .createScienceExamSheet(teacherPwSession, {
+              examName: examName,
+              questions: builderQuestions,
+              students: students,
+              meta: meta
+            }, teacherNameSession);
+        } else {
+          const examName = document.getElementById("bEditExamSel").value;
+          if (!examName) { alert("수정할 시험을 선택해주세요."); return; }
+          showHud("'" + examName + "' 분기·회차 및 문항·배점을 저장하는 중입니다...");
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.success) { hideHud(false); alert((res && res.msg) || "저장 실패"); return; }
+              pendingSelectExamName = examName;
+              alert(res.msg || "저장되었습니다!");
+              switchTab("scores");
+              loadTeacherData(true);
+            })
+            .withFailureHandler(function(e) { hideHud(false); alert("저장 오류: " + e.message); })
+            .updateScienceExamMeta(teacherPwSession, examName, builderQuestions, teacherNameSession, meta);
+        }
+      }
+
+      // =========================================================================
+      // ★ 탭 1: 문항별 성적 입력 그리드 + 출석부형 실시간 자동 저장 엔진
+      // =========================================================================
+      function scheduleScoreAutoSave_(delayMs) {
+        if (!currentExam) return;
+        clearTimeout(scoreAutoSaveTimer);
+        if (!scoreSaveInFlight) {
+          const rowCnt = Object.keys(dirtyRows).length;
+          const lbl = rowCnt > 0
+            ? ("변경 감지 (" + rowCnt + "명) · 곧 자동 저장...")
+            : "분기·회차 변경 감지 · 곧 자동 저장...";
+          setScoreAutoSaveUi_("pending", lbl);
+        }
+        scoreAutoSaveTimer = setTimeout(function() {
+          flushScoreDirtyNow_();
+        }, Number(delayMs) || 950);
+      }
+
+      function markDirty_(stuIdx, optDelayMs) {
+        dirtyRows[stuIdx] = true;
+        scheduleScoreAutoSave_(optDelayMs || 950);
+      }
+
+      function onCommentInput(stuIdx) {
+        dirtyComments[stuIdx] = true;
+        markDirty_(stuIdx, 1100);
+      }
+
+      function onJudgeInput(stuIdx) {
+        const sel = document.getElementById("jdg_" + stuIdx);
+        if (sel) {
+          sel.classList.toggle("is-pass", sel.value === "pass");
+          sel.classList.toggle("is-retake", sel.value === "retake");
+        }
+        dirtyJudges[stuIdx] = true;
+        markDirty_(stuIdx, 500);
+      }
+
+      function clearDirty_() {
+        clearTimeout(scoreAutoSaveTimer);
+        dirtyRows = {};
+        dirtyComments = {};
+        dirtyJudges = {};
+        isMetaDirty = false;
+      }
+
+      function populateInputMetaBar_(ex) {
+        const bar = document.getElementById("inputMetaBar");
+        const panel = document.getElementById("inMetaEditPanel");
+        const btn = document.getElementById("btnToggleMetaEdit");
+        if (panel) panel.style.display = "none";
+        if (btn) btn.textContent = "✎ 이 시험의 분기·회차 수정";
+        if (!ex) {
+          if (bar) bar.style.display = "none";
+          return;
+        }
+        if (bar) bar.style.display = "block";
+        const m = ex.meta || {};
+        populateYearOptions_("inMetaYear", m.year || String(new Date().getFullYear()));
+        setQuarterSelectValue_("inMetaQuarter", m.quarter || "1분기");
+        document.getElementById("inMetaSubject").value = m.subject || ex.examName;
+        setRoundSelectValue_("inMetaRound", "inMetaRoundCustom", "inMetaRoundCustomWrap", m.round || "1회");
+        document.getElementById("inMetaDate").value = m.examDate || "";
+        updateInputMetaPreviewChip_();
+      }
+
+      function toggleInputMetaEdit() {
+        if (!currentExam) return;
+        const panel = document.getElementById("inMetaEditPanel");
+        const btn = document.getElementById("btnToggleMetaEdit");
+        if (!panel) return;
+        const willOpen = (panel.style.display === "none" || !panel.style.display);
+        if (willOpen) {
+          panel.style.display = "block";
+          if (btn) btn.textContent = "닫기 ✕";
+        } else {
+          cancelInputMetaEdit();
+        }
+      }
+
+      function cancelInputMetaEdit() {
+        if (currentExam) populateInputMetaBar_(currentExam);
+      }
+
+      function collectInputMeta_() {
+        return {
+          year: document.getElementById("inMetaYear").value || String(new Date().getFullYear()),
+          quarter: document.getElementById("inMetaQuarter").value || "1분기",
+          subject: document.getElementById("inMetaSubject").value.trim() || (currentExam ? currentExam.examName : ""),
+          round: readRoundSelectValue_("inMetaRound", "inMetaRoundCustom"),
+          examDate: document.getElementById("inMetaDate").value || ""
+        };
+      }
+
+      function decorateClientExamMeta_(examName, rawMeta) {
+        const m = rawMeta || {};
+        const q = String(m.quarter || "").trim();
+        const r = String(m.round || "").trim();
+        const subj = String(m.subject || "").trim() || String(examName || "").trim();
+        const tag = [q, r].filter(Boolean).join(" ");
+        let disp = String(examName || "").trim();
+        if (tag) {
+          const clean = disp.replace(/\s+/g, "");
+          const hasQ = q && clean.indexOf(q.replace(/\s+/g, "")) !== -1;
+          const hasR = r && clean.indexOf(r.replace(/\s+/g, "")) !== -1;
+          disp = (hasQ && hasR) ? examName : ("[" + tag + "] " + subj);
+        }
+        return Object.assign({}, m, { subject: subj, tag: tag, displayLabel: disp });
+      }
+
+      function refreshExamOptionLabelInPlace_(examName) {
+        const idx = allExams.findIndex(function(x) { return x.examName === examName; });
+        if (idx < 0) return;
+        const ex = allExams[idx];
+        const s1 = document.getElementById("selExamInput");
+        if (s1 && s1.options) {
+          for (let i = 0; i < s1.options.length; i++) {
+            if (s1.options[i].value === String(idx)) {
+              s1.options[i].textContent = getExamDisplayName_(ex) + " (" + ex.questionCount + "문항 · " + ex.totalStudents + "명)";
+              break;
+            }
+          }
+        }
+      }
+
+      function updateInputMetaPreviewChip_() {
+        const chip = document.getElementById("inMetaPreviewChip");
+        if (!chip || !currentExam) return;
+        const m = collectInputMeta_();
+        const dateStr = m.examDate ? (" · " + m.examDate) : "";
+        chip.textContent = m.year + "학년도 · [" + m.quarter + " " + m.round + "] " + m.subject + dateStr + " (시트: " + currentExam.examName + ")";
+      }
+
+      function onInputMetaRoundChange() {
+        const sel = document.getElementById("inMetaRound");
+        const wrap = document.getElementById("inMetaRoundCustomWrap");
+        const isCust = (sel && sel.value === "__CUSTOM__");
+        if (wrap) wrap.style.display = isCust ? "flex" : "none";
+        if (isCust) {
+          const inp = document.getElementById("inMetaRoundCustom");
+          if (inp) inp.focus();
+        }
+        onInputMetaChange();
+      }
+
+      // 분기·회차 수정은 오조작 방지를 위해 자동 저장하지 않고 미리보기만 갱신 ([분류 수정 저장] 클릭 시 반영)
+      function onInputMetaChange() {
+        updateInputMetaPreviewChip_();
+      }
+
+      function saveInputMetaExplicit() {
+        if (!currentExam) return;
+        const meta = collectInputMeta_();
+        const prev = currentExam.meta || {};
+        const oldTag = (prev.year || "") + "년 " + (prev.quarter || "") + " " + (prev.round || "");
+        const newTag = meta.year + "년 " + meta.quarter + " " + meta.round;
+        const changedPeriod = (meta.year !== (prev.year || "") || meta.quarter !== (prev.quarter || "") || meta.round !== (prev.round || ""));
+        if (changedPeriod && (Number(currentExam.testedCount) || 0) > 0) {
+          if (!confirm("이미 " + currentExam.testedCount + "명의 성적이 입력된 기존 시험입니다.\n분류를 [" + oldTag.trim() + "] → [" + newTag.trim() + "]로 변경할까요?\n\n(새 분기·새 회차를 새로 만들려면 취소를 누르고 상단 [+ 다음 회차 만들기]를 이용하세요.)")) {
+            return;
+          }
+        }
+        const targetExamName = currentExam.examName;
+        showHud("'" + targetExamName + "'의 분기·회차 분류를 저장하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "분류 저장 실패"); return; }
+            const ex = allExams.find(function(x) { return x.examName === targetExamName; });
+            if (ex && res.meta) ex.meta = res.meta;
+            clearBundleCache_();
+            refreshExamOptionLabelInPlace_(targetExamName);
+            if (currentExam && currentExam.examName === targetExamName) {
+              populateInputMetaBar_(currentExam);
+            }
+            setScoreAutoSaveUi_("saved", "분류 수정 저장됨 · " + formatTimeNow_());
+            alert(res.msg || "저장되었습니다.");
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("분류 저장 오류: " + e.message); })
+          .saveScienceExamMeta(teacherPwSession, targetExamName, meta, teacherNameSession);
+      }
+
+      function onExamInputChange(skipFlush) {
+        if (!skipFlush) flushScoreDirtyNow_();
+        const s1 = document.getElementById("selExamInput");
+        const nextIdx = parseInt(s1.value, 10) || 0;
+        clearDirty_();
+        currentExam = allExams[nextIdx] || null;
+        if (!currentExam) {
+          populateInputMetaBar_(null);
+          return;
+        }
+        populateInputMetaBar_(currentExam);
+        document.getElementById("examInputMeta").textContent =
+          "총 " + currentExam.questionCount + "문항 · 만점 " + currentExam.totalMaxScore + "점 · 학생 " + currentExam.totalStudents + "명";
+        renderScoreGrid_();
+      }
+
+      function updateInputStyle_(el, maxPts) {
+        el.classList.remove("is-full", "is-zero", "is-partial");
+        const v = String(el.value || "").trim();
+        if (v === "") return;
+        const n = Number(v);
+        if (!isFinite(n)) return;
+        if (maxPts > 0 && n >= maxPts) el.classList.add("is-full");
+        else if (n <= 0) el.classList.add("is-zero");
+        else el.classList.add("is-partial");
+      }
+
+      function recalcStudentRow_(stuIdx) {
+        if (!currentExam) return;
+        const absChk = document.getElementById("abs_" + stuIdx);
+        const totCell = document.getElementById("tot_" + stuIdx);
+        if (absChk && absChk.checked) { totCell.textContent = "미응시"; return; }
+        let sum = 0, anyVal = false;
+        currentExam.questions.forEach(function(_, qi) {
+          const inp = document.getElementById("sc_" + stuIdx + "_" + qi);
+          if (!inp) return;
+          const v = String(inp.value || "").trim();
+          if (v !== "") {
+            anyVal = true;
+            const n = Number(v);
+            if (isFinite(n)) sum += n;
+          }
+        });
+        if (!anyVal) { totCell.textContent = "-"; return; }
+        const s100 = currentExam.totalMaxScore > 0 ? ((sum / currentExam.totalMaxScore) * 100).toFixed(1) : "0.0";
+        totCell.innerHTML = "<strong style=\"color:var(--accent);\">" + s100 + "</strong><span style=\"font-size:10px; color:var(--slate-400); display:block;\">(" + (Math.round(sum * 100) / 100) + "/" + currentExam.totalMaxScore + ")</span>";
+      }
+
+      function onCellKeydown(ev, stuIdx, qi, maxPts) {
+        const k = ev.key;
+        if (k === "o" || k === "O") {
+          ev.preventDefault(); ev.target.value = String(maxPts);
+          onCellInput(stuIdx, qi, maxPts); focusNextCell_(stuIdx, qi);
+        } else if (k === "x" || k === "X") {
+          ev.preventDefault(); ev.target.value = "0";
+          onCellInput(stuIdx, qi, maxPts); focusNextCell_(stuIdx, qi);
+        } else if (k === "Enter") {
+          ev.preventDefault(); focusNextCell_(stuIdx, qi);
+        }
+      }
+
+      function focusNextCell_(stuIdx, qi) {
+        const nextSame = document.getElementById("sc_" + stuIdx + "_" + (qi + 1));
+        if (nextSame && !nextSame.disabled) { nextSame.focus(); nextSame.select(); return; }
+        const nextRow = document.getElementById("sc_" + (stuIdx + 1) + "_0");
+        if (nextRow && !nextRow.disabled) { nextRow.focus(); nextRow.select(); }
+      }
+
+      function onCellDblClick(stuIdx, qi, maxPts) {
+        const inp = document.getElementById("sc_" + stuIdx + "_" + qi);
+        if (!inp || inp.disabled) return;
+        const cur = Number(inp.value);
+        inp.value = (isFinite(cur) && cur >= maxPts && inp.value !== "") ? "0" : String(maxPts);
+        onCellInput(stuIdx, qi, maxPts);
+      }
+
+      function onCellInput(stuIdx, qi, maxPts) {
+        const inp = document.getElementById("sc_" + stuIdx + "_" + qi);
+        if (!inp) return;
+        updateInputStyle_(inp, maxPts);
+        markDirty_(stuIdx, 1000);
+        recalcStudentRow_(stuIdx);
+      }
+
+      function onToggleAbsent(stuIdx) {
+        const chk = document.getElementById("abs_" + stuIdx);
+        const isAbs = !!(chk && chk.checked);
+        currentExam.questions.forEach(function(_, qi) {
+          const inp = document.getElementById("sc_" + stuIdx + "_" + qi);
+          if (inp) inp.disabled = isAbs;
+        });
+        markDirty_(stuIdx, 550);
+        recalcStudentRow_(stuIdx);
+      }
+
+      function fillRowFull(stuIdx) {
+        const chk = document.getElementById("abs_" + stuIdx);
+        if (chk) chk.checked = false;
+        currentExam.questions.forEach(function(q, qi) {
+          const inp = document.getElementById("sc_" + stuIdx + "_" + qi);
+          if (inp) { inp.disabled = false; inp.value = String(q.maxPts); updateInputStyle_(inp, q.maxPts); }
+        });
+        markDirty_(stuIdx, 550);
+        recalcStudentRow_(stuIdx);
+      }
+
+      function clearRow(stuIdx) {
+        const chk = document.getElementById("abs_" + stuIdx);
+        if (chk) chk.checked = false;
+        currentExam.questions.forEach(function(q, qi) {
+          const inp = document.getElementById("sc_" + stuIdx + "_" + qi);
+          if (inp) { inp.disabled = false; inp.value = ""; updateInputStyle_(inp, q.maxPts); }
+        });
+        markDirty_(stuIdx, 550);
+        recalcStudentRow_(stuIdx);
+      }
+
+      function renderScoreGrid_() {
+        const qs = currentExam.questions || [];
+        if (!currentExam.students || !currentExam.students.length) {
+          document.getElementById("scoreGridWrap").innerHTML =
+            "<div style=\"padding:36px; text-align:center; color:var(--slate-500); font-weight:600;\">아직 등록된 학생이 없습니다. 상단 <strong>[3. 학생 추가 · 비번 초기화]</strong> 탭에서 학생을 추가해주세요.</div>";
+          return;
+        }
+        let thead = "<tr><th class=\"sticky-name\">학생 (ERP)</th><th>빠른입력</th><th>미응시</th><th>합계</th>";
+        qs.forEach(function(q) {
+          thead += "<th title=\"" + escHtml_(q.major + " > " + q.sub) + "\">" +
+            escHtml_(q.num) + "번<span style=\"display:block; font-size:10px; color:var(--slate-400); font-weight:600;\">" +
+            escHtml_(q.sub.slice(0, 4)) + " (" + q.maxPts + ")</span></th>";
+        });
+        thead += "<th style=\"min-width:106px;\">진급 판정<span style=\"display:block; font-size:10px; color:var(--slate-400); font-weight:600;\">기준 " + (appConfig.passCutScore || 70) + "점</span></th><th style=\"min-width:250px;\">선생님 총평 (입력 즉시 자동저장)</th></tr>";
+
+        let tbody = "";
+        currentExam.students.forEach(function(stu, sIdx) {
+          const isExplicitAbsent = stu.isAbsent && stu.absentReason === "미응시";
+          const curJudge = (stu.advanceJudge === "pass" || stu.advanceJudge === "retake") ? stu.advanceJudge : "auto";
+          const jdgCls = curJudge === "pass" ? " is-pass" : (curJudge === "retake" ? " is-retake" : "");
+          tbody += "<tr>" +
+            "<td class=\"sticky-name\"><strong>" + escHtml_(stu.name) + "</strong><span style=\"display:block; font-size:10.5px; color:var(--slate-400);\">" + escHtml_(stu.erp + " · " + (stu.school || "-")) + "</span></td>" +
+            "<td><button type=\"button\" class=\"row-action-btn\" onclick=\"fillRowFull(" + sIdx + ")\">만점</button> " +
+                "<button type=\"button\" class=\"row-action-btn\" onclick=\"clearRow(" + sIdx + ")\">지움</button></td>" +
+            "<td><input type=\"checkbox\" id=\"abs_" + sIdx + "\" " + (isExplicitAbsent ? "checked" : "") + " onchange=\"onToggleAbsent(" + sIdx + ")\"></td>" +
+            "<td id=\"tot_" + sIdx + "\">-</td>";
+
+          qs.forEach(function(q, qi) {
+            const val = (!stu.isAbsent && stu.qScores[qi] !== null && stu.qScores[qi] !== undefined) ? String(stu.qScores[qi]) : "";
+            tbody += "<td><input type=\"text\" inputmode=\"decimal\" class=\"sc-input\" id=\"sc_" + sIdx + "_" + qi + "\" value=\"" + escHtml_(val) + "\"" +
+              (isExplicitAbsent ? " disabled" : "") +
+              " oninput=\"onCellInput(" + sIdx + "," + qi + "," + q.maxPts + ")\"" +
+              " onkeydown=\"onCellKeydown(event," + sIdx + "," + qi + "," + q.maxPts + ")\"" +
+              " ondblclick=\"onCellDblClick(" + sIdx + "," + qi + "," + q.maxPts + ")\"></td>";
+          });
+          tbody += "<td><select id=\"jdg_" + sIdx + "\" class=\"jdg-select" + jdgCls + "\" onchange=\"onJudgeInput(" + sIdx + ")\">" +
+            "<option value=\"auto\"" + (curJudge === "auto" ? " selected" : "") + ">자동 (기준)</option>" +
+            "<option value=\"pass\"" + (curJudge === "pass" ? " selected" : "") + ">진급</option>" +
+            "<option value=\"retake\"" + (curJudge === "retake" ? " selected" : "") + ">보완</option>" +
+            "</select></td>";
+          tbody += "<td><textarea class=\"cmt-grid-input\" id=\"cmt_" + sIdx + "\" rows=\"1\" placeholder=\"학생별 선생님 총평 입력 (자동 저장)\" oninput=\"onCommentInput(" + sIdx + ")\" onblur=\"flushScoreDirtyNow_()\">" + escHtml_(stu.teacherComment || "") + "</textarea></td>";
+          tbody += "</tr>";
+        });
+
+        document.getElementById("scoreGridWrap").innerHTML = "<table><thead>" + thead + "</thead><tbody>" + tbody + "</tbody></table>";
+        currentExam.students.forEach(function(_, sIdx) {
+          qs.forEach(function(q, qi) {
+            const inp = document.getElementById("sc_" + sIdx + "_" + qi);
+            if (inp) updateInputStyle_(inp, q.maxPts);
+          });
+          recalcStudentRow_(sIdx);
+        });
+      }
+
+      // ★ 자동 저장 직렬 큐: 변경된 학생 행 & 분기·회차만 수집하여 즉시 낙관적 로컬 반영 후 구글 시트 저장
+      function flushScoreDirtyNow_() {
+        clearTimeout(scoreAutoSaveTimer);
+        if (!currentExam) return;
+        const dirtyIdxs = Object.keys(dirtyRows);
+        const wantMeta = isMetaDirty;
+        if (dirtyIdxs.length === 0 && !wantMeta) return;
+
+        const updatesByErp = {};
+        dirtyIdxs.forEach(function(idxStr) {
+          const sIdx = parseInt(idxStr, 10);
+          const stu = currentExam.students && currentExam.students[sIdx];
+          if (!stu) return;
+          const chk = document.getElementById("abs_" + sIdx);
+          const isAbs = !!(chk && chk.checked);
+          const vals = currentExam.questions.map(function(_, qi) {
+            const inp = document.getElementById("sc_" + sIdx + "_" + qi);
+            return inp ? String(inp.value || "").trim() : "";
+          });
+          const item = { erp: stu.erp, name: stu.name, isAbsent: isAbs, markAbsentText: isAbs, values: vals };
+          // 이 화면에서 직접 수정한 학생만 comment / advanceJudge 전송 (기존 데이터 보호!)
+          if (dirtyComments[sIdx]) {
+            const cmtEl = document.getElementById("cmt_" + sIdx);
+            item.comment = cmtEl ? String(cmtEl.value || "").trim() : "";
+            stu.teacherComment = item.comment;
+          }
+          if (dirtyJudges[sIdx]) {
+            const jdgEl = document.getElementById("jdg_" + sIdx);
+            item.advanceJudge = jdgEl ? String(jdgEl.value || "auto").trim() : "auto";
+            stu.advanceJudge = item.advanceJudge;
+          }
+          // 낙관적 로컬 메모리 반영 (시험 전환 후 돌아와도 방금 입력한 점수 즉시 유지)
+          stu.isAbsent = isAbs ? true : !vals.some(function(v) { return v !== ""; });
+          stu.absentReason = isAbs ? "미응시" : (stu.isAbsent ? "미입력" : "");
+          stu.qScores = vals.map(function(v) {
+            if (isAbs || v === "") return null;
+            const n = Number(v);
+            return isFinite(n) ? n : v;
+          });
+          updatesByErp[String(stu.erp).trim()] = item;
+        });
+
+        let metaPayload = null;
+        if (wantMeta) {
+          metaPayload = collectInputMeta_();
+          currentExam.meta = decorateClientExamMeta_(currentExam.examName, metaPayload);
+          refreshExamOptionLabelInPlace_(currentExam.examName);
+        }
+
+        const examName = currentExam.examName;
+        dirtyRows = {};
+        dirtyComments = {};
+        dirtyJudges = {};
+        isMetaDirty = false;
+        clearBundleCache_();
+
+        enqueueScoreJob_({
+          examName: examName,
+          updatesByErp: updatesByErp,
+          dirtyMeta: wantMeta,
+          meta: metaPayload
+        });
+      }
+
+      function enqueueScoreJob_(job) {
+        if (!job || !job.examName) return;
+        const existIdx = scoreSaveQueue.findIndex(function(q) { return q.examName === job.examName; });
+        if (existIdx >= 0) {
+          const prev = scoreSaveQueue[existIdx];
+          Object.keys(job.updatesByErp || {}).forEach(function(erpKey) {
+            const prevItem = prev.updatesByErp[erpKey];
+            const nextItem = job.updatesByErp[erpKey];
+            if (prevItem && prevItem.comment !== undefined && nextItem.comment === undefined) {
+              nextItem.comment = prevItem.comment;
+            }
+            if (prevItem && prevItem.advanceJudge !== undefined && nextItem.advanceJudge === undefined) {
+              nextItem.advanceJudge = prevItem.advanceJudge;
+            }
+            prev.updatesByErp[erpKey] = nextItem;
+          });
+          if (job.dirtyMeta && job.meta) {
+            prev.dirtyMeta = true;
+            prev.meta = job.meta;
+          }
+        } else {
+          scoreSaveQueue.push(job);
+        }
+        drainScoreSaveQueue_();
+      }
+
+      function drainScoreSaveQueue_() {
+        if (scoreSaveInFlight || scoreSaveQueue.length === 0 || !teacherPwSession) return;
+        const job = scoreSaveQueue.shift();
+        const updatesArr = Object.values(job.updatesByErp || {});
+        if (updatesArr.length === 0 && !job.dirtyMeta) {
+          drainScoreSaveQueue_();
+          return;
+        }
+
+        scoreSaveInFlight = true;
+        lastFailedScoreJob = null;
+        setScoreAutoSaveUi_("saving", updatesArr.length > 0
+          ? ("구글 시트에 자동 저장 중 (" + updatesArr.length + "명)...")
+          : "분기·회차 자동 저장 중...");
+
+        const onDone = function(res) {
+          scoreSaveInFlight = false;
+          if (!res || !res.success) {
+            if (res && res.authError) { doTeacherLogout(); return; }
+            lastFailedScoreJob = job;
+            setScoreAutoSaveUi_("error", "⚠ 자동 저장 실패 · 클릭하여 재시도");
+            return;
+          }
+          clearBundleCache_();
+          if (res.meta) {
+            const targetEx = allExams.find(function(x) { return x.examName === job.examName; });
+            if (targetEx) {
+              targetEx.meta = res.meta;
+              refreshExamOptionLabelInPlace_(job.examName);
+              if (currentExam && currentExam.examName === job.examName) updateInputMetaPreviewChip_();
+            }
+          }
+          if (scoreSaveQueue.length > 0) {
+            drainScoreSaveQueue_();
+            return;
+          }
+          if (Object.keys(dirtyRows).length > 0 || isMetaDirty) {
+            setScoreAutoSaveUi_("pending", "변경 감지 · 곧 자동 저장...");
+            return;
+          }
+          setScoreAutoSaveUi_("saved", "자동 저장 · 학부모 연동 완료 (" + formatTimeNow_() + ")");
+          if (reloadScoresAfterDrain) {
+            reloadScoresAfterDrain = false;
+            loadTeacherData(true);
+          }
+        };
+
+        const onFail = function() {
+          scoreSaveInFlight = false;
+          lastFailedScoreJob = job;
+          setScoreAutoSaveUi_("error", "⚠ 연결 오류 · 클릭하여 재시도");
+        };
+
+        if (updatesArr.length > 0) {
+          google.script.run
+            .withSuccessHandler(onDone)
+            .withFailureHandler(onFail)
+            .saveScienceExamScores(teacherPwSession, job.examName, updatesArr, teacherNameSession, job.dirtyMeta ? job.meta : null);
+        } else {
+          google.script.run
+            .withSuccessHandler(onDone)
+            .withFailureHandler(onFail)
+            .saveScienceExamMeta(teacherPwSession, job.examName, job.meta, teacherNameSession);
+        }
+      }
+
+      window.addEventListener("beforeunload", function(e) {
+        if (Object.keys(dirtyRows).length > 0 || isMetaDirty || scoreSaveInFlight || scoreSaveQueue.length > 0) {
+          flushScoreDirtyNow_();
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      function submitAddStudent() {
+        const examName = document.getElementById("addStuExam").value;
+        const erp = document.getElementById("addStuErp").value.trim();
+        const name = document.getElementById("addStuName").value.trim();
+        const school = document.getElementById("addStuSchool").value.trim();
+        const grade = document.getElementById("addStuGrade").value.trim();
+        if (!examName || !erp || !name) { alert("시험, ERP ID, 학생 이름은 필수입니다."); return; }
+        showHud("새 학생을 시험 시트와 key 시트에 등록하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            alert((res && res.msg) || "완료되었습니다.");
+            if (res && res.success) {
+              document.getElementById("addStuErp").value = "";
+              document.getElementById("addStuName").value = "";
+              document.getElementById("addStuSchool").value = "";
+              document.getElementById("addStuGrade").value = "";
+              pendingSelectExamName = examName;
+              loadTeacherData(true);
+            }
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .addScienceStudentToExam(teacherPwSession, examName, { erp: erp, name: name, school: school, grade: grade }, teacherNameSession);
+      }
+
+      function submitBulkAddStudents() {
+        const examName = document.getElementById("bulkStuExam").value;
+        const parsed = parsePastedRoster_(document.getElementById("bulkStuText").value);
+        if (!examName) { alert("시험 시트를 선택해주세요."); return; }
+        if (!parsed.length) { alert("인식된 학생 명단이 없습니다. 'ERP  이름  학교  학년' 형식으로 붙여넣어 주세요."); return; }
+        showHud(examName + "에 학생 " + parsed.length + "명을 일괄 등록하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            alert((res && res.msg) || "완료되었습니다.");
+            if (res && res.success) {
+              document.getElementById("bulkStuText").value = "";
+              pendingSelectExamName = examName;
+              loadTeacherData(true);
+            }
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .addScienceStudentsBulk(teacherPwSession, examName, parsed, teacherNameSession);
+      }
+
+      function submitResetKey() {
+        const erp = document.getElementById("resetKeyErp").value.trim();
+        if (!erp) { alert("초기화할 ERP ID를 입력해주세요."); return; }
+        showHud("학생 비밀번호를 ERP ID로 초기화하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            alert((res && res.msg) || "완료되었습니다.");
+            if (res && res.success) document.getElementById("resetKeyErp").value = "";
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .resetScienceStudentKey(teacherPwSession, erp, teacherNameSession);
+      }
+
+      function submitUpdateSettings() {
+        const newPw = document.getElementById("cfgNewTeacherPw").value.trim();
+        const cutVal = Math.max(1, Math.min(100, parseInt(document.getElementById("cfgPassCutScore").value, 10) || 70));
+        const payload = {
+          centerName: document.getElementById("cfgCenterName").value.trim(),
+          reportSubtitle: document.getElementById("cfgReportSubtitle").value.trim(),
+          loginSubtitle: document.getElementById("cfgLoginSubtitle").value.trim(),
+          initialPwHint: document.getElementById("cfgInitialPwHint").value.trim(),
+          passCutScore: cutVal,
+          hiddenSheets: document.getElementById("cfgHiddenSheets").value.trim()
+        };
+        if (newPw) payload.newTeacherPw = newPw;
+        showHud("센터 설정을 구글 시트 '설정' 탭에 저장하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "설정 저장 실패"); return; }
+            if (res.passwordChanged && newPw) {
+              teacherPwSession = newPw;
+              saveTeacherAuth_(newPw, teacherNameSession);
+            }
+            clearBundleCache_();
+            applyBrand_(res.config);
+            if (currentExam) renderScoreGrid_();
+            document.getElementById("cfgNewTeacherPw").value = "";
+            alert(res.msg || "설정이 저장되었습니다.");
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("설정 저장 오류: " + e.message); })
+          .updateScienceSettings(teacherPwSession, payload, teacherNameSession);
+      }
+
+      // 세션 유지 무깜빡임 부팅 (모든 변수·함수 선언 완료 후 스크립트 최하단 실행)
+      (function bootInputSession_() {
+        const auth = readSavedTeacherAuth_();
+        if (!auth) {
+          document.getElementById("loginBox").style.display = "block";
+          return;
+        }
+        teacherPwSession = auth.pw;
+        teacherNameSession = auth.name;
+        const cached = readBundleCache_();
+        if (cached && cached.res) {
+          try {
+            applyBundleResponse_(cached.res);
+            if ((Date.now() - cached.ts) > 15000) loadTeacherData(false, true);
+            return;
+          } catch (bootErr) {
+            try { sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_); } catch (e) {}
+          }
+        }
+        document.getElementById("bootCard").style.display = "block";
+        loadTeacherData(false, false);
+      })();
+    </script>
+  </body>
 </html>

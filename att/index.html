@@ -1,17 +1,1140 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
-  <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../icon.svg">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="임초롱 물리">
-  <meta name="theme-color" content="#f4f5f7">
-  <script src="../sci-shell.js"></script>
-  <script>window.SCI_MOUNT_SHELL("att");</script>
-</head>
-<body></body>
+  <head>
+    <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
+    <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-subtle: #eaecf0;
+        --border-strong: #d0d5dd;
+        --navy-950: #111827;
+        --slate-600: #374151;
+        --slate-500: #6b7280;
+        --slate-400: #9ca3af;
+        --accent: #2563eb;
+        --accent-dark: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --emerald: #059669;
+        --emerald-soft: #ecfdf5;
+        --rose: #dc2626;
+        --rose-soft: #fef2f2;
+        --amber: #d97706;
+        --amber-soft: #fffbeb;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        background: var(--bg-page); color: var(--navy-950); margin: 0; padding: 16px 20px 36px;
+        display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+      }
+
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0; background: transparent; pointer-events: none;
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 28px)); padding: 11.5px 16px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44); box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50); color: #f8fafc;
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge { padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, #059669, #0284c7); color: #ffffff; font-size: 11px; font-weight: 800; }
+      .loading-text { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .progress-container { width: 100%; height: 6px; background: #1e2d42; border-radius: 999px; overflow: hidden; }
+      .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #93c5fd, #38bdf8, #10b981); border-radius: 999px; transition: width 0.08s linear; }
+      .progress-text { font-size: 14px; font-weight: 800; color: #38bdf8; min-width: 35px; text-align: right; }
+
+      .login-container {
+        display: none;
+        background: var(--bg-card); padding: 36px 30px; border-radius: 14px; border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06); width: 100%; max-width: 390px; text-align: center; margin: auto; margin-top: 7vh;
+      }
+      .boot-card {
+        display: none;
+        background: var(--bg-card); padding: 28px 26px; border-radius: 14px; border: 1px solid var(--border-subtle);
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05); width: 100%; max-width: 360px; text-align: center;
+        margin: auto; margin-top: 12vh; color: var(--slate-600); font-size: 13.5px; font-weight: 700;
+      }
+      .brand-chip { display: inline-flex; background: var(--emerald-soft); color: var(--emerald); border: 1px solid #a7f3d0; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
+      .login-title { font-size: 21px; font-weight: 800; color: var(--navy-950); margin-bottom: 6px; }
+      .login-subtitle { font-size: 13px; color: var(--slate-500); margin-bottom: 22px; }
+      .input-group { margin-bottom: 14px; text-align: left; }
+      .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+      .input-group input { width: 100%; padding: 11px 13px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 14.5px; font-family: inherit; }
+      .btn-login { width: 100%; padding: 12.5px; background: var(--emerald); color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .login-err { display: none; margin-bottom: 12px; padding: 9px 11px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: var(--rose); font-size: 12.5px; font-weight: 700; text-align: left; }
+
+      .shell { width: 100%; max-width: 1480px; display: none; }
+      .header-box {
+        background: var(--bg-card); padding: 16px 22px 16px; border-radius: 12px;
+        border: 1px solid var(--border-subtle); margin-bottom: 14px;
+      }
+      .header-top-row {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+      }
+      .header-brand-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .page-h1 { font-size: 18px; font-weight: 800; color: var(--navy-950); margin: 0; letter-spacing: -0.03em; }
+      .mode-nav-pills { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); padding: 3px; border-radius: 8px; flex-wrap: wrap; }
+      .mode-pill { text-decoration: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--slate-600); }
+      .mode-pill:hover { background: #ffffff; color: var(--navy-950); }
+      .mode-pill.active { background: var(--navy-950); color: #ffffff; }
+
+      .btn-top {
+        height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+        background: #ffffff; color: var(--slate-600); font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+      }
+      .btn-top:hover { background: var(--bg-subtle); color: var(--navy-950); }
+      .btn-soft {
+        height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #bfdbfe;
+        background: var(--accent-soft); color: var(--accent-dark); font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer;
+      }
+      .btn-soft:hover { background: #dbeafe; }
+
+      /* 실시간 자동저장 상태 배지 */
+      @keyframes asPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .autosave-pill {
+        margin-left: auto;
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 36px; padding: 0 13px; border-radius: 999px;
+        font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+        border: 1px solid var(--border-subtle); background: var(--bg-subtle); color: var(--slate-500);
+        transition: all 0.16s ease; user-select: none;
+      }
+      .autosave-pill .as-dot {
+        width: 7px; height: 7px; border-radius: 50%; background: var(--slate-400); flex-shrink: 0;
+      }
+      .autosave-pill.is-pending { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+      .autosave-pill.is-pending .as-dot { background: #f59e0b; }
+      .autosave-pill.is-saving { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+      .autosave-pill.is-saving .as-dot { background: #2563eb; animation: asPulse 0.85s ease-in-out infinite; }
+      .autosave-pill.is-saved { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+      .autosave-pill.is-saved .as-dot { background: #10b981; }
+      .autosave-pill.is-error { background: #fef2f2; border-color: #fecaca; color: #dc2626; cursor: pointer; }
+      .autosave-pill.is-error .as-dot { background: #dc2626; }
+
+      .sub-tabs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .view-tabs { display: inline-flex; background: #e5e7eb; padding: 3px; border-radius: 9px; gap: 3px; flex-wrap: wrap; }
+      .vtab-btn {
+        border: none; background: transparent; padding: 7px 14px; border-radius: 7px;
+        font-size: 12.5px; font-weight: 700; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .vtab-btn.active { background: #ffffff; color: var(--emerald); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
+      .card { background: var(--bg-card); padding: 18px 22px 24px; border-radius: 12px; border: 1px solid var(--border-subtle); }
+      .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+      .toolbar select, .toolbar input[type="date"], .toolbar input[type="text"] {
+        height: 38px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 8px;
+        font-size: 13px; font-weight: 700; color: var(--navy-950); background: #ffffff; font-family: inherit;
+      }
+      .date-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+      .date-chip {
+        padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong);
+        background: #ffffff; font-size: 11.5px; font-weight: 700; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .date-chip.active { background: var(--navy-950); border-color: var(--navy-950); color: #ffffff; }
+
+      /* 당일 수업·보강영상 입력 박스 */
+      .video-panel {
+        background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 11px;
+        padding: 14px 16px; margin-bottom: 14px;
+      }
+      .video-panel-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .vp-title { font-size: 13.5px; font-weight: 800; color: #065f46; display: inline-flex; align-items: center; gap: 6px; }
+      .vp-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #ffffff; color: #047857; border: 1px solid #a7f3d0; }
+      .vp-grid { display: grid; grid-template-columns: 0.9fr 1.4fr 1.3fr; gap: 10px; margin-bottom: 10px; }
+      .vp-grid-2 { display: grid; grid-template-columns: 1.6fr 1.1fr 0.9fr; gap: 10px; }
+      .f-field label { display: block; font-size: 11.5px; font-weight: 800; color: #065f46; margin-bottom: 4px; }
+      .f-field input, .f-field textarea {
+        width: 100%; padding: 8px 10px; border: 1px solid #a7f3d0; border-radius: 8px;
+        background: #ffffff; font-size: 12.5px; font-family: inherit; color: var(--navy-950);
+      }
+      .f-field input { height: 36px; }
+      .f-field textarea { min-height: 60px; resize: vertical; line-height: 1.45; }
+
+      /* 실시간 집계 스트립 */
+      .summary-strip {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 9px;
+        padding: 8px 12px; margin-bottom: 10px;
+      }
+      .metric-pills { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--slate-600); }
+      .mp-item strong { color: var(--navy-950); font-weight: 800; }
+      .mp-item.is-abs strong { color: var(--rose); }
+      .mp-item.is-ok strong { color: var(--emerald); }
+
+      .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 9px; }
+      table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12.5px; white-space: nowrap; }
+      th, td { border-bottom: 1px solid #f1f3f5; border-right: 1px solid #f1f3f5; padding: 7px 7px; }
+      th { background: var(--bg-subtle); color: var(--slate-600); font-size: 11.5px; font-weight: 800; position: sticky; top: 0; z-index: 2; }
+      tr.row-absent td { background: #fff5f5; }
+      tr.row-makeup td { background: #eff6ff; }
+      tr.row-late td { background: #fffbeb; }
+
+      /* 원클릭 출결 상태 버튼 그룹 */
+      .st-btn-group { display: inline-flex; gap: 3px; }
+      .st-btn {
+        border: 1px solid var(--border-strong); background: #ffffff; color: var(--slate-600);
+        padding: 5px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+        cursor: pointer; font-family: inherit; transition: all 0.12s ease;
+      }
+      .st-btn:hover { background: var(--bg-subtle); }
+      .st-btn.active-출석 { background: #059669; border-color: #059669; color: #ffffff; }
+      .st-btn.active-지각 { background: #d97706; border-color: #d97706; color: #ffffff; }
+      .st-btn.active-조퇴 { background: #ea580c; border-color: #ea580c; color: #ffffff; }
+      .st-btn.active-결석 { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+      .st-btn.active-영상보강 { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+      .st-btn.active-보강완료 { background: #0d9488; border-color: #0d9488; color: #ffffff; }
+
+      .cell-input {
+        width: 100%; min-width: 130px; height: 30px; padding: 0 8px;
+        border: 1px solid #d0d5dd; border-radius: 6px; font-size: 12px; font-family: inherit; background: #ffffff;
+      }
+
+      .status-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+      .sp-출석 { background: #ecfdf5; color: #047857; }
+      .sp-지각 { background: #fffbeb; color: #b45309; }
+      .sp-조퇴 { background: #fff7ed; color: #c2410c; }
+      .sp-결석 { background: #fef2f2; color: #dc2626; }
+      .sp-영상보강 { background: #eff6ff; color: #1d4ed8; }
+      .sp-보강완료 { background: #f0fdfa; color: #0f766e; }
+
+      .vid-ok-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #eff6ff; color: #1d4ed8; font-size: 11px; font-weight: 800; }
+      .vid-miss-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #fef2f2; color: #dc2626; font-size: 11px; font-weight: 800; }
+
+      .mat-chip { display: inline-block; min-width: 24px; padding: 2px 5px; border-radius: 5px; font-size: 11px; font-weight: 800; }
+      .sticky-col { position: sticky; left: 0; background: #ffffff; z-index: 1; font-weight: 800; text-align: left; padding-left: 10px; }
+      th.sticky-col { background: var(--bg-subtle); z-index: 3; }
+
+      @media screen and (max-width: 960px) {
+        .vp-grid, .vp-grid-2 { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge">출석부</span>
+            <div class="loading-text" id="loadingText">출석부와 보강 영상 정보를 불러오는 중입니다...</div>
+          </div>
+          <div class="progress-text" id="progressText">0%</div>
+        </div>
+        <div class="progress-container"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div class="boot-card" id="bootCard">출석부 · 결석 영상 관리 화면으로 전환 중입니다...</div>
+
+    <div class="login-container" id="loginBox">
+      <div class="brand-chip" id="brandChip">CMS 영재관 · 선생님용</div>
+      <div class="login-title">과학 출석부 · 결석 영상 관리</div>
+      <div class="login-subtitle">선생님 인증 후 출결 체크 및 결석자 보강 영상 링크 등록</div>
+      <div class="login-err" id="loginErr"></div>
+      <div class="input-group">
+        <label for="tName">선생님 성함</label>
+        <input type="text" id="tName" placeholder="예: 홍길동 선생님">
+      </div>
+      <div class="input-group">
+        <label for="tPw">선생님 비밀번호</label>
+        <input type="password" id="tPw" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doTeacherLogin()">
+      </div>
+      <button class="btn-login" onclick="doTeacherLogin()">접속하기</button>
+    </div>
+
+    <div class="shell" id="dashboard">
+      <div class="header-box">
+        <div class="header-top-row">
+          <div class="header-brand-wrap">
+            <h1 class="page-h1" id="pageH1">과학 출석부 · 결석 보강영상 관리</h1>
+            <div class="mode-nav-pills">
+              <a class="mode-pill" id="navTeacher" href="javascript:void(0)">학생별 조회</a>
+              <a class="mode-pill" id="navPivot" href="javascript:void(0)">피벗 · 문항분석</a>
+              <a class="mode-pill active" id="navAttendance" href="javascript:void(0)">출석부 · 영상</a>
+              <a class="mode-pill" id="navManage" href="javascript:void(0)">반 · 학생 관리</a>
+              <a class="mode-pill" id="navInput" href="javascript:void(0)">성적 입력 · 설정</a>
+              <a class="mode-pill" id="navTestbank" href="javascript:void(0)">테스트 · 문제은행</a>
+              <a class="mode-pill" id="navParent" href="javascript:void(0)">학부모 화면</a>
+            </div>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button type="button" class="btn-top" onclick="manualRefreshAttendance()">새로고침</button>
+            <button type="button" class="btn-top" onclick="doTeacherLogout()">로그아웃</button>
+          </div>
+        </div>
+
+        <div class="sub-tabs-row">
+          <div class="view-tabs">
+            <button type="button" class="vtab-btn active" id="tabDaily" onclick="switchSubTab('daily')">1. 날짜별 출석 체크 · 결석 영상 등록</button>
+            <button type="button" class="vtab-btn" id="tabAbsents" onclick="switchSubTab('absents')">2. 결석자 · 보강 영상 현황</button>
+            <button type="button" class="vtab-btn" id="tabMatrix" onclick="switchSubTab('matrix')">3. 기간별 출석 현황표</button>
+          </div>
+          <span id="headerStatTxt" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
+        </div>
+      </div>
+
+      <!-- 탭 1: 날짜별 출석 체크 · 보강 영상 등록 -->
+      <div class="card" id="panelDaily">
+        <div class="toolbar">
+          <select id="selClass" onchange="onClassOrDateChange()"></select>
+          <input type="date" id="inpDate" onchange="onClassOrDateChange()">
+          <button type="button" class="btn-soft" onclick="markAllStatus('출석')">전원 출석</button>
+          <button type="button" class="btn-top" onclick="markAllStatus('')">전원 지움</button>
+          <span class="autosave-pill is-saved" id="autoSaveBadge" onclick="onAutoSaveBadgeClick()" title="출결 클릭 · 영상 입력 시 저장 버튼 없이 자동 저장됩니다">
+            <span class="as-dot"></span><span id="autoSaveText">자동 연동 준비됨 (클릭 즉시 저장)</span>
+          </span>
+        </div>
+
+        <div class="date-chips" id="recentDateChips"></div>
+
+        <!-- 당일 수업 보강 영상 등록 카드 -->
+        <div class="video-panel">
+          <div class="video-panel-head">
+            <span class="vp-title">🎬 당일 수업 정보 및 결석자 보강 영상 링크</span>
+            <span class="vp-badge">입력 즉시 자동 저장 · 결석/조퇴/영상보강/보강완료 학생 학부모 화면에만 자동 노출</span>
+          </div>
+          <div class="vp-grid">
+            <div class="f-field">
+              <label>담당 선생님</label>
+              <input type="text" id="vidTeacher" placeholder="예: 홍길동 선생님" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()">
+            </div>
+            <div class="f-field">
+              <label>수업 내용 (진도)</label>
+              <input type="text" id="vidTopic" placeholder="예: 역학적 에너지 보존, 운동량 심화" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()">
+            </div>
+            <div class="f-field">
+              <label>과제 안내</label>
+              <input type="text" id="vidHomework" placeholder="예: 교재 p.42~48 오답 정리" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()">
+            </div>
+          </div>
+          <div class="vp-grid-2">
+            <div class="f-field">
+              <label>결석 보강 영상 주소 (URL · 여러 개면 줄바꿈으로 입력)</label>
+              <textarea id="vidUrl" placeholder="https://youtu.be/...&#10;(영상이 2개 이상이면 줄을 바꿔 모두 붙여넣으세요)" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()"></textarea>
+            </div>
+            <div class="f-field">
+              <label>수업 교안 / 자료 링크 (선택)</label>
+              <textarea id="vidHandout" placeholder="구글 드라이브 PDF 등 자료 링크 (선택)" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()"></textarea>
+            </div>
+            <div class="f-field">
+              <label>수업 특이사항 (선택)</label>
+              <textarea id="vidNote" placeholder="학부모에게 전달할 보강 안내 메모" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-strip" id="dailySummaryStrip"></div>
+        <div class="table-scroll" id="dailyTableWrap"></div>
+      </div>
+
+      <!-- 탭 2: 결석자 · 보강 영상 현황 -->
+      <div class="card" id="panelAbsents" style="display:none;">
+        <div class="toolbar">
+          <select id="selAbsClass" onchange="renderAbsentsList()"><option value="">전체 반/과목</option></select>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--slate-600); cursor:pointer;">
+            <input type="checkbox" id="chkOnlyMissingVid" onchange="renderAbsentsList()"> 영상 미등록 건만 보기
+          </label>
+        </div>
+        <div class="table-scroll" id="absentsTableWrap"></div>
+      </div>
+
+      <!-- 탭 3: 기간별 출석 현황표 -->
+      <div class="card" id="panelMatrix" style="display:none;">
+        <div class="toolbar">
+          <select id="selMatClass" onchange="renderMatrixTable()"></select>
+          <span style="font-size:12px; font-weight:600; color:var(--slate-500);">범례: 출(출석) · 지(지각) · 조(조퇴) · 결(결석) · 영(영상보강) · 완(보강완료)</span>
+        </div>
+        <div class="table-scroll" id="matrixTableWrap"></div>
+      </div>
+    </div>
+
+    <script>
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const BASE_URL = "/router.html" || "";
+      let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
+
+      const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
+      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+      const STATUS_LIST = ["출석", "지각", "조퇴", "결석", "영상보강", "보강완료"];
+
+      let teacherPwSession = "";
+      let teacherNameSession = "";
+      let attClasses = [];
+      let allAttendance = [];
+      let allVideos = [];
+      let todayDateStr = "";
+      let dailyRowStates = []; // [{ erp, name, school, grade, status, note, personalVideo }]
+
+      // ★ 실시간 자동 저장 · 직렬화 큐 상태
+      let activeClassName = "";
+      let activeDateStr = "";
+      let hasUnsavedChanges = false;
+      let autoSaveTimer = null;
+      let saveInFlight = false;
+      let saveQueue = [];
+      let lastFailedJob = null;
+      let reloadAfterDrain = false;
+      let renderedAbsentRows = [];
+
+      const IN_SHELL = true === true;
+      if (BASE_URL) {
+        [
+          ["navTeacher", "?mode=teacher", "/teacher/"],
+          ["navPivot", "?mode=pivot", "/pivot/"],
+          ["navAttendance", "?mode=attendance", "/att/"],
+          ["navManage", "?mode=manage", "/manage/"],
+          ["navInput", "?mode=input", "/input/"],
+          ["navTestbank", "?mode=testbank", "/bank/"],
+          ["navParent", "?preview=1", "/?preview=1"]
+        ].forEach(function(it) {
+          const el = document.getElementById(it[0]);
+          if (!el) return;
+          el.href = BASE_URL + it[1];
+          if (IN_SHELL) {
+            el.addEventListener("click", function(ev) {
+              ev.preventDefault();
+              try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: it[1], shellPath: it[2] }, "*"); } catch (_) {}
+            });
+          }
+        });
+      }
+
+      function applyBrand_(cfg) {
+        if (cfg) appConfig = Object.assign(appConfig, cfg);
+        document.getElementById("brandChip").textContent = appConfig.centerName + " · 선생님용";
+        document.getElementById("pageH1").textContent = appConfig.centerName + " · 과학 출석부 · 보강영상";
+      }
+      applyBrand_(appConfig);
+
+      let hudTimer = null, hudPct = 0;
+      function showHud(msg) {
+        clearInterval(hudTimer); hudPct = 15;
+        document.getElementById("loadingText").textContent = msg || "처리 중...";
+        document.getElementById("progressFill").style.width = "15%";
+        document.getElementById("progressText").textContent = "15%";
+        document.getElementById("loadingOverlay").style.display = "flex";
+        hudTimer = setInterval(function() {
+          if (hudPct < 88) {
+            hudPct += Math.max(1, Math.round((90 - hudPct) * 0.14));
+            document.getElementById("progressFill").style.width = hudPct + "%";
+            document.getElementById("progressText").textContent = hudPct + "%";
+          }
+        }, 120);
+      }
+      function hideHud(ok) {
+        clearInterval(hudTimer);
+        if (ok) {
+          document.getElementById("progressFill").style.width = "100%";
+          document.getElementById("progressText").textContent = "100%";
+          setTimeout(function() { document.getElementById("loadingOverlay").style.display = "none"; }, 160);
+        } else {
+          document.getElementById("loadingOverlay").style.display = "none";
+        }
+      }
+      function escHtml_(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function normKey_(s) { return String(s || "").replace(/\s+/g, "").trim().toLowerCase(); }
+      function isVidEligible_(st) { return /(결석|조퇴|보강|영상)/.test(String(st || "")); }
+      function extractUrlsClient_(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return [];
+        const m = s.match(/https?:\/\/[^\s,;"'<>)\]]+/gi);
+        if (!m) return [];
+        const seen = {}, out = [];
+        m.forEach(function(u) {
+          const clean = String(u).replace(/[.,;:]+$/, "").trim();
+          if (clean && !seen[clean]) { seen[clean] = true; out.push(clean); }
+        });
+        return out;
+      }
+      function formatTimeNow_() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
+      }
+      function setAutoSaveUi_(state, text) {
+        const pill = document.getElementById("autoSaveBadge");
+        const txtEl = document.getElementById("autoSaveText");
+        if (!pill || !txtEl) return;
+        pill.className = "autosave-pill is-" + (state || "saved");
+        txtEl.textContent = text || "자동 연동 준비됨";
+      }
+
+      function saveTeacherAuth_(pw, name) {
+        try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
+        try { localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() })); } catch (e) {}
+      }
+      function readSavedTeacherAuth_() {
+        try {
+          const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
+              return { pw: obj.pw, name: obj.name || "선생님" };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+      function clearTeacherAuth_() {
+        try { sessionStorage.removeItem("sci_teacher_pw"); sessionStorage.removeItem("sci_teacher_name"); sessionStorage.removeItem("sci_teacher_bundle_v2"); } catch (e) {}
+        try { localStorage.removeItem(TEACHER_AUTH_LS_KEY_); } catch (e) {}
+      }
+
+      function doTeacherLogin() {
+        const err = document.getElementById("loginErr"); err.style.display = "none";
+        const name = document.getElementById("tName").value.trim() || "선생님";
+        const pw = document.getElementById("tPw").value.trim();
+        if (!pw) { err.textContent = "비밀번호를 입력해주세요."; err.style.display = "block"; return; }
+        showHud("선생님 인증 및 출석부 데이터를 불러오는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { hideHud(false); err.textContent = (res && res.msg) || "인증 실패"; err.style.display = "block"; return; }
+            teacherPwSession = pw;
+            teacherNameSession = name;
+            saveTeacherAuth_(pw, name);
+            applyBrand_(res.config);
+            loadAttendanceData(false);
+          })
+          .withFailureHandler(function(e) { hideHud(false); err.textContent = "서버 오류: " + e.message; err.style.display = "block"; })
+          .verifyScienceTeacherLogin(name, pw, "선생님 출석부");
+      }
+
+      function loadAttendanceData() {
+        showHud("출석부와 결석 보강영상 데이터를 불러오는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              hideHud(false);
+              if (res && res.authError) { doTeacherLogout(); return; }
+              alert((res && res.msg) || "출석부를 불러오지 못했습니다.");
+              return;
+            }
+            applyBrand_(res.config);
+            attClasses = Array.isArray(res.classes) ? res.classes : [];
+            allAttendance = Array.isArray(res.attendanceRecords) ? res.attendanceRecords : [];
+            allVideos = Array.isArray(res.videoRecords) ? res.videoRecords : [];
+            todayDateStr = res.today || new Date().toISOString().slice(0, 10);
+
+            document.getElementById("bootCard").style.display = "none";
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+
+            if (!document.getElementById("inpDate").value) {
+              document.getElementById("inpDate").value = todayDateStr;
+            }
+            activeClassName = "";
+            activeDateStr = "";
+            hasUnsavedChanges = false;
+            populateClassSelectors_();
+            updateHeaderStats_();
+            onClassOrDateChange();
+            renderAbsentsList();
+            renderMatrixTable();
+            setAutoSaveUi_("saved", "자동 연동 준비됨 (클릭 즉시 저장)");
+            hideHud(true);
+          })
+          .withFailureHandler(function(e) {
+            hideHud(false);
+            document.getElementById("bootCard").style.display = "none";
+            alert("서버 오류: " + e.message);
+          })
+          .getScienceAttendanceBundle(teacherPwSession);
+      }
+
+      function manualRefreshAttendance() {
+        if (hasUnsavedChanges) flushDirtyNow_();
+        if (saveInFlight || saveQueue.length > 0) {
+          reloadAfterDrain = true;
+          setAutoSaveUi_("saving", "자동 저장 완료 후 새로고침...");
+          return;
+        }
+        loadAttendanceData(true);
+      }
+
+      function doTeacherLogout() {
+        if (hasUnsavedChanges) flushDirtyNow_();
+        teacherPwSession = "";
+        clearTeacherAuth_();
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+
+      (function boot_() {
+        const auth = readSavedTeacherAuth_();
+        if (!auth) { document.getElementById("loginBox").style.display = "block"; return; }
+        teacherPwSession = auth.pw;
+        teacherNameSession = auth.name;
+        document.getElementById("bootCard").style.display = "block";
+        loadAttendanceData(false);
+      })();
+
+      function switchSubTab(t) {
+        if (hasUnsavedChanges) flushDirtyNow_();
+        ["daily", "absents", "matrix"].forEach(function(k) {
+          const cap = k.charAt(0).toUpperCase() + k.slice(1);
+          document.getElementById("tab" + cap).classList.toggle("active", t === k);
+          document.getElementById("panel" + cap).style.display = (t === k) ? "block" : "none";
+        });
+        if (t === "absents") renderAbsentsList();
+        else if (t === "matrix") renderMatrixTable();
+      }
+
+      function populateClassSelectors_() {
+        const s1 = document.getElementById("selClass");
+        const s2 = document.getElementById("selAbsClass");
+        const s3 = document.getElementById("selMatClass");
+        const prev1 = s1.value, prev2 = s2.value, prev3 = s3.value;
+
+        s1.innerHTML = "";
+        s2.innerHTML = "<option value=\"\">전체 반/과목</option>";
+        s3.innerHTML = "";
+
+        attClasses.forEach(function(c) {
+          const gPrefix = (c.gyeyeol && c.gyeyeol !== c.className) ? ("[" + c.gyeyeol + "] ") : "";
+          const o1 = document.createElement("option");
+          o1.value = c.className; o1.textContent = gPrefix + c.className + " (" + c.students.length + "명)";
+          s1.appendChild(o1);
+
+          const o2 = document.createElement("option");
+          o2.value = c.className; o2.textContent = gPrefix + c.className;
+          s2.appendChild(o2);
+
+          const o3 = document.createElement("option");
+          o3.value = c.className; o3.textContent = gPrefix + c.className + " (" + c.students.length + "명)";
+          s3.appendChild(o3);
+        });
+
+        if (prev1 && attClasses.some(function(c) { return c.className === prev1; })) s1.value = prev1;
+        if (prev2) s2.value = prev2;
+        if (prev3 && attClasses.some(function(c) { return c.className === prev3; })) s3.value = prev3;
+      }
+
+      function updateHeaderStats_() {
+        const absCnt = allAttendance.filter(function(r) { return isVidEligible_(r.status); }).length;
+        const vidCnt = allVideos.filter(function(v) { return (v.videoUrls || []).length > 0; }).length;
+        document.getElementById("headerStatTxt").textContent =
+          "누적 출결 기록 " + allAttendance.length + "건 · 결석/보강 대상 " + absCnt + "건 · 등록된 수업 영상 " + vidCnt + "건";
+      }
+
+      function renderRecentDateChips_(className, activeDate) {
+        const cKey = normKey_(className);
+        const dates = [...new Set(
+          allAttendance.filter(function(r) { return normKey_(r.className) === cKey; }).map(function(r) { return r.date; })
+          .concat(allVideos.filter(function(v) { return normKey_(v.className) === cKey; }).map(function(v) { return v.date; }))
+        )].filter(Boolean).sort().reverse().slice(0, 10);
+
+        const wrap = document.getElementById("recentDateChips");
+        if (!dates.length) {
+          wrap.innerHTML = "<span style=\"font-size:11.5px; color:var(--slate-400); font-weight:600;\">아직 기록된 출결 날짜가 없습니다. 위에서 날짜를 선택하고 출결을 클릭하면 자동 저장됩니다.</span>";
+          return;
+        }
+        wrap.innerHTML = "<span style=\"font-size:11.5px; font-weight:700; color:var(--slate-500);\">최근 출결 날짜:</span>" +
+          dates.map(function(d) {
+            return "<button type=\"button\" class=\"date-chip" + (d === activeDate ? " active" : "") + "\" onclick=\"jumpToDate('" + escHtml_(d) + "')\">" + escHtml_(d) + "</button>";
+          }).join("");
+      }
+
+      function jumpToDate(dStr) {
+        document.getElementById("inpDate").value = dStr;
+        onClassOrDateChange();
+      }
+
+      function jumpToClassAndDate(cls, dStr) {
+        if (hasUnsavedChanges) flushDirtyNow_();
+        document.getElementById("selClass").value = cls;
+        document.getElementById("inpDate").value = dStr;
+        switchSubTab("daily");
+        onClassOrDateChange();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function onClassOrDateChange() {
+        // 반/날짜 전환 전 미저장 변경분 즉시 자동 저장 큐에 반영
+        if (hasUnsavedChanges && activeClassName && activeDateStr) {
+          flushDirtyNow_();
+        }
+
+        const clsName = document.getElementById("selClass").value;
+        const dateStr = document.getElementById("inpDate").value || todayDateStr;
+        activeClassName = clsName;
+        activeDateStr = dateStr;
+        renderRecentDateChips_(clsName, dateStr);
+
+        const clsObj = attClasses.find(function(c) { return c.className === clsName; });
+        const students = clsObj ? clsObj.students : [];
+        const cKey = normKey_(clsName);
+
+        // 당일 영상링크 정보 채우기
+        const vRec = allVideos.find(function(v) { return v.date === dateStr && normKey_(v.className) === cKey; }) || null;
+        document.getElementById("vidTeacher").value = (vRec && vRec.teacher) ? vRec.teacher : (teacherNameSession || "");
+        document.getElementById("vidTopic").value = (vRec && vRec.topic) ? vRec.topic : "";
+        document.getElementById("vidHomework").value = (vRec && vRec.homework) ? vRec.homework : "";
+        document.getElementById("vidUrl").value = (vRec && vRec.videoRaw) ? vRec.videoRaw : "";
+        document.getElementById("vidHandout").value = (vRec && vRec.handoutRaw) ? vRec.handoutRaw : "";
+        document.getElementById("vidNote").value = (vRec && vRec.note) ? vRec.note : "";
+
+        // 당일 학생별 출결 매핑
+        const recByErp = {};
+        allAttendance.forEach(function(r) {
+          if (r.date === dateStr && normKey_(r.className) === cKey) recByErp[r.erp] = r;
+        });
+
+        const seenErp = {};
+        dailyRowStates = students.map(function(st) {
+          seenErp[st.erp] = true;
+          const hit = recByErp[st.erp];
+          return {
+            erp: st.erp,
+            name: st.name,
+            school: st.school,
+            grade: st.grade,
+            status: hit ? hit.status : "",
+            note: hit ? hit.note : "",
+            personalVideo: hit ? hit.personalVideoRaw : ""
+          };
+        });
+        // 과거 출결 기록이 남아 있는 이동/퇴원 학생도 해당 날짜 조회 시 보존 표시
+        Object.keys(recByErp).forEach(function(erpKey) {
+          if (seenErp[erpKey]) return;
+          const hit = recByErp[erpKey];
+          dailyRowStates.push({
+            erp: hit.erp,
+            name: hit.name,
+            school: hit.school || "",
+            grade: hit.grade || "",
+            status: hit.status || "",
+            note: hit.note || "",
+            personalVideo: hit.personalVideoRaw || ""
+          });
+        });
+        renderDailyTable_();
+      }
+
+      function setStudentStatus(idx, stVal) {
+        if (!dailyRowStates[idx]) return;
+        dailyRowStates[idx].status = (dailyRowStates[idx].status === stVal) ? "" : stVal;
+        renderDailyTable_();
+        markDirtyAndScheduleAutoSave_(600);
+      }
+
+      function markAllStatus(stVal) {
+        if (!stVal) {
+          const hasAny = dailyRowStates.some(function(r) { return !!r.status; });
+          if (!hasAny) return;
+          if (!confirm((activeDateStr || "") + " " + (activeClassName || "") + " 출결 체크를 모두 지울까요?\n(즉시 구글 시트에도 자동 반영됩니다.)")) {
+            return;
+          }
+        }
+        dailyRowStates.forEach(function(r) { r.status = stVal; });
+        renderDailyTable_();
+        markDirtyAndScheduleAutoSave_(500);
+      }
+
+      function onDailyFieldChange(idx, field, val) {
+        if (dailyRowStates[idx]) {
+          dailyRowStates[idx][field] = val;
+          markDirtyAndScheduleAutoSave_(950);
+        }
+      }
+
+      function onVideoFieldInput() {
+        markDirtyAndScheduleAutoSave_(950);
+      }
+
+      function renderDailySummary_() {
+        let p = 0, l = 0, e = 0, a = 0, m = 0, none = 0;
+        dailyRowStates.forEach(function(r) {
+          if (r.status === "출석") p++;
+          else if (r.status === "지각") l++;
+          else if (r.status === "조퇴") e++;
+          else if (r.status === "결석") a++;
+          else if (r.status === "영상보강" || r.status === "보강완료") m++;
+          else none++;
+        });
+        const vidTarget = e + a + m;
+        document.getElementById("dailySummaryStrip").innerHTML =
+          "<div class=\"metric-pills\">" +
+            "<span class=\"mp-item\">전체 <strong>" + dailyRowStates.length + "명</strong></span>" +
+            "<span class=\"mp-item is-ok\">출석 <strong>" + p + "</strong></span>" +
+            "<span class=\"mp-item\">지각 <strong>" + l + "</strong></span>" +
+            "<span class=\"mp-item is-abs\">조퇴·결석 <strong>" + (e + a) + "</strong></span>" +
+            "<span class=\"mp-item\">영상보강·완료 <strong>" + m + "</strong></span>" +
+            "<span class=\"mp-item\" style=\"color:var(--slate-400);\">미체크 " + none + "</span>" +
+          "</div>" +
+          "<span style=\"font-size:12px; font-weight:800; color:" + (vidTarget > 0 ? "#1d4ed8" : "var(--slate-400)") + ";\">" +
+            "보강 영상 자동 공개 대상: " + vidTarget + "명" +
+          "</span>";
+      }
+
+      function renderDailyTable_() {
+        renderDailySummary_();
+        if (!dailyRowStates.length) {
+          document.getElementById("dailyTableWrap").innerHTML = "<div style=\"padding:32px; color:var(--slate-500); font-weight:600;\">선택한 반에 등록된 학생이 없습니다.</div>";
+          return;
+        }
+        let html = "<table><thead><tr>" +
+          "<th style=\"width:46px;\">No</th><th class=\"sticky-col\">학생 (ERP)</th><th>학교 · 학년</th>" +
+          "<th>출결 상태 선택 (원클릭 자동저장)</th><th>비고 (결석 사유 · 메모)</th><th>개별 영상 URL (선택)</th>" +
+          "</tr></thead><tbody>";
+
+        dailyRowStates.forEach(function(r, idx) {
+          const rowCls = (r.status === "결석" || r.status === "조퇴") ? "row-absent"
+            : ((r.status === "영상보강" || r.status === "보강완료") ? "row-makeup"
+            : (r.status === "지각" ? "row-late" : ""));
+
+          const btns = STATUS_LIST.map(function(st) {
+            const act = (r.status === st) ? (" active-" + st) : "";
+            return "<button type=\"button\" class=\"st-btn" + act + "\" onclick=\"setStudentStatus(" + idx + ",'" + st + "')\">" + st + "</button>";
+          }).join("");
+
+          html += "<tr class=\"" + rowCls + "\">" +
+            "<td style=\"color:var(--slate-400); font-weight:700;\">" + (idx + 1) + "</td>" +
+            "<td class=\"sticky-col\"><strong>" + escHtml_(r.name) + "</strong><span style=\"display:block; font-size:10.5px; color:var(--slate-400);\">" + escHtml_(r.erp) + "</span></td>" +
+            "<td style=\"color:var(--slate-600); font-weight:600;\">" + escHtml_((r.school || "-") + (r.grade ? (" · " + r.grade + "학년") : "")) + "</td>" +
+            "<td><div class=\"st-btn-group\">" + btns + "</div></td>" +
+            "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.note) + "\" placeholder=\"예: 병결, 가족행사\" oninput=\"onDailyFieldChange(" + idx + ",'note',this.value)\" onblur=\"flushDirtyNow_()\"></td>" +
+            "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.personalVideo) + "\" placeholder=\"별도 영상 있을 때만 입력\" oninput=\"onDailyFieldChange(" + idx + ",'personalVideo',this.value)\" onblur=\"flushDirtyNow_()\"></td>" +
+          "</tr>";
+        });
+        html += "</tbody></table>";
+        document.getElementById("dailyTableWrap").innerHTML = html;
+      }
+
+      // ★ 자동 저장 엔진: 디바운스 + 로컬 낙관적 동기화 + 직렬화 큐
+      function captureCurrentSnapshot_() {
+        return {
+          date: activeDateStr || document.getElementById("inpDate").value || todayDateStr,
+          className: activeClassName || document.getElementById("selClass").value,
+          entries: dailyRowStates.map(function(r) {
+            return {
+              erp: r.erp, name: r.name, school: r.school, grade: r.grade,
+              status: r.status, note: r.note, personalVideo: r.personalVideo
+            };
+          }),
+          video: {
+            teacher: document.getElementById("vidTeacher").value.trim(),
+            topic: document.getElementById("vidTopic").value.trim(),
+            homework: document.getElementById("vidHomework").value.trim(),
+            videoUrl: document.getElementById("vidUrl").value.trim(),
+            handoutUrl: document.getElementById("vidHandout").value.trim(),
+            note: document.getElementById("vidNote").value.trim()
+          }
+        };
+      }
+
+      function applySnapshotToLocalState_(snap) {
+        if (!snap || !snap.date || !snap.className) return;
+        const cKey = normKey_(snap.className);
+        const nowStr = formatTimeNow_();
+
+        // 1) allAttendance 해당 (날짜, 반/과목) 교체
+        allAttendance = allAttendance.filter(function(r) {
+          return !(r.date === snap.date && normKey_(r.className) === cKey);
+        });
+        (snap.entries || []).forEach(function(en) {
+          if (!en.status) return;
+          allAttendance.push({
+            date: snap.date,
+            className: snap.className,
+            erp: en.erp,
+            name: en.name,
+            school: en.school || "",
+            grade: en.grade || "",
+            status: en.status,
+            note: en.note || "",
+            personalVideoRaw: en.personalVideo || "",
+            personalVideoUrls: extractUrlsClient_(en.personalVideo || ""),
+            updatedAt: nowStr
+          });
+        });
+
+        // 2) allVideos 해당 (날짜, 반/과목) 교체
+        const v = snap.video || {};
+        const hasAnyVid = !!(v.topic || v.homework || v.videoUrl || v.handoutUrl || v.note);
+        allVideos = allVideos.filter(function(vr) {
+          return !(vr.date === snap.date && normKey_(vr.className) === cKey);
+        });
+        if (hasAnyVid) {
+          allVideos.push({
+            date: snap.date,
+            className: snap.className,
+            teacher: v.teacher || teacherNameSession || "",
+            topic: v.topic || "",
+            homework: v.homework || "",
+            videoRaw: v.videoUrl || "",
+            videoUrls: extractUrlsClient_(v.videoUrl || ""),
+            handoutRaw: v.handoutUrl || "",
+            handoutUrls: extractUrlsClient_(v.handoutUrl || ""),
+            note: v.note || "",
+            updatedAt: nowStr
+          });
+        }
+
+        updateHeaderStats_();
+        renderRecentDateChips_(activeClassName || snap.className, activeDateStr || snap.date);
+      }
+
+      function markDirtyAndScheduleAutoSave_(delayMs) {
+        if (!activeClassName || !activeDateStr) return;
+        hasUnsavedChanges = true;
+        clearTimeout(autoSaveTimer);
+        if (!saveInFlight) {
+          setAutoSaveUi_("pending", "변경 감지 · 곧 자동 저장...");
+        }
+        autoSaveTimer = setTimeout(function() {
+          flushDirtyNow_();
+        }, Number(delayMs) || 650);
+      }
+
+      function flushDirtyNow_() {
+        clearTimeout(autoSaveTimer);
+        if (!hasUnsavedChanges || !activeClassName || !activeDateStr) return;
+        const snap = captureCurrentSnapshot_();
+        hasUnsavedChanges = false;
+        applySnapshotToLocalState_(snap);
+        enqueueSnapshotForSave_(snap);
+      }
+
+      function enqueueSnapshotForSave_(snap) {
+        if (!snap || !snap.date || !snap.className) return;
+        const jobKey = snap.date + "|" + normKey_(snap.className);
+        const existingIdx = saveQueue.findIndex(function(q) {
+          return (q.date + "|" + normKey_(q.className)) === jobKey;
+        });
+        if (existingIdx >= 0) {
+          saveQueue[existingIdx] = snap;
+        } else {
+          saveQueue.push(snap);
+        }
+        drainSaveQueue_();
+      }
+
+      function drainSaveQueue_() {
+        if (saveInFlight || saveQueue.length === 0 || !teacherPwSession) return;
+        const job = saveQueue.shift();
+        saveInFlight = true;
+        lastFailedJob = null;
+        setAutoSaveUi_("saving", "구글 시트에 자동 저장 중...");
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            saveInFlight = false;
+            if (!res || !res.success) {
+              if (res && res.authError) { doTeacherLogout(); return; }
+              lastFailedJob = job;
+              setAutoSaveUi_("error", "⚠ 자동 저장 실패 · 클릭하여 재시도");
+              return;
+            }
+            if (saveQueue.length > 0) {
+              drainSaveQueue_();
+              return;
+            }
+            if (hasUnsavedChanges) {
+              setAutoSaveUi_("pending", "변경 감지 · 곧 자동 저장...");
+              return;
+            }
+            setAutoSaveUi_("saved", "자동 저장 · 학부모 연동 완료 (" + formatTimeNow_() + ")");
+            if (reloadAfterDrain) {
+              reloadAfterDrain = false;
+              loadAttendanceData(true);
+            }
+          })
+          .withFailureHandler(function() {
+            saveInFlight = false;
+            lastFailedJob = job;
+            setAutoSaveUi_("error", "⚠ 연결 오류 · 클릭하여 재시도");
+          })
+          .saveScienceAttendanceAndVideo(teacherPwSession, job, teacherNameSession);
+      }
+
+      function onAutoSaveBadgeClick() {
+        if (lastFailedJob) {
+          const retryJob = lastFailedJob;
+          lastFailedJob = null;
+          enqueueSnapshotForSave_(retryJob);
+          return;
+        }
+        if (hasUnsavedChanges) {
+          flushDirtyNow_();
+        }
+      }
+
+      window.addEventListener("beforeunload", function(e) {
+        if (hasUnsavedChanges) flushDirtyNow_();
+        if (saveInFlight || saveQueue.length > 0 || lastFailedJob) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      function copyAbsenceSmsByIdx(idx) {
+        const row = renderedAbsentRows[idx];
+        if (!row) return;
+        const portalUrl = BASE_URL || "(학부모 포털 주소)";
+        const lines = [
+          "[" + appConfig.centerName + " 결석 보강영상 안내]",
+          row.name + " 학생 학부모님, 안녕하세요.",
+          row.date + " " + row.className + " 수업 결석(보강) 안내드립니다.",
+          row.topic ? ("■ 수업 진도: " + row.topic) : "",
+          row.homework ? ("■ 과제 안내: " + row.homework) : "",
+          row.hasVideo ? "■ 보강 영상: 아래 학부모 포털 로그인 > [출석부 · 결석 영상]에서 바로 시청하실 수 있습니다." : "■ 보강 영상이 곧 업로드될 예정입니다.",
+          "▶ 포털 주소: " + portalUrl
+        ].filter(Boolean).join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines).then(function() {
+            alert(row.name + " 학생 결석 보강 안내문자가 클립보드에 복사되었습니다!");
+          }).catch(function() { prompt("아래 안내문자를 복사하세요:", lines); });
+        } else {
+          prompt("아래 안내문자를 복사하세요:", lines);
+        }
+      }
+
+      function jumpToAbsentIdx(idx) {
+        const row = renderedAbsentRows[idx];
+        if (!row) return;
+        jumpToClassAndDate(row.className, row.date);
+      }
+
+      function renderAbsentsList() {
+        const clsFilter = document.getElementById("selAbsClass").value;
+        const onlyMissing = document.getElementById("chkOnlyMissingVid").checked;
+
+        const vidMap = {};
+        allVideos.forEach(function(v) {
+          vidMap[v.date + "|" + normKey_(v.className)] = v;
+        });
+
+        const items = allAttendance.filter(function(r) {
+          if (!isVidEligible_(r.status)) return false;
+          if (clsFilter && normKey_(r.className) !== normKey_(clsFilter)) return false;
+          const vRec = vidMap[r.date + "|" + normKey_(r.className)];
+          const urlCount = (r.personalVideoUrls ? r.personalVideoUrls.length : 0) + (vRec && vRec.videoUrls ? vRec.videoUrls.length : 0);
+          if (onlyMissing && urlCount > 0) return false;
+          return true;
+        }).sort(function(a, b) {
+          return String(b.date).localeCompare(String(a.date)) || String(a.name).localeCompare(String(b.name), "ko");
+        });
+
+        renderedAbsentRows = [];
+        if (!items.length) {
+          document.getElementById("absentsTableWrap").innerHTML = "<div style=\"padding:36px; color:var(--slate-500); font-weight:600;\">해당 조건의 결석 · 보강 대상 기록이 없습니다.</div>";
+          return;
+        }
+
+        let html = "<table><thead><tr>" +
+          "<th>날짜</th><th>반/과목</th><th>학생 (ERP)</th><th>출결</th><th>영상 연결 상태</th><th>수업 진도 · 비고</th><th>바로가기 / 안내문자</th>" +
+          "</tr></thead><tbody>";
+
+        items.forEach(function(r, idx) {
+          const vRec = vidMap[r.date + "|" + normKey_(r.className)] || {};
+          const mergedCnt = (r.personalVideoUrls ? r.personalVideoUrls.length : 0) + (vRec.videoUrls ? vRec.videoUrls.length : 0);
+          const vidBadge = mergedCnt > 0
+            ? "<span class=\"vid-ok-badge\">✅ 영상 " + mergedCnt + "개 연결됨</span>"
+            : "<span class=\"vid-miss-badge\">⚠ 영상 미등록</span>";
+          const desc = [vRec.topic || "", r.note || ""].filter(Boolean).join(" / ") || "-";
+
+          renderedAbsentRows.push({
+            name: r.name,
+            date: r.date,
+            className: r.className,
+            topic: vRec.topic || "",
+            homework: vRec.homework || "",
+            hasVideo: mergedCnt > 0
+          });
+
+          html += "<tr>" +
+            "<td style=\"font-weight:700;\">" + escHtml_(r.date) + "</td>" +
+            "<td style=\"font-weight:700;\">" + escHtml_(r.className) + "</td>" +
+            "<td><strong>" + escHtml_(r.name) + "</strong> <span style=\"color:var(--slate-400); font-size:11px;\">(" + escHtml_(r.erp) + ")</span></td>" +
+            "<td><span class=\"status-pill sp-" + escHtml_(r.status) + "\">" + escHtml_(r.status) + "</span></td>" +
+            "<td>" + vidBadge + "</td>" +
+            "<td style=\"text-align:left; white-space:normal; min-width:180px;\">" + escHtml_(desc) + "</td>" +
+            "<td>" +
+              "<button type=\"button\" class=\"btn-soft\" style=\"height:29px; font-size:11.5px; margin-right:4px;\" onclick=\"jumpToAbsentIdx(" + idx + ")\">" + (mergedCnt > 0 ? "수정" : "영상 등록") + "</button>" +
+              "<button type=\"button\" class=\"btn-top\" style=\"height:29px; font-size:11.5px;\" onclick=\"copyAbsenceSmsByIdx(" + idx + ")\">📋 문자복사</button>" +
+            "</td>" +
+          "</tr>";
+        });
+        html += "</tbody></table>";
+        document.getElementById("absentsTableWrap").innerHTML = html;
+      }
+
+      function renderMatrixTable() {
+        const clsName = document.getElementById("selMatClass").value;
+        const clsObj = attClasses.find(function(c) { return c.className === clsName; });
+        const students = clsObj ? clsObj.students : [];
+        const cKey = normKey_(clsName);
+
+        const clsRecs = allAttendance.filter(function(r) { return normKey_(r.className) === cKey; });
+        const dates = [...new Set(clsRecs.map(function(r) { return r.date; }))].sort();
+        if (!students.length || !dates.length) {
+          document.getElementById("matrixTableWrap").innerHTML = "<div style=\"padding:36px; color:var(--slate-500); font-weight:600;\">저장된 출석 기록이 아직 없습니다. '1. 날짜별 출석 체크'에서 출결을 저장해주세요.</div>";
+          return;
+        }
+
+        const lookup = {};
+        clsRecs.forEach(function(r) { lookup[r.erp + "|" + r.date] = r.status; });
+
+        const shortLabel = { "출석": "출", "지각": "지", "조퇴": "조", "결석": "결", "영상보강": "영", "보강완료": "완" };
+        let html = "<table><thead><tr><th class=\"sticky-col\">학생</th><th>출석률</th><th>결석·보강</th>";
+        dates.forEach(function(d) { html += "<th>" + escHtml_(d.slice(5)) + "</th>"; });
+        html += "</tr></thead><tbody>";
+
+        students.forEach(function(st) {
+          let tot = 0, ok = 0, abs = 0;
+          const cells = dates.map(function(d) {
+            const v = lookup[st.erp + "|" + d] || "";
+            if (!v) return "<td style=\"color:#d1d5db;\">-</td>";
+            tot++;
+            if (v === "출석" || v === "지각") ok++;
+            if (isVidEligible_(v)) abs++;
+            return "<td><span class=\"mat-chip sp-" + escHtml_(v) + "\" title=\"" + escHtml_(v) + "\">" + escHtml_(shortLabel[v] || v.slice(0, 1)) + "</span></td>";
+          }).join("");
+          const rate = tot > 0 ? Math.round((ok / tot) * 100) + "%" : "-";
+          html += "<tr><td class=\"sticky-col\">" + escHtml_(st.name) + "</td>" +
+            "<td style=\"font-weight:800; color:var(--accent);\">" + rate + "</td>" +
+            "<td style=\"font-weight:800; color:" + (abs > 0 ? "var(--rose)" : "var(--slate-400)") + ";\">" + abs + "회</td>" +
+            cells + "</tr>";
+        });
+        html += "</tbody></table>";
+        document.getElementById("matrixTableWrap").innerHTML = html;
+      }
+    </script>
+  </body>
 </html>

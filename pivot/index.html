@@ -1,17 +1,887 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>임초롱Tr. 물리 · 피벗 · 문항분석</title>
-  <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../icon.svg">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="임초롱 물리">
-  <meta name="theme-color" content="#f4f5f7">
-  <script src="../sci-shell.js"></script>
-  <script>window.SCI_MOUNT_SHELL("pivot");</script>
-</head>
-<body></body>
+  <head>
+    <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
+    <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <title>임초롱Tr. 물리 · 피벗 · 문항분석</title>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-subtle: #eaecf0;
+        --border-strong: #d0d5dd;
+        --navy-950: #111827;
+        --navy-800: #1f2937;
+        --slate-600: #374151;
+        --slate-500: #6b7280;
+        --slate-400: #9ca3af;
+        --accent: #2563eb;
+        --accent-dark: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --rose: #dc2626;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        background: var(--bg-page); color: var(--navy-950); margin: 0; padding: 16px 20px 36px;
+        display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+      }
+
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0; background: transparent; pointer-events: none;
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 28px)); padding: 11.5px 16px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44); box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50); color: #f8fafc;
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge { padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, #0284c7, #10b981); color: #ffffff; font-size: 11px; font-weight: 800; }
+      .loading-text { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .progress-container { width: 100%; height: 6px; background: #1e2d42; border-radius: 999px; overflow: hidden; }
+      .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #93c5fd, #38bdf8, #10b981); border-radius: 999px; transition: width 0.08s linear; }
+      .progress-text { font-size: 14px; font-weight: 800; color: #38bdf8; min-width: 35px; text-align: right; }
+
+      .login-container {
+        display: none;
+        background: var(--bg-card); padding: 36px 30px; border-radius: 14px; border: 1px solid var(--border-subtle);
+        box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06); width: 100%; max-width: 390px; text-align: center; margin: auto; margin-top: 7vh;
+      }
+      .boot-card {
+        display: none;
+        background: var(--bg-card); padding: 28px 26px; border-radius: 14px; border: 1px solid var(--border-subtle);
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05); width: 100%; max-width: 360px; text-align: center;
+        margin: auto; margin-top: 12vh; color: var(--slate-600); font-size: 13.5px; font-weight: 700;
+      }
+      .brand-chip { display: inline-flex; background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #dbeafe; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
+      .login-title { font-size: 21px; font-weight: 800; color: var(--navy-950); margin-bottom: 6px; }
+      .login-subtitle { font-size: 13px; color: var(--slate-500); margin-bottom: 22px; }
+      .input-group { margin-bottom: 14px; text-align: left; }
+      .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+      .input-group input { width: 100%; padding: 11px 13px; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 14.5px; font-family: inherit; }
+      .btn-login { width: 100%; padding: 12.5px; background: var(--accent); color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .login-err { display: none; margin-bottom: 12px; padding: 9px 11px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: var(--rose); font-size: 12.5px; font-weight: 700; text-align: left; }
+
+      .shell { width: 100%; max-width: 1440px; display: none; }
+      .header-box {
+        background: var(--bg-card); padding: 16px 22px 18px; border-radius: 12px;
+        border: 1px solid var(--border-subtle); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03); margin-bottom: 14px;
+      }
+      .header-top-row {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+      }
+      .header-brand-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .page-h1 { font-size: 18px; font-weight: 800; color: var(--navy-950); margin: 0; letter-spacing: -0.03em; }
+      .mode-nav-pills { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-subtle); border: 1px solid var(--border-subtle); padding: 3px; border-radius: 8px; }
+      .mode-pill { text-decoration: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--slate-600); }
+      .mode-pill:hover { background: #ffffff; color: var(--navy-950); }
+      .mode-pill.active { background: var(--navy-950); color: #ffffff; }
+
+      .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .btn-top {
+        height: 35px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong);
+        background: #ffffff; color: var(--slate-600); font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+      }
+      .btn-top:hover { background: var(--bg-subtle); color: var(--navy-950); }
+      .btn-excel {
+        height: 35px; padding: 0 13px; border-radius: 8px; border: 1px solid #15803d;
+        background: #16a34a; color: #ffffff; font-size: 12.5px; font-weight: 800; font-family: inherit; cursor: pointer;
+      }
+      .btn-excel:hover { background: #15803d; }
+
+      .filter-grid { display: grid; grid-template-columns: 0.85fr 1.55fr 0.85fr 0.95fr 0.95fr 1.05fr; gap: 10px; }
+      .f-field { display: flex; flex-direction: column; gap: 5px; }
+      .f-field label { font-size: 11.5px; font-weight: 700; color: var(--slate-500); }
+      .f-field select, .f-field input {
+        height: 38px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: 8px;
+        background: #ffffff; color: var(--navy-950); font-size: 13px; font-weight: 700; font-family: inherit;
+      }
+
+      /* KPI 카드 */
+      .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+      .kpi-card {
+        background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px;
+        padding: 12px 14px; display: flex; flex-direction: column; gap: 3px;
+      }
+      .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--slate-500); }
+      .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; }
+      .kpi-val.blue { color: var(--accent); }
+      .kpi-val.rose { color: var(--rose); font-size: 15px; line-height: 1.35; }
+      .kpi-sub { font-size: 11px; font-weight: 600; color: var(--slate-400); }
+
+      /* 메인 콘텐츠 카드 */
+      .report-container {
+        background: var(--bg-card); padding: 18px 22px 26px; border-radius: 12px;
+        border: 1px solid var(--border-subtle); box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+      }
+      .tab-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
+      }
+      .view-tabs { display: inline-flex; background: #e5e7eb; padding: 3px; border-radius: 9px; gap: 3px; }
+      .vtab-btn {
+        border: none; background: transparent; padding: 7px 14px; border-radius: 7px;
+        font-size: 12.5px; font-weight: 700; color: var(--slate-600); cursor: pointer; font-family: inherit;
+      }
+      .vtab-btn.active { background: #ffffff; color: var(--accent-dark); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
+
+      .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 9px; }
+      table { width: 100%; border-collapse: collapse; text-align: center; font-size: 12.5px; white-space: nowrap; }
+      th, td { border-bottom: 1px solid #f1f3f5; border-right: 1px solid #f1f3f5; padding: 8px 9px; }
+      th:last-child, td:last-child { border-right: none; }
+      tr:last-child td { border-bottom: none; }
+      th { background: var(--bg-subtle); color: var(--slate-600); font-size: 11.5px; font-weight: 800; position: sticky; top: 0; z-index: 2; }
+      .sub-th { font-size: 10.5px; color: var(--slate-400); font-weight: 600; display: block; margin-top: 2px; }
+      .sticky-col-1 { position: sticky; left: 0; background: #ffffff; z-index: 1; font-weight: 800; }
+      th.sticky-col-1 { background: var(--bg-subtle); z-index: 3; }
+
+      .avg-summary-row td { background: #f1f5f9 !important; font-weight: 800; color: var(--navy-950); border-top: 1.5px solid #cbd5e1; }
+      .hm-high { background: #eff6ff; color: #1d4ed8; font-weight: 800; }
+      .hm-mid { background: #ffffff; color: #1f2937; font-weight: 700; }
+      .hm-warn { background: #fffbeb; color: #b45309; font-weight: 800; }
+      .hm-low { background: #fef2f2; color: #dc2626; font-weight: 800; }
+      .hm-abs { background: #f9fafb; color: #9ca3af; font-weight: 600; }
+
+      .q-cell-full { background: #eff6ff; color: #1d4ed8; font-weight: 800; }
+      .q-cell-partial { background: #fffbeb; color: #b45309; font-weight: 800; }
+      .q-cell-zero { background: #fef2f2; color: #dc2626; font-weight: 800; }
+
+      .analysis-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+      .panel-card { border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px 16px; background: #ffffff; }
+      .panel-title { font-size: 13.5px; font-weight: 800; color: var(--navy-950); margin: 0 0 10px 0; display: flex; align-items: center; gap: 6px; }
+      .panel-title::before { content: ""; width: 3px; height: 13px; border-radius: 2px; background: var(--accent); }
+      .chart-wrap { width: 100%; height: 280px; }
+      .empty-state { padding: 42px 20px; text-align: center; color: var(--slate-500); font-weight: 600; }
+
+      @media screen and (max-width: 1080px) {
+        .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+        .filter-grid { grid-template-columns: repeat(2, 1fr); }
+        .analysis-grid { grid-template-columns: 1fr; }
+      }
+      @media print {
+        body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .header-top-row .top-actions, .mode-nav-pills, .filter-grid, .view-tabs { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge">피벗 분석</span>
+            <div class="loading-text" id="loadingText">과학 성적 피벗 데이터를 집계하는 중입니다...</div>
+          </div>
+          <div class="progress-text" id="progressText">0%</div>
+        </div>
+        <div class="progress-container"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div class="boot-card" id="bootCard">피벗 · 문항분석 화면으로 전환 중입니다...</div>
+
+    <div class="login-container" id="loginBox">
+      <div class="brand-chip" id="brandChip">CMS 영재관 · 선생님용</div>
+      <div class="login-title">과학 성적 피벗 · 문항분석</div>
+      <div class="login-subtitle">선생님 인증 후 반/시험 통계 및 엑셀 내보내기</div>
+      <div class="login-err" id="loginErr"></div>
+      <div class="input-group">
+        <label for="tName">선생님 성함</label>
+        <input type="text" id="tName" placeholder="예: 홍길동 선생님">
+      </div>
+      <div class="input-group">
+        <label for="tPw">선생님 비밀번호</label>
+        <input type="password" id="tPw" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doTeacherLogin()">
+      </div>
+      <button class="btn-login" onclick="doTeacherLogin()">접속하기</button>
+    </div>
+
+    <div class="shell" id="dashboard">
+      <div class="header-box">
+        <div class="header-top-row">
+          <div class="header-brand-wrap">
+            <h1 class="page-h1" id="pageH1">과학 성적 피벗 · 문항분석</h1>
+            <div class="mode-nav-pills">
+              <a class="mode-pill" id="navTeacher" href="javascript:void(0)">학생별 조회</a>
+              <a class="mode-pill active" id="navPivot" href="javascript:void(0)">피벗 · 문항분석</a>
+              <a class="mode-pill" id="navAttendance" href="javascript:void(0)">출석부 · 영상</a>
+              <a class="mode-pill" id="navManage" href="javascript:void(0)">반 · 학생 관리</a>
+              <a class="mode-pill" id="navInput" href="javascript:void(0)">성적 입력 · 설정</a>
+              <a class="mode-pill" id="navTestbank" href="javascript:void(0)">테스트 · 문제은행</a>
+              <a class="mode-pill" id="navParent" href="javascript:void(0)">학부모 화면</a>
+            </div>
+          </div>
+          <div class="top-actions">
+            <button type="button" class="btn-excel" onclick="exportPivotExcel()">엑셀(.xlsx) 다운로드</button>
+            <button type="button" class="btn-top" onclick="window.print()">인쇄</button>
+            <button type="button" class="btn-top" onclick="loadTeacherData(true)">새로고침</button>
+            <button type="button" class="btn-top" onclick="doTeacherLogout()">로그아웃</button>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div class="f-field">
+            <label>분기 필터</label>
+            <select id="selQuarter" onchange="onQuarterChange()"><option value="">전체 분기</option></select>
+          </div>
+          <div class="f-field">
+            <label>시험 선택</label>
+            <select id="selExam" onchange="onExamChange()"></select>
+          </div>
+          <div class="f-field">
+            <label>학년 필터</label>
+            <select id="selGrade" onchange="renderActiveView()"><option value="">전체 학년</option></select>
+          </div>
+          <div class="f-field">
+            <label>학교 필터</label>
+            <select id="selSchool" onchange="renderActiveView()"><option value="">전체 학교</option></select>
+          </div>
+          <div class="f-field">
+            <label>정렬 기준</label>
+            <select id="selSort" onchange="renderActiveView()">
+              <option value="rank">석차 높은순 (점수순)</option>
+              <option value="score_asc">점수 낮은순 (보완 우선)</option>
+              <option value="name">이름 가나다순</option>
+              <option value="school">학교순</option>
+            </select>
+          </div>
+          <div class="f-field">
+            <label>학생 검색</label>
+            <input type="text" id="txtSearch" placeholder="이름 / ERP 검색..." oninput="renderActiveView()">
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="report-container">
+        <div class="tab-bar">
+          <div class="view-tabs">
+            <button type="button" class="vtab-btn active" id="tabSummary" onclick="switchView('summary')">종합 · 단원 성취도 피벗</button>
+            <button type="button" class="vtab-btn" id="tabMatrix" onclick="switchView('matrix')">학생 × 문항별 득점표</button>
+            <button type="button" class="vtab-btn" id="tabAnalysis" onclick="switchView('analysis')">문항별 정답률 · 단원 분석</button>
+          </div>
+          <span id="tableMetaInfo" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
+        </div>
+        <div id="pivotStage"></div>
+      </div>
+    </div>
+
+    <script>
+      Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const BASE_URL = "/router.html" || "";
+      let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
+
+      let teacherPwSession = "";
+      let allExams = [];
+      let currentExam = null;
+      let activeView = "summary";
+      let charts = [];
+
+      const IN_SHELL = true === true;
+      if (BASE_URL) {
+        [
+          ["navTeacher", "?mode=teacher", "/teacher/"],
+          ["navPivot", "?mode=pivot", "/pivot/"],
+          ["navAttendance", "?mode=attendance", "/att/"],
+          ["navManage", "?mode=manage", "/manage/"],
+          ["navInput", "?mode=input", "/input/"],
+          ["navTestbank", "?mode=testbank", "/bank/"],
+          ["navParent", "?preview=1", "/?preview=1"]
+        ].forEach(function(it) {
+          const el = document.getElementById(it[0]);
+          if (!el) return;
+          el.href = BASE_URL + it[1];
+          if (IN_SHELL) {
+            el.addEventListener("click", function(ev) {
+              ev.preventDefault();
+              try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: it[1], shellPath: it[2] }, "*"); } catch (_) {}
+            });
+          }
+        });
+      }
+
+      function applyBrand_(cfg) {
+        if (cfg) appConfig = Object.assign(appConfig, cfg);
+        document.getElementById("brandChip").textContent = appConfig.centerName + " · 선생님용";
+        document.getElementById("pageH1").textContent = appConfig.centerName + " · 과학 성적 피벗 분석";
+      }
+      applyBrand_(appConfig);
+
+      let hudTimer = null, hudPct = 0;
+      function showHud(msg) {
+        clearInterval(hudTimer); hudPct = 15;
+        document.getElementById("loadingText").textContent = msg || "로딩 중...";
+        document.getElementById("progressFill").style.width = "15%";
+        document.getElementById("progressText").textContent = "15%";
+        document.getElementById("loadingOverlay").style.display = "flex";
+        hudTimer = setInterval(function() {
+          if (hudPct < 88) {
+            hudPct += Math.max(1, Math.round((90 - hudPct) * 0.14));
+            document.getElementById("progressFill").style.width = hudPct + "%";
+            document.getElementById("progressText").textContent = hudPct + "%";
+          }
+        }, 120);
+      }
+      function hideHud(ok) {
+        clearInterval(hudTimer);
+        if (ok) {
+          document.getElementById("progressFill").style.width = "100%";
+          document.getElementById("progressText").textContent = "100%";
+          setTimeout(function() { document.getElementById("loadingOverlay").style.display = "none"; }, 160);
+        } else {
+          document.getElementById("loadingOverlay").style.display = "none";
+        }
+      }
+
+      function escHtml_(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function fmtGrade_(g) { const s = String(g || "").trim(); return s ? (/학년$/.test(s) ? s : s + "학년") : "-"; }
+
+      const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
+      const TEACHER_BUNDLE_SS_KEY_ = "sci_teacher_bundle_v2";
+      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+
+      function saveTeacherAuth_(pw, name) {
+        try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
+        try { localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() })); } catch (e) {}
+      }
+      function readSavedTeacherAuth_() {
+        try {
+          const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
+              return { pw: obj.pw, name: obj.name || "선생님" };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+      function clearTeacherAuth_() {
+        try {
+          sessionStorage.removeItem("sci_teacher_pw");
+          sessionStorage.removeItem("sci_teacher_name");
+          sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_);
+        } catch (e) {}
+        try { localStorage.removeItem(TEACHER_AUTH_LS_KEY_); } catch (e) {}
+      }
+      function saveBundleCache_(res) {
+        try { sessionStorage.setItem(TEACHER_BUNDLE_SS_KEY_, JSON.stringify({ ts: Date.now(), res: res })); } catch (e) {}
+      }
+      function readBundleCache_() {
+        try {
+          const raw = sessionStorage.getItem(TEACHER_BUNDLE_SS_KEY_);
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (obj && obj.res && obj.res.success && (Date.now() - (obj.ts || 0)) < 90000) return obj;
+        } catch (e) {}
+        return null;
+      }
+      function applyBundleResponse_(res) {
+        applyBrand_(res.config);
+        allExams = Array.isArray(res.exams) ? res.exams : [];
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        populateExams_();
+      }
+
+      function doTeacherLogin() {
+        const err = document.getElementById("loginErr"); err.style.display = "none";
+        const name = document.getElementById("tName").value.trim() || "선생님";
+        const pw = document.getElementById("tPw").value.trim();
+        if (!pw) { err.textContent = "비밀번호를 입력해주세요."; err.style.display = "block"; return; }
+        showHud("선생님 인증 및 시험 피벗 데이터를 준비하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { hideHud(false); err.textContent = (res && res.msg) || "인증 실패"; err.style.display = "block"; return; }
+            teacherPwSession = pw;
+            saveTeacherAuth_(pw, name);
+            applyBrand_(res.config);
+            loadTeacherData(false);
+          })
+          .withFailureHandler(function(e) { hideHud(false); err.textContent = "서버 오류: " + e.message; err.style.display = "block"; })
+          .verifyScienceTeacherLogin(name, pw, "선생님 피벗분석");
+      }
+
+      function loadTeacherData(forceRefresh, silentBg) {
+        if (!silentBg) showHud(forceRefresh ? "시트 최신 성적을 다시 불러오는 중입니다..." : "피벗 데이터를 집계하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              if (!silentBg) hideHud(false);
+              if (res && res.authError) { doTeacherLogout(); return; }
+              if (!silentBg) alert((res && res.msg) || "불러오기 실패");
+              return;
+            }
+            saveBundleCache_(res);
+            applyBundleResponse_(res);
+            if (!silentBg) hideHud(true);
+          })
+          .withFailureHandler(function(e) {
+            if (!silentBg) { hideHud(false); document.getElementById("bootCard").style.display = "none"; alert("서버 오류: " + e.message); }
+          })
+          .getScienceTeacherBundle(teacherPwSession, !!forceRefresh);
+      }
+
+      function doTeacherLogout() {
+        teacherPwSession = "";
+        clearTeacherAuth_();
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+
+      function getExamDisplayName_(ex) {
+        if (!ex) return "";
+        return (ex.meta && ex.meta.displayLabel) ? ex.meta.displayLabel : (ex.examName || "");
+      }
+
+      function parseQuarterOrder_(qStr) {
+        const m = String(qStr || "").match(/(\d+)/);
+        return m ? parseInt(m[1], 10) : 99;
+      }
+
+      function populateExams_() {
+        const selQ = document.getElementById("selQuarter");
+        const prevQ = selQ ? selQ.value : "";
+        const prevExamName = currentExam ? currentExam.examName : "";
+
+        if (!allExams.length) {
+          if (selQ) selQ.innerHTML = "<option value=\"\">전체 분기</option>";
+          document.getElementById("selExam").innerHTML = "";
+          document.getElementById("kpiGrid").innerHTML = "";
+          document.getElementById("pivotStage").innerHTML = "<div class=\"empty-state\">등록된 시험 시트가 없습니다.</div>";
+          return;
+        }
+
+        if (selQ) {
+          const qSeen = {};
+          const quarters = [];
+          allExams.forEach(function(ex) {
+            const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+            if (q && !qSeen[q]) { qSeen[q] = true; quarters.push(q); }
+          });
+          quarters.sort(function(a, b) { return parseQuarterOrder_(a) - parseQuarterOrder_(b) || a.localeCompare(b, "ko"); });
+          selQ.innerHTML = "<option value=\"\">전체 분기 (" + allExams.length + ")</option>" +
+            quarters.map(function(q) {
+              const cnt = allExams.filter(function(x) { return (x.meta && x.meta.quarter) === q; }).length;
+              return "<option value=\"" + escHtml_(q) + "\">" + escHtml_(q) + " (" + cnt + ")</option>";
+            }).join("");
+          selQ.value = (prevQ && quarters.indexOf(prevQ) !== -1) ? prevQ : "";
+        }
+        renderFilteredExamDropdown_(prevExamName);
+      }
+
+      function renderFilteredExamDropdown_(preferExamName) {
+        const sel = document.getElementById("selExam");
+        const selQ = document.getElementById("selQuarter");
+        const wantQ = selQ ? selQ.value : "";
+        sel.innerHTML = "";
+
+        const matched = [];
+        allExams.forEach(function(ex, i) {
+          const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+          if (wantQ && q !== wantQ) return;
+          matched.push({ ex: ex, idx: i });
+        });
+
+        matched.forEach(function(item) {
+          const o = document.createElement("option");
+          o.value = String(item.idx);
+          o.textContent = getExamDisplayName_(item.ex) + " (응시 " + item.ex.testedCount + "/" + item.ex.totalStudents + "명 · " + item.ex.questionCount + "문항)";
+          sel.appendChild(o);
+        });
+
+        if (matched.length) {
+          let pick = matched[0].idx;
+          if (preferExamName) {
+            const hit = matched.find(function(m) { return m.ex.examName === preferExamName; });
+            if (hit) pick = hit.idx;
+          }
+          sel.value = String(pick);
+          onExamChange();
+        } else {
+          currentExam = null;
+          document.getElementById("kpiGrid").innerHTML = "";
+          document.getElementById("pivotStage").innerHTML = "<div class=\"empty-state\">선택한 분기에 등록된 시험이 없습니다.</div>";
+        }
+      }
+
+      function onQuarterChange() {
+        renderFilteredExamDropdown_(currentExam ? currentExam.examName : "");
+      }
+
+      function onExamChange() {
+        const idx = parseInt(document.getElementById("selExam").value, 10) || 0;
+        currentExam = allExams[idx] || null;
+        const sg = document.getElementById("selGrade");
+        const ss = document.getElementById("selSchool");
+        sg.innerHTML = "<option value=\"\">전체 학년</option>";
+        ss.innerHTML = "<option value=\"\">전체 학교</option>";
+        if (!currentExam) return;
+        [...new Set(currentExam.students.map(function(s) { return s.grade; }).filter(Boolean))].sort().forEach(function(g) {
+          const o = document.createElement("option"); o.value = g; o.textContent = fmtGrade_(g); sg.appendChild(o);
+        });
+        [...new Set(currentExam.students.map(function(s) { return s.school; }).filter(Boolean))].sort().forEach(function(sc) {
+          const o = document.createElement("option"); o.value = sc; o.textContent = sc; ss.appendChild(o);
+        });
+        renderActiveView();
+      }
+
+      function getFilteredStudents_() {
+        if (!currentExam) return [];
+        const g = document.getElementById("selGrade").value;
+        const sc = document.getElementById("selSchool").value;
+        const q = document.getElementById("txtSearch").value.trim().toLowerCase();
+        const sortBy = document.getElementById("selSort").value;
+
+        const arr = currentExam.students.filter(function(s) {
+          if (g && String(s.grade) !== g) return false;
+          if (sc && String(s.school) !== sc) return false;
+          if (q && String(s.name).toLowerCase().indexOf(q) === -1 && String(s.erp).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        arr.sort(function(a, b) {
+          if (sortBy === "name") return String(a.name).localeCompare(String(b.name), "ko");
+          if (sortBy === "school") return String(a.school).localeCompare(String(b.school), "ko") || String(a.name).localeCompare(String(b.name), "ko");
+          if (sortBy === "score_asc") {
+            if (a.isAbsent && b.isAbsent) return String(a.name).localeCompare(String(b.name), "ko");
+            if (a.isAbsent) return 1;
+            if (b.isAbsent) return -1;
+            return a.score100 - b.score100;
+          }
+          // rank (점수 높은순)
+          if (a.isAbsent && b.isAbsent) return String(a.name).localeCompare(String(b.name), "ko");
+          if (a.isAbsent) return 1;
+          if (b.isAbsent) return -1;
+          return (b.score100 - a.score100) || String(a.name).localeCompare(String(b.name), "ko");
+        });
+        return arr;
+      }
+
+      function switchView(v) {
+        activeView = v;
+        document.getElementById("tabSummary").classList.toggle("active", v === "summary");
+        document.getElementById("tabMatrix").classList.toggle("active", v === "matrix");
+        document.getElementById("tabAnalysis").classList.toggle("active", v === "analysis");
+        renderActiveView();
+      }
+
+      function destroyCharts_() {
+        charts.forEach(function(c) { try { c.destroy(); } catch (e) {} });
+        charts = [];
+      }
+
+      function hmClass_(pct) {
+        if (pct >= 85) return "hm-high";
+        if (pct >= 65) return "hm-mid";
+        if (pct >= 45) return "hm-warn";
+        return "hm-low";
+      }
+
+      function renderKpis_(ex, list) {
+        const tested = list.filter(function(s) { return !s.isAbsent; });
+        const n = tested.length;
+        let avg = 0, med = 0, maxV = 0, minV = 0, sd = 0;
+        if (n > 0) {
+          const vals = tested.map(function(s) { return s.score100; }).sort(function(a, b) { return a - b; });
+          avg = vals.reduce(function(a, b) { return a + b; }, 0) / n;
+          minV = vals[0]; maxV = vals[n - 1];
+          const mid = Math.floor(n / 2);
+          med = (n % 2 === 1) ? vals[mid] : ((vals[mid - 1] + vals[mid]) / 2);
+          sd = Math.sqrt(vals.reduce(function(a, v) { return a + Math.pow(v - avg, 2); }, 0) / n);
+        }
+        const weakestSub = (ex.subSummary || []).slice().sort(function(a, b) { return a.avgPct - b.avgPct; })[0];
+        const weakTxt = (ex.testedCount > 0 && weakestSub) ? (weakestSub.name + " (" + weakestSub.avgPct + "%)") : "성적 입력 대기";
+
+        document.getElementById("kpiGrid").innerHTML =
+          "<div class=\"kpi-card\"><span class=\"kpi-lbl\">응시 현황 (필터 기준)</span><span class=\"kpi-val\">" + n + " / " + list.length + "명</span><span class=\"kpi-sub\">미입력·결시 " + (list.length - n) + "명</span></div>" +
+          "<div class=\"kpi-card\"><span class=\"kpi-lbl\">평균 점수 (100점 환산)</span><span class=\"kpi-val blue\">" + (n ? avg.toFixed(1) : "-") + "</span><span class=\"kpi-sub\">만점 " + ex.totalMaxScore + "점 · " + ex.questionCount + "문항</span></div>" +
+          "<div class=\"kpi-card\"><span class=\"kpi-lbl\">중앙값</span><span class=\"kpi-val\">" + (n ? med.toFixed(1) : "-") + "</span><span class=\"kpi-sub\">표준편차 " + (n ? sd.toFixed(1) : "-") + "</span></div>" +
+          "<div class=\"kpi-card\"><span class=\"kpi-lbl\">최고점 / 최저점</span><span class=\"kpi-val\">" + (n ? (maxV.toFixed(0) + " / " + minV.toFixed(0)) : "-") + "</span><span class=\"kpi-sub\">점수 폭 " + (n ? (maxV - minV).toFixed(1) + "점" : "-") + "</span></div>" +
+          "<div class=\"kpi-card\"><span class=\"kpi-lbl\">출제 영역</span><span class=\"kpi-val\" style=\"font-size:15px;\">" + ex.majorSummary.map(function(m) { return m.name; }).join(" · ") + "</span><span class=\"kpi-sub\">소단원 " + ex.subSummary.length + "개</span></div>" +
+          "<div class=\"kpi-card\"><span class=\"kpi-lbl\">취약 소단원 1위</span><span class=\"kpi-val rose\">" + escHtml_(weakTxt) + "</span><span class=\"kpi-sub\">전체 응시자 기준</span></div>";
+      }
+
+      function renderActiveView() {
+        destroyCharts_();
+        if (!currentExam) return;
+        const list = getFilteredStudents_();
+        renderKpis_(currentExam, list);
+        document.getElementById("tableMetaInfo").textContent =
+          getExamDisplayName_(currentExam) + " · 표시 학생 " + list.length + "명 (응시 " + list.filter(function(s) { return !s.isAbsent; }).length + "명)";
+
+        if (activeView === "summary") renderSummaryTable_(currentExam, list);
+        else if (activeView === "matrix") renderMatrixTable_(currentExam, list);
+        else renderAnalysisView_(currentExam);
+      }
+
+      function renderSummaryTable_(ex, list) {
+        const majors = ex.majorSummary || [];
+        const subs = ex.subSummary || [];
+
+        let thead = "<tr>" +
+          "<th class=\"sticky-col-1\">이름</th><th>석차</th><th>학교</th><th>학년</th><th>원점수</th><th>환산(100)</th><th>백분율<span class=\"sub-th\">(정규분포)</span></th>";
+        majors.forEach(function(m) {
+          thead += "<th style=\"background:#eff6ff; color:#1d4ed8;\">" + escHtml_(m.name) + "<span class=\"sub-th\">" + m.questionCount + "문항</span></th>";
+        });
+        subs.forEach(function(s) {
+          thead += "<th>" + escHtml_(s.name) + "<span class=\"sub-th\">" + s.questionCount + "문항</span></th>";
+        });
+        thead += "</tr>";
+
+        let tbody = "";
+        list.forEach(function(stu) {
+          const majorByName = {};
+          (stu.majorStats || []).forEach(function(m) { majorByName[m.name] = m; });
+          const subByKey = {};
+          (stu.subStats || []).forEach(function(s) { subByKey[s.key] = s; });
+
+          tbody += "<tr>" +
+            "<td class=\"sticky-col-1\">" + escHtml_(stu.name) + "<span class=\"sub-th\">" + escHtml_(stu.erp) + "</span></td>" +
+            "<td>" + (stu.isAbsent ? "-" : (stu.rank + "위")) + "</td>" +
+            "<td>" + escHtml_(stu.school || "-") + "</td>" +
+            "<td>" + escHtml_(fmtGrade_(stu.grade)) + "</td>" +
+            "<td style=\"font-weight:700;\">" + (stu.isAbsent ? ("<span class=\"hm-abs\">" + escHtml_(stu.absentReason || "미입력") + "</span>") : (stu.rawScore + "/" + ex.totalMaxScore)) + "</td>" +
+            "<td class=\"" + (stu.isAbsent ? "hm-abs" : hmClass_(stu.score100)) + "\">" + (stu.isAbsent ? "-" : Number(stu.score100).toFixed(1)) + "</td>" +
+            "<td>" + (stu.isAbsent ? "-" : (Number(stu.percentile).toFixed(1) + "%")) + "</td>";
+
+          majors.forEach(function(m) {
+            if (stu.isAbsent || !majorByName[m.name]) { tbody += "<td class=\"hm-abs\">-</td>"; return; }
+            const v = majorByName[m.name].myPct;
+            tbody += "<td class=\"" + hmClass_(v) + "\">" + v + "%</td>";
+          });
+          subs.forEach(function(s) {
+            if (stu.isAbsent || !subByKey[s.key]) { tbody += "<td class=\"hm-abs\">-</td>"; return; }
+            const v = subByKey[s.key].myPct;
+            tbody += "<td class=\"" + hmClass_(v) + "\">" + v + "%</td>";
+          });
+          tbody += "</tr>";
+        });
+
+        // 하단 평균 요약행
+        let avgRow = "<tr class=\"avg-summary-row\"><td class=\"sticky-col-1\">전체 평균</td><td>-</td><td>-</td><td>-</td>" +
+          "<td>" + (ex.testedCount ? ex.stats.avgRaw.toFixed(1) : "-") + "</td>" +
+          "<td>" + (ex.testedCount ? ex.stats.avg100.toFixed(1) : "-") + "</td><td>-</td>";
+        majors.forEach(function(m) { avgRow += "<td>" + (ex.testedCount ? (m.avgPct + "%") : "-") + "</td>"; });
+        subs.forEach(function(s) { avgRow += "<td>" + (ex.testedCount ? (s.avgPct + "%") : "-") + "</td>"; });
+        avgRow += "</tr>";
+
+        document.getElementById("pivotStage").innerHTML =
+          "<div class=\"table-scroll\"><table><thead>" + thead + "</thead><tbody>" + tbody + avgRow + "</tbody></table></div>";
+      }
+
+      function renderMatrixTable_(ex, list) {
+        const qs = ex.questions || [];
+        let thead = "<tr><th class=\"sticky-col-1\">이름</th><th>총점</th>";
+        qs.forEach(function(q) {
+          thead += "<th title=\"" + escHtml_(q.major + " > " + q.sub + " (" + q.maxPts + "점)") + "\">" +
+            escHtml_(q.num) + "번<span class=\"sub-th\">" + escHtml_(q.sub.slice(0, 4)) + "·" + q.maxPts + "점</span></th>";
+        });
+        thead += "</tr>";
+
+        let tbody = "";
+        list.forEach(function(stu) {
+          tbody += "<tr><td class=\"sticky-col-1\">" + escHtml_(stu.name) + "</td>" +
+            "<td style=\"font-weight:800; color:var(--accent);\">" + (stu.isAbsent ? "-" : Number(stu.score100).toFixed(1)) + "</td>";
+          qs.forEach(function(q, qi) {
+            if (stu.isAbsent) { tbody += "<td class=\"hm-abs\">-</td>"; return; }
+            const st = stu.qStatuses[qi];
+            const cls = st === "full" ? "q-cell-full" : (st === "partial" ? "q-cell-partial" : "q-cell-zero");
+            tbody += "<td class=\"" + cls + "\">" + stu.qScores[qi] + "</td>";
+          });
+          tbody += "</tr>";
+        });
+
+        let rateRow = "<tr class=\"avg-summary-row\"><td class=\"sticky-col-1\">문항 정답률(%)</td><td>" + (ex.testedCount ? ex.stats.avg100.toFixed(1) : "-") + "</td>";
+        qs.forEach(function(q) {
+          rateRow += "<td>" + (ex.testedCount ? (q.avgRate + "%") : "-") + "</td>";
+        });
+        rateRow += "</tr>";
+
+        document.getElementById("pivotStage").innerHTML =
+          "<div class=\"table-scroll\"><table><thead>" + thead + "</thead><tbody>" + tbody + rateRow + "</tbody></table></div>";
+      }
+
+      function renderAnalysisView_(ex) {
+        if (!ex.testedCount) {
+          document.getElementById("pivotStage").innerHTML =
+            "<div class=\"empty-state\">아직 채점 점수가 입력된 학생이 없습니다.<br>'성적 입력 · 설정' 탭 또는 구글 시트에서 점수를 입력하면 문항별 정답률 및 단원 분석 차트가 자동 표시됩니다.</div>";
+          return;
+        }
+        const sortedQ = (ex.questions || []).slice().sort(function(a, b) { return a.avgRate - b.avgRate; });
+        const qRows = sortedQ.map(function(q, i) {
+          const cls = q.avgRate < 45 ? "hm-low" : (q.avgRate < 65 ? "hm-warn" : (q.avgRate >= 85 ? "hm-high" : "hm-mid"));
+          return "<tr>" +
+            "<td style=\"font-weight:800;\">" + (i + 1) + "</td>" +
+            "<td style=\"font-weight:800;\">" + escHtml_(q.num) + "번</td>" +
+            "<td style=\"text-align:left;\">" + escHtml_(q.sub) + " <span style=\"font-size:10.5px; color:var(--slate-400);\">(" + escHtml_(q.major) + ")</span></td>" +
+            "<td>" + q.maxPts + "점</td>" +
+            "<td class=\"" + cls + "\">" + q.avgRate + "%</td>" +
+            "<td>" + q.fullCount + " / " + q.partialCount + " / " + q.zeroCount + "</td>" +
+          "</tr>";
+        }).join("");
+
+        document.getElementById("pivotStage").innerHTML =
+          "<div class=\"analysis-grid\">" +
+            "<div class=\"panel-card\">" +
+              "<h3 class=\"panel-title\">최다오답 문항 순위 (전체 정답률 낮은 순)</h3>" +
+              "<div class=\"table-scroll\"><table>" +
+                "<thead><tr><th>순위</th><th>문항</th><th>세부 단원</th><th>배점</th><th>득점률</th><th>정답/부분/오답</th></tr></thead>" +
+                "<tbody>" + qRows + "</tbody>" +
+              "</table></div>" +
+            "</div>" +
+            "<div style=\"display:flex; flex-direction:column; gap:14px;\">" +
+              "<div class=\"panel-card\"><h3 class=\"panel-title\">소단원별 전체 평균 성취도(%)</h3><div class=\"chart-wrap\"><canvas id=\"pvSubChart\"></canvas></div></div>" +
+              "<div class=\"panel-card\"><h3 class=\"panel-title\">점수대별 인원 분포</h3><div class=\"chart-wrap\" style=\"height:200px;\"><canvas id=\"pvDistChart\"></canvas></div></div>" +
+            "</div>" +
+          "</div>";
+
+        const subs = ex.subSummary || [];
+        charts.push(new Chart(document.getElementById("pvSubChart"), {
+          type: "bar",
+          data: {
+            labels: subs.map(function(s) { return s.name; }),
+            datasets: [{
+              label: "평균 성취도(%)",
+              data: subs.map(function(s) { return s.avgPct; }),
+              backgroundColor: subs.map(function(s) {
+                return s.avgPct < 55 ? "rgba(220,38,38,0.75)" : (s.avgPct < 75 ? "rgba(217,119,6,0.75)" : "rgba(37,99,235,0.82)");
+              }),
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { min: 0, max: 100 } }
+          }
+        }));
+
+        charts.push(new Chart(document.getElementById("pvDistChart"), {
+          type: "bar",
+          data: {
+            labels: ex.stats.bandLabels,
+            datasets: [{
+              label: "학생 수(명)",
+              data: ex.stats.bandCounts,
+              backgroundColor: "rgba(37, 99, 235, 0.82)",
+              borderRadius: 5, maxBarThickness: 32
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } }
+          }
+        }));
+      }
+
+      function exportPivotExcel() {
+        if (!currentExam) return;
+        const list = getFilteredStudents_();
+        const wb = XLSX.utils.book_new();
+
+        // 시트1: 종합 및 단원별 성취도
+        const hdr1 = ["석차", "ERP", "이름", "학교", "학년", "원점수", "만점", "환산(100)", "백분율(정규분포 %)"];
+        currentExam.majorSummary.forEach(function(m) { hdr1.push("[대]" + m.name + "(%)"); });
+        currentExam.subSummary.forEach(function(s) { hdr1.push(s.name + "(%)"); });
+        const rows1 = [hdr1];
+        list.forEach(function(st) {
+          const mMap = {}, sMap = {};
+          (st.majorStats || []).forEach(function(x) { mMap[x.name] = x.myPct; });
+          (st.subStats || []).forEach(function(x) { sMap[x.key] = x.myPct; });
+          const r = [
+            st.isAbsent ? "-" : st.rank,
+            st.erp, st.name, st.school, st.grade,
+            st.isAbsent ? (st.absentReason || "미입력") : st.rawScore,
+            currentExam.totalMaxScore,
+            st.isAbsent ? "" : st.score100,
+            st.isAbsent ? "" : st.percentile
+          ];
+          currentExam.majorSummary.forEach(function(m) { r.push(st.isAbsent ? "" : (mMap[m.name] !== undefined ? mMap[m.name] : "")); });
+          currentExam.subSummary.forEach(function(s) { r.push(st.isAbsent ? "" : (sMap[s.key] !== undefined ? sMap[s.key] : "")); });
+          rows1.push(r);
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows1), "종합_단원성취도");
+
+        // 시트2: 문항별 득점표
+        const hdr2 = ["ERP", "이름", "학교", "환산점수"].concat(currentExam.questions.map(function(q) { return q.num + "번(" + q.sub + "/" + q.maxPts + ")"; }));
+        const rows2 = [hdr2];
+        list.forEach(function(st) {
+          const r = [st.erp, st.name, st.school, st.isAbsent ? "" : st.score100];
+          currentExam.questions.forEach(function(_, qi) { r.push(st.isAbsent ? "" : st.qScores[qi]); });
+          rows2.push(r);
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows2), "문항별_득점표");
+
+        // 시트3: 문항별 정답률 분석
+        const rows3 = [["문항번호", "대단원", "소단원", "배점", "평균득점", "평균득점률(%)", "정답인원", "부분점수인원", "오답인원"]];
+        currentExam.questions.forEach(function(q) {
+          rows3.push([q.num, q.major, q.sub, q.maxPts, q.avgScore, q.avgRate, q.fullCount, q.partialCount, q.zeroCount]);
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows3), "문항별_정답률분석");
+
+        const safeName = (appConfig.centerName + "_" + getExamDisplayName_(currentExam) + "_과학성적피벗").replace(/[\\/:*?"<>|]/g, "_");
+        XLSX.writeFile(wb, safeName + ".xlsx");
+      }
+
+      // 세션 유지 무깜빡임 부팅 (모든 변수·함수 선언 완료 후 스크립트 최하단 실행)
+      (function bootPivotSession_() {
+        const auth = readSavedTeacherAuth_();
+        if (!auth) {
+          document.getElementById("loginBox").style.display = "block";
+          return;
+        }
+        teacherPwSession = auth.pw;
+        const cached = readBundleCache_();
+        if (cached && cached.res) {
+          try {
+            applyBundleResponse_(cached.res);
+            if ((Date.now() - cached.ts) > 15000) loadTeacherData(false, true);
+            return;
+          } catch (bootErr) {
+            try { sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_); } catch (e) {}
+          }
+        }
+        document.getElementById("bootCard").style.display = "block";
+        loadTeacherData(false, false);
+      })();
+    </script>
+  </body>
 </html>

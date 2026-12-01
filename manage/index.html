@@ -1,17 +1,1876 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>임초롱Tr. 물리 · 반 · 학생 관리</title>
-  <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../icon.svg">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="임초롱 물리">
-  <meta name="theme-color" content="#f4f5f7">
-  <script src="../sci-shell.js"></script>
-  <script>window.SCI_MOUNT_SHELL("manage");</script>
-</head>
-<body></body>
+  <head>
+    <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
+    <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <title>임초롱Tr. 물리 · 반 · 학생 관리</title>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-line: #eaecf0;
+        --border-ctrl: #d0d5dd;
+        --ink-primary: #111827;
+        --ink-secondary: #374151;
+        --ink-tertiary: #6b7280;
+        --ink-muted: #9ca3af;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: #eff6ff;
+        --accent-border: #dbeafe;
+        --emerald: #059669;
+        --emerald-soft: #ecfdf5;
+        --danger: #dc2626;
+        --danger-soft: #fef2f2;
+        --danger-border: #fecaca;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        padding: 16px 20px 44px;
+        background-color: var(--bg-page);
+        color: var(--ink-primary);
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* HUD 로딩 */
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0; background: transparent; pointer-events: none;
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 28px)); padding: 11.5px 16px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44); box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50); color: #f8fafc;
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge { padding: 3px 9px; border-radius: 999px; background: linear-gradient(135deg, #2563eb, #0284c7); color: #ffffff; font-size: 11px; font-weight: 800; white-space: nowrap; }
+      .loading-text { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .progress-container { width: 100%; height: 6px; background: #1e2d42; border-radius: 999px; overflow: hidden; }
+      .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #93c5fd, #38bdf8, #10b981); border-radius: 999px; transition: width 0.08s linear; }
+      .progress-text { font-size: 14px; font-weight: 800; color: #38bdf8; min-width: 35px; text-align: right; }
+
+      /* 선생님 인증 (깜빡임 방지 기본 숨김) */
+      .login-container {
+        display: none;
+        background: var(--bg-card); padding: 36px 30px; border-radius: 14px; border: 1px solid var(--border-line);
+        box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06); width: 100%; max-width: 390px; text-align: center; margin: auto; margin-top: 7vh;
+      }
+      .boot-card {
+        display: none;
+        background: var(--bg-card); padding: 28px 26px; border-radius: 14px; border: 1px solid var(--border-line);
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05); width: 100%; max-width: 360px; text-align: center;
+        margin: auto; margin-top: 12vh; color: var(--ink-secondary); font-size: 13.5px; font-weight: 700;
+      }
+      .brand-chip { display: inline-flex; background: var(--accent-soft); color: var(--accent-hover); border: 1px solid var(--accent-border); font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
+      .login-title { font-size: 21px; font-weight: 800; color: var(--ink-primary); margin-bottom: 6px; }
+      .login-subtitle { font-size: 13px; color: var(--ink-tertiary); margin-bottom: 22px; }
+      .login-field { margin-bottom: 14px; text-align: left; }
+      .login-field label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-secondary); margin-bottom: 6px; }
+      .login-field input { width: 100%; height: 42px; padding: 0 13px; border: 1px solid var(--border-ctrl); border-radius: 8px; font-size: 14.5px; font-family: inherit; }
+      .btn-login { width: 100%; padding: 12.5px; background: var(--accent); color: #ffffff; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .login-err { display: none; margin-bottom: 12px; padding: 9px 11px; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); font-size: 12.5px; font-weight: 700; text-align: left; }
+
+      /* 메인 셸 */
+      .page-shell { width: 100%; max-width: 1460px; display: none; }
+      .header-box {
+        background: var(--bg-card); padding: 16px 22px 18px; border-radius: 12px;
+        border: 1px solid var(--border-line); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); margin-bottom: 12px;
+      }
+      .header-top-row {
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        padding-bottom: 13px; margin-bottom: 13px; border-bottom: 1px solid var(--border-line);
+      }
+      .header-brand-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .page-h1 { font-size: 18px; font-weight: 800; color: var(--ink-primary); margin: 0; letter-spacing: -0.03em; }
+      .mode-nav-pills { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-subtle); border: 1px solid var(--border-line); padding: 3px; border-radius: 8px; flex-wrap: wrap; }
+      .mode-pill { text-decoration: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--ink-secondary); }
+      .mode-pill:hover { background: #ffffff; color: var(--ink-primary); }
+      .mode-pill.active { background: var(--ink-primary); color: #ffffff; }
+
+      .studio-btn-row {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+        margin-bottom: 12px;
+      }
+      .filter-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 12px; }
+      .input-group { display: flex; flex-direction: column; margin: 0; min-width: 130px; }
+      .input-group label { font-weight: 700; display: block; margin-bottom: 5px; font-size: 11.5px; color: var(--ink-tertiary); }
+      select, input[type="text"], input[type="date"] {
+        padding: 0 11px; height: 36px; border: 1px solid var(--border-ctrl); border-radius: 8px;
+        font-size: 13px; font-weight: 700; font-family: inherit; background: #ffffff; color: var(--ink-primary);
+      }
+      select:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+      .btn {
+        padding: 0 14px; height: 36px; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+        font-weight: 700; font-size: 12.5px; font-family: inherit; background-color: var(--accent); color: #ffffff;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; transition: all 0.14s;
+      }
+      .btn:hover { background-color: var(--accent-hover); }
+      .btn-dark { background-color: var(--ink-primary); border-color: var(--ink-primary); color: #ffffff; }
+      .btn-dark:hover { background-color: #1f2937; }
+      .btn-danger { background-color: var(--danger); border-color: var(--danger); color: #ffffff; }
+      .btn-danger:hover { background-color: #b91c1c; }
+      .btn-soft { background-color: #ffffff; color: var(--ink-secondary); border: 1px solid var(--border-ctrl); }
+      .btn-soft:hover { background-color: var(--bg-subtle); color: var(--ink-primary); }
+      .btn-blue-soft { background: var(--accent-soft); color: var(--accent-hover); border: 1px solid var(--accent-border); }
+      .btn-blue-soft:hover { background: #dbeafe; }
+
+      /* 어드민 패널 (과정설정 / 계열·반 마스터) */
+      .admin-panel {
+        display: none; background: var(--bg-card); padding: 18px 22px; border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(17, 24, 39, 0.05); margin-bottom: 12px; border: 1px solid var(--border-ctrl);
+      }
+      .master-overview-box {
+        background: var(--bg-subtle); border: 1px solid var(--border-line); border-radius: 10px;
+        padding: 12px 16px; margin-bottom: 14px;
+      }
+      .master-overview-row {
+        display: flex; align-items: flex-start; gap: 10px; padding: 7px 0;
+        border-bottom: 1px solid var(--border-line); font-size: 12.5px;
+      }
+      .master-overview-row:last-child { border-bottom: none; }
+      .master-g-badge {
+        min-width: 96px; font-weight: 800; color: var(--accent-hover); background: var(--accent-soft);
+        border: 1px solid var(--accent-border); padding: 3px 9px; border-radius: 6px; text-align: center;
+        font-family: inherit; font-size: 12.5px;
+      }
+      .master-b-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+      .master-b-chip {
+        background: #ffffff; border: 1px solid var(--border-ctrl); color: var(--ink-secondary);
+        padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; font-family: inherit;
+      }
+      .master-g-badge.is-editable, .master-b-chip.is-editable { cursor: pointer; transition: all 0.14s; }
+      .master-g-badge.is-editable:hover { background: #dbeafe; border-color: var(--accent); }
+      .master-b-chip.is-editable:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
+      .chip-edit-ico { font-size: 10.5px; opacity: 0.55; margin-left: 2px; }
+      .is-editable:hover .chip-edit-ico { opacity: 1; }
+      .admin-section { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border-line); }
+      .admin-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+      .admin-box { flex: 1; min-width: 290px; background: var(--bg-subtle); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border-line); display: flex; flex-direction: column; gap: 10px; }
+      .admin-box h4 { margin: 0; color: var(--ink-primary); font-size: 13.5px; font-weight: 800; padding-bottom: 8px; border-bottom: 1px solid var(--border-line); }
+      .admin-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+      /* 일괄 진급 · 반 이동 바 */
+      .bulk-action-bar {
+        display: none; background: var(--bg-card); padding: 12px 18px;
+        border: 1px solid var(--border-line); border-left: 4px solid var(--accent); border-radius: 10px;
+        margin-bottom: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      }
+      .roster-toolbar {
+        display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        background: var(--bg-card); border: 1px solid var(--border-line); border-radius: 10px;
+        padding: 9px 16px; margin-bottom: 12px;
+      }
+      .kpi-pills { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      .kpi-pill { display: inline-flex; align-items: center; gap: 5px; padding-right: 14px; border-right: 1px solid var(--border-line); font-size: 12.5px; font-weight: 600; color: var(--ink-secondary); }
+      .kpi-pill:last-child { border-right: none; padding-right: 0; }
+      .kpi-pill strong { color: var(--ink-primary); font-weight: 800; }
+      .kpi-pill.accent strong { color: var(--accent); }
+
+      .pending-chip { font-weight: 700; color: var(--ink-tertiary); font-size: 12.5px; background: #f3f4f6; border: 1px solid #e5e7eb; padding: 5px 11px; border-radius: 6px; }
+      .pending-chip.has-items { color: var(--accent-hover); background: var(--accent-soft); border-color: var(--accent-border); font-weight: 800; }
+
+      .table-card {
+        background: var(--bg-card); border: 1px solid var(--border-line); border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); overflow-x: auto;
+      }
+      table { width: 100%; border-collapse: collapse; background: #ffffff; font-size: 13px; text-align: center; }
+      th, td { border-bottom: 1px solid #f2f4f7; border-right: 1px solid #f2f4f7; padding: 10px 10px; vertical-align: middle; }
+      th:last-child, td:last-child { border-right: none; }
+      th { background-color: var(--bg-subtle); color: var(--ink-tertiary); font-weight: 700; font-size: 12px; border-bottom: 1px solid var(--border-line); white-space: nowrap; }
+      tbody tr:hover td { background-color: #f9fafb; }
+      tbody tr.row-pending td { background-color: #eff6ff; }
+
+      .status-current { color: var(--accent-hover); font-weight: 700; background-color: var(--accent-soft); border: 1px solid var(--accent-border); padding: 3px 8px; border-radius: 5px; font-size: 11.5px; display: inline-block; }
+      .status-past { color: var(--ink-tertiary); font-weight: 600; background-color: #f3f4f6; border: 1px solid #e5e7eb; padding: 3px 8px; border-radius: 5px; font-size: 11.5px; display: inline-block; }
+      .status-drop { color: var(--danger); font-weight: 700; background-color: var(--danger-soft); border: 1px solid var(--danger-border); padding: 3px 8px; border-radius: 5px; font-size: 11.5px; display: inline-block; }
+
+      .btn-action { padding: 5px 10px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; font-size: 12px; font-weight: 700; font-family: inherit; transition: all 0.14s; white-space: nowrap; }
+      .btn-maintain { background: #ffffff; color: var(--ink-primary); border-color: var(--border-ctrl); }
+      .btn-maintain:hover { background: var(--bg-subtle); }
+      .btn-edit { background: var(--accent-soft); color: var(--accent-hover); border-color: var(--accent-border); }
+      .btn-edit:hover { background: #dbeafe; }
+      .btn-same-above { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+      .btn-same-above:hover { background: #4f46e5; color: #ffffff; }
+      .btn-reinstate { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
+      .btn-reinstate:hover { background: var(--emerald); color: #ffffff; }
+      .btn-exclude { background: #ffffff; color: var(--danger); border-color: var(--danger-border); }
+      .btn-exclude:hover { background: var(--danger-soft); }
+      .btn-cancel { background: #ffffff; color: var(--ink-secondary); border: 1px solid var(--border-ctrl); }
+
+      /* 모달 */
+      .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.5); backdrop-filter: blur(4px); z-index: 200; justify-content: center; align-items: center; padding: 16px; }
+      .modal-content { background: #ffffff; padding: 24px 26px; border-radius: 14px; width: min(460px, 95vw); border: 1px solid var(--border-line); box-shadow: 0 20px 40px -12px rgba(17, 24, 39, 0.22); }
+      .modal-title { font-size: 16.5px; font-weight: 800; margin-bottom: 14px; color: var(--ink-primary); border-bottom: 1px solid var(--border-line); padding-bottom: 11px; letter-spacing: -0.02em; }
+      .modal-footer { margin-top: 18px; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+      .radio-box { border: 1px solid var(--border-line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; transition: 0.14s; background: var(--bg-subtle); }
+      .radio-box:hover { background: var(--accent-soft); border-color: var(--accent-border); }
+      .radio-box label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin: 0; font-size: 13px; color: var(--ink-primary); }
+      .radio-desc { font-size: 12px; color: var(--ink-tertiary); font-weight: 500; margin-top: 4px; line-height: 1.45; }
+    </style>
+  </head>
+  <body>
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge">반관리</span>
+            <div class="loading-text" id="loadingText">학생명부 및 반관리 데이터를 불러오는 중입니다...</div>
+          </div>
+          <div class="progress-text" id="progressText">0%</div>
+        </div>
+        <div class="progress-container"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div class="boot-card" id="bootCard">반 · 학생 관리 스튜디오로 전환 중입니다...</div>
+
+    <!-- 선생님 로그인 -->
+    <div class="login-container" id="loginBox">
+      <div class="brand-chip" id="brandChip">CMS 영재관 · 선생님용</div>
+      <div class="login-title">반 · 학생 관리 스튜디오</div>
+      <div class="login-subtitle">선생님 인증 후 반 배정 · 분기 진급 · 마스터 관리</div>
+      <div class="login-err" id="loginErr"></div>
+      <div class="login-field">
+        <label for="tName">선생님 성함</label>
+        <input type="text" id="tName" placeholder="예: 홍길동 선생님">
+      </div>
+      <div class="login-field">
+        <label for="tPw">선생님 비밀번호</label>
+        <input type="password" id="tPw" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doTeacherLogin()">
+      </div>
+      <button class="btn-login" onclick="doTeacherLogin()">접속하기</button>
+    </div>
+
+    <!-- 메인 대시보드 -->
+    <div class="page-shell" id="dashboard">
+      <div class="header-box">
+        <div class="header-top-row">
+          <div class="header-brand-wrap">
+            <h1 class="page-h1" id="pageH1">반 · 학생 관리 스튜디오</h1>
+            <div class="mode-nav-pills">
+              <a class="mode-pill" id="navTeacher" href="javascript:void(0)">학생별 조회</a>
+              <a class="mode-pill" id="navPivot" href="javascript:void(0)">피벗 · 문항분석</a>
+              <a class="mode-pill" id="navAttendance" href="javascript:void(0)">출석부 · 영상</a>
+              <a class="mode-pill active" id="navManage" href="javascript:void(0)">반 · 학생 관리</a>
+              <a class="mode-pill" id="navInput" href="javascript:void(0)">성적 입력 · 설정</a>
+              <a class="mode-pill" id="navTestbank" href="javascript:void(0)">테스트 · 문제은행</a>
+              <a class="mode-pill" id="navParent" href="javascript:void(0)">학부모 화면</a>
+            </div>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" onclick="initManageData()">새로고침</button>
+            <button type="button" class="btn btn-soft" onclick="doTeacherLogout()">로그아웃</button>
+          </div>
+        </div>
+
+        <div class="studio-btn-row">
+          <span style="font-size:12px; font-weight:700; color:var(--ink-tertiary);">
+            반 배정 · 퇴원 · 진급 내역은 <strong>출석부 · 성적 입력 · 학부모 key 시트</strong>에 자동 연동됩니다.
+          </span>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" onclick="importFromExamsUI()">↻ 시험 시트 명단 동기화</button>
+            <button type="button" class="btn btn-blue-soft" onclick="toggleCoursePanel()">과정 · 일정 관리</button>
+            <button type="button" class="btn btn-soft" onclick="toggleAdminPanel()">계열 · 반 마스터 관리</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="input-group" style="min-width:105px;">
+            <label>학년도</label>
+            <select id="selYear" onchange="onYearChange()"></select>
+          </div>
+          <div class="input-group" style="min-width:155px;">
+            <label>조회 분기</label>
+            <select id="selStep" onchange="onStepChange()"></select>
+          </div>
+          <div class="input-group" style="min-width:165px;">
+            <label>계열 (과목군)</label>
+            <select id="selGyeyeol" onchange="onGyeyeolChange()"></select>
+          </div>
+          <div class="input-group" style="min-width:180px;">
+            <label>반</label>
+            <select id="selBan" onchange="loadRosterList()"></select>
+          </div>
+          <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
+            <button type="button" class="btn btn-dark" onclick="loadRosterList()">명단 조회</button>
+            <button type="button" class="btn" onclick="openAddStudentModal()">+ 학생 신규 · 복수수강 배정</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 스튜디오 패널 1: 과정 · 일정 관리 -->
+      <div class="admin-panel" id="coursePanel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; padding-bottom:11px; border-bottom:1px solid var(--border-line);">
+          <div>
+            <div style="font-size:15.5px; font-weight:800; color:var(--ink-primary);">분기 · 일정 관리 스튜디오</div>
+            <div style="font-size:12px; color:var(--ink-tertiary); margin-top:2px;">계열·분기별 과정명(예: <code>1분기</code>, <code>2분기</code>, <code>여름특강</code>)과 개강·종강 일자를 설정하고 새 분기 슬롯 열을 추가할 수 있습니다.</div>
+          </div>
+          <button type="button" class="btn btn-soft" style="height:30px; padding:0 12px; font-size:12px;" onclick="toggleCoursePanel()">닫기 ✕</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="font-size:12.5px; font-weight:700; color:var(--ink-secondary);">설정 학년도</label>
+            <select id="cfgYearSel" onchange="renderCourseCfgTable_()" style="min-width:116px; height:34px;"></select>
+            <button type="button" class="btn btn-blue-soft" style="height:34px;" onclick="fillStandardQuarterSchedule()">✨ 1~4분기 표준 일정 채우기 (3·6·9·12월)</button>
+            <button type="button" class="btn btn-soft" style="height:34px;" onclick="addCourseCfgRow()">+ 분기 행 추가</button>
+            <button type="button" class="btn btn-soft" style="height:34px;" onclick="addNextStepSlotUI()">+ 새 분기 슬롯 열 추가</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-blue-soft" style="height:34px;" onclick="syncRosterStatusUI()">↻ 학생명부 상태 일괄 동기화</button>
+            <button type="button" class="btn" style="height:34px;" onclick="saveCourseConfigUI()">분기 · 일정 저장</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto; border:1px solid var(--border-line); border-radius:10px; max-height:360px; overflow-y:auto;">
+          <table style="font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="width:165px;">계열(과목군)</th>
+                <th style="width:120px;">분기 슬롯</th>
+                <th style="min-width:160px;">분기·과정명 (현재상태 표기)</th>
+                <th style="width:145px;">시작일</th>
+                <th style="width:145px;">종료일</th>
+                <th style="min-width:140px;">비고</th>
+                <th style="width:66px;">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="courseCfgTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 스튜디오 패널 2: 계열 · 반 마스터 구성 -->
+      <div class="admin-panel" id="adminPanel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="font-size:15.5px; font-weight:800; color:var(--ink-primary);">계열 · 반 마스터 구성 스튜디오</div>
+          <button type="button" class="btn btn-soft" style="height:30px; padding:0 12px; font-size:12px;" onclick="toggleAdminPanel()">닫기 ✕</button>
+        </div>
+        <div class="master-overview-box">
+          <div style="font-size:11.5px; font-weight:700; color:var(--ink-tertiary); margin-bottom:6px;">
+            현재 등록된 과학 계열(과목군) 및 반 목록 <span style="color:var(--accent); font-weight:700;">· 항목을 클릭하면 아래 이름 수정 · 계열 이동 칸에 바로 선택됩니다</span>
+          </div>
+          <div id="masterGBOverview" style="max-height:200px; overflow-y:auto;"></div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-box">
+            <h4>+ 새로운 계열(과목군) 신설</h4>
+            <div class="admin-row">
+              <input type="text" id="newGName" placeholder="새 계열명 (예: 화학1, 중등물리)" style="flex:1; min-width:130px;">
+              <input type="text" id="newGBan" placeholder="최초 반 이름 (예: 토요A반)" style="flex:1; min-width:130px;">
+              <button type="button" class="btn btn-dark" onclick="addGyeyeolUI()">생성</button>
+            </div>
+          </div>
+          <div class="admin-box">
+            <h4>+ 기존 계열에 반 추가</h4>
+            <div class="admin-row">
+              <select id="addB_GName" style="flex:1;"><option value="">계열 선택</option></select>
+              <input type="text" id="newBName" placeholder="새 반 이름 (예: 일요심화반)" style="flex:1; min-width:130px;">
+              <button type="button" class="btn btn-dark" onclick="addBanUI()">추가</button>
+            </div>
+          </div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-box" style="background:#f8fbff; border-color:#dbeafe;">
+            <h4 style="color:var(--accent-hover);">✎ 기존 계열(과목군) 이름 수정</h4>
+            <div class="admin-row">
+              <select id="renG_Old" style="flex:1; min-width:120px;"><option value="">기존 계열 선택</option></select>
+              <input type="text" id="renG_New" placeholder="새 계열명 입력" style="flex:1.2; min-width:130px;" onkeypress="if(event.key==='Enter') renameGyeyeolUI()">
+              <button type="button" class="btn" onclick="renameGyeyeolUI()">계열명 변경</button>
+            </div>
+            <div style="font-size:11px; color:var(--ink-tertiary);">학생명부 · 분기설정(과정설정)에 기록된 계열명도 함께 자동 변경됩니다.</div>
+          </div>
+          <div class="admin-box" style="background:#f8fbff; border-color:#dbeafe;">
+            <h4 style="color:var(--accent-hover);">✎ 기존 반 이름 수정</h4>
+            <div class="admin-row">
+              <select id="renB_GName" onchange="updateRenameBanList_()" style="flex:0.9; min-width:105px;"><option value="">계열 선택</option></select>
+              <select id="renB_Old" style="flex:1; min-width:115px;"><option value="">기존 반 선택</option></select>
+              <input type="text" id="renB_New" placeholder="새 반 이름 입력" style="flex:1.1; min-width:120px;" onkeypress="if(event.key==='Enter') renameBanUI()">
+              <button type="button" class="btn" onclick="renameBanUI()">반명 변경</button>
+            </div>
+            <div style="font-size:11px; color:var(--ink-tertiary);">학생명부 · 출석부 · 보강영상 기록의 반 이름도 함께 자동 변경됩니다.</div>
+          </div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-box" style="background:#f5f3ff; border-color:#ddd6fe;">
+            <h4 style="color:#5b21b6;">⇄ 반 소속 계열 이동 (반 전체 통째로 다른 계열로 이동)</h4>
+            <div class="admin-row">
+              <select id="moveB_FromG" onchange="updateMoveBanList_()" style="flex:1; min-width:120px;"><option value="">현재 계열 선택</option></select>
+              <select id="moveB_Ban" style="flex:1.1; min-width:130px;"><option value="">이동할 반 선택</option></select>
+              <span style="font-size:13px; font-weight:800; color:#5b21b6;">→</span>
+              <select id="moveB_ToG" style="flex:1; min-width:120px;"><option value="">이동 대상 계열</option></select>
+              <select id="moveB_Scope" style="flex:1.35; min-width:175px;" title="학생명부 반영 범위">
+                <option value="all">명부 전체 이동 (현재 + 전체 분기)</option>
+                <option value="current">현재 조회 분기만 이동 (과거 이력 보존)</option>
+                <option value="masterOnly">마스터(계열/반)만 이동</option>
+              </select>
+              <button type="button" class="btn" style="background:#6d28d9; border-color:#6d28d9;" onclick="moveBanGyeyeolUI()">계열 이동</button>
+            </div>
+            <div style="font-size:11px; color:var(--ink-tertiary);">예: [가계열] 소속 A반을 학생과 함께 통째로 [나계열]로 이동합니다. 반 이름은 그대로 유지되므로 출석부 · 보강영상 기록도 자동으로 이어집니다.</div>
+          </div>
+        </div>
+        <div class="admin-section">
+          <div class="admin-box">
+            <h4>기존 계열 삭제</h4>
+            <div class="admin-row">
+              <select id="delGName" style="flex:1;"><option value="">계열 선택</option></select>
+              <button type="button" class="btn btn-danger" onclick="delGyeyeolUI()">전체 삭제</button>
+            </div>
+          </div>
+          <div class="admin-box">
+            <h4>특정 계열의 반 삭제</h4>
+            <div class="admin-row">
+              <select id="delB_GName" onchange="updateDelBanList_()" style="flex:1;"><option value="">계열 선택</option></select>
+              <select id="delB_BName" style="flex:1;"><option value="">반 선택</option></select>
+              <button type="button" class="btn btn-danger" onclick="delBanUI()">삭제</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 진급 · 반 일괄 변동 액션 바 -->
+      <div class="bulk-action-bar" id="bulkBar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:800; color:var(--ink-primary);">진급 대상 다음 분기</span>
+          <select id="globalTargetStep" onchange="renderRosterTable_()" style="border:1.5px solid var(--accent); background:var(--accent-soft); color:var(--accent-hover); font-weight:800; min-width:135px; height:34px;"></select>
+          <button type="button" class="btn btn-soft" style="height:34px;" onclick="markAllMaintain()">✓ 현분기 전원 '반 유지' 담기</button>
+          <button type="button" class="btn btn-soft" style="height:34px;" onclick="openBulkMoveModal()">⇄ 현분기 전원 일괄 반 변경</button>
+          <button type="button" id="btnBulkSameMove" class="btn btn-same-above" style="display:none; height:34px;" onclick="applyLastMoveToUnassigned()"></button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div id="pendingCount" class="pending-chip">0명 대기중</div>
+          <button type="button" class="btn btn-soft" style="height:34px;" onclick="clearAllPending()">↺ 대기열 비우기</button>
+          <button type="button" class="btn" style="height:36px; padding:0 18px;" onclick="saveAllPending()">대기열 일괄 반영하기</button>
+        </div>
+      </div>
+
+      <!-- KPI & 빠른 검색 바 -->
+      <div class="roster-toolbar" id="rosterToolbar">
+        <div class="kpi-pills">
+          <span class="kpi-pill">조회 인원 <strong id="kpiTotalCnt">0</strong>명</span>
+          <span class="kpi-pill accent">현분기 진행 <strong id="kpiActiveCnt">0</strong>명</span>
+          <span class="kpi-pill">과거 · 퇴원 <strong id="kpiPastCnt">0</strong>명</span>
+        </div>
+        <input type="text" id="manageSearchInput" placeholder="이름 · 학교 · ERP 빠른 검색" style="width:230px; height:33px; font-size:12.5px;" oninput="renderRosterTable_()">
+      </div>
+
+      <!-- 명단 테이블 -->
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ERP_ID</th><th>이름</th><th>학교 · 학년</th><th>조회 계열</th><th>조회 반</th><th>현재 상태</th><th style="min-width:300px;">관리 작업</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="7" style="padding:40px 20px; color:var(--ink-tertiary); font-weight:600;">상단에서 학년도 · 분기 · 계열 · 반을 선택하면 명단이 즉시 조회됩니다.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 모달 1: 반 변경 / 진급 / 과거 기록 수정 -->
+    <div id="editModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-title" id="mTitle">반 이동 · 진급 설정</div>
+        <div style="margin-bottom:12px; color:var(--ink-secondary); font-size:13.5px; font-weight:700;" id="mStudentInfo"></div>
+
+        <input type="hidden" id="mRowIdx">
+        <input type="hidden" id="mErp">
+        <input type="hidden" id="mActionType">
+        <input type="hidden" id="mEditStep">
+
+        <div id="mQuickPresetBar" style="display:none; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; padding:8px 11px; border-radius:8px; background:#f5f7ff; border:1px solid #c7d2fe;">
+          <span style="font-size:12px; font-weight:700; color:#4338ca;" id="mQuickPresetLabel">직전 선택 반</span>
+          <button type="button" class="btn-action btn-same-above" onclick="applyModalLastPreset()">바로 채우기</button>
+        </div>
+
+        <div id="mTargetStepGroup" class="input-group" style="width:100%; margin-bottom:12px;">
+          <label>적용 분기</label>
+          <select id="mTargetStepSel" style="width:100%;"></select>
+        </div>
+        <div class="input-group" style="width:100%; margin-bottom:12px;">
+          <label>계열 (과목군) 선택</label>
+          <select id="mGyeyeol" style="width:100%;" onchange="onModalGyeyeolChange()"></select>
+        </div>
+        <div class="input-group" style="width:100%;">
+          <label>반 선택</label>
+          <select id="mBan" style="width:100%;"></select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" onclick="closeEditModal()">취소</button>
+          <button type="button" id="mApplyUnassignedBtn" class="btn btn-same-above" style="display:none;" onclick="executeModalAction(true)">미지정 전원 동일 담기</button>
+          <button type="button" id="mSubmitSingleBtn" class="btn" onclick="executeModalAction(false)">대기열에 추가</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모달 2: 학생 신규 · 복수수강 배정 -->
+    <div id="addStudentModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-title">학생 신규 · 복수수강 반 배정</div>
+
+        <div class="input-group" style="width:100%; margin-bottom:12px; background:var(--accent-soft); padding:10px 12px; border-radius:9px; border:1px solid var(--accent-border);">
+          <label style="color:var(--accent-hover);">기존 학생 빠른 선택 (복수수강 시 선택하면 자동 입력)</label>
+          <select id="addQuickStu" style="width:100%;" onchange="onQuickExistingStudentPick()">
+            <option value="">-- 신규 학생 직접 입력 --</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label>학년도</label>
+            <select id="addYear" style="width:100%;"></select>
+          </div>
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label>배정 분기</label>
+            <select id="addStep" style="width:100%;"></select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label>배정 계열(과목군)</label>
+            <select id="addGyeyeol" style="width:100%;" onchange="onAddModalGyeyeolChange()"></select>
+          </div>
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label>배정 반</label>
+            <select id="addBan" style="width:100%;"></select>
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border-line); margin:12px 0;">
+
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label>ERP_ID <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="addErp" placeholder="예: 1234567" style="width:100%;">
+          </div>
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label>이름 <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="addName" placeholder="예: 홍길동" style="width:100%;">
+          </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <div class="input-group" style="flex:1.4; min-width:0;">
+            <label>학교</label>
+            <input type="text" id="addSchool" placeholder="예: 한국중" style="width:100%;">
+          </div>
+          <div class="input-group" style="flex:0.8; min-width:0;">
+            <label>학년</label>
+            <input type="text" id="addGrade" placeholder="예: 1" style="width:100%;">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" onclick="closeAddStudentModal()">취소</button>
+          <button type="button" class="btn" onclick="submitAddStudent()">즉시 배정하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모달 3: 학생 제외 / 퇴원 처리 -->
+    <div id="excludeModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-title">학생 제외 · 퇴원 처리</div>
+        <div style="margin-bottom:14px; color:var(--ink-primary); font-size:13.5px; font-weight:700;" id="exStudentInfo"></div>
+
+        <input type="hidden" id="exRowIdx">
+        <input type="hidden" id="exErp">
+        <input type="hidden" id="exEditStep">
+
+        <div class="radio-box" onclick="document.getElementById('exTypeRemove').checked = true;">
+          <label>
+            <input type="radio" name="exType" id="exTypeRemove" value="excludeCurrent" checked style="height:auto; margin-top:2px;">
+            <div>
+              <span style="font-weight:800; color:#dc2626;">현재 조회된 분기(반) 명단에서 제외</span>
+              <div class="radio-desc">해당 분기의 계열/반 배정 기록을 지워 명단에서 뺍니다. (오배정 취소 또는 중도 하차)</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="radio-box" id="exTypeDropBox" onclick="document.getElementById('exTypeDrop').checked = true;">
+          <label>
+            <input type="radio" name="exType" id="exTypeDrop" value="dropOut" style="height:auto; margin-top:2px;">
+            <div>
+              <span style="font-weight:800; color:#111827;">퇴원 처리 (현 분기 기록 보존 &amp; 출석부 제외)</span>
+              <div class="radio-desc">현재 분기의 수강 이력은 보존하되, 현재 상태를 '퇴원'으로 변경하여 출석부 대상에서 제외합니다.</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" onclick="closeExcludeModal()">취소</button>
+          <button type="button" class="btn btn-blue-soft" onclick="executeExcludeAction(false)">대기열에 추가</button>
+          <button type="button" class="btn btn-danger" onclick="executeExcludeAction(true)">즉시 실행</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const BASE_URL = "/router.html" || "";
+      let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
+
+      const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
+      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+
+      let teacherPwSession = "";
+      let teacherNameSession = "";
+
+      let globalYears = [];
+      let globalSteps = [];
+      let globalTree = {};
+      let globalMasterGBMap = {};
+      let globalCourseConfig = {};
+      let globalCourseItems = [];
+      let studentDirectory = [];
+
+      let currentRosterList = [];
+      let pendingChanges = {}; // rowIdx -> payload item
+      let lastMovePreset = null; // { targetStep, targetGyeyeol, targetBan, actionType }
+      let isBulkMoveModalMode = false;
+
+      const IN_SHELL = true === true;
+      if (BASE_URL) {
+        [
+          ["navTeacher", "?mode=teacher", "/teacher/"],
+          ["navPivot", "?mode=pivot", "/pivot/"],
+          ["navAttendance", "?mode=attendance", "/att/"],
+          ["navManage", "?mode=manage", "/manage/"],
+          ["navInput", "?mode=input", "/input/"],
+          ["navTestbank", "?mode=testbank", "/bank/"],
+          ["navParent", "?preview=1", "/?preview=1"]
+        ].forEach(function(it) {
+          const el = document.getElementById(it[0]);
+          if (!el) return;
+          el.href = BASE_URL + it[1];
+          if (IN_SHELL) {
+            el.addEventListener("click", function(ev) {
+              ev.preventDefault();
+              try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: it[1], shellPath: it[2] }, "*"); } catch (_) {}
+            });
+          }
+        });
+      }
+
+      function applyBrand_(cfg) {
+        if (cfg) appConfig = Object.assign(appConfig, cfg);
+        document.getElementById("brandChip").textContent = appConfig.centerName + " · 선생님용";
+        document.getElementById("pageH1").textContent = appConfig.centerName + " · 반 · 학생 관리 스튜디오";
+      }
+      applyBrand_(appConfig);
+
+      let hudTimer = null, hudPct = 0;
+      function showHud(msg) {
+        clearInterval(hudTimer); hudPct = 15;
+        document.getElementById("loadingText").textContent = msg || "처리 중...";
+        document.getElementById("progressFill").style.width = "15%";
+        document.getElementById("progressText").textContent = "15%";
+        document.getElementById("loadingOverlay").style.display = "flex";
+        hudTimer = setInterval(function() {
+          if (hudPct < 88) {
+            hudPct += Math.max(1, Math.round((90 - hudPct) * 0.14));
+            document.getElementById("progressFill").style.width = hudPct + "%";
+            document.getElementById("progressText").textContent = hudPct + "%";
+          }
+        }, 120);
+      }
+      function hideHud(ok) {
+        clearInterval(hudTimer);
+        if (ok) {
+          document.getElementById("progressFill").style.width = "100%";
+          document.getElementById("progressText").textContent = "100%";
+          setTimeout(function() { document.getElementById("loadingOverlay").style.display = "none"; }, 160);
+        } else {
+          document.getElementById("loadingOverlay").style.display = "none";
+        }
+      }
+      function escHtml_(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function saveTeacherAuth_(pw, name) {
+        try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
+        try { localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() })); } catch (e) {}
+      }
+      function readSavedTeacherAuth_() {
+        try {
+          const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
+              return { pw: obj.pw, name: obj.name || "선생님" };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+      function clearTeacherAuth_() {
+        try { sessionStorage.removeItem("sci_teacher_pw"); sessionStorage.removeItem("sci_teacher_name"); sessionStorage.removeItem("sci_teacher_bundle_v2"); } catch (e) {}
+        try { localStorage.removeItem(TEACHER_AUTH_LS_KEY_); } catch (e) {}
+      }
+
+      function doTeacherLogin() {
+        const err = document.getElementById("loginErr"); err.style.display = "none";
+        const name = document.getElementById("tName").value.trim() || "선생님";
+        const pw = document.getElementById("tPw").value.trim();
+        if (!pw) { err.textContent = "비밀번호를 입력해주세요."; err.style.display = "block"; return; }
+        showHud("선생님 인증 및 반관리 데이터를 불러오는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { hideHud(false); err.textContent = (res && res.msg) || "인증 실패"; err.style.display = "block"; return; }
+            teacherPwSession = pw;
+            teacherNameSession = name;
+            saveTeacherAuth_(pw, name);
+            applyBrand_(res.config);
+            initManageData();
+          })
+          .withFailureHandler(function(e) { hideHud(false); err.textContent = "서버 오류: " + e.message; err.style.display = "block"; })
+          .verifyScienceTeacherLogin(name, pw, "선생님 반관리");
+      }
+
+      function doTeacherLogout() {
+        teacherPwSession = "";
+        clearTeacherAuth_();
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+
+      function initManageData(keepSelection) {
+        const prevY = keepSelection ? document.getElementById("selYear").value : "";
+        const prevS = keepSelection ? document.getElementById("selStep").value : "";
+        const prevG = keepSelection ? document.getElementById("selGyeyeol").value : "";
+        const prevB = keepSelection ? document.getElementById("selBan").value : "";
+
+        showHud("학생명부 · 계열/반 마스터 · 분기설정을 불러오는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              hideHud(false);
+              if (res && res.authError) { doTeacherLogout(); return; }
+              alert((res && res.msg) || "반관리 데이터를 불러오지 못했습니다.");
+              return;
+            }
+            applyBrand_(res.config);
+            globalYears = res.years || [String(new Date().getFullYear())];
+            globalSteps = res.steps || ["1분기", "2분기", "3분기", "4분기"];
+            globalTree = res.tree || {};
+            globalMasterGBMap = res.masterGBMap || {};
+            globalCourseConfig = res.courseConfig || {};
+            globalCourseItems = res.courseItems || [];
+            studentDirectory = res.studentDirectory || [];
+
+            document.getElementById("bootCard").style.display = "none";
+            document.getElementById("loginBox").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+
+            populateYearSelectors_(prevY);
+            populateStepSelectors_(prevS);
+            renderMasterAdminPanel_();
+            renderCourseCfgTable_();
+            hideHud(true);
+            onStepChange(prevG, prevB);
+          })
+          .withFailureHandler(function(e) {
+            hideHud(false);
+            document.getElementById("bootCard").style.display = "none";
+            alert("서버 오류: " + e.message);
+          })
+          .getScienceManageInit(teacherPwSession);
+      }
+
+      function getBundangAcademicPeriod_(optDate) {
+        const d = (optDate instanceof Date && !isNaN(optDate.getTime())) ? optDate : new Date();
+        const calY = d.getFullYear();
+        const m = d.getMonth() + 1;
+        if (m >= 3 && m <= 5) return { year: String(calY), quarter: "1분기" };
+        if (m >= 6 && m <= 8) return { year: String(calY), quarter: "2분기" };
+        if (m >= 9 && m <= 11) return { year: String(calY), quarter: "3분기" };
+        if (m === 12) return { year: String(calY), quarter: "4분기" };
+        return { year: String(calY - 1), quarter: "4분기" };
+      }
+
+      function formatQuarterOptionLabel_(st) {
+        const s = String(st || "").trim();
+        if (s === "1분기") return "1분기 (3~5월)";
+        if (s === "2분기") return "2분기 (6~8월)";
+        if (s === "3분기") return "3분기 (9~11월)";
+        if (s === "4분기") return "4분기 (12~2월)";
+        return s;
+      }
+
+      function populateYearSelectors_(prevY) {
+        const curAcadY = getBundangAcademicPeriod_().year;
+        const nextAcadY = String(parseInt(curAcadY, 10) + 1);
+        const ySet = [...new Set(globalYears.concat([curAcadY, nextAcadY]))].sort().reverse();
+
+        ["selYear", "cfgYearSel", "addYear"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.innerHTML = ySet.map(function(y) { return "<option value=\"" + escHtml_(y) + "\">" + escHtml_(y) + "학년도</option>"; }).join("");
+          el.value = (prevY && ySet.indexOf(prevY) !== -1) ? prevY : (ySet.indexOf(curAcadY) !== -1 ? curAcadY : (globalYears[0] || curAcadY));
+        });
+      }
+
+      function populateStepSelectors_(prevS) {
+        const selStep = document.getElementById("selStep");
+        const targetSel = document.getElementById("globalTargetStep");
+        const addStep = document.getElementById("addStep");
+        const mStep = document.getElementById("mTargetStepSel");
+
+        const opts = globalSteps.map(function(st) {
+          return "<option value=\"" + escHtml_(st) + "\">" + escHtml_(formatQuarterOptionLabel_(st)) + "</option>";
+        }).join("");
+        selStep.innerHTML = opts;
+        targetSel.innerHTML = opts;
+        addStep.innerHTML = opts;
+        mStep.innerHTML = opts;
+
+        if (prevS && globalSteps.indexOf(prevS) !== -1) {
+          selStep.value = prevS;
+        } else {
+          // 데이터가 존재하는 최신 분기 우선 선택 (없으면 현재 분당 학사 분기)
+          const y = document.getElementById("selYear").value;
+          const yTree = globalTree[y] || {};
+          const curPeriodQ = getBundangAcademicPeriod_().quarter;
+          let pick = (globalSteps.indexOf(curPeriodQ) !== -1) ? curPeriodQ : (globalSteps[0] || "1분기");
+          for (let i = globalSteps.length - 1; i >= 0; i--) {
+            if (yTree[globalSteps[i]] && Object.keys(yTree[globalSteps[i]]).length > 0) {
+              pick = globalSteps[i];
+              break;
+            }
+          }
+          selStep.value = pick;
+        }
+        syncDefaultNextTargetStep_();
+      }
+
+      function syncDefaultNextTargetStep_() {
+        const cur = document.getElementById("selStep").value;
+        const idx = globalSteps.indexOf(cur);
+        const nextStep = (idx >= 0 && idx + 1 < globalSteps.length) ? globalSteps[idx + 1] : cur;
+        document.getElementById("globalTargetStep").value = nextStep;
+      }
+
+      function onYearChange() {
+        onStepChange("", "");
+      }
+
+      function onStepChange(optPrevG, optPrevB) {
+        syncDefaultNextTargetStep_();
+        const y = document.getElementById("selYear").value;
+        const st = document.getElementById("selStep").value;
+        const stepTree = (globalTree[y] && globalTree[y][st]) ? globalTree[y][st] : {};
+        const allG = [...new Set(Object.keys(stepTree).concat(Object.keys(globalMasterGBMap)))].sort(function(a, b) {
+          return String(a).localeCompare(String(b), "ko");
+        });
+
+        const selG = document.getElementById("selGyeyeol");
+        selG.innerHTML = "<option value=\"__ALL__\">전체 계열 보기</option>" +
+          allG.map(function(g) {
+            const hasStu = stepTree[g] && stepTree[g].length > 0;
+            return "<option value=\"" + escHtml_(g) + "\">" + escHtml_(g) + (hasStu ? "" : " (미배정)") + "</option>";
+          }).join("");
+
+        if (optPrevG && (optPrevG === "__ALL__" || allG.indexOf(optPrevG) !== -1)) {
+          selG.value = optPrevG;
+        } else {
+          selG.value = "__ALL__";
+        }
+        onGyeyeolChange(optPrevB);
+      }
+
+      function onGyeyeolChange(optPrevB) {
+        const y = document.getElementById("selYear").value;
+        const st = document.getElementById("selStep").value;
+        const g = document.getElementById("selGyeyeol").value;
+        const stepTree = (globalTree[y] && globalTree[y][st]) ? globalTree[y][st] : {};
+
+        let bans = [];
+        if (g === "__ALL__") {
+          Object.keys(stepTree).forEach(function(gk) { bans = bans.concat(stepTree[gk] || []); });
+          Object.keys(globalMasterGBMap).forEach(function(gk) { bans = bans.concat(globalMasterGBMap[gk] || []); });
+        } else {
+          bans = (stepTree[g] || []).concat(globalMasterGBMap[g] || []);
+        }
+        bans = [...new Set(bans)].sort(function(a, b) { return String(a).localeCompare(String(b), "ko"); });
+
+        const selB = document.getElementById("selBan");
+        selB.innerHTML = "<option value=\"__ALL__\">전체 반 보기</option>" +
+          bans.map(function(b) { return "<option value=\"" + escHtml_(b) + "\">" + escHtml_(b) + "</option>"; }).join("");
+        selB.value = (optPrevB && (optPrevB === "__ALL__" || bans.indexOf(optPrevB) !== -1)) ? optPrevB : "__ALL__";
+        loadRosterList();
+      }
+
+      function loadRosterList() {
+        const payload = {
+          year: document.getElementById("selYear").value,
+          step: document.getElementById("selStep").value,
+          gyeyeol: document.getElementById("selGyeyeol").value,
+          ban: document.getElementById("selBan").value
+        };
+        pendingChanges = {};
+        updatePendingUi_();
+
+        showHud("학생 명단을 조회하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) {
+              if (res && res.authError) { doTeacherLogout(); return; }
+              alert((res && res.msg) || "조회 실패");
+              return;
+            }
+            currentRosterList = res.data || [];
+            document.getElementById("bulkBar").style.display = "flex";
+            document.getElementById("rosterToolbar").style.display = "flex";
+            renderRosterTable_();
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("조회 오류: " + e.message); })
+          .getScienceManageStudentList(teacherPwSession, payload);
+      }
+
+      function renderRosterTable_() {
+        const q = String(document.getElementById("manageSearchInput").value || "").trim().toLowerCase();
+        const filtered = currentRosterList.filter(function(r) {
+          if (!q) return true;
+          return (String(r.name) + " " + String(r.erp) + " " + String(r.school) + " " + String(r.stepGyeyeol) + " " + String(r.stepBan)).toLowerCase().indexOf(q) !== -1;
+        });
+
+        let activeCnt = 0, pastCnt = 0;
+        currentRosterList.forEach(function(r) { if (r.isCurrent) activeCnt++; else pastCnt++; });
+        document.getElementById("kpiTotalCnt").textContent = String(currentRosterList.length);
+        document.getElementById("kpiActiveCnt").textContent = String(activeCnt);
+        document.getElementById("kpiPastCnt").textContent = String(pastCnt);
+
+        const tbody = document.getElementById("tableBody");
+        if (!filtered.length) {
+          tbody.innerHTML = "<tr><td colspan=\"7\" style=\"padding:38px 20px; color:var(--ink-tertiary); font-weight:600;\">조회된 학생이 없습니다. 우측 상단 [+ 학생 신규 · 복수수강 배정]으로 학생을 추가해 보세요.</td></tr>";
+          return;
+        }
+
+        const nextTargetStep = document.getElementById("globalTargetStep").value;
+        const curQueryStep = document.getElementById("selStep").value;
+        let html = "";
+
+        filtered.forEach(function(r) {
+          const pend = pendingChanges[r.rowIdx];
+          const isDrop = String(r.status || "").indexOf("퇴") !== -1 || String(r.status || "").indexOf("휴") !== -1;
+          const stBadge = r.isCurrent
+            ? "<span class=\"status-current\">" + escHtml_(r.status || r.expectedCourseName) + " (진행중)</span>"
+            : (isDrop
+                ? "<span class=\"status-drop\">" + escHtml_(r.status) + "</span>"
+                : "<span class=\"status-past\">" + escHtml_(r.status || "과거기록") + (r.curBan ? (" · 현 " + escHtml_(r.curBan)) : "") + "</span>");
+
+          let actHtml = "";
+          if (pend) {
+            let desc = "";
+            if (pend.actionType === "promote") desc = "→ [" + pend.targetStep + "] " + pend.targetGyeyeol + " / " + pend.targetBan + " 진급";
+            else if (pend.actionType === "editCurrent") desc = "⇄ [" + pend.editStep + "] " + pend.targetGyeyeol + " / " + pend.targetBan + " 이동";
+            else if (pend.actionType === "editPast") desc = "✎ [" + pend.editStep + "] " + pend.targetGyeyeol + " / " + pend.targetBan + " 수정";
+            else if (pend.actionType === "reinstate") desc = "↺ [" + pend.targetStep + "] " + pend.targetGyeyeol + " / " + pend.targetBan + " 복귀";
+            else if (pend.actionType === "excludeCurrent") desc = "✕ [" + pend.editStep + "] 명단 제외";
+            else if (pend.actionType === "dropOut") desc = "✕ 퇴원 처리 (이력 보존)";
+            actHtml =
+              "<span style=\"font-size:12px; font-weight:800; color:var(--accent-hover); margin-right:6px;\">" + escHtml_(desc) + "</span>" +
+              "<button type=\"button\" class=\"btn-action btn-cancel\" onclick=\"cancelPendingRow(" + r.rowIdx + ")\">취소</button>";
+          } else if (r.isCurrent) {
+            const canPromoteNext = (nextTargetStep && nextTargetStep !== curQueryStep);
+            actHtml =
+              (canPromoteNext
+                ? "<button type=\"button\" class=\"btn-action btn-maintain\" onclick=\"queueMaintainRow(" + r.rowIdx + ")\">반 유지(" + escHtml_(nextTargetStep) + ")</button> " +
+                  "<button type=\"button\" class=\"btn-action btn-edit\" onclick=\"openEditModal(" + r.rowIdx + ",'promote')\">진급 변경</button> "
+                : "") +
+              "<button type=\"button\" class=\"btn-action btn-edit\" onclick=\"openEditModal(" + r.rowIdx + ",'editCurrent')\">반 이동</button> " +
+              (lastMovePreset
+                ? "<button type=\"button\" class=\"btn-action btn-same-above\" onclick=\"applyPresetToRow(" + r.rowIdx + ")\" title=\"" + escHtml_(lastMovePreset.targetGyeyeol + " / " + lastMovePreset.targetBan) + "\">직전과 동일</button> "
+                : "") +
+              "<button type=\"button\" class=\"btn-action btn-exclude\" onclick=\"openExcludeModal(" + r.rowIdx + ")\">제외·퇴원</button>";
+          } else {
+            actHtml =
+              "<button type=\"button\" class=\"btn-action btn-edit\" onclick=\"openEditModal(" + r.rowIdx + ",'editPast')\">기록 수정</button> " +
+              "<button type=\"button\" class=\"btn-action btn-reinstate\" onclick=\"openEditModal(" + r.rowIdx + ",'reinstate')\">복귀·재배정</button> " +
+              "<button type=\"button\" class=\"btn-action btn-exclude\" onclick=\"openExcludeModal(" + r.rowIdx + ")\">제외</button>";
+          }
+
+          html +=
+            "<tr class=\"" + (pend ? "row-pending" : "") + "\">" +
+              "<td style=\"font-weight:700; color:var(--ink-tertiary);\">" + escHtml_(r.erp) + "</td>" +
+              "<td style=\"font-weight:800;\">" + escHtml_(r.name) + "</td>" +
+              "<td style=\"color:var(--ink-secondary); font-weight:600;\">" + escHtml_((r.school || "-") + (r.grade ? (" · " + r.grade + "학년") : "")) + "</td>" +
+              "<td style=\"font-weight:700;\">" + escHtml_(r.stepGyeyeol) + "</td>" +
+              "<td style=\"font-weight:800; color:var(--ink-primary);\">" + escHtml_(r.stepBan) + "</td>" +
+              "<td>" + stBadge + "</td>" +
+              "<td style=\"text-align:left;\">" + actHtml + "</td>" +
+            "</tr>";
+        });
+        tbody.innerHTML = html;
+      }
+
+      function updatePendingUi_() {
+        const cnt = Object.keys(pendingChanges).length;
+        const chip = document.getElementById("pendingCount");
+        chip.textContent = cnt + "명 대기중";
+        chip.classList.toggle("has-items", cnt > 0);
+
+        const sameBtn = document.getElementById("btnBulkSameMove");
+        if (lastMovePreset) {
+          sameBtn.style.display = "inline-flex";
+          sameBtn.textContent = "↳ 미지정 전원 [" + lastMovePreset.targetGyeyeol + " / " + lastMovePreset.targetBan + "] 담기";
+        } else {
+          sameBtn.style.display = "none";
+        }
+      }
+
+      function findRosterRow_(rowIdx) {
+        return currentRosterList.find(function(r) { return r.rowIdx === rowIdx; }) || null;
+      }
+
+      function queueMaintainRow(rowIdx) {
+        const r = findRosterRow_(rowIdx);
+        if (!r) return;
+        const targetStep = document.getElementById("globalTargetStep").value;
+        if (!targetStep) { alert("진급 대상 다음 분기를 선택해주세요."); return; }
+        pendingChanges[rowIdx] = {
+          rowIdx: r.rowIdx, erp: r.erp, actionType: "promote",
+          targetStep: targetStep, editStep: document.getElementById("selStep").value,
+          targetGyeyeol: r.stepGyeyeol, targetBan: r.stepBan
+        };
+        updatePendingUi_();
+        renderRosterTable_();
+      }
+
+      function markAllMaintain() {
+        const targetStep = document.getElementById("globalTargetStep").value;
+        const curStep = document.getElementById("selStep").value;
+        if (!targetStep || targetStep === curStep) {
+          alert("진급 대상 다음 분기(현재 조회 분기와 다른 분기)를 먼저 선택해주세요.");
+          return;
+        }
+        let cnt = 0;
+        currentRosterList.forEach(function(r) {
+          if (!r.isCurrent) return;
+          pendingChanges[r.rowIdx] = {
+            rowIdx: r.rowIdx, erp: r.erp, actionType: "promote",
+            targetStep: targetStep, editStep: curStep,
+            targetGyeyeol: r.stepGyeyeol, targetBan: r.stepBan
+          };
+          cnt++;
+        });
+        if (cnt === 0) { alert("현재 분기 진행 중인 학생이 없습니다."); return; }
+        updatePendingUi_();
+        renderRosterTable_();
+      }
+
+      function applyPresetToRow(rowIdx) {
+        const r = findRosterRow_(rowIdx);
+        if (!r || !lastMovePreset) return;
+        pendingChanges[rowIdx] = {
+          rowIdx: r.rowIdx, erp: r.erp, actionType: lastMovePreset.actionType,
+          targetStep: lastMovePreset.targetStep, editStep: document.getElementById("selStep").value,
+          targetGyeyeol: lastMovePreset.targetGyeyeol, targetBan: lastMovePreset.targetBan
+        };
+        updatePendingUi_();
+        renderRosterTable_();
+      }
+
+      function applyLastMoveToUnassigned() {
+        if (!lastMovePreset) return;
+        let cnt = 0;
+        currentRosterList.forEach(function(r) {
+          if (!r.isCurrent || pendingChanges[r.rowIdx]) return;
+          pendingChanges[r.rowIdx] = {
+            rowIdx: r.rowIdx, erp: r.erp, actionType: lastMovePreset.actionType,
+            targetStep: lastMovePreset.targetStep, editStep: document.getElementById("selStep").value,
+            targetGyeyeol: lastMovePreset.targetGyeyeol, targetBan: lastMovePreset.targetBan
+          };
+          cnt++;
+        });
+        if (cnt === 0) { alert("미지정 상태인 현과정 학생이 없습니다."); return; }
+        updatePendingUi_();
+        renderRosterTable_();
+      }
+
+      function cancelPendingRow(rowIdx) {
+        delete pendingChanges[rowIdx];
+        updatePendingUi_();
+        renderRosterTable_();
+      }
+
+      function clearAllPending() {
+        pendingChanges = {};
+        updatePendingUi_();
+        renderRosterTable_();
+      }
+
+      function saveAllPending() {
+        const list = Object.values(pendingChanges);
+        if (!list.length) { alert("대기열에 반영할 변경 내역이 없습니다."); return; }
+        if (!confirm("대기열에 담긴 총 " + list.length + "명의 변동 내역을 학생명부에 일괄 반영할까요?\n(출석부에도 즉시 연동됩니다.)")) return;
+
+        showHud(list.length + "명의 반 배정/변동 내역을 학생명부에 반영하는 중입니다...");
+        const y = document.getElementById("selYear").value;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "반영 실패"); return; }
+            alert(res.msg || "반영되었습니다!");
+            pendingChanges = {};
+            updatePendingUi_();
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .updateScienceManageStudentsBulk(teacherPwSession, list, y, teacherNameSession);
+      }
+
+      // === 모달 1: 반 이동 / 진급 / 과거기록 수정 / 일괄 반 변경 ===
+      function getAllGyeyeolList_() {
+        const set = new Set(Object.keys(globalMasterGBMap));
+        Object.keys(globalTree).forEach(function(y) {
+          Object.keys(globalTree[y] || {}).forEach(function(st) {
+            Object.keys(globalTree[y][st] || {}).forEach(function(g) { set.add(g); });
+          });
+        });
+        return Array.from(set).sort(function(a, b) { return String(a).localeCompare(String(b), "ko"); });
+      }
+
+      function getBansForGyeyeol_(g) {
+        const set = new Set(globalMasterGBMap[g] || []);
+        Object.keys(globalTree).forEach(function(y) {
+          Object.keys(globalTree[y] || {}).forEach(function(st) {
+            (globalTree[y][st][g] || []).forEach(function(b) { set.add(b); });
+          });
+        });
+        return Array.from(set).sort(function(a, b) { return String(a).localeCompare(String(b), "ko"); });
+      }
+
+      function populateModalGyeyeol_(selId, selectedG) {
+        const list = getAllGyeyeolList_();
+        const el = document.getElementById(selId);
+        el.innerHTML = "<option value=\"\">계열 선택</option>" +
+          list.map(function(g) { return "<option value=\"" + escHtml_(g) + "\">" + escHtml_(g) + "</option>"; }).join("");
+        if (selectedG && list.indexOf(selectedG) !== -1) el.value = selectedG;
+      }
+
+      function onModalGyeyeolChange(optBan) {
+        const g = document.getElementById("mGyeyeol").value;
+        const bans = g ? getBansForGyeyeol_(g) : [];
+        const selB = document.getElementById("mBan");
+        selB.innerHTML = "<option value=\"\">반 선택</option>" +
+          bans.map(function(b) { return "<option value=\"" + escHtml_(b) + "\">" + escHtml_(b) + "</option>"; }).join("");
+        if (optBan && bans.indexOf(optBan) !== -1) selB.value = optBan;
+      }
+
+      function openEditModal(rowIdx, actionType) {
+        const r = findRosterRow_(rowIdx);
+        if (!r) return;
+        isBulkMoveModalMode = false;
+        const curStep = document.getElementById("selStep").value;
+        const nextStep = document.getElementById("globalTargetStep").value || curStep;
+
+        document.getElementById("mRowIdx").value = String(rowIdx);
+        document.getElementById("mErp").value = r.erp;
+        document.getElementById("mActionType").value = actionType;
+        document.getElementById("mEditStep").value = curStep;
+
+        const titleMap = {
+          promote: "다음 분기 진급 · 반 변경",
+          editCurrent: "현분기 반 이동",
+          editPast: "과거 분기 기록 수정",
+          reinstate: "학생 복귀 · 반 재배정"
+        };
+        document.getElementById("mTitle").textContent = titleMap[actionType] || "반 변경";
+        document.getElementById("mStudentInfo").textContent = r.name + " (" + r.erp + ") · 현재: " + r.stepGyeyeol + " / " + r.stepBan;
+
+        const stepGrp = document.getElementById("mTargetStepGroup");
+        stepGrp.style.display = (actionType === "promote" || actionType === "reinstate") ? "flex" : "none";
+        document.getElementById("mTargetStepSel").value = (actionType === "promote") ? nextStep : curStep;
+
+        populateModalGyeyeol_("mGyeyeol", r.stepGyeyeol);
+        onModalGyeyeolChange(r.stepBan);
+
+        const presetBar = document.getElementById("mQuickPresetBar");
+        if (lastMovePreset) {
+          presetBar.style.display = "flex";
+          document.getElementById("mQuickPresetLabel").textContent = "직전 선택: " + lastMovePreset.targetGyeyeol + " / " + lastMovePreset.targetBan;
+        } else {
+          presetBar.style.display = "none";
+        }
+        document.getElementById("mApplyUnassignedBtn").style.display = (actionType === "promote" || actionType === "editCurrent") ? "inline-flex" : "none";
+        document.getElementById("mSubmitSingleBtn").textContent = "대기열에 추가";
+        document.getElementById("editModal").style.display = "flex";
+      }
+
+      function openBulkMoveModal() {
+        const activeRows = currentRosterList.filter(function(r) { return r.isCurrent; });
+        if (!activeRows.length) { alert("현재 분기 진행 중인 학생이 없습니다."); return; }
+        isBulkMoveModalMode = true;
+        const curStep = document.getElementById("selStep").value;
+        const nextStep = document.getElementById("globalTargetStep").value || curStep;
+
+        document.getElementById("mRowIdx").value = "";
+        document.getElementById("mErp").value = "";
+        document.getElementById("mActionType").value = (nextStep !== curStep) ? "promote" : "editCurrent";
+        document.getElementById("mEditStep").value = curStep;
+
+        document.getElementById("mTitle").textContent = "현분기 전원 일괄 반 변경";
+        document.getElementById("mStudentInfo").textContent = "대상: 현분기 진행 중인 학생 " + activeRows.length + "명 전원";
+        document.getElementById("mTargetStepGroup").style.display = "flex";
+        document.getElementById("mTargetStepSel").value = nextStep;
+
+        populateModalGyeyeol_("mGyeyeol", activeRows[0].stepGyeyeol);
+        onModalGyeyeolChange("");
+        document.getElementById("mQuickPresetBar").style.display = "none";
+        document.getElementById("mApplyUnassignedBtn").style.display = "none";
+        document.getElementById("mSubmitSingleBtn").textContent = "전원 대기열에 담기";
+        document.getElementById("editModal").style.display = "flex";
+      }
+
+      function applyModalLastPreset() {
+        if (!lastMovePreset) return;
+        document.getElementById("mGyeyeol").value = lastMovePreset.targetGyeyeol;
+        onModalGyeyeolChange(lastMovePreset.targetBan);
+      }
+
+      function closeEditModal() {
+        document.getElementById("editModal").style.display = "none";
+      }
+
+      function executeModalAction(applyToAllUnassigned) {
+        const tG = document.getElementById("mGyeyeol").value;
+        const tB = document.getElementById("mBan").value;
+        if (!tG || !tB) { alert("변경할 계열과 반을 모두 선택해주세요."); return; }
+
+        const editStep = document.getElementById("mEditStep").value;
+        const targetStep = document.getElementById("mTargetStepSel").value || editStep;
+        let act = document.getElementById("mActionType").value;
+        if (isBulkMoveModalMode) {
+          act = (targetStep !== editStep) ? "promote" : "editCurrent";
+        }
+
+        lastMovePreset = { targetStep: targetStep, targetGyeyeol: tG, targetBan: tB, actionType: act };
+
+        if (isBulkMoveModalMode || applyToAllUnassigned) {
+          currentRosterList.forEach(function(r) {
+            if (!r.isCurrent) return;
+            if (applyToAllUnassigned && pendingChanges[r.rowIdx]) return;
+            pendingChanges[r.rowIdx] = {
+              rowIdx: r.rowIdx, erp: r.erp, actionType: act,
+              targetStep: targetStep, editStep: editStep,
+              targetGyeyeol: tG, targetBan: tB
+            };
+          });
+        } else {
+          const rIdx = parseInt(document.getElementById("mRowIdx").value, 10);
+          const erp = document.getElementById("mErp").value;
+          pendingChanges[rIdx] = {
+            rowIdx: rIdx, erp: erp, actionType: act,
+            targetStep: targetStep, editStep: editStep,
+            targetGyeyeol: tG, targetBan: tB
+          };
+        }
+
+        closeEditModal();
+        updatePendingUi_();
+        renderRosterTable_();
+      }
+
+      // === 모달 2: 학생 신규 · 복수수강 배정 ===
+      function openAddStudentModal() {
+        const qSel = document.getElementById("addQuickStu");
+        qSel.innerHTML = "<option value=\"\">-- 신규 학생 직접 입력 --</option>" +
+          studentDirectory.map(function(s, idx) {
+            return "<option value=\"" + idx + "\">" + escHtml_(s.name) + " (" + escHtml_(s.erp) + ") · " + escHtml_(s.school || "-") + "</option>";
+          }).join("");
+
+        document.getElementById("addYear").value = document.getElementById("selYear").value;
+        document.getElementById("addStep").value = document.getElementById("selStep").value;
+        const curG = document.getElementById("selGyeyeol").value;
+        const curB = document.getElementById("selBan").value;
+        populateModalGyeyeol_("addGyeyeol", curG !== "__ALL__" ? curG : "");
+        onAddModalGyeyeolChange(curB !== "__ALL__" ? curB : "");
+
+        document.getElementById("addErp").value = "";
+        document.getElementById("addName").value = "";
+        document.getElementById("addSchool").value = "";
+        document.getElementById("addGrade").value = "";
+        document.getElementById("addStudentModal").style.display = "flex";
+      }
+
+      function onQuickExistingStudentPick() {
+        const v = document.getElementById("addQuickStu").value;
+        if (v === "") return;
+        const s = studentDirectory[parseInt(v, 10)];
+        if (!s) return;
+        document.getElementById("addErp").value = s.erp || "";
+        document.getElementById("addName").value = s.name || "";
+        document.getElementById("addSchool").value = s.school || "";
+        document.getElementById("addGrade").value = s.grade || "";
+      }
+
+      function onAddModalGyeyeolChange(optBan) {
+        const g = document.getElementById("addGyeyeol").value;
+        const bans = g ? getBansForGyeyeol_(g) : [];
+        const selB = document.getElementById("addBan");
+        selB.innerHTML = "<option value=\"\">반 선택</option>" +
+          bans.map(function(b) { return "<option value=\"" + escHtml_(b) + "\">" + escHtml_(b) + "</option>"; }).join("");
+        if (optBan && bans.indexOf(optBan) !== -1) selB.value = optBan;
+      }
+
+      function closeAddStudentModal() {
+        document.getElementById("addStudentModal").style.display = "none";
+      }
+
+      function submitAddStudent() {
+        const payload = {
+          year: document.getElementById("addYear").value,
+          step: document.getElementById("addStep").value,
+          gyeyeol: document.getElementById("addGyeyeol").value,
+          ban: document.getElementById("addBan").value,
+          erp: document.getElementById("addErp").value.trim(),
+          name: document.getElementById("addName").value.trim(),
+          school: document.getElementById("addSchool").value.trim(),
+          grade: document.getElementById("addGrade").value.trim()
+        };
+        if (!payload.gyeyeol || !payload.ban) { alert("배정할 계열과 반을 선택해주세요. (새 반이 필요하면 '계열 · 반 마스터 관리'에서 먼저 추가하세요.)"); return; }
+        if (!payload.erp || !payload.name) { alert("ERP_ID와 학생 이름은 필수입니다."); return; }
+
+        showHud(payload.name + " 학생을 반에 배정하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "배정 실패"); return; }
+            alert(res.msg);
+            closeAddStudentModal();
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .addScienceManageStudent(teacherPwSession, payload, teacherNameSession);
+      }
+
+      // === 모달 3: 제외 · 퇴원 처리 ===
+      function openExcludeModal(rowIdx) {
+        const r = findRosterRow_(rowIdx);
+        if (!r) return;
+        document.getElementById("exRowIdx").value = String(rowIdx);
+        document.getElementById("exErp").value = r.erp;
+        document.getElementById("exEditStep").value = document.getElementById("selStep").value;
+        document.getElementById("exStudentInfo").textContent = r.name + " (" + r.erp + ") · " + r.stepGyeyeol + " / " + r.stepBan;
+        document.getElementById("exTypeRemove").checked = true;
+        document.getElementById("exTypeDropBox").style.display = r.isCurrent ? "block" : "none";
+        document.getElementById("excludeModal").style.display = "flex";
+      }
+
+      function closeExcludeModal() {
+        document.getElementById("excludeModal").style.display = "none";
+      }
+
+      function executeExcludeAction(immediate) {
+        const rIdx = parseInt(document.getElementById("exRowIdx").value, 10);
+        const erp = document.getElementById("exErp").value;
+        const editStep = document.getElementById("exEditStep").value;
+        const act = document.getElementById("exTypeDrop").checked ? "dropOut" : "excludeCurrent";
+        const item = { rowIdx: rIdx, erp: erp, actionType: act, editStep: editStep };
+
+        if (!immediate) {
+          pendingChanges[rIdx] = item;
+          closeExcludeModal();
+          updatePendingUi_();
+          renderRosterTable_();
+          return;
+        }
+        const label = act === "dropOut" ? "퇴원 처리" : "명단 제외";
+        if (!confirm("선택한 학생을 즉시 [" + label + "] 할까요?")) return;
+
+        showHud(label + "를 반영하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "처리 실패"); return; }
+            alert(res.msg);
+            closeExcludeModal();
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .updateScienceManageStudentsBulk(teacherPwSession, [item], document.getElementById("selYear").value, teacherNameSession);
+      }
+
+      // === 어드민 패널 1: 계열 · 반 마스터 관리 ===
+      function toggleAdminPanel() {
+        const p = document.getElementById("adminPanel");
+        const c = document.getElementById("coursePanel");
+        c.style.display = "none";
+        p.style.display = (p.style.display === "block") ? "none" : "block";
+      }
+
+      function renderMasterAdminPanel_() {
+        const gList = Object.keys(globalMasterGBMap).sort(function(a, b) { return String(a).localeCompare(String(b), "ko"); });
+        const ov = document.getElementById("masterGBOverview");
+        if (!gList.length) {
+          ov.innerHTML = "<div style=\"padding:10px; color:var(--ink-tertiary); font-size:12px;\">등록된 계열/반이 없습니다. 아래에서 새 계열을 생성해주세요.</div>";
+        } else {
+          ov.innerHTML = gList.map(function(g, gIdx) {
+            const chips = (globalMasterGBMap[g] || []).map(function(b, bIdx) {
+              return "<button type=\"button\" class=\"master-b-chip is-editable\" onclick=\"pickBanForRename(" + gIdx + "," + bIdx + ")\" title=\"클릭하여 반 이름 수정 · 계열 이동 선택\">" + escHtml_(b) + " <span class=\"chip-edit-ico\">✎</span></button>";
+            }).join("");
+            return "<div class=\"master-overview-row\">" +
+              "<button type=\"button\" class=\"master-g-badge is-editable\" onclick=\"pickGyeyeolForRename(" + gIdx + ")\" title=\"클릭하여 계열 이름 수정\">" + escHtml_(g) + " <span class=\"chip-edit-ico\">✎</span></button>" +
+              "<div class=\"master-b-chips\">" + chips + "</div></div>";
+          }).join("");
+        }
+
+        const gOpts = "<option value=\"\">계열 선택</option>" +
+          gList.map(function(g) { return "<option value=\"" + escHtml_(g) + "\">" + escHtml_(g) + "</option>"; }).join("");
+        document.getElementById("delGName").innerHTML = gOpts;
+        document.getElementById("addB_GName").innerHTML = gOpts;
+        document.getElementById("delB_GName").innerHTML = gOpts;
+        document.getElementById("renG_Old").innerHTML = gOpts;
+        document.getElementById("renB_GName").innerHTML = gOpts;
+        document.getElementById("moveB_FromG").innerHTML = "<option value=\"\">현재 계열 선택</option>" +
+          gList.map(function(g) { return "<option value=\"" + escHtml_(g) + "\">" + escHtml_(g) + "</option>"; }).join("");
+        document.getElementById("moveB_ToG").innerHTML = "<option value=\"\">이동 대상 계열</option>" +
+          gList.map(function(g) { return "<option value=\"" + escHtml_(g) + "\">" + escHtml_(g) + "</option>"; }).join("");
+        updateDelBanList_();
+        updateRenameBanList_();
+        updateMoveBanList_();
+      }
+
+      function updateDelBanList_() {
+        const g = document.getElementById("delB_GName").value;
+        const bans = globalMasterGBMap[g] || [];
+        document.getElementById("delB_BName").innerHTML = "<option value=\"\">반 선택</option>" +
+          bans.map(function(b) { return "<option value=\"" + escHtml_(b) + "\">" + escHtml_(b) + "</option>"; }).join("");
+      }
+
+      function updateRenameBanList_(optBan) {
+        const g = document.getElementById("renB_GName").value;
+        const bans = globalMasterGBMap[g] || [];
+        const sel = document.getElementById("renB_Old");
+        sel.innerHTML = "<option value=\"\">기존 반 선택</option>" +
+          bans.map(function(b) { return "<option value=\"" + escHtml_(b) + "\">" + escHtml_(b) + "</option>"; }).join("");
+        if (optBan && bans.indexOf(optBan) !== -1) sel.value = optBan;
+      }
+
+      function updateMoveBanList_(optBan) {
+        const fromG = document.getElementById("moveB_FromG").value;
+        const bans = globalMasterGBMap[fromG] || [];
+        const sel = document.getElementById("moveB_Ban");
+        sel.innerHTML = "<option value=\"\">이동할 반 선택</option>" +
+          bans.map(function(b) { return "<option value=\"" + escHtml_(b) + "\">" + escHtml_(b) + "</option>"; }).join("");
+        if (optBan && bans.indexOf(optBan) !== -1) sel.value = optBan;
+
+        const toSel = document.getElementById("moveB_ToG");
+        for (let i = 0; i < toSel.options.length; i++) {
+          toSel.options[i].disabled = (!!fromG && toSel.options[i].value === fromG);
+        }
+        if (fromG && toSel.value === fromG) toSel.value = "";
+      }
+
+      function pickGyeyeolForRename(gIdx) {
+        const gList = Object.keys(globalMasterGBMap).sort(function(a, b) { return String(a).localeCompare(String(b), "ko"); });
+        const g = gList[gIdx];
+        if (!g) return;
+        document.getElementById("renG_Old").value = g;
+        const inp = document.getElementById("renG_New");
+        inp.value = g;
+        inp.focus();
+        inp.select();
+      }
+
+      function pickBanForRename(gIdx, bIdx) {
+        const gList = Object.keys(globalMasterGBMap).sort(function(a, b) { return String(a).localeCompare(String(b), "ko"); });
+        const g = gList[gIdx];
+        const b = g && globalMasterGBMap[g] ? globalMasterGBMap[g][bIdx] : "";
+        if (!g || !b) return;
+        document.getElementById("renB_GName").value = g;
+        updateRenameBanList_(b);
+        document.getElementById("moveB_FromG").value = g;
+        updateMoveBanList_(b);
+        const inp = document.getElementById("renB_New");
+        inp.value = b;
+        inp.focus();
+        inp.select();
+      }
+
+      function moveBanGyeyeolUI() {
+        const fromG = document.getElementById("moveB_FromG").value;
+        const ban = document.getElementById("moveB_Ban").value;
+        const toG = document.getElementById("moveB_ToG").value;
+        const scope = document.getElementById("moveB_Scope").value || "all";
+        const curYear = document.getElementById("selYear").value;
+        const curStep = document.getElementById("selStep").value;
+
+        if (!fromG || !ban) { alert("이동할 현재 계열과 반을 먼저 선택해주세요."); return; }
+        if (!toG) { alert("반을 옮길 대상 계열을 선택해주세요."); document.getElementById("moveB_ToG").focus(); return; }
+        if (fromG === toG) { alert("현재 계열과 이동 대상 계열이 같습니다."); return; }
+
+        let scopeMsg = "";
+        if (scope === "current") {
+          scopeMsg = "학생명부는 현재 조회 중인 [" + curYear + "학년도 " + curStep + "] 및 현재 소속만 변경되며, 과거 분기 이력은 보존됩니다.";
+        } else if (scope === "masterOnly") {
+          scopeMsg = "계열/반 마스터 구조만 이동되며, 학생명부 기록은 그대로 유지됩니다.";
+        } else {
+          scopeMsg = "학생명부의 현재 소속과 해당 반의 모든 분기 기록이 함께 이동됩니다.";
+        }
+        if (!confirm("[" + fromG + "] 계열의 [" + ban + "] 반을 통째로 [" + toG + "] 계열로 이동할까요?\n(" + scopeMsg + ")")) return;
+
+        showHud("[" + ban + "] 반을 [" + toG + "] 계열로 이동하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "반 계열 이동 실패"); return; }
+            const selGEl = document.getElementById("selGyeyeol");
+            const selBEl = document.getElementById("selBan");
+            if (selGEl.value === fromG && (selBEl.value === ban || selBEl.value === "__ALL__")) {
+              let hasOpt = false;
+              for (let i = 0; i < selGEl.options.length; i++) {
+                if (selGEl.options[i].value === toG) { hasOpt = true; break; }
+              }
+              if (!hasOpt) {
+                const opt = document.createElement("option");
+                opt.value = toG; opt.textContent = toG;
+                selGEl.appendChild(opt);
+              }
+              selGEl.value = toG;
+            }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .moveScienceManageBanGyeyeol(teacherPwSession, fromG, ban, toG, scope, curStep, curYear, teacherNameSession);
+      }
+
+      function renameGyeyeolUI() {
+        const oldG = document.getElementById("renG_Old").value;
+        const newG = document.getElementById("renG_New").value.trim();
+        if (!oldG) { alert("이름을 수정할 기존 계열을 선택해주세요."); return; }
+        if (!newG) { alert("새 계열명을 입력해주세요."); document.getElementById("renG_New").focus(); return; }
+        if (oldG === newG) { alert("기존 계열명과 새 계열명이 같습니다."); return; }
+        if (!confirm("계열명을 [" + oldG + "] → [" + newG + "]로 변경할까요?\n(학생명부 · 분기설정에 기록된 기존 계열명도 함께 자동 변경됩니다.)")) return;
+
+        showHud("계열명을 [" + newG + "]로 변경하고 관련 시트를 동기화하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "계열명 변경 실패"); return; }
+            document.getElementById("renG_New").value = "";
+            if (document.getElementById("selGyeyeol").value === oldG) {
+              const opt = document.createElement("option");
+              opt.value = newG; opt.textContent = newG;
+              document.getElementById("selGyeyeol").appendChild(opt);
+              document.getElementById("selGyeyeol").value = newG;
+            }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .renameScienceManageGyeyeol(teacherPwSession, oldG, newG, teacherNameSession);
+      }
+
+      function renameBanUI() {
+        const g = document.getElementById("renB_GName").value;
+        const oldB = document.getElementById("renB_Old").value;
+        const newB = document.getElementById("renB_New").value.trim();
+        if (!g || !oldB) { alert("이름을 수정할 계열과 기존 반을 선택해주세요."); return; }
+        if (!newB) { alert("새 반 이름을 입력해주세요."); document.getElementById("renB_New").focus(); return; }
+        if (oldB === newB) { alert("기존 반 이름과 새 반 이름이 같습니다."); return; }
+        if (!confirm("[" + g + "] 계열의 반 이름을 [" + oldB + "] → [" + newB + "]로 변경할까요?\n(학생명부 · 출석부 · 보강영상 기록의 반 이름도 함께 자동 변경됩니다.)")) return;
+
+        showHud("반 이름을 [" + newB + "]로 변경하고 관련 시트를 동기화하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "반명 변경 실패"); return; }
+            document.getElementById("renB_New").value = "";
+            if (document.getElementById("selBan").value === oldB) {
+              const opt = document.createElement("option");
+              opt.value = newB; opt.textContent = newB;
+              document.getElementById("selBan").appendChild(opt);
+              document.getElementById("selBan").value = newB;
+            }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .renameScienceManageBan(teacherPwSession, g, oldB, newB, teacherNameSession);
+      }
+
+      function addGyeyeolUI() {
+        const g = document.getElementById("newGName").value.trim();
+        const b = document.getElementById("newGBan").value.trim();
+        if (!g || !b) { alert("새 계열명과 최초 반 이름을 모두 입력해주세요."); return; }
+        showHud("새 계열/반을 생성하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "생성 실패"); return; }
+            document.getElementById("newGName").value = "";
+            document.getElementById("newGBan").value = "";
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .addScienceManageGyeyeol(teacherPwSession, g, b, teacherNameSession);
+      }
+
+      function delGyeyeolUI() {
+        const g = document.getElementById("delGName").value;
+        if (!g) { alert("삭제할 계열을 선택해주세요."); return; }
+        if (!confirm("[" + g + "] 계열과 속해있는 모든 반을 마스터에서 삭제할까요?\n(이미 기록된 학생명부 행은 보존됩니다.)")) return;
+        showHud("계열을 삭제하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "삭제 실패"); return; }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .deleteScienceManageGyeyeol(teacherPwSession, g, teacherNameSession);
+      }
+
+      function addBanUI() {
+        const g = document.getElementById("addB_GName").value;
+        const b = document.getElementById("newBName").value.trim();
+        if (!g || !b) { alert("계열과 추가할 반 이름을 입력해주세요."); return; }
+        showHud("반을 추가하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "추가 실패"); return; }
+            document.getElementById("newBName").value = "";
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .addScienceManageBan(teacherPwSession, g, b, teacherNameSession);
+      }
+
+      function delBanUI() {
+        const g = document.getElementById("delB_GName").value;
+        const b = document.getElementById("delB_BName").value;
+        if (!g || !b) { alert("삭제할 계열과 반을 선택해주세요."); return; }
+        if (!confirm("[" + g + "] 계열의 [" + b + "] 반을 마스터에서 삭제할까요?")) return;
+        showHud("반을 삭제하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "삭제 실패"); return; }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .deleteScienceManageBan(teacherPwSession, g, b, teacherNameSession);
+      }
+
+      // === 어드민 패널 2: 과정 · 일정 관리 ===
+      function toggleCoursePanel() {
+        const c = document.getElementById("coursePanel");
+        const p = document.getElementById("adminPanel");
+        p.style.display = "none";
+        c.style.display = (c.style.display === "block") ? "none" : "block";
+        if (c.style.display === "block") renderCourseCfgTable_();
+      }
+
+      function buildCourseCfgRowHtml_(it) {
+        const gList = getAllGyeyeolList_();
+        const gOpts = gList.map(function(g) {
+          return "<option value=\"" + escHtml_(g) + "\"" + (it.gyeyeol === g ? " selected" : "") + ">" + escHtml_(g) + "</option>";
+        }).join("");
+        const sOpts = globalSteps.map(function(sl) {
+          return "<option value=\"" + escHtml_(sl) + "\"" + (it.slot === sl ? " selected" : "") + ">" + escHtml_(sl) + "</option>";
+        }).join("");
+
+        return "<tr class=\"cfg-row\">" +
+          "<td><select class=\"cfg-g\" style=\"width:100%; height:32px;\">" + gOpts + "</select></td>" +
+          "<td><select class=\"cfg-s\" style=\"width:100%; height:32px;\">" + sOpts + "</select></td>" +
+          "<td><input type=\"text\" class=\"cfg-cn\" value=\"" + escHtml_(it.courseName || "") + "\" placeholder=\"예: 1분기, 2분기, 여름특강\" style=\"width:100%; height:32px;\"></td>" +
+          "<td><input type=\"date\" class=\"cfg-sd\" value=\"" + escHtml_(it.startDate || "") + "\" style=\"width:100%; height:32px;\"></td>" +
+          "<td><input type=\"date\" class=\"cfg-ed\" value=\"" + escHtml_(it.endDate || "") + "\" style=\"width:100%; height:32px;\"></td>" +
+          "<td><input type=\"text\" class=\"cfg-nt\" value=\"" + escHtml_(it.note || "") + "\" placeholder=\"비고\" style=\"width:100%; height:32px;\"></td>" +
+          "<td><button type=\"button\" class=\"btn-action btn-exclude\" onclick=\"this.closest('tr').remove()\">삭제</button></td>" +
+        "</tr>";
+      }
+
+      function renderCourseCfgTable_() {
+        const y = document.getElementById("cfgYearSel").value;
+        const rows = globalCourseItems.filter(function(it) { return it.year === y; });
+        const tbody = document.getElementById("courseCfgTbody");
+        if (!rows.length) {
+          tbody.innerHTML = "<tr><td colspan=\"7\" style=\"padding:20px; color:var(--ink-tertiary);\">등록된 분기 설정이 없습니다. [+ 분기 행 추가]를 눌러 추가하세요.</td></tr>";
+          return;
+        }
+        tbody.innerHTML = rows.map(buildCourseCfgRowHtml_).join("");
+      }
+
+      function addCourseCfgRow() {
+        const tbody = document.getElementById("courseCfgTbody");
+        if (!tbody.querySelector("tr.cfg-row")) tbody.innerHTML = "";
+        const gList = getAllGyeyeolList_();
+        const tr = document.createElement("tbody");
+        tr.innerHTML = buildCourseCfgRowHtml_({
+          gyeyeol: gList[0] || "",
+          slot: globalSteps[0] || "1분기",
+          courseName: globalSteps[0] || "1분기",
+          startDate: "", endDate: "", note: ""
+        });
+        tbody.appendChild(tr.firstElementChild);
+      }
+
+      function fillStandardQuarterSchedule() {
+        const yNum = parseInt(document.getElementById("cfgYearSel").value, 10) || parseInt(getBundangAcademicPeriod_().year, 10);
+        const ny = yNum + 1;
+        const isLeap = (ny % 4 === 0 && ny % 100 !== 0) || (ny % 400 === 0);
+        const stdQuarters = [
+          { slot: "1분기", startDate: yNum + "-03-01", endDate: yNum + "-05-31", note: "3월 개강" },
+          { slot: "2분기", startDate: yNum + "-06-01", endDate: yNum + "-08-31", note: "6월 개강" },
+          { slot: "3분기", startDate: yNum + "-09-01", endDate: yNum + "-11-30", note: "9월 개강" },
+          { slot: "4분기", startDate: yNum + "-12-01", endDate: ny + "-02-" + (isLeap ? "29" : "28"), note: "12월 개강" }
+        ];
+        const gList = getAllGyeyeolList_();
+        if (!gList.length) { alert("먼저 계열(과목군)을 1개 이상 등록해주세요."); return; }
+        const tbody = document.getElementById("courseCfgTbody");
+        const existingKeys = {};
+        tbody.querySelectorAll("tr.cfg-row").forEach(function(tr) {
+          existingKeys[tr.querySelector(".cfg-g").value + "|" + tr.querySelector(".cfg-s").value] = true;
+        });
+        if (!tbody.querySelector("tr.cfg-row")) tbody.innerHTML = "";
+
+        let added = 0;
+        gList.forEach(function(g) {
+          stdQuarters.forEach(function(q) {
+            if (existingKeys[g + "|" + q.slot]) return;
+            const trWrap = document.createElement("tbody");
+            trWrap.innerHTML = buildCourseCfgRowHtml_({
+              gyeyeol: g, slot: q.slot, courseName: q.slot,
+              startDate: q.startDate, endDate: q.endDate, note: q.note
+            });
+            tbody.appendChild(trWrap.firstElementChild);
+            added++;
+          });
+        });
+        if (added === 0) {
+          alert(yNum + "학년도의 모든 계열 1~4분기 일정이 이미 채워져 있습니다.");
+        } else {
+          alert(yNum + "학년도 표준 1~4분기 일정(3·6·9·12월 개강) " + added + "행을 추가했습니다.\n우측 [분기 · 일정 저장] 버튼을 눌러 시트에 반영하세요.");
+        }
+      }
+
+      function saveCourseConfigUI() {
+        const y = document.getElementById("cfgYearSel").value;
+        const trs = document.querySelectorAll("#courseCfgTbody tr.cfg-row");
+        const items = [];
+        trs.forEach(function(tr) {
+          items.push({
+            gyeyeol: tr.querySelector(".cfg-g").value,
+            slot: tr.querySelector(".cfg-s").value,
+            courseName: tr.querySelector(".cfg-cn").value.trim(),
+            startDate: tr.querySelector(".cfg-sd").value,
+            endDate: tr.querySelector(".cfg-ed").value,
+            note: tr.querySelector(".cfg-nt").value.trim()
+          });
+        });
+        showHud("분기 · 일정 설정을 저장하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "저장 실패"); return; }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .saveScienceCourseConfig(teacherPwSession, y, items, teacherNameSession);
+      }
+
+      function addNextStepSlotUI() {
+        if (!confirm("학생명부 시트 오른쪽에 다음 분기 슬롯 열(계열/반)을 추가할까요?")) return;
+        showHud("새 분기 슬롯 열을 추가하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "추가 실패"); return; }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .addScienceNextStepSlot(teacherPwSession, teacherNameSession);
+      }
+
+      function syncRosterStatusUI() {
+        const y = document.getElementById("cfgYearSel").value;
+        showHud("분기설정 기준으로 재원생 상태를 일괄 동기화하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "동기화 실패"); return; }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .syncScienceRosterStatus(teacherPwSession, y, teacherNameSession);
+      }
+
+      function importFromExamsUI() {
+        const y = document.getElementById("selYear").value;
+        const st = document.getElementById("selStep").value;
+        if (!confirm("시험 시트들 중 학생명부에 아직 없는 학생을 [" + y + "년 " + st + "]으로 일괄 가져올까요?")) return;
+        showHud("시험 시트 학생 명단을 동기화하는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) { alert((res && res.msg) || "동기화 실패"); return; }
+            alert(res.msg);
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
+          .importExamStudentsToRoster(teacherPwSession, y, st, teacherNameSession);
+      }
+
+      // 세션 유지 무깜빡임 부팅 (모든 변수·함수 선언 완료 후 스크립트 최하단 실행)
+      (function boot_() {
+        const auth = readSavedTeacherAuth_();
+        if (!auth) { document.getElementById("loginBox").style.display = "block"; return; }
+        teacherPwSession = auth.pw;
+        teacherNameSession = auth.name;
+        document.getElementById("bootCard").style.display = "block";
+        initManageData();
+      })();
+    </script>
+  </body>
 </html>

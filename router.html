@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>임초롱Tr. 물리 · 이동 중</title>
+  <script>(function () {
+  var MAP = {
+    "": "/", "parent": "/", "학부모": "/",
+    "teacher": "/teacher/", "선생님": "/teacher/", "조회": "/teacher/",
+    "pivot": "/pivot/", "피벗": "/pivot/",
+    "att": "/att/", "attendance": "/att/", "출석부": "/att/",
+    "manage": "/manage/", "반관리": "/manage/",
+    "input": "/input/", "성적입력": "/input/",
+    "bank": "/bank/", "testbank": "/bank/", "문제은행": "/bank/", "테스트": "/bank/"
+  };
+  var sp = new URLSearchParams(location.search || "");
+  var m = (sp.get("mode") || "").trim().toLowerCase();
+  var key = "";
+  if (m && MAP[m]) {
+    key = m;
+    sp.delete("mode");
+  } else {
+    var segs = decodeURIComponent(location.pathname || "").replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+    var last = (segs[segs.length - 1] || "").toLowerCase();
+    if (last === "index.html" || last === "router.html") last = (segs[segs.length - 2] || "").toLowerCase();
+    if (MAP[last]) key = last;
+  }
+  var dest = MAP[key] || "/";
+  var qs = sp.toString();
+  location.replace(dest + (qs ? ("?" + qs) : "") + (location.hash || ""));
+})();</script>
+</head>
+<body></body>
+</html>

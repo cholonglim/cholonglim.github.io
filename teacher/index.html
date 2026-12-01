@@ -1,17 +1,2926 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>임초롱Tr. 물리 · 학생별 성적조회</title>
-  <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../icon.svg">
-  <link rel="manifest" href="../manifest.webmanifest">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="임초롱 물리">
-  <meta name="theme-color" content="#f4f5f7">
-  <script src="../sci-shell.js"></script>
-  <script>window.SCI_MOUNT_SHELL("teacher");</script>
-</head>
-<body></body>
+  <head>
+    <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
+    <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <title>임초롱Tr. 물리 · 학생별 성적조회</title>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      :root {
+        --bg-page: #f4f5f7;
+        --bg-card: #ffffff;
+        --bg-subtle: #f9fafb;
+        --border-subtle: #eaecf0;
+        --border-control: #d0d5dd;
+        --border-row: #f1f3f5;
+        --navy-950: #111827;
+        --navy-800: #1f2937;
+        --slate-600: #374151;
+        --slate-500: #6b7280;
+        --slate-400: #9ca3af;
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --rose: #dc2626;
+        --emerald: #16a34a;
+        --amber: #d97706;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        background: var(--bg-page);
+        color: var(--navy-950);
+        margin: 0;
+        padding: 16px 20px 36px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* HUD 진행 오버레이 */
+      #loadingOverlay {
+        display: none; position: fixed; inset: 0; background: transparent; pointer-events: none;
+        z-index: 9999; flex-direction: column; justify-content: flex-start; align-items: center; padding: 14px 16px 20px;
+      }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes cmsHudDropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+      .cms-hud-card {
+        width: min(448px, calc(100vw - 28px)); padding: 11.5px 16px 10.5px; border-radius: 15px;
+        background: linear-gradient(180deg, #0c192c 0%, #081220 100%);
+        border: 1px solid rgba(56, 189, 248, 0.44);
+        box-shadow: 0 16px 36px -6px rgba(2, 8, 23, 0.50);
+        color: #f8fafc; animation: cmsHudDropIn 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .cms-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+      .cms-hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+      .cms-hud-ring { width: 16.5px; height: 16.5px; flex-shrink: 0; animation: spin 0.84s linear infinite; }
+      .cms-hud-badge {
+        padding: 3px 9px; border-radius: 999px;
+        background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 34%, #0d9488 72%, #10b981 100%);
+        color: #ffffff; font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      }
+      .loading-text { font-size: 13px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .progress-container { width: 100%; height: 6px; background: #1e2d42; border-radius: 999px; overflow: hidden; }
+      .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #93c5fd 0%, #38bdf8 48%, #10b981 100%); border-radius: 999px; transition: width 0.08s linear; }
+      .progress-text { font-size: 14px; font-weight: 800; color: #38bdf8; min-width: 35px; text-align: right; }
+
+      /* 로그인 카드 (기본 숨김 — 세션 확인 후 미인증 시에만 표시하여 화면 전환 시 깜빡임 방지) */
+      .login-container {
+        display: none;
+        background: var(--bg-card); padding: 36px 30px; border-radius: 14px;
+        border: 1px solid var(--border-subtle); box-shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+        width: 100%; max-width: 390px; text-align: center; margin: auto; margin-top: 7vh;
+      }
+      .boot-card {
+        display: none;
+        background: var(--bg-card); padding: 28px 26px; border-radius: 14px;
+        border: 1px solid var(--border-subtle); box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+        width: 100%; max-width: 360px; text-align: center; margin: auto; margin-top: 12vh;
+        color: var(--slate-600); font-size: 13.5px; font-weight: 700;
+      }
+      .brand-chip {
+        display: inline-flex; align-items: center; background: var(--primary-soft); color: var(--primary-dark);
+        border: 1px solid #dbeafe; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px;
+      }
+      .login-title { font-size: 21px; font-weight: 800; color: var(--navy-950); margin-bottom: 6px; letter-spacing: -0.03em; }
+      .login-subtitle { font-size: 13px; color: var(--slate-500); margin-bottom: 24px; }
+      .input-group { margin-bottom: 14px; text-align: left; }
+      .input-group label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+      .input-group input {
+        width: 100%; padding: 11px 13px; border: 1px solid var(--border-control); border-radius: 8px;
+        font-size: 14.5px; font-family: inherit; color: var(--navy-950);
+      }
+      .input-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+      .btn-login {
+        width: 100%; padding: 12.5px; background: var(--primary); color: #ffffff;
+        border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+      }
+      .btn-login:hover { background: var(--primary-dark); }
+      .login-err {
+        display: none; margin-bottom: 12px; padding: 9px 11px; border-radius: 8px;
+        background: #fef2f2; border: 1px solid #fecaca; color: var(--rose); font-size: 12.5px; font-weight: 700; text-align: left;
+      }
+
+      /* 대시보드 — 2단 정밀 툴바 아키텍처 (글로벌 내비게이션 + 단일행 정렬 필터·학생 커맨드바) */
+      .report-container {
+        background: var(--bg-card); padding: 14px 20px 26px; border-radius: 12px;
+        border: 1px solid var(--border-subtle); box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+        width: 100%; max-width: 1420px; display: none;
+      }
+
+      .dashboard-top-header {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap;
+        margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
+      }
+      .dashboard-top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: nowrap; }
+      .dashboard-main-title {
+        font-size: 15.5px; font-weight: 800; color: var(--navy-950); margin: 0;
+        letter-spacing: -0.03em; white-space: nowrap; flex-shrink: 0;
+      }
+      .mode-nav-pills {
+        display: inline-flex; align-items: center; gap: 2px;
+        background: #f1f5f9; border: 1px solid #e2e8f0; padding: 3px; border-radius: 8px;
+        overflow-x: auto; max-width: 100%;
+      }
+      .mode-pill {
+        text-decoration: none; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
+        color: var(--slate-600); transition: background 0.14s ease, color 0.14s ease; white-space: nowrap;
+      }
+      .mode-pill:hover { background: #ffffff; color: var(--navy-950); }
+      .mode-pill.active { background: var(--navy-950); color: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14); }
+
+      .dashboard-top-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .btn-preview-ghost {
+        height: 33px; padding: 0 10px; border-radius: 7px; border: 1px solid #bfdbfe;
+        background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 800; font-family: inherit;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+        transition: background 0.14s ease, border-color 0.14s ease;
+      }
+      .btn-preview-ghost:hover { background: #dbeafe; border-color: #93c5fd; }
+
+      /* 분할 인쇄 버튼 (Split Button: 좌 1클릭 학생 인쇄 / 우 드롭다운 전체 일괄 인쇄) */
+      .top-menu-wrap { position: relative; display: inline-flex; align-items: center; }
+      .split-print-group {
+        display: inline-flex; align-items: stretch; height: 33px; border-radius: 7px; overflow: hidden;
+        box-shadow: 0 1px 3px rgba(37, 99, 235, 0.22); border: 1px solid #1d4ed8;
+      }
+      .btn-split-main {
+        border: none; background: linear-gradient(135deg, #2563eb 0%, #3b5bdb 100%); color: #ffffff;
+        padding: 0 11px; font-size: 12px; font-weight: 800; font-family: inherit; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      }
+      .btn-split-main:hover { filter: brightness(1.07); }
+      .btn-split-caret {
+        border: none; border-left: 1px solid rgba(255, 255, 255, 0.28);
+        background: #1d4ed8; color: #ffffff; padding: 0 8px; font-size: 10px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; font-family: inherit;
+      }
+      .btn-split-caret:hover { background: #1e40af; }
+
+      .btn-more-icon {
+        width: 33px; height: 33px; padding: 0; border-radius: 7px; border: 1px solid var(--border-control);
+        background: #ffffff; color: var(--slate-600); font-size: 16px; font-weight: 800; line-height: 1;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-family: inherit;
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+      .btn-more-icon:hover { background: var(--bg-subtle); border-color: #94a3b8; color: var(--navy-950); }
+
+      /* Progressive Disclosure 플로팅 팝오버 메뉴 */
+      .top-popover-menu {
+        display: none; position: absolute; top: calc(100% + 5px); right: 0; min-width: 184px;
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 5px;
+        box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+        z-index: 200;
+      }
+      .top-popover-menu.open { display: flex; flex-direction: column; gap: 2px; }
+      .top-pop-item {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+        padding: 7px 10px; border: none; border-radius: 6px; background: transparent;
+        color: var(--navy-800); font-size: 12px; font-weight: 700; font-family: inherit;
+        text-decoration: none; text-align: left; cursor: pointer; white-space: nowrap;
+      }
+      .top-pop-item:hover { background: #f1f5f9; color: var(--navy-950); }
+      .top-pop-item.accent { color: #1d4ed8; font-weight: 800; }
+      .top-pop-item.accent:hover { background: #eff6ff; }
+      .top-pop-item.danger { color: #dc2626; }
+      .top-pop-item.danger:hover { background: #fef2f2; }
+      .top-pop-sep { height: 1px; background: #e2e8f0; margin: 3px 4px; }
+      .top-pop-hint { font-size: 10px; color: var(--slate-400); font-weight: 600; }
+
+      /* 단일행 비례 맞춤 필터 · 학생 탐색 커맨드바 (전 요소 1px 기준선 정렬) */
+      .filter-box {
+        display: grid;
+        grid-template-columns: 108px minmax(195px, 1.45fr) 90px 110px minmax(210px, 1.55fr) auto minmax(136px, 0.9fr);
+        gap: 6px;
+        align-items: center;
+        margin-bottom: 14px;
+        background: #f8fafc;
+        padding: 7px 9px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+      }
+      .styled-select, .styled-search {
+        width: 100%; min-width: 0; height: 34px; padding: 0 9px; font-size: 12.5px;
+        border: 1px solid #cbd5e1; border-radius: 7px;
+        background: #ffffff; color: var(--navy-950); font-weight: 700; font-family: inherit;
+        transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      }
+      .styled-select { cursor: pointer; text-overflow: ellipsis; }
+      .styled-select:hover, .styled-search:hover { border-color: #94a3b8; }
+      .styled-select:focus, .styled-search:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.13); }
+      .search-field-wrap { position: relative; min-width: 0; }
+      .search-field-icon {
+        position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+        font-size: 12px; color: var(--slate-400); pointer-events: none; line-height: 1;
+      }
+      .search-field-wrap .styled-search { padding-left: 26px; }
+
+      /* 학생 이동 스테퍼 (Gestalt 근접성: 학생 선택 드롭다운 바로 우측에 결합) */
+      .stu-nav-group {
+        display: inline-flex; align-items: center; height: 34px;
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 7px; overflow: hidden; flex-shrink: 0;
+      }
+      .btn-stu-step {
+        height: 100%; width: 28px; padding: 0; border: none;
+        background: transparent; color: var(--slate-600); font-size: 11px; font-weight: 800; font-family: inherit;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        transition: background 0.12s ease, color 0.12s ease;
+      }
+      .btn-stu-step:hover:not(:disabled) { background: #eff6ff; color: #1d4ed8; }
+      .btn-stu-step:disabled { opacity: 0.35; cursor: not-allowed; }
+      .stu-pos-chip {
+        font-size: 11.5px; font-weight: 800; color: var(--navy-800); padding: 0 6px; min-width: 44px; text-align: center;
+        border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; line-height: 32px; white-space: nowrap;
+      }
+
+      /* 리포트 내부 스타일 (Index.html과 통일) */
+      .report-header-wrapper { margin-bottom: 20px; }
+      .title-area { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1.5px solid var(--navy-950); }
+      .report-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--slate-500); text-transform: uppercase; }
+      .title-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .header-title { font-size: 24px; font-weight: 800; color: var(--navy-950); margin: 0; letter-spacing: -0.03em; }
+      .header-subtitle { font-size: 13px; color: var(--primary-dark); font-weight: 700; background: var(--primary-soft); border: 1px solid #dbeafe; padding: 3px 10px; border-radius: 6px; }
+
+      .info-and-score-area {
+        display: flex; justify-content: space-between; align-items: stretch; gap: 20px;
+        background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px 20px;
+      }
+      .info-grid { display: grid; grid-template-columns: 78px 1fr; gap: 6px 12px; align-items: center; }
+      .info-label { font-size: 11.5px; font-weight: 700; color: var(--slate-500); text-transform: uppercase; }
+      .info-value { font-size: 16.5px; font-weight: 800; color: var(--navy-950); }
+      .info-label.small, .info-value.small { font-size: 12.5px; font-weight: 600; color: var(--slate-500); }
+
+      .main-score-box {
+        width: 190px; flex-shrink: 0; background: var(--navy-950); border-radius: 10px;
+        display: flex; flex-direction: column; justify-content: space-between; text-align: center; overflow: hidden;
+      }
+      .ms-title { color: #9ca3af; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 8px 2px; }
+      .ms-score { font-size: 40px; font-weight: 800; padding: 2px 0 8px; color: #ffffff; letter-spacing: -1.2px; line-height: 1.05; }
+      .ms-percent { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.07); padding: 7px 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+      .ms-percent-label { color: #9ca3af; font-size: 11px; font-weight: 600; }
+      .ms-percent-val { color: #93c5fd; font-size: 13px; font-weight: 800; }
+
+      .overall-signal-banner {
+        margin-top: 10px; background: #ffffff; border: 1px solid var(--border-subtle); border-left: 3.5px solid var(--primary);
+        border-radius: 10px; padding: 11px 14px; display: flex; flex-direction: column; gap: 5px;
+      }
+      .overall-signal-banner.tier-top { border-left-color: #2563eb; }
+      .overall-signal-banner.tier-good { border-left-color: #16a34a; }
+      .overall-signal-banner.tier-warn { border-left-color: #d97706; }
+      .overall-signal-banner.tier-danger { border-left-color: #dc2626; }
+      .overall-signal-banner.tier-muted { border-left-color: #9ca3af; }
+      .osb-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .osb-head-left { display: inline-flex; align-items: center; gap: 8px; }
+      .osb-eyebrow { font-size: 12px; font-weight: 800; color: var(--navy-950); }
+      .osb-meta { font-size: 11.5px; font-weight: 700; color: var(--slate-500); }
+      .osb-desc { font-size: 12.5px; color: var(--slate-600); line-height: 1.5; word-break: keep-all; }
+      .highlight { color: var(--primary-dark); font-weight: 800; }
+
+      .sig-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+      .sig-dot { width: 6.5px; height: 6.5px; border-radius: 50%; }
+      .sig-top { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; } .sig-top .sig-dot { background: #2563eb; }
+      .sig-good { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; } .sig-good .sig-dot { background: #16a34a; }
+      .sig-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; } .sig-warn .sig-dot { background: #d97706; }
+      .sig-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; } .sig-danger .sig-dot { background: #dc2626; }
+      .sig-muted { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; } .sig-muted .sig-dot { background: #9ca3af; }
+
+      .content-wrapper { display: flex; flex-direction: column; gap: 16px; }
+      .tr-charts-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: 14px;
+        align-items: stretch;
+        margin-bottom: 16px;
+      }
+      .tr-charts-row.is-batch {
+        grid-template-columns: minmax(0, 1fr);
+        margin-bottom: 12px;
+      }
+      .subject-section { width: 100%; min-width: 0; }
+      .radar-section { width: 100%; min-width: 0; }
+
+      .subject-block { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px 20px; }
+      .subject-title {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        color: var(--navy-950); font-weight: 800; padding-bottom: 10px; font-size: 16px;
+        border-bottom: 1.5px solid var(--navy-950); margin-bottom: 12px;
+      }
+      .subj-title-main { display: inline-flex; align-items: center; gap: 8px; }
+      .subj-title-main::before { content: ""; width: 3px; height: 15px; border-radius: 2px; background: var(--primary); }
+      .subj-meta-txt { font-size: 11.5px; font-weight: 600; color: var(--slate-500); }
+
+      .table-card { border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; background: #ffffff; }
+      table { width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; table-layout: fixed; }
+      th, td { border-bottom: 1px solid var(--border-row); border-right: 1px solid var(--border-row); padding: 7.5px 4px; line-height: 1.3; }
+      th:last-child, td:last-child { border-right: none; }
+      tr:last-child td { border-bottom: none; }
+      th { background: var(--bg-subtle); color: var(--slate-500); font-size: 11.5px; font-weight: 700; }
+      .score-blue { color: var(--primary); font-weight: 800; font-size: 15.5px; background: #f8fbff; }
+      .score-dark { color: var(--navy-800); font-weight: 700; font-size: 14px; }
+      .score-muted { color: var(--slate-500); font-weight: 600; }
+      .pct-pill { display: inline-block; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; }
+
+      .section-sub-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; margin-bottom: 8px; }
+      .section-sub-title { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--navy-950); font-size: 13px; }
+      .section-sub-title .dot { width: 3px; height: 12px; border-radius: 1.5px; background: var(--primary); }
+      .section-sub-title .dot.slate { background: var(--slate-400); }
+
+      .achv-cell-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+      .achv-mini-track { width: 74%; max-width: 52px; height: 3.5px; background: #e5e7eb; border-radius: 2px; overflow: hidden; }
+      .achv-mini-fill { height: 100%; border-radius: 2px; background: var(--primary); }
+      .achv-mini-fill.below { background: var(--slate-400); }
+
+      .q-chip-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+      .q-chip {
+        min-width: 35px; padding: 4px 5px; border-radius: 7px; text-align: center;
+        border: 1px solid var(--border-subtle); background: #ffffff;
+        display: flex; flex-direction: column; align-items: center;
+      }
+      .q-chip-num { font-size: 10px; font-weight: 700; color: var(--slate-500); }
+      .q-chip-mark { font-size: 11.5px; font-weight: 800; }
+      .q-chip.st-full { background: #eff6ff; border-color: #bfdbfe; } .q-chip.st-full .q-chip-mark { color: #1d4ed8; }
+      .q-chip.st-partial { background: #fffbeb; border-color: #fde68a; } .q-chip.st-partial .q-chip-mark { color: #b45309; }
+      .q-chip.st-zero { background: #fef2f2; border-color: #fecaca; } .q-chip.st-zero .q-chip-mark { color: #dc2626; }
+      .q-chip.st-empty { background: #f9fafb; border-color: #e5e7eb; } .q-chip.st-empty .q-chip-mark { color: #9ca3af; }
+      .q-status-pill { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 800; }
+      .q-status-pill.st-full { background: #eff6ff; color: #1d4ed8; }
+      .q-status-pill.st-partial { background: #fffbeb; color: #b45309; }
+      .q-status-pill.st-zero { background: #fef2f2; color: #dc2626; }
+
+      .radar-box { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; text-align: center; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; }
+      .radar-title { background: var(--bg-subtle); color: var(--navy-950); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+      .radar-chart-container { width: 100%; height: 198px; }
+      .dist-chart-container { width: 100%; height: 198px; }
+      .chart-note { font-size: 10.5px; color: var(--slate-500); margin-top: 4px; font-weight: 600; }
+
+      .empty-state {
+        text-align: center; padding: 48px 20px; color: var(--slate-500); font-weight: 600; font-size: 13.5px;
+        background: var(--bg-subtle); border: 1px dashed var(--border-control); border-radius: 10px; line-height: 1.6;
+      }
+
+      /* 담당 선생님 총평 (편집기 + 학생별 진급판정 연동 + 인쇄 전용 미러) */
+      .tr-cmt-card {
+        margin-top: 10px; padding: 13px 16px; border-radius: 10px;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #cbd5e1; border-left: 4px solid #1d4ed8;
+      }
+      .tr-cmt-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid #e2e8f0;
+      }
+      .tr-cmt-title { font-size: 13px; font-weight: 800; color: var(--navy-950); display: inline-flex; align-items: center; gap: 6px; }
+      .tr-cmt-author {
+        display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 11px; font-weight: 800;
+      }
+      .tr-cmt-controls { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .tr-cmt-judge-wrap {
+        display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: var(--slate-600);
+        background: #f8fafc; border: 1px solid var(--border-control); border-radius: 7px; padding: 0 5px 0 8px; height: 29px;
+      }
+      .tr-cmt-judge-sel {
+        border: none; background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 800;
+        color: var(--navy-950); cursor: pointer; outline: none; padding-right: 2px;
+      }
+      .tr-cmt-judge-wrap.is-pass { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+      .tr-cmt-judge-wrap.is-pass .tr-cmt-judge-sel { color: #047857; }
+      .tr-cmt-judge-wrap.is-retake { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+      .tr-cmt-judge-wrap.is-retake .tr-cmt-judge-sel { color: #b45309; }
+      .tr-cmt-status { font-size: 11.5px; font-weight: 700; color: var(--slate-500); }
+      .tr-cmt-status.saved { color: #059669; }
+      .tr-cmt-status.saving { color: #2563eb; }
+      .tr-cmt-status.err { color: #dc2626; }
+      .tr-cmt-btn {
+        height: 29px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border-control);
+        background: #ffffff; color: var(--slate-600); font-size: 11.5px; font-weight: 800; font-family: inherit; cursor: pointer;
+      }
+      .tr-cmt-btn:hover { background: var(--bg-subtle); color: var(--navy-950); }
+      .tr-cmt-btn.primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+      .tr-cmt-btn.primary:hover { background: var(--primary-dark); }
+      .tr-cmt-btn.draft { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+      .tr-cmt-textarea {
+        width: 100%; min-height: 76px; padding: 9px 12px; border-radius: 8px;
+        border: 1px solid #cbd5e1; background: #ffffff; color: var(--navy-950);
+        font-family: inherit; font-size: 13px; line-height: 1.62; resize: vertical;
+      }
+      .tr-cmt-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+      .tr-cmt-print-mirror {
+        display: none; font-size: 12.5px; line-height: 1.65; color: #1f2937;
+        font-weight: 500; white-space: pre-wrap; word-break: keep-all;
+      }
+      .tr-cmt-print-only-body {
+        font-size: 12.5px; line-height: 1.65; color: #1f2937;
+        font-weight: 500; white-space: pre-wrap; word-break: keep-all;
+      }
+
+      /* [왼쪽 성적표] × [오른쪽 물리학 이수 체계도 트리 (268~288px 밸런스)] */
+      .tr-report-tree-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 268px;
+        gap: 16px;
+        align-items: start;
+      }
+      @media screen and (min-width: 1260px) {
+        .tr-report-tree-grid {
+          grid-template-columns: minmax(0, 1fr) 288px;
+          gap: 18px;
+        }
+      }
+      .tr-report-main { min-width: 0; }
+
+      /* 듀얼 테마 토큰: 기본 다크(Obsidian Console) / 화이트(Ceramic Console) */
+      .tr-tree-rail {
+        --ct-bg: linear-gradient(166deg, #0c1320 0%, #070b13 54%, #0c1424 100%);
+        --ct-border: rgba(148, 163, 184, 0.24);
+        --ct-border-strong: rgba(56, 189, 248, 0.42);
+        --ct-shadow: 0 20px 44px -16px rgba(2, 6, 23, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        --ct-divider: rgba(148, 163, 184, 0.16);
+        --ct-text: #f8fafc;
+        --ct-text-sub: #94a3b8;
+        --ct-text-dim: #64748b;
+        --ct-accent: #38bdf8;
+        --ct-accent-soft: rgba(56, 189, 248, 0.14);
+        --ct-pass: #34d399;
+        --ct-pass-bg: rgba(16, 185, 129, 0.12);
+        --ct-pass-bd: rgba(52, 211, 153, 0.36);
+        --ct-retake: #fbbf24;
+        --ct-retake-bg: rgba(245, 158, 11, 0.12);
+        --ct-retake-bd: rgba(251, 191, 36, 0.38);
+        --ct-next: #38bdf8;
+        --ct-next-bg: rgba(56, 189, 248, 0.13);
+        --ct-next-bd: rgba(56, 189, 248, 0.40);
+        --ct-muted-bg: rgba(30, 41, 59, 0.65);
+        --ct-muted-bd: rgba(100, 116, 139, 0.28);
+        --ct-ctrl-bg: rgba(15, 23, 42, 0.78);
+        --ct-seg-bg: rgba(2, 6, 23, 0.62);
+        --ct-seg-act-bg: rgba(56, 189, 248, 0.20);
+        --ct-seg-act-fg: #e0f2fe;
+        --ct-canvas-bg: #050911;
+        --ct-canvas-glow: radial-gradient(ellipse at 50% 14%, rgba(56, 189, 248, 0.12), transparent 64%);
+        --ct-grid-line: rgba(148, 163, 184, 0.085);
+        --ct-node-bg: linear-gradient(180deg, rgba(22, 32, 50, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%);
+        --ct-node-hover-bg: linear-gradient(180deg, rgba(30, 43, 66, 0.96) 0%, rgba(15, 23, 40, 0.99) 100%);
+        --ct-node-bd: rgba(148, 163, 184, 0.22);
+        --ct-node-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        --ct-hex-core: #0a101d;
+        --ct-hex-dim-bd: #334155;
+        --ct-hex-dim-fg: #64748b;
+        --ct-reticle: #7dd3fc;
+        --ct-detail-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(9, 14, 26, 0.95) 100%);
+        --ct-chip-bg: rgba(56, 189, 248, 0.13);
+        --ct-chip-fg: #bae6fd;
+        --ct-chip-bd: rgba(56, 189, 248, 0.30);
+        --ct-gauge-track: rgba(148, 163, 184, 0.18);
+        --ct-gauge-cut: #f8fafc;
+
+        position: sticky;
+        top: 12px;
+        background: var(--ct-bg);
+        border: 1px solid var(--ct-border);
+        border-radius: 6px;
+        padding: 10px 10px 11px;
+        box-shadow: var(--ct-shadow);
+        color: var(--ct-text);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        overflow: hidden;
+        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      }
+      /* 콘솔 HUD 상단 광학 라이트바 + 하단 모서리 프레임 장식 */
+      .tr-tree-rail::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 2px;
+        background: linear-gradient(90deg, transparent 0%, var(--ct-accent) 26%, var(--ct-pass) 74%, transparent 100%);
+        opacity: 0.9;
+        pointer-events: none;
+      }
+      .tr-tree-rail::after {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        pointer-events: none;
+        background:
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top left / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top left / 1.5px 10px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top right / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top right / 1.5px 10px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom left / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom left / 1.5px 10px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom right / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom right / 1.5px 10px no-repeat;
+        opacity: 0.72;
+      }
+
+      /* 화이트 테마 (Ceramic Console — PS5 Alabaster / Precision Schematic) */
+      .tr-tree-rail[data-theme="light"] {
+        --ct-bg: linear-gradient(168deg, #ffffff 0%, #f8fafc 58%, #f1f5f9 100%);
+        --ct-border: #cbd5e1;
+        --ct-border-strong: rgba(37, 99, 235, 0.44);
+        --ct-shadow: 0 14px 30px -16px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+        --ct-divider: #e2e8f0;
+        --ct-text: #0f172a;
+        --ct-text-sub: #475569;
+        --ct-text-dim: #64748b;
+        --ct-accent: #2563eb;
+        --ct-accent-soft: rgba(37, 99, 235, 0.11);
+        --ct-pass: #059669;
+        --ct-pass-bg: #ecfdf5;
+        --ct-pass-bd: #6ee7b7;
+        --ct-retake: #d97706;
+        --ct-retake-bg: #fffbeb;
+        --ct-retake-bd: #fcd34d;
+        --ct-next: #2563eb;
+        --ct-next-bg: #eff6ff;
+        --ct-next-bd: #93c5fd;
+        --ct-muted-bg: #f1f5f9;
+        --ct-muted-bd: #cbd5e1;
+        --ct-ctrl-bg: #f1f5f9;
+        --ct-seg-bg: #e2e8f0;
+        --ct-seg-act-bg: #0f172a;
+        --ct-seg-act-fg: #ffffff;
+        --ct-canvas-bg: #ffffff;
+        --ct-canvas-glow: radial-gradient(ellipse at 50% 12%, rgba(37, 99, 235, 0.06), transparent 64%);
+        --ct-grid-line: rgba(15, 23, 42, 0.055);
+        --ct-node-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        --ct-node-hover-bg: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+        --ct-node-bd: #cbd5e1;
+        --ct-node-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.15), inset 0 1px 0 #ffffff;
+        --ct-hex-core: #ffffff;
+        --ct-hex-dim-bd: #cbd5e1;
+        --ct-hex-dim-fg: #94a3b8;
+        --ct-reticle: #1d4ed8;
+        --ct-detail-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        --ct-chip-bg: #eff6ff;
+        --ct-chip-fg: #1d4ed8;
+        --ct-chip-bd: #bfdbfe;
+        --ct-gauge-track: #e2e8f0;
+        --ct-gauge-cut: #0f172a;
+      }
+
+      .tr-tree-rail-inner {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      /* 1줄 밸런스 콘솔 헤더 (제목 + 판정 + 화이트/다크 전환 아이콘) */
+      .tr-tree-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding-bottom: 7px;
+        border-bottom: 1px solid var(--ct-divider);
+      }
+      .tr-tree-head-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .tr-tree-bar {
+        width: 3px; height: 17px;
+        background: linear-gradient(180deg, var(--ct-accent) 0%, var(--ct-pass) 100%);
+        flex-shrink: 0;
+      }
+      .tr-tree-title {
+        font-size: 13px; font-weight: 800; color: var(--ct-text); letter-spacing: -0.025em;
+        line-height: 1.15; white-space: nowrap;
+      }
+      .tr-tree-head-right {
+        display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      }
+      .tr-tree-theme-icon {
+        width: 23px; height: 22px; padding: 0; border-radius: 3px;
+        border: 1px solid var(--ct-divider); background: var(--ct-seg-bg); color: var(--ct-text);
+        font-size: 11.5px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        transition: all 0.14s ease;
+      }
+      .tr-tree-theme-icon:hover { border-color: var(--ct-accent); }
+
+      .tr-tree-verdict {
+        padding: 2.5px 7px; border-radius: 3px; font-size: 10px; font-weight: 800;
+        letter-spacing: -0.01em; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent;
+      }
+      .tr-tree-verdict.pass { background: var(--ct-pass-bg); color: var(--ct-pass); border-color: var(--ct-pass-bd); }
+      .tr-tree-verdict.retake { background: var(--ct-retake-bg); color: var(--ct-retake); border-color: var(--ct-retake-bd); }
+      .tr-tree-verdict.muted { background: var(--ct-muted-bg); color: var(--ct-text-sub); border-color: var(--ct-muted-bd); }
+
+      /* 콘솔 판정 배너 + 점수 vs 기준선 정밀 게이지 */
+      .tr-tree-decision {
+        position: relative;
+        border-radius: 4px;
+        padding: 7.5px 9px;
+        font-size: 10.5px;
+        line-height: 1.38;
+        border: 1px solid var(--ct-divider);
+        border-left-width: 3px;
+        background: var(--ct-ctrl-bg);
+      }
+      .tr-tree-decision.pass { background: var(--ct-pass-bg); border-color: var(--ct-pass-bd); border-left-color: var(--ct-pass); }
+      .tr-tree-decision.retake { background: var(--ct-retake-bg); border-color: var(--ct-retake-bd); border-left-color: var(--ct-retake); }
+      .tr-tree-decision.muted { background: var(--ct-muted-bg); border-color: var(--ct-muted-bd); border-left-color: var(--ct-text-dim); }
+      .tr-tree-dec-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 5px;
+        font-size: 10.5px; font-weight: 700; color: var(--ct-text-sub);
+      }
+      .tr-tree-dec-top strong { color: var(--ct-text); font-weight: 800; }
+      .tr-tree-dec-score { font-size: 10px; font-weight: 800; color: var(--ct-text); letter-spacing: -0.02em; white-space: nowrap; }
+      .tr-tree-dec-main { font-size: 11px; font-weight: 800; margin-top: 2.5px; word-break: keep-all; letter-spacing: -0.02em; }
+      .tr-tree-decision.pass .tr-tree-dec-main { color: var(--ct-pass); }
+      .tr-tree-decision.retake .tr-tree-dec-main { color: var(--ct-retake); }
+      .tr-tree-decision.muted .tr-tree-dec-main { color: var(--ct-text-sub); }
+
+      .tr-tree-gauge-wrap { margin-top: 5.5px; }
+      .tr-tree-gauge-track {
+        position: relative;
+        height: 5.5px;
+        border-radius: 2px;
+        background: var(--ct-gauge-track);
+        overflow: visible;
+      }
+      .tr-tree-gauge-fill {
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .tr-tree-gauge-fill.pass { background: linear-gradient(90deg, var(--ct-accent) 0%, var(--ct-pass) 100%); box-shadow: 0 0 6px var(--ct-pass-bd); }
+      .tr-tree-gauge-fill.retake { background: linear-gradient(90deg, #f97316 0%, var(--ct-retake) 100%); box-shadow: 0 0 6px var(--ct-retake-bd); }
+      .tr-tree-gauge-fill.muted { background: var(--ct-text-dim); }
+      .tr-tree-gauge-cut {
+        position: absolute;
+        top: -2px;
+        bottom: -2px;
+        width: 2px;
+        background: var(--ct-gauge-cut);
+        border-radius: 1px;
+        box-shadow: 0 0 3px rgba(0, 0, 0, 0.25);
+      }
+
+      /* 물리학과 이수 체계도 콘솔 광학 캔버스 */
+      @keyframes trTreeFlow { to { stroke-dashoffset: -26; } }
+      @keyframes trTreePulse {
+        0% { transform: scale(0.92); opacity: 0.72; }
+        75% { transform: scale(1.22); opacity: 0; }
+        100% { transform: scale(1.22); opacity: 0; }
+      }
+      .tr-tree-path-live { stroke-dasharray: 6 5; animation: trTreeFlow 0.95s linear infinite; }
+      .tr-tree-canvas {
+        position: relative;
+        border: 1px solid var(--ct-divider);
+        border-radius: 5px;
+        background-color: var(--ct-canvas-bg);
+        background-image:
+          var(--ct-canvas-glow),
+          linear-gradient(to right, var(--ct-grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--ct-grid-line) 1px, transparent 1px);
+        background-size: 100% 100%, 16px 16px, 16px 16px;
+        padding: 9px 7px 10px;
+        overflow: hidden;
+      }
+      /* 캔버스 중앙 미세 광학 축선(물리학 좌표축 느낌) */
+      .tr-tree-canvas::before {
+        content: "";
+        position: absolute;
+        top: 6px; bottom: 6px; left: 50%; width: 1px;
+        background: linear-gradient(180deg, transparent 0%, var(--ct-divider) 18%, var(--ct-divider) 82%, transparent 100%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .tr-tree-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+      .tr-tree-layers { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 15px; }
+      .tr-tree-step-hdr {
+        display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 4px;
+      }
+      .tr-tree-step-line { flex: 1; height: 1px; background: var(--ct-divider); max-width: 36px; }
+      .tr-tree-step-lbl {
+        font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--ct-text-sub);
+        text-align: center; white-space: nowrap;
+      }
+      .tr-tree-row-1 { max-width: 152px; margin: 0 auto; }
+      .tr-tree-row-branch { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 8px; align-items: center; }
+      .tr-tree-col-reg { display: flex; flex-direction: column; gap: 15px; }
+      .tr-tree-col-ft { display: flex; flex-direction: column; justify-content: center; }
+      .tr-tree-row-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .tr-tree-node-sub { font-size: 8.5px; color: var(--ct-text-sub); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+
+      /* AAA 콘솔 과정 노드 카드 (1줄 [엠블럼+과목명] + 1줄 [상태 배지]) */
+      .tr-tree-node {
+        position: relative;
+        width: 100%;
+        background: var(--ct-node-bg);
+        border: 1px solid var(--ct-node-bd);
+        border-radius: 4px;
+        padding: 7px 5px 6px;
+        text-align: center;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3.5px;
+        box-shadow: var(--ct-node-shadow);
+        transition: transform 0.15s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+      }
+      .tr-tree-node::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 8px; right: 8px; height: 2px;
+        background: var(--node-accent, var(--ct-node-bd));
+        opacity: 0.92;
+        border-radius: 0 0 2px 2px;
+      }
+      .tr-tree-node:hover {
+        transform: translateY(-1.5px);
+        background: var(--ct-node-hover-bg);
+      }
+      .tr-tree-node.is-upcoming { opacity: 0.48; }
+      .tr-tree-node.is-upcoming:hover { opacity: 0.88; }
+      .tr-tree-node.is-focused {
+        border-color: var(--ct-reticle) !important;
+        box-shadow: 0 0 0 1px var(--ct-reticle), 0 7px 16px -8px var(--node-glow, rgba(37, 99, 235, 0.35));
+      }
+      /* 콘솔 커서 포커스 4코너 리티클 브래킷 */
+      .tr-tree-node.is-focused::after {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        pointer-events: none;
+        background:
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top left / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top left / 1.8px 6.5px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top right / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top right / 1.8px 6.5px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom left / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom left / 1.8px 6.5px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom right / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom right / 1.8px 6.5px no-repeat;
+      }
+
+      .tr-tree-node-main { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 1px; }
+      .tr-tree-hex-wrap { position: relative; width: 22px; height: 22px; flex-shrink: 0; }
+      .tr-tree-hex {
+        clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+        width: 100%; height: 100%; padding: 1.5px; display: flex; align-items: center; justify-content: center;
+      }
+      .tr-tree-hex-inner {
+        clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+        width: 100%; height: 100%; background: var(--ct-hex-core); display: flex; align-items: center; justify-content: center;
+      }
+      .tr-tree-hex-inner svg { width: 13px !important; height: 13px !important; }
+      .tr-tree-hex-pulse {
+        clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+        position: absolute; inset: 0; animation: trTreePulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .tr-tree-node-name { font-size: 11.5px; font-weight: 800; color: var(--ct-text); line-height: 1.15; white-space: nowrap; letter-spacing: -0.03em; }
+      .tr-tree-pill {
+        padding: 2px 6px; border-radius: 3px; font-size: 9.5px; font-weight: 800;
+        border: 1px solid var(--ct-divider); line-height: 1.08; white-space: nowrap; letter-spacing: -0.02em;
+      }
+      .tr-tree-pill.st-completed { background: var(--ct-pass-bg); color: var(--ct-pass); border-color: var(--ct-pass-bd); }
+      .tr-tree-pill.st-current_pass { background: var(--ct-pass-bg); color: var(--ct-pass); border-color: var(--ct-pass-bd); }
+      .tr-tree-pill.st-current_retake { background: var(--ct-retake-bg); color: var(--ct-retake); border-color: var(--ct-retake-bd); }
+      .tr-tree-pill.st-next_available { background: var(--ct-next-bg); color: var(--ct-next); border-color: var(--ct-next-bd); }
+      .tr-tree-pill.st-upcoming { background: var(--ct-muted-bg); color: var(--ct-text-dim); border-color: var(--ct-muted-bd); }
+
+      .tr-tree-legend {
+        display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap;
+        font-size: 9.5px; font-weight: 700; color: var(--ct-text-sub); padding: 0 3px;
+      }
+      .tr-tree-leg-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .tr-tree-dot { width: 6px; height: 6px; transform: rotate(45deg); display: inline-block; flex-shrink: 0; }
+
+      .tr-tree-detail {
+        background: var(--ct-detail-bg); border: 1px solid var(--ct-divider); border-left: 3px solid var(--ct-accent);
+        border-radius: 4px; padding: 7.5px 9px; font-size: 10.5px; color: var(--ct-text-sub); line-height: 1.42;
+        display: flex; flex-direction: column; gap: 3px; word-break: keep-all;
+      }
+      .tr-tree-detail-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 5px;
+        padding-bottom: 4px; border-bottom: 1px solid var(--ct-divider); font-weight: 800; font-size: 11px;
+      }
+      .tr-tree-detail-desc {
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .tr-tree-detail-k { color: var(--ct-text); font-weight: 800; }
+      .tr-tree-unit-chip {
+        display: inline-block; padding: 1.5px 5.5px; border-radius: 3px;
+        background: var(--ct-chip-bg); color: var(--ct-chip-fg); border: 1px solid var(--ct-chip-bd);
+        font-size: 9.5px; font-weight: 800; margin-right: 3px; margin-top: 2px;
+      }
+      .tr-tree-cfg-link {
+        display: flex; align-items: center; justify-content: space-between; gap: 5px;
+        padding: 4.5px 8px; border-radius: 3px; border: 1px dashed var(--ct-divider);
+        font-size: 9.5px; font-weight: 700; color: var(--ct-text-sub); text-decoration: none;
+        transition: border-color 0.14s ease, color 0.14s ease;
+      }
+      .tr-tree-cfg-link:hover { border-color: var(--ct-accent); color: var(--ct-text); }
+      tr.is-linked-unit td { background: #eff6ff !important; }
+      .linked-unit-tag {
+        display: inline-block; margin-left: 4px; padding: 1px 4px; border-radius: 4px;
+        background: #dbeafe; color: #1d4ed8; font-size: 9.5px; font-weight: 800; vertical-align: middle;
+      }
+
+      /* 일괄 인쇄 전용 컨테이너 (화면에서는 오프스크린 렌더링으로 SVG 연결선 치수 측정 보장) */
+      #batchPrintRoot { display: none; width: 100%; }
+      body.batch-printing #batchPrintRoot {
+        display: block; position: fixed; left: -99999px; top: 0; width: 1020px;
+        visibility: hidden; pointer-events: none;
+      }
+      .batch-page { page-break-after: always; break-after: page; padding: 6px 0 12px; }
+      .batch-page:last-child { page-break-after: auto; break-after: auto; }
+
+      @media screen and (max-width: 1120px) {
+        .dashboard-top-header { flex-wrap: wrap; gap: 8px; }
+        .filter-box {
+          grid-template-columns: 110px minmax(160px, 1.4fr) 92px minmax(110px, 1fr);
+        }
+        #selStudent { grid-column: span 2; }
+      }
+      @media screen and (max-width: 820px) {
+        .tr-charts-row { grid-template-columns: 1fr; }
+      }
+      @media screen and (max-width: 720px) {
+        .filter-box { grid-template-columns: 1fr 1fr; }
+        #selStudent { grid-column: span 2; }
+        .tr-report-tree-grid { grid-template-columns: 1fr; }
+        .tr-tree-rail { position: static; }
+      }
+      /* ===== 물리학 로드맵 · 과정별 12주 수강계획표 팝업 모달 ===== */
+      .tr-syl-backdrop {
+        display: none; position: fixed; inset: 0; z-index: 9500;
+        background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px);
+        align-items: center; justify-content: center; padding: 18px;
+      }
+      .tr-syl-backdrop.is-open { display: flex; }
+      .tr-syl-modal {
+        width: min(680px, 100%); max-height: calc(100vh - 36px);
+        background: #ffffff; border-radius: 16px; border: 1px solid #cbd5e1;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        display: flex; flex-direction: column; overflow: hidden;
+        animation: trSylPop 0.16s ease-out;
+      }
+      @keyframes trSylPop {
+        from { opacity: 0; transform: translateY(10px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .tr-syl-top {
+        padding: 15px 18px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+      }
+      .tr-syl-tabs {
+        display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 11px;
+      }
+      .tr-syl-tab {
+        border: 1px solid #cbd5e1; background: #ffffff; color: #475569;
+        padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+        cursor: pointer; font-family: inherit; transition: all 0.13s ease;
+      }
+      .tr-syl-tab:hover { border-color: #2563eb; color: #1d4ed8; background: #eff6ff; }
+      .tr-syl-tab.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+      .tr-syl-hd-row {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      }
+      .tr-syl-title-wrap { display: flex; flex-direction: column; gap: 4px; }
+      .tr-syl-kicker {
+        font-size: 11px; font-weight: 800; color: #2563eb; letter-spacing: 0.02em;
+      }
+      .tr-syl-title {
+        margin: 0; font-size: 18px; font-weight: 900; color: #0f172a; line-height: 1.25;
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .tr-syl-st-badge {
+        font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      }
+      .tr-syl-close {
+        width: 32px; height: 32px; border-radius: 8px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #475569; font-size: 16px; font-weight: 800;
+        cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .tr-syl-close:hover { background: #f1f5f9; color: #0f172a; }
+      .tr-syl-meta-strip {
+        display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+      }
+      .tr-syl-meta-pill {
+        display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+        border-radius: 7px; background: #ffffff; border: 1px solid #dbeafe;
+        font-size: 12px; font-weight: 700; color: #1e293b;
+      }
+      .tr-syl-body {
+        padding: 14px 18px 18px; overflow-y: auto; flex: 1;
+      }
+      .tr-syl-table {
+        width: 100%; border-collapse: collapse; font-size: 12.5px; background: #ffffff;
+        border: 1.5px solid #334155;
+      }
+      .tr-syl-table th, .tr-syl-table td {
+        border: 1px solid #cbd5e1; padding: 7px 10px; text-align: center; line-height: 1.45;
+      }
+      .tr-syl-table th {
+        background: #f1f5f9; color: #0f172a; font-weight: 800; font-size: 12px;
+      }
+      .tr-syl-table td.syl-topic {
+        text-align: left; font-weight: 700; color: #0f172a; padding-left: 12px;
+      }
+      .tr-syl-table td.syl-part {
+        background: #f8fafc; font-weight: 800; color: #1d4ed8; font-size: 11.5px; width: 118px;
+      }
+      .tr-syl-table tr.is-holiday td {
+        background: #e2e8f0; color: #475569; font-weight: 800;
+      }
+      .tr-syl-notes {
+        margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+        background: #f8fafc; border: 1px solid #e2e8f0;
+        font-size: 11.5px; color: #475569; line-height: 1.6; text-align: right;
+      }
+      @media print {
+        .tr-syl-backdrop { display: none !important; }
+        body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .report-container { box-shadow: none; border: none; padding: 6px; max-width: 100%; }
+        .dashboard-top-header, .filter-box, .top-popover-menu, .no-print { display: none !important; }
+        .tr-cmt-card.is-empty-cmt { display: none !important; }
+        .tr-cmt-print-mirror { display: block !important; }
+        .tr-report-tree-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) 250px !important; gap: 12px !important; }
+        .tr-tree-rail {
+          position: static !important; padding: 8px 8px !important; box-shadow: none !important;
+          --ct-bg: #ffffff; --ct-border: #cbd5e1; --ct-border-strong: rgba(37, 99, 235, 0.44);
+          --ct-divider: #e2e8f0; --ct-text: #0f172a; --ct-text-sub: #475569; --ct-text-dim: #64748b;
+          --ct-accent: #2563eb; --ct-accent-soft: rgba(37, 99, 235, 0.11);
+          --ct-pass: #059669; --ct-pass-bg: #ecfdf5; --ct-pass-bd: #6ee7b7;
+          --ct-retake: #d97706; --ct-retake-bg: #fffbeb; --ct-retake-bd: #fcd34d;
+          --ct-next: #2563eb; --ct-next-bg: #eff6ff; --ct-next-bd: #93c5fd;
+          --ct-muted-bg: #f1f5f9; --ct-muted-bd: #cbd5e1; --ct-canvas-bg: #ffffff;
+          --ct-canvas-glow: none; --ct-grid-line: rgba(15, 23, 42, 0.05);
+          --ct-node-bg: #ffffff; --ct-node-bd: #cbd5e1; --ct-node-shadow: none;
+          --ct-hex-core: #ffffff; --ct-hex-dim-bd: #cbd5e1; --ct-hex-dim-fg: #94a3b8;
+          --ct-gauge-track: #e2e8f0; --ct-gauge-cut: #0f172a;
+        }
+        .tr-charts-row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important; gap: 10px !important; margin-bottom: 10px !important; }
+        .tr-charts-row.is-batch { grid-template-columns: 1fr !important; }
+        .radar-chart-container, .dist-chart-container { height: 185px !important; }
+        body.batch-printing #dashboard { display: none !important; }
+        body.batch-printing #batchPrintRoot {
+          display: block !important; position: static !important; left: auto !important;
+          width: 100% !important; visibility: visible !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loadingOverlay">
+      <div class="cms-hud-card">
+        <div class="cms-hud-top">
+          <div class="cms-hud-left">
+            <svg class="cms-hud-ring" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="22 57"/>
+              <circle cx="12" cy="12" r="9" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-dasharray="19 57" stroke-dashoffset="-20"/>
+            </svg>
+            <span class="cms-hud-badge">교사용</span>
+            <div class="loading-text" id="loadingText">과학 시험 데이터를 불러오는 중입니다...</div>
+          </div>
+          <div class="progress-text" id="progressText">0%</div>
+        </div>
+        <div class="progress-container"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+
+    <div class="boot-card" id="bootCard">학생별 성적조회 화면으로 전환 중입니다...</div>
+
+    <!-- 물리학 로드맵 과정별 12주 수강계획표 팝업 모달 -->
+    <div class="tr-syl-backdrop no-print" id="trSyllabusModal" onclick="closeTrSyllabusModal_()">
+      <div class="tr-syl-modal" onclick="event.stopPropagation()">
+        <div class="tr-syl-top">
+          <div class="tr-syl-tabs" id="trSylTabs"></div>
+          <div class="tr-syl-hd-row">
+            <div class="tr-syl-title-wrap">
+              <div class="tr-syl-kicker" id="trSylKicker">2026년 12월분기 주말과학 수강계획서</div>
+              <h3 class="tr-syl-title" id="trSylTitle">고등물리학(상)</h3>
+            </div>
+            <button type="button" class="tr-syl-close" title="닫기 (ESC)" onclick="closeTrSyllabusModal_()">✕</button>
+          </div>
+          <div class="tr-syl-meta-strip" id="trSylMetaStrip"></div>
+        </div>
+        <div class="tr-syl-body" id="trSylBody"></div>
+      </div>
+    </div>
+
+    <!-- 선생님 로그인 -->
+    <div class="login-container" id="loginBox">
+      <div class="brand-chip" id="brandChip">CMS 영재관 · 선생님용</div>
+      <div class="login-title">학생별 과학 성적조회</div>
+      <div class="login-subtitle">선생님 인증 후 학생별 리포트 확인 및 일괄 인쇄</div>
+      <div class="login-err" id="loginErr"></div>
+      <div class="input-group">
+        <label for="tName">선생님 성함</label>
+        <input type="text" id="tName" placeholder="예: 홍길동 선생님">
+      </div>
+      <div class="input-group">
+        <label for="tPw">선생님 비밀번호</label>
+        <input type="password" id="tPw" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doTeacherLogin()">
+      </div>
+      <button class="btn-login" onclick="doTeacherLogin()">접속하기</button>
+    </div>
+
+    <!-- 선생님 대시보드 -->
+    <div class="report-container" id="dashboard">
+      <div class="dashboard-top-header">
+        <div class="dashboard-top-left">
+          <h1 class="dashboard-main-title" id="dashMainTitle">CMS 영재관</h1>
+          <div class="mode-nav-pills">
+            <a class="mode-pill active" id="navTeacher" href="javascript:void(0)">학생별 조회</a>
+            <a class="mode-pill" id="navPivot" href="javascript:void(0)">피벗 · 문항분석</a>
+            <a class="mode-pill" id="navAttendance" href="javascript:void(0)">출석부 · 영상</a>
+            <a class="mode-pill" id="navManage" href="javascript:void(0)">반 · 학생 관리</a>
+            <a class="mode-pill" id="navInput" href="javascript:void(0)">성적 입력 · 설정</a>
+            <a class="mode-pill" id="navTestbank" href="javascript:void(0)">테스트 · 문제은행</a>
+          </div>
+        </div>
+        <div class="dashboard-top-right">
+          <button type="button" class="btn-preview-ghost" onclick="openCurrentStudentParentPreview()" title="현재 학생의 학부모 성적표 미리보기">📱 학부모 보기</button>
+          <div class="top-menu-wrap" id="printMenuWrap">
+            <div class="split-print-group">
+              <button type="button" class="btn-split-main" onclick="closeTopPopovers_(); window.print()" title="현재 학생 성적표 인쇄">🖨 인쇄</button>
+              <button type="button" class="btn-split-caret" id="btnPrintMenu" onclick="toggleTopPopover_('printActionMenu', event)" title="일괄 인쇄 옵션" aria-haspopup="true">▾</button>
+            </div>
+            <div class="top-popover-menu" id="printActionMenu">
+              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); window.print()"><span>🖨 현재 학생 인쇄</span><span class="top-pop-hint">A4 단건</span></button>
+              <button type="button" class="top-pop-item accent" onclick="closeTopPopovers_(); printAllStudentsInExam()"><span>📚 시험 전체 일괄 인쇄</span><span class="top-pop-hint">응시 전원</span></button>
+            </div>
+          </div>
+          <div class="top-menu-wrap" id="moreMenuWrap">
+            <button type="button" class="btn-more-icon" id="btnMoreMenu" onclick="toggleTopPopover_('moreActionMenu', event)" title="더보기 (새로고침 · 학부모 포털 · 로그아웃)" aria-haspopup="true">⋯</button>
+            <div class="top-popover-menu" id="moreActionMenu">
+              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); loadTeacherData(true)"><span>↻ 시트 새로고침</span><span class="top-pop-hint">최신화</span></button>
+              <a class="top-pop-item" id="navParent" href="javascript:void(0)" onclick="closeTopPopovers_()"><span>🔗 학부모 포털 전체</span><span class="top-pop-hint">미리보기</span></a>
+              <div class="top-pop-sep"></div>
+              <button type="button" class="top-pop-item danger" onclick="closeTopPopovers_(); doTeacherLogout()"><span>⎋ 로그아웃</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-box">
+        <select id="selQuarter" class="styled-select" onchange="onQuarterSelectChange()" title="분기 선택"><option value="">전체 분기</option></select>
+        <select id="selExam" class="styled-select" onchange="onExamSelectChange()" title="시험 선택"></select>
+        <select id="selGrade" class="styled-select" onchange="onFilterChange()" title="학년 필터"><option value="">전체 학년</option></select>
+        <select id="selSchool" class="styled-select" onchange="onFilterChange()" title="학교 필터"><option value="">전체 학교</option></select>
+        <select id="selStudent" class="styled-select" onchange="onStudentSelectChange()" title="학생 선택"></select>
+        <div class="stu-nav-group" title="학생 이동 (Alt+← / Alt+→)">
+          <button type="button" class="btn-stu-step" id="btnPrevStu" onclick="stepStudent(-1)" title="이전 학생 (Alt+←)">◀</button>
+          <span class="stu-pos-chip" id="stuPosChip">0 / 0</span>
+          <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" title="다음 학생 (Alt+→)">▶</button>
+        </div>
+        <div class="search-field-wrap">
+          <span class="search-field-icon">⌕</span>
+          <input type="text" id="txtSearch" class="styled-search" placeholder="이름·ERP 검색" oninput="onFilterChange()">
+        </div>
+      </div>
+
+      <div id="reportStage"></div>
+    </div>
+
+    <!-- 일괄 인쇄용 숨김 루트 -->
+    <div id="batchPrintRoot"></div>
+
+    <script>
+      Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+      Chart.defaults.color = "#64748b";
+
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const BASE_URL = "/router.html" || "";
+      let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
+
+      let teacherPwSession = "";
+      let teacherNameSession = "";
+      let allExams = [];
+      let allRosterClasses = [];
+      let rosterByPeriod = { items: [] };
+      let filteredStudents = [];
+      let currentExam = null;
+      let currentStuIdx = 0;
+      let activeCharts = [];
+      let trCmtTimer = null;
+      let trCmtDirty = false;
+      let trCmtActiveCtx = null; // { examName, stu }
+
+      // 물리학 교육과정 이수 체계도 상태 (선생님용 시범 적용 · 기본 화이트 바탕 · 기준/판정은 시트 설정 연동)
+      const TR_TREE_THEME_LS_KEY_ = "sci_tr_tree_theme_v2";
+      let trTreeTheme = "light";
+      let trTreeFocusedCourseId = "";
+      try {
+        const savedTheme = String(localStorage.getItem(TR_TREE_THEME_LS_KEY_) || "").trim();
+        if (savedTheme === "light" || savedTheme === "dark") trTreeTheme = savedTheme;
+      } catch (e) {}
+
+      const PHYSICS_COURSES_ = [
+        {
+          id: "step",
+          tierRank: 1,
+          stepShort: "01",
+          name: "STEP 물리",
+          fullTitle: "STEP 물리",
+          shortDuration: "토 10:00-12:30 · 12주",
+          duration: "토 10:00-12:30 (주 2.5h · 자체 교재)",
+          textbook: "자체 교재",
+          target: "중등과학 수료 후 고등 물리학 입문 학생",
+          curriculum: "힘과 평형·물체의 운동·뉴턴 1~3법칙·운동량·일과 에너지(1~6주), 전기력·전기장·소비전력·축전기·전자기 유도(7~12주)",
+          prereqText: "없음 (물리 입문)",
+          nextIds: ["phys_high", "phys_ft"],
+          displayUnits: ["힘·운동", "뉴턴·운동량", "일·에너지", "전기·축전기", "전자기유도"],
+          linkedUnits: ["돌림힘", "힘과평형", "힘의평형", "물체의운동", "뉴턴법칙", "운동량", "일과에너지", "역학적에너지", "전기력", "전기장", "소비전력", "축전기", "전자기유도"],
+          accent: "#2563eb",
+          accentDark: "#38bdf8",
+          accentSoft: "rgba(37, 99, 235, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><ellipse cx=\"18\" cy=\"18\" rx=\"13\" ry=\"5.3\" stroke=\"currentColor\" stroke-width=\"2.3\" transform=\"rotate(30 18 18)\"/><ellipse cx=\"18\" cy=\"18\" rx=\"13\" ry=\"5.3\" stroke=\"currentColor\" stroke-width=\"2.3\" transform=\"rotate(-30 18 18)\"/><circle cx=\"18\" cy=\"18\" r=\"3.4\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "phys_high",
+          tierRank: 2,
+          stepShort: "02-상",
+          name: "고등물리학(상)",
+          fullTitle: "고등물리학(상)",
+          shortDuration: "토 13:00-16:00 · 하이탑 1·2권",
+          duration: "토 13:00-16:00 (주 3h · 하이탑 물리학 1,2권+워크북)",
+          textbook: "하이탑 물리학 1,2권+워크북",
+          target: "STEP 물리 수료 학생 (정규 상편)",
+          curriculum: "하이탑 1권 힘과 에너지(평형·등가속도·운동량·역학적 에너지·열·열기관, 1~8주) 및 2권 전기(전기장·소비전력·축전기, 9~12주)",
+          prereqText: "STEP 물리 이수",
+          nextIds: ["phys_low"],
+          displayUnits: ["평형·등가속도", "운동량·에너지", "열역학·열기관", "전기장·전력", "축전기"],
+          linkedUnits: ["힘의평형", "평형과안정성", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "역학적에너지", "일과에너지", "열역학", "열기관", "전기력", "전기장", "저항의연결", "소비전력", "축전기"],
+          accent: "#0284c7",
+          accentDark: "#38bdf8",
+          accentSoft: "rgba(2, 132, 199, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M8 27H28\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M10 27L24 11\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M18.5 11H24V16.5\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"27\" r=\"2.4\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "phys_low",
+          tierRank: 3,
+          stepShort: "02-하",
+          name: "고등물리학(하)",
+          fullTitle: "고등물리학(하)",
+          shortDuration: "토 16:00-19:00 · 하이탑 2·3권",
+          duration: "토 16:00-19:00 (주 3h · 하이탑 물리학 2,3권+워크북)",
+          textbook: "하이탑 물리학 2,3권+워크북",
+          target: "고등물리학(상) 수료 학생 (정규 하편)",
+          curriculum: "하이탑 2권 자기(자성·전류 자기작용·전자기 유도, 1~4주) 및 3권 빛과 물질(간섭·굴절·이중성·스펙트럼·반도체·특수상대성이론, 5~12주)",
+          prereqText: "고등물리학(상) 이수",
+          nextIds: ["phys_adv", "creative"],
+          displayUnits: ["자성·자기작용", "전자기유도", "빛 간섭·굴절", "이중성·반도체", "상대성이론"],
+          linkedUnits: ["자성", "자기작용", "자기", "전자기유도", "파동", "빛의간섭", "빛의굴절", "이중성", "스펙트럼", "반도체", "상대성이론"],
+          accent: "#1d4ed8",
+          accentDark: "#60a5fa",
+          accentSoft: "rgba(29, 78, 216, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M6 29V7M6 29H30\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M9 11C12.5 26 17.5 26 21 17C23.5 11 26.5 11 29 19\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"15.2\" cy=\"22.8\" r=\"2.5\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "phys_ft",
+          tierRank: 3,
+          stepShort: "02-FT",
+          name: "물리학 FT",
+          fullTitle: "물리학 Fast-Track",
+          shortSub: "Fast-Track·4h",
+          shortDuration: "일 13:00-17:00 · 12주 압축",
+          duration: "일 13:00-17:00 (주 4h · 자체 교재)",
+          textbook: "자체 교재",
+          target: "STEP 물리 수료 후 1분기 압축 완성 희망 학생",
+          curriculum: "역학·운동량·에너지·열역학(1~5주), 전기·저항·전력·축전기·자성·전자기 유도(6~9주), 빛의 중첩·간섭·굴절(10~12주) 압축 완주",
+          prereqText: "STEP 물리 이수",
+          nextIds: ["phys_adv", "creative"],
+          displayUnits: ["역학·열역학", "전기·저항·전력", "축전기·자성", "전자기유도", "빛 간섭·굴절"],
+          linkedUnits: ["힘의평형", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "역학적에너지", "열역학", "전기력", "저항의연결", "소비전력", "축전기", "자성", "전자기유도", "빛의간섭", "빛의굴절"],
+          accent: "#4f46e5",
+          accentDark: "#818cf8",
+          accentSoft: "rgba(99, 102, 241, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M4 18H32\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-dasharray=\"2.5 2.5\" opacity=\"0.55\"/><path d=\"M4 18C7 8 11 8 14 18C17 28 21 28 24 18C26.5 11 29.5 11 32 18\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+        },
+        {
+          id: "phys_adv",
+          tierRank: 4,
+          stepShort: "03-심화",
+          name: "물리학(심화)",
+          fullTitle: "물리학(심화)",
+          shortSub: "고등 선행 심화",
+          shortDuration: "고등 선행 심화 정규 과정",
+          duration: "고등 물리학 심화 정규 과정",
+          textbook: "심화 자체 교재",
+          target: "고등물리학(상·하) 또는 물리학 FT 수료 후 고등 물리학 선행을 깊이 탐구하려는 학생",
+          curriculum: "보존 법칙의 확장, 전자기장 정량 해석, 복합 계의 역학 분석 등 최상위권 고등 내신·수능·과고 물리 사고력을 완성합니다.",
+          prereqText: "고등물리학(하) 또는 물리학 FT",
+          nextIds: [],
+          displayUnits: ["복합역학", "보존법칙확장", "전자기장해석", "파동·광학심화"],
+          linkedUnits: ["운동량", "역학적에너지", "일과에너지", "전기력", "전기장", "전자기유도", "열역학", "상대성이론"],
+          accent: "#0f766e",
+          accentDark: "#2dd4bf",
+          accentSoft: "rgba(15, 118, 110, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><polygon points=\"18,5 30,27 6,27\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"20\" r=\"3.2\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "creative",
+          tierRank: 4,
+          stepShort: "03-창의",
+          name: "창의물리",
+          fullTitle: "창의물리(전자기·파동)",
+          shortSub: "전자기·파동",
+          shortDuration: "토 19:00-22:00 · 자체교재",
+          duration: "토 19:00-22:00 (주 3h · 자체 교재)",
+          textbook: "자체 교재",
+          target: "고등물리학(상·하) 또는 물리학 FT 수료 학생 (영재 탐구)",
+          curriculum: "전기·저항의 연결·직류 회로(1~4주), 자기 심화(5~6주), 파동·소리·빛의 합성(7~10주), 기하 광학 및 총괄평가(11~12주)",
+          prereqText: "고등물리학(하) 또는 물리학 FT",
+          nextIds: [],
+          displayUnits: ["전기·직류회로", "저항의연결", "자기 심화", "파동·소리·빛", "기하광학"],
+          linkedUnits: ["전기력", "전기장", "저항의연결", "직류회로", "소비전력", "자기", "전자기유도", "파동", "소리", "빛의합성", "기하광학"],
+          accent: "#7c3aed",
+          accentDark: "#a78bfa",
+          accentSoft: "rgba(124, 58, 237, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><circle cx=\"14\" cy=\"18\" r=\"5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"14\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.6\"/><circle cx=\"22\" cy=\"18\" r=\"5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"22\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.6\"/></svg>"
+        }
+      ];
+
+      const PHYSICS_SYLLABUS_BY_ID_ = {
+        step: {
+          quarterTitle: "2026년 12월분기 STEP물리",
+          time: "토 10:00-12:30",
+          book: "자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "1", d: "12/5", t: "힘과 평형" },
+            { w: "2", d: "12/12", t: "물체의 운동" },
+            { w: "3", d: "12/19", t: "뉴턴 운동 법칙 제 1, 2법칙" },
+            { w: "4", d: "12/26", t: "뉴턴 운동 법칙 제 3법칙 + 운동량과 충격량" },
+            { w: "5", d: "1/2", t: "일과 에너지(1)" },
+            { w: "6", d: "1/9", t: "일과 에너지(2) + 역학 총괄" },
+            { w: "7", d: "1/16", t: "전기력" },
+            { w: "8", d: "1/23", t: "전기장과 전위" },
+            { w: "9", d: "1/30", t: "소비 전력" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "축전기" },
+            { w: "11", d: "2/20", t: "전자기 유도" },
+            { w: "12", d: "2/27", t: "총괄 평가 및 풀이" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**주간테스트 매주 진행, 클리닉 시간에 해당하는 영상은 제공되지 않음."
+          ]
+        },
+        phys_high: {
+          quarterTitle: "2026년 12월분기 고등물리학(상)",
+          time: "토 13:00-16:00",
+          book: "하이탑 물리학 1,2권+워크북",
+          teacher: "임초롱",
+          hasPartCol: true,
+          rows: [
+            { w: "1~3", d: "12/5 · 12/12 · 12/19", part: "하이탑 1권<br>\"힘과 에너지\"", partSpan: 6, t: "평형과 안정성 · 등가속도 운동" },
+            { w: "4", d: "12/26", t: "작용 반작용과 운동량 보존" },
+            { w: "5", d: "1/2", t: "역학적 에너지 보존" },
+            { w: "6", d: "1/9", t: "열과 에너지 보존" },
+            { w: "7", d: "1/16", t: "열기관과 열효율" },
+            { w: "8", d: "1/23", t: "역학 총괄 평가 및 마무리" },
+            { w: "9", d: "1/30", part: "하이탑 2권<br>\"전기\"", partSpan: 5, t: "전기장과 전위차" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "소비 전력" },
+            { w: "11", d: "2/20", t: "축전기의 활용" },
+            { w: "12", d: "2/27", t: "역학+전기 총괄 평가" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**누적범위로 매주 주간테스트 실시"
+          ]
+        },
+        phys_low: {
+          quarterTitle: "2026년 12월분기 고등물리학(하)",
+          time: "토 16:00-19:00",
+          book: "하이탑 물리학 2,3권+워크북",
+          teacher: "임초롱",
+          hasPartCol: true,
+          rows: [
+            { w: "1~2", d: "12/5 · 12/12", part: "하이탑 2권<br>\"자기\"", partSpan: 3, t: "물질의 자성" },
+            { w: "2~3", d: "12/12 · 12/19", t: "전류의 자기 작용" },
+            { w: "3~4", d: "12/19 · 12/26", t: "전자기 유도 (+중간평가)" },
+            { w: "5~6", d: "1/2 · 1/9", part: "하이탑 3권<br>\"빛과 물질\"", partSpan: 8, t: "빛의 중첩과 간섭" },
+            { w: "6~7", d: "1/9 · 1/16", t: "빛의 굴절" },
+            { w: "7~8", d: "1/16 · 1/23", t: "빛과 물질의 이중성 (+중간평가)" },
+            { w: "9", d: "1/30", t: "스펙트럼과 에너지 준위" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "에너지띠와 반도체" },
+            { w: "11", d: "2/20", t: "특수 상대성 이론" },
+            { w: "12", d: "2/27", t: "총괄 평가" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**매주 주간테스트 실시"
+          ]
+        },
+        phys_ft: {
+          quarterTitle: "2026년 12월분기 물리학Fast-Track",
+          time: "일 13:00-17:00",
+          book: "자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "1", d: "12/6", t: "역학 기초, 평형과 안정성" },
+            { w: "2", d: "12/13", t: "등가속도 운동" },
+            { w: "3", d: "12/20", t: "뉴턴 역학 법칙, 운동량 보존" },
+            { w: "4", d: "12/27", t: "역학적 에너지 보존" },
+            { w: "5", d: "1/3", t: "열역학 법칙" },
+            { w: "6", d: "1/10", t: "전기" },
+            { w: "7", d: "1/17", t: "저항의 연결, 소비 전력" },
+            { w: "8", d: "1/24", t: "축전기, 물질의 자성" },
+            { w: "9", d: "1/31", t: "전류의 자기 작용, 전자기 유도" },
+            { w: "-", d: "2/7", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/14", t: "빛의 중첩과 간섭" },
+            { w: "11", d: "2/21", t: "빛의 굴절" },
+            { w: "12", d: "2/28", t: "총괄 평가 및 해설, 마무리" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**매주 주간테스트 실시"
+          ]
+        },
+        phys_adv: {
+          quarterTitle: "물리학(심화) — 고등 선행 심화 과정",
+          time: "고등 선행 심화 정규",
+          book: "심화 자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "1~3", d: "1단계", t: "복합 역학 및 보존 법칙의 확장 (강체·충돌·비관성계)" },
+            { w: "4~6", d: "2단계", t: "열역학 심화 및 다체 에너지 해석" },
+            { w: "7~9", d: "3단계", t: "전자기장 정량 해석 · 복합 회로 · 전자기 유도 심화" },
+            { w: "10~12", d: "4단계", t: "파동·광학·현대물리 심화 및 총괄 평가" }
+          ],
+          notes: [
+            "*2026년 12월분기 별도 시간표 확정 시 주차별 상세 일자가 자동 업데이트됩니다.",
+            "**고등물리학(하) 또는 물리학 Fast-Track 수료 후 수강 권장"
+          ]
+        },
+        creative: {
+          quarterTitle: "2026년 12월분기 창의물리(전자기·파동)",
+          time: "토 19:00-22:00",
+          book: "자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "1~2", d: "12/5 · 12/12", t: "전기 + 문제풀이" },
+            { w: "3", d: "12/19", t: "저항의 연결" },
+            { w: "4", d: "12/26", t: "직류 회로" },
+            { w: "5", d: "1/2", t: "단원평가 + 자기(1)" },
+            { w: "6", d: "1/9", t: "자기(2)" },
+            { w: "7~8", d: "1/16 · 1/23", t: "파동 + 문제풀이" },
+            { w: "9", d: "1/30", t: "소리, 빛의 합성(1)" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "소리, 빛의 합성(2)" },
+            { w: "11~12", d: "2/20 · 2/27", t: "기하 광학 + 총괄평가" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**매주 주간테스트가 진행"
+          ]
+        }
+      };
+
+      const PHYSICS_EDGES_ = [
+        { from: "step", to: "phys_high" },
+        { from: "step", to: "phys_ft" },
+        { from: "phys_high", to: "phys_low" },
+        { from: "phys_low", to: "phys_adv" },
+        { from: "phys_low", to: "creative" },
+        { from: "phys_ft", to: "phys_adv" },
+        { from: "phys_ft", to: "creative" }
+      ];
+
+      const IN_SHELL = true === true;
+      function sciShellNav_(queryStr, shellPath) {
+        if (IN_SHELL) {
+          try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: String(queryStr || ""), shellPath: String(shellPath || "/") }, "*"); return true; } catch (_) {}
+        }
+        if (BASE_URL) {
+          const a = document.createElement("a");
+          a.href = BASE_URL + String(queryStr || "");
+          a.target = "_top";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); }, 80);
+        }
+        return false;
+      }
+
+      function initNavLinks_() {
+        if (!BASE_URL) return;
+        const map = [
+          ["navTeacher", "?mode=teacher", "/teacher/"],
+          ["navPivot", "?mode=pivot", "/pivot/"],
+          ["navAttendance", "?mode=attendance", "/att/"],
+          ["navManage", "?mode=manage", "/manage/"],
+          ["navInput", "?mode=input", "/input/"],
+          ["navTestbank", "?mode=testbank", "/bank/"],
+          ["navParent", "?preview=1", "/?preview=1"]
+        ];
+        map.forEach(function(it) {
+          const el = document.getElementById(it[0]);
+          if (!el) return;
+          el.href = BASE_URL + it[1];
+          if (IN_SHELL) {
+            el.addEventListener("click", function(ev) { ev.preventDefault(); sciShellNav_(it[1], it[2]); });
+          }
+        });
+      }
+      initNavLinks_();
+
+      function openCurrentStudentParentPreview() {
+        flushTeacherCommentNow_();
+        const stu = filteredStudents[currentStuIdx] || null;
+        if (!BASE_URL) { alert("웹앱 기본 주소를 확인할 수 없습니다."); return; }
+        const q = stu && stu.erp
+          ? ("?preview=1&erp=" + encodeURIComponent(stu.erp) + "&view=report")
+          : "?preview=1";
+        sciShellNav_(q, "/" + q);
+      }
+
+      function closeTopPopovers_() {
+        ["printActionMenu", "moreActionMenu"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el && el.classList) el.classList.remove("open");
+        });
+      }
+
+      function toggleTopPopover_(menuId, ev) {
+        if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+        const target = document.getElementById(menuId);
+        if (!target || !target.classList) return;
+        const willOpen = !target.classList.contains("open");
+        closeTopPopovers_();
+        if (willOpen) target.classList.add("open");
+      }
+
+      if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+        document.addEventListener("click", function() { closeTopPopovers_(); });
+        document.addEventListener("keydown", function(ev) {
+          if (!ev) return;
+          if (ev.key === "Escape") { closeTopPopovers_(); return; }
+          if (ev.altKey && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+            const ae = document.activeElement;
+            if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")) return;
+            ev.preventDefault();
+            stepStudent(ev.key === "ArrowLeft" ? -1 : 1);
+          }
+        });
+      }
+
+      function applyBrand_(cfg) {
+        if (cfg) appConfig = Object.assign(appConfig, cfg);
+        document.getElementById("brandChip").textContent = appConfig.centerName + " · 선생님용";
+        document.getElementById("dashMainTitle").textContent = appConfig.centerName || "CMS 영재관";
+      }
+      applyBrand_(appConfig);
+
+      let hudTimer = null, hudPct = 0;
+      function showHud(msg) {
+        clearInterval(hudTimer);
+        hudPct = 12;
+        document.getElementById("loadingText").textContent = msg || "로딩 중...";
+        document.getElementById("progressFill").style.width = "12%";
+        document.getElementById("progressText").textContent = "12%";
+        document.getElementById("loadingOverlay").style.display = "flex";
+        hudTimer = setInterval(function() {
+          if (hudPct < 88) {
+            hudPct += Math.max(1, Math.round((90 - hudPct) * 0.14));
+            document.getElementById("progressFill").style.width = hudPct + "%";
+            document.getElementById("progressText").textContent = hudPct + "%";
+          }
+        }, 120);
+      }
+      function hideHud(ok) {
+        clearInterval(hudTimer);
+        if (ok) {
+          document.getElementById("progressFill").style.width = "100%";
+          document.getElementById("progressText").textContent = "100%";
+          setTimeout(function() { document.getElementById("loadingOverlay").style.display = "none"; }, 160);
+        } else {
+          document.getElementById("loadingOverlay").style.display = "none";
+        }
+      }
+
+      function escHtml_(s) {
+        return String(s === undefined || s === null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function formatGrade_(g) {
+        const s = String(g || "").trim();
+        return s ? (/학년$/.test(s) ? s : s + "학년") : "-";
+      }
+
+      const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
+      const TEACHER_BUNDLE_SS_KEY_ = "sci_teacher_bundle_v2";
+      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+
+      function saveTeacherAuth_(pw, name) {
+        try {
+          sessionStorage.setItem("sci_teacher_pw", pw);
+          sessionStorage.setItem("sci_teacher_name", name || "선생님");
+        } catch (e) {}
+        try {
+          localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() }));
+        } catch (e) {}
+      }
+
+      function readSavedTeacherAuth_() {
+        try {
+          const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
+          if (raw) {
+            const obj = JSON.parse(raw);
+            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
+              return { pw: obj.pw, name: obj.name || "선생님" };
+            }
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function clearTeacherAuth_() {
+        try {
+          sessionStorage.removeItem("sci_teacher_pw");
+          sessionStorage.removeItem("sci_teacher_name");
+          sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_);
+        } catch (e) {}
+        try { localStorage.removeItem(TEACHER_AUTH_LS_KEY_); } catch (e) {}
+      }
+
+      function saveBundleCache_(res) {
+        try {
+          sessionStorage.setItem(TEACHER_BUNDLE_SS_KEY_, JSON.stringify({ ts: Date.now(), res: res }));
+        } catch (e) {}
+      }
+
+      function readBundleCache_() {
+        try {
+          const raw = sessionStorage.getItem(TEACHER_BUNDLE_SS_KEY_);
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (obj && obj.res && obj.res.success && (Date.now() - (obj.ts || 0)) < 90000) return obj;
+        } catch (e) {}
+        return null;
+      }
+
+      function applyBundleResponse_(res, keepStuErp) {
+        applyBrand_(res.config);
+        allExams = Array.isArray(res.exams) ? res.exams : [];
+        allRosterClasses = Array.isArray(res.rosterClasses) ? res.rosterClasses : [];
+        rosterByPeriod = (res.rosterByPeriod && Array.isArray(res.rosterByPeriod.items))
+          ? res.rosterByPeriod
+          : { items: [] };
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        populateExams_(keepStuErp);
+      }
+
+      function doTeacherLogin() {
+        const errBox = document.getElementById("loginErr");
+        errBox.style.display = "none";
+        const name = document.getElementById("tName").value.trim() || "선생님";
+        const pw = document.getElementById("tPw").value.trim();
+        if (!pw) {
+          errBox.textContent = "선생님 비밀번호를 입력해주세요.";
+          errBox.style.display = "block";
+          return;
+        }
+        showHud("선생님 인증 및 시험 데이터를 불러오는 중입니다...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              hideHud(false);
+              errBox.textContent = (res && res.msg) || "인증에 실패했습니다.";
+              errBox.style.display = "block";
+              return;
+            }
+            teacherNameSession = name;
+            teacherPwSession = pw;
+            saveTeacherAuth_(pw, name);
+            applyBrand_(res.config);
+            loadTeacherData(false);
+          })
+          .withFailureHandler(function(err) {
+            hideHud(false);
+            errBox.textContent = "서버 오류: " + (err && err.message ? err.message : err);
+            errBox.style.display = "block";
+          })
+          .verifyScienceTeacherLogin(name, pw, "선생님 성적조회");
+      }
+
+      function loadTeacherData(forceRefresh, silentBg) {
+        if (!silentBg) {
+          showHud(forceRefresh ? "시트 최신 성적 데이터를 다시 집계하는 중입니다..." : "전체 과학 시험 데이터를 분석하는 중입니다...");
+        }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              if (!silentBg) hideHud(false);
+              if (res && res.authError) {
+                doTeacherLogout();
+                return;
+              }
+              if (!silentBg) alert((res && res.msg) || "데이터를 불러오지 못했습니다.");
+              return;
+            }
+            saveBundleCache_(res);
+            // 백그라운드 동기화 시 선생님이 총평을 작성 중이면 화면을 덮어쓰지 않음
+            const isTypingCmt = silentBg && (trCmtDirty || (document.activeElement && document.activeElement.id === "trCmtTextarea"));
+            if (!isTypingCmt) {
+              const keepErp = (silentBg && filteredStudents[currentStuIdx]) ? filteredStudents[currentStuIdx].erp : "";
+              applyBundleResponse_(res, keepErp);
+            }
+            if (!silentBg) hideHud(true);
+          })
+          .withFailureHandler(function(err) {
+            if (!silentBg) {
+              hideHud(false);
+              document.getElementById("bootCard").style.display = "none";
+              alert("서버 오류: " + (err && err.message ? err.message : err));
+            }
+          })
+          .getScienceTeacherBundle(teacherPwSession, !!forceRefresh);
+      }
+
+      function doTeacherLogout() {
+        flushTeacherCommentNow_();
+        teacherPwSession = "";
+        clearTeacherAuth_();
+        document.getElementById("tPw").value = "";
+        document.getElementById("bootCard").style.display = "none";
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("loginBox").style.display = "block";
+      }
+
+      function getExamDisplayName_(ex) {
+        if (!ex) return "";
+        return (ex.meta && ex.meta.displayLabel) ? ex.meta.displayLabel : (ex.examName || "");
+      }
+
+      function parseQuarterOrder_(qStr) {
+        const m = String(qStr || "").match(/(\d+)/);
+        return m ? parseInt(m[1], 10) : 99;
+      }
+
+      function populateExams_(keepStuErp) {
+        const selQ = document.getElementById("selQuarter");
+        const prevQ = selQ ? selQ.value : "";
+        const prevExamName = currentExam ? currentExam.examName : "";
+
+        if (!allExams.length) {
+          if (selQ) selQ.innerHTML = "<option value=\"\">전체 분기</option>";
+          document.getElementById("selExam").innerHTML = "";
+          document.getElementById("reportStage").innerHTML =
+            "<div class=\"empty-state\">인식된 시험 시트가 없습니다.<br>구글 시트에 1~4행(대단원/소단원/문항번호/배점) 및 5행(ERP/이름/학교/학년) 형식으로 탭을 추가하세요.</div>";
+          return;
+        }
+
+        if (selQ) {
+          const qSeen = {};
+          const quarters = [];
+          allExams.forEach(function(ex) {
+            const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+            if (q && !qSeen[q]) { qSeen[q] = true; quarters.push(q); }
+          });
+          quarters.sort(function(a, b) { return parseQuarterOrder_(a) - parseQuarterOrder_(b) || a.localeCompare(b, "ko"); });
+          selQ.innerHTML = "<option value=\"\">전체 분기 (" + allExams.length + ")</option>" +
+            quarters.map(function(q) {
+              const cnt = allExams.filter(function(x) { return (x.meta && x.meta.quarter) === q; }).length;
+              return "<option value=\"" + escHtml_(q) + "\">" + escHtml_(q) + " (" + cnt + ")</option>";
+            }).join("");
+          selQ.value = (prevQ && quarters.indexOf(prevQ) !== -1) ? prevQ : "";
+        }
+        renderFilteredExamDropdown_(prevExamName, keepStuErp);
+      }
+
+      function renderFilteredExamDropdown_(preferExamName, keepStuErp) {
+        const sel = document.getElementById("selExam");
+        const selQ = document.getElementById("selQuarter");
+        const wantQ = selQ ? selQ.value : "";
+        sel.innerHTML = "";
+
+        const matched = [];
+        allExams.forEach(function(ex, idx) {
+          const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
+          if (wantQ && q !== wantQ) return;
+          matched.push({ ex: ex, idx: idx });
+        });
+
+        matched.forEach(function(item) {
+          const opt = document.createElement("option");
+          opt.value = String(item.idx);
+          opt.textContent = getExamDisplayName_(item.ex) + " (응시 " + item.ex.testedCount + "/" + item.ex.totalStudents + "명)";
+          sel.appendChild(opt);
+        });
+
+        if (matched.length > 0) {
+          let pick = matched[0].idx;
+          if (preferExamName) {
+            const hit = matched.find(function(m) { return m.ex.examName === preferExamName; });
+            if (hit) pick = hit.idx;
+          }
+          sel.value = String(pick);
+          onExamSelectChange(keepStuErp);
+        } else {
+          currentExam = null;
+          filteredStudents = [];
+          renderCurrentStudent_();
+        }
+      }
+
+      function onQuarterSelectChange() {
+        flushTeacherCommentNow_();
+        renderFilteredExamDropdown_(currentExam ? currentExam.examName : "", "");
+      }
+
+      function onExamSelectChange(keepStuErp) {
+        flushTeacherCommentNow_();
+        const idx = parseInt(document.getElementById("selExam").value, 10) || 0;
+        currentExam = allExams[idx] || null;
+        const selGrade = document.getElementById("selGrade");
+        const selSchool = document.getElementById("selSchool");
+        selGrade.innerHTML = "<option value=\"\">전체 학년</option>";
+        selSchool.innerHTML = "<option value=\"\">전체 학교</option>";
+        if (!currentExam) return;
+
+        const grades = [...new Set(currentExam.students.map(function(s) { return s.grade; }).filter(Boolean))].sort();
+        const schools = [...new Set(currentExam.students.map(function(s) { return s.school; }).filter(Boolean))].sort();
+        grades.forEach(function(g) {
+          const o = document.createElement("option");
+          o.value = g; o.textContent = formatGrade_(g);
+          selGrade.appendChild(o);
+        });
+        schools.forEach(function(sc) {
+          const o = document.createElement("option");
+          o.value = sc; o.textContent = sc;
+          selSchool.appendChild(o);
+        });
+        onFilterChange(keepStuErp);
+      }
+
+      function onFilterChange(keepStuErp) {
+        flushTeacherCommentNow_();
+        if (!currentExam) return;
+        const gVal = document.getElementById("selGrade").value;
+        const scVal = document.getElementById("selSchool").value;
+        const q = document.getElementById("txtSearch").value.trim().toLowerCase();
+
+        filteredStudents = currentExam.students.filter(function(s) {
+          if (gVal && String(s.grade) !== gVal) return false;
+          if (scVal && String(s.school) !== scVal) return false;
+          if (q && (String(s.name).toLowerCase().indexOf(q) === -1 && String(s.erp).toLowerCase().indexOf(q) === -1)) return false;
+          return true;
+        });
+
+        const selStu = document.getElementById("selStudent");
+        selStu.innerHTML = "";
+        filteredStudents.forEach(function(s, i) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          const scTxt = s.isAbsent ? ("[" + (s.absentReason || "미입력") + "]") : (Number(s.score100).toFixed(1) + "점 · 상위 " + Number(s.percentile).toFixed(1) + "%");
+          opt.textContent = s.name + " (" + (s.school || "-") + ") - " + scTxt;
+          selStu.appendChild(opt);
+        });
+
+        currentStuIdx = 0;
+        if (keepStuErp && filteredStudents.length > 0) {
+          const hitIdx = filteredStudents.findIndex(function(s) { return String(s.erp) === String(keepStuErp); });
+          if (hitIdx >= 0) currentStuIdx = hitIdx;
+        }
+        if (filteredStudents.length > 0) {
+          selStu.value = String(currentStuIdx);
+        }
+        renderCurrentStudent_();
+      }
+
+      function onStudentSelectChange() {
+        flushTeacherCommentNow_();
+        currentStuIdx = parseInt(document.getElementById("selStudent").value, 10) || 0;
+        renderCurrentStudent_();
+      }
+
+      function stepStudent(delta) {
+        if (!filteredStudents.length) return;
+        flushTeacherCommentNow_();
+        const next = currentStuIdx + delta;
+        if (next < 0 || next >= filteredStudents.length) return;
+        currentStuIdx = next;
+        document.getElementById("selStudent").value = String(currentStuIdx);
+        renderCurrentStudent_();
+      }
+
+      function destroyCharts_() {
+        activeCharts.forEach(function(c) { try { c.destroy(); } catch (e) {} });
+        activeCharts = [];
+      }
+
+      function evaluateSignal_(ex, stu) {
+        const st = ex.stats || {};
+        if (!stu || stu.isAbsent) {
+          return {
+            tier: "muted",
+            label: (stu && stu.absentReason === "미응시") ? "미응시" : "성적 대기",
+            desc: "현재 학생의 성적이 입력되지 않았습니다. '성적 입력 · 설정' 탭 또는 구글 시트에서 문항별 점수를 입력하면 분석 리포트가 자동 생성됩니다."
+          };
+        }
+        const sc = Number(stu.score100) || 0;
+        const avg = Number(st.avg100) || 0;
+        const diff = Number(stu.diffFromAvg) || 0;
+        const pct = Number(stu.percentile) || 100;
+        const subs = (stu.subStats || []).slice().sort(function(a, b) { return b.myPct - a.myPct; });
+        const best = subs[0], weak = subs[subs.length - 1];
+        const uNote = (best && weak && best.name !== weak.name)
+          ? (" <span class=\"highlight\">" + escHtml_(best.name) + "</span>(" + best.myPct + "%) 강점 · <span class=\"highlight\">" + escHtml_(weak.name) + "</span>(" + weak.myPct + "%) 보완 필요.")
+          : "";
+
+        if ((sc >= 90 && pct <= 20) || sc >= 95) {
+          return { tier: "top", label: "최상위 안정", desc: "시험 평균(" + avg.toFixed(1) + "점) 대비 <span class=\"highlight\">+" + diff.toFixed(1) + "점</span>의 최상위 성취입니다." + uNote };
+        }
+        if (sc >= 80 && diff >= 0) {
+          return { tier: "good", label: "우수 성취", desc: "시험 평균(" + avg.toFixed(1) + "점)을 상회하는 우수한 결과(상위 " + pct.toFixed(1) + "%)입니다." + uNote };
+        }
+        if (diff >= -5 && sc >= 65) {
+          return { tier: "good", label: "안정 흐름", desc: "전체 평균(" + avg.toFixed(1) + "점) 수준의 안정적인 성취를 보이고 있습니다." + uNote };
+        }
+        if (sc >= 55 || diff >= -15) {
+          return { tier: "warn", label: "보완 권장", desc: "시험 평균(" + avg.toFixed(1) + "점) 대비 " + diff.toFixed(1) + "점으로 취약 소단원 보완을 권장합니다." + uNote };
+        }
+        return { tier: "danger", label: "집중 주의", desc: "핵심 개념 재정립 및 오답 클리닉이 필요한 단계입니다." + uNote };
+      }
+
+      // 일괄 인쇄용 초고속 SVG 레이더 차트 생성기 (Canvas 없이 인쇄 시 100% 선명!)
+      function buildInlineSvgRadar_(subStats) {
+        if (!subStats || !subStats.length) return "";
+        const n = subStats.length;
+        const W = 280, H = 240, cx = 140, cy = 122, R = 76;
+        let svg = "<svg viewBox=\"0 0 " + W + " " + H + "\" style=\"width:100%; max-width:280px; height:auto; display:block; margin:0 auto;\">";
+        // 격자
+        [0.25, 0.5, 0.75, 1].forEach(function(lv) {
+          const pts = [];
+          for (let i = 0; i < n; i++) {
+            const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+            pts.push((cx + R * lv * Math.cos(ang)).toFixed(1) + "," + (cy + R * lv * Math.sin(ang)).toFixed(1));
+          }
+          svg += "<polygon points=\"" + pts.join(" ") + "\" fill=\"none\" stroke=\"#e5e7eb\" stroke-width=\"1\"/>";
+        });
+        for (let i = 0; i < n; i++) {
+          const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+          const x2 = cx + R * Math.cos(ang), y2 = cy + R * Math.sin(ang);
+          svg += "<line x1=\"" + cx + "\" y1=\"" + cy + "\" x2=\"" + x2.toFixed(1) + "\" y2=\"" + y2.toFixed(1) + "\" stroke=\"#e5e7eb\" stroke-width=\"1\"/>";
+          const lx = cx + (R + 22) * Math.cos(ang);
+          const ly = cy + (R + 18) * Math.sin(ang);
+          const anchor = Math.abs(Math.cos(ang)) < 0.25 ? "middle" : (Math.cos(ang) > 0 ? "start" : "end");
+          const lbl = subStats[i].name.length > 6 ? (subStats[i].name.slice(0, 6) + "…") : subStats[i].name;
+          svg += "<text x=\"" + lx.toFixed(1) + "\" y=\"" + (ly + 3).toFixed(1) + "\" text-anchor=\"" + anchor + "\" font-size=\"9.5\" font-weight=\"700\" fill=\"#111827\">" + escHtml_(lbl) + "</text>";
+        }
+        // 평균 폴리곤
+        const avgPts = subStats.map(function(s, i) {
+          const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+          const r = R * Math.max(0, Math.min(100, s.examAvgPct)) / 100;
+          return (cx + r * Math.cos(ang)).toFixed(1) + "," + (cy + r * Math.sin(ang)).toFixed(1);
+        }).join(" ");
+        svg += "<polygon points=\"" + avgPts + "\" fill=\"none\" stroke=\"#4b5563\" stroke-width=\"1.4\" stroke-dasharray=\"3,3\"/>";
+        // 학생 폴리곤
+        const myPts = subStats.map(function(s, i) {
+          const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+          const r = R * Math.max(0, Math.min(100, s.myPct)) / 100;
+          return (cx + r * Math.cos(ang)).toFixed(1) + "," + (cy + r * Math.sin(ang)).toFixed(1);
+        }).join(" ");
+        svg += "<polygon points=\"" + myPts + "\" fill=\"rgba(37,99,235,0.18)\" stroke=\"#2563eb\" stroke-width=\"2\"/>";
+        svg += "</svg>";
+        return svg;
+      }
+
+      // === 물리학 교육과정 이수 체계도 엔진 (선생님용 · 성적표 우측 연동) ===
+      function getPhysicsCourseById_(id) {
+        return PHYSICS_COURSES_.find(function(c) { return c.id === id; }) || PHYSICS_COURSES_[0];
+      }
+
+      function normCourseStr_(s) {
+        return String(s === undefined || s === null ? "" : s).replace(/\s+/g, "").toLowerCase();
+      }
+
+      function matchPhysicsCourseFromText_(rawText) {
+        const s = normCourseStr_(rawText);
+        if (!s) return "";
+        if (s.indexOf("창의") !== -1) return "creative";
+        if (s.indexOf("심화") !== -1) return "phys_adv";
+        if (s.indexOf("ft") !== -1 || s.indexOf("fast") !== -1 || s.indexOf("패스트") !== -1) return "phys_ft";
+        if (s.indexOf("물리학") !== -1) {
+          if (s.indexOf("(하)") !== -1 || s.indexOf("물리학하") !== -1 || /하$/.test(s)) return "phys_low";
+          return "phys_high";
+        }
+        if (s.indexOf("step") !== -1 || s.indexOf("스텝") !== -1) return "step";
+        return "";
+      }
+
+      function detectStudentCurrentCourseId_(ex, stu) {
+        const fromSubj = matchPhysicsCourseFromText_(ex && ex.meta && ex.meta.subject);
+        if (fromSubj) return fromSubj;
+        const fromExam = matchPhysicsCourseFromText_(ex && ex.examName);
+        if (fromExam) return fromExam;
+        if (stu && stu.erp) {
+          const erpStr = String(stu.erp).trim();
+          for (let i = 0; i < allRosterClasses.length; i++) {
+            const rc = allRosterClasses[i];
+            if ((rc.students || []).some(function(x) { return String(x.erp).trim() === erpStr; })) {
+              const hit = matchPhysicsCourseFromText_(rc.ban) || matchPhysicsCourseFromText_(rc.gyeyeol);
+              if (hit) return hit;
+            }
+          }
+        }
+        return "step";
+      }
+
+      function getTrTreePassCut_() {
+        const raw = appConfig && appConfig.passCutScore;
+        const n = parseInt(String(raw === undefined || raw === null ? "" : raw), 10);
+        return (isFinite(n) && n >= 1 && n <= 100) ? n : 70;
+      }
+
+      function inferCompletedCourseIds_(ex, stu, curCourseId) {
+        const done = new Set();
+        const curCourse = getPhysicsCourseById_(curCourseId);
+        const erpStr = stu ? String(stu.erp || "").trim() : "";
+        const passCut = getTrTreePassCut_();
+
+        if (erpStr) {
+          (allExams || []).forEach(function(otherEx) {
+            if (!otherEx || otherEx.examName === (ex && ex.examName)) return;
+            const cid = matchPhysicsCourseFromText_((otherEx.meta && otherEx.meta.subject) || otherEx.examName);
+            if (!cid || cid === curCourseId) return;
+            const cObj = getPhysicsCourseById_(cid);
+            const hitStu = (otherEx.students || []).find(function(s) { return String(s.erp).trim() === erpStr; });
+            if (hitStu && !hitStu.isAbsent && (cObj.tierRank < curCourse.tierRank || Number(hitStu.score100) >= passCut)) {
+              done.add(cid);
+            }
+          });
+          const pItems = (rosterByPeriod && Array.isArray(rosterByPeriod.items)) ? rosterByPeriod.items : [];
+          pItems.forEach(function(it) {
+            const cid = matchPhysicsCourseFromText_(it.ban) || matchPhysicsCourseFromText_(it.gyeyeol);
+            if (!cid || cid === curCourseId) return;
+            const cObj = getPhysicsCourseById_(cid);
+            if (cObj.tierRank < curCourse.tierRank && (it.students || []).some(function(s) { return String(s.erp).trim() === erpStr; })) {
+              done.add(cid);
+            }
+          });
+        }
+
+        // 상위 단계에 배정된 경우 선수 단계 자동 이수 처리 (정규 상→하 / 속성 FT 분기 반영)
+        if (curCourseId === "phys_high" || curCourseId === "phys_ft") {
+          done.add("step");
+        } else if (curCourseId === "phys_low") {
+          done.add("step");
+          done.add("phys_high");
+        } else if (curCourseId === "phys_adv" || curCourseId === "creative") {
+          done.add("step");
+          if (!done.has("phys_ft")) {
+            done.add("phys_high");
+            done.add("phys_low");
+          }
+        }
+        done.delete(curCourseId);
+        return done;
+      }
+
+      function getTrTreeJudgeMode_(ex, stu) {
+        const raw = stu && stu.advanceJudge ? String(stu.advanceJudge).trim().toLowerCase() : "";
+        if (raw === "pass" || raw === "진급") return "pass";
+        if (raw === "retake" || raw === "보완") return "retake";
+        return "auto";
+      }
+
+      function computeTrTreeAdvance_(ex, stu) {
+        const mode = getTrTreeJudgeMode_(ex, stu);
+        if (mode === "pass") return true;
+        if (mode === "retake") return false;
+        if (!stu || stu.isAbsent) return null;
+        return Number(stu.score100 || 0) >= getTrTreePassCut_();
+      }
+
+      function computeTrTreeStates_(ex, stu, curCourseId, canAdvance) {
+        const curCourse = getPhysicsCourseById_(curCourseId);
+        const doneSet = inferCompletedCourseIds_(ex, stu, curCourseId);
+        const states = {};
+        PHYSICS_COURSES_.forEach(function(c) {
+          if (doneSet.has(c.id)) {
+            states[c.id] = "completed";
+          } else if (c.id === curCourseId) {
+            states[c.id] = canAdvance === false ? "current_retake" : "current_pass";
+          } else if (canAdvance === true && curCourse.nextIds.indexOf(c.id) !== -1) {
+            states[c.id] = "next_available";
+          } else {
+            states[c.id] = "upcoming";
+          }
+        });
+        return states;
+      }
+
+      function isUnitLinkedToCourse_(unitName, courseObj) {
+        if (!courseObj || !Array.isArray(courseObj.linkedUnits)) return false;
+        const nu = normCourseStr_(unitName);
+        if (!nu) return false;
+        return courseObj.linkedUnits.some(function(lu) {
+          const nl = normCourseStr_(lu);
+          return nl && (nu === nl || nu.indexOf(nl) !== -1 || nl.indexOf(nu) !== -1);
+        });
+      }
+
+      function getCourseThemeAccent_(c, isDark) {
+        return isDark ? (c.accentDark || c.accent) : c.accent;
+      }
+
+      function buildTrTreeNodeHtml_(c, st, isFocused, isBatchPrint, isDark) {
+        const isUpcoming = (st === "upcoming");
+        const isPulse = (!isBatchPrint && (st === "next_available" || st === "current_pass" || st === "current_retake"));
+        const courseAccent = getCourseThemeAccent_(c, isDark);
+        let pillTxt = "후속 과정";
+        let ringColor = isDark ? "#475569" : "#94a3b8";
+        let glowColor = isDark ? "rgba(56, 189, 248, 0.35)" : "rgba(37, 99, 235, 0.24)";
+        if (st === "completed") {
+          pillTxt = "✓ 이수";
+          ringColor = isDark ? "#34d399" : "#059669";
+          glowColor = isDark ? "rgba(52, 211, 153, 0.35)" : "rgba(5, 150, 105, 0.22)";
+        } else if (st === "current_pass") {
+          pillTxt = "● 현재·통과";
+          ringColor = isDark ? "#34d399" : "#059669";
+          glowColor = isDark ? "rgba(52, 211, 153, 0.42)" : "rgba(5, 150, 105, 0.26)";
+        } else if (st === "current_retake") {
+          pillTxt = "↺ 현재·보완";
+          ringColor = isDark ? "#fbbf24" : "#d97706";
+          glowColor = isDark ? "rgba(251, 191, 36, 0.40)" : "rgba(217, 119, 6, 0.26)";
+        } else if (st === "next_available") {
+          pillTxt = "→ 다음 가능";
+          ringColor = isDark ? "#38bdf8" : "#2563eb";
+          glowColor = isDark ? "rgba(56, 189, 248, 0.45)" : "rgba(37, 99, 235, 0.28)";
+        }
+
+        const nodeStyle = "--node-accent:" + (isUpcoming ? (isDark ? "#334155" : "#cbd5e1") : ringColor) +
+          "; --node-glow:" + glowColor + ";" +
+          (!isUpcoming ? (" border-color:" + ringColor + ";") : "");
+        const focusCls = (isFocused && !isBatchPrint) ? " is-focused" : "";
+        const clickAttr = isBatchPrint ? "" : (" onclick=\"onTrTreeNodeClick('" + c.id + "')\"");
+        const hexBg = isUpcoming ? (isDark ? "#334155" : "#cbd5e1") : ringColor;
+        const iconCol = isUpcoming ? (isDark ? "#64748b" : "#94a3b8") : courseAccent;
+
+        return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 12주 수강계획표 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+          "<div class=\"tr-tree-node-main\">" +
+            "<div class=\"tr-tree-hex-wrap\">" +
+              (isPulse ? ("<span class=\"tr-tree-hex-pulse\" style=\"background:" + ringColor + ";\"></span>") : "") +
+              "<div class=\"tr-tree-hex\" style=\"background:" + hexBg + ";\">" +
+                "<div class=\"tr-tree-hex-inner\" style=\"color:" + iconCol + ";\">" + c.iconSvg + "</div>" +
+              "</div>" +
+            "</div>" +
+            "<span class=\"tr-tree-node-name\">" + escHtml_(c.name) + "</span>" +
+          "</div>" +
+          (c.shortSub ? ("<span class=\"tr-tree-node-sub\">" + escHtml_(c.shortSub) + "</span>") : "") +
+          "<span class=\"tr-tree-pill st-" + st + "\">" + pillTxt + "</span>" +
+        "</button>";
+      }
+
+      function buildTrTreePanelInnerHtml_(ex, stu, isBatchPrint) {
+        const isDark = (trTreeTheme === "dark");
+        const passCut = getTrTreePassCut_();
+        const curCourseId = detectStudentCurrentCourseId_(ex, stu);
+        const curCourse = getPhysicsCourseById_(curCourseId);
+        const canAdvance = computeTrTreeAdvance_(ex, stu);
+        const states = computeTrTreeStates_(ex, stu, curCourseId, canAdvance);
+        const focusedId = (!isBatchPrint && trTreeFocusedCourseId) ? trTreeFocusedCourseId : curCourseId;
+        const nextCourses = curCourse.nextIds.map(getPhysicsCourseById_);
+        const judgeMode = getTrTreeJudgeMode_(ex, stu);
+
+        const verdictCls = canAdvance === true ? "pass" : (canAdvance === false ? "retake" : "muted");
+        const verdictTxt = canAdvance === true ? "진급 가능" : (canAdvance === false ? "보완 권장" : "성적 대기");
+        const judgeTag = judgeMode === "pass" ? "·교사진급" : (judgeMode === "retake" ? "·교사보완" : "");
+
+        const scoreVal = stu.isAbsent ? 0 : Math.max(0, Math.min(100, Number(stu.score100) || 0));
+        const delta = scoreVal - passCut;
+        const deltaTxt = (delta >= 0 ? ("+" + delta.toFixed(1)) : delta.toFixed(1));
+        const scoreRightHtml = stu.isAbsent
+          ? "<span class=\"tr-tree-dec-score\">미응시</span>"
+          : ("<span class=\"tr-tree-dec-score\">" + scoreVal.toFixed(1) + "점 (기준" + passCut + " " + deltaTxt + judgeTag + ")</span>");
+
+        let decisionMain = "점수 입력 후 진급 여부가 표시됩니다.";
+        if (canAdvance === true) {
+          decisionMain = nextCourses.length
+            ? ("→ [" + nextCourses.map(function(n) { return n.name; }).join("·") + "] 진급 적합")
+            : "✓ 물리학 최종 영재·탐구 단계 도달";
+        } else if (canAdvance === false) {
+          decisionMain = "↺ [" + curCourse.name + "] 핵심 보완 후 진급 권장";
+        }
+
+        let gaugeHtml = "";
+        if (!stu.isAbsent) {
+          gaugeHtml =
+            "<div class=\"tr-tree-gauge-wrap\">" +
+              "<div class=\"tr-tree-gauge-track\">" +
+                "<div class=\"tr-tree-gauge-fill " + verdictCls + "\" style=\"width:" + scoreVal.toFixed(1) + "%;\"></div>" +
+                "<span class=\"tr-tree-gauge-cut\" style=\"left:" + passCut + "%;\" title=\"진급 기준선 " + passCut + "점\"></span>" +
+              "</div>" +
+            "</div>";
+        }
+
+        const cStep = getPhysicsCourseById_("step");
+        const cHigh = getPhysicsCourseById_("phys_high");
+        const cLow = getPhysicsCourseById_("phys_low");
+        const cFt = getPhysicsCourseById_("phys_ft");
+        const cAdv = getPhysicsCourseById_("phys_adv");
+        const cCre = getPhysicsCourseById_("creative");
+
+        const nextTheme = isDark ? "light" : "dark";
+        const themeBtnHtml = isBatchPrint ? "" : (
+          "<button type=\"button\" class=\"tr-tree-theme-icon no-print\" title=\"" + (isDark ? "화이트 바탕으로 전환" : "다크 바탕으로 전환") + "\" onclick=\"setTrTreeTheme('" + nextTheme + "')\">" +
+            (isDark ? "☀" : "☾") +
+          "</button>"
+        );
+
+        const settingsHref = BASE_URL ? (BASE_URL + "?mode=input") : "javascript:void(0)";
+        const cfgClickAttr = IN_SHELL ? " onclick=\"event.preventDefault(); sciShellNav_('?mode=input', '/input/');\"" : "";
+        const cfgLinkHtml = isBatchPrint ? "" : (
+          "<a class=\"tr-tree-cfg-link no-print\" href=\"" + escHtml_(settingsHref) + "\"" + cfgClickAttr + ">" +
+            "<span>⚙ 기준 " + passCut + "점</span><span>성적·설정 ↗</span>" +
+          "</a>"
+        );
+
+        const canvasIdAttr = isBatchPrint ? "" : " id='trTreeCanvas'";
+        const svgIdAttr = isBatchPrint ? "" : " id='trTreeSvg'";
+        const legGreen = isDark ? "#34d399" : "#059669";
+        const legBlue = isDark ? "#38bdf8" : "#2563eb";
+        const legAmber = isDark ? "#fbbf24" : "#d97706";
+        const legMuted = isDark ? "#64748b" : "#94a3b8";
+
+        return "<div class=\"tr-tree-head\">" +
+            "<div class=\"tr-tree-head-left\">" +
+              "<span class=\"tr-tree-bar\"></span>" +
+              "<div class=\"tr-tree-title\">물리학 로드맵</div>" +
+            "</div>" +
+            "<div class=\"tr-tree-head-right\">" +
+              "<span class=\"tr-tree-verdict " + verdictCls + "\">" + verdictTxt + "</span>" +
+              themeBtnHtml +
+            "</div>" +
+          "</div>" +
+          "<div class=\"tr-tree-decision " + verdictCls + "\">" +
+            "<div class=\"tr-tree-dec-top\"><span><strong>" + escHtml_(curCourse.name) + "</strong></span>" + scoreRightHtml + "</div>" +
+            "<div class=\"tr-tree-dec-main\">" + escHtml_(decisionMain) + "</div>" +
+            gaugeHtml +
+          "</div>" +
+          "<div class=\"tr-tree-canvas\"" + canvasIdAttr + ">" +
+            "<svg class=\"tr-tree-svg\"" + svgIdAttr + "></svg>" +
+            "<div class=\"tr-tree-layers\">" +
+              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">01 입문</span><span class=\"tr-tree-step-line\"></span></div>" +
+                "<div class=\"tr-tree-row-1\">" + buildTrTreeNodeHtml_(cStep, states[cStep.id], focusedId === cStep.id, isBatchPrint, isDark) + "</div>" +
+              "</div>" +
+              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">02 정규(상→하) · 속성</span><span class=\"tr-tree-step-line\"></span></div>" +
+                "<div class=\"tr-tree-row-branch\">" +
+                  "<div class=\"tr-tree-col-reg\">" +
+                    buildTrTreeNodeHtml_(cHigh, states[cHigh.id], focusedId === cHigh.id, isBatchPrint, isDark) +
+                    buildTrTreeNodeHtml_(cLow, states[cLow.id], focusedId === cLow.id, isBatchPrint, isDark) +
+                  "</div>" +
+                  "<div class=\"tr-tree-col-ft\">" +
+                    buildTrTreeNodeHtml_(cFt, states[cFt.id], focusedId === cFt.id, isBatchPrint, isDark) +
+                  "</div>" +
+                "</div>" +
+              "</div>" +
+              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">03 심화 · 영재 입시</span><span class=\"tr-tree-step-line\"></span></div>" +
+                "<div class=\"tr-tree-row-3\">" +
+                  buildTrTreeNodeHtml_(cAdv, states[cAdv.id], focusedId === cAdv.id, isBatchPrint, isDark) +
+                  buildTrTreeNodeHtml_(cCre, states[cCre.id], focusedId === cCre.id, isBatchPrint, isDark) +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div class=\"tr-tree-legend\">" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legGreen + ";\"></span>이수</span>" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legBlue + ";\"></span>진급</span>" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legAmber + ";\"></span>보완</span>" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legMuted + ";\"></span>후속</span>" +
+          "</div>" +
+          cfgLinkHtml;
+      }
+
+      function drawTrTreeConnectors_(canvasEl, states, isBatchPrint, batchIdx) {
+        if (!canvasEl || typeof canvasEl.getBoundingClientRect !== "function" || typeof canvasEl.querySelector !== "function") return;
+        const svg = canvasEl.querySelector(".tr-tree-svg");
+        if (!svg) return;
+        const bRect = canvasEl.getBoundingClientRect();
+        const w = canvasEl.scrollWidth || bRect.width;
+        const h = canvasEl.scrollHeight || bRect.height;
+        if (!w || !h) return;
+        svg.setAttribute("width", String(w));
+        svg.setAttribute("height", String(h));
+        svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+        const isDark = !isBatchPrint && (trTreeTheme !== "light");
+        const cBlue = isDark ? "#38bdf8" : "#2563eb";
+        const cGreen = isDark ? "#34d399" : "#059669";
+        const cAmber = isDark ? "#fbbf24" : "#d97706";
+        const cMuted = isDark ? "#64748b" : "#94a3b8";
+        const pfx = "trArr" + (batchIdx !== undefined ? ("B" + batchIdx) : "L");
+
+        let out = "<defs>" +
+          "<marker id=\"" + pfx + "Blue\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.2\" markerHeight=\"5.2\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cBlue + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Green\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.2\" markerHeight=\"5.2\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cGreen + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Amber\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cAmber + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Muted\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"4.5\" markerHeight=\"4.5\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cMuted + "\" fill-opacity=\"0.55\"/></marker>" +
+        "</defs>";
+
+        PHYSICS_EDGES_.forEach(function(e) {
+          const n1 = canvasEl.querySelector("[data-tree-node=\"" + e.from + "\"]");
+          const n2 = canvasEl.querySelector("[data-tree-node=\"" + e.to + "\"]");
+          if (!n1 || !n2) return;
+          const r1 = n1.getBoundingClientRect();
+          const r2 = n2.getBoundingClientRect();
+          const x1 = r1.left - bRect.left + r1.width / 2;
+          const y1 = r1.bottom - bRect.top;
+          const x2 = r2.left - bRect.left + r2.width / 2;
+          const y2 = r2.top - bRect.top - 2;
+          const midY = (y1 + y2) / 2;
+          const d = "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " C " + x1.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + y2.toFixed(1);
+
+          const sf = states[e.from];
+          const st = states[e.to];
+          let color = cMuted, op = isDark ? "0.34" : "0.36", sw = "1.7", cls = "", mk = "url(#" + pfx + "Muted)", glow = false;
+          if (sf === "completed" && (st === "completed" || st === "current_pass" || st === "current_retake")) {
+            color = cGreen; op = "0.92"; sw = "2.4"; mk = "url(#" + pfx + "Green)"; glow = true;
+          } else if (sf === "current_pass" && st === "next_available") {
+            color = cBlue; op = "0.96"; sw = "2.5"; cls = isBatchPrint ? "" : "tr-tree-path-live"; mk = "url(#" + pfx + "Blue)"; glow = true;
+          } else if (sf === "current_retake" && getPhysicsCourseById_(e.from).nextIds.indexOf(e.to) !== -1) {
+            color = cAmber; op = "0.52"; sw = "1.8"; mk = "url(#" + pfx + "Amber)";
+          }
+          if (glow) {
+            out += "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-opacity=\"" + (isDark ? "0.24" : "0.14") + "\" stroke-width=\"6.2\" stroke-linecap=\"round\"/>";
+          }
+          out += "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-opacity=\"" + op + "\" stroke-width=\"" + sw + "\" stroke-linecap=\"round\" class=\"" + cls + "\" marker-end=\"" + mk + "\"/>";
+          out += "<circle cx=\"" + x1.toFixed(1) + "\" cy=\"" + (y1 + 1).toFixed(1) + "\" r=\"" + (glow ? "2.6" : "2.0") + "\" fill=\"" + color + "\" fill-opacity=\"" + (glow ? "0.95" : "0.45") + "\"/>";
+        });
+        svg.innerHTML = out;
+      }
+
+      function scheduleDrawLiveTreeConnectors_() {
+        const stu = filteredStudents[currentStuIdx];
+        if (!currentExam || !stu) return;
+        const curCourseId = detectStudentCurrentCourseId_(currentExam, stu);
+        const canAdvance = computeTrTreeAdvance_(currentExam, stu);
+        const states = computeTrTreeStates_(currentExam, stu, curCourseId, canAdvance);
+        const runFn = function() {
+          const canvasEl = document.getElementById("trTreeCanvas");
+          if (canvasEl) drawTrTreeConnectors_(canvasEl, states, false);
+        };
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(runFn);
+        else setTimeout(runFn, 0);
+      }
+
+      function syncLinkedUnitsInLeftReport_(courseId) {
+        const stage = document.getElementById("reportStage");
+        if (!stage || typeof stage.querySelectorAll !== "function") return;
+        const fc = getPhysicsCourseById_(courseId);
+        stage.querySelectorAll("tr[data-sub-unit]").forEach(function(tr) {
+          const uName = tr.getAttribute("data-sub-unit") || "";
+          const linked = isUnitLinkedToCourse_(uName, fc);
+          tr.classList.toggle("is-linked-unit", linked);
+          const tag = tr.querySelector(".linked-unit-tag");
+          if (tag) tag.style.display = linked ? "inline-block" : "none";
+        });
+      }
+
+      function refreshLiveTreeOnly_() {
+        const stu = filteredStudents[currentStuIdx];
+        const railWrap = document.getElementById("trTreeRail");
+        if (railWrap && typeof railWrap.setAttribute === "function") {
+          railWrap.setAttribute("data-theme", trTreeTheme);
+        }
+        const rail = document.getElementById("trTreeRailInner");
+        if (!currentExam || !stu || !rail) return;
+        rail.innerHTML = buildTrTreePanelInnerHtml_(currentExam, stu, false);
+        const activeId = trTreeFocusedCourseId || detectStudentCurrentCourseId_(currentExam, stu);
+        syncLinkedUnitsInLeftReport_(activeId);
+        scheduleDrawLiveTreeConnectors_();
+      }
+
+      function setTrTreeTheme(mode) {
+        trTreeTheme = (mode === "light") ? "light" : "dark";
+        try { localStorage.setItem(TR_TREE_THEME_LS_KEY_, trTreeTheme); } catch (e) {}
+        refreshLiveTreeOnly_();
+      }
+
+      function onTrTreeNodeClick(courseId) {
+        trTreeFocusedCourseId = courseId;
+        refreshLiveTreeOnly_();
+        openTrSyllabusModal_(courseId);
+      }
+
+      function onTrSylTabClick_(courseId) {
+        onTrTreeNodeClick(courseId);
+      }
+
+      function openTrSyllabusModal_(courseId) {
+        const modal = document.getElementById("trSyllabusModal");
+        if (!modal) return;
+        const c = getPhysicsCourseById_(courseId);
+        const syl = PHYSICS_SYLLABUS_BY_ID_[c.id] || PHYSICS_SYLLABUS_BY_ID_.step;
+        const stu = (Array.isArray(filteredStudents) && currentStuIdx >= 0) ? filteredStudents[currentStuIdx] : null;
+
+        // 현재 학생 기준 과정 이수 상태 배지 계산
+        let stLabel = "";
+        let stStyle = "";
+        if (currentExam && stu) {
+          const curId = detectStudentCurrentCourseId_(currentExam, stu);
+          const canAdv = computeTrTreeAdvance_(currentExam, stu);
+          const states = computeTrTreeStates_(currentExam, stu, curId, canAdv);
+          const st = states[c.id];
+          if (st === "completed") { stLabel = "✓ 이수 완료"; stStyle = "background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"; }
+          else if (st === "current_pass") { stLabel = "● 현재·통과"; stStyle = "background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;"; }
+          else if (st === "current_retake") { stLabel = "↺ 현재·보완"; stStyle = "background:#fffbeb;color:#b45309;border:1px solid #fcd34d;"; }
+          else if (st === "next_available") { stLabel = "→ 다음 진급 가능"; stStyle = "background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;"; }
+          else { stLabel = "후속 과정"; stStyle = "background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"; }
+        }
+
+        // 상단 6개 과정 빠른 전환 탭
+        const tabsEl = document.getElementById("trSylTabs");
+        tabsEl.innerHTML = PHYSICS_COURSES_.map(function(item) {
+          const act = item.id === c.id ? " active" : "";
+          return "<button type=\"button\" class=\"tr-syl-tab" + act + "\" onclick=\"onTrSylTabClick_('" + item.id + "')\">" + escHtml_(item.name) + "</button>";
+        }).join("");
+
+        document.getElementById("trSylKicker").textContent = "물리학 로드맵 · 과정별 12주 수강계획서";
+        document.getElementById("trSylTitle").innerHTML =
+          "<span>" + escHtml_(syl.quarterTitle) + "</span>" +
+          (stLabel ? ("<span class=\"tr-syl-st-badge\" style=\"" + stStyle + "\">" + escHtml_(stLabel) + "</span>") : "");
+
+        document.getElementById("trSylMetaStrip").innerHTML =
+          "<span class=\"tr-syl-meta-pill\">⏰ <strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
+
+        const theadHtml = syl.hasPartCol
+          ? "<tr><th style=\"width:62px;\">주차</th><th style=\"width:118px;\">일자</th><th style=\"width:118px;\">교재 구분</th><th>진도 계획</th></tr>"
+          : "<tr><th style=\"width:66px;\">주차</th><th style=\"width:120px;\">일자</th><th>진도 계획</th></tr>";
+
+        const tbodyHtml = (syl.rows || []).map(function(r) {
+          const trCls = r.holiday ? " class=\"is-holiday\"" : "";
+          const partCell = syl.hasPartCol && r.part
+            ? ("<td class=\"syl-part\" rowspan=\"" + (r.partSpan || 1) + "\">" + r.part + "</td>")
+            : "";
+          return "<tr" + trCls + ">" +
+            "<td>" + escHtml_(r.w) + "</td>" +
+            "<td>" + escHtml_(r.d) + "</td>" +
+            partCell +
+            "<td class=\"syl-topic\">" + escHtml_(r.t) + "</td>" +
+          "</tr>";
+        }).join("");
+
+        const notesHtml = (syl.notes && syl.notes.length)
+          ? ("<div class=\"tr-syl-notes\">" + syl.notes.map(function(n) { return "<div>" + escHtml_(n) + "</div>"; }).join("") + "</div>")
+          : "";
+
+        document.getElementById("trSylBody").innerHTML =
+          "<table class=\"tr-syl-table\"><thead>" + theadHtml + "</thead><tbody>" + tbodyHtml + "</tbody></table>" +
+          notesHtml;
+
+        modal.classList.add("is-open");
+      }
+
+      function closeTrSyllabusModal_() {
+        const modal = document.getElementById("trSyllabusModal");
+        if (modal) modal.classList.remove("is-open");
+      }
+
+      document.addEventListener("keydown", function(ev) {
+        if (ev.key === "Escape") closeTrSyllabusModal_();
+      });
+
+      function buildStudentReportMarkup_(ex, stu, isBatchPrint) {
+        const st = ex.stats || {};
+        const sig = evaluateSignal_(ex, stu);
+        const dispName = getExamDisplayName_(ex);
+        const examDateSuffix = (ex.meta && ex.meta.examDate) ? (" · " + ex.meta.examDate) : "";
+        const curCourseId = detectStudentCurrentCourseId_(ex, stu);
+        const focusedCourse = getPhysicsCourseById_((!isBatchPrint && trTreeFocusedCourseId) ? trTreeFocusedCourseId : curCourseId);
+        const treeRailHtml = "<aside" + (isBatchPrint ? "" : " id='trTreeRail'") + " class=\"tr-tree-rail\" data-theme=\"" + trTreeTheme + "\">" +
+          "<div" + (isBatchPrint ? "" : " id='trTreeRailInner'") + " class=\"tr-tree-rail-inner\">" +
+            buildTrTreePanelInnerHtml_(ex, stu, isBatchPrint) +
+          "</div></aside>";
+
+        const headerHtml =
+          "<div class=\"report-header-wrapper\">" +
+            "<div class=\"title-area\">" +
+              "<div class=\"report-eyebrow\">Academic Performance Report</div>" +
+              "<div class=\"title-row\">" +
+                "<div class=\"header-title\">" + escHtml_(appConfig.centerName) + "</div>" +
+                "<div class=\"header-subtitle\">" + escHtml_(dispName + " · " + appConfig.reportSubtitle) + "</div>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"info-and-score-area\">" +
+              "<div class=\"info-grid\">" +
+                "<div class=\"info-label\">School</div><div class=\"info-value\">" + escHtml_(stu.school || "-") + "</div>" +
+                "<div class=\"info-label\">Grade</div><div class=\"info-value\">" + escHtml_(formatGrade_(stu.grade)) + "</div>" +
+                "<div class=\"info-label\">Name</div><div class=\"info-value\">" + escHtml_(stu.name + " (" + stu.erp + ")") + "</div>" +
+                "<div class=\"info-label small\">Exam</div><div class=\"info-value small\">" + escHtml_(dispName + examDateSuffix + " · " + ex.questionCount + "문항 (" + ex.totalMaxScore + "점) · 응시 " + ex.testedCount + "명") + "</div>" +
+              "</div>" +
+              "<div class=\"main-score-box\">" +
+                "<div class=\"ms-title\">Score (100)</div>" +
+                "<div class=\"ms-score\">" + (stu.isAbsent ? "-" : Number(stu.score100).toFixed(1)) + "</div>" +
+                "<div class=\"ms-percent\"><span class=\"ms-percent-label\">백분율(정규분포)</span><span class=\"ms-percent-val\">" +
+                  (stu.isAbsent ? "- %" : ("상위 " + Number(stu.percentile).toFixed(1) + "%")) + "</span></div>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"overall-signal-banner tier-" + sig.tier + "\">" +
+              "<div class=\"osb-top-row\">" +
+                "<div class=\"osb-head-left\"><span class=\"osb-eyebrow\">종합 학습 시그널</span><span class=\"sig-badge sig-" + sig.tier + "\"><span class=\"sig-dot\"></span>" + escHtml_(sig.label) + "</span></div>" +
+                "<span class=\"osb-meta\">" + (stu.isAbsent ? "성적 대기" : ("응시 " + ex.testedCount + "명 · 평균 대비 " + (stu.diffFromAvg >= 0 ? "+" : "") + stu.diffFromAvg.toFixed(1) + "점")) + "</span>" +
+              "</div>" +
+              "<div class=\"osb-desc\">" + sig.desc + "</div>" +
+            "</div>" +
+            buildTeacherCommentCardHtml_(ex, stu, isBatchPrint) +
+          "</div>";
+
+        if (stu.isAbsent) {
+          return "<div class=\"tr-report-tree-grid\">" +
+            "<div class=\"tr-report-main\">" +
+              headerHtml +
+              "<div class=\"empty-state\"><strong>" + escHtml_(stu.name) + "</strong> 학생의 <strong>" + escHtml_(dispName) + "</strong> 점수가 아직 " + escHtml_(stu.absentReason || "미입력") + " 상태입니다.</div>" +
+            "</div>" +
+            treeRailHtml +
+          "</div>";
+        }
+
+        const majorRows = (stu.majorStats || []).map(function(m) {
+          const ab = m.myPct >= m.examAvgPct;
+          return "<tr>" +
+            "<td style=\"text-align:left; padding-left:12px; font-weight:700;\">" + escHtml_(m.name) + "</td>" +
+            "<td style=\"color:var(--slate-500);\">" + m.qCount + "문항 (" + m.maxPts + "점)</td>" +
+            "<td><div class=\"achv-cell-inner\"><span style=\"font-weight:800; color:" + (ab ? "var(--primary)" : "var(--navy-800)") + ";\">" + m.myPct + "%</span>" +
+              "<div class=\"achv-mini-track\"><div class=\"achv-mini-fill" + (ab ? "" : " below") + "\" style=\"width:" + Math.min(100, m.myPct) + "%;\"></div></div></div></td>" +
+            "<td style=\"font-weight:700; color:var(--slate-600);\">" + m.examAvgPct + "%</td>" +
+            "<td><span class=\"pct-pill\">" + m.percentile.toFixed(1) + "%</span></td>" +
+          "</tr>";
+        }).join("");
+
+        const subRows = (stu.subStats || []).map(function(s) {
+          const ab = s.myPct >= s.examAvgPct;
+          const isLinked = !isBatchPrint && isUnitLinkedToCourse_(s.name, focusedCourse);
+          return "<tr data-sub-unit=\"" + escHtml_(s.name) + "\"" + (isLinked ? " class=\"is-linked-unit\"" : "") + ">" +
+            "<td style=\"text-align:left; padding-left:12px; font-weight:700;\">" + escHtml_(s.name) + " <span style=\"font-size:10.5px; color:var(--slate-400);\">(" + escHtml_(s.major) + ")</span>" +
+              "<span class=\"linked-unit-tag\" style=\"display:" + (isLinked ? "inline-block" : "none") + ";\">연계</span></td>" +
+            "<td style=\"color:var(--slate-500);\">" + s.qCount + "문항</td>" +
+            "<td><div class=\"achv-cell-inner\"><span style=\"font-weight:800; color:" + (ab ? "var(--primary)" : "var(--navy-800)") + ";\">" + s.myPct + "%</span>" +
+              "<div class=\"achv-mini-track\"><div class=\"achv-mini-fill" + (ab ? "" : " below") + "\" style=\"width:" + Math.min(100, s.myPct) + "%;\"></div></div></div></td>" +
+            "<td style=\"font-weight:700; color:var(--slate-600);\">" + s.examAvgPct + "%</td>" +
+            "<td><span class=\"pct-pill\">" + s.percentile.toFixed(1) + "%</span></td>" +
+          "</tr>";
+        }).join("");
+
+        const lowRateQs = (ex.testedCount >= 2
+          ? (ex.questions || []).filter(function(q) { return q.avgRate <= 45; })
+          : []).slice().sort(function(a, b) { return a.avgRate - b.avgRate; });
+        const mostWrongNumSet = {};
+        if (lowRateQs.length > 0) {
+          const cutoffRate = lowRateQs[Math.min(2, lowRateQs.length - 1)].avgRate;
+          lowRateQs.forEach(function(q) {
+            if (q.avgRate <= cutoffRate) mostWrongNumSet[String(q.num)] = true;
+          });
+        }
+
+        const qChips = ex.questions.map(function(q, qi) {
+          const stCode = stu.qStatuses[qi] || "empty";
+          const mark = stCode === "full" ? "O" : (stCode === "partial" ? "△" : (stCode === "zero" ? "X" : "-"));
+          return "<div class=\"q-chip st-" + stCode + "\"><span class=\"q-chip-num\">" + escHtml_(q.num) + "</span><span class=\"q-chip-mark\">" + mark + "</span></div>";
+        }).join("");
+
+        const wrongRows = ex.questions.map(function(q, qi) {
+          const stCode = stu.qStatuses[qi] || "empty";
+          if (isBatchPrint && stCode === "full") return "";
+          const lbl = stCode === "full" ? "정답" : (stCode === "partial" ? "부분" : "오답");
+          const wrongTagHtml = mostWrongNumSet[String(q.num)]
+            ? " <span style=\"display:inline-block; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; font-size:9.5px; font-weight:800; padding:1px 4px; border-radius:4px; vertical-align:middle; white-space:nowrap;\">최다오답</span>"
+            : "";
+          return "<tr>" +
+            "<td style=\"font-weight:800;\">" + escHtml_(q.num) + "번</td>" +
+            "<td style=\"text-align:left; padding-left:10px; font-weight:600;\">" + escHtml_(q.sub) + "</td>" +
+            "<td style=\"font-weight:700;\">" + stu.qScores[qi] + " / " + q.maxPts + "</td>" +
+            "<td><span class=\"q-status-pill st-" + stCode + "\">" + lbl + "</span></td>" +
+            "<td style=\"font-weight:700; color:var(--slate-600);\">" + q.avgRate + "%" + wrongTagHtml + "</td>" +
+          "</tr>";
+        }).join("") || "<tr><td colspan=\"5\" style=\"padding:12px; color:#16a34a; font-weight:700;\">감점/오답 문항 없음 (전 문항 만점)</td></tr>";
+
+        const chartsRowHtml = isBatchPrint
+          ? ("<div class=\"tr-charts-row is-batch\"><div class=\"radar-box\"><div class=\"radar-title\">세부 단원별 성취도 분포도</div>" + buildInlineSvgRadar_(stu.subStats) + "<div class=\"chart-note\">파란 영역: 학생 · 회색 점선: 시험 평균</div></div></div>")
+          : ("<div class=\"tr-charts-row\">" +
+               "<div class=\"radar-box\"><div class=\"radar-title\">단원별 성취도 분포도</div><div class=\"radar-chart-container\"><canvas id=\"trRadarCanvas\"></canvas></div><div class=\"chart-note\">파란 영역: 학생 성취도(%) · 회색 점선: 시험 평균(%)</div></div>" +
+               "<div class=\"radar-box\"><div class=\"radar-title\">시험 점수 구간 분포</div><div class=\"dist-chart-container\"><canvas id=\"trDistCanvas\"></canvas></div><div class=\"chart-note\">파란 막대: 현재 학생 점수 구간</div></div>" +
+             "</div>");
+
+        return "<div class=\"tr-report-tree-grid\">" +
+          "<div class=\"tr-report-main\">" +
+            headerHtml +
+            chartsRowHtml +
+            "<div class=\"content-wrapper\">" +
+              "<div class=\"subject-section\">" +
+                "<div class=\"subject-block\">" +
+                  "<div class=\"subject-title\"><span class=\"subj-title-main\">" + escHtml_(dispName) + "</span><span class=\"subj-meta-txt\">정답 " + stu.fullCount + " · 부분 " + stu.partialCount + " · 오답 " + stu.zeroCount + "</span></div>" +
+                  "<div class=\"table-card\"><table>" +
+                    "<tr><th>원점수</th><th>환산(100)</th><th>시험 평균</th><th>최고점</th><th>백분율 (정규분포)</th></tr>" +
+                    "<tr><td class=\"score-dark\">" + stu.rawScore + " / " + ex.totalMaxScore + "</td><td class=\"score-blue\">" + Number(stu.score100).toFixed(1) + "</td><td class=\"score-dark\">" + Number(st.avg100).toFixed(1) + "</td><td class=\"score-muted\">" + Number(st.max100).toFixed(1) + "</td><td><span class=\"pct-pill\">상위 " + Number(stu.percentile).toFixed(1) + "%</span></td></tr>" +
+                  "</table></div>" +
+                  "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot\"></span>대단원별 성취도</div></div>" +
+                  "<div class=\"table-card\"><table><tr><th style=\"width:26%;\">대단원</th><th style=\"width:21%;\">출제 비중</th><th style=\"width:18%;\">성취도</th><th style=\"width:15%;\">평균</th><th style=\"width:20%;\">백분율(정규분포)</th></tr>" + majorRows + "</table></div>" +
+                  "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot\"></span>세부 단원별 성취도</div></div>" +
+                  "<div class=\"table-card\"><table><tr><th style=\"width:34%;\">세부 단원</th><th style=\"width:14%;\">문항</th><th style=\"width:17%;\">성취도</th><th style=\"width:15%;\">평균</th><th style=\"width:20%;\">백분율(정규분포)</th></tr>" + subRows + "</table></div>" +
+                  "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot slate\"></span>" + (isBatchPrint ? "문항별 정오표 및 오답·감점 문항" : "문항별 정오표 및 정답률") + "</div></div>" +
+                  "<div class=\"q-chip-grid\">" + qChips + "</div>" +
+                  "<div class=\"table-card\"><table><tr><th style=\"width:13%;\">번호</th><th style=\"width:37%;\">세부 단원</th><th style=\"width:18%;\">득점/배점</th><th style=\"width:14%;\">결과</th><th style=\"width:18%;\">전체 정답률</th></tr>" + wrongRows + "</table></div>" +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          treeRailHtml +
+        "</div>";
+      }
+
+      // === 담당 선생님 총평 편집 · 자동 저장 · 초안 생성 + 진급 판정 연동 엔진 ===
+      function formatCommentAuthor_(raw) {
+        const a = String(raw || "").trim();
+        if (!a) return "담당 선생님";
+        return /선생님$/.test(a) ? a : (a + " 선생님");
+      }
+
+      function buildTeacherCommentCardHtml_(ex, stu, isBatchPrint) {
+        const cmtText = String((stu && stu.teacherComment) || "").trim();
+        const author = formatCommentAuthor_((stu && stu.teacherCommentAuthor) || teacherNameSession);
+
+        if (isBatchPrint) {
+          if (!cmtText) return "";
+          return "<div class=\"tr-cmt-card\">" +
+            "<div class=\"tr-cmt-head\">" +
+              "<span class=\"tr-cmt-title\">💬 담당 선생님 총평</span>" +
+              "<span class=\"tr-cmt-author\">" + escHtml_(author) + "</span>" +
+            "</div>" +
+            "<div class=\"tr-cmt-print-only-body\">" + escHtml_(cmtText) + "</div>" +
+          "</div>";
+        }
+
+        const curJudge = getTrTreeJudgeMode_(ex, stu);
+        const jCls = curJudge === "pass" ? " is-pass" : (curJudge === "retake" ? " is-retake" : "");
+        const cutNum = getTrTreePassCut_();
+
+        return "<div id='trCmtCard' class='tr-cmt-card" + (cmtText ? "" : " is-empty-cmt") + "'>" +
+          "<div class='tr-cmt-head'>" +
+            "<div style='display:flex; align-items:center; gap:7px; flex-wrap:wrap;'>" +
+              "<span class='tr-cmt-title'>💬 담당 선생님 총평</span>" +
+              "<span class='tr-cmt-author'>" + escHtml_(author) + "</span>" +
+              "<span id='trCmtStatus' class='tr-cmt-status no-print'>" + (cmtText ? "학부모 성적표에 노출 중" : "입력 시 학부모 성적표에 자동 반영") + "</span>" +
+            "</div>" +
+            "<div class='tr-cmt-controls no-print'>" +
+              "<label id='trStuJudgeWrap' class='tr-cmt-judge-wrap" + jCls + "' title='이 학생의 물리학 로드맵 진급 판정 (구글 시트 저장 · 성적 입력 화면과 연동)'>진급판정" +
+                "<select id='trStuJudgeSel' class='tr-cmt-judge-sel' onchange='onTeacherStuJudgeChange(this.value)'>" +
+                  "<option value='auto'" + (curJudge === "auto" ? " selected" : "") + ">자동(" + cutNum + "점↑)</option>" +
+                  "<option value='pass'" + (curJudge === "pass" ? " selected" : "") + ">진급</option>" +
+                  "<option value='retake'" + (curJudge === "retake" ? " selected" : "") + ">보완</option>" +
+                "</select>" +
+              "</label>" +
+              "<button type='button' class='tr-cmt-btn draft' onclick='fillTeacherCommentDraft()'>✨ 성적 기반 초안 채우기</button>" +
+              "<button type='button' class='tr-cmt-btn primary' onclick='saveTeacherComment_(true)'>총평 저장</button>" +
+            "</div>" +
+          "</div>" +
+          "<textarea id='trCmtTextarea' class='tr-cmt-textarea no-print' placeholder='이 학생의 학습 강점, 보완 단원, 다음 수업 피드백 등 학부모님께 전달할 선생님 총평을 직접 입력하세요. (입력 후 자동 저장됩니다)' oninput='onTeacherCommentInput()' onblur='flushTeacherCommentNow_()'>" + escHtml_(cmtText) + "</textarea>" +
+          "<div id='trCmtPrintMirror' class='tr-cmt-print-mirror'>" + escHtml_(cmtText) + "</div>" +
+        "</div>";
+      }
+
+      function onTeacherStuJudgeChange(val) {
+        const ctx = trCmtActiveCtx;
+        if (!ctx || !ctx.stu || !ctx.examName) return;
+        const nextJudge = (val === "pass" || val === "retake") ? val : "auto";
+        const targetStu = ctx.stu;
+        const examName = ctx.examName;
+        targetStu.advanceJudge = nextJudge;
+
+        const wrap = document.getElementById("trStuJudgeWrap");
+        if (wrap) {
+          wrap.classList.toggle("is-pass", nextJudge === "pass");
+          wrap.classList.toggle("is-retake", nextJudge === "retake");
+        }
+        refreshLiveTreeOnly_();
+        setTrCmtStatus_("saving", "진급 판정 저장 중...");
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              setTrCmtStatus_("err", "⚠ 진급 판정 저장 실패");
+              return;
+            }
+            targetStu.advanceJudge = res.advanceJudge || nextJudge;
+            try {
+              const cached = readBundleCache_();
+              if (cached && cached.res) {
+                cached.res.exams = allExams;
+                saveBundleCache_(cached.res);
+              }
+              sessionStorage.removeItem("sci_teacher_bundle_v3");
+            } catch (e) {}
+            if (trCmtActiveCtx && trCmtActiveCtx.stu === targetStu) {
+              const lbl = nextJudge === "pass" ? "진급" : (nextJudge === "retake" ? "보완" : "자동");
+              setTrCmtStatus_("saved", "✅ 진급 판정(" + lbl + ") 시트 저장됨");
+            }
+          })
+          .withFailureHandler(function() {
+            setTrCmtStatus_("err", "⚠ 네트워크 오류");
+          })
+          .saveScienceTeacherComment(teacherPwSession, examName, targetStu.erp, targetStu.name, null, teacherNameSession, nextJudge);
+      }
+
+      function setTrCmtStatus_(cls, msg) {
+        const el = document.getElementById("trCmtStatus");
+        if (!el) return;
+        el.className = "tr-cmt-status no-print" + (cls ? (" " + cls) : "");
+        el.textContent = msg;
+      }
+
+      function onTeacherCommentInput() {
+        const ta = document.getElementById("trCmtTextarea");
+        const mirror = document.getElementById("trCmtPrintMirror");
+        const card = document.getElementById("trCmtCard");
+        const val = ta ? ta.value : "";
+        if (mirror) mirror.textContent = val.trim();
+        if (card) card.classList.toggle("is-empty-cmt", !val.trim());
+
+        trCmtDirty = true;
+        setTrCmtStatus_("", "작성 중 · 곧 자동 저장...");
+        clearTimeout(trCmtTimer);
+        trCmtTimer = setTimeout(function() {
+          saveTeacherComment_(false);
+        }, 1100);
+      }
+
+      function flushTeacherCommentNow_() {
+        clearTimeout(trCmtTimer);
+        if (!trCmtDirty) return;
+        saveTeacherComment_(false);
+      }
+
+      function saveTeacherComment_(isManual) {
+        clearTimeout(trCmtTimer);
+        const ta = document.getElementById("trCmtTextarea");
+        const ctx = trCmtActiveCtx;
+        if (!ta || !ctx || !ctx.stu || !ctx.examName) return;
+
+        const text = ta.value.trim();
+        const examName = ctx.examName;
+        const targetStu = ctx.stu;
+        trCmtDirty = false;
+
+        // 낙관적 메모리 반영 (학생 이동 / 일괄 인쇄 즉시 동기화)
+        targetStu.teacherComment = text;
+        targetStu.teacherCommentAuthor = teacherNameSession || "담당 선생님";
+        const mirror = document.getElementById("trCmtPrintMirror");
+        const card = document.getElementById("trCmtCard");
+        if (mirror) mirror.textContent = text;
+        if (card) card.classList.toggle("is-empty-cmt", !text);
+
+        setTrCmtStatus_("saving", "저장 중...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              setTrCmtStatus_("err", "⚠ 저장 실패 · 다시 눌러주세요");
+              if (isManual) alert((res && res.msg) || "총평 저장에 실패했습니다.");
+              return;
+            }
+            targetStu.teacherComment = res.comment || "";
+            targetStu.teacherCommentAuthor = res.teacher || teacherNameSession || "담당 선생님";
+            targetStu.teacherCommentUpdatedAt = res.updatedAt || "";
+            try {
+              const cached = readBundleCache_();
+              if (cached && cached.res) {
+                cached.res.exams = allExams;
+                saveBundleCache_(cached.res);
+              }
+            } catch (e) {}
+            if (trCmtActiveCtx && trCmtActiveCtx.stu === targetStu) {
+              setTrCmtStatus_("saved", text ? "✅ 자동 저장 · 학부모 성적표 연동됨" : "✅ 총평 삭제됨");
+            }
+          })
+          .withFailureHandler(function(err) {
+            setTrCmtStatus_("err", "⚠ 네트워크 오류");
+            if (isManual) alert("총평 저장 오류: " + (err && err.message ? err.message : err));
+          })
+          .saveScienceTeacherComment(teacherPwSession, examName, targetStu.erp, targetStu.name, text, teacherNameSession);
+      }
+
+      function fillTeacherCommentDraft() {
+        const ctx = trCmtActiveCtx;
+        const ta = document.getElementById("trCmtTextarea");
+        if (!ctx || !ctx.stu || !currentExam || !ta) return;
+        const stu = ctx.stu;
+        const ex = currentExam;
+        if (ta.value.trim() && !confirm("이미 입력된 총평이 있습니다. 성적 기반 초안으로 덮어쓸까요?")) return;
+
+        let draft = "";
+        const dispName = getExamDisplayName_(ex);
+        if (stu.isAbsent) {
+          draft = stu.name + " 학생은 이번 " + dispName + " 시험이 " + (stu.absentReason || "미응시") + " 상태입니다. 보강 응시 및 취약 개념 점검 후 다시 상세 피드백 드리겠습니다.";
+        } else {
+          const avg = Number((ex.stats && ex.stats.avg100) || 0);
+          const sc = Number(stu.score100 || 0);
+          const diff = Number(stu.diffFromAvg || 0);
+          const subs = (stu.subStats || []).slice().sort(function(a, b) { return b.myPct - a.myPct; });
+          const best = subs[0];
+          const weak = subs[subs.length - 1];
+          const easyMissed = (ex.questions || []).filter(function(q, qi) { return stu.qStatuses[qi] !== "full" && q.avgRate >= 60; });
+
+          const line1 = stu.name + " 학생은 이번 " + dispName + "에서 " + sc.toFixed(1) + "점(평균 " + avg.toFixed(1) + "점 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(1) + "점, 상위 " + Number(stu.percentile).toFixed(1) + "%)을 기록했습니다.";
+          const line2 = (best && weak && best.name !== weak.name)
+            ? (" 특히 '" + best.name + "'(" + best.myPct + "%) 단원에서 탄탄한 이해도를 보였으며, '" + weak.name + "'(" + weak.myPct + "%) 단원의 핵심 개념과 대표 유형을 집중 복습하면 한 단계 더 도약할 수 있습니다.")
+            : "";
+          const line3 = easyMissed.length > 0
+            ? ("\n정답률이 높았던 " + easyMissed.slice(0, 3).map(function(q) { return q.num + "번(" + q.sub + ")"; }).join(", ") + " 문항을 오답 노트로 다시 점검하도록 지도하겠습니다.")
+            : "\n현재의 좋은 학습 흐름을 유지하며 심화 문항 적용력을 더욱 끌어올리겠습니다.";
+          draft = line1 + line2 + line3;
+        }
+        ta.value = draft;
+        onTeacherCommentInput();
+        ta.focus();
+      }
+
+      function renderCurrentStudent_() {
+        destroyCharts_();
+        clearTimeout(trCmtTimer);
+        trCmtDirty = false;
+        const total = filteredStudents.length;
+        document.getElementById("stuPosChip").textContent = total ? ((currentStuIdx + 1) + " / " + total) : "0 / 0";
+        document.getElementById("btnPrevStu").disabled = (currentStuIdx <= 0);
+        document.getElementById("btnNextStu").disabled = (currentStuIdx >= total - 1);
+
+        const stage = document.getElementById("reportStage");
+        if (!currentExam || !total) {
+          trCmtActiveCtx = null;
+          stage.innerHTML = "<div class=\"empty-state\">조건에 맞는 학생이 없습니다.</div>";
+          return;
+        }
+        const stu = filteredStudents[currentStuIdx];
+        trCmtActiveCtx = { examName: currentExam.examName, stu: stu };
+        trTreeFocusedCourseId = detectStudentCurrentCourseId_(currentExam, stu);
+        stage.innerHTML = buildStudentReportMarkup_(currentExam, stu, false);
+        if (!stu.isAbsent) renderTeacherCharts_(currentExam, stu);
+        scheduleDrawLiveTreeConnectors_();
+      }
+
+      function renderTeacherCharts_(ex, stu) {
+        const subs = stu.subStats || [];
+        const rCtx = document.getElementById("trRadarCanvas");
+        if (rCtx && subs.length > 0) {
+          const labels = subs.map(function(s) { return s.name; });
+          const myArr = subs.map(function(s) { return s.myPct; });
+          const avgArr = subs.map(function(s) { return s.examAvgPct; });
+          const ch = new Chart(rCtx, {
+            type: labels.length < 3 ? "bar" : "radar",
+            data: {
+              labels: labels,
+              datasets: labels.length < 3
+                ? [
+                    { label: "학생", data: myArr, backgroundColor: "rgba(37,99,235,0.85)", borderRadius: 4 },
+                    { label: "평균", data: avgArr, backgroundColor: "rgba(107,114,128,0.55)", borderRadius: 4 }
+                  ]
+                : [
+                    { label: "학생", data: myArr, borderColor: "#2563eb", backgroundColor: "rgba(37,99,235,0.16)", borderWidth: 2, pointRadius: 3 },
+                    { label: "시험 평균", data: avgArr, borderColor: "#4b5563", backgroundColor: "transparent", borderWidth: 1.5, borderDash: [4, 4], pointRadius: 2 }
+                  ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { position: "bottom", labels: { boxWidth: 8, usePointStyle: true, font: { size: 11, weight: "600" } } } },
+              scales: labels.length < 3
+                ? { x: { min: 0, max: 100 } }
+                : { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: "#eaecf0" }, pointLabels: { color: "#111827", font: { size: 10.5, weight: "700" } } } }
+            }
+          });
+          activeCharts.push(ch);
+        }
+
+        const dCtx = document.getElementById("trDistCanvas");
+        if (dCtx) {
+          const st = ex.stats || {};
+          const bandLabels = st.bandLabels || ["0~49", "50~59", "60~69", "70~79", "80~89", "90~100"];
+          const bandCounts = st.bandCounts || [0, 0, 0, 0, 0, 0];
+          const sc = Number(stu.score100) || 0;
+          const myBand = sc < 50 ? 0 : (sc < 60 ? 1 : (sc < 70 ? 2 : (sc < 80 ? 3 : (sc < 90 ? 4 : 5))));
+          const dCh = new Chart(dCtx, {
+            type: "bar",
+            data: {
+              labels: bandLabels,
+              datasets: [{
+                label: "인원",
+                data: bandCounts,
+                backgroundColor: bandCounts.map(function(_, i) { return i === myBand ? "rgba(37,99,235,0.9)" : "rgba(156,163,175,0.48)"; }),
+                borderRadius: 5, maxBarThickness: 28
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } }
+            }
+          });
+          activeCharts.push(dCh);
+        }
+      }
+
+      function printAllStudentsInExam() {
+        flushTeacherCommentNow_();
+        if (!currentExam) return;
+        const targets = filteredStudents.filter(function(s) { return !s.isAbsent; });
+        if (!targets.length) {
+          alert("일괄 인쇄할 응시(점수 입력 완료) 학생이 없습니다.");
+          return;
+        }
+        const root = document.getElementById("batchPrintRoot");
+        root.innerHTML = targets.map(function(stu) {
+          return "<div class=\"batch-page\">" + buildStudentReportMarkup_(currentExam, stu, true) + "</div>";
+        }).join("");
+
+        document.body.classList.add("batch-printing");
+        let cleaned = false;
+        const cleanupBatch = function() {
+          if (cleaned) return;
+          cleaned = true;
+          document.body.classList.remove("batch-printing");
+          root.innerHTML = "";
+        };
+        window.addEventListener("afterprint", cleanupBatch, { once: true });
+        if (window.matchMedia) {
+          try {
+            const mql = window.matchMedia("print");
+            const onMqlChange = function(ev) {
+              if (!ev.matches) {
+                cleanupBatch();
+                if (mql.removeEventListener) mql.removeEventListener("change", onMqlChange);
+              }
+            };
+            if (mql.addEventListener) mql.addEventListener("change", onMqlChange);
+          } catch (_) {}
+        }
+        setTimeout(function() {
+          if (typeof root.querySelectorAll === "function") {
+            const canvases = root.querySelectorAll(".batch-page .tr-tree-canvas");
+            targets.forEach(function(stu, idx) {
+              const cv = canvases[idx];
+              if (!cv) return;
+              const cid = detectStudentCurrentCourseId_(currentExam, stu);
+              const adv = computeTrTreeAdvance_(currentExam, stu);
+              drawTrTreeConnectors_(cv, computeTrTreeStates_(currentExam, stu, cid, adv), true, idx);
+            });
+          }
+          window.print();
+        }, 160);
+      }
+
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("resize", scheduleDrawLiveTreeConnectors_);
+      }
+
+      // 세션 유지 무깜빡임 부팅 (모든 변수·함수 선언 완료 후 스크립트 최하단 실행)
+      (function bootTeacherSession_() {
+        const auth = readSavedTeacherAuth_();
+        if (!auth) {
+          document.getElementById("loginBox").style.display = "block";
+          return;
+        }
+        teacherPwSession = auth.pw;
+        teacherNameSession = auth.name;
+        const cached = readBundleCache_();
+        if (cached && cached.res) {
+          try {
+            applyBundleResponse_(cached.res);
+            if ((Date.now() - cached.ts) > 15000) {
+              loadTeacherData(false, true);
+            }
+            return;
+          } catch (bootErr) {
+            try { sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_); } catch (e) {}
+          }
+        }
+        document.getElementById("bootCard").style.display = "block";
+        loadTeacherData(false, false);
+      })();
+    </script>
+  </body>
 </html>
