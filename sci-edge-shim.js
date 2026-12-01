@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261201095337";
+  var BUILD_TAG = "20261201100325";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 20 * 60 * 1000;
@@ -149,6 +149,7 @@
 
   function fetchEdgeSci(method, args, swrKey) {
     if (swrKey && inflightMap[swrKey]) return inflightMap[swrKey];
+    var tReq0 = performance.now ? performance.now() : Date.now();
     var p = fetch(EDGE_API_URL, {
       method: "POST",
       mode: "cors",
@@ -160,6 +161,10 @@
         args: Array.isArray(args) ? args : []
       })
     }).then(function (resp) {
+      var edgeMs = resp.headers.get("X-CMS-Edge-Ms") || "";
+      var edgeCache = resp.headers.get("X-CMS-Edge-Cache") || "";
+      var totalMs = Math.max(1, Math.round((performance.now ? performance.now() : Date.now()) - tReq0));
+      try { updateEdgeBadge_(edgeCache, edgeMs ? Number(edgeMs) : totalMs); } catch (_) {}
       return resp.text().then(function (txt) {
         var json = null;
         try { json = JSON.parse(txt); } catch (_) { throw new Error("엣지 서버 응답 해석 실패 (HTTP " + resp.status + ")"); }
@@ -212,6 +217,7 @@
       idbGet(swrKey).then(function (rec) {
         if (rec && rec.val !== undefined && Date.now() - (rec.ts || 0) < IDB_TTL_MS) {
           ramCache[swrKey] = { ts: Date.now(), val: rec.val };
+          try { updateEdgeBadge_("LOCAL-SWR", 4); } catch (_) {}
           succeed(rec.val);
           if (Date.now() - (rec.ts || 0) > 15000) {
             fetchEdgeSci(method, args, swrKey).catch(function () {});
@@ -312,7 +318,69 @@
     }
   }
 
+  // Apple / Linear / NVIDIA 스타일 미니멀 브랜드 엠블럼 + 실시간 Edge 상태 배지 자동 주입 (기존 ID·기능 0% 무영향)
+  var lastEdgeState_ = { label: "Edge", title: "Cloudflare 서울 엣지 연결 준비 완료" };
+  function updateEdgeBadge_(cacheTag, ms) {
+    var shortTag = /LOCAL|MEM|HIT/i.test(String(cacheTag || "")) ? (ms + "ms") : (ms ? (ms + "ms") : "Edge");
+    lastEdgeState_ = {
+      label: "Edge · " + shortTag,
+      title: "Cloudflare 서울 엣지 (" + (cacheTag || "LIVE") + " · " + shortTag + ")"
+    };
+    var el = document.getElementById("sciEdgeTelemetryPill");
+    if (el) {
+      el.title = lastEdgeState_.title;
+      var txt = el.querySelector(".sci-edge-txt");
+      if (txt) txt.textContent = lastEdgeState_.label;
+    }
+  }
+
+  function enhanceEnterpriseChrome_() {
+    try {
+      // 1) 로그인 카드 상단 미니멀 브랜드 엠블럼 & 하단 신뢰 푸터
+      var loginBox = document.getElementById("loginBox");
+      if (loginBox && !loginBox.querySelector(".sci-login-emblem")) {
+        var emb = document.createElement("div");
+        emb.className = "sci-login-emblem";
+        emb.setAttribute("aria-hidden", "true");
+        emb.innerHTML =
+          '<img src="/icon.svg" alt="" width="46" height="46" />';
+        loginBox.insertBefore(emb, loginBox.firstChild);
+
+        var foot = document.createElement("div");
+        foot.className = "sci-login-foot";
+        foot.innerHTML = '<span class="sci-edge-dot"></span><span>Cloudflare Edge Accelerated · Secure Session</span>';
+        loginBox.appendChild(foot);
+      }
+
+      // 2) 상단 헤더 타이틀 앞 22px 브랜드 아이콘 마크
+      var titleEl = document.querySelector(".page-h1, .dashboard-main-title");
+      if (titleEl && !titleEl.querySelector(".sci-title-mark")) {
+        var mark = document.createElement("img");
+        mark.className = "sci-title-mark";
+        mark.src = "/icon.svg";
+        mark.alt = "";
+        mark.width = 22;
+        mark.height = 22;
+        titleEl.insertBefore(mark, titleEl.firstChild);
+      }
+
+      // 3) 우측 상단 초슬림 실시간 Edge 텔레메트리 배지
+      if (!document.getElementById("sciEdgeTelemetryPill")) {
+        var topRight = document.querySelector(".dashboard-top-right, .header-top-row > div:last-child");
+        if (topRight && !topRight.classList.contains("header-brand-wrap")) {
+          var pill = document.createElement("span");
+          pill.id = "sciEdgeTelemetryPill";
+          pill.className = "sci-edge-pill no-print";
+          pill.title = lastEdgeState_.title;
+          pill.innerHTML = '<span class="sci-edge-dot"></span><span class="sci-edge-txt">' + lastEdgeState_.label + '</span>';
+          topRight.insertBefore(pill, topRight.firstChild);
+        }
+      }
+    } catch (_) {}
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    enhanceEnterpriseChrome_();
     var navMap = [
       ["navTeacher", "/teacher/", "getScienceTeacherBundle"],
       ["navPivot", "/pivot/", "getScienceTeacherBundle"],

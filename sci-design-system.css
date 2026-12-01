@@ -1,0 +1,651 @@
+/* =========================================================================
+   임초롱Tr. 물리 · CMS 주말과학 통합 엔터프라이즈 디자인 시스템
+   Cupertino (Apple) × Linear × Vercel × NVIDIA Precision Console
+   - @media screen 전용 격리 (A4 시험지·성적표 @media print 100% 무손실 보존)
+   ========================================================================= */
+@media screen {
+  :root {
+    --sci-canvas: #f5f5f7;
+    --sci-surface: #ffffff;
+    --sci-surface-glass: rgba(255, 255, 255, 0.84);
+    --sci-surface-muted: #f5f6f8;
+    --sci-ink: #09090b;
+    --sci-ink-2: #3f3f46;
+    --sci-ink-3: #71717a;
+    --sci-hairline: rgba(15, 23, 42, 0.075);
+    --sci-hairline-strong: rgba(15, 23, 42, 0.13);
+    --sci-blue: #0071e3;
+    --sci-blue-hover: #0062c4;
+    --sci-blue-soft: rgba(0, 113, 227, 0.08);
+    --sci-blue-ring: rgba(0, 113, 227, 0.16);
+    --sci-emerald: #059669;
+    --sci-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --sci-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.03), 0 6px 20px -10px rgba(15, 23, 42, 0.07);
+    --sci-shadow-md: 0 2px 6px rgba(15, 23, 42, 0.04), 0 16px 40px -16px rgba(15, 23, 42, 0.11);
+    --sci-shadow-lg: 0 4px 14px rgba(9, 9, 11, 0.05), 0 28px 64px -18px rgba(9, 9, 11, 0.16);
+    --sci-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* 1. Atmospheric Apple Alabaster Canvas & Optical Typography */
+  html {
+    background-color: var(--sci-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--sci-canvas);
+    background-image:
+      radial-gradient(ellipse 80% 42% at 50% -10%, rgba(0, 113, 227, 0.055), transparent 70%),
+      radial-gradient(ellipse 46% 34% at 92% 0%, rgba(16, 185, 129, 0.035), transparent 65%);
+    background-attachment: fixed;
+    color: var(--sci-ink);
+    font-feature-settings: "tnum" 1, "ss01" 1;
+    letter-spacing: -0.011em;
+  }
+
+  /* macOS Ultra-thin Translucent Scrollbar */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.16); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(15, 23, 42, 0.30); border: 2px solid transparent; background-clip: content-box; }
+
+  @keyframes sciFadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sciPulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.48; transform: scale(0.88); }
+  }
+
+  /* 2. Apple Dynamic Island Dark Glass HUD */
+  body .cms-hud-card {
+    background: rgba(9, 9, 11, 0.88);
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 12px 18px 13px;
+    box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  }
+  body .cms-hud-badge {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  body .progress-container {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  body .progress-fill {
+    background: linear-gradient(90deg, #38bdf8 0%, #0071e3 55%, #10b981 100%);
+  }
+
+  /* 3. Cupertino × Stripe Flagship Login Card */
+  body .login-container {
+    max-width: 418px;
+    padding: 38px 34px 28px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid var(--sci-hairline);
+    box-shadow: var(--sci-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    animation: sciFadeUp 0.28s var(--sci-ease);
+  }
+  .sci-login-emblem {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 14px;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.30), 0 0 0 1px rgba(15, 23, 42, 0.08);
+  }
+  .sci-login-emblem img { width: 52px; height: 52px; display: block; }
+  body .login-container .brand-chip {
+    background: var(--sci-blue-soft);
+    color: var(--sci-blue-hover);
+    border: 1px solid rgba(0, 113, 227, 0.14);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 10px;
+  }
+  body .login-container .login-title {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--sci-ink);
+    letter-spacing: -0.035em;
+    margin-bottom: 6px;
+  }
+  body .login-container .login-subtitle,
+  body .login-container .login-sub {
+    font-size: 13px;
+    color: var(--sci-ink-3);
+    font-weight: 500;
+    margin-bottom: 24px;
+  }
+  body .login-container .input-group label,
+  body .login-container .login-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sci-ink-2);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  body .login-container input {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--sci-hairline-strong);
+    background: var(--sci-surface-muted);
+    color: var(--sci-ink);
+    font-size: 14.5px;
+    font-weight: 500;
+    transition: border-color 0.16s var(--sci-ease), background-color 0.16s var(--sci-ease), box-shadow 0.16s var(--sci-ease);
+  }
+  body .login-container input:hover {
+    border-color: rgba(15, 23, 42, 0.22);
+  }
+  body .login-container input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: var(--sci-blue);
+    box-shadow: 0 0 0 4px var(--sci-blue-ring);
+  }
+  body .btn-login {
+    height: 48px;
+    padding: 0 18px;
+    margin-top: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(9, 9, 11, 0.9);
+    background: linear-gradient(180deg, #1d1d22 0%, #09090b 100%);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    box-shadow: 0 10px 22px -8px rgba(9, 9, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: transform 0.14s var(--sci-ease), box-shadow 0.18s var(--sci-ease), filter 0.14s ease;
+  }
+  body .btn-login:hover {
+    background: linear-gradient(180deg, #27272d 0%, #111114 100%);
+    box-shadow: 0 14px 28px -10px rgba(9, 9, 11, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    transform: translateY(-0.5px);
+  }
+  body .btn-login:active {
+    transform: scale(0.985);
+  }
+  .sci-login-foot {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--sci-hairline);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--sci-ink-3);
+    letter-spacing: -0.005em;
+  }
+
+  body .boot-card {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--sci-hairline);
+    box-shadow: var(--sci-shadow-md);
+    color: var(--sci-ink-2);
+    font-weight: 600;
+  }
+
+  /* 4. Unified Glass Command Header & Apple Segmented Navigation */
+  body .header-box {
+    background: var(--sci-surface-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 18px;
+    padding: 15px 20px;
+    margin-bottom: 14px;
+    box-shadow: var(--sci-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  body .header-top-row {
+    border-bottom-color: var(--sci-hairline);
+  }
+  body .dashboard-top-header {
+    position: sticky;
+    top: 8px;
+    z-index: 80;
+    background: var(--sci-surface-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 14px;
+    padding: 9px 14px;
+    margin: -4px -6px 14px;
+    box-shadow: var(--sci-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+  body .page-h1,
+  body .dashboard-main-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--sci-ink);
+    letter-spacing: -0.03em;
+  }
+  .sci-title-mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  }
+
+  /* Live Cloudflare Edge Telemetry Pill (NVIDIA / Vercel Console Feel) */
+  .sci-edge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 27px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    color: #047857;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .sci-edge-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.22);
+    animation: sciPulseDot 2.4s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  /* Apple macOS Segmented Navigation Track */
+  body .mode-nav-pills {
+    background: rgba(15, 23, 42, 0.048);
+    border: 1px solid rgba(15, 23, 42, 0.045);
+    padding: 3px;
+    border-radius: 11px;
+    gap: 2px;
+    scrollbar-width: none;
+  }
+  body .mode-nav-pills::-webkit-scrollbar { display: none; }
+  body .header-top-row > div:last-child {
+    align-items: center;
+  }
+  body .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 0 11px;
+    line-height: 1;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sci-ink-2);
+    letter-spacing: -0.015em;
+    transition: background-color 0.16s var(--sci-ease), color 0.16s var(--sci-ease), box-shadow 0.16s var(--sci-ease);
+  }
+  body .mode-pill:hover {
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--sci-ink);
+  }
+  body .mode-pill.active {
+    background: var(--sci-ink);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px -2px rgba(9, 9, 11, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /* 5. Elevated Cards, Filter Bars & Clean Sub-Tabs */
+  body .card,
+  body .report-container,
+  body .admin-panel {
+    background: var(--sci-surface);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 18px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body .filter-box,
+  body .meta-settings-bar,
+  body .toolbar {
+    background: #fafafa;
+    border: 1px solid var(--sci-hairline);
+    border-radius: 13px;
+  }
+
+  body .sub-tabs-row {
+    border-top-color: var(--sci-hairline);
+  }
+  body .view-tabs {
+    background: rgba(15, 23, 42, 0.045);
+    padding: 3px;
+    border-radius: 11px;
+    gap: 3px;
+    border: 1px solid rgba(15, 23, 42, 0.04);
+  }
+  body .vtab-btn {
+    height: 33px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--sci-ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transition: all 0.16s var(--sci-ease);
+  }
+  body .vtab-btn:hover {
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--sci-ink);
+    border-color: transparent;
+  }
+  body .vtab-btn.active {
+    background: #ffffff;
+    color: var(--sci-ink);
+    font-weight: 700;
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.09);
+  }
+
+  /* 6. Precision Buttons & Controls (Tactile Micro-Interactions) */
+  body button,
+  body .btn,
+  body .btn-top,
+  body .btn-save,
+  body .btn-soft,
+  body .btn-emerald,
+  body .tb-btn {
+    transition: transform 0.13s var(--sci-ease), background-color 0.15s var(--sci-ease), border-color 0.15s var(--sci-ease), box-shadow 0.16s var(--sci-ease), filter 0.14s ease;
+  }
+  body button:active:not(:disabled) {
+    transform: scale(0.982);
+  }
+
+  body .btn-top,
+  body .btn-more-icon,
+  body .tb-btn {
+    background: #ffffff;
+    border: 1px solid var(--sci-hairline-strong);
+    border-radius: 9px;
+    color: var(--sci-ink-2);
+    font-weight: 600;
+    box-shadow: var(--sci-shadow-xs);
+  }
+  body .btn-top:hover,
+  body .btn-more-icon:hover,
+  body .tb-btn:hover {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.22);
+    color: var(--sci-ink);
+  }
+
+  body .btn-save,
+  body .btn-split-main,
+  body .btn-blue-primary {
+    background: linear-gradient(180deg, #0077ed 0%, #0066cc 100%);
+    border-color: #0062c4;
+    color: #ffffff;
+    box-shadow: 0 2px 8px -2px rgba(0, 113, 227, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  body .btn-save:hover,
+  body .btn-split-main:hover {
+    filter: brightness(1.05);
+  }
+  body .split-print-group {
+    border-radius: 9px;
+    border-color: #0062c4;
+    box-shadow: 0 2px 8px -2px rgba(0, 113, 227, 0.32);
+  }
+  body .btn-split-caret { background: #005bb5; }
+  body .btn-split-caret:hover { background: #004c99; }
+
+  body .btn-preview-ghost,
+  body .btn-soft,
+  body .btn-blue-soft,
+  body .tb-btn-soft {
+    background: var(--sci-blue-soft);
+    border: 1px solid rgba(0, 113, 227, 0.18);
+    border-radius: 9px;
+    color: var(--sci-blue-hover);
+    font-weight: 700;
+    box-shadow: none;
+  }
+  body .btn-preview-ghost:hover,
+  body .btn-soft:hover,
+  body .btn-blue-soft:hover,
+  body .tb-btn-soft:hover {
+    background: rgba(0, 113, 227, 0.14);
+    border-color: rgba(0, 113, 227, 0.30);
+  }
+
+  body .tb-btn-primary,
+  body .btn-dark {
+    background: linear-gradient(180deg, #1d1d22 0%, #09090b 100%);
+    border-color: #09090b;
+    color: #ffffff;
+    box-shadow: 0 2px 8px -2px rgba(9, 9, 11, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  }
+  body .tb-btn-primary:hover,
+  body .btn-dark:hover {
+    background: linear-gradient(180deg, #27272d 0%, #141418 100%);
+  }
+
+  body .tb-btn-emerald,
+  body .btn-emerald {
+    background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    border-color: #047857;
+    color: #ffffff;
+    box-shadow: 0 2px 8px -2px rgba(5, 150, 105, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  /* Unified Precision Inputs & Selects */
+  body select,
+  body input[type="text"]:not(.tb-a4-paper input),
+  body input[type="search"],
+  body input[type="date"],
+  body input[type="number"] {
+    border-color: var(--sci-hairline-strong);
+    border-radius: 9px;
+    transition: border-color 0.15s var(--sci-ease), box-shadow 0.15s var(--sci-ease), background-color 0.15s ease;
+  }
+  body select:hover,
+  body input[type="text"]:hover,
+  body input[type="search"]:hover,
+  body input[type="number"]:hover {
+    border-color: rgba(15, 23, 42, 0.24);
+  }
+  body select:focus,
+  body input[type="text"]:focus,
+  body input[type="search"]:focus,
+  body input[type="date"]:focus,
+  body input[type="number"]:focus,
+  body textarea:focus {
+    outline: none;
+    border-color: var(--sci-blue);
+    box-shadow: 0 0 0 3.5px var(--sci-blue-ring);
+  }
+
+  /* 7. Clean Enterprise Data Tables */
+  body .table-scroll {
+    border-radius: 13px;
+    border: 1px solid var(--sci-hairline);
+    background: #ffffff;
+  }
+  body table thead th {
+    letter-spacing: -0.015em;
+  }
+  body table tbody tr {
+    transition: background-color 0.12s ease;
+  }
+
+  /* 8. Problem Bank Studio (/bank/) — Linear × Apple Precision Polish */
+  body #panelTestbank {
+    background: var(--sci-surface);
+    padding: 16px 18px 24px;
+    border: 1px solid var(--sci-hairline);
+    border-radius: 18px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body .tb-ribbon {
+    background: var(--sci-surface-glass);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 14px;
+    padding: 9px 14px;
+    box-shadow: var(--sci-shadow-xs);
+  }
+  body .tb-seg-tabs {
+    background: rgba(15, 23, 42, 0.055);
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    border-radius: 10px;
+    padding: 3px;
+  }
+  body .tb-seg-btn {
+    border-radius: 7px;
+    font-weight: 600;
+    color: var(--sci-ink-2);
+  }
+  body .tb-seg-btn.active {
+    background: #ffffff;
+    color: var(--sci-ink);
+    font-weight: 700;
+    box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.10);
+  }
+  body .tb-catalog {
+    background: #fafafa;
+    border: 1px solid var(--sci-hairline);
+    border-radius: 16px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body .tb-cat-top {
+    background: #ffffff;
+    border-bottom: 1px solid var(--sci-hairline);
+  }
+  body .tb-unit-tab {
+    background: #f5f6f8;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--sci-ink-2);
+    font-weight: 600;
+  }
+  body .tb-unit-tab:hover {
+    background: rgba(0, 113, 227, 0.08);
+    color: var(--sci-blue-hover);
+    border-color: rgba(0, 113, 227, 0.16);
+  }
+  body .tb-unit-tab.active {
+    background: var(--sci-ink);
+    border-color: var(--sci-ink);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 6px -1px rgba(9, 9, 11, 0.28);
+  }
+  body .tb-card,
+  body .lib-card {
+    background: #ffffff;
+    border: 1px solid var(--sci-hairline);
+    border-radius: 14px;
+    box-shadow: var(--sci-shadow-xs);
+    transition: transform 0.16s var(--sci-ease), border-color 0.16s var(--sci-ease), box-shadow 0.18s var(--sci-ease);
+  }
+  body .tb-card:hover,
+  body .lib-card:hover {
+    border-color: rgba(0, 113, 227, 0.28);
+    box-shadow: var(--sci-shadow-sm);
+    transform: translateY(-1px);
+  }
+  body .lib-hero-bar {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f9ff 62%, #f4fbf8 100%);
+    border: 1px solid rgba(0, 113, 227, 0.14);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: var(--sci-shadow-xs);
+  }
+  body .lib-book-chip {
+    border: 1px solid var(--sci-hairline-strong);
+    border-radius: 10px;
+    font-weight: 700;
+    box-shadow: var(--sci-shadow-xs);
+  }
+  body .tb-slot-dock {
+    background: #ffffff;
+    border: 1px solid var(--sci-hairline);
+    border-radius: 16px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+
+  /* 9. macOS Frosted Glass Sheets, Modals & Popovers */
+  body .top-popover-menu,
+  body .tb-settings-pop {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--sci-hairline-strong);
+    border-radius: 14px;
+    box-shadow: var(--sci-shadow-lg);
+  }
+  body .tbi-backdrop,
+  body .tb-ai-backdrop,
+  body .tb-new-backdrop,
+  body .tr-syl-backdrop {
+    background: rgba(9, 9, 11, 0.44);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  body .tbi-modal,
+  body .tb-ai-modal,
+  body .tb-new-modal {
+    border-radius: 20px;
+    border: 1px solid var(--sci-hairline);
+    box-shadow: 0 32px 72px -12px rgba(9, 9, 11, 0.36);
+  }
+
+  /* 10. Parent & Student Portal (/) — Apple iOS 18 Precision Polish */
+  body .hub-sub-nav {
+    background: var(--sci-surface-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--sci-hairline);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+  }
+  body .info-hero-card,
+  body .att-cal-card {
+    border-radius: 20px;
+    border: 1px solid var(--sci-hairline);
+    box-shadow: var(--sci-shadow-sm);
+  }
+
+  /* 11. Responsive Polish (iPad · Mobile) */
+  @media (max-width: 768px) {
+    body { padding-left: 10px; padding-right: 10px; }
+    body .header-box { padding: 12px 14px; border-radius: 14px; }
+    body .login-container { padding: 30px 22px 24px; border-radius: 20px; margin-top: 4vh; }
+    .sci-edge-pill { display: none; }
+  }
+}
