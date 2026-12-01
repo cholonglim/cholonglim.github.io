@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261201142342"></script>
+    <script src="/sci-edge-shim.js?v=20261201143200"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1168,7 +1168,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261201142342">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261201143200">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2263,7 +2263,6 @@
         const done = new Set();
         const curCourse = getPhysicsCourseById_(curCourseId);
         const erpStr = stu ? String(stu.erp || "").trim() : "";
-        const passCut = getTrTreePassCut_();
 
         if (erpStr) {
           (allExams || []).forEach(function(otherEx) {
@@ -2272,7 +2271,7 @@
             if (!cid || cid === curCourseId) return;
             const cObj = getPhysicsCourseById_(cid);
             const hitStu = (otherEx.students || []).find(function(s) { return String(s.erp).trim() === erpStr; });
-            if (hitStu && !hitStu.isAbsent && (cObj.tierRank < curCourse.tierRank || Number(hitStu.score100) >= passCut)) {
+            if (hitStu && !hitStu.isAbsent && cObj.tierRank < curCourse.tierRank) {
               done.add(cid);
             }
           });
@@ -2320,11 +2319,8 @@
       }
 
       function computeTrTreeAdvance_(ex, stu) {
-        const mode = getTrTreeJudgeMode_(ex, stu);
-        if (mode === "pass") return true;
-        if (mode === "retake") return false;
-        if (!stu || stu.isAbsent) return null;
-        return Number(stu.score100 || 0) >= getTrTreePassCut_();
+        // 순수 커리큘럼 위치·연계 안내 모드 (점수 기준 판정 미사용)
+        return true;
       }
 
       function computeTrTreeStates_(ex, stu, curCourseId, canAdvance) {
@@ -2371,15 +2367,15 @@
           ringColor = isDark ? "#34d399" : "#059669";
           glowColor = isDark ? "rgba(52, 211, 153, 0.35)" : "rgba(5, 150, 105, 0.22)";
         } else if (st === "current_pass") {
-          pillTxt = c.isCompact ? "● 통과" : "● 현재·통과";
+          pillTxt = c.isCompact ? "● 수강중" : "● 현재 수강";
           ringColor = isDark ? "#34d399" : "#059669";
           glowColor = isDark ? "rgba(52, 211, 153, 0.42)" : "rgba(5, 150, 105, 0.26)";
         } else if (st === "current_retake") {
-          pillTxt = c.isCompact ? "↺ 보완" : "↺ 현재·보완";
-          ringColor = isDark ? "#fbbf24" : "#d97706";
-          glowColor = isDark ? "rgba(251, 191, 36, 0.40)" : "rgba(217, 119, 6, 0.26)";
+          pillTxt = c.isCompact ? "● 수강중" : "● 현재 수강";
+          ringColor = isDark ? "#34d399" : "#059669";
+          glowColor = isDark ? "rgba(52, 211, 153, 0.42)" : "rgba(5, 150, 105, 0.26)";
         } else if (st === "next_available") {
-          pillTxt = c.isCompact ? "→ 가능" : (c.isMilestone ? "→ 응시 추천" : "→ 다음 가능");
+          pillTxt = c.isCompact ? "→ 연계" : (c.isMilestone ? "→ 목표 응시" : "→ 다음 과정");
           ringColor = isDark ? "#38bdf8" : "#2563eb";
           glowColor = isDark ? "rgba(56, 189, 248, 0.45)" : "rgba(37, 99, 235, 0.28)";
         }
@@ -2447,52 +2443,31 @@
 
       function buildTrTreePanelInnerHtml_(ex, stu, isBatchPrint) {
         const isDark = (trTreeTheme === "dark");
-        const passCut = getTrTreePassCut_();
         const curCourseId = detectStudentCurrentCourseId_(ex, stu);
         const curCourse = getPhysicsCourseById_(curCourseId);
         const canAdvance = computeTrTreeAdvance_(ex, stu);
         const states = computeTrTreeStates_(ex, stu, curCourseId, canAdvance);
         const focusedId = (!isBatchPrint && trTreeFocusedCourseId) ? trTreeFocusedCourseId : curCourseId;
         const nextCourses = curCourse.nextIds.map(getPhysicsCourseById_);
-        const judgeMode = getTrTreeJudgeMode_(ex, stu);
 
-        const verdictCls = canAdvance === true ? "pass" : (canAdvance === false ? "retake" : "muted");
-        const verdictTxt = canAdvance === true ? "진급 가능" : (canAdvance === false ? "보완 권장" : "성적 대기");
-        const judgeTag = judgeMode === "pass" ? "·교사진급" : (judgeMode === "retake" ? "·교사보완" : "");
+        const verdictCls = "pass";
+        const verdictTxt = "현재 위치";
+        const rightSubTag = curCourse.shortSub
+          ? curCourse.shortSub
+          : (curCourse.trackGroup === "high" ? "고교 현행과정" : (curCourse.trackGroup === "gifted" ? "경시·영재 입시" : "물리 입문"));
+        const rightMetaHtml = "<span class=\"tr-tree-dec-score\" style=\"color:var(--ct-text-sub);font-weight:700;\">" + escHtml_(rightSubTag) + "</span>";
 
-        const scoreVal = stu.isAbsent ? 0 : Math.max(0, Math.min(100, Number(stu.score100) || 0));
-        const delta = scoreVal - passCut;
-        const deltaTxt = (delta >= 0 ? ("+" + delta.toFixed(1)) : delta.toFixed(1));
-        const scoreRightHtml = stu.isAbsent
-          ? "<span class=\"tr-tree-dec-score\">미응시</span>"
-          : ("<span class=\"tr-tree-dec-score\">" + scoreVal.toFixed(1) + "점 (기준" + passCut + " " + deltaTxt + judgeTag + ")</span>");
-
-        let decisionMain = "점수 입력 후 진급 여부가 표시됩니다.";
-        if (canAdvance === true) {
-          if (curCourseId === "phys_low" || curCourseId === "phys_ft") {
-            decisionMain = "→ [물리심화 · 창의물리] 진급 적합";
-          } else if (curCourseId === "creative_mech" || curCourseId === "creative") {
-            decisionMain = "→ [TPL 중급 응시 (2월·8월)] 도전 적합";
-          } else if (nextCourses.length) {
-            decisionMain = "→ [" + nextCourses.map(function(n) { return n.name; }).join("·") + "] 진급 적합";
-          } else if (curCourseId === "phys_adv") {
-            decisionMain = "✓ 고교 현행과정 물리심화 단계 도달";
-          } else {
-            decisionMain = "✓ 경시·영재 입시 TPL 중급 단계 도달";
-          }
-        } else if (canAdvance === false) {
-          decisionMain = "↺ [" + curCourse.name + "] 핵심 보완 후 진급 권장";
-        }
-
-        let gaugeHtml = "";
-        if (!stu.isAbsent) {
-          gaugeHtml =
-            "<div class=\"tr-tree-gauge-wrap\">" +
-              "<div class=\"tr-tree-gauge-track\">" +
-                "<div class=\"tr-tree-gauge-fill " + verdictCls + "\" style=\"width:" + scoreVal.toFixed(1) + "%;\"></div>" +
-                "<span class=\"tr-tree-gauge-cut\" style=\"left:" + passCut + "%;\" title=\"진급 기준선 " + passCut + "점\"></span>" +
-              "</div>" +
-            "</div>";
+        let decisionMain = "";
+        if (curCourseId === "phys_low" || curCourseId === "phys_ft") {
+          decisionMain = "→ 다음 연계: 물리심화 · 창의물리";
+        } else if (curCourseId === "creative_mech" || curCourseId === "creative") {
+          decisionMain = "→ 목표 평가: TPL 중급 응시 (2월·8월)";
+        } else if (nextCourses.length) {
+          decisionMain = "→ 다음 연계: " + nextCourses.map(function(n) { return n.name; }).join(" · ");
+        } else if (curCourseId === "phys_adv") {
+          decisionMain = "✓ 고교 현행과정 물리심화 단계 수강 중";
+        } else {
+          decisionMain = "✓ 경시·영재 입시 TPL 중급 단계";
         }
 
         const cStep = getPhysicsCourseById_("step");
@@ -2511,19 +2486,16 @@
           "</button>"
         );
 
-        const settingsHref = BASE_URL ? (BASE_URL + "?mode=input") : "javascript:void(0)";
-        const cfgClickAttr = IN_SHELL ? " onclick=\"event.preventDefault(); sciShellNav_('?mode=input', '/input/');\"" : "";
         const cfgLinkHtml = isBatchPrint ? "" : (
-          "<a class=\"tr-tree-cfg-link no-print\" href=\"" + escHtml_(settingsHref) + "\"" + cfgClickAttr + ">" +
-            "<span>⚙ 기준 " + passCut + "점</span><span>성적·설정 ↗</span>" +
-          "</a>"
+          "<div class=\"tr-tree-cfg-link no-print\" style=\"justify-content:center;pointer-events:none;border-style:solid;opacity:0.86;\">" +
+            "<span>과정 클릭 시 12주 수강계획표 확인</span>" +
+          "</div>"
         );
 
         const canvasIdAttr = isBatchPrint ? "" : " id='trTreeCanvas'";
         const svgIdAttr = isBatchPrint ? "" : " id='trTreeSvg'";
         const legGreen = isDark ? "#34d399" : "#059669";
         const legBlue = isDark ? "#38bdf8" : "#2563eb";
-        const legAmber = isDark ? "#fbbf24" : "#d97706";
         const legMuted = isDark ? "#64748b" : "#94a3b8";
 
         return "<div class=\"tr-tree-head\">" +
@@ -2537,9 +2509,8 @@
             "</div>" +
           "</div>" +
           "<div class=\"tr-tree-decision " + verdictCls + "\">" +
-            "<div class=\"tr-tree-dec-top\"><span><strong>" + escHtml_(curCourse.name) + "</strong></span>" + scoreRightHtml + "</div>" +
+            "<div class=\"tr-tree-dec-top\"><span>현재 수강 · <strong>" + escHtml_(curCourse.name) + "</strong></span>" + rightMetaHtml + "</div>" +
             "<div class=\"tr-tree-dec-main\">" + escHtml_(decisionMain) + "</div>" +
-            gaugeHtml +
           "</div>" +
           "<div class=\"tr-tree-canvas\"" + canvasIdAttr + ">" +
             "<svg class=\"tr-tree-svg\"" + svgIdAttr + "></svg>" +
@@ -2582,11 +2553,10 @@
               "</div>" +
             "</div>" +
           "</div>" +
-          "<div class=\"tr-tree-legend\">" +
-            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legGreen + ";\"></span>이수</span>" +
-            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legBlue + ";\"></span>진급</span>" +
-            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legAmber + ";\"></span>보완</span>" +
-            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legMuted + ";\"></span>후속</span>" +
+          "<div class=\"tr-tree-legend\" style=\"justify-content:space-around;\">" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legGreen + ";\"></span>이수 · 현재 수강</span>" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legBlue + ";\"></span>다음 연계</span>" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legMuted + ";\"></span>후속 과정</span>" +
           "</div>" +
           cfgLinkHtml;
       }
@@ -2759,9 +2729,8 @@
           const states = computeTrTreeStates_(currentExam, stu, curId, canAdv);
           const st = states[c.id];
           if (st === "completed") { stLabel = "✓ 이수 완료"; stStyle = "background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"; }
-          else if (st === "current_pass") { stLabel = "● 현재·통과"; stStyle = "background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;"; }
-          else if (st === "current_retake") { stLabel = "↺ 현재·보완"; stStyle = "background:#fffbeb;color:#b45309;border:1px solid #fcd34d;"; }
-          else if (st === "next_available") { stLabel = c.isMilestone ? "→ 응시 추천" : "→ 다음 진급 가능"; stStyle = "background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;"; }
+          else if (st === "current_pass" || st === "current_retake") { stLabel = "● 현재 수강 중"; stStyle = "background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;"; }
+          else if (st === "next_available") { stLabel = c.isMilestone ? "→ 목표 응시" : "→ 다음 연계 과정"; stStyle = "background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;"; }
           else { stLabel = c.isMilestone ? "목표 평가" : "후속 과정"; stStyle = "background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"; }
         }
 
@@ -3004,13 +2973,6 @@
               "<span id='trCmtStatus' class='tr-cmt-status no-print'>" + (cmtText ? "학부모 성적표에 노출 중" : "입력 시 학부모 성적표에 자동 반영") + "</span>" +
             "</div>" +
             "<div class='tr-cmt-controls no-print'>" +
-              "<label id='trStuJudgeWrap' class='tr-cmt-judge-wrap" + jCls + "' title='이 학생의 물리학 로드맵 진급 판정 (구글 시트 저장 · 성적 입력 화면과 연동)'>진급판정" +
-                "<select id='trStuJudgeSel' class='tr-cmt-judge-sel' onchange='onTeacherStuJudgeChange(this.value)'>" +
-                  "<option value='auto'" + (curJudge === "auto" ? " selected" : "") + ">자동(" + cutNum + "점↑)</option>" +
-                  "<option value='pass'" + (curJudge === "pass" ? " selected" : "") + ">진급</option>" +
-                  "<option value='retake'" + (curJudge === "retake" ? " selected" : "") + ">보완</option>" +
-                "</select>" +
-              "</label>" +
               "<button type='button' class='tr-cmt-btn draft' onclick='fillTeacherCommentDraft()'>✨ 성적 기반 초안 채우기</button>" +
               "<button type='button' class='tr-cmt-btn primary' onclick='saveTeacherComment_(true)'>총평 저장</button>" +
             "</div>" +
