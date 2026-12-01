@@ -1,12 +1,12 @@
 /* cholonglim.github.io 4ms 로컬 Service Worker (SWR + WebP Cache-First) */
-const CACHE_SHELL = "sci-shell-20261201094055";
+const CACHE_SHELL = "sci-shell-20261201094732";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
 
 const PRECACHE_URLS = [
   "/",
-  "/sci-edge-shim.js?v=20261201094055",
+  "/sci-edge-shim.js?v=20261201094732",
   "/router.html",
   "/icon.svg",
   "/manifest.webmanifest"

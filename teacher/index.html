@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <script src="/sci-edge-shim.js?v=20261201094732"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1094,8 +1094,15 @@
     <div id="batchPrintRoot"></div>
 
     <script>
-      Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
-      Chart.defaults.color = "#64748b";
+      (function applySciChartDefaults_() {
+        const setD = function() {
+          if (typeof Chart === "undefined" || !Chart.defaults) return;
+          Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+          Chart.defaults.color = "#64748b";
+        };
+        if (typeof Chart !== "undefined") setD();
+        else document.addEventListener("DOMContentLoaded", setD, { once: true });
+      })();
 
       const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
       const BASE_URL = "/router.html" || "";
@@ -2897,8 +2904,8 @@
         window.addEventListener("resize", scheduleDrawLiveTreeConnectors_);
       }
 
-      // 세션 유지 무깜빡임 부팅 (모든 변수·함수 선언 완료 후 스크립트 최하단 실행)
-      (function bootTeacherSession_() {
+      // 세션 유지 무깜빡임 부팅 (defer chart.js 로드 후 실행 보장)
+      function bootTeacherSession_() {
         const auth = readSavedTeacherAuth_();
         if (!auth) {
           document.getElementById("loginBox").style.display = "block";
@@ -2920,7 +2927,12 @@
         }
         document.getElementById("bootCard").style.display = "block";
         loadTeacherData(false, false);
-      })();
+      }
+      if (typeof Chart === "undefined" && document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootTeacherSession_, { once: true });
+      } else {
+        bootTeacherSession_();
+      }
     </script>
   </body>
 </html>

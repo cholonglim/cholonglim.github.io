@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261201094055"></script>
+    <script src="/sci-edge-shim.js?v=20261201094732"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1501,8 +1501,15 @@
     </div>
 
     <script>
-      Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
-      Chart.defaults.color = "#64748b";
+      (function applySciChartDefaults_() {
+        const setD = function() {
+          if (typeof Chart === "undefined" || !Chart.defaults) return;
+          Chart.defaults.font.family = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+          Chart.defaults.color = "#64748b";
+        };
+        if (typeof Chart !== "undefined") setD();
+        else document.addEventListener("DOMContentLoaded", setD, { once: true });
+      })();
 
       const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
       const BASE_URL = "/router.html" || "";
@@ -3571,8 +3578,8 @@
         if (scBtn) scBtn.style.display = auth ? "block" : "none";
       }
 
-      // 선생님 미리보기 자동 진입 부팅 (스크립트 최하단 실행 · TDZ 안전)
-      (function bootParentPreview_() {
+      // 선생님 미리보기 자동 진입 부팅 (defer chart.js 로드 후 실행 보장)
+      function bootParentPreview_() {
         const auth = readSavedTeacherAuth_();
         const scBtn = document.getElementById("btnTeacherPreviewFromLogin");
         if (scBtn && auth) scBtn.style.display = "block";
@@ -3582,7 +3589,12 @@
           document.getElementById("loginBox").style.display = "none";
           loadTeacherParentPreview_(SSR_PREVIEW.erp || "", SSR_PREVIEW.view || "home");
         }
-      })();
+      }
+      if (typeof Chart === "undefined" && document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootParentPreview_, { once: true });
+      } else {
+        bootParentPreview_();
+      }
     </script>
   </body>
 </html>
