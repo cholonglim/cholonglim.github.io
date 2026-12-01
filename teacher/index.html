@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261201094732"></script>
+    <script src="/sci-edge-shim.js?v=20261201095337"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1663,6 +1663,9 @@
             if (!silentBg) {
               hideHud(false);
               document.getElementById("bootCard").style.display = "none";
+              if (document.getElementById("dashboard").style.display !== "block") {
+                document.getElementById("loginBox").style.display = "block";
+              }
               alert("서버 오류: " + (err && err.message ? err.message : err));
             }
           })

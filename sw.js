@@ -1,22 +1,12 @@
-/* cholonglim.github.io 4ms 로컬 Service Worker (SWR + WebP Cache-First) */
-const CACHE_SHELL = "sci-shell-20261201094732";
+/* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
+const CACHE_SHELL = "sci-shell-nf-20261201095337";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
 
-const PRECACHE_URLS = [
-  "/",
-  "/sci-edge-shim.js?v=20261201094732",
-  "/router.html",
-  "/icon.svg",
-  "/manifest.webmanifest"
-];
-
 self.addEventListener("install", (ev) => {
   self.skipWaiting();
-  ev.waitUntil(
-    caches.open(CACHE_SHELL).then((c) => c.addAll(PRECACHE_URLS).catch(() => {}))
-  );
+  ev.waitUntil(Promise.resolve());
 });
 
 self.addEventListener("activate", (ev) => {
@@ -27,6 +17,20 @@ self.addEventListener("activate", (ev) => {
     ).then(() => self.clients.claim())
   );
 });
+
+async function networkFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const resp = await fetch(req, { cache: "no-cache" });
+    if (resp && resp.ok && resp.type === "basic") {
+      cache.put(req, resp.clone()).catch(() => {});
+    }
+    return resp;
+  } catch (_) {
+    const cached = await cache.match(req);
+    return cached || new Response("오프라인 상태입니다. 네트워크 연결 후 다시 시도해 주세요.", { status: 503 });
+  }
+}
 
 async function staleWhileRevalidate(req, cacheName) {
   const cache = await caches.open(cacheName);
@@ -59,7 +63,7 @@ self.addEventListener("fetch", (ev) => {
   // 동적 API(Cloudflare Workers / Google Apps Script)는 절대 SW 캐싱 금지
   if (u.hostname.endsWith(".workers.dev") || u.hostname === "script.google.com") return;
 
-  // 1) 외부 정적 라이브러리 CDN (KaTeX, Pretendard, Chart.js, XLSX, PDF.js, JSZip) -> Cache-First
+  // 1) 외부 정적 라이브러리 CDN (KaTeX, Pretendard, Chart.js, XLSX, PDF.js, JSZip) -> Cache-First (2ms)
   if (u.hostname === "cdn.jsdelivr.net" || u.hostname === "cdnjs.cloudflare.com") {
     ev.respondWith(cacheFirst(req, CACHE_CDN));
     return;
@@ -67,18 +71,18 @@ self.addEventListener("fetch", (ev) => {
 
   if (u.origin !== self.location.origin) return;
 
-  // 2) 기출 문제/해설 WebP 이미지 (5,385장, 불변) -> Cache-First (2ms!)
+  // 2) 기출 문제/해설 WebP 이미지 (5,385장, 불변) -> Cache-First (2ms)
   if (u.pathname.startsWith("/bank-data/figs/")) {
     ev.respondWith(cacheFirst(req, CACHE_IMG));
     return;
   }
 
-  // 3) 기출 아카이브 JSON (4,770문항) -> SWR (15ms 즉시 복원 + 백그라운드 자동 최신화!)
+  // 3) 기출 아카이브 JSON (4,770문항) -> SWR (15ms 즉시 복원 + 백그라운드 자동 최신화)
   if (u.pathname.startsWith("/bank-data/")) {
     ev.respondWith(staleWhileRevalidate(req, CACHE_DATA));
     return;
   }
 
-  // 4) 전 7개 페이지 HTML · JS · 아이콘 -> SWR (4ms 즉시 복원 + 백그라운드 최신화!)
-  ev.respondWith(staleWhileRevalidate(req, CACHE_SHELL));
+  // 4) HTML 문서 및 코어 스크립트 -> Network-First (항상 최신 HTML 보장, 오프라인 시만 캐시 폴백)
+  ev.respondWith(networkFirst(req, CACHE_SHELL));
 });

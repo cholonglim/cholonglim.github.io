@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261201094732";
+  var BUILD_TAG = "20261201095337";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 20 * 60 * 1000;
@@ -331,10 +331,22 @@
     });
   }, { once: true });
 
-  // 4ms 로컬 Service Worker 등록 (HTML · 기출 JSON · WebP 이미지 로컬 캐싱)
+  // 로컬 Service Worker 등록 (HTML은 항상 Network-First로 최신 보장 · 기출 JSON/WebP/CDN은 초고속 로컬 캐시)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=" + BUILD_TAG, { scope: "/" }).catch(function () {});
+      try {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) {
+            var su = (r.active && r.active.scriptURL) || (r.installing && r.installing.scriptURL) || "";
+            if (su.indexOf("/sw.js?") !== -1) {
+              r.unregister().catch(function () {});
+            }
+          });
+        }).catch(function () {});
+      } catch (_) {}
+      navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then(function (reg) { try { reg.update(); } catch (_) {} })
+        .catch(function () {});
     }, { once: true });
   }
 
