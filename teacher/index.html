@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261201100325"></script>
+    <script src="/sci-edge-shim.js?v=20261201142342"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -426,16 +426,16 @@
         font-weight: 500; white-space: pre-wrap; word-break: keep-all;
       }
 
-      /* [왼쪽 성적표] × [오른쪽 물리학 이수 체계도 트리 (268~288px 밸런스)] */
+      /* [왼쪽 성적표] × [오른쪽 물리학 이수 체계도 트리 (292~316px 밸런스)] */
       .tr-report-tree-grid {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 268px;
-        gap: 16px;
+        grid-template-columns: minmax(0, 1fr) 292px;
+        gap: 14px;
         align-items: start;
       }
       @media screen and (min-width: 1260px) {
         .tr-report-tree-grid {
-          grid-template-columns: minmax(0, 1fr) 288px;
+          grid-template-columns: minmax(0, 1fr) 316px;
           gap: 18px;
         }
       }
@@ -485,6 +485,16 @@
         --ct-chip-bd: rgba(56, 189, 248, 0.30);
         --ct-gauge-track: rgba(148, 163, 184, 0.18);
         --ct-gauge-cut: #f8fafc;
+        --ct-track-fg: #60a5fa;
+        --ct-track-bg: rgba(37, 99, 235, 0.16);
+        --ct-track-bd: rgba(96, 165, 250, 0.34);
+        --ct-track-box-bg: rgba(15, 23, 42, 0.54);
+        --ct-track-box-bd: rgba(148, 163, 184, 0.18);
+        --ct-tbd-bg: rgba(148, 163, 184, 0.14);
+        --ct-tbd-fg: #94a3b8;
+        --ct-tbd-bd: rgba(148, 163, 184, 0.28);
+        --ct-tpl-bg: linear-gradient(135deg, rgba(14, 116, 144, 0.22) 0%, rgba(30, 58, 138, 0.26) 100%);
+        --ct-tpl-bd: rgba(56, 189, 248, 0.38);
 
         position: sticky;
         top: 12px;
@@ -570,6 +580,16 @@
         --ct-chip-bd: #bfdbfe;
         --ct-gauge-track: #e2e8f0;
         --ct-gauge-cut: #0f172a;
+        --ct-track-fg: #1d4ed8;
+        --ct-track-bg: #eff6ff;
+        --ct-track-bd: #bfdbfe;
+        --ct-track-box-bg: rgba(248, 250, 252, 0.88);
+        --ct-track-box-bd: #dbe4f0;
+        --ct-tbd-bg: #f1f5f9;
+        --ct-tbd-fg: #64748b;
+        --ct-tbd-bd: #cbd5e1;
+        --ct-tpl-bg: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+        --ct-tpl-bd: #93c5fd;
       }
 
       .tr-tree-rail-inner {
@@ -699,40 +719,204 @@
         pointer-events: none;
         z-index: 0;
       }
-      .tr-tree-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-      .tr-tree-layers { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 15px; }
+      .tr-tree-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+      .tr-tree-layers { position: relative; display: flex; flex-direction: column; gap: 17px; }
       .tr-tree-step-hdr {
+        position: relative; z-index: 4;
         display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 4px;
       }
       .tr-tree-step-line { flex: 1; height: 1px; background: var(--ct-divider); max-width: 36px; }
       .tr-tree-step-lbl {
         font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--ct-text-sub);
         text-align: center; white-space: nowrap;
+        background: var(--ct-canvas-bg); padding: 0 5px; border-radius: 3px;
       }
-      .tr-tree-row-1 { max-width: 152px; margin: 0 auto; }
-      .tr-tree-row-branch { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: 8px; align-items: center; }
+      .tr-tree-row-1 { max-width: 156px; margin: 0 auto; }
+      .tr-tree-row-branch { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 8px; align-items: center; }
       .tr-tree-col-reg { display: flex; flex-direction: column; gap: 15px; }
       .tr-tree-col-ft { display: flex; flex-direction: column; justify-content: center; }
-      .tr-tree-row-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .tr-tree-node-sub { font-size: 8.5px; color: var(--ct-text-sub); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+      .tr-tree-tracks-wrap { margin-top: 6px; }
+      .tr-tree-tracks { display: grid; grid-template-columns: minmax(0, 0.90fr) minmax(0, 1.10fr); gap: 6px; align-items: stretch; }
+      .tr-tree-track {
+        position: relative;
+        background: var(--ct-track-box-bg);
+        border: 1px solid var(--ct-track-box-bd);
+        border-radius: 6px;
+        padding: 5px 4.5px 5.5px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+      .tr-tree-track-hdr {
+        position: relative;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 4px;
+        border-radius: 4px;
+        background: var(--ct-track-bg);
+        border: 1px solid var(--ct-track-bd);
+        color: var(--ct-track-fg);
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+      .tr-tree-track-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      .tr-tree-creative-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+        min-width: 0;
+      }
+      .tr-tree-tpl-wrap {
+        margin-top: 16px;
+      }
+      .tr-tree-node-sub { font-size: 8.8px; color: var(--ct-text-sub); font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; word-break: keep-all; }
+      .tr-tree-adv-note { font-size: 8.5px; font-weight: 700; color: var(--ct-text-sub); letter-spacing: -0.02em; white-space: nowrap; }
+      .tr-tree-adv-list {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin: 2px 0 2px;
+        padding: 4px 5px;
+        border-radius: 4px;
+        background: var(--ct-muted-bg);
+        border: 1px solid var(--ct-divider);
+        text-align: left;
+      }
+      .tr-tree-adv-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 3.5px;
+        font-size: 8.7px;
+        font-weight: 700;
+        color: var(--ct-text);
+        line-height: 1.28;
+        letter-spacing: -0.03em;
+        word-break: keep-all;
+      }
+      .tr-tree-adv-dot { color: var(--ct-accent); font-weight: 900; flex-shrink: 0; line-height: 1.2; }
+      .tr-tree-adv-tbd {
+        display: inline-block;
+        margin-left: 2px;
+        padding: 0.5px 3.5px;
+        border-radius: 3px;
+        background: var(--ct-tbd-bg);
+        border: 1px solid var(--ct-tbd-bd);
+        color: var(--ct-tbd-fg);
+        font-size: 7.6px;
+        font-weight: 700;
+        vertical-align: middle;
+        white-space: nowrap;
+      }
 
-      /* AAA 콘솔 과정 노드 카드 (1줄 [엠블럼+과목명] + 1줄 [상태 배지]) */
+      /* AAA 콘솔 과정 노드 카드 (1줄 [엠블럼+과목명] + 부제 + [상태 배지]) */
       .tr-tree-node {
         position: relative;
+        z-index: 4;
         width: 100%;
         background: var(--ct-node-bg);
         border: 1px solid var(--ct-node-bd);
-        border-radius: 4px;
-        padding: 7px 5px 6px;
+        border-radius: 5px;
+        padding: 6.5px 5px 5.5px;
         text-align: center;
         cursor: pointer;
         font-family: inherit;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 3.5px;
+        gap: 3px;
         box-shadow: var(--ct-node-shadow);
         transition: transform 0.15s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+      }
+      .tr-tree-node.is-adv-card {
+        flex: 1;
+        justify-content: space-between;
+        padding: 7px 5px 6px;
+      }
+      .tr-tree-node.is-compact {
+        padding: 5.5px 2.5px 5px;
+        gap: 2.5px;
+        min-width: 0;
+      }
+      .tr-tree-node.is-compact::before { left: 5px; right: 5px; }
+      .tr-tree-compact-top {
+        font-size: 8.5px;
+        font-weight: 700;
+        color: var(--ct-text-sub);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .tr-tree-compact-bot {
+        font-size: 9.8px;
+        font-weight: 900;
+        color: var(--ct-text);
+        line-height: 1.15;
+        letter-spacing: -0.045em;
+        white-space: nowrap;
+      }
+      .tr-tree-node.is-compact .tr-tree-pill {
+        font-size: 8.2px;
+        padding: 1.5px 4px;
+      }
+      .tr-tree-node.is-milestone {
+        background: var(--ct-tpl-bg);
+        border-color: var(--ct-tpl-bd);
+        border-style: dashed;
+        padding: 5.5px 6px;
+        gap: 2px;
+      }
+      .tr-tree-node.is-milestone.is-upcoming { opacity: 0.74; }
+      .tr-tree-node.is-milestone.is-upcoming:hover { opacity: 1; }
+      .tr-tree-tpl-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 100%;
+      }
+      .tr-tree-tpl-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 15px;
+        height: 15px;
+        border-radius: 4px;
+        background: var(--ct-track-bg);
+        color: var(--ct-track-fg);
+        font-size: 9px;
+        font-weight: 900;
+        flex-shrink: 0;
+      }
+      .tr-tree-tpl-title {
+        font-size: 10.2px;
+        font-weight: 900;
+        color: var(--ct-text);
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .tr-tree-tpl-sub {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 8.6px;
+        font-weight: 700;
+        color: var(--ct-track-fg);
+        letter-spacing: -0.02em;
+        white-space: nowrap;
       }
       .tr-tree-node::before {
         content: "";
@@ -951,9 +1135,9 @@
         .dashboard-top-header, .filter-box, .top-popover-menu, .no-print { display: none !important; }
         .tr-cmt-card.is-empty-cmt { display: none !important; }
         .tr-cmt-print-mirror { display: block !important; }
-        .tr-report-tree-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) 250px !important; gap: 12px !important; }
+        .tr-report-tree-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) 270px !important; gap: 10px !important; }
         .tr-tree-rail {
-          position: static !important; padding: 8px 8px !important; box-shadow: none !important;
+          position: static !important; padding: 7px 7px !important; box-shadow: none !important;
           --ct-bg: #ffffff; --ct-border: #cbd5e1; --ct-border-strong: rgba(37, 99, 235, 0.44);
           --ct-divider: #e2e8f0; --ct-text: #0f172a; --ct-text-sub: #475569; --ct-text-dim: #64748b;
           --ct-accent: #2563eb; --ct-accent-soft: rgba(37, 99, 235, 0.11);
@@ -965,7 +1149,15 @@
           --ct-node-bg: #ffffff; --ct-node-bd: #cbd5e1; --ct-node-shadow: none;
           --ct-hex-core: #ffffff; --ct-hex-dim-bd: #cbd5e1; --ct-hex-dim-fg: #94a3b8;
           --ct-gauge-track: #e2e8f0; --ct-gauge-cut: #0f172a;
+          --ct-track-fg: #1d4ed8; --ct-track-bg: #eff6ff; --ct-track-bd: #bfdbfe;
+          --ct-track-box-bg: #f8fafc; --ct-track-box-bd: #dbe4f0;
+          --ct-tbd-bg: #f1f5f9; --ct-tbd-fg: #64748b; --ct-tbd-bd: #cbd5e1;
+          --ct-tpl-bg: #eff6ff; --ct-tpl-bd: #93c5fd;
         }
+        .tr-tree-canvas { padding: 7px 5px 8px !important; }
+        .tr-tree-track { padding: 4px 3.5px 4.5px !important; }
+        .tr-tree-compact-bot { font-size: 9px !important; }
+        .tr-tree-adv-item { font-size: 8.2px !important; }
         .tr-charts-row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important; gap: 10px !important; margin-bottom: 10px !important; }
         .tr-charts-row.is-batch { grid-template-columns: 1fr !important; }
         .radar-chart-container, .dist-chart-container { height: 185px !important; }
@@ -976,7 +1168,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261201100325">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261201142342">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1156,8 +1348,9 @@
           id: "phys_high",
           tierRank: 2,
           stepShort: "02-상",
-          name: "고등물리학(상)",
+          name: "물리학(상)",
           fullTitle: "고등물리학(상)",
+          shortSub: "역학 · 전기",
           shortDuration: "토 13:00-16:00 · 하이탑 1·2권",
           duration: "토 13:00-16:00 (주 3h · 하이탑 물리학 1,2권+워크북)",
           textbook: "하이탑 물리학 1,2권+워크북",
@@ -1176,15 +1369,16 @@
           id: "phys_low",
           tierRank: 3,
           stepShort: "02-하",
-          name: "고등물리학(하)",
+          name: "물리학(하)",
           fullTitle: "고등물리학(하)",
+          shortSub: "자기 · 파동 · 현대물리",
           shortDuration: "토 16:00-19:00 · 하이탑 2·3권",
           duration: "토 16:00-19:00 (주 3h · 하이탑 물리학 2,3권+워크북)",
           textbook: "하이탑 물리학 2,3권+워크북",
-          target: "고등물리학(상) 수료 학생 (정규 하편)",
+          target: "물리학(상) 수료 학생 (정규 하편)",
           curriculum: "하이탑 2권 자기(자성·전류 자기작용·전자기 유도, 1~4주) 및 3권 빛과 물질(간섭·굴절·이중성·스펙트럼·반도체·특수상대성이론, 5~12주)",
-          prereqText: "고등물리학(상) 이수",
-          nextIds: ["phys_adv", "creative"],
+          prereqText: "물리학(상) 이수",
+          nextIds: ["phys_adv", "creative_mech", "creative"],
           displayUnits: ["자성·자기작용", "전자기유도", "빛 간섭·굴절", "이중성·반도체", "상대성이론"],
           linkedUnits: ["자성", "자기작용", "자기", "전자기유도", "파동", "빛의간섭", "빛의굴절", "이중성", "스펙트럼", "반도체", "상대성이론"],
           accent: "#1d4ed8",
@@ -1198,14 +1392,14 @@
           stepShort: "02-FT",
           name: "물리학 FT",
           fullTitle: "물리학 Fast-Track",
-          shortSub: "Fast-Track·4h",
+          shortSub: "역학 · 전자기 · 파동",
           shortDuration: "일 13:00-17:00 · 12주 압축",
           duration: "일 13:00-17:00 (주 4h · 자체 교재)",
           textbook: "자체 교재",
           target: "STEP 물리 수료 후 1분기 압축 완성 희망 학생",
           curriculum: "역학·운동량·에너지·열역학(1~5주), 전기·저항·전력·축전기·자성·전자기 유도(6~9주), 빛의 중첩·간섭·굴절(10~12주) 압축 완주",
           prereqText: "STEP 물리 이수",
-          nextIds: ["phys_adv", "creative"],
+          nextIds: ["phys_adv", "creative_mech", "creative"],
           displayUnits: ["역학·열역학", "전기·저항·전력", "축전기·자성", "전자기유도", "빛 간섭·굴절"],
           linkedUnits: ["힘의평형", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "역학적에너지", "열역학", "전기력", "저항의연결", "소비전력", "축전기", "자성", "전자기유도", "빛의간섭", "빛의굴절"],
           accent: "#4f46e5",
@@ -1217,17 +1411,22 @@
           id: "phys_adv",
           tierRank: 4,
           stepShort: "03-심화",
-          name: "물리학(심화)",
-          fullTitle: "물리학(심화)",
-          shortSub: "고등 선행 심화",
-          shortDuration: "고등 선행 심화 정규 과정",
-          duration: "고등 물리학 심화 정규 과정",
+          trackGroup: "high",
+          name: "물리심화",
+          nameNote: "(구. 물Ⅱ)",
+          fullTitle: "물리심화 (구. 물Ⅱ) · 고교 현행과정",
+          subBullets: [
+            { text: "역학과 에너지" },
+            { text: "전자기와 양자", tag: "개설 미정" }
+          ],
+          shortDuration: "고교 현행과정 심화",
+          duration: "고교 현행과정 심화 정규",
           textbook: "심화 자체 교재",
-          target: "고등물리학(상·하) 또는 물리학 FT 수료 후 고등 물리학 선행을 깊이 탐구하려는 학생",
-          curriculum: "보존 법칙의 확장, 전자기장 정량 해석, 복합 계의 역학 분석 등 최상위권 고등 내신·수능·과고 물리 사고력을 완성합니다.",
-          prereqText: "고등물리학(하) 또는 물리학 FT",
+          target: "물리학(상·하) 또는 물리학 FT 수료 후 고교 현행과정(역학과 에너지 / 전자기와 양자)을 심화 탐구하는 학생",
+          curriculum: "2022 개정 교육과정 진로선택 과목인 역학과 에너지(2차원 운동·강체·열역학 심화) 및 전자기와 양자(개설 미정)를 체계적으로 완성합니다.",
+          prereqText: "물리학(하) 또는 물리학 FT",
           nextIds: [],
-          displayUnits: ["복합역학", "보존법칙확장", "전자기장해석", "파동·광학심화"],
+          displayUnits: ["역학과 에너지", "전자기와 양자(예정)"],
           linkedUnits: ["운동량", "역학적에너지", "일과에너지", "전기력", "전기장", "전자기유도", "열역학", "상대성이론"],
           accent: "#0f766e",
           accentDark: "#2dd4bf",
@@ -1235,25 +1434,75 @@
           iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><polygon points=\"18,5 30,27 6,27\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"20\" r=\"3.2\" fill=\"currentColor\"/></svg>"
         },
         {
+          id: "creative_mech",
+          tierRank: 4,
+          stepShort: "03-창의역학",
+          trackGroup: "gifted",
+          isCompact: true,
+          compactTop: "창의물리",
+          compactBot: "역학",
+          name: "창의물리 역학",
+          fullTitle: "창의물리 역학 · 경시·영재 입시 과정",
+          shortDuration: "경시·영재 입시 과정 · 자체교재",
+          duration: "주 3h · 자체 교재 (경시·영재 입시 과정)",
+          textbook: "자체 교재",
+          target: "물리학(상·하) 또는 물리학 FT 수료 학생 (영재학교·물리대회 역학 심화)",
+          curriculum: "힘의 평형·돌림힘·정역학, 상대운동·포물선·원운동, 뉴턴 역학·비관성계, 운동량·충돌·보존법칙, 유체·열역학 심화 및 TPL 중급 대비",
+          prereqText: "물리학(하) 또는 물리학 FT",
+          nextIds: ["tpl_mid"],
+          displayUnits: ["정역학·돌림힘", "운동학·원운동", "뉴턴·비관성계", "충돌·에너지", "유체·열역학"],
+          linkedUnits: ["돌림힘", "힘의평형", "평형과안정성", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "충격량", "일과에너지", "역학적에너지", "유체", "열역학", "열기관"],
+          accent: "#6d28d9",
+          accentDark: "#a78bfa",
+          accentSoft: "rgba(109, 40, 217, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><circle cx=\"18\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M18 8V18L25 22\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+        },
+        {
           id: "creative",
           tierRank: 4,
-          stepShort: "03-창의",
-          name: "창의물리",
-          fullTitle: "창의물리(전자기·파동)",
-          shortSub: "전자기·파동",
+          stepShort: "03-창의전자기",
+          trackGroup: "gifted",
+          isCompact: true,
+          compactTop: "창의물리",
+          compactBot: "전자기·파동",
+          name: "창의물리 전자기·파동",
+          fullTitle: "창의물리 전자기·파동 · 경시·영재 입시 과정",
           shortDuration: "토 19:00-22:00 · 자체교재",
           duration: "토 19:00-22:00 (주 3h · 자체 교재)",
           textbook: "자체 교재",
-          target: "고등물리학(상·하) 또는 물리학 FT 수료 학생 (영재 탐구)",
+          target: "물리학(상·하) 또는 물리학 FT 수료 학생 (영재학교·물리대회 전자기·파동 심화)",
           curriculum: "전기·저항의 연결·직류 회로(1~4주), 자기 심화(5~6주), 파동·소리·빛의 합성(7~10주), 기하 광학 및 총괄평가(11~12주)",
-          prereqText: "고등물리학(하) 또는 물리학 FT",
-          nextIds: [],
+          prereqText: "물리학(하) 또는 물리학 FT",
+          nextIds: ["tpl_mid"],
           displayUnits: ["전기·직류회로", "저항의연결", "자기 심화", "파동·소리·빛", "기하광학"],
           linkedUnits: ["전기력", "전기장", "저항의연결", "직류회로", "소비전력", "자기", "전자기유도", "파동", "소리", "빛의합성", "기하광학"],
           accent: "#7c3aed",
           accentDark: "#a78bfa",
           accentSoft: "rgba(124, 58, 237, 0.18)",
           iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><circle cx=\"14\" cy=\"18\" r=\"5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"14\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.6\"/><circle cx=\"22\" cy=\"18\" r=\"5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"22\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.6\"/></svg>"
+        },
+        {
+          id: "tpl_mid",
+          tierRank: 5,
+          stepShort: "TPL",
+          trackGroup: "gifted",
+          isMilestone: true,
+          name: "TPL 중급 응시",
+          fullTitle: "TPL 중급 응시 (매년 2월 · 8월)",
+          shortSub: "2월, 8월",
+          shortDuration: "매년 2월 · 8월 정기 응시",
+          duration: "매년 2월 · 8월 정기 시행 (연 2회)",
+          textbook: "창의물리 역학 + 전자기·파동 기출·모의",
+          target: "창의물리(역학 · 전자기·파동) 이수 및 수강 학생",
+          curriculum: "경시·영재 입시 과정의 핵심 마일스톤으로, 역학·열역학·전자기·파동·광학 통합 실전 문제해결력을 검증합니다.",
+          prereqText: "창의물리(역학 · 전자기·파동)",
+          nextIds: [],
+          displayUnits: ["역학·열역학", "전기·자기·회로", "파동·기하광학", "실전 모의평가"],
+          linkedUnits: ["운동량", "역학적에너지", "열역학", "전기력", "저항의연결", "직류회로", "자기", "전자기유도", "파동", "기하광학"],
+          accent: "#0369a1",
+          accentDark: "#38bdf8",
+          accentSoft: "rgba(3, 105, 161, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M12 8H24V15C24 18.8 21.3 22 18 22C14.7 22 12 18.8 12 15V8Z\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M18 22V28M13 28H23\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"
         }
       ];
 
@@ -1359,24 +1608,43 @@
           ]
         },
         phys_adv: {
-          quarterTitle: "물리학(심화) — 고등 선행 심화 과정",
-          time: "고등 선행 심화 정규",
+          quarterTitle: "물리심화 (구. 물Ⅱ) — 고교 현행과정",
+          time: "고교 현행과정 심화 정규",
           book: "심화 자체 교재",
+          teacher: "임초롱",
+          hasPartCol: true,
+          rows: [
+            { w: "1~3", d: "1단계", part: "역학과 에너지<br>(정규 개설)", partSpan: 3, t: "힘의 합성과 평형 · 돌림힘 · 강체의 평형 · 포물선/원운동" },
+            { w: "4~6", d: "2단계", t: "일반 상대성 원리 · 등가 원리 · 중력장 및 행성의 운동" },
+            { w: "7~9", d: "3단계", t: "일과 에너지 확장 · 열역학 심화 · 복합 역학 종합 탐구" },
+            { w: "추후", d: "개설 미정", part: "전자기와 양자<br>(개설 미정)", partSpan: 1, t: "전기장·자기장 정량 해석, 전자기파, 양자 물리 심화 (개설 일정 추후 공지)", holiday: true }
+          ],
+          notes: [
+            "*고교 현행과정(2022 개정 진로선택: 역학과 에너지 / 전자기와 양자) 기반 심화 트랙",
+            "**물리학(하) 또는 물리학 FT 수료 후 수강 권장 (전자기와 양자 과정은 현재 개설 미정)"
+          ]
+        },
+        creative_mech: {
+          quarterTitle: "창의물리 역학 — 경시·영재 입시 과정",
+          time: "경시·영재 입시 정규 (주 3h)",
+          book: "자체 교재",
           teacher: "임초롱",
           hasPartCol: false,
           rows: [
-            { w: "1~3", d: "1단계", t: "복합 역학 및 보존 법칙의 확장 (강체·충돌·비관성계)" },
-            { w: "4~6", d: "2단계", t: "열역학 심화 및 다체 에너지 해석" },
-            { w: "7~9", d: "3단계", t: "전자기장 정량 해석 · 복합 회로 · 전자기 유도 심화" },
-            { w: "10~12", d: "4단계", t: "파동·광학·현대물리 심화 및 총괄 평가" }
+            { w: "1~2", d: "1단계", t: "힘의 평형 · 돌림힘 · 정역학 및 구조 안정성 탐구" },
+            { w: "3~4", d: "2단계", t: "상대운동 · 포물선 운동 · 원운동 및 구속 조건 해석" },
+            { w: "5~6", d: "3단계", t: "뉴턴 운동 법칙 심화 · 비관성계 · 관성력 문제풀이" },
+            { w: "7~8", d: "4단계", t: "운동량·충격량 · 탄성/비탄성 충돌 · 질량중심 좌표계" },
+            { w: "9~10", d: "5단계", t: "역학적 에너지 보존 심화 · 단진동 · 유체 역학 기초" },
+            { w: "11~12", d: "6단계", t: "열역학 법칙 심화 · 경시/영재 실전 총괄평가 (TPL 중급 대비)" }
           ],
           notes: [
-            "*2026년 12월분기 별도 시간표 확정 시 주차별 상세 일자가 자동 업데이트됩니다.",
-            "**고등물리학(하) 또는 물리학 Fast-Track 수료 후 수강 권장"
+            "*경시·영재 입시 과정(창의물리 역학 · 전자기·파동) 이수 후 TPL 중급(2월·8월) 응시 연계",
+            "**학습 성취도에 따라 진도 계획은 달라질 수 있음"
           ]
         },
         creative: {
-          quarterTitle: "2026년 12월분기 창의물리(전자기·파동)",
+          quarterTitle: "2026년 12월분기 창의물리 전자기·파동",
           time: "토 19:00-22:00",
           book: "자체 교재",
           teacher: "임초롱",
@@ -1394,20 +1662,38 @@
             { w: "11~12", d: "2/20 · 2/27", t: "기하 광학 + 총괄평가" }
           ],
           notes: [
-            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
-            "**매주 주간테스트가 진행"
+            "*경시·영재 입시 과정(창의물리 역학 · 전자기·파동) 이수 후 TPL 중급(2월·8월) 응시 연계",
+            "**매주 주간테스트 진행 · 학습 성취도에 따라 진도 계획은 달라질 수 있음"
+          ]
+        },
+        tpl_mid: {
+          quarterTitle: "TPL 중급 응시 (매년 2월 · 8월)",
+          time: "연 2회 정기 시행 (2월 · 8월)",
+          book: "창의물리 통합 기출·실전 모의",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "시기", d: "2월 · 8월", t: "매년 2월(동계) · 8월(하계) 연 2회 TPL 중급 정기 응시" },
+            { w: "선수", d: "권장 이수", t: "창의물리 역학 + 창의물리 전자기·파동 병행 또는 순차 이수" },
+            { w: "범위", d: "통합 물리", t: "역학 · 열역학 · 전기/직류회로 · 자기 · 파동 · 기하광학 전 영역" },
+            { w: "목표", d: "경시·영재", t: "중등 물리대회 중급 입상 및 영재학교·과학고 2단계 사고력 실전 검증" }
+          ],
+          notes: [
+            "*창의물리 역학 / 전자기·파동 과정의 핵심 도달 마일스톤입니다.",
+            "**응시 일정 및 모의고사 대비 일정은 분기별 별도 공지됩니다."
           ]
         }
       };
 
       const PHYSICS_EDGES_ = [
-        { from: "step", to: "phys_high" },
-        { from: "step", to: "phys_ft" },
-        { from: "phys_high", to: "phys_low" },
-        { from: "phys_low", to: "phys_adv" },
-        { from: "phys_low", to: "creative" },
-        { from: "phys_ft", to: "phys_adv" },
-        { from: "phys_ft", to: "creative" }
+        { from: "step", to: "phys_high", fromX: 0.36, toX: 0.5 },
+        { from: "step", to: "phys_ft", fromX: 0.64, toX: 0.5 },
+        { from: "phys_high", to: "phys_low", fromX: 0.5, toX: 0.5 },
+        { from: "phys_low", to: "track_high", logicalTo: ["phys_adv"], fromX: 0.38, toX: 0.38 },
+        { from: "phys_low", to: "track_gifted", logicalTo: ["creative_mech", "creative"], fromX: 0.68, toX: 0.32 },
+        { from: "phys_ft", to: "track_high", logicalTo: ["phys_adv"], fromX: 0.32, toX: 0.66 },
+        { from: "phys_ft", to: "track_gifted", logicalTo: ["creative_mech", "creative"], fromX: 0.62, toX: 0.66 },
+        { from: "creative_pair", to: "tpl_mid", logicalFrom: ["creative_mech", "creative"], fromX: 0.5, toX: 0.5 }
       ];
 
       const IN_SHELL = true === true;
@@ -1934,8 +2220,12 @@
       function matchPhysicsCourseFromText_(rawText) {
         const s = normCourseStr_(rawText);
         if (!s) return "";
-        if (s.indexOf("창의") !== -1) return "creative";
-        if (s.indexOf("심화") !== -1) return "phys_adv";
+        if (s.indexOf("tpl") !== -1) return "tpl_mid";
+        if (s.indexOf("창의") !== -1) {
+          if (s.indexOf("역학") !== -1 && s.indexOf("전자기") === -1 && s.indexOf("파동") === -1) return "creative_mech";
+          return "creative";
+        }
+        if (s.indexOf("심화") !== -1 || s.indexOf("물2") !== -1 || s.indexOf("물ⅱ") !== -1 || s.indexOf("물ii") !== -1 || s.indexOf("역학과에너지") !== -1 || s.indexOf("전자기와양자") !== -1) return "phys_adv";
         if (s.indexOf("ft") !== -1 || s.indexOf("fast") !== -1 || s.indexOf("패스트") !== -1) return "phys_ft";
         if (s.indexOf("물리학") !== -1) {
           if (s.indexOf("(하)") !== -1 || s.indexOf("물리학하") !== -1 || /하$/.test(s)) return "phys_low";
@@ -2003,12 +2293,20 @@
         } else if (curCourseId === "phys_low") {
           done.add("step");
           done.add("phys_high");
-        } else if (curCourseId === "phys_adv" || curCourseId === "creative") {
+        } else if (curCourseId === "phys_adv" || curCourseId === "creative_mech" || curCourseId === "creative") {
           done.add("step");
           if (!done.has("phys_ft")) {
             done.add("phys_high");
             done.add("phys_low");
           }
+        } else if (curCourseId === "tpl_mid") {
+          done.add("step");
+          if (!done.has("phys_ft")) {
+            done.add("phys_high");
+            done.add("phys_low");
+          }
+          done.add("creative_mech");
+          done.add("creative");
         }
         done.delete(curCourseId);
         return done;
@@ -2065,7 +2363,7 @@
         const isUpcoming = (st === "upcoming");
         const isPulse = (!isBatchPrint && (st === "next_available" || st === "current_pass" || st === "current_retake"));
         const courseAccent = getCourseThemeAccent_(c, isDark);
-        let pillTxt = "후속 과정";
+        let pillTxt = c.isCompact ? "후속" : "후속 과정";
         let ringColor = isDark ? "#475569" : "#94a3b8";
         let glowColor = isDark ? "rgba(56, 189, 248, 0.35)" : "rgba(37, 99, 235, 0.24)";
         if (st === "completed") {
@@ -2073,15 +2371,15 @@
           ringColor = isDark ? "#34d399" : "#059669";
           glowColor = isDark ? "rgba(52, 211, 153, 0.35)" : "rgba(5, 150, 105, 0.22)";
         } else if (st === "current_pass") {
-          pillTxt = "● 현재·통과";
+          pillTxt = c.isCompact ? "● 통과" : "● 현재·통과";
           ringColor = isDark ? "#34d399" : "#059669";
           glowColor = isDark ? "rgba(52, 211, 153, 0.42)" : "rgba(5, 150, 105, 0.26)";
         } else if (st === "current_retake") {
-          pillTxt = "↺ 현재·보완";
+          pillTxt = c.isCompact ? "↺ 보완" : "↺ 현재·보완";
           ringColor = isDark ? "#fbbf24" : "#d97706";
           glowColor = isDark ? "rgba(251, 191, 36, 0.40)" : "rgba(217, 119, 6, 0.26)";
         } else if (st === "next_available") {
-          pillTxt = "→ 다음 가능";
+          pillTxt = c.isCompact ? "→ 가능" : (c.isMilestone ? "→ 응시 추천" : "→ 다음 가능");
           ringColor = isDark ? "#38bdf8" : "#2563eb";
           glowColor = isDark ? "rgba(56, 189, 248, 0.45)" : "rgba(37, 99, 235, 0.28)";
         }
@@ -2093,6 +2391,44 @@
         const clickAttr = isBatchPrint ? "" : (" onclick=\"onTrTreeNodeClick('" + c.id + "')\"");
         const hexBg = isUpcoming ? (isDark ? "#334155" : "#cbd5e1") : ringColor;
         const iconCol = isUpcoming ? (isDark ? "#64748b" : "#94a3b8") : courseAccent;
+
+        if (c.isMilestone) {
+          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 상세 안내 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-milestone" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+            "<div class=\"tr-tree-tpl-row\">" +
+              "<span class=\"tr-tree-tpl-icon\">★</span>" +
+              "<span class=\"tr-tree-tpl-title\">" + escHtml_(c.name) + "</span>" +
+            "</div>" +
+            "<div class=\"tr-tree-tpl-sub\">" +
+              "<span>(" + escHtml_(c.shortSub || "2월, 8월") + ")</span>" +
+              (st !== "upcoming" ? ("<span class=\"tr-tree-pill st-" + st + "\" style=\"padding:1px 4.5px;font-size:8px;\">" + pillTxt + "</span>") : "") +
+            "</div>" +
+          "</button>";
+        }
+
+        if (c.isCompact) {
+          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 수강계획표 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-compact" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+            "<span class=\"tr-tree-compact-top\">" + escHtml_(c.compactTop || "창의물리") + "</span>" +
+            "<span class=\"tr-tree-compact-bot\">" + escHtml_(c.compactBot || c.name) + "</span>" +
+            "<span class=\"tr-tree-pill st-" + st + "\">" + pillTxt + "</span>" +
+          "</button>";
+        }
+
+        if (Array.isArray(c.subBullets) && c.subBullets.length) {
+          const bulletsHtml = c.subBullets.map(function(b) {
+            return "<div class=\"tr-tree-adv-item\">" +
+              "<span class=\"tr-tree-adv-dot\">•</span>" +
+              "<span>" + escHtml_(b.text) + (b.tag ? (" <span class=\"tr-tree-adv-tbd\">" + escHtml_(b.tag) + "</span>") : "") + "</span>" +
+            "</div>";
+          }).join("");
+          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 수강계획표 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-adv-card" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+            "<div class=\"tr-tree-node-main\">" +
+              "<span class=\"tr-tree-node-name\">" + escHtml_(c.name) + "</span>" +
+              (c.nameNote ? ("<span class=\"tr-tree-adv-note\">" + escHtml_(c.nameNote) + "</span>") : "") +
+            "</div>" +
+            "<div class=\"tr-tree-adv-list\">" + bulletsHtml + "</div>" +
+            "<span class=\"tr-tree-pill st-" + st + "\">" + pillTxt + "</span>" +
+          "</button>";
+        }
 
         return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 12주 수강계획표 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
           "<div class=\"tr-tree-node-main\">" +
@@ -2133,9 +2469,17 @@
 
         let decisionMain = "점수 입력 후 진급 여부가 표시됩니다.";
         if (canAdvance === true) {
-          decisionMain = nextCourses.length
-            ? ("→ [" + nextCourses.map(function(n) { return n.name; }).join("·") + "] 진급 적합")
-            : "✓ 물리학 최종 영재·탐구 단계 도달";
+          if (curCourseId === "phys_low" || curCourseId === "phys_ft") {
+            decisionMain = "→ [물리심화 · 창의물리] 진급 적합";
+          } else if (curCourseId === "creative_mech" || curCourseId === "creative") {
+            decisionMain = "→ [TPL 중급 응시 (2월·8월)] 도전 적합";
+          } else if (nextCourses.length) {
+            decisionMain = "→ [" + nextCourses.map(function(n) { return n.name; }).join("·") + "] 진급 적합";
+          } else if (curCourseId === "phys_adv") {
+            decisionMain = "✓ 고교 현행과정 물리심화 단계 도달";
+          } else {
+            decisionMain = "✓ 경시·영재 입시 TPL 중급 단계 도달";
+          }
         } else if (canAdvance === false) {
           decisionMain = "↺ [" + curCourse.name + "] 핵심 보완 후 진급 권장";
         }
@@ -2156,7 +2500,9 @@
         const cLow = getPhysicsCourseById_("phys_low");
         const cFt = getPhysicsCourseById_("phys_ft");
         const cAdv = getPhysicsCourseById_("phys_adv");
+        const cCreMech = getPhysicsCourseById_("creative_mech");
         const cCre = getPhysicsCourseById_("creative");
+        const cTpl = getPhysicsCourseById_("tpl_mid");
 
         const nextTheme = isDark ? "light" : "dark";
         const themeBtnHtml = isBatchPrint ? "" : (
@@ -2201,7 +2547,7 @@
               "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">01 입문</span><span class=\"tr-tree-step-line\"></span></div>" +
                 "<div class=\"tr-tree-row-1\">" + buildTrTreeNodeHtml_(cStep, states[cStep.id], focusedId === cStep.id, isBatchPrint, isDark) + "</div>" +
               "</div>" +
-              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">02 정규(상→하) · 속성</span><span class=\"tr-tree-step-line\"></span></div>" +
+              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">02 정규(상→하) · FT</span><span class=\"tr-tree-step-line\"></span></div>" +
                 "<div class=\"tr-tree-row-branch\">" +
                   "<div class=\"tr-tree-col-reg\">" +
                     buildTrTreeNodeHtml_(cHigh, states[cHigh.id], focusedId === cHigh.id, isBatchPrint, isDark) +
@@ -2212,10 +2558,26 @@
                   "</div>" +
                 "</div>" +
               "</div>" +
-              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">03 심화 · 영재 입시</span><span class=\"tr-tree-step-line\"></span></div>" +
-                "<div class=\"tr-tree-row-3\">" +
-                  buildTrTreeNodeHtml_(cAdv, states[cAdv.id], focusedId === cAdv.id, isBatchPrint, isDark) +
-                  buildTrTreeNodeHtml_(cCre, states[cCre.id], focusedId === cCre.id, isBatchPrint, isDark) +
+              "<div class=\"tr-tree-tracks-wrap\">" +
+                "<div class=\"tr-tree-tracks\">" +
+                  "<div class=\"tr-tree-track\">" +
+                    "<div class=\"tr-tree-track-hdr\" data-tree-node=\"track_high\">고교 현행과정</div>" +
+                    "<div class=\"tr-tree-track-body\">" +
+                      buildTrTreeNodeHtml_(cAdv, states[cAdv.id], focusedId === cAdv.id, isBatchPrint, isDark) +
+                    "</div>" +
+                  "</div>" +
+                  "<div class=\"tr-tree-track\">" +
+                    "<div class=\"tr-tree-track-hdr\" data-tree-node=\"track_gifted\">경시·영재 입시 과정</div>" +
+                    "<div class=\"tr-tree-track-body\">" +
+                      "<div class=\"tr-tree-creative-pair\" data-tree-node=\"creative_pair\">" +
+                        buildTrTreeNodeHtml_(cCreMech, states[cCreMech.id], focusedId === cCreMech.id, isBatchPrint, isDark) +
+                        buildTrTreeNodeHtml_(cCre, states[cCre.id], focusedId === cCre.id, isBatchPrint, isDark) +
+                      "</div>" +
+                      "<div class=\"tr-tree-tpl-wrap\">" +
+                        buildTrTreeNodeHtml_(cTpl, states[cTpl.id], focusedId === cTpl.id, isBatchPrint, isDark) +
+                      "</div>" +
+                    "</div>" +
+                  "</div>" +
                 "</div>" +
               "</div>" +
             "</div>" +
@@ -2227,6 +2589,18 @@
             "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legMuted + ";\"></span>후속</span>" +
           "</div>" +
           cfgLinkHtml;
+      }
+
+      function pickPriorityTreeState_(ids, states) {
+        const order = { current_pass: 5, current_retake: 4, completed: 3, next_available: 2, upcoming: 1 };
+        let best = "upcoming";
+        let bestRank = 0;
+        (ids || []).forEach(function(id) {
+          const st = states[id] || "upcoming";
+          const rk = order[st] || 0;
+          if (rk > bestRank) { bestRank = rk; best = st; }
+        });
+        return best;
       }
 
       function drawTrTreeConnectors_(canvasEl, states, isBatchPrint, batchIdx) {
@@ -2249,11 +2623,19 @@
         const pfx = "trArr" + (batchIdx !== undefined ? ("B" + batchIdx) : "L");
 
         let out = "<defs>" +
-          "<marker id=\"" + pfx + "Blue\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.2\" markerHeight=\"5.2\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cBlue + "\"/></marker>" +
-          "<marker id=\"" + pfx + "Green\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.2\" markerHeight=\"5.2\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cGreen + "\"/></marker>" +
-          "<marker id=\"" + pfx + "Amber\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cAmber + "\"/></marker>" +
-          "<marker id=\"" + pfx + "Muted\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"4.5\" markerHeight=\"4.5\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cMuted + "\" fill-opacity=\"0.55\"/></marker>" +
+          "<marker id=\"" + pfx + "Blue\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.0\" markerHeight=\"5.0\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cBlue + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Green\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.0\" markerHeight=\"5.0\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cGreen + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Amber\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"4.8\" markerHeight=\"4.8\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cAmber + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Muted\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"4.4\" markerHeight=\"4.4\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cMuted + "\" fill-opacity=\"0.62\"/></marker>" +
         "</defs>";
+
+        // 2단계 하단 기준선(물리학(하) · 물리학 FT 중 더 아래) 계산하여 교차선이 카드와 겹치지 않도록 라우팅
+        const lowEl = canvasEl.querySelector("[data-tree-node=\"phys_low\"]");
+        const ftEl = canvasEl.querySelector("[data-tree-node=\"phys_ft\"]");
+        const tier2Bottom = Math.max(
+          lowEl ? (lowEl.getBoundingClientRect().bottom - bRect.top) : 0,
+          ftEl ? (ftEl.getBoundingClientRect().bottom - bRect.top) : 0
+        );
 
         PHYSICS_EDGES_.forEach(function(e) {
           const n1 = canvasEl.querySelector("[data-tree-node=\"" + e.from + "\"]");
@@ -2261,28 +2643,45 @@
           if (!n1 || !n2) return;
           const r1 = n1.getBoundingClientRect();
           const r2 = n2.getBoundingClientRect();
-          const x1 = r1.left - bRect.left + r1.width / 2;
+          const fx = (typeof e.fromX === "number") ? e.fromX : 0.5;
+          const tx = (typeof e.toX === "number") ? e.toX : 0.5;
+          const x1 = r1.left - bRect.left + r1.width * fx;
           const y1 = r1.bottom - bRect.top;
-          const x2 = r2.left - bRect.left + r2.width / 2;
+          const x2 = r2.left - bRect.left + r2.width * tx;
           const y2 = r2.top - bRect.top - 2;
-          const midY = (y1 + y2) / 2;
-          const d = "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " C " + x1.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + y2.toFixed(1);
 
-          const sf = states[e.from];
-          const st = states[e.to];
-          let color = cMuted, op = isDark ? "0.34" : "0.36", sw = "1.7", cls = "", mk = "url(#" + pfx + "Muted)", glow = false;
+          let d;
+          if (e.from === "phys_ft" && e.to === "track_high" && tier2Bottom > y1 + 4) {
+            const chanY = tier2Bottom + Math.max(6, (y2 - tier2Bottom) * 0.42);
+            d = "M " + x1.toFixed(1) + " " + y1.toFixed(1) +
+              " C " + x1.toFixed(1) + " " + chanY.toFixed(1) + ", " + x2.toFixed(1) + " " + (chanY - 2).toFixed(1) + ", " + x2.toFixed(1) + " " + y2.toFixed(1);
+          } else {
+            const midY = (y1 + y2) / 2;
+            d = "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " C " + x1.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + y2.toFixed(1);
+          }
+
+          const fromIds = Array.isArray(e.logicalFrom) ? e.logicalFrom : [e.from];
+          const toIds = Array.isArray(e.logicalTo) ? e.logicalTo : [e.to];
+          const sf = pickPriorityTreeState_(fromIds, states);
+          const st = pickPriorityTreeState_(toIds, states);
+          const isRetakeNext = fromIds.some(function(fid) {
+            const fc = getPhysicsCourseById_(fid);
+            return states[fid] === "current_retake" && toIds.some(function(tid) { return fc.nextIds.indexOf(tid) !== -1; });
+          });
+
+          let color = cMuted, op = isDark ? "0.38" : "0.42", sw = "1.6", cls = "", mk = "url(#" + pfx + "Muted)", glow = false;
           if (sf === "completed" && (st === "completed" || st === "current_pass" || st === "current_retake")) {
-            color = cGreen; op = "0.92"; sw = "2.4"; mk = "url(#" + pfx + "Green)"; glow = true;
+            color = cGreen; op = "0.92"; sw = "2.2"; mk = "url(#" + pfx + "Green)"; glow = true;
           } else if (sf === "current_pass" && st === "next_available") {
-            color = cBlue; op = "0.96"; sw = "2.5"; cls = isBatchPrint ? "" : "tr-tree-path-live"; mk = "url(#" + pfx + "Blue)"; glow = true;
-          } else if (sf === "current_retake" && getPhysicsCourseById_(e.from).nextIds.indexOf(e.to) !== -1) {
-            color = cAmber; op = "0.52"; sw = "1.8"; mk = "url(#" + pfx + "Amber)";
+            color = cBlue; op = "0.96"; sw = "2.3"; cls = isBatchPrint ? "" : "tr-tree-path-live"; mk = "url(#" + pfx + "Blue)"; glow = true;
+          } else if (isRetakeNext) {
+            color = cAmber; op = "0.56"; sw = "1.75"; mk = "url(#" + pfx + "Amber)";
           }
           if (glow) {
-            out += "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-opacity=\"" + (isDark ? "0.24" : "0.14") + "\" stroke-width=\"6.2\" stroke-linecap=\"round\"/>";
+            out += "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-opacity=\"" + (isDark ? "0.22" : "0.14") + "\" stroke-width=\"5.6\" stroke-linecap=\"round\"/>";
           }
           out += "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-opacity=\"" + op + "\" stroke-width=\"" + sw + "\" stroke-linecap=\"round\" class=\"" + cls + "\" marker-end=\"" + mk + "\"/>";
-          out += "<circle cx=\"" + x1.toFixed(1) + "\" cy=\"" + (y1 + 1).toFixed(1) + "\" r=\"" + (glow ? "2.6" : "2.0") + "\" fill=\"" + color + "\" fill-opacity=\"" + (glow ? "0.95" : "0.45") + "\"/>";
+          out += "<circle cx=\"" + x1.toFixed(1) + "\" cy=\"" + (y1 + 1).toFixed(1) + "\" r=\"" + (glow ? "2.4" : "1.8") + "\" fill=\"" + color + "\" fill-opacity=\"" + (glow ? "0.95" : "0.48") + "\"/>";
         });
         svg.innerHTML = out;
       }
@@ -2362,18 +2761,21 @@
           if (st === "completed") { stLabel = "✓ 이수 완료"; stStyle = "background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;"; }
           else if (st === "current_pass") { stLabel = "● 현재·통과"; stStyle = "background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;"; }
           else if (st === "current_retake") { stLabel = "↺ 현재·보완"; stStyle = "background:#fffbeb;color:#b45309;border:1px solid #fcd34d;"; }
-          else if (st === "next_available") { stLabel = "→ 다음 진급 가능"; stStyle = "background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;"; }
-          else { stLabel = "후속 과정"; stStyle = "background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"; }
+          else if (st === "next_available") { stLabel = c.isMilestone ? "→ 응시 추천" : "→ 다음 진급 가능"; stStyle = "background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;"; }
+          else { stLabel = c.isMilestone ? "목표 평가" : "후속 과정"; stStyle = "background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"; }
         }
 
-        // 상단 6개 과정 빠른 전환 탭
+        // 상단 과정 빠른 전환 탭
         const tabsEl = document.getElementById("trSylTabs");
         tabsEl.innerHTML = PHYSICS_COURSES_.map(function(item) {
           const act = item.id === c.id ? " active" : "";
-          return "<button type=\"button\" class=\"tr-syl-tab" + act + "\" onclick=\"onTrSylTabClick_('" + item.id + "')\">" + escHtml_(item.name) + "</button>";
+          const tabLbl = item.nameNote ? (item.name + " " + item.nameNote) : item.name;
+          return "<button type=\"button\" class=\"tr-syl-tab" + act + "\" onclick=\"onTrSylTabClick_('" + item.id + "')\">" + escHtml_(tabLbl) + "</button>";
         }).join("");
 
-        document.getElementById("trSylKicker").textContent = "물리학 로드맵 · 과정별 12주 수강계획서";
+        document.getElementById("trSylKicker").textContent = c.isMilestone
+          ? "물리학 로드맵 · 경시·영재 평가 마일스톤"
+          : "물리학 로드맵 · 과정별 12주 수강계획서";
         document.getElementById("trSylTitle").innerHTML =
           "<span>" + escHtml_(syl.quarterTitle) + "</span>" +
           (stLabel ? ("<span class=\"tr-syl-st-badge\" style=\"" + stStyle + "\">" + escHtml_(stLabel) + "</span>") : "");
