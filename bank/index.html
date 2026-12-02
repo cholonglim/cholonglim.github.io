@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261202044625"></script>
+    <script src="/sci-edge-shim.js?v=20261202052912"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -215,7 +215,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261202044625">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261202052912">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -6964,6 +6964,11 @@
           </div>
           <input type="file" id="tbiFileInput" multiple accept=".pdf,.hwpx,.png,.jpg,.jpeg,.webp,.txt,.md" style="display:none" onchange="tbiHandleFileSelect(event)">
         </div>
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:7px;">
+          <span style="font-size:11.3px; color:#64748b; font-weight:700;">이전 추출본이 있다면:</span>
+          <button type="button" class="tb-btn tb-btn-soft" style="height:29px; font-size:11.5px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="document.getElementById('tbiBackupJsonInput').click()">📂 백업 JSON 불러와 4병렬 이어서 검수/저장</button>
+          <input type="file" id="tbiBackupJsonInput" accept=".json,application/json" style="display:none;" onchange="tbiImportBackupJson(event)">
+        </div>
 
         <div id="tbiStagedWrap" style="display:none;"></div>
 
@@ -7129,7 +7134,9 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="tb-btn" style="height:29px;" onclick="tbiToggleAllReviewCheck(true)">☑ 전체 선택</button>
             <button type="button" class="tb-btn" style="height:29px;" onclick="tbiToggleAllReviewCheck(false)">☐ 전체 해제</button>
-            <button type="button" class="tb-btn tb-btn-soft" style="height:29px;" onclick="tbiRunAiReviewOnAllPending()" id="tbiRunReviewAgainBtn">🛡️ 선택 문항 AI 검수 실행</button>
+            <button type="button" class="tb-btn" style="height:29px; color:#0369a1; border-color:#bae6fd; background:#f0f9ff;" onclick="tbiExportBackupJson()" title="추출·검수된 현재 전체 문항을 JSON 파일로 PC에 안전 백업">💾 JSON 임시 백업</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:29px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="tbiRunAiReviewOnUnverifiedOnly()" id="tbiRunUnverifiedBtn">⚡ 미검수만 4병렬 이어서 검수</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:29px;" onclick="tbiRunAiReviewOnAllPending()" id="tbiRunReviewAgainBtn">🛡️ 선택 전체 재검수</button>
           </div>
         </div>
         <div id="tbiReviewListWrap"></div>
@@ -9481,21 +9488,35 @@
   // =========================================================================
   // 9) Step 4: 검수 결과 렌더링 · 인라인 편집 · 개별 재검수 · 영구 저장
   // =========================================================================
+  let tbiReviewRenderLimit_ = 40;
+  function tbiShowMoreReviewCards() {
+    tbiReviewRenderLimit_ += 40;
+    tbiRenderReviewStage_();
+  }
+
   function tbiRenderReviewStage_() {
     const items = tbiState.extractedItems;
-    let passC = 0, fixC = 0, warnC = 0, chkC = 0;
+    let passC = 0, fixC = 0, warnC = 0, unvC = 0, chkC = 0;
     items.forEach(function(it) {
       if (it._checked !== false) chkC++;
       if (it.aiReviewStatus === "pass") passC++;
       else if (it.aiReviewStatus === "fixed") fixC++;
       else if (it.aiReviewStatus === "warn") warnC++;
+      else unvC++;
     });
 
     document.getElementById("tbiRevSummaryPills").innerHTML =
       '<span class="tbi-rev-pill">총 ' + items.length + '문항 (저장 선택 ' + chkC + ')</span>' +
       (passC ? '<span class="tbi-rev-pill pass">✅ 검수 통과 ' + passC + '</span>' : '') +
       (fixC ? '<span class="tbi-rev-pill fixed">🔧 AI 자동보정 ' + fixC + '</span>' : '') +
-      (warnC ? '<span class="tbi-rev-pill warn">⚠️ 확인 필요 ' + warnC + '</span>' : '');
+      (warnC ? '<span class="tbi-rev-pill warn">⚠️ 확인 필요 ' + warnC + '</span>' : '') +
+      (unvC ? '<span class="tbi-rev-pill">⚪ 미검수 ' + unvC + '</span>' : '');
+
+    const unvBtn = document.getElementById("tbiRunUnverifiedBtn");
+    if (unvBtn) {
+      unvBtn.style.display = unvC > 0 ? "inline-flex" : "none";
+      unvBtn.textContent = "⚡ 미검수 " + unvC + "문항 4병렬 이어서 검수";
+    }
 
     const saveBtn = document.getElementById("tbiBtnSaveBank");
     if (saveBtn) {
@@ -9509,7 +9530,9 @@
       return;
     }
 
-    wrap.innerHTML = items.map(function(it, idx) {
+    const shownItems = items.slice(0, tbiReviewRenderLimit_);
+    const remainCnt = Math.max(0, items.length - shownItems.length);
+    wrap.innerHTML = shownItems.map(function(it, idx) {
       const checked = it._checked !== false;
       const st = it.aiReviewStatus || "none";
       const badgeTxt = st === "pass" ? "✅ AI 검수 통과"
@@ -9578,7 +9601,7 @@
         '</div>' +
         editHtml +
       '</div>';
-    }).join("");
+    }).join("") + (remainCnt > 0 ? ('<div style="text-align:center; margin-top:10px;"><button type="button" class="tb-btn tb-btn-soft" style="height:34px; padding:0 18px;" onclick="tbiShowMoreReviewCards()">+ 40문항 더 보기 (남은 ' + remainCnt.toLocaleString() + '문항 · 저장/검수는 전체 ' + items.length.toLocaleString() + '문항 대상)</button></div>') : '');
 
     // KaTeX 렌더링
     if (typeof tbRenderMathInContainer_ === "function") {
@@ -9656,9 +9679,86 @@
     }
   }
 
+  function tbiExportBackupJson() {
+    const items = Array.isArray(tbiState.extractedItems) ? tbiState.extractedItems : [];
+    if (!items.length) { alert("백업할 문항이 없습니다."); return; }
+    const book = (items[0] && items[0].sourceBook) ? String(items[0].sourceBook).replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 28) : "교재";
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), count: items.length, items: items })], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "문제은행_임시백업_" + book + "_" + items.length + "문항.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    if (typeof tbShowToast_ === "function") tbShowToast_("💾 " + items.length + "문항을 JSON 파일로 안전 백업했습니다!");
+  }
+
+  async function tbiImportBackupJson(ev) {
+    const f = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (ev && ev.target) ev.target.value = "";
+    if (!f) return;
+    try {
+      const txt = await f.text();
+      const parsed = JSON.parse(txt);
+      const arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : []);
+      if (!arr.length) { alert("불러온 JSON에 문항이 없습니다."); return; }
+      arr.forEach(function(it) { if (it && typeof it === "object" && it._checked === undefined) it._checked = true; });
+      tbiState.extractedItems = arr;
+      tbiState.fileMode = "backup_json";
+      tbiState.fileName = f.name;
+      tbiState.editingIdx = -1;
+      tbiState.step = "review";
+      tbiSyncStepUi_();
+      tbiRenderReviewStage_();
+      const unvCnt = arr.filter(function(it) { return it.aiReviewStatus !== "pass" && it.aiReviewStatus !== "fixed" && it.aiReviewStatus !== "warn"; }).length;
+      if (typeof tbShowToast_ === "function") {
+        tbShowToast_("📂 " + arr.length + "문항 불러오기 완료! (미검수 " + unvCnt + "문항 — [⚡ 미검수만 4병렬 이어서 검수]를 눌러 바로 가속하세요)");
+      }
+    } catch (err) {
+      alert("백업 JSON 읽기 오류: " + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  async function tbiRunAiReviewOnUnverifiedOnly() {
+    const targets = tbiState.extractedItems.filter(function(it) {
+      return it._checked !== false && it.aiReviewStatus !== "pass" && it.aiReviewStatus !== "fixed" && it.aiReviewStatus !== "warn";
+    });
+    if (!targets.length) {
+      alert("미검수 상태인 선택 문항이 없습니다! (이미 모두 검수 완료되었습니다.)");
+      return;
+    }
+    if (tbiState.busy) return;
+    tbiPingBridge(false);
+    if (tbiRelay.endpointUrl && tbiRelay.clientKey) {
+      await tbiCheckRemoteRelayStatus_(true, false);
+    }
+    tbiState.busy = true;
+    tbiState.cancelReq = false;
+    tbiState.step = "progress";
+    tbiState.progressPhase = "review";
+    tbiSyncStepUi_();
+    tbiStartElapsedTimer_();
+    document.getElementById("tbiPulseDot").style.display = "inline-block";
+    try {
+      await tbiExecuteAiReviewBatches_(targets, 10, 98);
+    } finally {
+      tbiStopElapsedTimer_();
+      document.getElementById("tbiPulseDot").style.display = "none";
+      tbiState.busy = false;
+      tbiState.step = "review";
+      tbiSyncStepUi_();
+      tbiRenderReviewStage_();
+    }
+  }
+
   async function tbiRunAiReviewOnAllPending() {
     const targets = tbiState.extractedItems.filter(function(it) { return it._checked !== false; });
     if (!targets.length || tbiState.busy) return;
+    tbiPingBridge(false);
+    if (tbiRelay.endpointUrl && tbiRelay.clientKey) {
+      await tbiCheckRemoteRelayStatus_(true, false);
+    }
     tbiState.busy = true;
     tbiState.cancelReq = false;
     tbiState.step = "progress";
@@ -9678,7 +9778,7 @@
     }
   }
 
-  function tbiSaveSelectedToBank() {
+  async function tbiSaveSelectedToBank() {
     const selected = tbiState.extractedItems.filter(function(it) { return it._checked !== false; });
     if (!selected.length) { alert("저장할 문항을 1개 이상 선택해 주세요."); return; }
 
@@ -9691,30 +9791,50 @@
     const btn = document.getElementById("tbiBtnSaveBank");
     const origTxt = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "⏳ 시트(문제은행_DB) 저장 중...";
 
-    google.script.run
-      .withSuccessHandler(function(res) {
-        btn.disabled = false;
-        btn.textContent = origTxt;
+    const saveChunkSize = 25;
+    const totalChunks = Math.ceil(payload.length / saveChunkSize);
+    let savedTotal = 0;
+    let lastItems = null;
+
+    const callSaveChunk = function(chunkArr, skipReturn) {
+      return new Promise(function(resolve, reject) {
+        google.script.run
+          .withSuccessHandler(function(res) { resolve(res); })
+          .withFailureHandler(function(err) { reject(err); })
+          .saveScienceCustomBankItems(teacherPwSession, chunkArr, teacherNameSession, Boolean(skipReturn));
+      });
+    };
+
+    try {
+      for (let i = 0; i < totalChunks; i++) {
+        const chunk = payload.slice(i * saveChunkSize, (i + 1) * saveChunkSize);
+        const isLast = (i === totalChunks - 1);
+        btn.textContent = totalChunks > 1
+          ? ("⏳ 분할 저장 중 (" + savedTotal + "/" + payload.length + "문항 · " + (i + 1) + "/" + totalChunks + ")...")
+          : "⏳ 시트(문제은행_DB) 저장 중...";
+        const res = await callSaveChunk(chunk, !isLast);
         if (!res || !res.success) {
-          alert((res && res.msg) || "문제은행 저장에 실패했습니다.");
-          return;
+          throw new Error((res && res.msg) || ("저장 실패 (" + (i + 1) + "/" + totalChunks + " 묶음)"));
         }
-        if (typeof tbApplyCustomBankItems_ === "function") {
-          tbApplyCustomBankItems_(res.items || [], payload[0] ? payload[0].sourceBook : "");
-        }
-        closeTbIngestModal();
-        if (typeof tbShowToast_ === "function") {
-          tbShowToast_(res.msg || ("교재 문항 " + payload.length + "개를 문제은행에 영구 저장했습니다!"));
-        }
-      })
-      .withFailureHandler(function(err) {
-        btn.disabled = false;
-        btn.textContent = origTxt;
-        alert("저장 통신 오류: " + (err && err.message ? err.message : String(err)));
-      })
-      .saveScienceCustomBankItems(teacherPwSession, payload, teacherNameSession);
+        savedTotal += Number(res.savedCount || chunk.length);
+        if (Array.isArray(res.items)) lastItems = res.items;
+      }
+
+      btn.disabled = false;
+      btn.textContent = origTxt;
+      if (typeof tbApplyCustomBankItems_ === "function" && Array.isArray(lastItems)) {
+        tbApplyCustomBankItems_(lastItems, payload[0] ? payload[0].sourceBook : "");
+      }
+      closeTbIngestModal();
+      if (typeof tbShowToast_ === "function") {
+        tbShowToast_("✅ 교재 문항 " + savedTotal.toLocaleString() + "개를 문제은행에 영구 저장했습니다!");
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = origTxt;
+      alert("저장 중 오류 (" + savedTotal + "/" + payload.length + "문항 저장됨): " + (err && err.message ? err.message : String(err)) + "\n\n[💾 JSON 임시 백업]을 먼저 눌러 보관하신 뒤 다시 시도하실 수 있습니다.");
+    }
   }
 
   // =========================================================================
