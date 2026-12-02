@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261201144607"></script>
+    <script src="/sci-edge-shim.js?v=20261202044625"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -215,7 +215,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261201144607">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261202044625">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -6571,6 +6571,7 @@
             <button type="button" class="tb-bridge-pill" id="libBridgePill" onclick="tbiPingBridge(true)">
               <span class="b-dot"></span><span id="libBridgeTxt">브릿지 확인</span>
             </button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.4px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="tbStartFilteredBulkReview()" title="현재 필터된 미검수/교재 문항을 최대 4병렬로 초고속 일괄 AI 검수합니다">⚡ 일괄 AI 검수 (4병렬)</button>
             <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.4px;" onclick="openTbAddMissingModal()" title="현재 교재에 누락된 문항을 AI 생성·이미지 붙여넣기(Ctrl+V)로 바로 보충 추가">➕ 빠진 문항 보충</button>
             <button type="button" class="tb-btn tb-btn-indigo" style="height:36px; padding:0 14px; font-size:12.8px;" onclick="openTbIngestModal()">📥 시중교재 PDF · HWPX 등록</button>
           </div>
@@ -7036,6 +7037,15 @@
                 <option value="3">3쪽씩 (빠름)</option>
               </select>
             </div>
+            <div class="tb-field" style="min-width:136px;">
+              <label for="tbiConcurrency">⚡ 동시 병렬 가속</label>
+              <select id="tbiConcurrency" class="tb-select" onchange="tbiSaveConcPref_()">
+                <option value="4" selected>⚡ 4병렬 (초고속·추천)</option>
+                <option value="3">3병렬 (빠름)</option>
+                <option value="2">2병렬 (안정)</option>
+                <option value="1">1병렬 (순차)</option>
+              </select>
+            </div>
             <div class="tb-field" style="min-width:176px;">
               <label for="tbiRouteMode">AI 처리 서버 경로</label>
               <select id="tbiRouteMode" class="tb-select" onchange="tbiUpdateBridgeBadges_()">
@@ -7151,6 +7161,7 @@
     version: "",
     activeReqId: "",
     activeJob: null,
+    activeJobs: {}, // reqId -> { reqId, onStatus, onResult, onError }
     seenSeqs: {},
     handledFinalIds: {}
   };
@@ -7162,11 +7173,51 @@
     hostLabel: "관리자 PC",
     version: "",
     activeCount: 0,
-    maxConcurrency: 2,
+    maxConcurrency: 4,
     queueLen: 0,
     lastCheckAt: 0,
-    activeRemoteReqId: ""
+    activeRemoteReqId: "",
+    activeRemoteReqIds: {} // reqId -> true
   };
+
+  function tbiParseVerTuple_(v) {
+    const m = String(v || "").match(/(\d+)\.(\d+)\.(\d+)/);
+    return m ? [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)] : [0, 0, 0];
+  }
+  function tbiIsExtVerAtLeast_(verStr, maj, min, pat) {
+    const a = tbiParseVerTuple_(verStr);
+    if (a[0] !== maj) return a[0] > maj;
+    if (a[1] !== min) return a[1] > min;
+    return a[2] >= pat;
+  }
+  function tbiSaveConcPref_() {
+    try {
+      const el = document.getElementById("tbiConcurrency");
+      if (el) localStorage.setItem("sci_bank_tbi_conc_v1", String(el.value || "4"));
+    } catch (_) {}
+  }
+  function tbiLoadConcPref_() {
+    try {
+      const el = document.getElementById("tbiConcurrency");
+      const saved = localStorage.getItem("sci_bank_tbi_conc_v1");
+      if (el && saved && ["1", "2", "3", "4"].indexOf(saved) !== -1) el.value = saved;
+    } catch (_) {}
+  }
+  function tbiResolveConcurrency_(routeOverride) {
+    const el = document.getElementById("tbiConcurrency");
+    const desired = Math.max(1, Math.min(4, parseInt(el ? el.value : "4", 10) || 4));
+    const route = routeOverride || tbiResolveEffectiveRoute_();
+    if (route === "manual") return 1;
+    if (route === "remote") {
+      const srvMax = Math.max(1, Math.min(4, Number(tbiRelay.maxConcurrency || 4)));
+      return Math.min(desired, srvMax);
+    }
+    if (route === "local") {
+      if (tbiIsExtVerAtLeast_(tbiBridge.version, 2, 2, 8)) return desired;
+      return 1;
+    }
+    return 1;
+  }
 
   function tbiSetRelayConfig_(cfg) {
     if (!cfg || !cfg.endpointUrl || !cfg.clientKey) return;
@@ -7364,31 +7415,37 @@
       return;
     }
 
-    if (!tbiBridge.activeJob || !tbiBridge.activeReqId) return;
-    if (d.reqId && d.reqId !== tbiBridge.activeReqId) return;
+    const targetReqId = d.reqId || tbiBridge.activeReqId;
+    const job = (targetReqId && tbiBridge.activeJobs[targetReqId]) || (!d.reqId ? tbiBridge.activeJob : null);
+    if (!job) return;
 
     if (d.type === "CMS_GEM_RESULT" || (d.type === "CMS_GEM_STATUS" && d.stage === "error")) {
-      if (d.reqId && tbiBridge.handledFinalIds[d.reqId]) return;
-      if (d.reqId) tbiBridge.handledFinalIds[d.reqId] = true;
-      const job = tbiBridge.activeJob;
-      tbiBridge.activeJob = null;
-      tbiBridge.activeReqId = "";
+      if (targetReqId && tbiBridge.handledFinalIds[targetReqId]) return;
+      if (targetReqId) {
+        tbiBridge.handledFinalIds[targetReqId] = true;
+        delete tbiBridge.activeJobs[targetReqId];
+      }
+      if (tbiBridge.activeReqId === targetReqId) {
+        tbiBridge.activeJob = null;
+        tbiBridge.activeReqId = "";
+      }
       if (d.type === "CMS_GEM_RESULT") {
-        if (job && typeof job.onResult === "function") job.onResult(String(d.rawText || ""));
+        if (typeof job.onResult === "function") job.onResult(String(d.rawText || ""));
       } else {
-        if (job && typeof job.onError === "function") job.onError(String(d.message || "Gemini 브릿지 응답 오류"));
+        if (typeof job.onError === "function") job.onError(String(d.message || "Gemini 브릿지 응답 오류"));
       }
       return;
     }
 
     if (d.type === "CMS_GEM_STATUS") {
-      if (tbiBridge.activeJob && typeof tbiBridge.activeJob.onStatus === "function") {
-        tbiBridge.activeJob.onStatus(d);
+      if (typeof job.onStatus === "function") {
+        job.onStatus(d);
       }
     }
   });
 
-  // 부팅 직후 자동 브릿지 탐색
+  // 부팅 직후 자동 브릿지 탐색 및 병렬 설정 복원
+  tbiLoadConcPref_();
   setTimeout(function() { tbiPingBridge(false); }, 600);
   setTimeout(function() { tbiPingBridge(false); }, 2200);
 
@@ -8122,15 +8179,20 @@
     if (tbiState.elapsedTimer) { clearInterval(tbiState.elapsedTimer); tbiState.elapsedTimer = null; }
   }
 
-  async function tbiRunViaRemoteRelay_(promptText, attachments, modelTier, thinkingLevel, effTimeoutMs, optForceNewTab) {
+  async function tbiRunViaRemoteRelay_(promptText, attachments, modelTier, thinkingLevel, effTimeoutMs, optForceNewTab, optOverrides) {
     const reqId = "SCIR_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    const customOnStatus = (optOverrides && typeof optOverrides.onStatus === "function") ? optOverrides.onStatus : null;
     document.getElementById("tbiManualFallback").style.display = "none";
     const requester = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "과학선생님";
 
-    tbiUpdateProgressHud_({
-      stage: "서버 대기열 전송",
-      stream: "🖥️ 원격 관리자 PC AI 서버(" + (tbiRelay.hostLabel || "관리자 PC") + ")로 작업 패킷을 전송 중입니다..."
-    });
+    if (customOnStatus) {
+      customOnStatus({ stage: "queued", chars: 0, message: "원격 서버 전송 중..." });
+    } else {
+      tbiUpdateProgressHud_({
+        stage: "서버 대기열 전송",
+        stream: "🖥️ 원격 관리자 PC AI 서버(" + (tbiRelay.hostLabel || "관리자 PC") + ")로 작업 패킷을 전송 중입니다..."
+      });
+    }
 
     let subRes = null;
     try {
@@ -8164,7 +8226,12 @@
 
     const activeId = String(subRes.reqId || reqId);
     tbiRelay.activeRemoteReqId = activeId;
-    tbiAppendLog_("🖥️ 원격 AI 서버(" + (subRes.hostLabel || tbiRelay.hostLabel) + ") 접수 완료" + (subRes.queuePos > 1 ? (" · 대기 " + subRes.queuePos + "번") : ""));
+    tbiRelay.activeRemoteReqIds[activeId] = true;
+    if (!customOnStatus) {
+      tbiAppendLog_("🖥️ 원격 AI 서버(" + (subRes.hostLabel || tbiRelay.hostLabel) + ") 접수 완료" + (subRes.queuePos > 1 ? (" · 대기 " + subRes.queuePos + "번") : ""));
+    } else {
+      customOnStatus({ stage: "queued", chars: 0, message: "접수 완료" + (subRes.queuePos > 1 ? (" (대기 " + subRes.queuePos + ")") : "") });
+    }
 
     const startMs = Date.now();
     let lastStageLogged = "";
@@ -8172,17 +8239,19 @@
 
     while (true) {
       if (tbiState.cancelReq) {
-        tbiRelay.activeRemoteReqId = "";
+        delete tbiRelay.activeRemoteReqIds[activeId];
+        if (tbiRelay.activeRemoteReqId === activeId) tbiRelay.activeRemoteReqId = "";
         tbiPostRelay_({ api: "bridgeClientCancel", reqId: activeId }).catch(function() {});
         return { ok: false, canceled: true, error: "사용자 중지" };
       }
       if ((Date.now() - startMs) > effTimeoutMs) {
-        tbiRelay.activeRemoteReqId = "";
+        delete tbiRelay.activeRemoteReqIds[activeId];
+        if (tbiRelay.activeRemoteReqId === activeId) tbiRelay.activeRemoteReqId = "";
         tbiPostRelay_({ api: "bridgeClientCancel", reqId: activeId }).catch(function() {});
         return { ok: false, recoverable: true, error: "원격 AI 서버 응답 대기 시간이 초과되었습니다." };
       }
 
-      await new Promise(function(r) { setTimeout(r, 1800); });
+      await new Promise(function(r) { setTimeout(r, 1000); });
       if (tbiState.cancelReq) continue;
 
       let pRes = null;
@@ -8192,7 +8261,8 @@
       } catch (pollErr) {
         consecutivePollErr++;
         if (consecutivePollErr >= 6) {
-          tbiRelay.activeRemoteReqId = "";
+          delete tbiRelay.activeRemoteReqIds[activeId];
+          if (tbiRelay.activeRemoteReqId === activeId) tbiRelay.activeRemoteReqId = "";
           return { ok: false, recoverable: true, error: "원격 AI 서버 상태 조회 통신 실패" };
         }
         continue;
@@ -8201,21 +8271,25 @@
       if (!pRes || !pRes.success) {
         consecutivePollErr++;
         if (consecutivePollErr >= 5) {
-          tbiRelay.activeRemoteReqId = "";
+          delete tbiRelay.activeRemoteReqIds[activeId];
+          if (tbiRelay.activeRemoteReqId === activeId) tbiRelay.activeRemoteReqId = "";
           return { ok: false, recoverable: true, error: (pRes && pRes.message) || "원격 AI 서버 폴링 오류" };
         }
         continue;
       }
 
       if (pRes.status === "DONE") {
-        tbiRelay.activeRemoteReqId = "";
+        delete tbiRelay.activeRemoteReqIds[activeId];
+        if (tbiRelay.activeRemoteReqId === activeId) tbiRelay.activeRemoteReqId = "";
         const rawText = String(pRes.rawText || "");
-        tbiUpdateProgressHud_({ chars: rawText.length, stage: "서버 응답 완료" });
+        if (customOnStatus) customOnStatus({ stage: "done", chars: rawText.length, message: "완료" });
+        else tbiUpdateProgressHud_({ chars: rawText.length, stage: "서버 응답 완료" });
         return { ok: true, rawText: rawText };
       }
 
       if (pRes.status === "ERROR" || pRes.status === "CANCELED") {
-        tbiRelay.activeRemoteReqId = "";
+        delete tbiRelay.activeRemoteReqIds[activeId];
+        if (tbiRelay.activeRemoteReqId === activeId) tbiRelay.activeRemoteReqId = "";
         if (pRes.code === "HOST_OFFLINE") {
           tbiRelay.online = false;
           tbiUpdateBridgeBadges_();
@@ -8232,20 +8306,31 @@
         : (stage === "uploading" ? "이미지 첨부"
         : (stage === "thinking" ? "AI 추론 중"
         : (stage === "streaming" ? "JSON 스트리밍" : stage)))));
-      const streamCombined = [
-        pRes.message ? ("[" + pRes.message + "]") : "",
-        pRes.thoughtText ? ("💭 사고 과정:\n" + pRes.thoughtText) : "",
-        pRes.preview ? ("📄 응답 미리보기:\n" + pRes.preview) : ""
-      ].filter(Boolean).join("\n\n");
 
-      tbiUpdateProgressHud_({
-        chars: Number(pRes.chars || 0),
-        stage: stageKo,
-        stream: streamCombined
-      });
-      if (stage !== lastStageLogged && pRes.message) {
-        lastStageLogged = stage;
-        tbiAppendLog_(pRes.message);
+      if (customOnStatus) {
+        customOnStatus({
+          stage: stageKo,
+          chars: Number(pRes.chars || 0),
+          thoughtText: pRes.thoughtText || "",
+          preview: pRes.preview || "",
+          message: pRes.message || stageKo
+        });
+      } else {
+        const streamCombined = [
+          pRes.message ? ("[" + pRes.message + "]") : "",
+          pRes.thoughtText ? ("💭 사고 과정:\n" + pRes.thoughtText) : "",
+          pRes.preview ? ("📄 응답 미리보기:\n" + pRes.preview) : ""
+        ].filter(Boolean).join("\n\n");
+
+        tbiUpdateProgressHud_({
+          chars: Number(pRes.chars || 0),
+          stage: stageKo,
+          stream: streamCombined
+        });
+        if (stage !== lastStageLogged && pRes.message) {
+          lastStageLogged = stage;
+          tbiAppendLog_(pRes.message);
+        }
       }
     }
   }
@@ -8253,11 +8338,13 @@
   function tbiCallBridgeOnce_(promptText, attachments, labelForManual, optForceNewTab, optOverrides) {
     const modelTier = (optOverrides && optOverrides.modelTier) || (document.getElementById("tbiModelTier") && document.getElementById("tbiModelTier").value) || "hydrogen";
     const thinkingLevel = (optOverrides && optOverrides.thinkingLevel) || (document.getElementById("tbiThinkLevel") && document.getElementById("tbiThinkLevel").value) || "medium";
+    const slotKey = (optOverrides && optOverrides.slotKey) ? String(optOverrides.slotKey) : "";
+    const customOnStatus = (optOverrides && typeof optOverrides.onStatus === "function") ? optOverrides.onStatus : null;
     const effTimeoutMs = (thinkingLevel === "xhigh") ? 420000 : ((modelTier === "neon" || thinkingLevel === "high") ? 360000 : 240000);
     const route = tbiResolveEffectiveRoute_();
 
     if (route === "remote") {
-      return tbiRunViaRemoteRelay_(promptText, attachments, modelTier, thinkingLevel, effTimeoutMs, optForceNewTab);
+      return tbiRunViaRemoteRelay_(promptText, attachments, modelTier, thinkingLevel, effTimeoutMs, optForceNewTab, optOverrides);
     }
 
     if (route === "local" && tbiBridge.connected) {
@@ -8271,12 +8358,20 @@
         const startMs = Date.now();
         let lastStageLogged = "";
 
+        const cleanupJob = function() {
+          delete tbiBridge.activeJobs[reqId];
+          if (tbiBridge.activeReqId === reqId) {
+            tbiBridge.activeJob = null;
+            tbiBridge.activeReqId = "";
+          }
+        };
+
         const watch = setInterval(function() {
           if (settled) { clearInterval(watch); return; }
           if (tbiState.cancelReq) {
             settled = true; clearInterval(watch);
             tbiPostToBridge_({ source: "CMS_PORTAL_WEBAPP", type: "CMS_GEM_CANCEL_AUTO", reqId: reqId });
-            tbiBridge.activeJob = null; tbiBridge.activeReqId = "";
+            cleanupJob();
             resolve({ ok: false, canceled: true, error: "사용자 중지" });
             return;
           }
@@ -8284,12 +8379,12 @@
           if ((now - lastActAt) > 150000 || (now - startMs) > effTimeoutMs) {
             settled = true; clearInterval(watch);
             tbiPostToBridge_({ source: "CMS_PORTAL_WEBAPP", type: "CMS_GEM_CANCEL_AUTO", reqId: reqId });
-            tbiBridge.activeJob = null; tbiBridge.activeReqId = "";
+            cleanupJob();
             resolve({ ok: false, recoverable: true, error: "브릿지 응답 대기 시간이 초과되었습니다." });
           }
-        }, 1500);
+        }, 1200);
 
-        tbiBridge.activeJob = {
+        const jobHandlers = {
           reqId: reqId,
           onStatus: function(d) {
             lastActAt = Date.now();
@@ -8299,39 +8394,55 @@
               : (stage === "uploading" ? "이미지 첨부"
               : (stage === "thinking" ? "AI 추론 중"
               : (stage === "streaming" ? "JSON 스트리밍" : stage))));
-            const streamCombined = [
-              d.message ? ("[" + d.message + "]") : "",
-              d.thoughtText ? ("💭 사고 과정:\n" + d.thoughtText) : "",
-              d.preview ? ("📄 응답 미리보기:\n" + d.preview) : ""
-            ].filter(Boolean).join("\n\n");
-            tbiUpdateProgressHud_({
-              chars: Number(d.chars || 0),
-              stage: stageKo,
-              stream: streamCombined
-            });
-            if (stage !== lastStageLogged && d.message) {
-              lastStageLogged = stage;
-              tbiAppendLog_(d.message);
+            if (customOnStatus) {
+              customOnStatus({
+                stage: stageKo,
+                chars: Number(d.chars || 0),
+                thoughtText: d.thoughtText || "",
+                preview: d.preview || "",
+                message: d.message || stageKo
+              });
+            } else {
+              const streamCombined = [
+                d.message ? ("[" + d.message + "]") : "",
+                d.thoughtText ? ("💭 사고 과정:\n" + d.thoughtText) : "",
+                d.preview ? ("📄 응답 미리보기:\n" + d.preview) : ""
+              ].filter(Boolean).join("\n\n");
+              tbiUpdateProgressHud_({
+                chars: Number(d.chars || 0),
+                stage: stageKo,
+                stream: streamCombined
+              });
+              if (stage !== lastStageLogged && d.message) {
+                lastStageLogged = stage;
+                tbiAppendLog_(d.message);
+              }
             }
           },
           onResult: function(rawText) {
             if (settled) return;
             settled = true; clearInterval(watch);
-            tbiUpdateProgressHud_({ chars: rawText.length, stage: "응답 수신 완료" });
+            cleanupJob();
+            if (customOnStatus) customOnStatus({ stage: "done", chars: rawText.length, message: "완료" });
+            else tbiUpdateProgressHud_({ chars: rawText.length, stage: "응답 수신 완료" });
             resolve({ ok: true, rawText: rawText });
           },
           onError: function(errMsg) {
             if (settled) return;
             settled = true; clearInterval(watch);
+            cleanupJob();
             const isQuota = /한도에\s*도달|사용량\s*제한|할당량|usage\s*limit|reached\s*your.*limit/i.test(String(errMsg || ""));
             resolve({ ok: false, recoverable: !isQuota, error: errMsg });
           }
         };
+        tbiBridge.activeJobs[reqId] = jobHandlers;
+        tbiBridge.activeJob = jobHandlers;
 
         tbiPostToBridge_({
           source: "CMS_PORTAL_WEBAPP",
           type: "CMS_GEM_RUN_AUTO",
           reqId: reqId,
+          slotKey: slotKey,
           mode: "science_bank_ingest",
           modelTier: modelTier,
           thinkingLevel: thinkingLevel,
@@ -8665,16 +8776,27 @@
   // =========================================================================
   function tbiCancelPipeline() {
     tbiState.cancelReq = true;
-    if (tbiRelay.activeRemoteReqId) {
-      const rId = tbiRelay.activeRemoteReqId;
-      tbiRelay.activeRemoteReqId = "";
+    const remIds = Object.keys(tbiRelay.activeRemoteReqIds || {});
+    if (tbiRelay.activeRemoteReqId && remIds.indexOf(tbiRelay.activeRemoteReqId) === -1) {
+      remIds.push(tbiRelay.activeRemoteReqId);
+    }
+    tbiRelay.activeRemoteReqId = "";
+    tbiRelay.activeRemoteReqIds = {};
+    remIds.forEach(function(rId) {
       tbiPostRelay_({ api: "bridgeClientCancel", reqId: rId }).catch(function() {});
+    });
+
+    const locIds = Object.keys(tbiBridge.activeJobs || {});
+    if (tbiBridge.activeReqId && locIds.indexOf(tbiBridge.activeReqId) === -1) {
+      locIds.push(tbiBridge.activeReqId);
     }
-    if (tbiBridge.activeReqId) {
-      tbiPostToBridge_({ source: "CMS_PORTAL_WEBAPP", type: "CMS_GEM_CANCEL_AUTO", reqId: tbiBridge.activeReqId });
-      tbiBridge.activeJob = null;
-      tbiBridge.activeReqId = "";
-    }
+    tbiBridge.activeJob = null;
+    tbiBridge.activeReqId = "";
+    tbiBridge.activeJobs = {};
+    locIds.forEach(function(lId) {
+      tbiPostToBridge_({ source: "CMS_PORTAL_WEBAPP", type: "CMS_GEM_CANCEL_AUTO", reqId: lId });
+    });
+
     if (tbiState.manualPending) {
       const fn = tbiState.manualPending.resolve;
       tbiState.manualPending = null;
@@ -8682,6 +8804,35 @@
       fn({ ok: false, canceled: true, error: "사용자 중지" });
     }
     tbiAppendLog_("사용자가 작업을 중지했습니다.", "warn");
+  }
+
+  async function tbiRunParallelPool_(items, concurrency, workerFn) {
+    const conc = Math.max(1, Math.min(items.length || 1, Number(concurrency) || 1));
+    let cursor = 0;
+    const workers = [];
+    for (let w = 0; w < conc; w++) {
+      const slotIdx = w;
+      workers.push((async function() {
+        while (!tbiState.cancelReq) {
+          const idx = cursor++;
+          if (idx >= items.length) break;
+          await workerFn(items[idx], idx, slotIdx);
+        }
+      })());
+    }
+    await Promise.all(workers);
+  }
+
+  function tbiFormatSlotBoard_(slotStates, headerLine) {
+    const lines = [headerLine];
+    const keys = Object.keys(slotStates).sort();
+    keys.forEach(function(k) {
+      const s = slotStates[k];
+      if (!s) return;
+      const ch = s.chars > 0 ? (" · " + Number(s.chars).toLocaleString() + "자") : "";
+      lines.push("[" + k + "] " + (s.label || "") + " — " + (s.stage || "대기") + ch + (s.snippet ? ("\n   " + s.snippet) : ""));
+    });
+    return lines.join("\n");
   }
 
   async function tbiStartPipeline() {
@@ -8858,32 +9009,73 @@
       if (!batches.length) throw new Error("처리할 배치가 없습니다.");
       tbiAppendLog_("총 " + batches.length + "개 배치 준비 완료 → 브릿지 AI 문항 추출 시작", "ok");
 
-      // 2) Stage 1: 배치별 브릿지 AI 문항 추출 (실패 시 1쪽 분할 또는 새 탭 자동 재시도!)
+      // 2) Stage 1: 배치별 브릿지 AI 문항 추출 (최대 4병렬 가속 + 실패 시 1쪽 분할 또는 새 탭 자동 재시도!)
       const extractWeight = runReview ? 60 : 88;
       const baseStamp = Date.now().toString(36).toUpperCase().slice(-5);
       let itemSeq = 1;
       let lastRawDiagnostic = "";
+      const effConc = tbiResolveConcurrency_(chosenRoute);
+      if (chosenRoute === "local" && effConc === 1 && parseInt((document.getElementById("tbiConcurrency") && document.getElementById("tbiConcurrency").value) || "4", 10) > 1) {
+        tbiAppendLog_("💡 크롬 확장을 v2.2.8로 새로고침하면 로컬 PC에서도 4병렬 가속이 즉시 활성화됩니다.", "warn");
+      } else if (effConc > 1 && batches.length > 1) {
+        tbiAppendLog_("⚡ " + effConc + "병렬 가속 엔진 가동! (" + batches.length + "개 배치를 최대 " + effConc + "개 동시 처리)", "ok");
+      }
 
-      const runOneBatchExtract = async function(batch, bLabel, pctBase, allowRetry) {
-        tbiUpdateProgressHud_({
-          title: "② 브릿지 AI 문항 추출 중 — " + batch.label,
-          batch: bLabel,
-          pct: pctBase,
-          chars: 0,
-          stage: "전송 중",
-          stream: "내 Gemini 브릿지로 [" + batch.label + "] 자료를 전송하고 있습니다..."
-        });
-        tbiAppendLog_("[" + bLabel + "] " + batch.label + " 브릿지 전송");
+      const batchResultsByIdx = new Array(batches.length);
+      let doneBatchCount = 0;
+      const extractSlotStates = {};
+
+      const runOneBatchExtract = async function(batch, bLabel, pctBase, allowRetry, slotIdx, collectorArr) {
+        const slotName = "슬롯" + (slotIdx + 1);
+        const slotKey = effConc > 1 ? ("ext_" + slotIdx) : "";
+        const updateMultiHud = function(st) {
+          if (effConc <= 1) return;
+          extractSlotStates[slotName] = {
+            label: batch.label,
+            stage: (st && st.stage) || "처리 중",
+            chars: Number((st && st.chars) || 0),
+            snippet: st && st.preview ? String(st.preview).replace(/\s+/g, " ").slice(-90) : ""
+          };
+          const sumChars = Object.keys(extractSlotStates).reduce(function(acc, k) { return acc + Number((extractSlotStates[k] && extractSlotStates[k].chars) || 0); }, 0);
+          tbiUpdateProgressHud_({
+            title: "② 브릿지 AI 문항 추출 중 (" + effConc + "병렬 · " + doneBatchCount + "/" + batches.length + " 완료)",
+            batch: "추출 " + doneBatchCount + "/" + batches.length + " (" + effConc + "병렬)",
+            pct: 10 + (doneBatchCount / Math.max(1, batches.length)) * extractWeight,
+            chars: sumChars,
+            stage: effConc + "병렬 가동",
+            stream: tbiFormatSlotBoard_(extractSlotStates, "⚡ " + effConc + "병렬 AI 문항 추출 실시간 현황 (" + doneBatchCount + "/" + batches.length + " 배치 완료)")
+          });
+        };
+
+        if (effConc > 1) {
+          updateMultiHud({ stage: "브릿지 전송", chars: 0 });
+        } else {
+          tbiUpdateProgressHud_({
+            title: "② 브릿지 AI 문항 추출 중 — " + batch.label,
+            batch: bLabel,
+            pct: pctBase,
+            chars: 0,
+            stage: "전송 중",
+            stream: "내 Gemini 브릿지로 [" + batch.label + "] 자료를 전송하고 있습니다..."
+          });
+        }
+        tbiAppendLog_("[" + bLabel + "] " + batch.label + " 브릿지 전송" + (effConc > 1 ? (" (" + slotName + ")") : ""));
 
         const prompt = tbiBuildExtractPrompt_(meta, batch);
-        const res = await tbiCallBridgeOnce_(prompt, batch.attachments, bLabel + " (" + batch.label + ")", !allowRetry);
+        const res = await tbiCallBridgeOnce_(
+          prompt,
+          batch.attachments,
+          bLabel + " (" + batch.label + ")",
+          !allowRetry,
+          effConc > 1 ? { slotKey: slotKey, onStatus: updateMultiHud } : null
+        );
         if (!res.ok) {
           if (res.canceled) return { canceled: true };
           tbiAppendLog_("[" + bLabel + "] 브릿지 오류: " + res.error, "err");
           lastRawDiagnostic = "브릿지 오류: " + res.error;
           if (allowRetry && res.recoverable) {
             tbiAppendLog_("[" + bLabel + "] 🔄 새 Gemini 탭으로 1회 자동 재시도 중...", "warn");
-            return await runOneBatchExtract(batch, bLabel + " 재시도", pctBase, false);
+            return await runOneBatchExtract(batch, bLabel + " 재시도", pctBase, false, slotIdx, collectorArr);
           }
           return { failed: true };
         }
@@ -8904,20 +9096,22 @@
             if (!ri || typeof ri !== "object") return;
             const norm = tbiNormalizeExtractedItem_(ri, meta, batch, baseStamp, itemSeq++);
             if (norm) {
-              tbiState.extractedItems.push(norm);
+              collectorArr.push(norm);
               added++;
             }
           });
           const noteTxt = (parsed && parsed.pageNote) ? (" (" + parsed.pageNote + ")") : "";
           const recTxt = (parsed && parsed._recovered) ? " [잘린 응답 자동 복구]" : "";
-          tbiAppendLog_("[" + bLabel + "] " + added + "문항 추출 완료" + recTxt + noteTxt + " (누적 " + tbiState.extractedItems.length + "문항)", added > 0 ? "ok" : "warn");
+          tbiAppendLog_("[" + bLabel + "] " + added + "문항 추출 완료" + recTxt + noteTxt, added > 0 ? "ok" : "warn");
           return { added: added };
         } catch (parseErr) {
           tbiAppendLog_("[" + bLabel + "] JSON 파싱 실패: " + parseErr.message, "err");
-          tbiUpdateProgressHud_({
-            stage: "파싱 오류",
-            stream: "⚠️ JSON 파싱 오류: " + parseErr.message + "\n\n[Gemini 실제 응답 원문 일부]\n" + String(res.rawText || "").slice(0, 1200)
-          });
+          if (effConc <= 1) {
+            tbiUpdateProgressHud_({
+              stage: "파싱 오류",
+              stream: "⚠️ JSON 파싱 오류: " + parseErr.message + "\n\n[Gemini 실제 응답 원문 일부]\n" + String(res.rawText || "").slice(0, 1200)
+            });
+          }
           // 다중 페이지 묶음에서 파싱 실패 시 자동으로 1쪽씩 분할 재시도!
           if (allowRetry && batch.pageSpecs && batch.pageSpecs.length > 1) {
             tbiAppendLog_("[" + bLabel + "] 🔄 묶음 크기를 1쪽씩 자동 분할하여 재추출합니다...", "warn");
@@ -8932,23 +9126,41 @@
                 textHint: sp.txtHint,
                 figTags: []
               };
-              await runOneBatchExtract(subBatch, bLabel + "-" + (k + 1), pctBase, false);
+              await runOneBatchExtract(subBatch, bLabel + "-" + (k + 1), pctBase, false, slotIdx, collectorArr);
             }
             return { splitRetried: true };
           }
           if (allowRetry) {
             tbiAppendLog_("[" + bLabel + "] 🔄 새 Gemini 탭으로 1회 재시도합니다...", "warn");
-            return await runOneBatchExtract(batch, bLabel + " 재시도", pctBase, false);
+            return await runOneBatchExtract(batch, bLabel + " 재시도", pctBase, false, slotIdx, collectorArr);
           }
           return { failed: true };
         }
       };
 
-      for (let b = 0; b < batches.length; b++) {
-        if (tbiState.cancelReq) break;
-        const pctBase = 10 + (b / batches.length) * extractWeight;
-        const r = await runOneBatchExtract(batches[b], "추출 " + (b + 1) + "/" + batches.length, pctBase, true);
-        if (r && r.canceled) break;
+      await tbiRunParallelPool_(batches, effConc, async function(batch, bIdx, slotIdx) {
+        const bucket = [];
+        batchResultsByIdx[bIdx] = bucket;
+        const pctBase = 10 + (doneBatchCount / Math.max(1, batches.length)) * extractWeight;
+        await runOneBatchExtract(batch, "추출 " + (bIdx + 1) + "/" + batches.length, pctBase, true, slotIdx, bucket);
+        doneBatchCount++;
+        if (effConc > 1) {
+          extractSlotStates["슬롯" + (slotIdx + 1)] = { label: batch.label, stage: "✅ 완료", chars: 0 };
+          tbiUpdateProgressHud_({
+            title: "② 브릿지 AI 문항 추출 중 (" + effConc + "병렬 · " + doneBatchCount + "/" + batches.length + " 완료)",
+            batch: "추출 " + doneBatchCount + "/" + batches.length + " (" + effConc + "병렬)",
+            pct: 10 + (doneBatchCount / Math.max(1, batches.length)) * extractWeight,
+            stream: tbiFormatSlotBoard_(extractSlotStates, "⚡ " + effConc + "병렬 AI 문항 추출 실시간 현황 (" + doneBatchCount + "/" + batches.length + " 배치 완료)")
+          });
+        }
+      });
+
+      // 페이지 원래 순서대로 병합
+      for (let b = 0; b < batchResultsByIdx.length; b++) {
+        const arr = batchResultsByIdx[b];
+        if (Array.isArray(arr) && arr.length) {
+          arr.forEach(function(item) { tbiState.extractedItems.push(item); });
+        }
       }
 
       // 3) Stage 2: 선택 시 AI 2차 자동 검수
@@ -9079,29 +9291,80 @@
   }
 
   async function tbiExecuteAiReviewBatches_(targetItems, pctStart, pctEnd) {
-    const chunkSz = 4;
-    const totalChunks = Math.ceil(targetItems.length / chunkSz);
-    tbiAppendLog_("🛡️ AI 2차 자동 검수 시작 (총 " + targetItems.length + "문항, " + totalChunks + "회 배치)");
+    const chunkSz = 6;
+    const chunks = [];
+    for (let i = 0; i < targetItems.length; i += chunkSz) {
+      chunks.push(targetItems.slice(i, i + chunkSz));
+    }
+    const totalChunks = chunks.length;
+    const route = tbiResolveEffectiveRoute_();
+    const effConc = Math.min(totalChunks, tbiResolveConcurrency_(route));
+    tbiAppendLog_("🛡️ AI 2차 자동 검수 시작 (총 " + targetItems.length + "문항 · " + totalChunks + "회 배치 · ⚡ " + effConc + "병렬 가속)", "ok");
+    if (route === "local" && effConc === 1 && totalChunks > 1 && parseInt((document.getElementById("tbiConcurrency") && document.getElementById("tbiConcurrency").value) || "4", 10) > 1) {
+      tbiAppendLog_("💡 크롬 확장을 v2.2.8로 새로고침하면 로컬 PC에서도 4병렬 검수가 즉시 활성화됩니다.", "warn");
+    }
 
-    for (let c = 0; c < totalChunks; c++) {
-      if (tbiState.cancelReq) break;
-      const slice = targetItems.slice(c * chunkSz, (c + 1) * chunkSz);
-      const pct = pctStart + (c / totalChunks) * (pctEnd - pctStart);
-      tbiUpdateProgressHud_({
-        title: "③ AI 물리·수식 자동 검수 중 (" + (c + 1) + "/" + totalChunks + ")",
-        batch: "검수 " + (c + 1) + "/" + totalChunks,
-        pct: pct,
-        chars: 0,
-        stage: "검수 전송",
-        stream: "추출된 " + slice.length + "문항의 물리 법칙·수치 계산·정답/풀이 정합성을 교차 검산하고 있습니다..."
-      });
+    let doneChunks = 0;
+    let totalPass = 0, totalFix = 0, totalWarn = 0;
+    const slotStates = {};
+
+    await tbiRunParallelPool_(chunks, effConc, async function(slice, cIdx, slotIdx) {
+      if (tbiState.cancelReq) return;
+      const chunkLabel = "검수 " + (cIdx + 1) + "/" + totalChunks;
+      const slotName = "슬롯" + (slotIdx + 1);
+      const slotKey = effConc > 1 ? ("rev_" + slotIdx) : "";
+
+      const updateHud = function(st) {
+        if (effConc <= 1) return;
+        slotStates[slotName] = {
+          label: chunkLabel + " (" + slice.length + "문항)",
+          stage: (st && st.stage) || "검수 중",
+          chars: Number((st && st.chars) || 0),
+          snippet: st && st.preview ? String(st.preview).replace(/\s+/g, " ").slice(-80) : ""
+        };
+        const sumChars = Object.keys(slotStates).reduce(function(acc, k) { return acc + Number((slotStates[k] && slotStates[k].chars) || 0); }, 0);
+        const pctNow = pctStart + (doneChunks / Math.max(1, totalChunks)) * (pctEnd - pctStart);
+        tbiUpdateProgressHud_({
+          title: "③ AI 물리·수식 자동 검수 중 (" + effConc + "병렬 · " + doneChunks + "/" + totalChunks + " 배치 완료)",
+          batch: "검수 " + doneChunks + "/" + totalChunks + " (" + effConc + "병렬)",
+          pct: pctNow,
+          chars: sumChars,
+          stage: effConc + "병렬 검수",
+          stream: tbiFormatSlotBoard_(
+            slotStates,
+            "⚡ " + effConc + "병렬 AI 자동 검수 현황 — 누적 통과 " + totalPass + " · 보정 " + totalFix + " · 확인필요 " + totalWarn
+          )
+        });
+      };
+
+      if (effConc > 1) {
+        updateHud({ stage: "검수 전송", chars: 0 });
+      } else {
+        const pct = pctStart + (cIdx / Math.max(1, totalChunks)) * (pctEnd - pctStart);
+        tbiUpdateProgressHud_({
+          title: "③ AI 물리·수식 자동 검수 중 (" + (cIdx + 1) + "/" + totalChunks + ")",
+          batch: chunkLabel,
+          pct: pct,
+          chars: 0,
+          stage: "검수 전송",
+          stream: "추출된 " + slice.length + "문항의 물리 법칙·수치 계산·정답/풀이 정합성을 교차 검산하고 있습니다..."
+        });
+      }
 
       const prompt = tbiBuildReviewPrompt_(slice);
-      const res = await tbiCallBridgeOnce_(prompt, [], "AI 검수 " + (c + 1) + "/" + totalChunks);
+      const res = await tbiCallBridgeOnce_(
+        prompt,
+        [],
+        "AI " + chunkLabel,
+        false,
+        effConc > 1 ? { slotKey: slotKey, onStatus: updateHud } : null
+      );
       if (!res.ok) {
-        if (res.canceled) break;
-        tbiAppendLog_("[AI 검수 " + (c + 1) + "/" + totalChunks + "] 오류: " + res.error, "warn");
-        continue;
+        doneChunks++;
+        if (res.canceled) return;
+        tbiAppendLog_("[AI " + chunkLabel + "] 오류: " + res.error, "warn");
+        if (effConc > 1) updateHud({ stage: "⚠️ 오류", chars: 0 });
+        return;
       }
 
       try {
@@ -9143,10 +9406,75 @@
             passC++;
           }
         });
-        tbiAppendLog_("[AI 검수 " + (c + 1) + "/" + totalChunks + "] 통과 " + passC + " · 자동보정 " + fixC + " · 확인필요 " + warnC, warnC > 0 ? "warn" : "ok");
+        totalPass += passC;
+        totalFix += fixC;
+        totalWarn += warnC;
+        doneChunks++;
+        tbiAppendLog_("[AI " + chunkLabel + "] 통과 " + passC + " · 자동보정 " + fixC + " · 확인필요 " + warnC, warnC > 0 ? "warn" : "ok");
+        if (effConc > 1) updateHud({ stage: "✅ 완료 (통과 " + passC + "·보정 " + fixC + ")", chars: res.rawText ? res.rawText.length : 0 });
       } catch (e) {
-        tbiAppendLog_("[AI 검수 " + (c + 1) + "/" + totalChunks + "] 결과 파싱 실패: " + e.message, "warn");
+        doneChunks++;
+        tbiAppendLog_("[AI " + chunkLabel + "] 결과 파싱 실패: " + e.message, "warn");
+        if (effConc > 1) updateHud({ stage: "⚠️ 파싱 실패", chars: 0 });
       }
+    });
+  }
+
+  async function tbOpenLibraryBulkAiReview(targetItems, scopeLabel) {
+    if (tbiState.busy) {
+      alert("이미 AI 작업이 진행 중입니다.");
+      return;
+    }
+    if (!Array.isArray(targetItems) || !targetItems.length) {
+      alert("일괄 검수할 문항이 없습니다.");
+      return;
+    }
+    tbiPingBridge(false);
+    if (tbiRelay.endpointUrl && tbiRelay.clientKey) {
+      await tbiCheckRemoteRelayStatus_(true, false);
+    }
+    const clones = targetItems.map(function(it) {
+      const c = JSON.parse(JSON.stringify(it));
+      if (!c.isCustom) {
+        c.id = "BK_REV_" + String(c.id || Date.now()).replace(/[^a-zA-Z0-9_-]/g, "");
+        c.sourceBook = (c.sourceBook || "공식기출") + " (AI검수본)";
+        c.isCustom = true;
+      }
+      c._checked = true;
+      return c;
+    });
+    tbiState.extractedItems = clones;
+    tbiState.fileMode = "bulk_review";
+    tbiState.fileName = scopeLabel || "문제은행 일괄 검수";
+    tbiState.editingIdx = -1;
+    tbiState.logs = [];
+    tbiState.busy = true;
+    tbiState.cancelReq = false;
+    tbiState.step = "progress";
+    tbiState.progressPhase = "review";
+
+    const bd = document.getElementById("tbiModalBackdrop");
+    if (bd) bd.classList.add("open");
+    document.getElementById("tbiLogBox").innerHTML = "";
+    document.getElementById("tbiPulseDot").style.display = "inline-block";
+    tbiSyncStepUi_();
+    tbiStartElapsedTimer_();
+
+    try {
+      tbiAppendLog_("📚 문제은행 일괄 AI 검수 시작 — [" + (scopeLabel || "현재 필터") + "] " + clones.length + "문항", "ok");
+      await tbiExecuteAiReviewBatches_(tbiState.extractedItems, 8, 98);
+      tbiUpdateProgressHud_({
+        title: tbiState.cancelReq ? "일괄 검수가 중지되었습니다." : ("✅ " + clones.length + "문항 4병렬 일괄 AI 검수 완료!"),
+        pct: 100,
+        stage: "검수 완료"
+      });
+    } finally {
+      tbiStopElapsedTimer_();
+      document.getElementById("tbiPulseDot").style.display = "none";
+      tbiState.busy = false;
+      tbiState.step = "review";
+      tbiSyncStepUi_();
+      tbiRenderReviewStage_();
     }
   }
 
@@ -9484,24 +9812,28 @@
               '</div>' +
               '<div id="tbAiFixAttachThumb" style="display:none; text-align:center;"></div>' +
               '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px;">' +
-                '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
-                  '<select id="tbAiFixModelTier" class="tb-select" style="height:29px; font-size:11.3px;">' +
+                '<div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">' +
+                  '<select id="tbAiFixModelTier" class="tb-select" style="height:29px; font-size:11.3px;" onchange="tbAiFixSavePref_()">' +
                     '<option value="neon" selected>🌟 네온 (정밀검수·추천)</option>' +
-                    '<option value="hydrogen">⚡ 하이드로젠 (빠름)</option>' +
+                    '<option value="hydrogen">⚡ 하이드로젠 (초고속)</option>' +
                     '<option value="argon">⚖️ 아르곤</option>' +
                   '</select>' +
-                  '<select id="tbAiFixThinkLevel" class="tb-select" style="height:29px; font-size:11.3px;">' +
-                    '<option value="xhigh" selected>🔥 엑스트라 (최고정밀)</option>' +
-                    '<option value="high">🔼 하이</option>' +
-                    '<option value="medium">⚖️ 미디움</option>' +
+                  '<select id="tbAiFixThinkLevel" class="tb-select" style="height:29px; font-size:11.3px;" onchange="tbAiFixSavePref_()">' +
+                    '<option value="medium" selected>⚖️ 미디움 (고속·추천 ~20초)</option>' +
+                    '<option value="low">⚡ 로우 (최고속 ~10초)</option>' +
+                    '<option value="high">🔼 하이 (정밀 검산)</option>' +
+                    '<option value="xhigh">🔥 엑스트라 (초정밀·느림)</option>' +
                   '</select>' +
+                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'fast\')" title="하이드로젠 + 미디움 (~10초)">⚡ 초고속</button>' +
+                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'balanced\')" title="네온 + 미디움 (~20초·추천)">🌟 정밀·고속</button>' +
+                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'deep\')" title="네온 + 엑스트라 (심층)">🔥 초정밀</button>' +
                 '</div>' +
                 '<div style="display:flex; gap:6px;">' +
                   '<button type="button" class="tb-btn" id="tbAiFixCancelBtn" style="display:none; height:32px; color:#dc2626; border-color:#fca5a5;" onclick="tbAiFixCancelRun()">⏹ 중지</button>' +
                   '<button type="button" class="tb-btn tb-btn-indigo" id="tbAiFixRunBtn" style="height:33px; padding:0 14px;" onclick="tbAiFixExecute()">🚀 AI 검수 · 수정 실행</button>' +
                 '</div>' +
               '</div>' +
-              '<div id="tbAiFixRunStatus" style="font-size:11.4px; font-weight:800; color:#4338ca;">준비됨 (🌟 네온 · 🔥 엑스트라 기본 설정)</div>' +
+              '<div id="tbAiFixRunStatus" style="font-size:11.4px; font-weight:800; color:#4338ca;">준비됨 (🌟 네온 · ⚖️ 미디움 고속 기본 설정)</div>' +
               '<div id="tbAiFixStreamWrap" style="display:none;"><div class="tb-aifix-stream" id="tbAiFixStreamBox"></div></div>' +
             '</div>' +
             '<!-- AI 수정 결과 비교 & 미세 편집 -->' +
@@ -9652,6 +9984,7 @@
 
     const rSum = tbiGetBridgeUiSummary_();
     document.getElementById("tbAiFixRouteChip").textContent = rSum.shortLabel;
+    tbAiFixLoadPref_();
 
     const origBox = document.getElementById("tbAiFixOrigPreview");
     origBox.innerHTML = tbAiFixRenderItemPreviewHtml_(tbAiFixState.origItem, null);
@@ -9717,14 +10050,46 @@
     if (m) m.classList.remove("open");
   }
 
+  function tbAiFixSavePref_() {
+    try {
+      const m = document.getElementById("tbAiFixModelTier");
+      const t = document.getElementById("tbAiFixThinkLevel");
+      if (m && t) {
+        localStorage.setItem("sci_bank_aifix_pref_v1", JSON.stringify({ model: m.value, think: t.value }));
+      }
+    } catch (_) {}
+  }
+
+  function tbAiFixLoadPref_() {
+    try {
+      const raw = localStorage.getItem("sci_bank_aifix_pref_v1");
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      const m = document.getElementById("tbAiFixModelTier");
+      const t = document.getElementById("tbAiFixThinkLevel");
+      if (m && obj && obj.model && Array.from(m.options).some(function(o) { return o.value === obj.model; })) m.value = obj.model;
+      if (t && obj && obj.think && Array.from(t.options).some(function(o) { return o.value === obj.think; })) t.value = obj.think;
+    } catch (_) {}
+  }
+
+  function tbAiFixApplySpeedPreset(preset) {
+    const m = document.getElementById("tbAiFixModelTier");
+    const t = document.getElementById("tbAiFixThinkLevel");
+    if (!m || !t) return;
+    if (preset === "fast") { m.value = "hydrogen"; t.value = "medium"; }
+    else if (preset === "deep") { m.value = "neon"; t.value = "xhigh"; }
+    else { m.value = "neon"; t.value = "medium"; }
+    tbAiFixSavePref_();
+    const st = document.getElementById("tbAiFixRunStatus");
+    if (st && !tbAiFixState.running) {
+      st.textContent = preset === "fast"
+        ? "⚡ 초고속 모드 설정됨 (하이드로젠 · 미디움 · ~10초)"
+        : (preset === "deep" ? "🔥 초정밀 모드 설정됨 (네온 · 엑스트라)" : "🌟 정밀·고속 모드 설정됨 (네온 · 미디움 · ~20초)");
+    }
+  }
+
   function tbAiFixCancelRun() {
-    tbiState.cancelReq = true;
-    if (tbiRelay.activeReqId) {
-      tbiPostRelay_({ api: "bridgeClientCancel", reqId: tbiRelay.activeReqId }).catch(function() {});
-    }
-    if (tbiBridge.activeReqId) {
-      tbiPostToBridge_({ source: "CMS_PORTAL_WEBAPP", type: "CMS_GEM_CANCEL_AUTO", reqId: tbiBridge.activeReqId });
-    }
+    tbiCancelPipeline();
     tbAiFixState.running = false;
   }
 
@@ -9822,14 +10187,15 @@
       );
 
       const fixModel = (document.getElementById("tbAiFixModelTier") && document.getElementById("tbAiFixModelTier").value) || "neon";
-      const fixThink = (document.getElementById("tbAiFixThinkLevel") && document.getElementById("tbAiFixThinkLevel").value) || "xhigh";
+      const fixThink = (document.getElementById("tbAiFixThinkLevel") && document.getElementById("tbAiFixThinkLevel").value) || "medium";
+      tbAiFixSavePref_();
       const res = await tbiCallBridgeOnce_(promptLines.filter(Boolean).join("\n"), attachments, "AI 문항 검수·수정", false, { modelTier: fixModel, thinkingLevel: fixThink });
       if (!res || !res.ok) {
         document.getElementById("tbAiFixRunStatus").textContent = "⚠️ " + ((res && res.error) || "AI 응답을 받지 못했습니다.");
         return;
       }
 
-      const parsed = tbiParseJsonFromAi_(res.text || "");
+      const parsed = tbiParseJsonFromRaw_(res.rawText || res.text || "");
       const rawItem = (parsed && parsed.item) ? parsed.item : (parsed && Array.isArray(parsed.items) && parsed.items[0] ? parsed.items[0] : (parsed && parsed.title ? parsed : null));
       if (!rawItem) {
         document.getElementById("tbAiFixRunStatus").textContent = "⚠️ AI 응답에서 문항 JSON을 파싱하지 못했습니다. 다시 시도해 주세요.";
@@ -9839,13 +10205,15 @@
       const baseMeta = isAdd ? {
         bookName: (document.getElementById("tbAiFixAddBook").value || "보충 교재").trim(),
         courseName: (document.getElementById("tbAiFixAddCourse").value || "물리학").trim(),
-        unitHint: document.getElementById("tbAiFixAddUnit").value || "AUTO"
+        unitHint: document.getElementById("tbAiFixAddUnit").value || "AUTO",
+        figMode: chkRedraw ? "svg" : "none"
       } : {
         bookName: tbAiFixState.origItem.sourceBook || "수정 교재",
         courseName: tbAiFixState.origItem.course || "물리학",
-        unitHint: "AUTO"
+        unitHint: "AUTO",
+        figMode: chkRedraw ? "svg" : "none"
       };
-      const norm = tbiNormalizeItem_(rawItem, baseMeta, 0);
+      const norm = tbiNormalizeExtractedItem_(rawItem, baseMeta, {}, Date.now().toString(36).toUpperCase().slice(-5), 1);
       if (!isAdd && tbAiFixState.origItem) {
         if (tbAiFixState.origItem.isCustom) {
           norm.id = tbAiFixState.origItem.id;
@@ -10397,6 +10765,7 @@
         });
 
         document.getElementById("libCountMeta").textContent = filtered.length.toLocaleString() + " / " + allItems.length.toLocaleString() + "문항 표시";
+        window.__tbLastLibFiltered = filtered;
         const grid = document.getElementById("libGridWrap");
         if (!filtered.length) {
           grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:42px 14px; color:#64748b; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">조건에 맞는 문항이 없습니다. 상단 <strong>[📥 시중교재 PDF · HWPX 등록]</strong> 버튼으로 새 교재 문항을 추가해 보세요!</div>';
@@ -10514,6 +10883,29 @@
         if (libExpandedId && typeof tbRenderMathInContainer_ === "function") {
           tbRenderMathInContainer_(grid, 0);
         }
+      }
+
+      function tbStartFilteredBulkReview() {
+        if (typeof tbOpenLibraryBulkAiReview !== "function") return;
+        const list = Array.isArray(window.__tbLastLibFiltered) ? window.__tbLastLibFiltered : [];
+        if (!list.length) {
+          alert("현재 필터에 표시된 문항이 없습니다. 먼저 교재나 단원을 선택해 주세요.");
+          return;
+        }
+        // 미검수 또는 확인필요(warn) 문항을 최우선 선정 (없으면 현재 표시분 대상)
+        const unverified = list.filter(function(it) {
+          return it.aiReviewStatus !== "pass" && it.aiReviewStatus !== "fixed";
+        });
+        const pool = unverified.length > 0 ? unverified : list;
+        const maxOnce = 36;
+        const targets = pool.slice(0, maxOnce);
+        const scopeName = (libBookFilter && libBookFilter !== "ALL") ? libBookFilter : "현재 필터";
+        const msg = "[" + scopeName + "] " +
+          (unverified.length > 0 ? ("미검수·확인필요 " + targets.length + "문항") : ("현재 문항 " + targets.length + "문항")) +
+          (pool.length > maxOnce ? (" (전체 " + pool.length + "문항 중 선두 " + maxOnce + "문항)") : "") +
+          "을 최대 4병렬(6문항×4슬롯 동시)로 고속 AI 검수할까요?";
+        if (!confirm(msg)) return;
+        tbOpenLibraryBulkAiReview(targets, scopeName);
       }
 
       // 세션 유지 무깜빡임 부팅
