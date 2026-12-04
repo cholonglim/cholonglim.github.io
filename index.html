@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261202052912"></script>
+    <script src="/sci-edge-shim.js?v=20261204141050"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -188,7 +188,19 @@
       body.preview-mobile-sim .hub-sub-nav-inner { max-width: 416px; padding: 6px 8px; gap: 4px; }
       body.preview-mobile-sim .hub-nav-stu-badge { display: none; }
       body.preview-mobile-sim .report-container,
-      body.preview-mobile-sim .attendance-container { padding: 14px 11px 20px; border-radius: 16px; }
+      body.preview-mobile-sim .attendance-container,
+      body.preview-mobile-sim .roadmap-view-container { padding: 14px 11px 20px; border-radius: 16px; }
+      body.preview-mobile-sim .roadmap-view-grid { grid-template-columns: 1fr; gap: 14px; }
+      body.preview-mobile-sim .roadmap-view-container .tr-tree-rail { position: static; }
+      body.preview-mobile-sim .seg-lbl-full { display: none; }
+      body.preview-mobile-sim .seg-lbl-mob { display: inline; }
+      body.preview-mobile-sim .ios-app-grid { gap: 8px; max-width: 100%; }
+      body.preview-mobile-sim .ios-app-item { padding: 8px 2px; gap: 8px; }
+      body.preview-mobile-sim .ios-squircle { width: 74px; height: 74px; border-radius: 19px; }
+      body.preview-mobile-sim .ios-squircle svg { width: 34px; height: 34px; }
+      body.preview-mobile-sim .ios-app-label { font-size: 13px; }
+      body.preview-mobile-sim .ios-app-desc { font-size: 10.5px; }
+      body.preview-mobile-sim .tr-syl-modal { width: min(390px, 100%); }
       body.preview-mobile-sim .content-wrapper { flex-direction: column; gap: 14px; }
       body.preview-mobile-sim .subject-section,
       body.preview-mobile-sim .radar-section { width: 100%; min-width: 0; }
@@ -224,11 +236,11 @@
         .teacher-preview-bar, .btn-teacher-preview-shortcut { display: none !important; }
       }
 
-      /* ★ 학부모 포털 2-앱 홈 런처 (CMS평촌 ParentHub 통일 디자인) */
+      /* ★ 학부모 포털 3-앱 홈 런처 (출석부·결석영상 / 과학 성적표 / 물리학 로드맵) */
       .hub-home-container {
         display: none;
         width: 100%;
-        max-width: 450px;
+        max-width: 520px;
         margin: 5vh auto auto;
         background: rgba(255, 255, 255, 0.96);
         border: 1px solid var(--border-subtle);
@@ -245,12 +257,12 @@
         padding: 4px 12px; border-radius: 999px; margin-bottom: 28px;
       }
       .ios-app-grid {
-        display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
-        max-width: 330px; margin: 0 auto 26px;
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+        max-width: 456px; margin: 0 auto 26px;
       }
       .ios-app-item {
         appearance: none; -webkit-appearance: none; border: none; background: transparent;
-        padding: 10px 6px; border-radius: 20px; cursor: pointer;
+        padding: 10px 4px; border-radius: 20px; cursor: pointer;
         display: flex; flex-direction: column; align-items: center; gap: 10px;
         font-family: inherit; transition: transform 0.16s ease, background-color 0.16s ease;
       }
@@ -258,7 +270,7 @@
       .ios-app-item:active { transform: scale(0.95); }
       .ios-squircle-wrap { position: relative; display: inline-flex; }
       .ios-squircle {
-        position: relative; width: 92px; height: 92px; border-radius: 23px;
+        position: relative; width: 88px; height: 88px; border-radius: 22px;
         display: flex; align-items: center; justify-content: center; color: #ffffff; overflow: hidden;
       }
       .ios-squircle::before {
@@ -274,6 +286,10 @@
         background: linear-gradient(145deg, #3b82f6 0%, #2563eb 54%, #1d4ed8 100%);
         box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.35);
       }
+      .ios-squircle.rm {
+        background: linear-gradient(145deg, #6366f1 0%, #4f46e5 52%, #3730a3 100%);
+        box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      }
       .ios-app-badge {
         position: absolute; top: -6px; right: -8px; z-index: 2;
         padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #ffffff;
@@ -281,8 +297,10 @@
         white-space: nowrap;
       }
       .ios-app-badge.blue { background: #1d4ed8; box-shadow: 0 3px 8px rgba(29, 78, 216, 0.28); }
-      .ios-app-label { font-size: 15px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; }
-      .ios-app-desc { font-size: 11.5px; font-weight: 600; color: var(--slate-500); margin-top: -6px; line-height: 1.3; word-break: keep-all; }
+      .ios-app-badge.indigo { background: #4338ca; box-shadow: 0 3px 8px rgba(67, 56, 202, 0.30); }
+      .ios-app-label { font-size: 14.5px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; word-break: keep-all; }
+      .ios-app-desc { font-size: 11px; font-weight: 600; color: var(--slate-500); margin-top: -6px; line-height: 1.3; word-break: keep-all; }
+      .seg-lbl-mob { display: none; }
       .hub-home-footer {
         display: flex; align-items: center; justify-content: space-between; gap: 8px;
         padding-top: 16px; border-top: 1px solid var(--border-subtle);
@@ -1118,23 +1136,497 @@
         color: var(--slate-500); font-size: 13.5px; font-weight: 600; line-height: 1.6;
       }
 
+      /* ===== 학부모용 물리학 로드맵 · 12주 수강계획표 통합 스타일 ===== */
+      #radarContainer { display: flex; flex-direction: column; gap: 14px; }
+      .parent-roadmap-slot { scroll-margin-top: 56px; }
+      .roadmap-view-container {
+        display: none;
+        background: var(--bg-card); padding: 26px 28px 32px; border-radius: 14px;
+        border: 1px solid var(--border-subtle); box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+        width: 100%; max-width: 1080px;
+      }
+      .roadmap-view-grid {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .roadmap-syl-panel {
+        background: #ffffff;
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        scroll-margin-top: 56px;
+      }
+      .roadmap-syl-panel .tr-syl-body { max-height: none; overflow-y: visible; }
+
+      .tr-tree-rail {
+        --ct-bg: linear-gradient(166deg, #0c1320 0%, #070b13 54%, #0c1424 100%);
+        --ct-border: rgba(148, 163, 184, 0.24);
+        --ct-border-strong: rgba(56, 189, 248, 0.42);
+        --ct-shadow: 0 20px 44px -16px rgba(2, 6, 23, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        --ct-divider: rgba(148, 163, 184, 0.16);
+        --ct-text: #f8fafc;
+        --ct-text-sub: #94a3b8;
+        --ct-text-dim: #64748b;
+        --ct-accent: #38bdf8;
+        --ct-accent-soft: rgba(56, 189, 248, 0.14);
+        --ct-pass: #34d399;
+        --ct-pass-bg: rgba(16, 185, 129, 0.12);
+        --ct-pass-bd: rgba(52, 211, 153, 0.36);
+        --ct-retake: #fbbf24;
+        --ct-retake-bg: rgba(245, 158, 11, 0.12);
+        --ct-retake-bd: rgba(251, 191, 36, 0.38);
+        --ct-next: #38bdf8;
+        --ct-next-bg: rgba(56, 189, 248, 0.13);
+        --ct-next-bd: rgba(56, 189, 248, 0.40);
+        --ct-muted-bg: rgba(30, 41, 59, 0.65);
+        --ct-muted-bd: rgba(100, 116, 139, 0.28);
+        --ct-ctrl-bg: rgba(15, 23, 42, 0.78);
+        --ct-seg-bg: rgba(2, 6, 23, 0.62);
+        --ct-canvas-bg: #050911;
+        --ct-canvas-glow: radial-gradient(ellipse at 50% 14%, rgba(56, 189, 248, 0.12), transparent 64%);
+        --ct-grid-line: rgba(148, 163, 184, 0.085);
+        --ct-node-bg: linear-gradient(180deg, rgba(22, 32, 50, 0.94) 0%, rgba(11, 17, 30, 0.98) 100%);
+        --ct-node-hover-bg: linear-gradient(180deg, rgba(30, 43, 66, 0.96) 0%, rgba(15, 23, 40, 0.99) 100%);
+        --ct-node-bd: rgba(148, 163, 184, 0.22);
+        --ct-node-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        --ct-hex-core: #0a101d;
+        --ct-reticle: #7dd3fc;
+        --ct-track-fg: #60a5fa;
+        --ct-track-bg: rgba(37, 99, 235, 0.16);
+        --ct-track-bd: rgba(96, 165, 250, 0.34);
+        --ct-track-box-bg: rgba(15, 23, 42, 0.54);
+        --ct-track-box-bd: rgba(148, 163, 184, 0.18);
+        --ct-tbd-bg: rgba(148, 163, 184, 0.14);
+        --ct-tbd-fg: #94a3b8;
+        --ct-tbd-bd: rgba(148, 163, 184, 0.28);
+        --ct-tpl-bg: linear-gradient(135deg, rgba(14, 116, 144, 0.22) 0%, rgba(30, 58, 138, 0.26) 100%);
+        --ct-tpl-bd: rgba(56, 189, 248, 0.38);
+
+        position: relative;
+        background: var(--ct-bg);
+        border: 1px solid var(--ct-border);
+        border-radius: 10px;
+        padding: 10px 10px 11px;
+        box-shadow: var(--ct-shadow);
+        color: var(--ct-text);
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        overflow: hidden;
+        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .roadmap-view-container .tr-tree-rail { position: sticky; top: 64px; }
+      .tr-tree-rail::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 2px;
+        background: linear-gradient(90deg, transparent 0%, var(--ct-accent) 26%, var(--ct-pass) 74%, transparent 100%);
+        opacity: 0.9;
+        pointer-events: none;
+      }
+      .tr-tree-rail::after {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        pointer-events: none;
+        background:
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top left / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top left / 1.5px 10px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top right / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) top right / 1.5px 10px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom left / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom left / 1.5px 10px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom right / 10px 1.5px no-repeat,
+          linear-gradient(var(--ct-border-strong), var(--ct-border-strong)) bottom right / 1.5px 10px no-repeat;
+        opacity: 0.72;
+      }
+      .tr-tree-rail[data-theme="light"] {
+        --ct-bg: linear-gradient(168deg, #ffffff 0%, #f8fafc 58%, #f1f5f9 100%);
+        --ct-border: #cbd5e1;
+        --ct-border-strong: rgba(37, 99, 235, 0.44);
+        --ct-shadow: 0 12px 26px -16px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
+        --ct-divider: #e2e8f0;
+        --ct-text: #0f172a;
+        --ct-text-sub: #475569;
+        --ct-text-dim: #64748b;
+        --ct-accent: #2563eb;
+        --ct-accent-soft: rgba(37, 99, 235, 0.11);
+        --ct-pass: #059669;
+        --ct-pass-bg: #ecfdf5;
+        --ct-pass-bd: #6ee7b7;
+        --ct-retake: #d97706;
+        --ct-retake-bg: #fffbeb;
+        --ct-retake-bd: #fcd34d;
+        --ct-next: #2563eb;
+        --ct-next-bg: #eff6ff;
+        --ct-next-bd: #93c5fd;
+        --ct-muted-bg: #f1f5f9;
+        --ct-muted-bd: #cbd5e1;
+        --ct-ctrl-bg: #f1f5f9;
+        --ct-seg-bg: #e2e8f0;
+        --ct-canvas-bg: #ffffff;
+        --ct-canvas-glow: radial-gradient(ellipse at 50% 12%, rgba(37, 99, 235, 0.06), transparent 64%);
+        --ct-grid-line: rgba(15, 23, 42, 0.055);
+        --ct-node-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        --ct-node-hover-bg: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+        --ct-node-bd: #cbd5e1;
+        --ct-node-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.15), inset 0 1px 0 #ffffff;
+        --ct-hex-core: #ffffff;
+        --ct-reticle: #1d4ed8;
+        --ct-track-fg: #1d4ed8;
+        --ct-track-bg: #eff6ff;
+        --ct-track-bd: #bfdbfe;
+        --ct-track-box-bg: rgba(248, 250, 252, 0.88);
+        --ct-track-box-bd: #dbe4f0;
+        --ct-tbd-bg: #f1f5f9;
+        --ct-tbd-fg: #64748b;
+        --ct-tbd-bd: #cbd5e1;
+        --ct-tpl-bg: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+        --ct-tpl-bd: #93c5fd;
+      }
+      .tr-tree-rail-inner {
+        position: relative; z-index: 2;
+        display: flex; flex-direction: column; gap: 7px;
+      }
+      .tr-tree-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        padding-bottom: 7px; border-bottom: 1px solid var(--ct-divider);
+      }
+      .tr-tree-head-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .tr-tree-bar {
+        width: 3px; height: 17px;
+        background: linear-gradient(180deg, var(--ct-accent) 0%, var(--ct-pass) 100%);
+        flex-shrink: 0;
+      }
+      .tr-tree-title {
+        font-size: 13px; font-weight: 800; color: var(--ct-text); letter-spacing: -0.025em;
+        line-height: 1.15; white-space: nowrap;
+      }
+      .tr-tree-head-right { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+      .tr-tree-theme-icon {
+        width: 23px; height: 22px; padding: 0; border-radius: 3px;
+        border: 1px solid var(--ct-divider); background: var(--ct-seg-bg); color: var(--ct-text);
+        font-size: 11.5px; line-height: 1; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: all 0.14s ease;
+      }
+      .tr-tree-theme-icon:hover { border-color: var(--ct-accent); }
+      .tr-tree-verdict {
+        padding: 2.5px 7px; border-radius: 3px; font-size: 10px; font-weight: 800;
+        letter-spacing: -0.01em; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent;
+      }
+      .tr-tree-verdict.pass { background: var(--ct-pass-bg); color: var(--ct-pass); border-color: var(--ct-pass-bd); }
+      .tr-tree-verdict.muted { background: var(--ct-muted-bg); color: var(--ct-text-sub); border-color: var(--ct-muted-bd); }
+      .tr-tree-decision {
+        position: relative; border-radius: 4px; padding: 7.5px 9px; font-size: 10.5px; line-height: 1.38;
+        border: 1px solid var(--ct-divider); border-left-width: 3px; background: var(--ct-ctrl-bg);
+      }
+      .tr-tree-decision.pass { background: var(--ct-pass-bg); border-color: var(--ct-pass-bd); border-left-color: var(--ct-pass); }
+      .tr-tree-dec-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 5px;
+        font-size: 10.5px; font-weight: 700; color: var(--ct-text-sub);
+      }
+      .tr-tree-dec-top strong { color: var(--ct-text); font-weight: 800; }
+      .tr-tree-dec-score { font-size: 10px; font-weight: 800; color: var(--ct-text); letter-spacing: -0.02em; white-space: nowrap; }
+      .tr-tree-dec-main { font-size: 11px; font-weight: 800; margin-top: 2.5px; word-break: keep-all; letter-spacing: -0.02em; color: var(--ct-pass); }
+
+      @keyframes trTreeFlow { to { stroke-dashoffset: -26; } }
+      @keyframes trTreePulse {
+        0% { transform: scale(0.92); opacity: 0.72; }
+        75% { transform: scale(1.22); opacity: 0; }
+        100% { transform: scale(1.22); opacity: 0; }
+      }
+      .tr-tree-path-live { stroke-dasharray: 6 5; animation: trTreeFlow 0.95s linear infinite; }
+      .tr-tree-canvas {
+        position: relative;
+        border: 1px solid var(--ct-divider);
+        border-radius: 5px;
+        background-color: var(--ct-canvas-bg);
+        background-image:
+          var(--ct-canvas-glow),
+          linear-gradient(to right, var(--ct-grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--ct-grid-line) 1px, transparent 1px);
+        background-size: 100% 100%, 16px 16px, 16px 16px;
+        padding: 9px 7px 10px;
+        overflow: hidden;
+      }
+      .tr-tree-canvas::before {
+        content: "";
+        position: absolute;
+        top: 6px; bottom: 6px; left: 50%; width: 1px;
+        background: linear-gradient(180deg, transparent 0%, var(--ct-divider) 18%, var(--ct-divider) 82%, transparent 100%);
+        pointer-events: none; z-index: 0;
+      }
+      .tr-tree-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+      .tr-tree-layers { position: relative; display: flex; flex-direction: column; gap: 17px; }
+      .tr-tree-step-hdr {
+        position: relative; z-index: 4;
+        display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 4px;
+      }
+      .tr-tree-step-line { flex: 1; height: 1px; background: var(--ct-divider); max-width: 36px; }
+      .tr-tree-step-lbl {
+        font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; color: var(--ct-text-sub);
+        text-align: center; white-space: nowrap;
+        background: var(--ct-canvas-bg); padding: 0 5px; border-radius: 3px;
+      }
+      .tr-tree-row-1 { max-width: 156px; margin: 0 auto; }
+      .tr-tree-row-branch { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 8px; align-items: center; }
+      .tr-tree-col-reg { display: flex; flex-direction: column; gap: 15px; }
+      .tr-tree-col-ft { display: flex; flex-direction: column; justify-content: center; }
+      .tr-tree-tracks-wrap { margin-top: 6px; }
+      .tr-tree-tracks { display: grid; grid-template-columns: minmax(0, 0.90fr) minmax(0, 1.10fr); gap: 6px; align-items: stretch; }
+      .tr-tree-track {
+        position: relative;
+        background: var(--ct-track-box-bg);
+        border: 1px solid var(--ct-track-box-bd);
+        border-radius: 6px;
+        padding: 5px 4.5px 5.5px;
+        display: flex; flex-direction: column; gap: 5px; min-width: 0;
+      }
+      .tr-tree-track-hdr {
+        position: relative; z-index: 4;
+        display: flex; align-items: center; justify-content: center;
+        padding: 3px 4px; border-radius: 4px;
+        background: var(--ct-track-bg); border: 1px solid var(--ct-track-bd); color: var(--ct-track-fg);
+        font-size: 9.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap;
+      }
+      .tr-tree-track-body {
+        display: flex; flex-direction: column; flex: 1; justify-content: space-between; min-width: 0;
+      }
+      .tr-tree-creative-pair {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; min-width: 0;
+      }
+      .tr-tree-tpl-wrap { margin-top: 16px; }
+      .tr-tree-node-sub { font-size: 8.8px; color: var(--ct-text-sub); font-weight: 700; line-height: 1.2; letter-spacing: -0.025em; word-break: keep-all; }
+      .tr-tree-adv-note { font-size: 8.5px; font-weight: 700; color: var(--ct-text-sub); letter-spacing: -0.02em; white-space: nowrap; }
+      .tr-tree-adv-list {
+        width: 100%; display: flex; flex-direction: column; gap: 3px;
+        margin: 2px 0 2px; padding: 4px 5px; border-radius: 4px;
+        background: var(--ct-muted-bg); border: 1px solid var(--ct-divider); text-align: left;
+      }
+      .tr-tree-adv-item {
+        display: flex; align-items: flex-start; gap: 3.5px;
+        font-size: 8.7px; font-weight: 700; color: var(--ct-text); line-height: 1.28;
+        letter-spacing: -0.03em; word-break: keep-all;
+      }
+      .tr-tree-adv-dot { color: var(--ct-accent); font-weight: 900; flex-shrink: 0; line-height: 1.2; }
+      .tr-tree-adv-tbd {
+        display: inline-block; margin-left: 2px; padding: 0.5px 3.5px; border-radius: 3px;
+        background: var(--ct-tbd-bg); border: 1px solid var(--ct-tbd-bd); color: var(--ct-tbd-fg);
+        font-size: 7.6px; font-weight: 700; vertical-align: middle; white-space: nowrap;
+      }
+      .tr-tree-node {
+        position: relative; z-index: 4; width: 100%;
+        background: var(--ct-node-bg); border: 1px solid var(--ct-node-bd); border-radius: 5px;
+        padding: 6.5px 5px 5.5px; text-align: center; cursor: pointer; font-family: inherit;
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        box-shadow: var(--ct-node-shadow);
+        transition: transform 0.15s ease, box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+      }
+      .tr-tree-node.is-adv-card { flex: 1; justify-content: space-between; padding: 7px 5px 6px; }
+      .tr-tree-node.is-compact { padding: 5.5px 2.5px 5px; gap: 2.5px; min-width: 0; }
+      .tr-tree-node.is-compact::before { left: 5px; right: 5px; }
+      .tr-tree-compact-top { font-size: 8.5px; font-weight: 700; color: var(--ct-text-sub); line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; }
+      .tr-tree-compact-bot { font-size: 9.8px; font-weight: 900; color: var(--ct-text); line-height: 1.15; letter-spacing: -0.045em; white-space: nowrap; }
+      .tr-tree-node.is-compact .tr-tree-pill { font-size: 8.2px; padding: 1.5px 4px; }
+      .tr-tree-node.is-milestone {
+        background: var(--ct-tpl-bg); border-color: var(--ct-tpl-bd); border-style: dashed;
+        padding: 5.5px 6px; gap: 2px;
+      }
+      .tr-tree-tpl-row { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+      .tr-tree-tpl-icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 15px; height: 15px; border-radius: 4px;
+        background: var(--ct-track-bg); color: var(--ct-track-fg);
+        font-size: 9px; font-weight: 900; flex-shrink: 0;
+      }
+      .tr-tree-tpl-title { font-size: 10.2px; font-weight: 900; color: var(--ct-text); letter-spacing: -0.03em; white-space: nowrap; }
+      .tr-tree-tpl-sub {
+        display: flex; align-items: center; justify-content: center; gap: 4px;
+        font-size: 8.6px; font-weight: 700; color: var(--ct-track-fg); letter-spacing: -0.02em; white-space: nowrap;
+      }
+      .tr-tree-node::before {
+        content: ""; position: absolute; top: 0; left: 8px; right: 8px; height: 2px;
+        background: var(--node-accent, var(--ct-node-bd)); opacity: 0.92; border-radius: 0 0 2px 2px;
+      }
+      .tr-tree-node:hover { transform: translateY(-1.5px); background: var(--ct-node-hover-bg); }
+      .tr-tree-node.is-upcoming { opacity: 0.48; }
+      .tr-tree-node.is-upcoming:hover { opacity: 0.88; }
+      .tr-tree-node.is-disabled,
+      .tr-tree-node:disabled {
+        cursor: not-allowed;
+        filter: grayscale(0.28);
+      }
+      .tr-tree-node.is-milestone.is-disabled { opacity: 0.64; }
+      .tr-tree-node.is-milestone.is-disabled.is-upcoming { opacity: 0.48; }
+      .tr-tree-node.is-disabled:hover,
+      .tr-tree-node:disabled:hover {
+        transform: none;
+        background: var(--ct-tpl-bg);
+        box-shadow: var(--ct-node-shadow);
+      }
+      .tr-tree-node.is-milestone.is-disabled:hover { opacity: 0.64; }
+      .tr-tree-node.is-milestone.is-disabled.is-upcoming:hover { opacity: 0.48; }
+      .tr-tree-node.is-focused {
+        border-color: var(--ct-reticle) !important;
+        box-shadow: 0 0 0 1px var(--ct-reticle), 0 7px 16px -8px var(--node-glow, rgba(37, 99, 235, 0.35));
+      }
+      .tr-tree-node.is-focused::after {
+        content: ""; position: absolute; inset: -3px; pointer-events: none;
+        background:
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top left / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top left / 1.8px 6.5px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top right / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) top right / 1.8px 6.5px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom left / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom left / 1.8px 6.5px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom right / 6.5px 1.8px no-repeat,
+          linear-gradient(var(--ct-reticle), var(--ct-reticle)) bottom right / 1.8px 6.5px no-repeat;
+      }
+      .tr-tree-node-main { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin-top: 1px; }
+      .tr-tree-hex-wrap { position: relative; width: 22px; height: 22px; flex-shrink: 0; }
+      .tr-tree-hex {
+        clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+        width: 100%; height: 100%; padding: 1.5px; display: flex; align-items: center; justify-content: center;
+      }
+      .tr-tree-hex-inner {
+        clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+        width: 100%; height: 100%; background: var(--ct-hex-core); display: flex; align-items: center; justify-content: center;
+      }
+      .tr-tree-hex-inner svg { width: 13px !important; height: 13px !important; }
+      .tr-tree-hex-pulse {
+        clip-path: polygon(50% 2%, 95% 26%, 95% 74%, 50% 98%, 5% 74%, 5% 26%);
+        position: absolute; inset: 0; animation: trTreePulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .tr-tree-node-name { font-size: 11.5px; font-weight: 800; color: var(--ct-text); line-height: 1.15; white-space: nowrap; letter-spacing: -0.03em; }
+      .tr-tree-pill {
+        padding: 2px 6px; border-radius: 3px; font-size: 9.5px; font-weight: 800;
+        border: 1px solid var(--ct-divider); line-height: 1.08; white-space: nowrap; letter-spacing: -0.02em;
+      }
+      .tr-tree-pill.st-completed { background: var(--ct-pass-bg); color: var(--ct-pass); border-color: var(--ct-pass-bd); }
+      .tr-tree-pill.st-current_pass { background: var(--ct-pass-bg); color: var(--ct-pass); border-color: var(--ct-pass-bd); }
+      .tr-tree-pill.st-current_retake { background: var(--ct-retake-bg); color: var(--ct-retake); border-color: var(--ct-retake-bd); }
+      .tr-tree-pill.st-next_available { background: var(--ct-next-bg); color: var(--ct-next); border-color: var(--ct-next-bd); }
+      .tr-tree-pill.st-upcoming { background: var(--ct-muted-bg); color: var(--ct-text-dim); border-color: var(--ct-muted-bd); }
+      .tr-tree-legend {
+        display: flex; align-items: center; justify-content: space-around; gap: 4px; flex-wrap: wrap;
+        font-size: 9.5px; font-weight: 700; color: var(--ct-text-sub); padding: 0 3px;
+      }
+      .tr-tree-leg-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+      .tr-tree-dot { width: 6px; height: 6px; transform: rotate(45deg); display: inline-block; flex-shrink: 0; }
+      .tr-tree-cfg-link {
+        display: flex; align-items: center; justify-content: center; gap: 5px;
+        padding: 4.5px 8px; border-radius: 3px; border: 1px solid var(--ct-divider);
+        font-size: 9.5px; font-weight: 700; color: var(--ct-text-sub); text-decoration: none;
+        pointer-events: none; opacity: 0.86;
+      }
+      tr.is-linked-unit td { background: #eff6ff !important; }
+      .linked-unit-tag {
+        display: inline-block; margin-left: 4px; padding: 1px 4px; border-radius: 4px;
+        background: #dbeafe; color: #1d4ed8; font-size: 9.5px; font-weight: 800; vertical-align: middle;
+      }
+
+      /* ===== 물리학 로드맵 · 과정별 12주 수강계획표 팝업 모달 ===== */
+      .tr-syl-backdrop {
+        display: none; position: fixed; inset: 0; z-index: 9500;
+        background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px);
+        align-items: center; justify-content: center; padding: 18px;
+      }
+      .tr-syl-backdrop.is-open { display: flex; }
+      .tr-syl-modal {
+        width: min(680px, 100%); max-height: calc(100vh - 36px);
+        background: #ffffff; border-radius: 16px; border: 1px solid #cbd5e1;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        display: flex; flex-direction: column; overflow: hidden;
+        animation: trSylPop 0.16s ease-out;
+      }
+      @keyframes trSylPop {
+        from { opacity: 0; transform: translateY(10px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .tr-syl-top { padding: 15px 18px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+      .tr-syl-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 11px; }
+      .tr-syl-tab {
+        border: 1px solid #cbd5e1; background: #ffffff; color: #475569;
+        padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+        cursor: pointer; font-family: inherit; transition: all 0.13s ease;
+      }
+      .tr-syl-tab:hover { border-color: #2563eb; color: #1d4ed8; background: #eff6ff; }
+      .tr-syl-tab.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+      .tr-syl-hd-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .tr-syl-title-wrap { display: flex; flex-direction: column; gap: 4px; }
+      .tr-syl-kicker { font-size: 11px; font-weight: 800; color: #2563eb; letter-spacing: 0.02em; }
+      .tr-syl-title {
+        margin: 0; font-size: 18px; font-weight: 900; color: #0f172a; line-height: 1.25;
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .tr-syl-st-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+      .tr-syl-close {
+        width: 32px; height: 32px; border-radius: 8px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #475569; font-size: 16px; font-weight: 800;
+        cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .tr-syl-close:hover { background: #f1f5f9; color: #0f172a; }
+      .tr-syl-meta-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .tr-syl-meta-pill {
+        display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+        border-radius: 7px; background: #ffffff; border: 1px solid #dbeafe;
+        font-size: 12px; font-weight: 700; color: #1e293b;
+      }
+      .tr-syl-body { padding: 14px 18px 18px; overflow-y: auto; flex: 1; }
+      .tr-syl-table {
+        width: 100%; border-collapse: collapse; font-size: 12.5px; background: #ffffff;
+        border: 1.5px solid #334155; table-layout: auto;
+      }
+      .tr-syl-table th, .tr-syl-table td {
+        border: 1px solid #cbd5e1; padding: 7px 10px; text-align: center; line-height: 1.45;
+      }
+      .tr-syl-table th { background: #f1f5f9; color: #0f172a; font-weight: 800; font-size: 12px; }
+      .tr-syl-table td.syl-topic { text-align: left; font-weight: 700; color: #0f172a; padding-left: 12px; }
+      .tr-syl-table td.syl-part { background: #f8fafc; font-weight: 800; color: #1d4ed8; font-size: 11.5px; width: 118px; }
+      .tr-syl-table tr.is-holiday td { background: #e2e8f0; color: #475569; font-weight: 800; }
+      .tr-syl-notes {
+        margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+        background: #f8fafc; border: 1px solid #e2e8f0;
+        font-size: 11.5px; color: #475569; line-height: 1.6; text-align: right;
+      }
+
       /* 태블릿(960px 이하) */
       @media screen and (max-width: 960px) {
         .content-wrapper { flex-direction: column; gap: 16px; }
         .subject-section, .radar-section { width: 100%; min-width: 0; }
+        .roadmap-view-grid { grid-template-columns: 1fr; gap: 14px; }
+        .roadmap-view-container .tr-tree-rail { position: static; }
       }
 
       /* 스마트폰(768px 이하) 전용 레이아웃 최적화 */
       @media screen and (max-width: 768px) {
         .hub-center-stage { padding: 10px 8px calc(28px + env(safe-area-inset-bottom, 0px)); }
-        .hub-home-container { padding: 26px 18px 22px; margin-top: 3vh; border-radius: 20px; }
-        .ios-squircle { width: 84px; height: 84px; border-radius: 20px; }
+        .hub-home-container { padding: 26px 16px 22px; margin-top: 3vh; border-radius: 20px; }
+        .ios-app-grid { gap: 8px; max-width: 100%; }
+        .ios-app-item { padding: 8px 2px; gap: 8px; }
+        .ios-squircle { width: 74px; height: 74px; border-radius: 19px; }
+        .ios-squircle svg { width: 34px; height: 34px; }
+        .ios-app-label { font-size: 13px; }
+        .ios-app-desc { font-size: 10.5px; }
+        .seg-lbl-full { display: none; }
+        .seg-lbl-mob { display: inline; }
         .hub-sub-nav-inner { padding: 6px 8px; gap: 4px; flex-wrap: nowrap; min-height: 48px; }
         .hub-nav-stu-badge { display: none; }
         .btn-hub-home { height: 32px; padding: 0 8px; font-size: 11.5px; white-space: nowrap; }
         .hub-seg-btn { font-size: 11.5px; padding: 5px 8px; }
         .hub-nav-right .btn-hub-logout-ghost { padding: 6px 8px; font-size: 11.5px; white-space: nowrap; }
-        .attendance-container { padding: 15px 12px 22px; border-radius: 15px; }
+        .attendance-container,
+        .roadmap-view-container { padding: 15px 12px 22px; border-radius: 15px; }
+        .tr-syl-top { padding: 12px 13px 10px; }
+        .tr-syl-body { padding: 11px 12px 14px; }
+        .tr-syl-title { font-size: 15.5px; }
+        .tr-syl-table { font-size: 11.5px; }
+        .tr-syl-table th, .tr-syl-table td { padding: 6px 6px; }
+        .tr-syl-table td.syl-part { width: 84px; font-size: 10.5px; }
         .att-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
         .att-cal-card { padding: 13px 10px 14px; }
         .att-cal-head { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -1222,9 +1714,10 @@
       }
 
       @media print {
+        .tr-syl-backdrop { display: none !important; }
         body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; --fs-scale: 1 !important; }
         .hub-center-stage { padding: 0; }
-        .report-container, .attendance-container { box-shadow: none; border: none; padding: 8px; max-width: 100%; }
+        .report-container, .attendance-container, .roadmap-view-container { box-shadow: none; border: none; padding: 8px; max-width: 100%; }
         .hub-sub-nav, .hub-home-container, .filter-box, .exam-quick-tabs, .mobile-quick-nav, .mobile-chart-tabs, .mini-chart-toggle, .seg-tabs, .no-print { display: none !important; }
         .desktop-score-wrap { display: block !important; }
         .mobile-score-wrap { display: none !important; }
@@ -1233,11 +1726,27 @@
         .radar-box.mob-tab-item { display: block !important; }
         .content-wrapper { display: flex; flex-direction: row; gap: 16px; }
         .subject-section { flex: 1.85; }
-        .radar-section { flex: 1; min-width: 240px; }
-        .subject-block, .radar-box, .overall-signal-banner, .learning-signal-card { break-inside: avoid; page-break-inside: avoid; }
+        .radar-section { flex: 1; min-width: 260px; }
+        .subject-block, .radar-box, .overall-signal-banner, .learning-signal-card, .tr-tree-rail { break-inside: avoid; page-break-inside: avoid; }
+        .tr-tree-rail {
+          position: static !important; padding: 7px 7px !important; box-shadow: none !important;
+          --ct-bg: #ffffff; --ct-border: #cbd5e1; --ct-border-strong: rgba(37, 99, 235, 0.44);
+          --ct-divider: #e2e8f0; --ct-text: #0f172a; --ct-text-sub: #475569; --ct-text-dim: #64748b;
+          --ct-accent: #2563eb; --ct-accent-soft: rgba(37, 99, 235, 0.11);
+          --ct-pass: #059669; --ct-pass-bg: #ecfdf5; --ct-pass-bd: #6ee7b7;
+          --ct-retake: #d97706; --ct-retake-bg: #fffbeb; --ct-retake-bd: #fcd34d;
+          --ct-next: #2563eb; --ct-next-bg: #eff6ff; --ct-next-bd: #93c5fd;
+          --ct-muted-bg: #f1f5f9; --ct-muted-bd: #cbd5e1; --ct-canvas-bg: #ffffff;
+          --ct-canvas-glow: none; --ct-grid-line: rgba(15, 23, 42, 0.05);
+          --ct-node-bg: #ffffff; --ct-node-bd: #cbd5e1; --ct-node-shadow: none;
+          --ct-hex-core: #ffffff; --ct-track-fg: #1d4ed8; --ct-track-bg: #eff6ff; --ct-track-bd: #bfdbfe;
+          --ct-track-box-bg: #f8fafc; --ct-track-box-bd: #dbe4f0;
+          --ct-tbd-bg: #f1f5f9; --ct-tbd-fg: #64748b; --ct-tbd-bd: #cbd5e1;
+          --ct-tpl-bg: #eff6ff; --ct-tpl-bd: #93c5fd;
+        }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261202052912">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261204141050">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -1260,6 +1769,24 @@
         <div class="progress-container">
           <div class="progress-fill" id="progressFill"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- 물리학 로드맵 과정별 12주 수강계획표 팝업 모달 -->
+    <div class="tr-syl-backdrop no-print" id="trSyllabusModal" onclick="closeTrSyllabusModal_()">
+      <div class="tr-syl-modal" onclick="event.stopPropagation()">
+        <div class="tr-syl-top">
+          <div class="tr-syl-tabs" id="trSylTabs"></div>
+          <div class="tr-syl-hd-row">
+            <div class="tr-syl-title-wrap">
+              <div class="tr-syl-kicker" id="trSylKicker">물리학 로드맵 · 과정별 12주 수강계획서</div>
+              <h3 class="tr-syl-title" id="trSylTitle">고등물리학(상)</h3>
+            </div>
+            <button type="button" class="tr-syl-close" title="닫기 (ESC)" onclick="closeTrSyllabusModal_()">✕</button>
+          </div>
+          <div class="tr-syl-meta-strip" id="trSylMetaStrip"></div>
+        </div>
+        <div class="tr-syl-body" id="trSylBody"></div>
       </div>
     </div>
 
@@ -1289,8 +1816,9 @@
           <span class="hub-nav-stu-badge" id="hubNavStuBadge"></span>
         </div>
         <div class="hub-app-seg">
-          <button type="button" class="hub-seg-btn" id="hubSegAtt" onclick="openHubApp('attendance')">출석부 · 결석 영상<span class="hub-seg-dot" id="hubSegAttDot" style="display:none;"></span></button>
-          <button type="button" class="hub-seg-btn" id="hubSegRep" onclick="openHubApp('report')">과학 성적표</button>
+          <button type="button" class="hub-seg-btn" id="hubSegAtt" onclick="openHubApp('attendance')"><span class="seg-lbl-full">출석부 · 결석 영상</span><span class="seg-lbl-mob">출석·영상</span><span class="hub-seg-dot" id="hubSegAttDot" style="display:none;"></span></button>
+          <button type="button" class="hub-seg-btn" id="hubSegRep" onclick="openHubApp('report')"><span class="seg-lbl-full" id="hubSegRepFull">과학 성적표</span><span class="seg-lbl-mob">성적표</span></button>
+          <button type="button" class="hub-seg-btn" id="hubSegRm" onclick="openHubApp('roadmap')"><span class="seg-lbl-full">물리학 로드맵</span><span class="seg-lbl-mob">로드맵</span></button>
         </div>
         <div class="hub-nav-right">
           <button type="button" class="btn-hub-logout-ghost" onclick="doStudentLogout()">로그아웃</button>
@@ -1379,6 +1907,23 @@
             <div class="ios-app-label" id="hubLabelRep">과학 성적표</div>
             <div class="ios-app-desc" id="hubDescRep">단원 성취도 · 문항 분석 차트</div>
           </button>
+
+          <button type="button" class="ios-app-item" onclick="openHubApp('roadmap')">
+            <div class="ios-squircle-wrap">
+              <div class="ios-squircle rm">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="5" r="2.2"></circle>
+                  <circle cx="6.5" cy="12.5" r="2.2"></circle>
+                  <circle cx="17.5" cy="12.5" r="2.2"></circle>
+                  <circle cx="12" cy="19.5" r="2.2"></circle>
+                  <path d="M10.4 6.6L8 10.6M13.6 6.6L16 10.6M8.2 14.3L10.5 17.8M15.8 14.3L13.5 17.8"></path>
+                </svg>
+              </div>
+              <span class="ios-app-badge indigo" id="hubBadgeRm" style="display:none;">STEP</span>
+            </div>
+            <div class="ios-app-label">물리학 로드맵</div>
+            <div class="ios-app-desc" id="hubDescRm">이수 체계도 · 12주 계획표</div>
+          </button>
         </div>
 
         <div class="hub-home-footer">
@@ -1429,6 +1974,49 @@
         <div class="att-record-list" id="attRecordList"></div>
       </div>
 
+      <!-- 메뉴 3: 학부모용 물리학 로드맵 · 과정별 12주 수강계획표 화면 -->
+      <div class="roadmap-view-container" id="roadmapView">
+        <div class="title-area" style="margin-bottom:16px;">
+          <div class="report-eyebrow">Physics Curriculum Roadmap</div>
+          <div class="title-row">
+            <div class="header-title" id="rmCenterName">CMS 영재관</div>
+            <div class="header-subtitle">물리학 로드맵 · 12주 수강계획표</div>
+          </div>
+        </div>
+
+        <div class="filter-box" style="margin-bottom:16px;">
+          <span class="filter-label" id="rmCurrentSummary">현재 수강 과정 · 물리학 이수 체계도</span>
+          <div class="report-util-actions">
+            <div class="font-scale-group" title="화면 글자 크기 조절">
+              <button type="button" class="fs-btn" id="rmFsSm" onclick="setFontScale('sm')">작게</button>
+              <button type="button" class="fs-btn active" id="rmFsMd" onclick="setFontScale('md')">기본</button>
+              <button type="button" class="fs-btn" id="rmFsLg" onclick="setFontScale('lg')">크게</button>
+            </div>
+            <button type="button" class="btn-util" onclick="openHubApp('report')">성적표 보기 →</button>
+            <button type="button" class="btn-util" onclick="window.print()">인쇄 / PDF</button>
+          </div>
+        </div>
+
+        <div class="roadmap-view-grid">
+          <aside id="hubTreeRail" class="tr-tree-rail" data-theme="light">
+            <div id="hubTreeRailInner" class="tr-tree-rail-inner"></div>
+          </aside>
+          <div class="roadmap-syl-panel" id="hubSylPanel">
+            <div class="tr-syl-top">
+              <div class="tr-syl-tabs" id="hubSylTabs"></div>
+              <div class="tr-syl-hd-row">
+                <div class="tr-syl-title-wrap">
+                  <div class="tr-syl-kicker" id="hubSylKicker">물리학 로드맵 · 과정별 12주 수강계획서</div>
+                  <h3 class="tr-syl-title" id="hubSylTitle">STEP 물리</h3>
+                </div>
+              </div>
+              <div class="tr-syl-meta-strip" id="hubSylMetaStrip"></div>
+            </div>
+            <div class="tr-syl-body" id="hubSylBody"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- 메뉴 2: 성적표 리포트 메인 -->
       <div class="report-container" id="dashboard">
         <div class="filter-box">
@@ -1451,9 +2039,10 @@
       <!-- 스마트폰 전용 상단 고정 빠른 섹션 이동 바 -->
       <div class="mobile-quick-nav" id="mobileQuickNav">
         <button type="button" class="mqn-btn active" onclick="jumpToSection('secSummary', this)">성적 요약</button>
-        <button type="button" class="mqn-btn" onclick="jumpToSection('secUnits', this)">단원 성취도</button>
-        <button type="button" class="mqn-btn" onclick="jumpToSection('secQuestions', this)">문항 정오표</button>
-        <button type="button" class="mqn-btn" onclick="jumpToSection('radarContainer', this)">분석 차트</button>
+        <button type="button" class="mqn-btn" onclick="jumpToSection('secUnits', this)">단원</button>
+        <button type="button" class="mqn-btn" onclick="jumpToSection('secQuestions', this)">문항</button>
+        <button type="button" class="mqn-btn" onclick="jumpToSection('secRoadmap', this)">로드맵</button>
+        <button type="button" class="mqn-btn" onclick="jumpToSection('radarContainer', this)">차트</button>
       </div>
 
       <div id="reportContent">
@@ -1491,11 +2080,19 @@
           <div id="teacherCommentBox" class="teacher-comment-card" style="display: none;"></div>
         </div>
 
-        <div id="emptyExamNotice" class="empty-exam-box" style="display: none;"></div>
-
         <div class="content-wrapper" id="reportBodyGrid">
-          <div class="subject-section" id="subjectContainer"></div>
-          <div class="radar-section" id="radarContainer"></div>
+          <div class="subject-section">
+            <div id="emptyExamNotice" class="empty-exam-box" style="display: none;"></div>
+            <div id="subjectContainer"></div>
+          </div>
+          <div class="radar-section">
+            <div id="secRoadmap" class="parent-roadmap-slot">
+              <aside id="parentTreeRail" class="tr-tree-rail" data-theme="light">
+                <div id="parentTreeRailInner" class="tr-tree-rail-inner"></div>
+              </aside>
+            </div>
+            <div id="radarContainer"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1528,6 +2125,7 @@
       let currentStudent = null;
       let studentExams = [];
       let studentAttendance = null;
+      let studentRoadmapClasses = { current: [], history: [] };
       let selectedAttClass = "__ALL__";
       let attCalYear = null;
       let attCalMonth = null;
@@ -1536,7 +2134,7 @@
       let activeInlineMedia = null; // { kind: "video"|"handout", slotId, idx, rawUrl, embedUrl, isDirectMedia, provider }
       let inlineVideoWide = (function() { try { return localStorage.getItem("sci_vid_wide_v1") === "1"; } catch (e) { return false; } })();
       let inlinePseudoFs = false;
-      let currentHubView = "login"; // "login" | "home" | "attendance" | "report"
+      let currentHubView = "login"; // "login" | "home" | "attendance" | "report" | "roadmap"
       let selectedParentQuarter = "";
       let currentExamIndex = 0;
       let subUnitViewMode = "exam"; // "exam" | "cumul"
@@ -1544,6 +2142,16 @@
       let unitChartStyle = (window.innerWidth <= 540) ? "bar" : "radar"; // 모바일은 가독성 높은 가로막대 기본, 토글로 레이더 전환 가능
       let activeMobileChartIdx = 0;
       let activeCharts = [];
+
+      // 물리학 교육과정 로드맵 상태 (학부모 화면 · 기본 화이트 바탕)
+      const PARENT_TREE_THEME_LS_KEY_ = "sci_parent_tree_theme_v1";
+      let parentTreeTheme = "light";
+      let parentTreeFocusedCourseId = "";
+      let hubTreeFocusedCourseId = "";
+      try {
+        const savedTheme = String(localStorage.getItem(PARENT_TREE_THEME_LS_KEY_) || "").trim();
+        if (savedTheme === "light" || savedTheme === "dark") parentTreeTheme = savedTheme;
+      } catch (e) {}
 
       // 선생님 전용 학부모 화면 미리보기 상태
       let isTeacherPreviewMode = false;
@@ -1556,12 +2164,15 @@
         document.getElementById("brandChip").textContent = appConfig.centerName;
         document.getElementById("hubBrandChip").textContent = appConfig.centerName;
         document.getElementById("attCenterName").textContent = appConfig.centerName;
+        const rmCenterEl = document.getElementById("rmCenterName");
+        if (rmCenterEl) rmCenterEl.textContent = appConfig.centerName;
         document.getElementById("loginTitle").textContent = appConfig.reportSubtitle + " · 출석부";
         document.getElementById("loginSubtitle").textContent = appConfig.loginSubtitle;
         document.getElementById("initialPwHint").textContent = appConfig.initialPwHint;
         document.getElementById("rCenterName").textContent = appConfig.centerName;
         document.getElementById("hubLabelRep").textContent = appConfig.reportSubtitle;
-        document.getElementById("hubSegRep").textContent = appConfig.reportSubtitle;
+        const segRepFull = document.getElementById("hubSegRepFull");
+        if (segRepFull) segRepFull.textContent = appConfig.reportSubtitle;
       }
       applyBrandConfig_(appConfig);
 
@@ -1569,24 +2180,28 @@
       let hudTimer = null;
       let hudPct = 0;
 
-      // 글자 크기 조절 + 저장 (성적표 · 출석부 양쪽 버튼 동기화)
+      // 글자 크기 조절 + 저장 (성적표 · 출석부 · 로드맵 버튼 동기화)
       function setFontScale(mode) {
         const m = (mode === "sm" || mode === "lg") ? mode : "md";
         document.body.classList.remove("fs-sm", "fs-md", "fs-lg");
         document.body.classList.add("fs-" + m);
-        ["fsSm", "attFsSm"].forEach(function(id) {
+        ["fsSm", "attFsSm", "rmFsSm"].forEach(function(id) {
           const el = document.getElementById(id);
           if (el) el.classList.toggle("active", m === "sm");
         });
-        ["fsMd", "attFsMd"].forEach(function(id) {
+        ["fsMd", "attFsMd", "rmFsMd"].forEach(function(id) {
           const el = document.getElementById(id);
           if (el) el.classList.toggle("active", m === "md");
         });
-        ["fsLg", "attFsLg"].forEach(function(id) {
+        ["fsLg", "attFsLg", "rmFsLg"].forEach(function(id) {
           const el = document.getElementById(id);
           if (el) el.classList.toggle("active", m === "lg");
         });
         try { localStorage.setItem("sci_parent_fs_v1", m); } catch (e) {}
+        if (typeof scheduleDrawParentTreeConnectors_ === "function") {
+          if (currentHubView === "report") scheduleDrawParentTreeConnectors_("report", false);
+          else if (currentHubView === "roadmap") scheduleDrawParentTreeConnectors_("hub", false);
+        }
       }
       (function restoreFontScale_() {
         try {
@@ -1714,15 +2329,39 @@
           repBadge.style.display = "none";
           document.getElementById("hubDescRep").textContent = "단원 성취도 · 문항 분석 차트";
         }
+
+        const rmBadge = document.getElementById("hubBadgeRm");
+        const rmDesc = document.getElementById("hubDescRm");
+        if (rmBadge && typeof detectParentCourseId_ === "function") {
+          const curId = detectParentCourseId_(null);
+          const curCourse = getPhysicsCourseById_(curId);
+          const shortBadgeMap = {
+            step: "STEP",
+            phys_high: "물리(상)",
+            phys_low: "물리(하)",
+            phys_ft: "물리FT",
+            phys_adv: "물리심화",
+            creative_mech: "창의역학",
+            creative: "창의전자기",
+            tpl_mid: "TPL"
+          };
+          rmBadge.textContent = (curCourse && shortBadgeMap[curCourse.id]) || (curCourse ? curCourse.name : "로드맵");
+          rmBadge.style.display = "inline-block";
+          if (rmDesc) {
+            rmDesc.textContent = curCourse ? ("현재 " + curCourse.name) : "이수 체계도 · 12주 계획표";
+          }
+        }
       }
 
       function openHubHome_() {
         closeInlineMedia(true);
+        closeTrSyllabusModal_();
         currentHubView = "home";
         updateHubHomeMeta_();
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("hubSubNav").style.display = "none";
         document.getElementById("attendanceView").style.display = "none";
+        document.getElementById("roadmapView").style.display = "none";
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("hubHomeBox").style.display = "block";
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -1730,27 +2369,39 @@
 
       function openHubApp(appName) {
         if (!currentStudent) return;
-        const target = (appName === "attendance") ? "attendance" : "report";
+        const target = (appName === "attendance") ? "attendance" : (appName === "roadmap" ? "roadmap" : "report");
         if (target !== "attendance") closeInlineMedia(true);
+        closeTrSyllabusModal_();
         currentHubView = target;
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("hubHomeBox").style.display = "none";
         document.getElementById("hubSubNav").style.display = "block";
         document.getElementById("hubSegAtt").classList.toggle("active", target === "attendance");
         document.getElementById("hubSegRep").classList.toggle("active", target === "report");
+        const segRm = document.getElementById("hubSegRm");
+        if (segRm) segRm.classList.toggle("active", target === "roadmap");
 
         if (target === "attendance") {
           document.getElementById("dashboard").style.display = "none";
+          document.getElementById("roadmapView").style.display = "none";
           document.getElementById("attendanceView").style.display = "block";
           renderAttendanceView_();
+        } else if (target === "roadmap") {
+          document.getElementById("attendanceView").style.display = "none";
+          document.getElementById("dashboard").style.display = "none";
+          document.getElementById("roadmapView").style.display = "block";
+          renderHubRoadmapView_();
         } else {
           document.getElementById("attendanceView").style.display = "none";
+          document.getElementById("roadmapView").style.display = "none";
           document.getElementById("dashboard").style.display = "block";
           if (studentExams.length > 0) {
             renderSelectedExam_(studentExams[currentExamIndex]);
             requestAnimationFrame(function() {
               activeCharts.forEach(function(c) { try { c.resize(); } catch (e) {} });
             });
+          } else {
+            renderParentReportRoadmap_(null);
           }
         }
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -2617,6 +3268,11 @@
               totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
               absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
             };
+            studentRoadmapClasses = (res.roadmapClasses && typeof res.roadmapClasses === "object")
+              ? res.roadmapClasses
+              : { current: [], history: [] };
+            parentTreeFocusedCourseId = "";
+            hubTreeFocusedCourseId = "";
             populateExamControls_(false);
             populateAttendanceFilter_();
             renderAttendanceView_();
@@ -2669,9 +3325,13 @@
           return;
         }
         closeInlineMedia(true);
+        closeTrSyllabusModal_();
         currentStudent = null;
         studentExams = [];
         studentAttendance = null;
+        studentRoadmapClasses = { current: [], history: [] };
+        parentTreeFocusedCourseId = "";
+        hubTreeFocusedCourseId = "";
         attVideoSlots = {};
         selectedAttClass = "__ALL__";
         attCalYear = null;
@@ -2684,6 +3344,7 @@
         document.getElementById("hubSubNav").style.display = "none";
         document.getElementById("hubHomeBox").style.display = "none";
         document.getElementById("attendanceView").style.display = "none";
+        document.getElementById("roadmapView").style.display = "none";
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("loginBox").style.display = "block";
       }
@@ -2728,10 +3389,13 @@
           document.getElementById("rTotalPct").textContent = "- %";
           document.getElementById("overallSignalBanner").style.display = "none";
           document.getElementById("teacherCommentBox").style.display = "none";
-          document.getElementById("reportBodyGrid").style.display = "none";
+          document.getElementById("reportBodyGrid").style.display = "flex";
+          document.getElementById("subjectContainer").innerHTML = "";
+          document.getElementById("radarContainer").innerHTML = "";
           const empty = document.getElementById("emptyExamNotice");
           empty.style.display = "block";
           empty.innerHTML = "현재 등록된 과학 시험 성적 데이터가 없습니다.<br>선생님이 성적을 입력하면 자동으로 리포트가 표시됩니다.";
+          renderParentReportRoadmap_(null);
           return;
         }
 
@@ -2806,6 +3470,7 @@
         const idx = parseInt(document.getElementById("selExam").value, 10) || 0;
         currentExamIndex = Math.max(0, Math.min(studentExams.length - 1, idx));
         activeMobileChartIdx = 0;
+        parentTreeFocusedCourseId = "";
         const tabBtns = document.querySelectorAll("#examQuickTabs .eq-tab");
         tabBtns.forEach(function(b) {
           b.classList.toggle("active", parseInt(b.getAttribute("data-exam-idx"), 10) === currentExamIndex);
@@ -2919,11 +3584,14 @@
         const bodyGrid = document.getElementById("reportBodyGrid");
 
         if (stu.isAbsent) {
-          bodyGrid.style.display = "none";
+          bodyGrid.style.display = "flex";
+          document.getElementById("subjectContainer").innerHTML = "";
+          document.getElementById("radarContainer").innerHTML = "";
           emptyNotice.style.display = "block";
           emptyNotice.innerHTML =
             "<strong>" + escHtml_(dispName) + "</strong> 시험의 성적이 아직 " + escHtml_(stu.absentReason || "미입력") + " 상태입니다.<br>" +
             "시험 구성: 총 " + ex.questionCount + "문항 (" + ex.totalMaxScore + "점 만점)";
+          renderParentReportRoadmap_(ex);
           return;
         }
 
@@ -2931,6 +3599,7 @@
         bodyGrid.style.display = "flex";
 
         renderLeftSection_(ex);
+        renderParentReportRoadmap_(ex);
         renderRightCharts_(ex);
       }
 
@@ -2997,9 +3666,10 @@
           const above = myV >= avgV;
           const myStyle = above ? "color:var(--primary); font-weight:800;" : "color:var(--navy-800); font-weight:700;";
           subRowsHtml +=
-            "<tr>" +
+            "<tr data-sub-unit=\"" + escHtml_(s.name) + "\">" +
               "<td style=\"text-align:left; padding-left:12px; font-weight:700; word-break:keep-all;\">" +
                 escHtml_(s.name) +
+                "<span class=\"linked-unit-tag\" style=\"display:none;\">연계</span>" +
                 "<span class=\"unit-sub-meta-mob\">" + escHtml_(s.major) + " · " + s.qCount + "문항</span>" +
                 " <span class=\"col-hide-mob\" style=\"font-size:10.5px; color:var(--slate-400); font-weight:600;\">(" + escHtml_(s.major) + ")</span>" +
               "</td>" +
@@ -3389,10 +4059,1032 @@
         }
       }
 
+      // =========================================================================
+      // ★ 물리학 교육과정 로드맵 · 12주 수강계획표 엔진 (학부모 포털 · TPL 중급 응시 버튼 비활성)
+      // =========================================================================
+      const PHYSICS_COURSES_ = [
+        {
+          id: "step",
+          tierRank: 1,
+          stepShort: "01",
+          name: "STEP 물리",
+          fullTitle: "STEP 물리",
+          shortDuration: "토 10:00-12:30 · 12주",
+          duration: "토 10:00-12:30 (주 2.5h · 자체 교재)",
+          textbook: "자체 교재",
+          target: "중등과학 수료 후 고등 물리학 입문 학생",
+          curriculum: "힘과 평형·물체의 운동·뉴턴 1~3법칙·운동량·일과 에너지(1~6주), 전기력·전기장·소비전력·축전기·전자기 유도(7~12주)",
+          prereqText: "없음 (물리 입문)",
+          nextIds: ["phys_high", "phys_ft"],
+          displayUnits: ["힘·운동", "뉴턴·운동량", "일·에너지", "전기·축전기", "전자기유도"],
+          linkedUnits: ["돌림힘", "힘과평형", "힘의평형", "물체의운동", "뉴턴법칙", "운동량", "일과에너지", "역학적에너지", "전기력", "전기장", "소비전력", "축전기", "전자기유도"],
+          accent: "#2563eb",
+          accentDark: "#38bdf8",
+          accentSoft: "rgba(37, 99, 235, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><ellipse cx=\"18\" cy=\"18\" rx=\"13\" ry=\"5.3\" stroke=\"currentColor\" stroke-width=\"2.3\" transform=\"rotate(30 18 18)\"/><ellipse cx=\"18\" cy=\"18\" rx=\"13\" ry=\"5.3\" stroke=\"currentColor\" stroke-width=\"2.3\" transform=\"rotate(-30 18 18)\"/><circle cx=\"18\" cy=\"18\" r=\"3.4\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "phys_high",
+          tierRank: 2,
+          stepShort: "02-상",
+          name: "물리학(상)",
+          fullTitle: "고등물리학(상)",
+          shortSub: "역학 · 전기",
+          shortDuration: "토 13:00-16:00 · 하이탑 1·2권",
+          duration: "토 13:00-16:00 (주 3h · 하이탑 물리학 1,2권+워크북)",
+          textbook: "하이탑 물리학 1,2권+워크북",
+          target: "STEP 물리 수료 학생 (정규 상편)",
+          curriculum: "하이탑 1권 힘과 에너지(평형·등가속도·운동량·역학적 에너지·열·열기관, 1~8주) 및 2권 전기(전기장·소비전력·축전기, 9~12주)",
+          prereqText: "STEP 물리 이수",
+          nextIds: ["phys_low"],
+          displayUnits: ["평형·등가속도", "운동량·에너지", "열역학·열기관", "전기장·전력", "축전기"],
+          linkedUnits: ["힘의평형", "평형과안정성", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "역학적에너지", "일과에너지", "열역학", "열기관", "전기력", "전기장", "저항의연결", "소비전력", "축전기"],
+          accent: "#0284c7",
+          accentDark: "#38bdf8",
+          accentSoft: "rgba(2, 132, 199, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M8 27H28\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M10 27L24 11\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M18.5 11H24V16.5\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"10\" cy=\"27\" r=\"2.4\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "phys_low",
+          tierRank: 3,
+          stepShort: "02-하",
+          name: "물리학(하)",
+          fullTitle: "고등물리학(하)",
+          shortSub: "자기 · 파동 · 현대물리",
+          shortDuration: "토 16:00-19:00 · 하이탑 2·3권",
+          duration: "토 16:00-19:00 (주 3h · 하이탑 물리학 2,3권+워크북)",
+          textbook: "하이탑 물리학 2,3권+워크북",
+          target: "물리학(상) 수료 학생 (정규 하편)",
+          curriculum: "하이탑 2권 자기(자성·전류 자기작용·전자기 유도, 1~4주) 및 3권 빛과 물질(간섭·굴절·이중성·스펙트럼·반도체·특수상대성이론, 5~12주)",
+          prereqText: "물리학(상) 이수",
+          nextIds: ["phys_adv", "creative_mech", "creative"],
+          displayUnits: ["자성·자기작용", "전자기유도", "빛 간섭·굴절", "이중성·반도체", "상대성이론"],
+          linkedUnits: ["자성", "자기작용", "자기", "전자기유도", "파동", "빛의간섭", "빛의굴절", "이중성", "스펙트럼", "반도체", "상대성이론"],
+          accent: "#1d4ed8",
+          accentDark: "#60a5fa",
+          accentSoft: "rgba(29, 78, 216, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M6 29V7M6 29H30\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/><path d=\"M9 11C12.5 26 17.5 26 21 17C23.5 11 26.5 11 29 19\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><circle cx=\"15.2\" cy=\"22.8\" r=\"2.5\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "phys_ft",
+          tierRank: 3,
+          stepShort: "02-FT",
+          name: "물리학 FT",
+          fullTitle: "물리학 Fast-Track",
+          shortSub: "역학 · 전자기 · 파동",
+          shortDuration: "일 13:00-17:00 · 12주 압축",
+          duration: "일 13:00-17:00 (주 4h · 자체 교재)",
+          textbook: "자체 교재",
+          target: "STEP 물리 수료 후 1분기 압축 완성 희망 학생",
+          curriculum: "역학·운동량·에너지·열역학(1~5주), 전기·저항·전력·축전기·자성·전자기 유도(6~9주), 빛의 중첩·간섭·굴절(10~12주) 압축 완주",
+          prereqText: "STEP 물리 이수",
+          nextIds: ["phys_adv", "creative_mech", "creative"],
+          displayUnits: ["역학·열역학", "전기·저항·전력", "축전기·자성", "전자기유도", "빛 간섭·굴절"],
+          linkedUnits: ["힘의평형", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "역학적에너지", "열역학", "전기력", "저항의연결", "소비전력", "축전기", "자성", "전자기유도", "빛의간섭", "빛의굴절"],
+          accent: "#4f46e5",
+          accentDark: "#818cf8",
+          accentSoft: "rgba(99, 102, 241, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M4 18H32\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-dasharray=\"2.5 2.5\" opacity=\"0.55\"/><path d=\"M4 18C7 8 11 8 14 18C17 28 21 28 24 18C26.5 11 29.5 11 32 18\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></svg>"
+        },
+        {
+          id: "phys_adv",
+          tierRank: 4,
+          stepShort: "03-심화",
+          trackGroup: "high",
+          name: "물리심화",
+          nameNote: "(구. 물Ⅱ)",
+          fullTitle: "물리심화 (구. 물Ⅱ) · 고교 현행과정",
+          subBullets: [
+            { text: "역학과 에너지" },
+            { text: "전자기와 양자", tag: "개설 미정" }
+          ],
+          shortDuration: "고교 현행과정 심화",
+          duration: "고교 현행과정 심화 정규",
+          textbook: "심화 자체 교재",
+          target: "물리학(상·하) 또는 물리학 FT 수료 후 고교 현행과정(역학과 에너지 / 전자기와 양자)을 심화 탐구하는 학생",
+          curriculum: "Ⅰ. 시공간과 운동(힘의 합성·포물선·원운동·진자·케플러·탈출속도·일반상대성, 1~5주), Ⅱ. 열과 에너지(단열·열팽창·이상기체·열역학 1·2법칙, 6~8주), Ⅲ. 탄성파와 소리(단진동·탄성파·도플러·간섭·정상파, 9~11주) 및 총괄평가(12주)",
+          prereqText: "물리학(하) 또는 물리학 FT",
+          nextIds: [],
+          displayUnits: ["시공간과 운동", "중력·상대성", "열과 에너지", "탄성파와 소리"],
+          linkedUnits: ["힘의합성", "포물선", "원운동", "진자", "케플러", "중력", "탈출속도", "상대성이론", "열팽창", "이상기체", "열역학", "엔트로피", "단진동", "탄성파", "도플러", "음파", "정상파", "운동량", "역학적에너지"],
+          accent: "#0f766e",
+          accentDark: "#2dd4bf",
+          accentSoft: "rgba(15, 118, 110, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><polygon points=\"18,5 30,27 6,27\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"20\" r=\"3.2\" fill=\"currentColor\"/></svg>"
+        },
+        {
+          id: "creative_mech",
+          tierRank: 4,
+          stepShort: "03-창의역학",
+          trackGroup: "gifted",
+          isCompact: true,
+          compactTop: "창의물리",
+          compactBot: "역학",
+          name: "창의물리 역학",
+          fullTitle: "창의물리 역학 · 경시·영재 입시 과정",
+          shortDuration: "경시·영재 입시 과정 · 자체교재",
+          duration: "주 3h · 자체 교재 (경시·영재 입시 과정)",
+          textbook: "자체 교재",
+          target: "물리학(상·하) 또는 물리학 FT 수료 학생 (영재학교·물리대회 역학 심화)",
+          curriculum: "힘(1~2주), 물체의 운동Ⅰ(3주), 물체의 운동Ⅱ(4~5주), 힘의 평형(6주), 뉴턴 역학(7~8주), 역학적 에너지 보존(9주), 유체 역학(10주), 열역학(11주), 총괄 평가(12주)",
+          prereqText: "물리학(하) 또는 물리학 FT",
+          nextIds: ["tpl_mid"],
+          displayUnits: ["힘·평형", "물체의 운동Ⅰ·Ⅱ", "뉴턴 역학", "역학적 에너지", "유체·열역학"],
+          linkedUnits: ["돌림힘", "힘의평형", "평형과안정성", "물체의운동", "등가속도운동", "뉴턴법칙", "운동량", "충격량", "일과에너지", "역학적에너지", "유체", "열역학", "열기관"],
+          accent: "#6d28d9",
+          accentDark: "#a78bfa",
+          accentSoft: "rgba(109, 40, 217, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><circle cx=\"18\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M18 8V18L25 22\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+        },
+        {
+          id: "creative",
+          tierRank: 4,
+          stepShort: "03-창의전자기",
+          trackGroup: "gifted",
+          isCompact: true,
+          compactTop: "창의물리",
+          compactBot: "전자기·파동",
+          name: "창의물리 전자기·파동",
+          fullTitle: "창의물리 전자기·파동 · 경시·영재 입시 과정",
+          shortDuration: "토 19:00-22:00 · 자체교재",
+          duration: "토 19:00-22:00 (주 3h · 자체 교재)",
+          textbook: "자체 교재",
+          target: "물리학(상·하) 또는 물리학 FT 수료 학생 (영재학교·물리대회 전자기·파동 심화)",
+          curriculum: "전기·저항의 연결·직류 회로(1~4주), 자기 심화(5~6주), 파동·소리·빛의 합성(7~10주), 기하 광학 및 총괄평가(11~12주)",
+          prereqText: "물리학(하) 또는 물리학 FT",
+          nextIds: ["tpl_mid"],
+          displayUnits: ["전기·직류회로", "저항의연결", "자기 심화", "파동·소리·빛", "기하광학"],
+          linkedUnits: ["전기력", "전기장", "저항의연결", "직류회로", "소비전력", "자기", "전자기유도", "파동", "소리", "빛의합성", "기하광학"],
+          accent: "#7c3aed",
+          accentDark: "#a78bfa",
+          accentSoft: "rgba(124, 58, 237, 0.18)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><circle cx=\"14\" cy=\"18\" r=\"5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"14\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.6\"/><circle cx=\"22\" cy=\"18\" r=\"5\" stroke=\"currentColor\" stroke-width=\"2.1\"/><circle cx=\"22\" cy=\"18\" r=\"10\" stroke=\"currentColor\" stroke-width=\"1.6\" opacity=\"0.6\"/></svg>"
+        },
+        {
+          id: "tpl_mid",
+          tierRank: 5,
+          stepShort: "TPL",
+          trackGroup: "gifted",
+          isMilestone: true,
+          clickDisabled: true,
+          name: "TPL 중급 응시",
+          fullTitle: "TPL 중급 응시 (매년 2월 · 8월)",
+          shortSub: "2월, 8월",
+          shortDuration: "매년 2월 · 8월 정기 응시",
+          duration: "매년 2월 · 8월 정기 시행 (연 2회)",
+          textbook: "창의물리 역학 + 전자기·파동 기출·모의",
+          target: "창의물리(역학 · 전자기·파동) 이수 및 수강 학생",
+          curriculum: "경시·영재 입시 과정의 핵심 마일스톤으로, 역학·열역학·전자기·파동·광학 통합 실전 문제해결력을 검증합니다.",
+          prereqText: "창의물리(역학 · 전자기·파동)",
+          nextIds: [],
+          displayUnits: ["역학·열역학", "전기·자기·회로", "파동·기하광학", "실전 모의평가"],
+          linkedUnits: ["운동량", "역학적에너지", "열역학", "전기력", "저항의연결", "직류회로", "자기", "전자기유도", "파동", "기하광학"],
+          accent: "#0369a1",
+          accentDark: "#38bdf8",
+          accentSoft: "rgba(3, 105, 161, 0.16)",
+          iconSvg: "<svg viewBox=\"0 0 36 36\" fill=\"none\" style=\"width:15px;height:15px;\"><path d=\"M12 8H24V15C24 18.8 21.3 22 18 22C14.7 22 12 18.8 12 15V8Z\" stroke=\"currentColor\" stroke-width=\"2.2\"/><path d=\"M18 22V28M13 28H23\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></svg>"
+        }
+      ];
+
+      const PHYSICS_SYLLABUS_BY_ID_ = {
+        step: {
+          quarterTitle: "2026년 12월분기 STEP물리",
+          time: "토 10:00-12:30",
+          book: "자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "1", d: "12/5", t: "힘과 평형" },
+            { w: "2", d: "12/12", t: "물체의 운동" },
+            { w: "3", d: "12/19", t: "뉴턴 운동 법칙 제 1, 2법칙" },
+            { w: "4", d: "12/26", t: "뉴턴 운동 법칙 제 3법칙 + 운동량과 충격량" },
+            { w: "5", d: "1/2", t: "일과 에너지(1)" },
+            { w: "6", d: "1/9", t: "일과 에너지(2) + 역학 총괄" },
+            { w: "7", d: "1/16", t: "전기력" },
+            { w: "8", d: "1/23", t: "전기장과 전위" },
+            { w: "9", d: "1/30", t: "소비 전력" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "축전기" },
+            { w: "11", d: "2/20", t: "전자기 유도" },
+            { w: "12", d: "2/27", t: "총괄 평가 및 풀이" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**주간테스트 매주 진행, 클리닉 시간에 해당하는 영상은 제공되지 않음."
+          ]
+        },
+        phys_high: {
+          quarterTitle: "2026년 12월분기 고등물리학(상)",
+          time: "토 13:00-16:00",
+          book: "하이탑 물리학 1,2권+워크북",
+          teacher: "임초롱",
+          hasPartCol: true,
+          rows: [
+            { w: "1~3", d: "12/5 · 12/12 · 12/19", part: "하이탑 1권<br>\"힘과 에너지\"", partSpan: 6, t: "평형과 안정성 · 등가속도 운동" },
+            { w: "4", d: "12/26", t: "작용 반작용과 운동량 보존" },
+            { w: "5", d: "1/2", t: "역학적 에너지 보존" },
+            { w: "6", d: "1/9", t: "열과 에너지 보존" },
+            { w: "7", d: "1/16", t: "열기관과 열효율" },
+            { w: "8", d: "1/23", t: "역학 총괄 평가 및 마무리" },
+            { w: "9", d: "1/30", part: "하이탑 2권<br>\"전기\"", partSpan: 5, t: "전기장과 전위차" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "소비 전력" },
+            { w: "11", d: "2/20", t: "축전기의 활용" },
+            { w: "12", d: "2/27", t: "역학+전기 총괄 평가" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**누적범위로 매주 주간테스트 실시"
+          ]
+        },
+        phys_low: {
+          quarterTitle: "2026년 12월분기 고등물리학(하)",
+          time: "토 16:00-19:00",
+          book: "하이탑 물리학 2,3권+워크북",
+          teacher: "임초롱",
+          hasPartCol: true,
+          rows: [
+            { w: "1~2", d: "12/5 · 12/12", part: "하이탑 2권<br>\"자기\"", partSpan: 3, t: "물질의 자성" },
+            { w: "2~3", d: "12/12 · 12/19", t: "전류의 자기 작용" },
+            { w: "3~4", d: "12/19 · 12/26", t: "전자기 유도 (+중간평가)" },
+            { w: "5~6", d: "1/2 · 1/9", part: "하이탑 3권<br>\"빛과 물질\"", partSpan: 8, t: "빛의 중첩과 간섭" },
+            { w: "6~7", d: "1/9 · 1/16", t: "빛의 굴절" },
+            { w: "7~8", d: "1/16 · 1/23", t: "빛과 물질의 이중성 (+중간평가)" },
+            { w: "9", d: "1/30", t: "스펙트럼과 에너지 준위" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "에너지띠와 반도체" },
+            { w: "11", d: "2/20", t: "특수 상대성 이론" },
+            { w: "12", d: "2/27", t: "총괄 평가" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**매주 주간테스트 실시"
+          ]
+        },
+        phys_ft: {
+          quarterTitle: "2026년 12월분기 물리학Fast-Track",
+          time: "일 13:00-17:00",
+          book: "자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "1", d: "12/6", t: "역학 기초, 평형과 안정성" },
+            { w: "2", d: "12/13", t: "등가속도 운동" },
+            { w: "3", d: "12/20", t: "뉴턴 역학 법칙, 운동량 보존" },
+            { w: "4", d: "12/27", t: "역학적 에너지 보존" },
+            { w: "5", d: "1/3", t: "열역학 법칙" },
+            { w: "6", d: "1/10", t: "전기" },
+            { w: "7", d: "1/17", t: "저항의 연결, 소비 전력" },
+            { w: "8", d: "1/24", t: "축전기, 물질의 자성" },
+            { w: "9", d: "1/31", t: "전류의 자기 작용, 전자기 유도" },
+            { w: "-", d: "2/7", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/14", t: "빛의 중첩과 간섭" },
+            { w: "11", d: "2/21", t: "빛의 굴절" },
+            { w: "12", d: "2/28", t: "총괄 평가 및 해설, 마무리" }
+          ],
+          notes: [
+            "*학습 성취도에 따라 진도 계획은 달라질 수 있음",
+            "**매주 주간테스트 실시"
+          ]
+        },
+        phys_adv: {
+          quarterTitle: "물리심화 (구. 물Ⅱ) — 역학과 에너지 12주 수강계획표",
+          time: "12주 과정 (일정 추후 공지)",
+          book: "역학과 에너지 (2022 개정)",
+          teacher: "임초롱",
+          hasPartCol: true,
+          partColLabel: "대단원",
+          hideDateCol: true,
+          rows: [
+            { w: "1", part: "Ⅰ. 시공간과 운동", partSpan: 5, t: "힘의 합성" },
+            { w: "2", t: "포물선 운동" },
+            { w: "3", t: "등속 원운동과 진자 운동" },
+            { w: "4", t: "케플러 법칙과 중력 · 탈출 속도" },
+            { w: "5", t: "일반 상대성 이론" },
+            { w: "6", part: "Ⅱ. 열과 에너지", partSpan: 3, t: "단열과 열팽창 · 이상 기체 법칙" },
+            { w: "7", t: "열역학 제1법칙" },
+            { w: "8", t: "열역학 제2법칙 (열기관과 엔트로피)" },
+            { w: "9", part: "Ⅲ. 탄성파와 소리", partSpan: 3, t: "단진동 · 탄성파" },
+            { w: "10", t: "도플러 효과" },
+            { w: "11", t: "음파의 간섭 · 정상파" },
+            { w: "12", part: "마무리", partSpan: 1, t: "전 범위 핵심 정리 및 총괄 평가" }
+          ],
+          notes: [
+            "*고교 현행과정 물리심화(구. 물Ⅱ) 중 [역학과 에너지] 12주 커리큘럼입니다. (전자기와 양자: 개설 미정)",
+            "**개강 일정 확정 시 주차별 일자가 반영되며, 학습 성취도에 따라 진도 계획은 달라질 수 있습니다."
+          ]
+        },
+        creative_mech: {
+          quarterTitle: "창의물리 역학 12주 수강계획표",
+          time: "12주 과정 (일정 추후 공지)",
+          book: "자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          hideDateCol: true,
+          rows: [
+            { w: "1~2", t: "힘" },
+            { w: "3", t: "물체의 운동 Ⅰ" },
+            { w: "4~5", t: "물체의 운동 Ⅱ" },
+            { w: "6", t: "힘의 평형" },
+            { w: "7~8", t: "뉴턴 역학" },
+            { w: "9", t: "역학적 에너지 보존" },
+            { w: "10", t: "유체 역학" },
+            { w: "11", t: "열역학" },
+            { w: "12", t: "총괄 평가" }
+          ],
+          notes: [
+            "*경시·영재 입시 과정(창의물리 역학 · 전자기·파동) 이수 후 TPL 중급(2월·8월) 응시와 연계됩니다.",
+            "**개강 일정 확정 시 주차별 일자가 반영되며, 학습 성취도에 따라 진도 계획은 달라질 수 있습니다."
+          ]
+        },
+        creative: {
+          quarterTitle: "2026년 12월분기 창의물리 전자기·파동",
+          time: "토 19:00-22:00",
+          book: "자체 교재",
+          teacher: "임초롱",
+          hasPartCol: false,
+          rows: [
+            { w: "1~2", d: "12/5 · 12/12", t: "전기 + 문제풀이" },
+            { w: "3", d: "12/19", t: "저항의 연결" },
+            { w: "4", d: "12/26", t: "직류 회로" },
+            { w: "5", d: "1/2", t: "단원평가 + 자기(1)" },
+            { w: "6", d: "1/9", t: "자기(2)" },
+            { w: "7~8", d: "1/16 · 1/23", t: "파동 + 문제풀이" },
+            { w: "9", d: "1/30", t: "소리, 빛의 합성(1)" },
+            { w: "-", d: "2/6", t: "설연휴 휴강", holiday: true },
+            { w: "10", d: "2/13", t: "소리, 빛의 합성(2)" },
+            { w: "11~12", d: "2/20 · 2/27", t: "기하 광학 + 총괄평가" }
+          ],
+          notes: [
+            "*경시·영재 입시 과정(창의물리 역학 · 전자기·파동) 이수 후 TPL 중급(2월·8월) 응시 연계",
+            "**매주 주간테스트 진행 · 학습 성취도에 따라 진도 계획은 달라질 수 있음"
+          ]
+        }
+      };
+
+      const PHYSICS_EDGES_ = [
+        { from: "step", to: "phys_high", fromX: 0.36, toX: 0.5 },
+        { from: "step", to: "phys_ft", fromX: 0.64, toX: 0.5 },
+        { from: "phys_high", to: "phys_low", fromX: 0.5, toX: 0.5 },
+        { from: "phys_low", to: "track_high", logicalTo: ["phys_adv"], fromX: 0.38, toX: 0.38 },
+        { from: "phys_low", to: "track_gifted", logicalTo: ["creative_mech", "creative"], fromX: 0.68, toX: 0.32 },
+        { from: "phys_ft", to: "track_high", logicalTo: ["phys_adv"], fromX: 0.32, toX: 0.66 },
+        { from: "phys_ft", to: "track_gifted", logicalTo: ["creative_mech", "creative"], fromX: 0.62, toX: 0.66 },
+        { from: "creative_pair", to: "tpl_mid", logicalFrom: ["creative_mech", "creative"], fromX: 0.5, toX: 0.5 }
+      ];
+
+      function getPhysicsCourseById_(id) {
+        return PHYSICS_COURSES_.find(function(c) { return c.id === id; }) || PHYSICS_COURSES_[0];
+      }
+
+      function normCourseStr_(s) {
+        return String(s === undefined || s === null ? "" : s).replace(/\s+/g, "").toLowerCase();
+      }
+
+      function matchPhysicsCourseFromText_(rawText) {
+        const s = normCourseStr_(rawText);
+        if (!s) return "";
+        if (s.indexOf("tpl") !== -1) return "tpl_mid";
+        if (s.indexOf("창의") !== -1) {
+          if (s.indexOf("역학") !== -1 && s.indexOf("전자기") === -1 && s.indexOf("파동") === -1) return "creative_mech";
+          return "creative";
+        }
+        if (s.indexOf("심화") !== -1 || s.indexOf("물2") !== -1 || s.indexOf("물ⅱ") !== -1 || s.indexOf("물ii") !== -1 || s.indexOf("역학과에너지") !== -1 || s.indexOf("전자기와양자") !== -1) return "phys_adv";
+        if (s.indexOf("ft") !== -1 || s.indexOf("fast") !== -1 || s.indexOf("패스트") !== -1) return "phys_ft";
+        if (s.indexOf("물리학") !== -1) {
+          if (s.indexOf("(하)") !== -1 || s.indexOf("물리학하") !== -1 || /하$/.test(s)) return "phys_low";
+          return "phys_high";
+        }
+        if (s.indexOf("step") !== -1 || s.indexOf("스텝") !== -1) return "step";
+        return "";
+      }
+
+      function detectParentCourseId_(optExam) {
+        if (optExam) {
+          const fromSubj = matchPhysicsCourseFromText_(optExam.meta && optExam.meta.subject);
+          if (fromSubj) return fromSubj;
+          const fromExam = matchPhysicsCourseFromText_(optExam.examName);
+          if (fromExam) return fromExam;
+          const fromStuBan = matchPhysicsCourseFromText_(optExam.student && optExam.student.ban);
+          if (fromStuBan) return fromStuBan;
+        }
+        const curList = (studentRoadmapClasses && Array.isArray(studentRoadmapClasses.current)) ? studentRoadmapClasses.current : [];
+        for (let i = 0; i < curList.length; i++) {
+          const hit = matchPhysicsCourseFromText_(curList[i]);
+          if (hit) return hit;
+        }
+        if (currentStudent && currentStudent.ban) {
+          const fromCurBan = matchPhysicsCourseFromText_(currentStudent.ban);
+          if (fromCurBan) return fromCurBan;
+        }
+        if (Array.isArray(studentExams) && studentExams.length) {
+          for (let i = 0; i < studentExams.length; i++) {
+            const ex = studentExams[i];
+            const hit = matchPhysicsCourseFromText_((ex.meta && ex.meta.subject) || ex.examName || (ex.student && ex.student.ban));
+            if (hit) return hit;
+          }
+        }
+        const attRecs = (studentAttendance && Array.isArray(studentAttendance.records)) ? studentAttendance.records : [];
+        for (let i = 0; i < attRecs.length; i++) {
+          const hit = matchPhysicsCourseFromText_(attRecs[i].className);
+          if (hit) return hit;
+        }
+        return "step";
+      }
+
+      function inferParentCompletedCourseIds_(curCourseId, optExam) {
+        const done = new Set();
+        const curCourse = getPhysicsCourseById_(curCourseId);
+
+        (studentExams || []).forEach(function(otherEx) {
+          if (!otherEx || (optExam && otherEx.examName === optExam.examName)) return;
+          if (otherEx.student && otherEx.student.isAbsent) return;
+          const cid = matchPhysicsCourseFromText_((otherEx.meta && otherEx.meta.subject) || otherEx.examName);
+          if (!cid || cid === curCourseId) return;
+          const cObj = getPhysicsCourseById_(cid);
+          if (cObj.tierRank < curCourse.tierRank) done.add(cid);
+        });
+
+        const histList = (studentRoadmapClasses && Array.isArray(studentRoadmapClasses.history)) ? studentRoadmapClasses.history : [];
+        histList.forEach(function(lbl) {
+          const cid = matchPhysicsCourseFromText_(lbl);
+          if (!cid || cid === curCourseId) return;
+          const cObj = getPhysicsCourseById_(cid);
+          if (cObj.tierRank < curCourse.tierRank) done.add(cid);
+        });
+
+        const attRecs = (studentAttendance && Array.isArray(studentAttendance.records)) ? studentAttendance.records : [];
+        attRecs.forEach(function(r) {
+          const cid = matchPhysicsCourseFromText_(r.className);
+          if (!cid || cid === curCourseId) return;
+          const cObj = getPhysicsCourseById_(cid);
+          if (cObj.tierRank < curCourse.tierRank) done.add(cid);
+        });
+
+        if (curCourseId === "phys_high" || curCourseId === "phys_ft") {
+          done.add("step");
+        } else if (curCourseId === "phys_low") {
+          done.add("step");
+          done.add("phys_high");
+        } else if (curCourseId === "phys_adv" || curCourseId === "creative_mech" || curCourseId === "creative") {
+          done.add("step");
+          if (!done.has("phys_ft")) {
+            done.add("phys_high");
+            done.add("phys_low");
+          }
+        } else if (curCourseId === "tpl_mid") {
+          done.add("step");
+          if (!done.has("phys_ft")) {
+            done.add("phys_high");
+            done.add("phys_low");
+          }
+          done.add("creative_mech");
+          done.add("creative");
+        }
+        done.delete(curCourseId);
+        return done;
+      }
+
+      function computeParentTreeStates_(curCourseId, optExam) {
+        const curCourse = getPhysicsCourseById_(curCourseId);
+        const doneSet = inferParentCompletedCourseIds_(curCourseId, optExam);
+        const states = {};
+        PHYSICS_COURSES_.forEach(function(c) {
+          if (doneSet.has(c.id)) states[c.id] = "completed";
+          else if (c.id === curCourseId) states[c.id] = "current_pass";
+          else if (curCourse.nextIds.indexOf(c.id) !== -1) states[c.id] = "next_available";
+          else states[c.id] = "upcoming";
+        });
+        return states;
+      }
+
+      function isUnitLinkedToCourse_(unitName, courseObj) {
+        if (!courseObj || !Array.isArray(courseObj.linkedUnits)) return false;
+        const nu = normCourseStr_(unitName);
+        if (!nu) return false;
+        return courseObj.linkedUnits.some(function(lu) {
+          const nl = normCourseStr_(lu);
+          return nl && (nu === nl || nu.indexOf(nl) !== -1 || nl.indexOf(nu) !== -1);
+        });
+      }
+
+      function getCourseThemeAccent_(c, isDark) {
+        return isDark ? (c.accentDark || c.accent) : c.accent;
+      }
+
+      function buildParentTreeNodeHtml_(c, st, isFocused, isDark, targetCtx) {
+        const isUpcoming = (st === "upcoming");
+        const isPulse = (st === "next_available" || st === "current_pass");
+        const courseAccent = getCourseThemeAccent_(c, isDark);
+        let pillTxt = c.isCompact ? "후속" : "후속 과정";
+        let ringColor = isDark ? "#475569" : "#94a3b8";
+        let glowColor = isDark ? "rgba(56, 189, 248, 0.35)" : "rgba(37, 99, 235, 0.24)";
+        if (st === "completed") {
+          pillTxt = "✓ 이수";
+          ringColor = isDark ? "#34d399" : "#059669";
+          glowColor = isDark ? "rgba(52, 211, 153, 0.35)" : "rgba(5, 150, 105, 0.22)";
+        } else if (st === "current_pass") {
+          pillTxt = c.isCompact ? "● 수강중" : "● 현재 수강";
+          ringColor = isDark ? "#34d399" : "#059669";
+          glowColor = isDark ? "rgba(52, 211, 153, 0.42)" : "rgba(5, 150, 105, 0.26)";
+        } else if (st === "next_available") {
+          pillTxt = c.isCompact ? "→ 연계" : (c.isMilestone ? "→ 목표 응시" : "→ 다음 과정");
+          ringColor = isDark ? "#38bdf8" : "#2563eb";
+          glowColor = isDark ? "rgba(56, 189, 248, 0.45)" : "rgba(37, 99, 235, 0.28)";
+        }
+
+        const nodeStyle = "--node-accent:" + (isUpcoming ? (isDark ? "#334155" : "#cbd5e1") : ringColor) +
+          "; --node-glow:" + glowColor + ";" +
+          (!isUpcoming ? (" border-color:" + ringColor + ";") : "");
+        const focusCls = isFocused ? " is-focused" : "";
+        const clickAttr = " onclick=\"onParentTreeNodeClick('" + c.id + "','" + targetCtx + "')\"";
+        const hexBg = isUpcoming ? (isDark ? "#334155" : "#cbd5e1") : ringColor;
+        const iconCol = isUpcoming ? (isDark ? "#64748b" : "#94a3b8") : courseAccent;
+
+        if (c.isMilestone) {
+          const isDis = !!c.clickDisabled;
+          const mAttrs = isDis ? " disabled aria-disabled=\"true\"" : clickAttr;
+          const mTitle = isDis ? (c.fullTitle || c.name) : ((c.fullTitle || c.name) + " · 클릭하여 상세 안내 보기");
+          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + mAttrs + " title=\"" + escHtml_(mTitle) + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-milestone" + (isDis ? " is-disabled" : "") + (isUpcoming ? " is-upcoming" : "") + (isDis ? "" : focusCls) + "\">" +
+            "<div class=\"tr-tree-tpl-row\">" +
+              "<span class=\"tr-tree-tpl-icon\">★</span>" +
+              "<span class=\"tr-tree-tpl-title\">" + escHtml_(c.name) + "</span>" +
+            "</div>" +
+            "<div class=\"tr-tree-tpl-sub\">" +
+              "<span>(" + escHtml_(c.shortSub || "2월, 8월") + ")</span>" +
+              (st !== "upcoming" ? ("<span class=\"tr-tree-pill st-" + st + "\" style=\"padding:1px 4.5px;font-size:8px;\">" + pillTxt + "</span>") : "") +
+            "</div>" +
+          "</button>";
+        }
+
+        if (c.isCompact) {
+          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 수강계획표 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-compact" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+            "<span class=\"tr-tree-compact-top\">" + escHtml_(c.compactTop || "창의물리") + "</span>" +
+            "<span class=\"tr-tree-compact-bot\">" + escHtml_(c.compactBot || c.name) + "</span>" +
+            "<span class=\"tr-tree-pill st-" + st + "\">" + pillTxt + "</span>" +
+          "</button>";
+        }
+
+        if (Array.isArray(c.subBullets) && c.subBullets.length) {
+          const bulletsHtml = c.subBullets.map(function(b) {
+            return "<div class=\"tr-tree-adv-item\">" +
+              "<span class=\"tr-tree-adv-dot\">•</span>" +
+              "<span>" + escHtml_(b.text) + (b.tag ? (" <span class=\"tr-tree-adv-tbd\">" + escHtml_(b.tag) + "</span>") : "") + "</span>" +
+            "</div>";
+          }).join("");
+          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 수강계획표 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-adv-card" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+            "<div class=\"tr-tree-node-main\">" +
+              "<span class=\"tr-tree-node-name\">" + escHtml_(c.name) + "</span>" +
+              (c.nameNote ? ("<span class=\"tr-tree-adv-note\">" + escHtml_(c.nameNote) + "</span>") : "") +
+            "</div>" +
+            "<div class=\"tr-tree-adv-list\">" + bulletsHtml + "</div>" +
+            "<span class=\"tr-tree-pill st-" + st + "\">" + pillTxt + "</span>" +
+          "</button>";
+        }
+
+        return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 12주 수강계획표 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+          "<div class=\"tr-tree-node-main\">" +
+            "<div class=\"tr-tree-hex-wrap\">" +
+              (isPulse ? ("<span class=\"tr-tree-hex-pulse\" style=\"background:" + ringColor + ";\"></span>") : "") +
+              "<div class=\"tr-tree-hex\" style=\"background:" + hexBg + ";\">" +
+                "<div class=\"tr-tree-hex-inner\" style=\"color:" + iconCol + ";\">" + c.iconSvg + "</div>" +
+              "</div>" +
+            "</div>" +
+            "<span class=\"tr-tree-node-name\">" + escHtml_(c.name) + "</span>" +
+          "</div>" +
+          (c.shortSub ? ("<span class=\"tr-tree-node-sub\">" + escHtml_(c.shortSub) + "</span>") : "") +
+          "<span class=\"tr-tree-pill st-" + st + "\">" + pillTxt + "</span>" +
+        "</button>";
+      }
+
+      function buildParentTreePanelInnerHtml_(curCourseId, states, focusedId, isDark, targetCtx) {
+        const curCourse = getPhysicsCourseById_(curCourseId);
+        const nextCourses = curCourse.nextIds.map(getPhysicsCourseById_);
+        const rightSubTag = curCourse.shortSub
+          ? curCourse.shortSub
+          : (curCourse.trackGroup === "high" ? "고교 현행과정" : (curCourse.trackGroup === "gifted" ? "경시·영재 입시" : "물리 입문"));
+        const rightMetaHtml = "<span class=\"tr-tree-dec-score\" style=\"color:var(--ct-text-sub);font-weight:700;\">" + escHtml_(rightSubTag) + "</span>";
+
+        let decisionMain = "";
+        if (curCourseId === "phys_low" || curCourseId === "phys_ft") {
+          decisionMain = "→ 다음 연계: 물리심화 · 창의물리";
+        } else if (curCourseId === "creative_mech" || curCourseId === "creative") {
+          decisionMain = "→ 목표 평가: TPL 중급 응시 (2월·8월)";
+        } else if (nextCourses.length) {
+          decisionMain = "→ 다음 연계: " + nextCourses.map(function(n) { return n.name; }).join(" · ");
+        } else if (curCourseId === "phys_adv") {
+          decisionMain = "✓ 고교 현행과정 물리심화 단계 수강 중";
+        } else {
+          decisionMain = "✓ 경시·영재 입시 TPL 중급 단계";
+        }
+
+        const cStep = getPhysicsCourseById_("step");
+        const cHigh = getPhysicsCourseById_("phys_high");
+        const cLow = getPhysicsCourseById_("phys_low");
+        const cFt = getPhysicsCourseById_("phys_ft");
+        const cAdv = getPhysicsCourseById_("phys_adv");
+        const cCreMech = getPhysicsCourseById_("creative_mech");
+        const cCre = getPhysicsCourseById_("creative");
+        const cTpl = getPhysicsCourseById_("tpl_mid");
+
+        const nextTheme = isDark ? "light" : "dark";
+        const themeBtnHtml =
+          "<button type=\"button\" class=\"tr-tree-theme-icon no-print\" title=\"" + (isDark ? "화이트 바탕으로 전환" : "다크 바탕으로 전환") + "\" onclick=\"setParentTreeTheme('" + nextTheme + "')\">" +
+            (isDark ? "☀" : "☾") +
+          "</button>";
+
+        const canvasId = (targetCtx === "hub") ? "parentHubTreeCanvas" : "parentReportTreeCanvas";
+        const svgId = (targetCtx === "hub") ? "parentHubTreeSvg" : "parentReportTreeSvg";
+        const legGreen = isDark ? "#34d399" : "#059669";
+        const legBlue = isDark ? "#38bdf8" : "#2563eb";
+        const legMuted = isDark ? "#64748b" : "#94a3b8";
+
+        return "<div class=\"tr-tree-head\">" +
+            "<div class=\"tr-tree-head-left\">" +
+              "<span class=\"tr-tree-bar\"></span>" +
+              "<div class=\"tr-tree-title\">물리학 로드맵</div>" +
+            "</div>" +
+            "<div class=\"tr-tree-head-right\">" +
+              "<span class=\"tr-tree-verdict pass\">현재 위치</span>" +
+              themeBtnHtml +
+            "</div>" +
+          "</div>" +
+          "<div class=\"tr-tree-decision pass\">" +
+            "<div class=\"tr-tree-dec-top\"><span>현재 수강 · <strong>" + escHtml_(curCourse.name) + "</strong></span>" + rightMetaHtml + "</div>" +
+            "<div class=\"tr-tree-dec-main\">" + escHtml_(decisionMain) + "</div>" +
+          "</div>" +
+          "<div class=\"tr-tree-canvas\" id=\"" + canvasId + "\">" +
+            "<svg class=\"tr-tree-svg\" id=\"" + svgId + "\"></svg>" +
+            "<div class=\"tr-tree-layers\">" +
+              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">01 입문</span><span class=\"tr-tree-step-line\"></span></div>" +
+                "<div class=\"tr-tree-row-1\">" + buildParentTreeNodeHtml_(cStep, states[cStep.id], focusedId === cStep.id, isDark, targetCtx) + "</div>" +
+              "</div>" +
+              "<div><div class=\"tr-tree-step-hdr\"><span class=\"tr-tree-step-line\"></span><span class=\"tr-tree-step-lbl\">02 정규(상→하) · FT</span><span class=\"tr-tree-step-line\"></span></div>" +
+                "<div class=\"tr-tree-row-branch\">" +
+                  "<div class=\"tr-tree-col-reg\">" +
+                    buildParentTreeNodeHtml_(cHigh, states[cHigh.id], focusedId === cHigh.id, isDark, targetCtx) +
+                    buildParentTreeNodeHtml_(cLow, states[cLow.id], focusedId === cLow.id, isDark, targetCtx) +
+                  "</div>" +
+                  "<div class=\"tr-tree-col-ft\">" +
+                    buildParentTreeNodeHtml_(cFt, states[cFt.id], focusedId === cFt.id, isDark, targetCtx) +
+                  "</div>" +
+                "</div>" +
+              "</div>" +
+              "<div class=\"tr-tree-tracks-wrap\">" +
+                "<div class=\"tr-tree-tracks\">" +
+                  "<div class=\"tr-tree-track\">" +
+                    "<div class=\"tr-tree-track-hdr\" data-tree-node=\"track_high\">고교 현행과정</div>" +
+                    "<div class=\"tr-tree-track-body\">" +
+                      buildParentTreeNodeHtml_(cAdv, states[cAdv.id], focusedId === cAdv.id, isDark, targetCtx) +
+                    "</div>" +
+                  "</div>" +
+                  "<div class=\"tr-tree-track\">" +
+                    "<div class=\"tr-tree-track-hdr\" data-tree-node=\"track_gifted\">경시·영재 입시 과정</div>" +
+                    "<div class=\"tr-tree-track-body\">" +
+                      "<div class=\"tr-tree-creative-pair\" data-tree-node=\"creative_pair\">" +
+                        buildParentTreeNodeHtml_(cCreMech, states[cCreMech.id], focusedId === cCreMech.id, isDark, targetCtx) +
+                        buildParentTreeNodeHtml_(cCre, states[cCre.id], focusedId === cCre.id, isDark, targetCtx) +
+                      "</div>" +
+                      "<div class=\"tr-tree-tpl-wrap\">" +
+                        buildParentTreeNodeHtml_(cTpl, states[cTpl.id], focusedId === cTpl.id, isDark, targetCtx) +
+                      "</div>" +
+                    "</div>" +
+                  "</div>" +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+          "<div class=\"tr-tree-legend\">" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legGreen + ";\"></span>이수 · 현재 수강</span>" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legBlue + ";\"></span>다음 연계</span>" +
+            "<span class=\"tr-tree-leg-item\"><span class=\"tr-tree-dot\" style=\"background:" + legMuted + ";\"></span>후속 과정</span>" +
+          "</div>" +
+          "<div class=\"tr-tree-cfg-link no-print\"><span>과정 클릭 시 12주 수강계획표 확인</span></div>";
+      }
+
+      function pickPriorityTreeState_(ids, states) {
+        const order = { current_pass: 5, current_retake: 4, completed: 3, next_available: 2, upcoming: 1 };
+        let best = "upcoming";
+        let bestRank = 0;
+        (ids || []).forEach(function(id) {
+          const st = states[id] || "upcoming";
+          const rk = order[st] || 0;
+          if (rk > bestRank) { bestRank = rk; best = st; }
+        });
+        return best;
+      }
+
+      function drawParentTreeConnectors_(canvasEl, states, pfx, forceLight) {
+        if (!canvasEl || typeof canvasEl.getBoundingClientRect !== "function" || typeof canvasEl.querySelector !== "function") return;
+        const svg = canvasEl.querySelector(".tr-tree-svg");
+        if (!svg) return;
+        const bRect = canvasEl.getBoundingClientRect();
+        const w = canvasEl.scrollWidth || bRect.width;
+        const h = canvasEl.scrollHeight || bRect.height;
+        if (!w || !h) return;
+        svg.setAttribute("width", String(w));
+        svg.setAttribute("height", String(h));
+        svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+        const isDark = !forceLight && (parentTreeTheme !== "light");
+        const cBlue = isDark ? "#38bdf8" : "#2563eb";
+        const cGreen = isDark ? "#34d399" : "#059669";
+        const cMuted = isDark ? "#64748b" : "#94a3b8";
+
+        let out = "<defs>" +
+          "<marker id=\"" + pfx + "Blue\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.0\" markerHeight=\"5.0\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cBlue + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Green\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"5.0\" markerHeight=\"5.0\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cGreen + "\"/></marker>" +
+          "<marker id=\"" + pfx + "Muted\" viewBox=\"0 0 10 10\" refX=\"7\" refY=\"5\" markerWidth=\"4.4\" markerHeight=\"4.4\" orient=\"auto\"><path d=\"M 0 1.5 L 9 5 L 0 8.5 z\" fill=\"" + cMuted + "\" fill-opacity=\"0.62\"/></marker>" +
+        "</defs>";
+
+        const lowEl = canvasEl.querySelector("[data-tree-node=\"phys_low\"]");
+        const ftEl = canvasEl.querySelector("[data-tree-node=\"phys_ft\"]");
+        const tier2Bottom = Math.max(
+          lowEl ? (lowEl.getBoundingClientRect().bottom - bRect.top) : 0,
+          ftEl ? (ftEl.getBoundingClientRect().bottom - bRect.top) : 0
+        );
+
+        PHYSICS_EDGES_.forEach(function(e) {
+          const n1 = canvasEl.querySelector("[data-tree-node=\"" + e.from + "\"]");
+          const n2 = canvasEl.querySelector("[data-tree-node=\"" + e.to + "\"]");
+          if (!n1 || !n2) return;
+          const r1 = n1.getBoundingClientRect();
+          const r2 = n2.getBoundingClientRect();
+          const fx = (typeof e.fromX === "number") ? e.fromX : 0.5;
+          const tx = (typeof e.toX === "number") ? e.toX : 0.5;
+          const x1 = r1.left - bRect.left + r1.width * fx;
+          const y1 = r1.bottom - bRect.top;
+          const x2 = r2.left - bRect.left + r2.width * tx;
+          const y2 = r2.top - bRect.top - 2;
+
+          let d;
+          if (e.from === "phys_ft" && e.to === "track_high" && tier2Bottom > y1 + 4) {
+            const chanY = tier2Bottom + Math.max(6, (y2 - tier2Bottom) * 0.42);
+            d = "M " + x1.toFixed(1) + " " + y1.toFixed(1) +
+              " C " + x1.toFixed(1) + " " + chanY.toFixed(1) + ", " + x2.toFixed(1) + " " + (chanY - 2).toFixed(1) + ", " + x2.toFixed(1) + " " + y2.toFixed(1);
+          } else {
+            const midY = (y1 + y2) / 2;
+            d = "M " + x1.toFixed(1) + " " + y1.toFixed(1) + " C " + x1.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + midY.toFixed(1) + ", " + x2.toFixed(1) + " " + y2.toFixed(1);
+          }
+
+          const fromIds = Array.isArray(e.logicalFrom) ? e.logicalFrom : [e.from];
+          const toIds = Array.isArray(e.logicalTo) ? e.logicalTo : [e.to];
+          const sf = pickPriorityTreeState_(fromIds, states);
+          const st = pickPriorityTreeState_(toIds, states);
+
+          let color = cMuted, op = isDark ? "0.38" : "0.42", sw = "1.6", cls = "", mk = "url(#" + pfx + "Muted)", glow = false;
+          if (sf === "completed" && (st === "completed" || st === "current_pass" || st === "current_retake")) {
+            color = cGreen; op = "0.92"; sw = "2.2"; mk = "url(#" + pfx + "Green)"; glow = true;
+          } else if (sf === "current_pass" && st === "next_available") {
+            color = cBlue; op = "0.96"; sw = "2.3"; cls = forceLight ? "" : "tr-tree-path-live"; mk = "url(#" + pfx + "Blue)"; glow = true;
+          }
+          if (glow) {
+            out += "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-opacity=\"" + (isDark ? "0.22" : "0.14") + "\" stroke-width=\"5.6\" stroke-linecap=\"round\"/>";
+          }
+          out += "<path d=\"" + d + "\" fill=\"none\" stroke=\"" + color + "\" stroke-opacity=\"" + op + "\" stroke-width=\"" + sw + "\" stroke-linecap=\"round\" class=\"" + cls + "\" marker-end=\"" + mk + "\"/>";
+          out += "<circle cx=\"" + x1.toFixed(1) + "\" cy=\"" + (y1 + 1).toFixed(1) + "\" r=\"" + (glow ? "2.4" : "1.8") + "\" fill=\"" + color + "\" fill-opacity=\"" + (glow ? "0.95" : "0.48") + "\"/>";
+        });
+        svg.innerHTML = out;
+      }
+
+      function scheduleDrawParentTreeConnectors_(targetCtx, forceLight) {
+        if (!currentStudent) return;
+        const isHub = (targetCtx === "hub");
+        const ex = isHub ? null : (studentExams[currentExamIndex] || null);
+        const curCourseId = detectParentCourseId_(ex);
+        const states = computeParentTreeStates_(curCourseId, ex);
+        const canvasId = isHub ? "parentHubTreeCanvas" : "parentReportTreeCanvas";
+        const pfx = isHub ? "pHubArr" : "pRepArr";
+        const runFn = function() {
+          const canvasEl = document.getElementById(canvasId);
+          if (canvasEl) drawParentTreeConnectors_(canvasEl, states, pfx, !!forceLight);
+        };
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(runFn);
+          setTimeout(runFn, 70);
+        } else {
+          setTimeout(runFn, 0);
+        }
+      }
+
+      function syncLinkedUnitsInParentReport_(courseId) {
+        const container = document.getElementById("subjectContainer");
+        if (!container || typeof container.querySelectorAll !== "function") return;
+        const fc = getPhysicsCourseById_(courseId);
+        container.querySelectorAll("tr[data-sub-unit]").forEach(function(tr) {
+          const uName = tr.getAttribute("data-sub-unit") || "";
+          const linked = isUnitLinkedToCourse_(uName, fc);
+          tr.classList.toggle("is-linked-unit", linked);
+          const tag = tr.querySelector(".linked-unit-tag");
+          if (tag) tag.style.display = linked ? "inline-block" : "none";
+        });
+      }
+
+      function renderParentReportRoadmap_(optExam) {
+        const railWrap = document.getElementById("parentTreeRail");
+        const railInner = document.getElementById("parentTreeRailInner");
+        if (!railWrap || !railInner || !currentStudent) return;
+        const isDark = (parentTreeTheme === "dark");
+        railWrap.setAttribute("data-theme", parentTreeTheme);
+        const curCourseId = detectParentCourseId_(optExam);
+        const states = computeParentTreeStates_(curCourseId, optExam);
+        let focusedId = parentTreeFocusedCourseId || curCourseId;
+        const fcObj = getPhysicsCourseById_(focusedId);
+        if (fcObj && fcObj.clickDisabled) focusedId = curCourseId;
+        railInner.innerHTML = buildParentTreePanelInnerHtml_(curCourseId, states, focusedId, isDark, "report");
+        syncLinkedUnitsInParentReport_(focusedId);
+        scheduleDrawParentTreeConnectors_("report", false);
+      }
+
+      function buildSyllabusBodyHtml_(syl) {
+        const hideDate = !!syl.hideDateCol;
+        const partLbl = escHtml_(syl.partColLabel || "교재 구분");
+        const theadHtml = "<tr>" +
+          "<th style=\"width:" + (hideDate ? "74px" : (syl.hasPartCol ? "62px" : "66px")) + ";\">주차</th>" +
+          (hideDate ? "" : ("<th style=\"width:" + (syl.hasPartCol ? "118px" : "120px") + ";\">일자</th>")) +
+          (syl.hasPartCol ? ("<th style=\"width:" + (hideDate ? "148px" : "118px") + ";\">" + partLbl + "</th>") : "") +
+          "<th>진도 계획</th>" +
+        "</tr>";
+
+        const tbodyHtml = (syl.rows || []).map(function(r) {
+          const trCls = r.holiday ? " class=\"is-holiday\"" : "";
+          const partCell = syl.hasPartCol && r.part
+            ? ("<td class=\"syl-part\" rowspan=\"" + (r.partSpan || 1) + "\">" + r.part + "</td>")
+            : "";
+          return "<tr" + trCls + ">" +
+            "<td>" + escHtml_(r.w) + "</td>" +
+            (hideDate ? "" : ("<td>" + escHtml_(r.d) + "</td>")) +
+            partCell +
+            "<td class=\"syl-topic\">" + escHtml_(r.t) + "</td>" +
+          "</tr>";
+        }).join("");
+
+        const notesHtml = (syl.notes && syl.notes.length)
+          ? ("<div class=\"tr-syl-notes\">" + syl.notes.map(function(n) { return "<div>" + escHtml_(n) + "</div>"; }).join("") + "</div>")
+          : "";
+
+        return "<table class=\"tr-syl-table\"><thead>" + theadHtml + "</thead><tbody>" + tbodyHtml + "</tbody></table>" + notesHtml;
+      }
+
+      function getCourseStatusBadgeInfo_(st, c) {
+        if (st === "completed") return { label: "✓ 이수 완료", style: "background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;" };
+        if (st === "current_pass" || st === "current_retake") return { label: "● 현재 수강 중", style: "background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;" };
+        if (st === "next_available") return { label: c.isMilestone ? "→ 목표 응시" : "→ 다음 연계 과정", style: "background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;" };
+        return { label: c.isMilestone ? "목표 평가" : "후속 과정", style: "background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;" };
+      }
+
+      function renderHubSyllabusPanel_(courseId, curCourseId, states) {
+        let c = getPhysicsCourseById_(courseId);
+        if (!c || c.clickDisabled) c = getPhysicsCourseById_("step");
+        const syl = PHYSICS_SYLLABUS_BY_ID_[c.id] || PHYSICS_SYLLABUS_BY_ID_.step;
+        const badge = getCourseStatusBadgeInfo_(states[c.id], c);
+
+        const tabsEl = document.getElementById("hubSylTabs");
+        if (tabsEl) {
+          tabsEl.innerHTML = PHYSICS_COURSES_.filter(function(item) { return !item.clickDisabled; }).map(function(item) {
+            const act = item.id === c.id ? " active" : "";
+            const tabLbl = item.nameNote ? (item.name + " " + item.nameNote) : item.name;
+            return "<button type=\"button\" class=\"tr-syl-tab" + act + "\" onclick=\"onHubSylTabClick_('" + item.id + "')\">" + escHtml_(tabLbl) + "</button>";
+          }).join("");
+        }
+        const kickerEl = document.getElementById("hubSylKicker");
+        if (kickerEl) kickerEl.textContent = "물리학 로드맵 · 과정별 12주 수강계획서";
+        const titleEl = document.getElementById("hubSylTitle");
+        if (titleEl) {
+          titleEl.innerHTML = "<span>" + escHtml_(syl.quarterTitle) + "</span>" +
+            "<span class=\"tr-syl-st-badge\" style=\"" + badge.style + "\">" + escHtml_(badge.label) + "</span>";
+        }
+        const metaEl = document.getElementById("hubSylMetaStrip");
+        if (metaEl) {
+          metaEl.innerHTML =
+            "<span class=\"tr-syl-meta-pill\">⏰ <strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
+            "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
+            "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
+        }
+        const bodyEl = document.getElementById("hubSylBody");
+        if (bodyEl) bodyEl.innerHTML = buildSyllabusBodyHtml_(syl);
+      }
+
+      function renderHubRoadmapView_() {
+        const railWrap = document.getElementById("hubTreeRail");
+        const railInner = document.getElementById("hubTreeRailInner");
+        if (!railWrap || !railInner || !currentStudent) return;
+        const isDark = (parentTreeTheme === "dark");
+        railWrap.setAttribute("data-theme", parentTreeTheme);
+        const curCourseId = detectParentCourseId_(null);
+        const curCourse = getPhysicsCourseById_(curCourseId);
+        const states = computeParentTreeStates_(curCourseId, null);
+        let focusedId = hubTreeFocusedCourseId || curCourseId;
+        const fcObj = getPhysicsCourseById_(focusedId);
+        if (!fcObj || fcObj.clickDisabled) {
+          focusedId = (curCourse && !curCourse.clickDisabled) ? curCourse.id : "step";
+          hubTreeFocusedCourseId = focusedId;
+        }
+        const summaryEl = document.getElementById("rmCurrentSummary");
+        if (summaryEl) {
+          summaryEl.textContent = (currentStudent.name || "학생") + " · 현재 수강: " + (curCourse ? curCourse.name : "STEP 물리");
+        }
+        railInner.innerHTML = buildParentTreePanelInnerHtml_(curCourseId, states, focusedId, isDark, "hub");
+        renderHubSyllabusPanel_(focusedId, curCourseId, states);
+        scheduleDrawParentTreeConnectors_("hub", false);
+      }
+
+      function setParentTreeTheme(mode) {
+        parentTreeTheme = (mode === "light") ? "light" : "dark";
+        try { localStorage.setItem(PARENT_TREE_THEME_LS_KEY_, parentTreeTheme); } catch (e) {}
+        if (currentHubView === "roadmap") renderHubRoadmapView_();
+        if (currentHubView === "report") renderParentReportRoadmap_(studentExams[currentExamIndex] || null);
+      }
+
+      function onParentTreeNodeClick(courseId, targetCtx) {
+        const c = getPhysicsCourseById_(courseId);
+        if (!c || c.clickDisabled) return;
+        if (targetCtx === "hub") {
+          hubTreeFocusedCourseId = c.id;
+          renderHubRoadmapView_();
+          if (window.innerWidth <= 960 || previewMobileSim) {
+            const panel = document.getElementById("hubSylPanel");
+            if (panel && typeof panel.scrollIntoView === "function") {
+              panel.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        } else {
+          parentTreeFocusedCourseId = c.id;
+          renderParentReportRoadmap_(studentExams[currentExamIndex] || null);
+          openTrSyllabusModal_(c.id);
+        }
+      }
+
+      function onHubSylTabClick_(courseId) {
+        const c = getPhysicsCourseById_(courseId);
+        if (!c || c.clickDisabled) return;
+        hubTreeFocusedCourseId = c.id;
+        renderHubRoadmapView_();
+      }
+
+      function onTrSylTabClick_(courseId) {
+        const c = getPhysicsCourseById_(courseId);
+        if (!c || c.clickDisabled) return;
+        parentTreeFocusedCourseId = c.id;
+        renderParentReportRoadmap_(studentExams[currentExamIndex] || null);
+        openTrSyllabusModal_(c.id);
+      }
+
+      function openTrSyllabusModal_(courseId) {
+        const modal = document.getElementById("trSyllabusModal");
+        if (!modal) return;
+        const c = getPhysicsCourseById_(courseId);
+        if (!c || c.clickDisabled) return;
+        const syl = PHYSICS_SYLLABUS_BY_ID_[c.id] || PHYSICS_SYLLABUS_BY_ID_.step;
+        const ex = studentExams[currentExamIndex] || null;
+        const curId = detectParentCourseId_(ex);
+        const states = computeParentTreeStates_(curId, ex);
+        const badge = getCourseStatusBadgeInfo_(states[c.id], c);
+
+        const tabsEl = document.getElementById("trSylTabs");
+        tabsEl.innerHTML = PHYSICS_COURSES_.filter(function(item) { return !item.clickDisabled; }).map(function(item) {
+          const act = item.id === c.id ? " active" : "";
+          const tabLbl = item.nameNote ? (item.name + " " + item.nameNote) : item.name;
+          return "<button type=\"button\" class=\"tr-syl-tab" + act + "\" onclick=\"onTrSylTabClick_('" + item.id + "')\">" + escHtml_(tabLbl) + "</button>";
+        }).join("");
+
+        document.getElementById("trSylKicker").textContent = "물리학 로드맵 · 과정별 12주 수강계획서";
+        document.getElementById("trSylTitle").innerHTML =
+          "<span>" + escHtml_(syl.quarterTitle) + "</span>" +
+          "<span class=\"tr-syl-st-badge\" style=\"" + badge.style + "\">" + escHtml_(badge.label) + "</span>";
+        document.getElementById("trSylMetaStrip").innerHTML =
+          "<span class=\"tr-syl-meta-pill\">⏰ <strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
+        document.getElementById("trSylBody").innerHTML = buildSyllabusBodyHtml_(syl);
+
+        modal.classList.add("is-open");
+      }
+
+      function closeTrSyllabusModal_() {
+        const modal = document.getElementById("trSyllabusModal");
+        if (modal) modal.classList.remove("is-open");
+      }
+
+      document.addEventListener("keydown", function(ev) {
+        if (ev && ev.key === "Escape") closeTrSyllabusModal_();
+      });
+
       window.addEventListener("resize", function() {
         requestAnimationFrame(function() {
           activeCharts.forEach(function(c) { try { c.resize(); } catch (e) {} });
+          if (currentHubView === "report") scheduleDrawParentTreeConnectors_("report", false);
+          else if (currentHubView === "roadmap") scheduleDrawParentTreeConnectors_("hub", false);
         });
+      });
+
+      window.addEventListener("beforeprint", function() {
+        if (currentHubView === "report") scheduleDrawParentTreeConnectors_("report", true);
+        else if (currentHubView === "roadmap") scheduleDrawParentTreeConnectors_("hub", true);
+      });
+      window.addEventListener("afterprint", function() {
+        if (currentHubView === "report") scheduleDrawParentTreeConnectors_("report", false);
+        else if (currentHubView === "roadmap") scheduleDrawParentTreeConnectors_("hub", false);
       });
 
       // =========================================================================
@@ -3453,6 +5145,10 @@
         if (currentHubView === "report" && studentExams.length > 0) {
           unitChartStyle = previewMobileSim ? "bar" : "radar";
           renderSelectedExam_(studentExams[currentExamIndex]);
+        } else if (currentHubView === "report") {
+          scheduleDrawParentTreeConnectors_("report", false);
+        } else if (currentHubView === "roadmap") {
+          scheduleDrawParentTreeConnectors_("hub", false);
         }
         requestAnimationFrame(function() {
           activeCharts.forEach(function(c) { try { c.resize(); } catch (e) {} });
@@ -3505,15 +5201,21 @@
               totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
               absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
             };
+            studentRoadmapClasses = (res.roadmapClasses && typeof res.roadmapClasses === "object")
+              ? res.roadmapClasses
+              : { current: [], history: [] };
+            parentTreeFocusedCourseId = "";
+            hubTreeFocusedCourseId = "";
             selectedParentQuarter = "";
             populateTeacherPreviewStudentSelect_(currentStudent ? currentStudent.erp : "");
             populateExamControls_(false);
             populateAttendanceFilter_();
             renderAttendanceView_();
 
-            const wantView = targetView || (currentHubView === "report" || currentHubView === "attendance" ? currentHubView : "home");
+            const wantView = targetView || (currentHubView === "report" || currentHubView === "attendance" || currentHubView === "roadmap" ? currentHubView : "home");
             if (wantView === "report") openHubApp("report");
             else if (wantView === "attendance") openHubApp("attendance");
+            else if (wantView === "roadmap") openHubApp("roadmap");
             else openHubHome_();
             hideHud(true);
           })
@@ -3554,11 +5256,15 @@
 
       function exitTeacherPreview() {
         closeInlineMedia(true);
+        closeTrSyllabusModal_();
         isTeacherPreviewMode = false;
         previewMobileSim = false;
         currentStudent = null;
         studentExams = [];
         studentAttendance = null;
+        studentRoadmapClasses = { current: [], history: [] };
+        parentTreeFocusedCourseId = "";
+        hubTreeFocusedCourseId = "";
         attVideoSlots = {};
         selectedAttClass = "__ALL__";
         attCalYear = null;
@@ -3572,6 +5278,7 @@
         document.getElementById("hubSubNav").style.display = "none";
         document.getElementById("hubHomeBox").style.display = "none";
         document.getElementById("attendanceView").style.display = "none";
+        document.getElementById("roadmapView").style.display = "none";
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("loginBox").style.display = "block";
         const auth = readSavedTeacherAuth_();

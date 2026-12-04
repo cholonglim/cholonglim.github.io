@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261202052912"></script>
+    <script src="/sci-edge-shim.js?v=20261204141050"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -932,6 +932,21 @@
       }
       .tr-tree-node.is-upcoming { opacity: 0.48; }
       .tr-tree-node.is-upcoming:hover { opacity: 0.88; }
+      .tr-tree-node.is-disabled,
+      .tr-tree-node:disabled {
+        cursor: not-allowed;
+        filter: grayscale(0.28);
+      }
+      .tr-tree-node.is-milestone.is-disabled { opacity: 0.64; }
+      .tr-tree-node.is-milestone.is-disabled.is-upcoming { opacity: 0.48; }
+      .tr-tree-node.is-disabled:hover,
+      .tr-tree-node:disabled:hover {
+        transform: none;
+        background: var(--ct-tpl-bg);
+        box-shadow: var(--ct-node-shadow);
+      }
+      .tr-tree-node.is-milestone.is-disabled:hover { opacity: 0.64; }
+      .tr-tree-node.is-milestone.is-disabled.is-upcoming:hover { opacity: 0.48; }
       .tr-tree-node.is-focused {
         border-color: var(--ct-reticle) !important;
         box-shadow: 0 0 0 1px var(--ct-reticle), 0 7px 16px -8px var(--node-glow, rgba(37, 99, 235, 0.35));
@@ -1168,7 +1183,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261202052912">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261204141050">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1487,6 +1502,7 @@
           stepShort: "TPL",
           trackGroup: "gifted",
           isMilestone: true,
+          clickDisabled: true,
           name: "TPL 중급 응시",
           fullTitle: "TPL 중급 응시 (매년 2월 · 8월)",
           shortSub: "2월, 8월",
@@ -2403,7 +2419,14 @@
         const iconCol = isUpcoming ? (isDark ? "#64748b" : "#94a3b8") : courseAccent;
 
         if (c.isMilestone) {
-          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + clickAttr + " title=\"" + escHtml_((c.fullTitle || c.name) + " · 클릭하여 상세 안내 보기") + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-milestone" + (isUpcoming ? " is-upcoming" : "") + focusCls + "\">" +
+          const isDis = !!c.clickDisabled;
+          const mAttrs = isDis
+            ? " disabled aria-disabled=\"true\""
+            : clickAttr;
+          const mTitle = isDis
+            ? (c.fullTitle || c.name)
+            : ((c.fullTitle || c.name) + " · 클릭하여 상세 안내 보기");
+          return "<button type=\"button\" data-tree-node=\"" + c.id + "\"" + mAttrs + " title=\"" + escHtml_(mTitle) + "\" style=\"" + nodeStyle + "\" class=\"tr-tree-node is-milestone" + (isDis ? " is-disabled" : "") + (isUpcoming ? " is-upcoming" : "") + (isDis ? "" : focusCls) + "\">" +
             "<div class=\"tr-tree-tpl-row\">" +
               "<span class=\"tr-tree-tpl-icon\">★</span>" +
               "<span class=\"tr-tree-tpl-title\">" + escHtml_(c.name) + "</span>" +
@@ -2718,6 +2741,8 @@
       }
 
       function onTrTreeNodeClick(courseId) {
+        const c = getPhysicsCourseById_(courseId);
+        if (!c || c.clickDisabled) return;
         trTreeFocusedCourseId = courseId;
         refreshLiveTreeOnly_();
         openTrSyllabusModal_(courseId);
@@ -2731,6 +2756,7 @@
         const modal = document.getElementById("trSyllabusModal");
         if (!modal) return;
         const c = getPhysicsCourseById_(courseId);
+        if (!c || c.clickDisabled) return;
         const syl = PHYSICS_SYLLABUS_BY_ID_[c.id] || PHYSICS_SYLLABUS_BY_ID_.step;
         const stu = (Array.isArray(filteredStudents) && currentStuIdx >= 0) ? filteredStudents[currentStuIdx] : null;
 
@@ -2748,9 +2774,9 @@
           else { stLabel = c.isMilestone ? "목표 평가" : "후속 과정"; stStyle = "background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;"; }
         }
 
-        // 상단 과정 빠른 전환 탭
+        // 상단 과정 빠른 전환 탭 (비활성 마일스톤 제외)
         const tabsEl = document.getElementById("trSylTabs");
-        tabsEl.innerHTML = PHYSICS_COURSES_.map(function(item) {
+        tabsEl.innerHTML = PHYSICS_COURSES_.filter(function(item) { return !item.clickDisabled; }).map(function(item) {
           const act = item.id === c.id ? " active" : "";
           const tabLbl = item.nameNote ? (item.name + " " + item.nameNote) : item.name;
           return "<button type=\"button\" class=\"tr-syl-tab" + act + "\" onclick=\"onTrSylTabClick_('" + item.id + "')\">" + escHtml_(tabLbl) + "</button>";
