@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205115420"></script>
+    <script src="/sci-edge-shim.js?v=20261205125632"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -219,7 +219,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205115420">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205125632">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -700,13 +700,36 @@
     background: #ffffff; border: 1px solid #cbd5e1; border-left: 3.5px solid #334155;
     padding: 8px 12px; border-radius: 0 5px 5px 0; margin: 7px 0; font-size: 12.2px;
   }
-  .tb-subq { margin: 10px 0; font-size: 12.8px; line-height: 1.68; }
+  .tb-subq { margin: 12px 0; font-size: 12.8px; line-height: 1.68; }
   .tb-ans-space {
-    margin-top: 7px; border: 1px dashed #cbd5e1; border-radius: 5px; height: 74px; position: relative;
+    margin-top: 8px; border: 1px dashed #cbd5e1; border-radius: 6px; min-height: 100px; height: 180px;
+    position: relative; background: #ffffff;
+    transition: height 0.16s ease, border-color 0.14s ease;
   }
+  .tb-ans-space:hover { border-color: #94a3b8; }
   .tb-ans-space::after {
-    content: "풀이 과정 및 논증 서술"; position: absolute; top: 4px; right: 8px; font-size: 9.5px; color: #94a3b8;
+    content: "풀이 과정 및 논증 서술"; position: absolute; top: 5px; left: 10px;
+    font-size: 9.5px; font-weight: 600; color: #94a3b8; pointer-events: none;
   }
+  .tb-ans-ctrl {
+    position: absolute; top: 4px; right: 6px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 5px; border-radius: 999px;
+    background: rgba(248, 250, 252, 0.92); border: 1px solid #e2e8f0;
+    font-size: 10px; font-weight: 700; color: #64748b;
+  }
+  .tb-ans-ctrl-btn {
+    border: 1px solid #cbd5e1; background: #ffffff; color: #334155;
+    width: 19px; height: 19px; border-radius: 999px; padding: 0;
+    font-size: 12px; font-weight: 800; line-height: 1; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tb-ans-ctrl-btn:hover { background: #18181b; color: #ffffff; border-color: #18181b; }
+  .tb-ans-ctrl-reset {
+    border: none; background: transparent; color: #2563eb;
+    font-size: 10px; font-weight: 800; cursor: pointer; font-family: inherit; padding: 0 3px;
+  }
+  .tb-ans-ctrl-reset:hover { text-decoration: underline; }
   .tb-compact .tb-ans-space { display: none; }
 
   /* 마크다운 실험 데이터 표 */
@@ -767,8 +790,11 @@
     body.tb-printing #panelTestbank { display: block !important; border: none !important; padding: 0 !important; box-shadow: none !important; }
     body.tb-printing .tb-studio-grid { display: block !important; }
     body.tb-printing .tb-paper-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
-    body.tb-printing .tb-prob-block { break-inside: avoid; page-break-inside: avoid; }
+    body.tb-printing .tb-prob-block { break-inside: auto; page-break-inside: auto; }
+    body.tb-printing .tb-prob-head { break-after: avoid; page-break-after: avoid; }
     body.tb-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; }
+    body.tb-printing .tb-subq { break-inside: avoid; page-break-inside: avoid; }
+    body.tb-printing .tb-ans-space { break-inside: avoid; page-break-inside: avoid; }
   }
 </style>
 
@@ -821,10 +847,11 @@
             <input type="number" id="tbExamTimeInput" class="tb-input" value="40" min="10" max="180" step="5" oninput="tbRenderPreview()">
           </div>
           <div class="tb-field">
-            <label for="tbLayoutModeSel">학생용 여백</label>
+            <label for="tbLayoutModeSel">학생용 풀이칸 여백</label>
             <select id="tbLayoutModeSel" class="tb-select" onchange="tbRenderPreview()">
-              <option value="spacious">서술 여백 넉넉히</option>
-              <option value="compact">컴팩트 (용지 절약)</option>
+              <option value="spacious">자동 맞춤 · 넉넉히 (문항 길이 연동)</option>
+              <option value="extra">서술 공간 아주 넉넉히 (+35%)</option>
+              <option value="compact">컴팩트 (풀이칸 숨김 · 용지 절약)</option>
             </select>
           </div>
           <div class="tb-field">
@@ -1017,6 +1044,7 @@
   let tbPresetId = "";
   let tbPeekId = "";
   let tbSelection = []; // [{ id, pts }]
+  let tbCustomAnsHeights_ = {}; // { "itemId|subIdx": px } 개별 풀이칸 수동 높이 조정
   const TB_REMOTE_ARCHIVE_URLS_ = [
     { group: "SSHS", book: "서울과고 물리 내신", url: "https://cholonglim.github.io/bank-data/sshs-full.json" },
     { group: "KICE", book: "평가원 수능·모평", url: "https://cholonglim.github.io/bank-data/kice-full.json" },
@@ -2313,6 +2341,81 @@
     }
   }
 
+  // ★ 문항 길이 · 풀이 분량 · 수식/단계 밀도 기반 적응형 학생 풀이칸 높이 산출
+  function tbComputeAnsSpacePx_(item, sq, subPt, layoutMode) {
+    if (layoutMode === "compact") return 0;
+    const prompt = String((sq && sq.prompt) || "").trim();
+    const sol = String((sq && sq.solution) || "").trim();
+    const ctx = String((item && item.context) || "").trim();
+    const subCnt = (item && Array.isArray(item.subQuestions) && item.subQuestions.length) ? item.subQuestions.length : 1;
+
+    // 원본 PDF 크롭 이미지 단문항(isImageCard)
+    if (item && item.isImageCard && !prompt) {
+      const baseImg = 180 + Math.min(70, Math.round(sol.length / 24)) + ((item.difficulty || 2) >= 3 ? 30 : 0);
+      const scaled = layoutMode === "extra" ? Math.round(baseImg * 1.32) : baseImg;
+      return Math.round(Math.max(150, Math.min(layoutMode === "extra" ? 380 : 280, scaled)) / 10) * 10;
+    }
+
+    const pPlain = prompt.replace(/\$[^$]*\$/g, "XXXX");
+    const pLen = pPlain.length;
+    const sLen = sol.length;
+    const subPartHits = (prompt.match(/(?:^|\n)\s*(?:[-•*]|\([a-z]\)|\([ivx]+\)|[①②③④⑤])/gi) || []).length;
+    const dispEq = (sol.match(/\$\$[\s\S]*?\$\$/g) || []).length;
+    const inEq = (sol.replace(/\$\$[\s\S]*?\$\$/g, "").match(/\$[^$\n]+\$/g) || []).length;
+    const solSteps = (sol.match(/(?:^|\n)\s*(?:[-•*]|\d+\.)\s/g) || []).length;
+
+    let kwBonus = 0;
+    if (/(증명|논증|유도|설계|서술|설명하시오|비교하여|세 구간|단계별|모두 구하시오|까닭을)/.test(prompt)) kwBonus += 14;
+    if (/(그래프|작도|그리시오|개형|그림으로)/.test(prompt)) kwBonus += 20;
+
+    let px = 86;
+    px += Math.min(95, Math.round(pLen / 8.5));
+    px += Math.min(44, subPartHits * 11);
+    px += Math.min(90, Math.round(sLen / 22));
+    px += Math.min(34, Math.round(dispEq * 8 + inEq * 0.9 + solSteps * 2.5));
+    px += kwBonus;
+    if (subCnt === 1) {
+      px += Math.min(36, Math.round(ctx.length / 22)) + 20;
+    }
+    if ((subPt || 0) >= 16) px += 16;
+    else if ((subPt || 0) >= 12) px += 8;
+    if ((item && item.difficulty) >= 3) px += 12;
+
+    if (layoutMode === "extra") px = Math.round(px * 1.32);
+    const minPx = layoutMode === "extra" ? 140 : 100;
+    const maxPx = layoutMode === "extra" ? 420 : 340;
+    return Math.round(Math.max(minPx, Math.min(maxPx, px)) / 10) * 10;
+  }
+
+  function tbAdjustAnsSpace(btn, deltaPx) {
+    if (!btn) return;
+    const key = btn.getAttribute("data-ans-key") || "";
+    const autoPx = Number(btn.getAttribute("data-auto-px") || 180);
+    if (!key) return;
+    if (deltaPx === 0) {
+      delete tbCustomAnsHeights_[key];
+    } else {
+      const cur = Number(tbCustomAnsHeights_[key] || autoPx);
+      tbCustomAnsHeights_[key] = Math.max(70, Math.min(480, Math.round((cur + deltaPx) / 10) * 10));
+    }
+    tbRenderPreview();
+  }
+
+  function tbBuildAnsSpaceHtml_(ansKey, autoPx) {
+    const customPx = tbCustomAnsHeights_[ansKey];
+    const finalPx = customPx ? customPx : autoPx;
+    const isCustom = Boolean(customPx);
+    const safeKey = tbEsc_(ansKey);
+    return '<div class="tb-ans-space" style="height:' + finalPx + 'px;">' +
+      '<div class="tb-ans-ctrl tb-no-print">' +
+        '<span>' + finalPx + 'px' + (isCustom ? ' (수동)' : ' (자동)') + '</span>' +
+        '<button type="button" class="tb-ans-ctrl-btn" data-ans-key="' + safeKey + '" data-auto-px="' + autoPx + '" onclick="tbAdjustAnsSpace(this, -30)" title="풀이칸 30px 줄이기">−</button>' +
+        '<button type="button" class="tb-ans-ctrl-btn" data-ans-key="' + safeKey + '" data-auto-px="' + autoPx + '" onclick="tbAdjustAnsSpace(this, 30)" title="풀이칸 30px 늘리기">+</button>' +
+        (isCustom ? ('<button type="button" class="tb-ans-ctrl-reset" data-ans-key="' + safeKey + '" data-auto-px="' + autoPx + '" onclick="tbAdjustAnsSpace(this, 0)" title="문항 길이 자동 맞춤으로 되돌리기">자동</button>') : '') +
+      '</div>' +
+    '</div>';
+  }
+
   function tbRenderPreview() {
     const container = document.getElementById("tbPreviewContainer");
     if (!container || !tbBankData) return;
@@ -2345,10 +2448,12 @@
         const subPts = tbComputeSubPts_(it, sel.pts);
         const subSummary = it.subQuestions.map(function(sq, i) { return sq.label + " " + subPts[i] + "점"; }).join(", ");
         const subHtml = it.subQuestions.map(function(sq, i) {
+          const autoPx = tbComputeAnsSpacePx_(it, sq, subPts[i], layoutMode);
+          const ansBoxHtml = layoutMode === "compact" ? "" : tbBuildAnsSpaceHtml_(it.id + "|" + i, autoPx);
           return '<div class="tb-subq">' +
             '<strong>' + tbEsc_(sq.label) + '</strong> <strong style="color:#1d4ed8;">[' + subPts[i] + '점]</strong> ' +
             '<span>' + tbRenderMd_(sq.prompt) + '</span>' +
-            '<div class="tb-ans-space"></div>' +
+            ansBoxHtml +
           "</div>";
         }).join("");
 
@@ -2374,7 +2479,7 @@
               '</div>' +
             "</div>" +
             '<div style="padding:4px 0;"><img class="tb-orig-card-img" src="' + safeDiagImg + '" alt="기출 원본 문항"></div>' +
-            '<div class="tb-ans-space"></div>' +
+            (layoutMode === "compact" ? "" : tbBuildAnsSpaceHtml_(it.id + "|img", tbComputeAnsSpacePx_(it, (it.subQuestions && it.subQuestions[0]) || null, sel.pts, layoutMode))) +
           "</article>";
         } else {
           // [제시문] 라벨 없이 통합 박스(.tb-passage-box) 안에 본문 + 그림(SVG/원본크롭) 일체형 배치!
