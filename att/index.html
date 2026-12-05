@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205082658"></script>
+    <script src="/sci-edge-shim.js?v=20261205084118"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -354,8 +354,529 @@
         .card { padding: 14px 12px 18px; border-radius: 16px; }
         .att-hero-title { font-size: 21px; }
       }
+
+      /* =====================================================================
+         실시간 출석 전광판 (Calm Apple Monochrome + Space-Black Titanium Wallboard)
+         - 1-Second Executive Focus Strip + 2-Column Live Spotlight & Class Grid
+         - Restrained Single Alert Accent (결석 / 영상 미등록 전용)
+         ===================================================================== */
+      .att-hero-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .vtab-live-dot {
+        display: inline-block; width: 6.5px; height: 6.5px; border-radius: 50%;
+        background: #10b981; margin-right: 5px; vertical-align: 1px;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+        animation: sciBoardPulse 2.2s ease-out infinite;
+      }
+      @keyframes sciBoardPulse {
+        0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+        70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      }
+      .btn-wall-launch {
+        height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #18181b;
+        background: #18181b; color: #ffffff; font-size: 12.5px; font-weight: 600;
+        font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        white-space: nowrap; transition: opacity 0.15s ease, transform 0.12s var(--ease);
+      }
+      .btn-wall-launch:hover { opacity: 0.88; }
+      .btn-wall-launch:active { transform: scale(0.98); }
+
+      #panelBoard {
+        --bd-bg: #ffffff;
+        --bd-sub: #f8f8fa;
+        --bd-muted-bg: #f4f4f5;
+        --bd-line: rgba(0, 0, 0, 0.08);
+        --bd-line-strong: rgba(0, 0, 0, 0.15);
+        --bd-ink: #111827;
+        --bd-ink-2: #52525b;
+        --bd-ink-3: #8e8e93;
+        --bd-solid: #18181b;
+        --bd-solid-ink: #ffffff;
+        --bd-alert: #dc2626;
+        --bd-alert-soft: rgba(220, 38, 38, 0.08);
+        --bd-alert-bd: rgba(220, 38, 38, 0.24);
+        --bd-live: #10b981;
+        padding: 20px 22px 24px;
+      }
+
+      .bd-shell { display: flex; flex-direction: column; gap: 16px; }
+      .bd-topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap;
+        padding-bottom: 14px; border-bottom: 1px solid var(--bd-line);
+      }
+      .bd-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .bd-title-col { display: flex; flex-direction: column; gap: 3px; }
+      .bd-title-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+      .bd-title {
+        margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em;
+        color: var(--bd-ink); line-height: 1.2;
+      }
+      .bd-live-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 24px; padding: 0 9px; border-radius: 999px;
+        background: var(--bd-muted-bg); border: 1px solid var(--bd-line);
+        font-size: 11px; font-weight: 700; color: var(--bd-ink);
+        letter-spacing: 0.02em;
+      }
+      .bd-live-dot {
+        width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--bd-live);
+        animation: sciBoardPulse 2.2s ease-out infinite;
+      }
+      .bd-clock {
+        font-variant-numeric: tabular-nums; font-weight: 700; color: var(--bd-ink);
+        font-size: 12px; letter-spacing: 0.01em;
+      }
+      .bd-meta-line { font-size: 12px; font-weight: 500; color: var(--bd-ink-3); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+      .bd-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .bd-date-stepper {
+        display: inline-flex; align-items: center; gap: 2px;
+        background: var(--bd-muted-bg); border: 1px solid var(--bd-line);
+        border-radius: 10px; padding: 2px;
+      }
+      .bd-step-btn {
+        border: none; background: transparent; width: 28px; height: 30px; border-radius: 7px;
+        color: var(--bd-ink-2); font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .bd-step-btn:hover { background: var(--bd-bg); color: var(--bd-ink); }
+      .bd-date-input {
+        border: none; background: transparent; height: 30px; padding: 0 6px;
+        font-size: 12.5px; font-weight: 700; color: var(--bd-ink); font-family: inherit;
+        font-variant-numeric: tabular-nums; cursor: pointer;
+      }
+      .bd-date-input:focus { outline: none; }
+      .bd-today-btn {
+        border: none; background: transparent; height: 28px; padding: 0 9px; border-radius: 7px;
+        font-size: 11.5px; font-weight: 700; color: var(--bd-ink-2); cursor: pointer; font-family: inherit;
+      }
+      .bd-today-btn:hover { background: var(--bd-bg); color: var(--bd-ink); }
+      .bd-today-btn.is-today { background: var(--bd-solid); color: var(--bd-solid-ink); }
+
+      .bd-seg {
+        display: inline-flex; align-items: center; gap: 2px;
+        background: var(--bd-muted-bg); border: 1px solid var(--bd-line);
+        padding: 2px; border-radius: 10px;
+      }
+      .bd-seg-btn {
+        border: none; background: transparent; height: 30px; padding: 0 11px; border-radius: 7.5px;
+        font-size: 12px; font-weight: 600; color: var(--bd-ink-2); cursor: pointer; font-family: inherit;
+        transition: all 0.14s ease; white-space: nowrap;
+      }
+      .bd-seg-btn:hover { color: var(--bd-ink); }
+      .bd-seg-btn.active {
+        background: var(--bd-bg); color: var(--bd-ink); font-weight: 700;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      }
+
+      .bd-btn {
+        height: 34px; padding: 0 12px; border-radius: 10px;
+        border: 1px solid var(--bd-line-strong); background: var(--bd-bg);
+        color: var(--bd-ink); font-size: 12px; font-weight: 600; font-family: inherit;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+        transition: all 0.14s ease;
+      }
+      .bd-btn:hover { background: var(--bd-muted-bg); }
+      .bd-btn.is-solid {
+        background: var(--bd-solid); border-color: var(--bd-solid); color: var(--bd-solid-ink);
+      }
+      .bd-btn.is-solid:hover { opacity: 0.88; }
+      .bd-btn.is-active {
+        background: var(--bd-solid); border-color: var(--bd-solid); color: var(--bd-solid-ink);
+      }
+      .bd-btn.is-spinning svg { animation: spin 0.75s linear infinite; }
+      .bd-ico { width: 14px; height: 14px; flex-shrink: 0; }
+
+      /* Row 1: 1-Second Executive Focus Strip (Monochrome Hierarchy) */
+      .bd-focus-strip {
+        display: grid; grid-template-columns: minmax(250px, 1.12fr) repeat(4, minmax(0, 1fr));
+        border: 1px solid var(--bd-line); border-radius: 16px;
+        background: var(--bd-bg); overflow: hidden;
+      }
+      .bd-hero-cell {
+        padding: 16px 20px; background: var(--bd-sub);
+        border-right: 1px solid var(--bd-line);
+        display: flex; flex-direction: column; justify-content: center; gap: 6px;
+      }
+      .bd-eyebrow {
+        font-size: 11px; font-weight: 700; color: var(--bd-ink-3);
+        letter-spacing: 0.01em; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .bd-hero-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .bd-hero-num {
+        font-size: 32px; font-weight: 800; letter-spacing: -0.04em; color: var(--bd-ink);
+        line-height: 1; font-variant-numeric: tabular-nums;
+      }
+      .bd-hero-num.is-idle { font-size: 22px; color: var(--bd-ink-2); }
+      .bd-hero-chip {
+        font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+        background: var(--bd-muted-bg); color: var(--bd-ink);
+      }
+      .bd-mono-bar {
+        width: 100%; height: 5px; border-radius: 999px;
+        background: rgba(0, 0, 0, 0.08); overflow: hidden; margin-top: 2px;
+      }
+      .bd-mono-bar i {
+        display: block; height: 100%; border-radius: 999px;
+        background: var(--bd-solid); transition: width 0.35s var(--ease);
+      }
+      .bd-hero-sub {
+        font-size: 11.5px; font-weight: 500; color: var(--bd-ink-3);
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .bd-latest-jump {
+        border: 1px solid var(--bd-line-strong); background: var(--bd-bg); color: var(--bd-ink);
+        border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700;
+        cursor: pointer; font-family: inherit; transition: all 0.14s ease;
+      }
+      .bd-latest-jump:hover { background: var(--bd-solid); color: var(--bd-solid-ink); border-color: var(--bd-solid); }
+
+      .bd-kpi-btn {
+        appearance: none; -webkit-appearance: none; border: none; background: transparent;
+        border-right: 1px solid var(--bd-line); padding: 16px 18px; text-align: left;
+        cursor: pointer; font-family: inherit; display: flex; flex-direction: column;
+        justify-content: center; gap: 5px; transition: background 0.14s ease;
+      }
+      .bd-kpi-btn:last-child { border-right: none; }
+      .bd-kpi-btn:hover { background: var(--bd-sub); }
+      .bd-kpi-btn.is-active {
+        background: var(--bd-sub); box-shadow: inset 0 -2.5px 0 var(--bd-solid);
+      }
+      .bd-kpi-lbl {
+        font-size: 11.5px; font-weight: 700; color: var(--bd-ink-3);
+        display: flex; align-items: center; gap: 6px;
+      }
+      .bd-kpi-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bd-ink-3); flex-shrink: 0; }
+      .bd-kpi-dot.is-alert { background: var(--bd-alert); }
+      .bd-kpi-dot.is-ink { background: var(--bd-ink); }
+      .bd-kpi-val {
+        font-size: 26px; font-weight: 800; letter-spacing: -0.035em; color: var(--bd-ink);
+        line-height: 1.05; font-variant-numeric: tabular-nums;
+      }
+      .bd-kpi-val.is-alert { color: var(--bd-alert); }
+      .bd-kpi-val.is-muted { color: var(--bd-ink-3); font-weight: 700; }
+      .bd-kpi-sub { font-size: 11.5px; font-weight: 600; color: var(--bd-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bd-kpi-sub.is-alert { color: var(--bd-alert); }
+
+      /* 최근 수업일 빠른 이동 바 */
+      .bd-recent-strip {
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        font-size: 11.5px; color: var(--bd-ink-3); font-weight: 600;
+      }
+      .bd-rdate-btn {
+        border: 1px solid var(--bd-line); background: var(--bd-sub); color: var(--bd-ink-2);
+        border-radius: 999px; height: 26px; padding: 0 10px; font-size: 11.5px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: all 0.14s ease;
+      }
+      .bd-rdate-btn:hover { border-color: var(--bd-line-strong); color: var(--bd-ink); }
+      .bd-rdate-btn.active { background: var(--bd-solid); border-color: var(--bd-solid); color: var(--bd-solid-ink); }
+
+      /* 7일 집중 케어 배너 (2회 이상 결석·지각·조퇴 학생 발생 시만 노출) */
+      .bd-care-banner {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 11px 15px; border-radius: 12px;
+        background: var(--bd-alert-soft); border: 1px solid var(--bd-alert-bd);
+        font-size: 12.5px; color: var(--bd-ink);
+      }
+      .bd-care-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .bd-care-tag {
+        padding: 2px 8px; border-radius: 999px; background: var(--bd-alert); color: #ffffff;
+        font-size: 11px; font-weight: 800;
+      }
+      .bd-care-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+      .bd-care-chip {
+        border: 1px solid var(--bd-alert-bd); background: var(--bd-bg); color: var(--bd-ink);
+        border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 700;
+        cursor: pointer; font-family: inherit;
+      }
+      .bd-care-chip:hover { background: var(--bd-alert); color: #ffffff; border-color: var(--bd-alert); }
+
+      /* Row 2: Main 2-Column Adaptive Grid */
+      .bd-main-grid {
+        display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(300px, 1fr);
+        gap: 16px; align-items: start;
+      }
+      .bd-panel {
+        border: 1px solid var(--bd-line); border-radius: 16px;
+        background: var(--bd-bg); padding: 16px 18px 18px;
+      }
+      .bd-panel-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .bd-panel-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .bd-panel-title {
+        margin: 0; font-size: 14.5px; font-weight: 800; color: var(--bd-ink); letter-spacing: -0.02em;
+      }
+      .bd-count-badge {
+        font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+        background: var(--bd-muted-bg); color: var(--bd-ink-2);
+      }
+      .bd-active-cls-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        height: 24px; padding: 0 9px; border-radius: 999px;
+        background: var(--bd-solid); color: var(--bd-solid-ink);
+        font-size: 11.5px; font-weight: 700; border: none; cursor: pointer; font-family: inherit;
+      }
+
+      /* 필터 & 검색 바 (IME 조합 안전) */
+      .bd-filter-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+      }
+      .bd-pills { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      .bd-fpill {
+        border: 1px solid var(--bd-line); background: var(--bd-sub); color: var(--bd-ink-2);
+        height: 28px; padding: 0 10px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 4px; transition: all 0.14s ease;
+      }
+      .bd-fpill:hover { border-color: var(--bd-line-strong); color: var(--bd-ink); }
+      .bd-fpill.active { background: var(--bd-solid); border-color: var(--bd-solid); color: var(--bd-solid-ink); font-weight: 700; }
+      .bd-fpill .bd-fpill-cnt { opacity: 0.72; font-size: 10.5px; }
+      .bd-fpill.has-alert:not(.active) { color: var(--bd-alert); border-color: var(--bd-alert-bd); }
+
+      .bd-search-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .bd-search-wrap { position: relative; display: inline-flex; align-items: center; }
+      .bd-search-ico {
+        position: absolute; left: 10px; color: var(--bd-ink-3); pointer-events: none;
+        display: inline-flex; align-items: center;
+      }
+      .bd-search-input {
+        height: 30px; width: 170px; padding: 0 10px 0 30px;
+        border: 1px solid var(--bd-line-strong); border-radius: 999px;
+        background: var(--bd-sub); color: var(--bd-ink); font-size: 12px; font-family: inherit;
+        transition: width 0.18s ease, background 0.14s ease, border-color 0.14s ease;
+      }
+      .bd-search-input:focus { outline: none; width: 210px; background: var(--bd-bg); border-color: var(--bd-solid); }
+
+      /* 학생 이슈 스포트라이트 카드 그리드 */
+      .bd-cards-grid {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      }
+      .bd-stu-card {
+        border: 1px solid var(--bd-line); border-left: 3px solid var(--bd-ink-3);
+        border-radius: 12px; background: var(--bd-bg); padding: 12px 13px;
+        display: flex; flex-direction: column; gap: 7px;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+      .bd-stu-card:hover { border-color: var(--bd-line-strong); }
+      .bd-stu-card.st-결석 { border-left-color: var(--bd-alert); }
+      .bd-stu-card.st-조퇴 { border-left-color: var(--bd-alert); }
+      .bd-stu-card.st-지각 { border-left-color: var(--bd-ink); }
+      .bd-stu-card.st-영상보강,
+      .bd-stu-card.st-보강완료 { border-left-color: var(--bd-ink-2); }
+      .bd-stu-card.is-new {
+        box-shadow: 0 0 0 2px var(--bd-alert-bd);
+        animation: bdNewFlash 1.6s ease;
+      }
+      @keyframes bdNewFlash {
+        0% { background: var(--bd-alert-soft); }
+        100% { background: var(--bd-bg); }
+      }
+      .bd-stu-row1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+      .bd-stu-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .bd-stu-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .bd-stu-name { font-size: 14.5px; font-weight: 800; color: var(--bd-ink); letter-spacing: -0.02em; }
+      .bd-stu-school { font-size: 11.5px; font-weight: 500; color: var(--bd-ink-3); }
+      .bd-stu-cls { font-size: 11.5px; font-weight: 600; color: var(--bd-ink-2); }
+      .bd-stu-new-tag {
+        font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+        background: var(--bd-alert); color: #ffffff; letter-spacing: 0.03em;
+      }
+
+      /* 모노톤 상태 필 */
+      .bd-st-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; flex-shrink: 0;
+        background: var(--bd-muted-bg); color: var(--bd-ink-2);
+      }
+      .bd-st-pill.st-결석 { background: var(--bd-alert-soft); color: var(--bd-alert); }
+      .bd-st-pill.st-조퇴 { background: var(--bd-alert-soft); color: var(--bd-alert); }
+      .bd-st-pill.st-지각 { background: var(--bd-solid); color: var(--bd-solid-ink); }
+      .bd-st-pill.st-영상보강 { background: var(--bd-muted-bg); color: var(--bd-ink); border: 1px solid var(--bd-line-strong); }
+      .bd-st-pill.st-보강완료 { background: var(--bd-muted-bg); color: var(--bd-ink-2); }
+      .bd-st-pill.st-출석 { background: var(--bd-muted-bg); color: var(--bd-ink-2); }
+      .bd-st-pill.st-미체크 { background: transparent; color: var(--bd-ink-3); border: 1px dashed var(--bd-line-strong); }
+
+      .bd-stu-meta {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        font-size: 11.5px; color: var(--bd-ink-2);
+      }
+      .bd-stu-note {
+        font-size: 12px; color: var(--bd-ink-2); background: var(--bd-sub);
+        padding: 5px 9px; border-radius: 8px; line-height: 1.4;
+        word-break: break-word;
+      }
+      .bd-vid-chip {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      }
+      .bd-vid-chip.ok { background: var(--bd-muted-bg); color: var(--bd-ink); }
+      .bd-vid-chip.miss { background: var(--bd-alert-soft); color: var(--bd-alert); }
+
+      .bd-stu-foot {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        padding-top: 6px; border-top: 1px solid var(--bd-line);
+      }
+      .bd-mini-btn {
+        border: 1px solid var(--bd-line-strong); background: var(--bd-bg); color: var(--bd-ink);
+        height: 26px; padding: 0 9px; border-radius: 7px; font-size: 11px; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: all 0.13s ease;
+      }
+      .bd-mini-btn:hover { background: var(--bd-solid); color: var(--bd-solid-ink); border-color: var(--bd-solid); }
+
+      /* 스포트라이트 표 뷰 */
+      .bd-table-wrap {
+        width: 100%; overflow-x: auto; border: 1px solid var(--bd-line); border-radius: 12px;
+      }
+      .bd-table-wrap table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+      .bd-table-wrap th {
+        background: var(--bd-sub); color: var(--bd-ink-3); font-size: 11px; font-weight: 700;
+        padding: 9px 10px; border-bottom: 1px solid var(--bd-line);
+      }
+      .bd-table-wrap td {
+        padding: 9px 10px; border-bottom: 1px solid var(--bd-line); color: var(--bd-ink);
+      }
+      .bd-table-wrap tbody tr:last-child td { border-bottom: none; }
+
+      /* 반별 실시간 현황 카드 리스트 */
+      .bd-cls-list { display: flex; flex-direction: column; gap: 9px; max-height: 620px; overflow-y: auto; padding-right: 2px; }
+      .bd-cls-card {
+        border: 1px solid var(--bd-line); border-radius: 13px; background: var(--bd-sub);
+        padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+      }
+      .bd-cls-card:hover { border-color: var(--bd-line-strong); background: var(--bd-bg); }
+      .bd-cls-card.is-selected {
+        background: var(--bd-bg); border-color: var(--bd-solid);
+        box-shadow: 0 0 0 1.5px var(--bd-solid);
+      }
+      .bd-cls-card.has-alert { border-left: 3px solid var(--bd-alert); }
+      .bd-cls-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .bd-cls-name-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      .bd-cls-name {
+        font-size: 13.5px; font-weight: 800; color: var(--bd-ink);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .bd-cls-track {
+        font-size: 10.5px; font-weight: 700; padding: 1.5px 6.5px; border-radius: 999px;
+        background: var(--bd-muted-bg); color: var(--bd-ink-2); flex-shrink: 0;
+      }
+      .bd-cls-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .bd-cls-rate { font-size: 13px; font-weight: 800; color: var(--bd-ink); font-variant-numeric: tabular-nums; }
+      .bd-cls-rate.is-idle { font-size: 11px; font-weight: 700; color: var(--bd-ink-3); }
+      .bd-cls-ratio { font-size: 11.5px; font-weight: 600; color: var(--bd-ink-3); font-variant-numeric: tabular-nums; }
+
+      .bd-cls-bar {
+        display: flex; height: 5px; width: 100%; border-radius: 999px;
+        overflow: hidden; background: rgba(0, 0, 0, 0.08); gap: 1.5px;
+      }
+      .bd-cls-seg { height: 100%; border-radius: 999px; transition: width 0.35s var(--ease); }
+      .bd-cls-seg.p { background: var(--bd-solid); }
+      .bd-cls-seg.l { background: #71717a; }
+      .bd-cls-seg.m { background: #a1a1aa; }
+      .bd-cls-seg.a { background: var(--bd-alert); }
+
+      .bd-cls-foot {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 11.5px; color: var(--bd-ink-3);
+      }
+      .bd-cls-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      .bd-cls-summary.is-alert { color: var(--bd-alert); font-weight: 700; }
+      .bd-cls-foot-r { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .bd-cls-open-btn {
+        border: 1px solid var(--bd-line-strong); background: var(--bd-bg); color: var(--bd-ink-2);
+        height: 22px; padding: 0 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+        cursor: pointer; font-family: inherit;
+      }
+      .bd-cls-open-btn:hover { background: var(--bd-solid); color: var(--bd-solid-ink); border-color: var(--bd-solid); }
+
+      /* Empty / Calm All-Clear State */
+      .bd-empty {
+        padding: 36px 20px; border-radius: 14px; border: 1px dashed var(--bd-line-strong);
+        background: var(--bd-sub); text-align: center; display: flex; flex-direction: column;
+        align-items: center; gap: 7px;
+      }
+      .bd-empty-title { font-size: 14.5px; font-weight: 800; color: var(--bd-ink); }
+      .bd-empty-desc { font-size: 12.5px; color: var(--bd-ink-3); max-width: 380px; line-height: 1.5; }
+
+      /* 자동 순환 페이지네이션 바 */
+      .bd-pager {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bd-line);
+        font-size: 12px; color: var(--bd-ink-3); font-weight: 600;
+      }
+      .bd-pager-dots { display: inline-flex; align-items: center; gap: 6px; }
+      .bd-pager-dot {
+        width: 7px; height: 7px; border-radius: 999px; border: none; padding: 0;
+        background: var(--bd-line-strong); cursor: pointer; transition: width 0.2s ease, background 0.2s ease;
+      }
+      .bd-pager-dot.active { width: 22px; background: var(--bd-solid); }
+
+      /* =====================================================================
+         전광판 풀스크린 모드 (Space-Black Titanium OLED — TV / iPad 전용)
+         ===================================================================== */
+      body.sci-wallboard-active { overflow: hidden; }
+      body.sci-wallboard-active #sciGlobalBar,
+      body.sci-wallboard-active .header-box,
+      body.sci-wallboard-active .att-hero-bar,
+      body.sci-wallboard-active #classQuickStrip { display: none !important; }
+
+      #panelBoard.is-wallboard {
+        --bd-bg: #141417;
+        --bd-sub: #1c1c20;
+        --bd-muted-bg: #242429;
+        --bd-line: rgba(255, 255, 255, 0.10);
+        --bd-line-strong: rgba(255, 255, 255, 0.18);
+        --bd-ink: #f4f4f5;
+        --bd-ink-2: #d4d4d8;
+        --bd-ink-3: #a1a1aa;
+        --bd-solid: #f4f4f5;
+        --bd-solid-ink: #09090b;
+        --bd-alert: #f87171;
+        --bd-alert-soft: rgba(248, 113, 113, 0.14);
+        --bd-alert-bd: rgba(248, 113, 113, 0.36);
+        --bd-live: #34d399;
+        position: fixed; inset: 0; z-index: 9000;
+        margin: 0; border: none; border-radius: 0; box-shadow: none;
+        background: #09090b !important; color: var(--bd-ink) !important;
+        padding: 24px 32px 32px; overflow-y: auto;
+      }
+      #panelBoard.is-wallboard .bd-shell { max-width: 1640px; margin: 0 auto; gap: 20px; }
+      #panelBoard.is-wallboard .bd-title { font-size: 24px; }
+      #panelBoard.is-wallboard .bd-clock { font-size: 16px; }
+      #panelBoard.is-wallboard .bd-live-pill { height: 30px; padding: 0 12px; font-size: 12px; }
+      #panelBoard.is-wallboard .bd-hero-num { font-size: 46px; }
+      #panelBoard.is-wallboard .bd-kpi-val { font-size: 36px; }
+      #panelBoard.is-wallboard .bd-mono-bar,
+      #panelBoard.is-wallboard .bd-cls-bar { background: rgba(255, 255, 255, 0.12); height: 6.5px; }
+      #panelBoard.is-wallboard .bd-stu-name { font-size: 17px; }
+      #panelBoard.is-wallboard .bd-stu-card { padding: 15px 16px; }
+      #panelBoard.is-wallboard .bd-stu-foot,
+      #panelBoard.is-wallboard .bd-cls-open-btn { display: none; }
+      #panelBoard.is-wallboard .bd-cls-list { max-height: none; }
+      #panelBoard.is-wallboard .bd-date-input { color-scheme: dark; }
+
+      @media screen and (max-width: 1080px) {
+        .bd-focus-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .bd-hero-cell { grid-column: 1 / -1; border-right: none; border-bottom: 1px solid var(--bd-line); }
+        .bd-kpi-btn { border-bottom: 1px solid var(--bd-line); }
+        .bd-kpi-btn:nth-child(3), .bd-kpi-btn:nth-child(5) { border-right: none; }
+        .bd-main-grid { grid-template-columns: 1fr; }
+        .bd-cls-list { max-height: 440px; }
+      }
+      @media screen and (max-width: 720px) {
+        .bd-cards-grid { grid-template-columns: 1fr; }
+        .bd-search-input { width: 145px; }
+        .bd-search-input:focus { width: 175px; }
+        #panelBoard { padding: 14px 12px 18px; }
+        #panelBoard.is-wallboard { padding: 14px 14px 24px; }
+      }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205082658">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205084118">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -416,21 +937,141 @@
         </div>
       </div>
 
-      <!-- 페이지 히어로 + 깔끔한 3단 세그먼트 탭 -->
+      <!-- 페이지 히어로 + 깔끔한 4단 세그먼트 탭 -->
       <div class="att-hero-bar">
         <div class="att-hero-left">
           <h2 class="att-hero-title">출석부 · 보강영상</h2>
-          <div class="att-hero-sub" id="headerStatTxt">12월 수강명단 자동 연동</div>
+          <div class="att-hero-sub" id="headerStatTxt">수강명단 자동 연동</div>
         </div>
-        <div class="view-tabs">
-          <button type="button" class="vtab-btn active" id="tabDaily" onclick="switchSubTab('daily')">일일 출결</button>
-          <button type="button" class="vtab-btn" id="tabAbsents" onclick="switchSubTab('absents')">결석 · 보강 영상</button>
-          <button type="button" class="vtab-btn" id="tabMatrix" onclick="switchSubTab('matrix')">기간별 현황</button>
+        <div class="att-hero-right">
+          <div class="view-tabs">
+            <button type="button" class="vtab-btn" id="tabBoard" onclick="switchSubTab('board')"><span class="vtab-live-dot" aria-hidden="true"></span>실시간 전광판</button>
+            <button type="button" class="vtab-btn active" id="tabDaily" onclick="switchSubTab('daily')">일일 출결</button>
+            <button type="button" class="vtab-btn" id="tabAbsents" onclick="switchSubTab('absents')">결석 · 보강 영상</button>
+            <button type="button" class="vtab-btn" id="tabMatrix" onclick="switchSubTab('matrix')">기간별 현황</button>
+          </div>
+          <button type="button" id="btnWallLaunchHero" class="btn-wall-launch" onclick="openBoardWallboardQuick()" title="TV · 아이패드용 다크 전광판 풀스크린 바로 열기">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2.5"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>전광판 모드</span>
+          </button>
         </div>
       </div>
 
       <!-- 12월 반 원클릭 퀵 선택 바 -->
       <div class="class-quick-strip" id="classQuickStrip"></div>
+
+      <!-- 탭 0: 실시간 출석 전광판 (Monochrome + OLED Wallboard) -->
+      <div class="card" id="panelBoard" style="display:none;">
+        <div class="bd-shell">
+          <header class="bd-topbar">
+            <div class="bd-title-group">
+              <div class="bd-title-col">
+                <div class="bd-title-row">
+                  <h3 class="bd-title" id="bdTitleText">출석 현황 전광판</h3>
+                  <span class="bd-live-pill">
+                    <span class="bd-live-dot" aria-hidden="true"></span>
+                    <span>LIVE</span>
+                    <span class="bd-clock" id="bdClock">--:--:--</span>
+                  </span>
+                </div>
+                <div class="bd-meta-line">
+                  <span id="bdSyncTxt">동기화 준비 중</span>
+                  <span>·</span>
+                  <span>30초 자동 갱신</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bd-controls">
+              <div class="bd-date-stepper">
+                <button type="button" class="bd-step-btn" data-bd-act="shift-date" data-delta="-1" title="이전 날짜">‹</button>
+                <input type="date" id="bdDateInput" class="bd-date-input" aria-label="전광판 조회 날짜" />
+                <button type="button" class="bd-step-btn" data-bd-act="shift-date" data-delta="1" title="다음 날짜">›</button>
+                <button type="button" id="bdTodayBtn" class="bd-today-btn is-today" data-bd-act="go-today">오늘</button>
+              </div>
+
+              <div class="bd-seg" role="group" aria-label="전광판 조회 범위">
+                <button type="button" id="bdModeDay" class="bd-seg-btn active" data-bd-act="set-range" data-val="day">당일 실시간</button>
+                <button type="button" id="bdModeWeek" class="bd-seg-btn" data-bd-act="set-range" data-val="week">최근 7일</button>
+              </div>
+
+              <button type="button" class="bd-btn" data-bd-act="copy-summary" title="출석 · 결석 현황을 교무 공유용 텍스트로 복사">
+                <svg class="bd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>요약 복사</span>
+              </button>
+
+              <button type="button" id="bdRefreshBtn" class="bd-btn" data-bd-act="refresh" title="시트 최신 데이터 즉시 새로고침">
+                <svg class="bd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span id="bdRefreshTxt">새로고침</span>
+              </button>
+
+              <button type="button" id="bdAutoCycleBtn" class="bd-btn" style="display:none;" data-bd-act="toggle-cycle" title="전광판 페이지 자동 순환 (12초)">
+                <span id="bdAutoCycleTxt">자동순환</span>
+              </button>
+
+              <button type="button" id="bdWallBtn" class="bd-btn is-solid" data-bd-act="toggle-wallboard" title="TV · 아이패드용 다크 전광판 풀스크린 (ESC 종료)">
+                <svg class="bd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2.5"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span id="bdWallBtnTxt">전광판 모드</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- 1초 핵심 포커스 스트립 -->
+          <div id="bdFocusHost"></div>
+
+          <!-- 최근 출결 기록 날짜 빠른 이동 -->
+          <div id="bdRecentDatesHost" class="bd-recent-strip"></div>
+
+          <!-- 최근 7일 반복 주의 배너 (해당 학생 발생 시만 노출) -->
+          <div id="bdCareHost"></div>
+
+          <!-- 메인 2단: 좌측 학생 스포트라이트 / 우측 반별 실시간 현황 -->
+          <div class="bd-main-grid">
+            <section class="bd-panel" aria-label="출결 이슈 스포트라이트">
+              <div class="bd-panel-head">
+                <div class="bd-panel-title-wrap">
+                  <h4 class="bd-panel-title" id="bdSpotTitle">실시간 출결 현황</h4>
+                  <span class="bd-count-badge" id="bdSpotCount">0건</span>
+                  <span id="bdActiveClsHost"></span>
+                </div>
+                <div class="bd-search-group">
+                  <div class="bd-search-wrap">
+                    <span class="bd-search-ico" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    </span>
+                    <input type="search" id="bdSearchInput" class="bd-search-input" placeholder="이름 · 학교 · 반 · 메모" autocomplete="off" />
+                  </div>
+                  <div class="bd-seg" role="group" aria-label="보기 형식">
+                    <button type="button" id="bdViewCards" class="bd-seg-btn active" data-bd-act="set-view" data-val="cards">카드</button>
+                    <button type="button" id="bdViewTable" class="bd-seg-btn" data-bd-act="set-view" data-val="table">표</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bd-filter-bar">
+                <div class="bd-pills" id="bdStatusPillsHost"></div>
+              </div>
+
+              <div id="bdSpotBody"></div>
+              <div id="bdPagerHost"></div>
+            </section>
+
+            <aside class="bd-panel" aria-label="반별 실시간 출석 현황">
+              <div class="bd-panel-head">
+                <div class="bd-panel-title-wrap">
+                  <h4 class="bd-panel-title">반별 실시간 현황</h4>
+                  <span class="bd-count-badge" id="bdClsCount">0개 반</span>
+                </div>
+                <div class="bd-seg" role="group" aria-label="반 표시 범위">
+                  <button type="button" id="bdClsScopeAll" class="bd-seg-btn active" data-bd-act="set-cls-scope" data-val="all">전체 반</button>
+                  <button type="button" id="bdClsScopeChecked" class="bd-seg-btn" data-bd-act="set-cls-scope" data-val="checked">체크 반</button>
+                </div>
+              </div>
+              <div class="bd-cls-list" id="bdClsListHost"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
 
       <!-- 탭 1: 날짜별 출석 체크 · 보강 영상 등록 -->
       <div class="card" id="panelDaily">
@@ -598,7 +1239,7 @@
       }
       function escHtml_(s) {
         return String(s === undefined || s === null ? "" : s)
-          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       }
       function normKey_(s) { return String(s || "").replace(/\s+/g, "").trim().toLowerCase(); }
       function isVidEligible_(st) { return /(결석|조퇴|보강|영상)/.test(String(st || "")); }
@@ -727,6 +1368,12 @@
             if (!document.getElementById("inpDate").value) {
               document.getElementById("inpDate").value = todayDateStr;
             }
+            if (!boardState.date) {
+              boardState.date = todayDateStr;
+              const bdInp = document.getElementById("bdDateInput");
+              if (bdInp) bdInp.value = todayDateStr;
+            }
+            boardState.lastSyncText = formatTimeNow_();
             activeClassName = "";
             activeDateStr = "";
             hasUnsavedChanges = false;
@@ -735,6 +1382,12 @@
             onClassOrDateChange();
             renderAbsentsList();
             renderMatrixTable();
+            if (!boardBootHandled_) {
+              boardBootHandled_ = true;
+              applyInitialBoardRoute_();
+            } else {
+              renderAttendanceBoard_();
+            }
             setAutoSaveUi_("saved", "자동 저장 준비됨");
             hideHud(true);
           })
@@ -758,6 +1411,8 @@
 
       function doTeacherLogout() {
         if (hasUnsavedChanges) flushDirtyNow_();
+        if (boardState.wallboard) setBoardWallboard_(false);
+        stopBoardTimers_();
         const oldTok = teacherPwSession;
         teacherPwSession = "";
         clearTeacherAuth_();
@@ -779,15 +1434,29 @@
 
       function switchSubTab(t) {
         if (hasUnsavedChanges) flushDirtyNow_();
+        if (t !== "board" && boardState.wallboard) setBoardWallboard_(false);
         currentSubTab = t;
-        ["daily", "absents", "matrix"].forEach(function(k) {
+        ["board", "daily", "absents", "matrix"].forEach(function(k) {
           const cap = k.charAt(0).toUpperCase() + k.slice(1);
-          document.getElementById("tab" + cap).classList.toggle("active", t === k);
-          document.getElementById("panel" + cap).style.display = (t === k) ? "block" : "none";
+          const tabEl = document.getElementById("tab" + cap);
+          const panEl = document.getElementById("panel" + cap);
+          if (tabEl) tabEl.classList.toggle("active", t === k);
+          if (panEl) panEl.style.display = (t === k) ? "block" : "none";
         });
+        const qStrip = document.getElementById("classQuickStrip");
+        if (qStrip) qStrip.style.display = (t === "board") ? "none" : "flex";
+        const heroWallBtn = document.getElementById("btnWallLaunchHero");
+        if (heroWallBtn) heroWallBtn.style.display = (t === "board") ? "none" : "inline-flex";
+        syncBoardUrlAndGlobalNav_(t);
         renderClassQuickStrip_();
-        if (t === "absents") renderAbsentsList();
-        else if (t === "matrix") renderMatrixTable();
+        if (t === "board") {
+          startBoardTimers_();
+          renderAttendanceBoard_();
+        } else {
+          stopBoardTimers_();
+          if (t === "absents") renderAbsentsList();
+          else if (t === "matrix") renderMatrixTable();
+        }
       }
 
       function renderClassQuickStrip_() {
@@ -887,13 +1556,13 @@
         onClassOrDateChange();
       }
 
-      function jumpToClassAndDate(cls, dStr) {
+      function jumpToClassAndDate(cls, dStr, openVid) {
         if (hasUnsavedChanges) flushDirtyNow_();
         document.getElementById("selClass").value = cls;
         document.getElementById("inpDate").value = dStr;
         switchSubTab("daily");
         onClassOrDateChange();
-        toggleVideoPanel(true);
+        toggleVideoPanel(openVid !== false);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
@@ -1107,6 +1776,7 @@
 
         updateHeaderStats_();
         renderRecentDateChips_(activeClassName || snap.className, activeDateStr || snap.date);
+        if (currentSubTab === "board") renderAttendanceBoard_();
       }
 
       function markDirtyAndScheduleAutoSave_(delayMs) {
@@ -1331,6 +2001,1060 @@
         html += "</tbody></table>";
         document.getElementById("matrixTableWrap").innerHTML = html;
       }
+
+      // =========================================================================
+      // 실시간 출석 전광판 클라이언트 엔진 (Calm Monochrome + Space-Black Wallboard)
+      // =========================================================================
+      let boardBootHandled_ = false;
+      const boardState = {
+        date: "",
+        rangeMode: "day",        // day | week
+        statusFilter: "ISSUE",   // ISSUE | absent | late_early | makeup | unchecked | vid_missing | all
+        selectedClass: "",
+        clsScope: "all",         // all | checked
+        query: "",
+        viewType: "cards",       // cards | table
+        wallboard: false,
+        autoCycle: false,
+        page: 0,
+        polling: false,
+        lastSyncText: "",
+        prevIssueKeys: null,
+        newFlashKeys: {},
+        clockTimer: null,
+        pollTimer: null,
+        cycleTimer: null,
+        lastRenderedRows: [],
+        lastSummarySnap: null
+      };
+
+      function shiftIsoDate_(iso, deltaDays) {
+        const m = String(iso || todayDateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const base = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+        base.setDate(base.getDate() + (Number(deltaDays) || 0));
+        return base.getFullYear() + "-" + String(base.getMonth() + 1).padStart(2, "0") + "-" + String(base.getDate()).padStart(2, "0");
+      }
+
+      function formatKoreanDateLabel_(iso) {
+        const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return String(iso || "");
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        const dow = ["일", "월", "화", "수", "목", "금", "토"][dt.getDay()] || "";
+        return m[1] + "." + m[2] + "." + m[3] + " (" + dow + ")";
+      }
+
+      function syncBoardUrlAndGlobalNav_(tabName) {
+        try {
+          if (window.location && /\/att(\/|$)/i.test(window.location.pathname || "")) {
+            const url = new URL(window.location.href);
+            if (tabName === "board") url.searchParams.set("tab", "board");
+            else {
+              url.searchParams.delete("tab");
+              url.searchParams.delete("wall");
+            }
+            if (url.toString() !== window.location.href) {
+              history.replaceState(null, "", url.pathname + url.search + url.hash);
+            }
+          }
+          const bar = document.getElementById("sciGlobalBar");
+          if (bar) {
+            bar.querySelectorAll(".sci-gb-link").forEach(function(a) {
+              const href = a.getAttribute("href") || "";
+              if (href === "/att/" || href === "/att/?tab=board") {
+                const isBoardLink = href.indexOf("tab=board") !== -1;
+                a.classList.toggle("active", tabName === "board" ? isBoardLink : !isBoardLink);
+              }
+            });
+          }
+        } catch (_) {}
+      }
+
+      function applyInitialBoardRoute_() {
+        let tab = "";
+        let wall = "";
+        try {
+          const sp = new URLSearchParams(window.location.search || "");
+          tab = String(sp.get("tab") || "").toLowerCase();
+          wall = String(sp.get("wall") || "");
+        } catch (_) {}
+        if (tab === "board" || wall === "1") {
+          switchSubTab("board");
+          if (wall === "1") setBoardWallboard_(true);
+        } else {
+          renderAttendanceBoard_();
+        }
+      }
+
+      function openBoardWallboardQuick() {
+        if (currentSubTab !== "board") switchSubTab("board");
+        setBoardWallboard_(true);
+      }
+
+      function setBoardWallboard_(on) {
+        const next = !!on;
+        boardState.wallboard = next;
+        const panel = document.getElementById("panelBoard");
+        if (panel) panel.classList.toggle("is-wallboard", next);
+        if (document.body) document.body.classList.toggle("sci-wallboard-active", next);
+
+        const wallBtn = document.getElementById("bdWallBtn");
+        const wallTxt = document.getElementById("bdWallBtnTxt");
+        const cycBtn = document.getElementById("bdAutoCycleBtn");
+        if (wallBtn) wallBtn.classList.toggle("is-active", next);
+        if (wallTxt) wallTxt.textContent = next ? "전광판 종료 (ESC)" : "전광판 모드";
+        if (cycBtn) cycBtn.style.display = next ? "inline-flex" : "none";
+
+        if (!next && boardState.autoCycle) {
+          boardState.autoCycle = false;
+          clearInterval(boardState.cycleTimer);
+          boardState.cycleTimer = null;
+          if (cycBtn) cycBtn.classList.remove("is-active");
+        }
+        boardState.page = 0;
+        renderAttendanceBoard_();
+      }
+
+      function toggleBoardAutoCycle_() {
+        boardState.autoCycle = !boardState.autoCycle;
+        const btn = document.getElementById("bdAutoCycleBtn");
+        const txt = document.getElementById("bdAutoCycleTxt");
+        if (btn) btn.classList.toggle("is-active", boardState.autoCycle);
+        if (txt) txt.textContent = boardState.autoCycle ? "자동순환 ON" : "자동순환";
+        clearInterval(boardState.cycleTimer);
+        boardState.cycleTimer = null;
+        if (boardState.autoCycle) {
+          boardState.cycleTimer = setInterval(function() {
+            if (!boardState.wallboard || currentSubTab !== "board") return;
+            const perPage = 8;
+            const totalPages = Math.max(1, Math.ceil((boardState.lastRenderedRows || []).length / perPage));
+            if (totalPages <= 1) return;
+            boardState.page = (boardState.page + 1) % totalPages;
+            renderAttendanceBoard_();
+          }, 12000);
+        }
+        renderAttendanceBoard_();
+      }
+
+      function updateBoardClock_() {
+        const el = document.getElementById("bdClock");
+        if (el) el.textContent = formatTimeNow_();
+      }
+
+      function startBoardTimers_() {
+        updateBoardClock_();
+        clearInterval(boardState.clockTimer);
+        boardState.clockTimer = setInterval(updateBoardClock_, 1000);
+        clearInterval(boardState.pollTimer);
+        boardState.pollTimer = setInterval(function() {
+          if (currentSubTab !== "board" || document.hidden || !teacherPwSession) return;
+          if (hasUnsavedChanges || saveInFlight || saveQueue.length > 0) return;
+          refreshBoardSilently_(false);
+        }, 30000);
+      }
+
+      function stopBoardTimers_() {
+        clearInterval(boardState.clockTimer); boardState.clockTimer = null;
+        clearInterval(boardState.pollTimer); boardState.pollTimer = null;
+        clearInterval(boardState.cycleTimer); boardState.cycleTimer = null;
+      }
+
+      function refreshBoardSilently_(manual) {
+        if (boardState.polling || !teacherPwSession) return;
+        boardState.polling = true;
+        const btn = document.getElementById("bdRefreshBtn");
+        const txt = document.getElementById("bdRefreshTxt");
+        if (btn) btn.classList.add("is-spinning");
+        if (txt && manual) txt.textContent = "갱신 중...";
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            boardState.polling = false;
+            if (btn) btn.classList.remove("is-spinning");
+            if (txt) txt.textContent = "새로고침";
+            if (!res || !res.success) {
+              if (res && res.authError) doTeacherLogout();
+              return;
+            }
+            const prevKeys = boardState.prevIssueKeys;
+            attClasses = Array.isArray(res.classes) ? res.classes : [];
+            allAttendance = Array.isArray(res.attendanceRecords) ? res.attendanceRecords : [];
+            allVideos = Array.isArray(res.videoRecords) ? res.videoRecords : [];
+            todayDateStr = res.today || todayDateStr;
+            boardState.lastSyncText = formatTimeNow_();
+
+            // 신규 결석·지각·조퇴 발생 감지
+            const targetDate = boardState.date || todayDateStr;
+            const curIssueKeys = {};
+            const newlyAdded = [];
+            allAttendance.forEach(function(r) {
+              if (r.date !== targetDate) return;
+              if (r.status === "결석" || r.status === "지각" || r.status === "조퇴") {
+                const k = r.date + "|" + normKey_(r.className) + "|" + r.erp + "|" + r.status;
+                curIssueKeys[k] = true;
+                if (prevKeys && !prevKeys[k]) newlyAdded.push(r);
+              }
+            });
+            boardState.prevIssueKeys = curIssueKeys;
+            if (newlyAdded.length) {
+              newlyAdded.forEach(function(r) {
+                boardState.newFlashKeys[r.date + "|" + normKey_(r.className) + "|" + r.erp] = Date.now();
+              });
+              showBoardToast_("신규 출결 업데이트: " + newlyAdded.slice(0, 3).map(function(x) { return x.name + "(" + x.status + ")"; }).join(", "));
+            }
+
+            populateClassSelectors_();
+            updateHeaderStats_();
+            renderAttendanceBoard_();
+          })
+          .withFailureHandler(function() {
+            boardState.polling = false;
+            if (btn) btn.classList.remove("is-spinning");
+            if (txt) txt.textContent = "새로고침";
+          })
+          .getScienceAttendanceBundle(teacherPwSession, true);
+      }
+
+      function showBoardToast_(msg) {
+        try {
+          if (window.__SCI_UI__ && typeof window.__SCI_UI__.showToast === "function") {
+            window.__SCI_UI__.showToast(msg);
+            return;
+          }
+          let el = document.getElementById("sciToast");
+          if (!el) {
+            el = document.createElement("div");
+            el.id = "sciToast";
+            el.className = "sci-toast no-print";
+            el.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;font-weight:600;z-index:9999;box-shadow:0 12px 30px rgba(0,0,0,0.28);";
+            document.body.appendChild(el);
+          }
+          el.textContent = String(msg || "");
+          el.classList.add("is-show");
+          el.style.display = "block";
+          clearTimeout(el._tid);
+          el._tid = setTimeout(function() {
+            el.classList.remove("is-show");
+            if (!el.classList.contains("sci-toast")) el.style.display = "none";
+          }, 3000);
+        } catch (_) {}
+      }
+
+      function computeBoardDataset_() {
+        const targetDate = boardState.date || todayDateStr || new Date().toISOString().slice(0, 10);
+        const isWeek = boardState.rangeMode === "week";
+        const startDate = isWeek ? shiftIsoDate_(targetDate, -6) : targetDate;
+
+        const vidMap = {};
+        allVideos.forEach(function(v) {
+          vidMap[v.date + "|" + normKey_(v.className)] = v;
+        });
+
+        const recordedDates = [...new Set(allAttendance.map(function(r) { return r.date; }).filter(Boolean))].sort().reverse();
+        const latestRecordedDate = recordedDates[0] || "";
+
+        const clsSummaries = [];
+        const allRows = [];
+        const careCountMap = {};
+
+        let totalEnrolled = 0;
+        let totalChecked = 0;
+        let totalPresent = 0;
+        let totalLate = 0;
+        let totalEarly = 0;
+        let totalAbsent = 0;
+        let totalMakeup = 0;
+        let totalUnchecked = 0;
+        let totalVidMissing = 0;
+        let checkedClassCnt = 0;
+
+        if (!isWeek) {
+          // 당일 실시간 집계: 전체 재원 명단 기준으로 미체크까지 정확히 집계
+          const recByClsErp = {};
+          const extraByCls = {};
+          allAttendance.forEach(function(r) {
+            if (r.date !== targetDate) return;
+            const cKey = normKey_(r.className);
+            recByClsErp[cKey + "|" + r.erp] = r;
+            if (!extraByCls[cKey]) extraByCls[cKey] = [];
+            extraByCls[cKey].push(r);
+          });
+
+          attClasses.forEach(function(c) {
+            const cKey = normKey_(c.className);
+            const vRec = vidMap[targetDate + "|" + cKey] || null;
+            const clsVidCnt = (vRec && vRec.videoUrls) ? vRec.videoUrls.length : 0;
+            const seen = {};
+            const roster = [];
+
+            (c.students || []).forEach(function(st) {
+              seen[st.erp] = true;
+              const hit = recByClsErp[cKey + "|" + st.erp] || null;
+              roster.push({
+                date: targetDate, className: c.className, gyeyeol: c.gyeyeol || "",
+                erp: st.erp, name: st.name, school: st.school || "", grade: st.grade || "",
+                status: hit ? (hit.status || "") : "",
+                note: hit ? (hit.note || "") : "",
+                personalVideoUrls: hit && hit.personalVideoUrls ? hit.personalVideoUrls : [],
+                updatedAt: hit ? (hit.updatedAt || "") : ""
+              });
+            });
+            (extraByCls[cKey] || []).forEach(function(hit) {
+              if (seen[hit.erp]) return;
+              seen[hit.erp] = true;
+              roster.push({
+                date: targetDate, className: c.className, gyeyeol: c.gyeyeol || "",
+                erp: hit.erp, name: hit.name, school: hit.school || "", grade: hit.grade || "",
+                status: hit.status || "", note: hit.note || "",
+                personalVideoUrls: hit.personalVideoUrls || [],
+                updatedAt: hit.updatedAt || ""
+              });
+            });
+
+            let p = 0, l = 0, e = 0, a = 0, m = 0, u = 0, vMiss = 0;
+            const alertNames = [];
+            roster.forEach(function(row) {
+              const st = row.status;
+              const vidEligible = isVidEligible_(st);
+              const totalVids = clsVidCnt + (row.personalVideoUrls ? row.personalVideoUrls.length : 0);
+              const missingVid = vidEligible && totalVids === 0;
+              row.topic = vRec ? (vRec.topic || "") : "";
+              row.homework = vRec ? (vRec.homework || "") : "";
+              row.vidCount = totalVids;
+              row.vidEligible = vidEligible;
+              row.vidMissing = missingVid;
+
+              if (st === "출석") p++;
+              else if (st === "지각") { l++; alertNames.push(row.name + "(지)"); }
+              else if (st === "조퇴") { e++; alertNames.push(row.name + "(조)"); }
+              else if (st === "결석") { a++; alertNames.push(row.name + "(결)"); }
+              else if (st === "영상보강" || st === "보강완료") m++;
+              else u++;
+              if (missingVid) vMiss++;
+              allRows.push(row);
+            });
+
+            const enrolled = roster.length;
+            const checked = p + l + e + a + m;
+            if (checked > 0) checkedClassCnt++;
+
+            totalEnrolled += enrolled;
+            totalChecked += checked;
+            totalPresent += p;
+            totalLate += l;
+            totalEarly += e;
+            totalAbsent += a;
+            totalMakeup += m;
+            totalUnchecked += u;
+            totalVidMissing += vMiss;
+
+            clsSummaries.push({
+              className: c.className,
+              gyeyeol: c.gyeyeol || "",
+              enrolled: enrolled,
+              checked: checked,
+              present: p, late: l, early: e, absent: a, makeup: m, unchecked: u,
+              rate: checked > 0 ? Math.round(((p + l) / checked) * 100) : null,
+              clsVidCnt: clsVidCnt,
+              vidMissing: vMiss,
+              alertNames: alertNames,
+              topic: vRec ? (vRec.topic || "") : "",
+              sessions: checked > 0 ? 1 : 0
+            });
+          });
+        } else {
+          // 최근 7일 누적 집계
+          const clsBucket = {};
+          attClasses.forEach(function(c) {
+            const cKey = normKey_(c.className);
+            totalEnrolled += (c.students || []).length;
+            clsBucket[cKey] = {
+              className: c.className, gyeyeol: c.gyeyeol || "",
+              enrolled: (c.students || []).length,
+              checked: 0, present: 0, late: 0, early: 0, absent: 0, makeup: 0, unchecked: 0,
+              vidMissing: 0, alertNames: [], dateSet: {}, clsVidCnt: 0, topic: ""
+            };
+          });
+
+          allAttendance.forEach(function(r) {
+            if (!r.date || r.date < startDate || r.date > targetDate) return;
+            const cKey = normKey_(r.className);
+            if (!clsBucket[cKey]) {
+              clsBucket[cKey] = {
+                className: r.className, gyeyeol: "", enrolled: 0,
+                checked: 0, present: 0, late: 0, early: 0, absent: 0, makeup: 0, unchecked: 0,
+                vidMissing: 0, alertNames: [], dateSet: {}, clsVidCnt: 0, topic: ""
+              };
+            }
+            const b = clsBucket[cKey];
+            const vRec = vidMap[r.date + "|" + cKey] || null;
+            const clsVidCnt = (vRec && vRec.videoUrls) ? vRec.videoUrls.length : 0;
+            const totalVids = clsVidCnt + (r.personalVideoUrls ? r.personalVideoUrls.length : 0);
+            const vidEligible = isVidEligible_(r.status);
+            const missingVid = vidEligible && totalVids === 0;
+
+            b.dateSet[r.date] = true;
+            b.checked++;
+            totalChecked++;
+            if (clsVidCnt > 0) b.clsVidCnt++;
+            if (r.status === "출석") { b.present++; totalPresent++; }
+            else if (r.status === "지각") { b.late++; totalLate++; b.alertNames.push(r.name); }
+            else if (r.status === "조퇴") { b.early++; totalEarly++; b.alertNames.push(r.name); }
+            else if (r.status === "결석") { b.absent++; totalAbsent++; b.alertNames.push(r.name); }
+            else if (r.status === "영상보강" || r.status === "보강완료") { b.makeup++; totalMakeup++; }
+            if (missingVid) { b.vidMissing++; totalVidMissing++; }
+
+            if (r.status === "결석" || r.status === "지각" || r.status === "조퇴") {
+              const sKey = r.erp || (r.name + "|" + r.className);
+              if (!careCountMap[sKey]) careCountMap[sKey] = { name: r.name, className: r.className, count: 0, absCount: 0 };
+              careCountMap[sKey].count++;
+              if (r.status === "결석") careCountMap[sKey].absCount++;
+            }
+
+            allRows.push({
+              date: r.date, className: r.className, gyeyeol: b.gyeyeol || "",
+              erp: r.erp, name: r.name, school: r.school || "", grade: r.grade || "",
+              status: r.status || "", note: r.note || "",
+              personalVideoUrls: r.personalVideoUrls || [],
+              topic: vRec ? (vRec.topic || "") : "",
+              homework: vRec ? (vRec.homework || "") : "",
+              vidCount: totalVids, vidEligible: vidEligible, vidMissing: missingVid,
+              updatedAt: r.updatedAt || ""
+            });
+          });
+
+          Object.keys(clsBucket).forEach(function(k) {
+            const b = clsBucket[k];
+            const sessions = Object.keys(b.dateSet).length;
+            if (b.checked > 0) checkedClassCnt++;
+            clsSummaries.push({
+              className: b.className, gyeyeol: b.gyeyeol,
+              enrolled: b.enrolled, checked: b.checked,
+              present: b.present, late: b.late, early: b.early, absent: b.absent, makeup: b.makeup, unchecked: 0,
+              rate: b.checked > 0 ? Math.round(((b.present + b.late) / b.checked) * 100) : null,
+              clsVidCnt: b.clsVidCnt, vidMissing: b.vidMissing,
+              alertNames: [...new Set(b.alertNames)],
+              topic: "", sessions: sessions
+            });
+          });
+        }
+
+        // 반 정렬: 결석/미등록 이슈 있는 반 우선 -> 체크 완료 반 -> 미체크 반
+        clsSummaries.sort(function(a, b) {
+          const aAlert = (a.absent + a.vidMissing) > 0 ? 0 : (a.checked > 0 ? 1 : 2);
+          const bAlert = (b.absent + b.vidMissing) > 0 ? 0 : (b.checked > 0 ? 1 : 2);
+          if (aAlert !== bAlert) return aAlert - bAlert;
+          if (b.absent !== a.absent) return b.absent - a.absent;
+          return String(a.className).localeCompare(String(b.className), "ko");
+        });
+
+        const careList = Object.keys(careCountMap).map(function(k) { return careCountMap[k]; })
+          .filter(function(it) { return it.count >= 2; })
+          .sort(function(a, b) { return b.absCount - a.absCount || b.count - a.count; });
+
+        // 현재 날짜 최초 이슈 키 스냅샷 초기화
+        if (!isWeek && boardState.prevIssueKeys === null) {
+          const snapKeys = {};
+          allRows.forEach(function(r) {
+            if (r.status === "결석" || r.status === "지각" || r.status === "조퇴") {
+              snapKeys[r.date + "|" + normKey_(r.className) + "|" + r.erp + "|" + r.status] = true;
+            }
+          });
+          boardState.prevIssueKeys = snapKeys;
+        }
+
+        return {
+          targetDate: targetDate,
+          startDate: startDate,
+          isWeek: isWeek,
+          recordedDates: recordedDates.slice(0, 6),
+          latestRecordedDate: latestRecordedDate,
+          totalEnrolled: totalEnrolled,
+          totalChecked: totalChecked,
+          totalPresent: totalPresent,
+          totalLate: totalLate,
+          totalEarly: totalEarly,
+          totalAbsent: totalAbsent,
+          totalMakeup: totalMakeup,
+          totalUnchecked: totalUnchecked,
+          totalVidMissing: totalVidMissing,
+          checkedClassCnt: checkedClassCnt,
+          totalClassCnt: clsSummaries.length,
+          overallRate: totalChecked > 0 ? Math.round(((totalPresent + totalLate) / totalChecked) * 100) : null,
+          clsSummaries: clsSummaries,
+          allRows: allRows,
+          careList: careList
+        };
+      }
+
+      function renderAttendanceBoard_() {
+        const focusHost = document.getElementById("bdFocusHost");
+        if (!focusHost) return;
+        const ds = computeBoardDataset_();
+        boardState.lastSummarySnap = ds;
+
+        // 헤더 상태 동기화
+        const bdInp = document.getElementById("bdDateInput");
+        if (bdInp && bdInp.value !== ds.targetDate) bdInp.value = ds.targetDate;
+        const todayBtn = document.getElementById("bdTodayBtn");
+        if (todayBtn) todayBtn.classList.toggle("is-today", ds.targetDate === todayDateStr);
+        const modeDay = document.getElementById("bdModeDay");
+        const modeWeek = document.getElementById("bdModeWeek");
+        if (modeDay) modeDay.classList.toggle("active", !ds.isWeek);
+        if (modeWeek) modeWeek.classList.toggle("active", ds.isWeek);
+        const syncEl = document.getElementById("bdSyncTxt");
+        if (syncEl) {
+          syncEl.textContent = (ds.isWeek ? (ds.startDate + " ~ " + ds.targetDate) : formatKoreanDateLabel_(ds.targetDate)) +
+            (boardState.lastSyncText ? (" · 동기화 " + boardState.lastSyncText) : "");
+        }
+
+        // 1) 1-Second Executive Focus Strip
+        const lateEarly = ds.totalLate + ds.totalEarly;
+        const heroLabel = ds.isWeek ? ("최근 7일 평균 출석률") : (formatKoreanDateLabel_(ds.targetDate) + " 출석률");
+        const heroBig = ds.overallRate !== null
+          ? ("<span class=\"bd-hero-num\">" + ds.overallRate + "%</span><span class=\"bd-hero-chip\">출석 " + (ds.totalPresent + ds.totalLate) + " / 체크 " + ds.totalChecked + "명</span>")
+          : ("<span class=\"bd-hero-num is-idle\">체크 대기</span><span class=\"bd-hero-chip\">재원 " + ds.totalEnrolled + "명</span>");
+        const barPct = ds.overallRate !== null ? ds.overallRate : 0;
+        const jumpLatestHtml = (!ds.isWeek && ds.totalChecked === 0 && ds.latestRecordedDate && ds.latestRecordedDate !== ds.targetDate)
+          ? ("<button type=\"button\" class=\"bd-latest-jump\" data-bd-act=\"pick-date\" data-date=\"" + escHtml_(ds.latestRecordedDate) + "\">최근 기록 " + escHtml_(ds.latestRecordedDate) + " 보기 →</button>")
+          : "";
+
+        const kpi4Key = ds.isWeek ? "vid_missing" : "unchecked";
+        const kpi4Label = ds.isWeek ? "04 영상 미등록" : "04 미체크";
+        const kpi4Val = ds.isWeek ? ds.totalVidMissing : ds.totalUnchecked;
+        const kpi4Sub = ds.isWeek
+          ? (ds.totalVidMissing > 0 ? "보강 링크 등록 필요" : "보강 영상 모두 등록됨")
+          : ("체크 진행 " + ds.checkedClassCnt + " / " + ds.totalClassCnt + "개 반");
+        const kpi4Alert = ds.isWeek && ds.totalVidMissing > 0;
+
+        focusHost.innerHTML =
+          "<div class=\"bd-focus-strip\">" +
+            "<div class=\"bd-hero-cell\">" +
+              "<div class=\"bd-eyebrow\"><span>" + escHtml_(heroLabel) + "</span></div>" +
+              "<div class=\"bd-hero-main\">" + heroBig + "</div>" +
+              "<div class=\"bd-mono-bar\"><i style=\"width:" + barPct + "%;\"></i></div>" +
+              "<div class=\"bd-hero-sub\">" +
+                "<span>운영 " + ds.totalClassCnt + "개 반 · 재원 " + ds.totalEnrolled + "명</span>" +
+                jumpLatestHtml +
+              "</div>" +
+            "</div>" +
+
+            "<button type=\"button\" class=\"bd-kpi-btn" + (boardState.statusFilter === "absent" ? " is-active" : "") + "\" data-bd-act=\"kpi-filter\" data-val=\"absent\">" +
+              "<div class=\"bd-kpi-lbl\"><span class=\"bd-kpi-dot" + (ds.totalAbsent > 0 ? " is-alert" : "") + "\"></span>01 결석</div>" +
+              "<div class=\"bd-kpi-val" + (ds.totalAbsent > 0 ? " is-alert" : " is-muted") + "\">" + ds.totalAbsent + "<small style=\"font-size:13px; font-weight:700; margin-left:2px;\">명</small></div>" +
+              "<div class=\"bd-kpi-sub" + (ds.totalAbsent > 0 ? " is-alert" : "") + "\">" + (ds.totalAbsent > 0 ? "보강 영상 공개 대상" : "결석 학생 없음") + "</div>" +
+            "</button>" +
+
+            "<button type=\"button\" class=\"bd-kpi-btn" + (boardState.statusFilter === "late_early" ? " is-active" : "") + "\" data-bd-act=\"kpi-filter\" data-val=\"late_early\">" +
+              "<div class=\"bd-kpi-lbl\"><span class=\"bd-kpi-dot" + (lateEarly > 0 ? " is-ink" : "") + "\"></span>02 지각 · 조퇴</div>" +
+              "<div class=\"bd-kpi-val" + (lateEarly > 0 ? "" : " is-muted") + "\">" + lateEarly + "<small style=\"font-size:13px; font-weight:700; margin-left:2px;\">명</small></div>" +
+              "<div class=\"bd-kpi-sub\">지각 " + ds.totalLate + " · 조퇴 " + ds.totalEarly + "</div>" +
+            "</button>" +
+
+            "<button type=\"button\" class=\"bd-kpi-btn" + (boardState.statusFilter === "makeup" ? " is-active" : "") + "\" data-bd-act=\"kpi-filter\" data-val=\"makeup\">" +
+              "<div class=\"bd-kpi-lbl\"><span class=\"bd-kpi-dot" + (ds.totalVidMissing > 0 ? " is-alert" : (ds.totalMakeup > 0 ? " is-ink" : "")) + "\"></span>03 보강 · 영상</div>" +
+              "<div class=\"bd-kpi-val" + (ds.totalMakeup > 0 ? "" : " is-muted") + "\">" + ds.totalMakeup + "<small style=\"font-size:13px; font-weight:700; margin-left:2px;\">명</small></div>" +
+              "<div class=\"bd-kpi-sub" + (ds.totalVidMissing > 0 ? " is-alert" : "") + "\">" + (ds.totalVidMissing > 0 ? ("영상 미등록 " + ds.totalVidMissing + "건") : "영상 미등록 0건") + "</div>" +
+            "</button>" +
+
+            "<button type=\"button\" class=\"bd-kpi-btn" + (boardState.statusFilter === kpi4Key ? " is-active" : "") + "\" data-bd-act=\"kpi-filter\" data-val=\"" + kpi4Key + "\">" +
+              "<div class=\"bd-kpi-lbl\"><span class=\"bd-kpi-dot" + (kpi4Alert ? " is-alert" : "") + "\"></span>" + escHtml_(kpi4Label) + "</div>" +
+              "<div class=\"bd-kpi-val" + (kpi4Alert ? " is-alert" : (kpi4Val === 0 ? " is-muted" : "")) + "\">" + kpi4Val + "<small style=\"font-size:13px; font-weight:700; margin-left:2px;\">" + (ds.isWeek ? "건" : "명") + "</small></div>" +
+              "<div class=\"bd-kpi-sub" + (kpi4Alert ? " is-alert" : "") + "\">" + escHtml_(kpi4Sub) + "</div>" +
+            "</button>" +
+          "</div>";
+
+        // 2) 최근 수업일 빠른 이동 스트립
+        const recHost = document.getElementById("bdRecentDatesHost");
+        if (recHost) {
+          if (ds.recordedDates.length && !ds.isWeek) {
+            recHost.style.display = "flex";
+            recHost.innerHTML = "<span>최근 출결일:</span>" +
+              ds.recordedDates.map(function(d) {
+                const act = d === ds.targetDate ? " active" : "";
+                return "<button type=\"button\" class=\"bd-rdate-btn" + act + "\" data-bd-act=\"pick-date\" data-date=\"" + escHtml_(d) + "\">" + escHtml_(formatKoreanDateLabel_(d)) + "</button>";
+              }).join("");
+          } else {
+            recHost.style.display = "none";
+            recHost.innerHTML = "";
+          }
+        }
+
+        // 3) 최근 7일 집중 케어 배너
+        const careHost = document.getElementById("bdCareHost");
+        if (careHost) {
+          if (ds.isWeek && ds.careList.length) {
+            careHost.innerHTML =
+              "<div class=\"bd-care-banner\">" +
+                "<div class=\"bd-care-left\">" +
+                  "<span class=\"bd-care-tag\">7일 반복 주의</span>" +
+                  "<strong>최근 7일간 결석·지각·조퇴 2회 이상 학생</strong>" +
+                "</div>" +
+                "<div class=\"bd-care-chips\">" +
+                  ds.careList.slice(0, 8).map(function(it) {
+                    return "<button type=\"button\" class=\"bd-care-chip\" data-bd-act=\"search-name\" data-name=\"" + escHtml_(it.name) + "\">" + escHtml_(it.name) + " (" + it.count + "회)</button>";
+                  }).join("") +
+                "</div>" +
+              "</div>";
+          } else {
+            careHost.innerHTML = "";
+          }
+        }
+
+        // 4) 스포트라이트 필터링
+        const clsFilterKey = boardState.selectedClass ? normKey_(boardState.selectedClass) : "";
+        const qNorm = String(boardState.query || "").trim().toLowerCase();
+        const baseRows = ds.allRows.filter(function(r) {
+          if (clsFilterKey && normKey_(r.className) !== clsFilterKey) return false;
+          if (qNorm) {
+            const hay = (r.name + " " + r.school + " " + r.grade + " " + r.className + " " + r.note + " " + r.status).toLowerCase();
+            if (hay.indexOf(qNorm) === -1) return false;
+          }
+          return true;
+        });
+
+        const cnts = { ISSUE: 0, absent: 0, late_early: 0, makeup: 0, unchecked: 0, vid_missing: 0, all: baseRows.length };
+        baseRows.forEach(function(r) {
+          if (r.status === "결석") { cnts.absent++; cnts.ISSUE++; }
+          else if (r.status === "지각" || r.status === "조퇴") { cnts.late_early++; cnts.ISSUE++; }
+          else if (r.status === "영상보강" || r.status === "보강완료") cnts.makeup++;
+          else if (!r.status) cnts.unchecked++;
+          if (r.vidMissing) cnts.vid_missing++;
+        });
+
+        const filterDefs = [
+          { key: "ISSUE", label: "결·지·조 이슈", cnt: cnts.ISSUE, alert: cnts.ISSUE > 0 },
+          { key: "absent", label: "결석", cnt: cnts.absent, alert: cnts.absent > 0 },
+          { key: "late_early", label: "지각·조퇴", cnt: cnts.late_early, alert: false },
+          { key: "makeup", label: "보강·영상", cnt: cnts.makeup, alert: false },
+          { key: "vid_missing", label: "영상 미등록", cnt: cnts.vid_missing, alert: cnts.vid_missing > 0 }
+        ];
+        if (!ds.isWeek) filterDefs.push({ key: "unchecked", label: "미체크", cnt: cnts.unchecked, alert: false });
+        filterDefs.push({ key: "all", label: "전체", cnt: cnts.all, alert: false });
+
+        if (ds.isWeek && boardState.statusFilter === "unchecked") boardState.statusFilter = "ISSUE";
+
+        const pillsHost = document.getElementById("bdStatusPillsHost");
+        if (pillsHost) {
+          pillsHost.innerHTML = filterDefs.map(function(f) {
+            const cls = "bd-fpill" + (boardState.statusFilter === f.key ? " active" : "") + (f.alert ? " has-alert" : "");
+            return "<button type=\"button\" class=\"" + cls + "\" data-bd-act=\"set-status\" data-val=\"" + f.key + "\">" +
+              "<span>" + f.label + "</span><span class=\"bd-fpill-cnt\">" + f.cnt + "</span></button>";
+          }).join("");
+        }
+
+        const stRank = { "결석": 1, "조퇴": 2, "지각": 3, "영상보강": 4, "보강완료": 5, "": 6, "출석": 7 };
+        const filtered = baseRows.filter(function(r) {
+          const f = boardState.statusFilter;
+          if (f === "ISSUE") return r.status === "결석" || r.status === "지각" || r.status === "조퇴";
+          if (f === "absent") return r.status === "결석";
+          if (f === "late_early") return r.status === "지각" || r.status === "조퇴";
+          if (f === "makeup") return r.status === "영상보강" || r.status === "보강완료";
+          if (f === "vid_missing") return !!r.vidMissing;
+          if (f === "unchecked") return !r.status;
+          return true;
+        }).sort(function(a, b) {
+          const ra = stRank[a.status] || 9;
+          const rb = stRank[b.status] || 9;
+          if (ra !== rb) return ra - rb;
+          if (ds.isWeek && a.date !== b.date) return String(b.date).localeCompare(String(a.date));
+          return String(a.className).localeCompare(String(b.className), "ko") || String(a.name).localeCompare(String(b.name), "ko");
+        });
+
+        boardState.lastRenderedRows = filtered;
+
+        // 스포트라이트 헤더 동기화
+        const titleMap = {
+          ISSUE: "결석 · 지각 · 조퇴 스포트라이트",
+          absent: "결석 학생 목록",
+          late_early: "지각 · 조퇴 학생 목록",
+          makeup: "영상보강 · 보강완료 현황",
+          vid_missing: "보강 영상 미등록 대상",
+          unchecked: "출결 미체크 학생",
+          all: "전체 학생 출결 현황"
+        };
+        const spotTitle = document.getElementById("bdSpotTitle");
+        if (spotTitle) spotTitle.textContent = titleMap[boardState.statusFilter] || "출결 현황";
+        const spotCnt = document.getElementById("bdSpotCount");
+        if (spotCnt) spotCnt.textContent = filtered.length + "건";
+        const actClsHost = document.getElementById("bdActiveClsHost");
+        if (actClsHost) {
+          actClsHost.innerHTML = boardState.selectedClass
+            ? ("<button type=\"button\" class=\"bd-active-cls-pill\" data-bd-act=\"clear-cls\" title=\"반 필터 해제\">" + escHtml_(boardState.selectedClass) + " ×</button>")
+            : "";
+        }
+        const vcBtn = document.getElementById("bdViewCards");
+        const vtBtn = document.getElementById("bdViewTable");
+        if (vcBtn) vcBtn.classList.toggle("active", boardState.viewType === "cards");
+        if (vtBtn) vtBtn.classList.toggle("active", boardState.viewType === "table");
+
+        // 페이지네이션 (전광판 모드: 8건/페이지)
+        const perPage = boardState.wallboard ? 8 : 60;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+        if (boardState.page >= totalPages) boardState.page = 0;
+        const pageStart = boardState.page * perPage;
+        const visibleRows = filtered.slice(pageStart, pageStart + perPage);
+
+        const spotBody = document.getElementById("bdSpotBody");
+        if (!filtered.length) {
+          let emptyTitle = "표시할 출결 이슈가 없습니다";
+          let emptyDesc = "선택한 조건에 해당하는 학생이 없습니다.";
+          if (boardState.statusFilter === "ISSUE" && ds.totalChecked > 0 && !boardState.query) {
+            emptyTitle = "결석 · 지각 · 조퇴 없음";
+            emptyDesc = "현재 체크된 " + ds.totalChecked + "명 모두 정상 출석 또는 보강 처리 상태입니다.";
+          } else if (!ds.isWeek && ds.totalChecked === 0 && !boardState.query) {
+            emptyTitle = formatKoreanDateLabel_(ds.targetDate) + " 출결 체크 전";
+            emptyDesc = "아직 출결이 입력되지 않았습니다. 우측 반 카드에서 [체크 ↗]를 누르거나 최근 출결일을 선택해 확인하세요.";
+          }
+          spotBody.innerHTML =
+            "<div class=\"bd-empty\">" +
+              "<div class=\"bd-empty-title\">" + escHtml_(emptyTitle) + "</div>" +
+              "<div class=\"bd-empty-desc\">" + escHtml_(emptyDesc) + "</div>" +
+              (boardState.statusFilter !== "all" && baseRows.length > 0
+                ? "<button type=\"button\" class=\"bd-btn\" style=\"margin-top:4px;\" data-bd-act=\"set-status\" data-val=\"all\">전체 학생 " + baseRows.length + "명 보기</button>"
+                : "") +
+            "</div>";
+        } else if (boardState.viewType === "table") {
+          let th = "<div class=\"bd-table-wrap\"><table><thead><tr>" +
+            (ds.isWeek ? "<th>날짜</th>" : "") +
+            "<th>학생</th><th>반</th><th>상태</th><th>영상</th><th>메모 · 진도</th>" +
+            (boardState.wallboard ? "" : "<th style=\"text-align:right;\">작업</th>") +
+            "</tr></thead><tbody>";
+          visibleRows.forEach(function(r, localIdx) {
+            const globalIdx = pageStart + localIdx;
+            const stLabel = r.status || "미체크";
+            const vidCell = r.vidEligible
+              ? (r.vidCount > 0 ? "<span class=\"bd-vid-chip ok\">영상 " + r.vidCount + "</span>" : "<span class=\"bd-vid-chip miss\">미등록</span>")
+              : "<span style=\"color:var(--bd-ink-3);\">-</span>";
+            const memo = [r.note, r.topic].filter(Boolean).join(" · ") || "-";
+            th += "<tr>" +
+              (ds.isWeek ? ("<td style=\"font-weight:600; color:var(--bd-ink-2);\">" + escHtml_(r.date.slice(5)) + "</td>") : "") +
+              "<td><strong>" + escHtml_(r.name) + "</strong> <span style=\"color:var(--bd-ink-3); font-size:11px;\">" + escHtml_((r.school || "") + (r.grade ? (" " + r.grade) : "")) + "</span></td>" +
+              "<td style=\"font-weight:600;\">" + escHtml_(r.className) + "</td>" +
+              "<td><span class=\"bd-st-pill st-" + escHtml_(stLabel) + "\">" + escHtml_(stLabel) + "</span></td>" +
+              "<td>" + vidCell + "</td>" +
+              "<td style=\"max-width:220px; white-space:normal; color:var(--bd-ink-2);\">" + escHtml_(memo) + "</td>" +
+              (boardState.wallboard ? "" : (
+                "<td style=\"text-align:right; white-space:nowrap;\">" +
+                  "<button type=\"button\" class=\"bd-mini-btn\" data-bd-act=\"jump-row\" data-idx=\"" + globalIdx + "\">출결 ↗</button>" +
+                  (r.vidEligible ? (" <button type=\"button\" class=\"bd-mini-btn\" data-bd-act=\"sms-row\" data-idx=\"" + globalIdx + "\">문자</button>") : "") +
+                "</td>"
+              )) +
+            "</tr>";
+          });
+          th += "</tbody></table></div>";
+          spotBody.innerHTML = th;
+        } else {
+          let cardsHtml = "<div class=\"bd-cards-grid\">";
+          visibleRows.forEach(function(r, localIdx) {
+            const globalIdx = pageStart + localIdx;
+            const stLabel = r.status || "미체크";
+            const fKey = r.date + "|" + normKey_(r.className) + "|" + r.erp;
+            const isNew = !!(boardState.newFlashKeys[fKey] && (Date.now() - boardState.newFlashKeys[fKey]) < 120000);
+            const schoolStr = [r.school, r.grade].filter(Boolean).join(" ");
+            const vidBadge = r.vidEligible
+              ? (r.vidCount > 0 ? "<span class=\"bd-vid-chip ok\">영상 " + r.vidCount + "건 등록</span>" : "<span class=\"bd-vid-chip miss\">영상 미등록</span>")
+              : "";
+            const noteText = r.note || (r.vidEligible && r.topic ? ("진도: " + r.topic) : "");
+
+            cardsHtml +=
+              "<article class=\"bd-stu-card st-" + escHtml_(stLabel) + (isNew ? " is-new" : "") + "\">" +
+                "<div class=\"bd-stu-row1\">" +
+                  "<div class=\"bd-stu-id\">" +
+                    "<div class=\"bd-stu-name-line\">" +
+                      "<span class=\"bd-stu-name\">" + escHtml_(r.name) + "</span>" +
+                      (schoolStr ? ("<span class=\"bd-stu-school\">" + escHtml_(schoolStr) + "</span>") : "") +
+                      (isNew ? "<span class=\"bd-stu-new-tag\">NEW</span>" : "") +
+                    "</div>" +
+                    "<div class=\"bd-stu-cls\">" + escHtml_(r.className) + (ds.isWeek ? (" · " + escHtml_(r.date.slice(5))) : "") + "</div>" +
+                  "</div>" +
+                  "<span class=\"bd-st-pill st-" + escHtml_(stLabel) + "\">" + escHtml_(stLabel) + "</span>" +
+                "</div>" +
+                (noteText ? ("<div class=\"bd-stu-note\">" + escHtml_(noteText) + "</div>") : "") +
+                (vidBadge ? ("<div class=\"bd-stu-meta\">" + vidBadge + (r.updatedAt ? ("<span style=\"color:var(--bd-ink-3); font-size:11px;\">" + escHtml_(String(r.updatedAt).slice(-8)) + "</span>") : "") + "</div>") : "") +
+                "<div class=\"bd-stu-foot\">" +
+                  "<button type=\"button\" class=\"bd-mini-btn\" data-bd-act=\"jump-row\" data-idx=\"" + globalIdx + "\">출결 · 영상 관리 ↗</button>" +
+                  (r.vidEligible ? ("<button type=\"button\" class=\"bd-mini-btn\" data-bd-act=\"sms-row\" data-idx=\"" + globalIdx + "\">보강 문자 복사</button>") : "<span></span>") +
+                "</div>" +
+              "</article>";
+          });
+          cardsHtml += "</div>";
+          spotBody.innerHTML = cardsHtml;
+        }
+
+        // 페이지네이션 바
+        const pagerHost = document.getElementById("bdPagerHost");
+        if (pagerHost) {
+          if (totalPages > 1) {
+            let dots = "";
+            for (let p = 0; p < totalPages; p++) {
+              dots += "<button type=\"button\" class=\"bd-pager-dot" + (p === boardState.page ? " active" : "") + "\" data-bd-act=\"set-page\" data-val=\"" + p + "\" aria-label=\"" + (p + 1) + "페이지\"></button>";
+            }
+            pagerHost.innerHTML =
+              "<div class=\"bd-pager\">" +
+                "<span>페이지 " + (boardState.page + 1) + " / " + totalPages + " (총 " + filtered.length + "건)" + (boardState.autoCycle ? " · 12초 자동순환 중" : "") + "</span>" +
+                "<div class=\"bd-pager-dots\">" + dots + "</div>" +
+              "</div>";
+          } else {
+            pagerHost.innerHTML = "";
+          }
+        }
+
+        // 5) 우측 반별 실시간 현황 카드
+        const scopeAllBtn = document.getElementById("bdClsScopeAll");
+        const scopeChkBtn = document.getElementById("bdClsScopeChecked");
+        if (scopeAllBtn) scopeAllBtn.classList.toggle("active", boardState.clsScope === "all");
+        if (scopeChkBtn) scopeChkBtn.classList.toggle("active", boardState.clsScope === "checked");
+
+        const visibleClasses = ds.clsSummaries.filter(function(c) {
+          if (boardState.clsScope === "checked") return c.checked > 0;
+          return true;
+        });
+        const clsCntEl = document.getElementById("bdClsCount");
+        if (clsCntEl) clsCntEl.textContent = visibleClasses.length + "개 반";
+
+        const clsHost = document.getElementById("bdClsListHost");
+        if (!visibleClasses.length) {
+          clsHost.innerHTML = "<div class=\"bd-empty\" style=\"padding:24px 14px;\"><div class=\"bd-empty-title\">체크 완료된 반이 없습니다</div><div class=\"bd-empty-desc\">[전체 반]을 눌러 운영 반 목록을 확인하세요.</div></div>";
+        } else {
+          clsHost.innerHTML = visibleClasses.map(function(c) {
+            const denom = Math.max(1, ds.isWeek ? c.checked : (c.enrolled || c.checked));
+            const pW = ((c.present / denom) * 100).toFixed(1);
+            const lW = ((c.late / denom) * 100).toFixed(1);
+            const mW = ((c.makeup / denom) * 100).toFixed(1);
+            const aW = (((c.absent + c.early) / denom) * 100).toFixed(1);
+            const isSel = boardState.selectedClass && normKey_(boardState.selectedClass) === normKey_(c.className);
+            const hasAlert = (c.absent + c.early + c.vidMissing) > 0;
+
+            let footText = "";
+            let footAlert = false;
+            if (c.checked === 0) {
+              footText = "출결 체크 대기 · 재원 " + c.enrolled + "명";
+            } else if (c.alertNames.length) {
+              footText = "이슈: " + c.alertNames.slice(0, 4).join(", ") + (c.alertNames.length > 4 ? (" 외 " + (c.alertNames.length - 4) + "명") : "");
+              footAlert = (c.absent + c.early) > 0;
+            } else {
+              footText = ds.isWeek ? ("최근 7일 " + c.sessions + "회 수업 · 결석 없음") : ("체크 완료 · 전원 출석" + (c.makeup > 0 ? (" (보강 " + c.makeup + ")") : ""));
+            }
+
+            const vidChip = c.vidMissing > 0
+              ? ("<span class=\"bd-vid-chip miss\">영상 미등록 " + c.vidMissing + "</span>")
+              : (c.clsVidCnt > 0 ? ("<span class=\"bd-vid-chip ok\">영상 " + c.clsVidCnt + "</span>") : "");
+
+            const ratioTxt = ds.isWeek
+              ? ("기록 " + c.checked + "건")
+              : (c.checked + "/" + c.enrolled + "명");
+
+            return "<div class=\"bd-cls-card" + (isSel ? " is-selected" : "") + (hasAlert ? " has-alert" : "") + "\" data-bd-act=\"toggle-cls\" data-cls=\"" + escHtml_(c.className) + "\">" +
+              "<div class=\"bd-cls-top\">" +
+                "<div class=\"bd-cls-name-wrap\">" +
+                  "<span class=\"bd-cls-name\">" + escHtml_(c.className) + "</span>" +
+                  (c.gyeyeol ? ("<span class=\"bd-cls-track\">" + escHtml_(c.gyeyeol) + "</span>") : "") +
+                "</div>" +
+                "<div class=\"bd-cls-right\">" +
+                  "<span class=\"bd-cls-ratio\">" + escHtml_(ratioTxt) + "</span>" +
+                  (c.rate !== null
+                    ? ("<span class=\"bd-cls-rate\">" + c.rate + "%</span>")
+                    : "<span class=\"bd-cls-rate is-idle\">대기</span>") +
+                "</div>" +
+              "</div>" +
+              "<div class=\"bd-cls-bar\">" +
+                (c.present > 0 ? ("<span class=\"bd-cls-seg p\" style=\"width:" + pW + "%;\"></span>") : "") +
+                (c.late > 0 ? ("<span class=\"bd-cls-seg l\" style=\"width:" + lW + "%;\"></span>") : "") +
+                (c.makeup > 0 ? ("<span class=\"bd-cls-seg m\" style=\"width:" + mW + "%;\"></span>") : "") +
+                ((c.absent + c.early) > 0 ? ("<span class=\"bd-cls-seg a\" style=\"width:" + aW + "%;\"></span>") : "") +
+              "</div>" +
+              "<div class=\"bd-cls-foot\">" +
+                "<span class=\"bd-cls-summary" + (footAlert ? " is-alert" : "") + "\">" + escHtml_(footText) + "</span>" +
+                "<span class=\"bd-cls-foot-r\">" +
+                  vidChip +
+                  "<button type=\"button\" class=\"bd-cls-open-btn\" data-bd-act=\"open-cls-daily\" data-cls=\"" + escHtml_(c.className) + "\">체크 ↗</button>" +
+                "</span>" +
+              "</div>" +
+            "</div>";
+          }).join("");
+        }
+      }
+
+      function copyBoardSummaryText_() {
+        const ds = boardState.lastSummarySnap || computeBoardDataset_();
+        const titleLine = "[" + (appConfig.centerName || "임초롱Tr. 물리") + " 출석 현황 브리핑] " +
+          (ds.isWeek ? (ds.startDate + " ~ " + ds.targetDate + " (최근 7일)") : formatKoreanDateLabel_(ds.targetDate));
+        const lines = [
+          titleLine,
+          "■ 전체 집계: 출석률 " + (ds.overallRate !== null ? (ds.overallRate + "%") : "체크 대기") +
+            " (출석 " + ds.totalPresent + " · 지각 " + ds.totalLate + " · 조퇴 " + ds.totalEarly +
+            " · 결석 " + ds.totalAbsent + " · 보강 " + ds.totalMakeup + (ds.isWeek ? "" : (" · 미체크 " + ds.totalUnchecked)) + ")"
+        ];
+        if (ds.totalVidMissing > 0) {
+          lines.push("■ 보강 영상 미등록: " + ds.totalVidMissing + "건");
+        }
+        const issues = ds.allRows.filter(function(r) { return r.status === "결석" || r.status === "지각" || r.status === "조퇴"; });
+        if (issues.length) {
+          lines.push("");
+          lines.push("■ 결석 · 지각 · 조퇴 명단 (" + issues.length + "건)");
+          issues.forEach(function(r) {
+            lines.push("- [" + r.status + "] " + r.className + " " + r.name +
+              (ds.isWeek ? (" (" + r.date.slice(5) + ")") : "") +
+              (r.note ? (" · " + r.note) : "") +
+              (r.vidMissing ? " [영상 미등록]" : ""));
+          });
+        } else {
+          lines.push("■ 결석 · 지각 · 조퇴 학생 없음");
+        }
+        const text = lines.join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function() {
+            showBoardToast_("출석 현황 브리핑이 클립보드에 복사되었습니다.");
+          }).catch(function() { prompt("아래 출석 요약을 복사하세요:", text); });
+        } else {
+          prompt("아래 출석 요약을 복사하세요:", text);
+        }
+      }
+
+      function copyBoardRowSms_(row) {
+        if (!row) return;
+        const portalUrl = "https://cholonglim.github.io/";
+        const lines = [
+          "[" + appConfig.centerName + " 결석 보강영상 안내]",
+          row.name + " 학생 학부모님, 안녕하세요.",
+          row.date + " " + row.className + " 수업 결석(보강) 안내드립니다.",
+          row.topic ? ("■ 수업 진도: " + row.topic) : "",
+          row.homework ? ("■ 과제 안내: " + row.homework) : "",
+          row.vidCount > 0 ? "■ 보강 영상: 아래 학부모 포털 로그인 > [출석부 · 결석 영상]에서 바로 시청하실 수 있습니다." : "■ 보강 영상이 곧 업로드될 예정입니다.",
+          "▶ 포털 주소: " + portalUrl
+        ].filter(Boolean).join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines).then(function() {
+            showBoardToast_(row.name + " 학생 보강 안내문자가 복사되었습니다.");
+          }).catch(function() { prompt("아래 안내문자를 복사하세요:", lines); });
+        } else {
+          prompt("아래 안내문자를 복사하세요:", lines);
+        }
+      }
+
+      // 전광판 이벤트 위임 (XSS 안전: 인라인 동적 문자열 핸들러 0건)
+      (function bindAttendanceBoardEvents_() {
+        const panel = document.getElementById("panelBoard");
+        if (!panel) return;
+
+        panel.addEventListener("click", function(ev) {
+          const btn = ev.target && ev.target.closest ? ev.target.closest("[data-bd-act]") : null;
+          if (!btn) return;
+          const act = btn.getAttribute("data-bd-act");
+          if (act === "open-cls-daily") {
+            ev.stopPropagation();
+            const cls = btn.getAttribute("data-cls") || "";
+            if (boardState.wallboard) setBoardWallboard_(false);
+            jumpToClassAndDate(cls, boardState.date || todayDateStr, false);
+            return;
+          }
+          if (act === "shift-date") {
+            const delta = Number(btn.getAttribute("data-delta") || 0);
+            boardState.date = shiftIsoDate_(boardState.date || todayDateStr, delta);
+            boardState.prevIssueKeys = null;
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "go-today") {
+            boardState.date = todayDateStr || new Date().toISOString().slice(0, 10);
+            boardState.prevIssueKeys = null;
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "pick-date") {
+            const d = btn.getAttribute("data-date") || "";
+            if (d) {
+              boardState.date = d;
+              boardState.rangeMode = "day";
+              boardState.prevIssueKeys = null;
+              boardState.page = 0;
+              renderAttendanceBoard_();
+            }
+          } else if (act === "set-range") {
+            boardState.rangeMode = btn.getAttribute("data-val") === "week" ? "week" : "day";
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "copy-summary") {
+            copyBoardSummaryText_();
+          } else if (act === "refresh") {
+            refreshBoardSilently_(true);
+          } else if (act === "toggle-cycle") {
+            toggleBoardAutoCycle_();
+          } else if (act === "toggle-wallboard") {
+            setBoardWallboard_(!boardState.wallboard);
+          } else if (act === "kpi-filter") {
+            const v = btn.getAttribute("data-val") || "ISSUE";
+            boardState.statusFilter = (boardState.statusFilter === v) ? "ISSUE" : v;
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "set-status") {
+            boardState.statusFilter = btn.getAttribute("data-val") || "ISSUE";
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "set-view") {
+            boardState.viewType = btn.getAttribute("data-val") === "table" ? "table" : "cards";
+            renderAttendanceBoard_();
+          } else if (act === "set-cls-scope") {
+            boardState.clsScope = btn.getAttribute("data-val") === "checked" ? "checked" : "all";
+            renderAttendanceBoard_();
+          } else if (act === "toggle-cls") {
+            const cls = btn.getAttribute("data-cls") || "";
+            boardState.selectedClass = (boardState.selectedClass && normKey_(boardState.selectedClass) === normKey_(cls)) ? "" : cls;
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "clear-cls") {
+            boardState.selectedClass = "";
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "search-name") {
+            const nm = btn.getAttribute("data-name") || "";
+            const inp = document.getElementById("bdSearchInput");
+            if (inp) inp.value = nm;
+            boardState.query = nm;
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          } else if (act === "set-page") {
+            boardState.page = Number(btn.getAttribute("data-val") || 0);
+            renderAttendanceBoard_();
+          } else if (act === "jump-row") {
+            const idx = Number(btn.getAttribute("data-idx"));
+            const row = (boardState.lastRenderedRows || [])[idx];
+            if (row) {
+              if (boardState.wallboard) setBoardWallboard_(false);
+              jumpToClassAndDate(row.className, row.date, !!row.vidEligible);
+            }
+          } else if (act === "sms-row") {
+            const idx = Number(btn.getAttribute("data-idx"));
+            const row = (boardState.lastRenderedRows || [])[idx];
+            if (row) copyBoardRowSms_(row);
+          }
+        });
+
+        const dateInp = document.getElementById("bdDateInput");
+        if (dateInp) {
+          dateInp.addEventListener("change", function() {
+            if (!dateInp.value) return;
+            boardState.date = dateInp.value;
+            boardState.prevIssueKeys = null;
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          });
+        }
+
+        const searchInp = document.getElementById("bdSearchInput");
+        if (searchInp) {
+          searchInp.addEventListener("input", function() {
+            boardState.query = searchInp.value || "";
+            boardState.page = 0;
+            renderAttendanceBoard_();
+          });
+        }
+
+        document.addEventListener("keydown", function(ev) {
+          if (ev.key === "Escape" && boardState.wallboard) {
+            ev.preventDefault();
+            setBoardWallboard_(false);
+          }
+        });
+      })();
     </script>
     <!-- =========================================================================
      임초롱Tr. 물리 · Apple.co.kr 통합 디자인 최적화 + AI 팀채팅 (Antigravity 실시간 연동)

@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205082658";
+  var BUILD_TAG = "20261205084118";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -445,6 +445,7 @@
     return [
       { id: "teacher", title: "학생별 성적조회", sub: "개별 리포트 · 총평 · 일괄 인쇄", href: "/teacher/", key: "1" },
       { id: "att", title: "출석부 · 보강영상", sub: "출결 체크 · 보강 링크 등록", href: "/att/", key: "2" },
+      { id: "board", title: "실시간 출석 전광판", sub: "반별 출석률 · 결석 현황 · TV 전광판 모드", href: "/att/?tab=board", key: "B" },
       { id: "pivot", title: "피벗 · 문항분석", sub: "반/시험 통계 · 엑셀 내보내기", href: "/pivot/", key: "3" },
       { id: "manage", title: "반 · 학생 관리", sub: "반 배정 · 분기 진급 · 마스터", href: "/manage/", key: "4" },
       { id: "input", title: "성적 입력 · 설정", sub: "점수 입력 · 과목 · 센터 설정", href: "/input/", key: "5" },
@@ -799,6 +800,7 @@
       if (bd) bd.classList.remove("is-open");
       if (md) md.classList.remove("is-open");
     },
+    showToast: showToast_,
     syncSettingsUi: syncSettingsUi_
   };
   window.__SCI_UI__ = SCI_UI;
@@ -837,6 +839,7 @@
     navTeacher: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
     navPivot: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
     navAttendance: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    navBoard: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2.5"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
     navManage: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>',
     navInput: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     navTestbank: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
@@ -847,6 +850,7 @@
     { id: "teacher", label: "학생별 조회", href: "/teacher/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navTeacher },
     { id: "pivot", label: "피벗·분석", href: "/pivot/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navPivot },
     { id: "att", label: "출석부", href: "/att/", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navAttendance },
+    { id: "board", label: "전광판", href: "/att/?tab=board", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navBoard },
     { id: "manage", label: "반·학생", href: "/manage/", rpc: "getScienceManageInit", icon: PILL_ICONS.navManage },
     { id: "input", label: "성적 입력", href: "/input/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navInput },
     { id: "bank", label: "문제은행", href: "/bank/", rpc: "getScienceCustomBank", icon: PILL_ICONS.navTestbank }
@@ -856,7 +860,13 @@
     var p = (window.location.pathname || "/").toLowerCase();
     if (p.indexOf("/teacher") === 0) return "teacher";
     if (p.indexOf("/pivot") === 0) return "pivot";
-    if (p.indexOf("/att") === 0) return "att";
+    if (p.indexOf("/att") === 0) {
+      try {
+        var sp = new URLSearchParams(window.location.search || "");
+        if (String(sp.get("tab") || "").toLowerCase() === "board" || sp.get("wall") === "1") return "board";
+      } catch (_) {}
+      return "att";
+    }
     if (p.indexOf("/manage") === 0) return "manage";
     if (p.indexOf("/input") === 0) return "input";
     if (p.indexOf("/bank") === 0) return "bank";
@@ -924,6 +934,13 @@
       var warm = function () { warmNavTarget(href, rpc); };
       a.addEventListener("mouseenter", warm, { passive: true });
       a.addEventListener("touchstart", warm, { passive: true, once: true });
+      a.addEventListener("click", function (ev) {
+        var curPath = (window.location.pathname || "").toLowerCase();
+        if (curPath.indexOf("/att") === 0 && (href === "/att/" || href === "/att/?tab=board") && typeof window.switchSubTab === "function") {
+          ev.preventDefault();
+          window.switchSubTab(href.indexOf("tab=board") !== -1 ? "board" : "daily");
+        }
+      });
     });
     var cmdBtn = document.getElementById("sciGbCmdK");
     if (cmdBtn) cmdBtn.addEventListener("click", function () { SCI_UI.openCmdK(); });

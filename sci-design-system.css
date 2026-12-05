@@ -2107,6 +2107,32 @@
   html[data-sci-theme="dark"] .q-status-pill.st-zero { background: rgba(248, 113, 113, 0.16); color: #fca5a5; }
   html[data-sci-theme="dark"] .q-empty-banner { background: #1c1c1e; border-color: rgba(255, 255, 255, 0.12); color: #d4d4d8; }
 
+  /* 실시간 출석 전광판 다크모드 대응 */
+  html[data-sci-theme="dark"] .btn-wall-launch { background: #f4f4f5; border-color: #f4f4f5; color: #09090b; }
+  html[data-sci-theme="dark"] .view-tabs { background: rgba(255, 255, 255, 0.08); }
+  html[data-sci-theme="dark"] .vtab-btn { color: #a1a1aa; }
+  html[data-sci-theme="dark"] .vtab-btn:hover { color: #f4f4f5; }
+  html[data-sci-theme="dark"] .vtab-btn.active { background: #2c2c2e; color: #f4f4f5; }
+  html[data-sci-theme="dark"] #panelBoard {
+    --bd-bg: #1c1c1e;
+    --bd-sub: #141416;
+    --bd-muted-bg: #27272a;
+    --bd-line: rgba(255, 255, 255, 0.10);
+    --bd-line-strong: rgba(255, 255, 255, 0.18);
+    --bd-ink: #f4f4f5;
+    --bd-ink-2: #d4d4d8;
+    --bd-ink-3: #a1a1aa;
+    --bd-solid: #f4f4f5;
+    --bd-solid-ink: #09090b;
+    --bd-alert: #f87171;
+    --bd-alert-soft: rgba(248, 113, 113, 0.15);
+    --bd-alert-bd: rgba(248, 113, 113, 0.36);
+    --bd-live: #34d399;
+  }
+  html[data-sci-theme="dark"] #panelBoard .bd-mono-bar,
+  html[data-sci-theme="dark"] #panelBoard .bd-cls-bar { background: rgba(255, 255, 255, 0.12); }
+  html[data-sci-theme="dark"] #panelBoard .bd-date-input { color-scheme: dark; }
+
   @media (max-width: 980px) {
     .sci-gb-inner { padding: 0 12px; gap: 8px; }
     .sci-gb-brand span { display: none; }
