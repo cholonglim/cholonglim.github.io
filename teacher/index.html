@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205174854"></script>
+    <script src="/sci-edge-shim.js?v=20261205180230"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1694,7 +1694,7 @@
       .tr-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
       .tr-sms-actions { display: inline-flex; gap: 6px; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205174854">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205180230">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4482,7 +4482,7 @@
         const autoUrl = getTrAutoGradePageUrl_();
         if (!entry) {
           return "<div class=\"tr-annot-empty-strip no-print\">" +
-            "<span>🖍 AI 빨간펜 첨삭 채점지 <span class=\"tr-annot-priv-tag\" style=\"margin-left:4px;\">교사 전용 · 학부모 미공개</span> · 이 시험의 스캔 채점 기록 없음</span>" +
+            "<span>🖍 상세 첨삭 채점지 <span class=\"tr-annot-priv-tag\" style=\"margin-left:4px;\">교사 전용 · 학부모 미공개</span> · 이 시험의 스캔 채점 기록 없음</span>" +
             "<a class=\"tr-annot-btn\" href=\"" + escHtml_(autoUrl) + "\">C:\\SCAN 자동채점 열기 ↗</a>" +
           "</div>";
         }
@@ -4493,9 +4493,8 @@
         return "<section class=\"tr-annot-card no-print\" id=\"trAnnotSection\">" +
           "<div class=\"tr-annot-head\">" +
             "<div class=\"tr-annot-head-l\">" +
-              "<span class=\"tr-annot-title\">🖍 AI 자동채점 · 빨간펜 첨삭 채점지</span>" +
+              "<span class=\"tr-annot-title\">🖍 상세 첨삭 채점지</span>" +
               "<span class=\"tr-annot-priv-tag\">교사 전용 · 학부모 미공개</span>" +
-              "<span class=\"tr-annot-meta-tag\">" + escHtml_(entry.modelLabel || "하이드로젠 · 미디움") + "</span>" +
               "<span class=\"tr-annot-meta-tag\">" + escHtml_(entry.totalScore) + " / " + escHtml_(entry.maxTotalScore) + "점" +
                 (entry.wrongCount > 0 ? (" · 감점·오답 " + entry.wrongCount + "문항") : " · 만점") + "</span>" +
               (entry.updatedAt ? ("<span class=\"tr-annot-meta-tag\">" + escHtml_(entry.updatedAt) + "</span>") : "") +
@@ -4522,7 +4521,7 @@
         if (imgUrl) {
           html += "<div class=\"tr-annot-img-stage\">" +
             "<div class=\"tr-annot-img-bar\">" +
-              "<span>🖍 빨간펜 자동 첨삭 채점지 (클릭하여 크게 확대)</span>" +
+              "<span>🖍 상세 첨삭 채점지 (클릭하여 크게 확대)</span>" +
               "<div style=\"display:flex; gap:6px; flex-wrap:wrap;\">" +
                 "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">🔍 크게 확대</button>" +
                 "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">🖨 첨삭지·오답풀이 인쇄</button>" +
@@ -4544,7 +4543,7 @@
         }
 
         if (meta.teacherFullNote) {
-          html += "<div class=\"tr-annot-summary\"><strong>AI 채점 총평:</strong> " + escHtml_(meta.teacherFullNote) + "</div>";
+          html += "<div class=\"tr-annot-summary\"><strong>선생님 종합 총평:</strong> " + escHtml_(meta.teacherFullNote) + "</div>";
         }
 
         if (qs.length > 0) {
@@ -4655,15 +4654,15 @@
             const p = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : "✓");
             return "<span style=\"margin-right:8px;\"><strong>[" + escHtml_(p) + "]</strong> " + escHtml_(d.reason || "") + "</span>";
           }).join("") : "";
-          return "<div style=\"border:1px solid #d4d4d8; border-radius:8px; padding:10px 12px; margin-bottom:9px; page-break-inside:avoid;\">" +
-            "<div style=\"display:flex; justify-content:space-between; font-weight:800; font-size:13.5px; margin-bottom:5px;\">" +
+          return "<div style=\"border:1px solid #d4d4d8; border-radius:8px; padding:11px 14px; margin-bottom:10px; page-break-inside:avoid;\">" +
+            "<div style=\"display:flex; justify-content:space-between; font-weight:800; font-size:14.5px; margin-bottom:6px;\">" +
               "<span>문항 " + escHtml_(q.qNum || (qi + 1)) + (q.sub ? (" (" + escHtml_(q.sub) + ")") : "") + "</span>" +
               "<span>" + escHtml_(scTxt) + "</span>" +
             "</div>" +
-            (deds ? ("<div style=\"font-size:12px; color:#991b1b; margin-bottom:5px;\">" + deds + "</div>") : "") +
-            (q.feedback ? ("<div style=\"font-size:12.5px; margin-bottom:5px;\">" + escHtml_(q.feedback) + "</div>") : "") +
-            (q.answer ? ("<div style=\"font-size:12px; font-weight:700;\">[모범 정답] " + escHtml_(q.answer) + "</div>") : "") +
-            (q.solution ? ("<div style=\"font-size:11.8px; background:#f8fafc; padding:6px 8px; border-radius:6px; margin-top:4px;\">[모범 풀이] " + escHtml_(q.solution) + "</div>") : "") +
+            (deds ? ("<div style=\"font-size:13px; color:#991b1b; margin-bottom:6px; line-height:1.55;\">" + deds + "</div>") : "") +
+            (q.feedback ? ("<div style=\"font-size:13.5px; margin-bottom:6px; line-height:1.62;\">" + escHtml_(q.feedback) + "</div>") : "") +
+            (q.answer ? ("<div style=\"font-size:13px; font-weight:700; color:#1d4ed8;\">[모범 정답] " + escHtml_(q.answer) + "</div>") : "") +
+            (q.solution ? ("<div style=\"font-size:12.8px; background:#f8fafc; padding:7px 10px; border-radius:6px; margin-top:5px; line-height:1.58;\">[모범 풀이] " + escHtml_(q.solution) + "</div>") : "") +
           "</div>";
         }).join("");
 
@@ -4678,7 +4677,7 @@
           "<div class=\"hdr\"><strong style=\"font-size:15.5px;\">" + escHtml_(title) + " (" + escHtml_(detail.totalScore) + " / " + escHtml_(detail.maxTotalScore) + "점)<\/strong>" +
           "<button class=\"no-print\" onclick=\"window.print()\" style=\"padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:800;cursor:pointer;\">🖨 인쇄 / PDF<\/button><\/div>" +
           (detail.annotatedImgDataUrl ? ("<div class=\"img-box\"><img src=\"" + detail.annotatedImgDataUrl + "\" alt=\"첨삭 채점지\"><\/div>") : "") +
-          (meta.teacherFullNote ? ("<div style=\"padding:8px 11px;border:1px solid #d4d4d8;border-radius:7px;margin-bottom:10px;font-size:12.5px;\"><strong>총평:<\/strong> " + escHtml_(meta.teacherFullNote) + "<\/div>") : "") +
+          (meta.teacherFullNote ? ("<div style=\"padding:10px 13px;border:1px solid #d4d4d8;border-radius:7px;margin-bottom:10px;font-size:13.5px;line-height:1.6;\"><strong>선생님 종합 총평:<\/strong> " + escHtml_(meta.teacherFullNote) + "<\/div>") : "") +
           qsHtml + "<\/body><\/html>");
         w.document.close();
       }
