@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205170643"></script>
+    <script src="/sci-edge-shim.js?v=20261205171502"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1694,7 +1694,7 @@
       .tr-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
       .tr-sms-actions { display: inline-flex; gap: 6px; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205170643">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205171502">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2586,10 +2586,25 @@
         return m ? parseInt(m[1], 10) : 99;
       }
 
+      let trInitialDeepLink_ = (function() {
+        try {
+          const sp = new URLSearchParams(window.location.search || "");
+          return { exam: String(sp.get("exam") || "").trim(), erp: String(sp.get("erp") || "").trim(), applied: false };
+        } catch (_) {
+          return { exam: "", erp: "", applied: true };
+        }
+      })();
+
       function populateExams_(keepStuErp) {
         const selQ = document.getElementById("selQuarter");
         const prevQ = selQ ? selQ.value : "";
-        const prevExamName = currentExam ? currentExam.examName : "";
+        let prevExamName = currentExam ? currentExam.examName : "";
+        let effKeepErp = keepStuErp;
+        if (trInitialDeepLink_ && !trInitialDeepLink_.applied && (trInitialDeepLink_.exam || trInitialDeepLink_.erp)) {
+          if (trInitialDeepLink_.exam) prevExamName = trInitialDeepLink_.exam;
+          if (trInitialDeepLink_.erp) effKeepErp = trInitialDeepLink_.erp;
+          trInitialDeepLink_.applied = true;
+        }
 
         if (!allExams.length) {
           if (selQ) selQ.innerHTML = "<option value=\"\">전체 분기</option>";
@@ -2614,7 +2629,7 @@
             }).join("");
           selQ.value = (prevQ && quarters.indexOf(prevQ) !== -1) ? prevQ : "";
         }
-        renderFilteredExamDropdown_(prevExamName, keepStuErp);
+        renderFilteredExamDropdown_(prevExamName, effKeepErp);
       }
 
       function renderFilteredExamDropdown_(preferExamName, keepStuErp) {

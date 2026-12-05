@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205170643"></script>
+    <script src="/sci-edge-shim.js?v=20261205171502"></script>
     <title>임초롱Tr. 물리 · 성적 입력 · 설정</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -312,7 +312,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205170643">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205171502">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -912,6 +912,56 @@
     font-size: 11.5px; color: #d4d4d8; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .sag-live-target {
+    display: none; margin-top: 10px; padding: 10px 12px; border-radius: 9px;
+    background: #18181b; border: 1px solid #27272a;
+    grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center;
+  }
+  .sag-live-target.active { display: grid; }
+  @media (max-width: 680px) { .sag-live-target.active { grid-template-columns: 1fr; } }
+  .sag-live-thumbs { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
+  .sag-live-thumb-wrap {
+    position: relative; width: 58px; height: 78px; border-radius: 6px; overflow: hidden;
+    border: 1px solid #3f3f46; background: #ffffff; cursor: zoom-in; flex-shrink: 0;
+  }
+  .sag-live-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sag-live-thumb-pg {
+    position: absolute; left: 3px; bottom: 3px; padding: 1px 5px; border-radius: 4px;
+    background: rgba(9, 9, 11, 0.82); color: #ffffff; font-size: 10px; font-weight: 800;
+  }
+  .sag-live-who { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .sag-live-student-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .sag-live-stu-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; background: #ffffff; color: #09090b;
+  }
+  .sag-live-stu-pill.pending { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; }
+  .sag-live-stu-pill.detected { background: #dcfce7; color: #14532d; }
+  .sag-live-exam-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; background: #27272a; color: #d4d4d8; border: 1px solid #3f3f46;
+  }
+  .sag-live-header-crop {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px;
+    background: #ffffff; border: 1px solid #3f3f46; overflow: hidden; cursor: zoom-in;
+  }
+  .sag-live-header-lbl {
+    font-size: 10.5px; font-weight: 800; color: #52525b; white-space: nowrap; flex-shrink: 0;
+  }
+  .sag-live-header-crop img {
+    max-height: 62px; max-width: 100%; object-fit: contain; display: block; border-radius: 3px;
+  }
+  .sag-live-batches {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 8px;
+    border-top: 1px solid #27272a;
+  }
+  .sag-batch-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; background: #18181b; color: #a1a1aa; border: 1px solid #27272a;
+  }
+  .sag-batch-chip.active { background: #ffffff; color: #09090b; border-color: #ffffff; }
+  .sag-batch-chip.done { background: #052e16; color: #86efac; border-color: #166534; }
+  .sag-batch-chip.warn { background: #451a03; color: #fcd34d; border-color: #92400e; }
 
   .sag-grid-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; }
   @media (max-width: 960px) { .sag-grid-2 { grid-template-columns: 1fr; } }
@@ -1011,13 +1061,19 @@
     <!-- 채점 설정 및 타겟 시험 지정 -->
     <div class="sag-ctrl-card">
       <div class="sag-ctrl-row">
-        <div class="sag-field" style="flex:1.4;">
+        <div class="sag-field" style="flex:1.25;">
           <label for="sagTargetExamSel">대상 시험 시트 매칭</label>
           <select id="sagTargetExamSel">
             <option value="__AUTO__">자동 판별 (시험지 제목·단원 보고 기존 시험 매칭 / 없으면 자동 생성)</option>
           </select>
         </div>
-        <div class="sag-field" style="flex:0.85; min-width:165px;">
+        <div class="sag-field" style="flex:0.95; min-width:170px;">
+          <label for="sagTargetStudentSel">대상 학생 지정 (선택)</label>
+          <select id="sagTargetStudentSel">
+            <option value="__AUTO__">자동 판별 (시험지 손글씨 이름 인식)</option>
+          </select>
+        </div>
+        <div class="sag-field" style="flex:0.75; min-width:155px;">
           <label for="sagDefaultMaxPts">기본 문항 배점 (신규 시트 시)</label>
           <select id="sagDefaultMaxPts">
             <option value="auto">시험지 인쇄 배점 자동 인식</option>
@@ -1026,8 +1082,8 @@
             <option value="25">문항당 25점</option>
           </select>
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button type="button" class="btn-save" id="sagCancelBtn" style="display:none; background:#dc2626; border-color:#b91c1c;" onclick="sagCancelCurrentJob_()">진행 중지</button>
+        <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+          <button type="button" class="btn-save" id="sagCancelBtn" style="display:none; background:#dc2626; border-color:#b91c1c; white-space:nowrap; height:36px; padding:0 14px;" onclick="sagCancelCurrentJob_()">진행 중지</button>
         </div>
       </div>
       <div class="sag-toggles">
@@ -1056,6 +1112,18 @@
       </div>
       <div class="sag-live-bar"><div class="sag-live-fill" id="sagLiveFill"></div></div>
       <div class="sag-live-stream" id="sagLiveStream">대기 중...</div>
+      <!-- 현재 채점 중인 학생 & 스캔 시험지 상단(이름칸) 실시간 확인 영역 -->
+      <div class="sag-live-target" id="sagLiveTargetArea">
+        <div class="sag-live-thumbs" id="sagLiveThumbs"></div>
+        <div class="sag-live-who">
+          <div class="sag-live-student-row" id="sagLiveStudentRow"></div>
+          <div class="sag-live-header-crop" id="sagLiveHeaderCrop" style="display:none;" onclick="sagOpenLiveScanPreview_(0)" title="클릭하여 현재 채점 중인 시험지 원본 확대 보기">
+            <span class="sag-live-header-lbl">시험지 상단</span>
+            <img id="sagLiveHeaderImg" src="" alt="시험지 상단 이름 확인">
+          </div>
+        </div>
+      </div>
+      <div class="sag-live-batches" id="sagLiveBatchStrip" style="display:none;"></div>
     </div>
 
     <!-- 채점 완료 미리보기 + 실시간 실행 로그 -->
@@ -1160,6 +1228,7 @@
     pollTimer: null,
     results: [],
     logs: [],
+    livePages: [],
     pdfJsPromise: null
   };
 
@@ -1206,17 +1275,156 @@
     if (ttl) ttl.textContent = (rec.name || "학생") + " · " + (rec.examName || "") + " (" + rec.totalScore + " / " + rec.maxTotalScore + "점)";
     if (m) m.classList.add("open");
   };
+  window.sagOpenLiveScanPreview_ = function(sliceIdx) {
+    const p = sagState.livePages && sagState.livePages[sliceIdx || 0];
+    if (!p || !p.dataUrl) return;
+    const m = document.getElementById("sagLightboxModal");
+    const img = document.getElementById("sagLightboxImg");
+    const ttl = document.getElementById("sagLightboxTitle");
+    if (img) img.src = p.dataUrl;
+    if (ttl) ttl.textContent = "현재 채점 중인 스캔본 · " + p.pageNo + "쪽 원본 미리보기";
+    if (m) m.classList.add("open");
+  };
   window.sagCloseLightbox_ = function() {
     const m = document.getElementById("sagLightboxModal");
     if (m) m.classList.remove("open");
   };
+
+  function sagUpdateLiveTargetUi_(ctx) {
+    const area = document.getElementById("sagLiveTargetArea");
+    const thumbsEl = document.getElementById("sagLiveThumbs");
+    const stuRowEl = document.getElementById("sagLiveStudentRow");
+    const hdrWrap = document.getElementById("sagLiveHeaderCrop");
+    const hdrImg = document.getElementById("sagLiveHeaderImg");
+    const batchEl = document.getElementById("sagLiveBatchStrip");
+    if (!area) return;
+    if (!ctx) {
+      area.classList.remove("active");
+      if (batchEl) { batchEl.style.display = "none"; batchEl.innerHTML = ""; }
+      sagState.livePages = [];
+      return;
+    }
+
+    const slice = Array.isArray(ctx.slice) ? ctx.slice : [];
+    sagState.livePages = slice;
+    area.classList.add("active");
+
+    if (thumbsEl) {
+      thumbsEl.innerHTML = slice.map(function(p, idx) {
+        const src = p.thumbDataUrl || p.dataUrl || "";
+        return '<div class="sag-live-thumb-wrap" onclick="sagOpenLiveScanPreview_(' + idx + ')" title="클릭하여 ' + p.pageNo + '쪽 원본 확대">' +
+          '<img src="' + src + '" alt="' + p.pageNo + '쪽">' +
+          '<span class="sag-live-thumb-pg">' + p.pageNo + '쪽</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    const firstHdr = slice[0] && slice[0].headerCropDataUrl;
+    if (hdrWrap && hdrImg) {
+      if (firstHdr) {
+        hdrImg.src = firstHdr;
+        hdrWrap.style.display = "flex";
+      } else {
+        hdrWrap.style.display = "none";
+      }
+    }
+
+    if (stuRowEl) {
+      const students = Array.isArray(ctx.students) ? ctx.students : [];
+      const pageTag = ctx.pageRangeLabel ? (" (" + ctx.pageRangeLabel + ")") : "";
+      let html = "";
+      if (students.length > 0) {
+        html += students.map(function(s) {
+          const detail = [s.ban || "", s.erp ? ("ERP " + s.erp) : ""].filter(Boolean).join(" · ");
+          return '<span class="sag-live-stu-pill detected">👤 채점 중: ' + sagEsc_(s.name) +
+            (detail ? (' <span style="font-weight:700; opacity:0.85;">(' + sagEsc_(detail) + ')</span>') : "") + '</span>';
+        }).join("");
+      } else {
+        html += '<span class="sag-live-stu-pill pending">👤 학생 이름 판독 중' + sagEsc_(pageTag) + ' · 아래 시험지 상단 확인</span>';
+      }
+      if (ctx.examLabel) {
+        html += '<span class="sag-live-exam-pill">📝 ' + sagEsc_(ctx.examLabel) + '</span>';
+      }
+      stuRowEl.innerHTML = html;
+    }
+
+    if (batchEl) {
+      const batches = Array.isArray(ctx.batches) ? ctx.batches : [];
+      if (batches.length > 0) {
+        batchEl.style.display = "flex";
+        batchEl.innerHTML = batches.map(function(b) {
+          const icon = b.state === "done" ? "✓" : (b.state === "active" ? "●" : (b.state === "warn" ? "✕" : "○"));
+          const cls = b.state === "done" ? "done" : (b.state === "active" ? "active" : (b.state === "warn" ? "warn" : ""));
+          return '<span class="sag-batch-chip ' + cls + '">' + icon + ' ' + sagEsc_(b.label) + (b.summary ? (' · ' + sagEsc_(b.summary)) : '') + '</span>';
+        }).join("");
+      } else {
+        batchEl.style.display = "none";
+      }
+    }
+  }
+
+  function sagSniffLiveFromStream_(rawStream, rosterDir) {
+    const s = String(rawStream || "");
+    if (!s) return { students: [], examLabel: "" };
+    const foundMap = {};
+    const students = [];
+    const pushStu = function(name, ban) {
+      const cleanName = String(name || "").replace(/\s+/g, "").trim();
+      if (!cleanName || cleanName.length < 2 || cleanName.length > 6) return;
+      if (/^(김영재|학생|이름|미식별|미상|예시)$/.test(cleanName) && s.indexOf('"detectedName": "김영재"') !== -1 && rosterDir.every(function(r) { return r.name !== "김영재"; })) return;
+      if (foundMap[cleanName]) return;
+      foundMap[cleanName] = true;
+      const hit = (rosterDir || []).find(function(r) { return String(r.name || "").replace(/\s+/g, "") === cleanName; });
+      students.push({
+        name: hit ? hit.name : cleanName,
+        ban: (hit && hit.ban) || String(ban || "").trim(),
+        erp: (hit && hit.erp) || ""
+      });
+    };
+
+    // 1) JSON 최상단 detectedStudentNames 배열 파싱
+    const arrM = s.match(/"detectedStudentNames"\s*:\s*\[([^\]]*)/);
+    if (arrM && arrM[1]) {
+      const nmRe = /"([^"\\]{2,12})"/g;
+      let nm;
+      while ((nm = nmRe.exec(arrM[1])) !== null) pushStu(nm[1], "");
+    }
+    // 2) JSON detectedName / detectedBan 파싱
+    const detRe = /"detectedName"\s*:\s*"([^"\\]{2,12})"(?:[\s\S]{0,90}?"detectedBan"\s*:\s*"([^"\\]{0,32})")?/g;
+    let dm;
+    while ((dm = detRe.exec(s)) !== null) pushStu(dm[1], dm[2] || "");
+
+    // 3) 아직 JSON이 나오기 전 사고과정(thoughtText)에 명부 학생 이름이 언급된 경우 즉시 탐지
+    if (!students.length && Array.isArray(rosterDir) && rosterDir.length) {
+      for (let i = 0; i < rosterDir.length; i++) {
+        const r = rosterDir[i];
+        const nm = String((r && r.name) || "").trim();
+        if (nm.length >= 2 && s.indexOf(nm) !== -1) {
+          pushStu(nm, r.ban || "");
+          if (students.length >= 2) break;
+        }
+      }
+    }
+
+    let examLabel = "";
+    const exM = s.match(/"matchedExamName"\s*:\s*"([^"\\]{2,60})"/) || s.match(/"suggestedExamName"\s*:\s*"([^"\\]{2,60})"/);
+    if (exM && exM[1]) examLabel = exM[1].trim();
+    else {
+      const subM = s.match(/"subject"\s*:\s*"([^"\\]{2,32})"/);
+      if (subM && subM[1]) examLabel = subM[1].trim();
+    }
+    return { students: students, examLabel: examLabel };
+  }
 
   function sagSetLiveHud_(visible, title, pct, stream) {
     const box = document.getElementById("sagLiveBox");
     const cBtn = document.getElementById("sagCancelBtn");
     if (box) box.classList.toggle("active", Boolean(visible));
     if (cBtn) cBtn.style.display = visible ? "inline-flex" : "none";
-    if (!visible) return;
+    if (!visible) {
+      sagUpdateLiveTargetUi_(null);
+      return;
+    }
     if (title !== undefined) {
       const t = document.getElementById("sagLiveTitle");
       if (t) t.textContent = title;
@@ -1476,6 +1684,24 @@
     }
   }
 
+  function sagPopulateStudentSelect_() {
+    const sel = document.getElementById("sagTargetStudentSel");
+    if (!sel) return;
+    const prev = sel.value || "__AUTO__";
+    const dir = sagCollectRosterDirectory_().slice().sort(function(a, b) {
+      return String(a.ban || "").localeCompare(String(b.ban || ""), "ko") || String(a.name || "").localeCompare(String(b.name || ""), "ko");
+    });
+    const opts = ['<option value="__AUTO__">자동 판별 (시험지 손글씨 이름 인식)</option>'];
+    dir.forEach(function(st) {
+      const lbl = st.name + (st.ban ? (" · " + st.ban) : "") + " (" + st.erp + ")";
+      opts.push('<option value="' + sagEsc_(st.erp) + '">' + sagEsc_(lbl) + '</option>');
+    });
+    sel.innerHTML = opts.join("");
+    if (prev && Array.from(sel.options).some(function(o) { return o.value === prev; })) {
+      sel.value = prev;
+    }
+  }
+
   function sagCollectRosterDirectory_() {
     const map = {};
     if (typeof allRosterClasses !== "undefined" && Array.isArray(allRosterClasses)) {
@@ -1503,6 +1729,34 @@
     return Object.keys(map).map(function(k) { return map[k]; });
   }
 
+  function sagBuildPagePreviewMeta_(cv) {
+    let thumbDataUrl = "";
+    let headerCropDataUrl = "";
+    try {
+      const tw = Math.min(180, cv.width);
+      const th = Math.max(60, Math.round(cv.height * (tw / Math.max(1, cv.width))));
+      const tc = document.createElement("canvas");
+      tc.width = tw; tc.height = th;
+      const tctx = tc.getContext("2d");
+      tctx.fillStyle = "#ffffff";
+      tctx.fillRect(0, 0, tw, th);
+      tctx.drawImage(cv, 0, 0, tw, th);
+      thumbDataUrl = tc.toDataURL("image/jpeg", 0.72);
+
+      const srcH = Math.max(90, Math.round(cv.height * 0.22));
+      const hw = Math.min(640, cv.width);
+      const hh = Math.max(48, Math.round(srcH * (hw / Math.max(1, cv.width))));
+      const hc = document.createElement("canvas");
+      hc.width = hw; hc.height = hh;
+      const hctx = hc.getContext("2d");
+      hctx.fillStyle = "#ffffff";
+      hctx.fillRect(0, 0, hw, hh);
+      hctx.drawImage(cv, 0, 0, cv.width, srcH, 0, 0, hw, hh);
+      headerCropDataUrl = hc.toDataURL("image/jpeg", 0.78);
+    } catch (_) {}
+    return { thumbDataUrl: thumbDataUrl, headerCropDataUrl: headerCropDataUrl };
+  }
+
   async function sagRenderBinaryToPageCanvases_(uint8Bytes, mimeType, fileName) {
     const pages = [];
     if (mimeType === "application/pdf" || /\.pdf$/i.test(fileName || "")) {
@@ -1521,7 +1775,8 @@
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, cv.width, cv.height);
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
-        pages.push({ pageNo: p, canvas: cv, dataUrl: cv.toDataURL("image/jpeg", 0.84) });
+        const prev = sagBuildPagePreviewMeta_(cv);
+        pages.push({ pageNo: p, canvas: cv, dataUrl: cv.toDataURL("image/jpeg", 0.84), thumbDataUrl: prev.thumbDataUrl, headerCropDataUrl: prev.headerCropDataUrl });
       }
       return pages;
     }
@@ -1544,14 +1799,15 @@
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.drawImage(img, 0, 0, cv.width, cv.height);
-      pages.push({ pageNo: 1, canvas: cv, dataUrl: cv.toDataURL("image/jpeg", 0.85) });
+      const prev = sagBuildPagePreviewMeta_(cv);
+      pages.push({ pageNo: 1, canvas: cv, dataUrl: cv.toDataURL("image/jpeg", 0.85), thumbDataUrl: prev.thumbDataUrl, headerCropDataUrl: prev.headerCropDataUrl });
     } finally {
       URL.revokeObjectURL(url);
     }
     return pages;
   }
 
-  function sagBuildPhysicsGradePrompt_(pageBatch, lockedExam, rosterDir, fileName) {
+  function sagBuildPhysicsGradePrompt_(pageBatch, lockedExam, rosterDir, fileName, lockedStudent) {
     const existingExams = (typeof allExams !== "undefined" && Array.isArray(allExams))
       ? allExams.slice(-18).map(function(ex) {
           return {
@@ -1589,7 +1845,9 @@
       lockedSpec
         ? ("- 대상 시험이 지정되어 있습니다: `" + lockedSpec.examName + "` (문항 구조: " + JSON.stringify(lockedSpec.questions) + "). 이 문항 번호와 배점(`maxPts`)에 정확히 맞추어 채점하세요.")
         : ("- 시험지 상단의 과목(예: STEP 물리, 물리학(상), 물리학(하), 물리학 FT, 물리심화, 창의물리 역학, 창의물리 전자기·파동)과 회차·제목을 읽어 아래 [기존 시험 목록] 중 일치하는 `examName`을 `matchedExamName`에 적으세요. 일치하는 기존 시험이 없으면 `matchedExamName`을 빈 문자열로 두고 `suggestedExamName`(예: `[4분기 1회] 물리학(하)`)과 `examQuestions` 배열을 채우세요. (배점 기본 기준: " + defaultPtsPref + ")"),
-      "- 각 페이지 상단/우상단의 학생 손글씨 이름·반·학교를 읽어 아래 [학생 명부]에서 가장 정확한 `erpId`와 `detectedName`을 매칭하세요.",
+      lockedStudent
+        ? ("- 대상 학생이 교사에 의해 직접 지정되어 있습니다: 이름 `" + lockedStudent.name + "`, ERP `" + lockedStudent.erp + "`, 반 `" + (lockedStudent.ban || "") + "`. 반드시 이 학생으로 매칭해 채점하세요.")
+        : "- 각 페이지 상단/우상단의 학생 손글씨 이름·반·학교를 읽어 아래 [학생 명부]에서 가장 정확한 `erpId`와 `detectedName`을 매칭하세요.",
       "- 여러 페이지가 같은 학생의 앞·뒷면이면 페이지 번호(`pageNo`)별로 구분하거나 한 학생 객체에 통합하되, 대표 채점 페이지(`primaryPageNo`, 1부터 시작)를 반드시 명시하세요.",
       "",
       "[3단계 · 물리학 독립 검산 · 1점 단위 공정 채점 · 빨간펜 첨삭]",
@@ -1606,6 +1864,7 @@
       "```json",
       "{",
       "  \"isPhysicsExam\": true,",
+      "  \"detectedStudentNames\": [\"시험지에서 읽은 학생 이름\"],",
       "  \"nonPhysicsReason\": \"\",",
       "  \"matchedExamName\": \"기존 시험명 또는 빈 문자열\",",
       "  \"suggestedExamName\": \"[4분기 1회] 물리학(하)\",",
@@ -1719,8 +1978,9 @@
           const chars = Number(d.chars || 0);
           const pct = Math.min(82, 28 + Math.round(Math.min(52, chars / 85)));
           const preview = String(d.preview || d.thoughtText || d.message || "이 PC 브릿지(하이드로젠·미디움) 물리 검산 중...").replace(/\s+/g, " ").trim().slice(-120);
+          const rawStream = String(d.preview || "") + "\n" + String(d.thoughtText || "");
           if (typeof onProgress === "function") {
-            onProgress({ pct: pct, msg: preview + (chars > 0 ? (" (" + chars.toLocaleString() + "자)") : "") });
+            onProgress({ pct: pct, msg: preview + (chars > 0 ? (" (" + chars.toLocaleString() + "자)") : ""), rawStream: rawStream });
           }
         },
         onResult: function(rawText) {
@@ -1842,8 +2102,9 @@
       const chars = Number(pRes.chars || 0);
       const pct = Math.min(82, 30 + Math.round(Math.min(50, chars / 85)));
       const preview = String(pRes.preview || pRes.thoughtText || pRes.message || "하이드로젠·미디움 물리 검산 중...").replace(/\s+/g, " ").trim().slice(-120);
+      const rawStream = String(pRes.preview || "") + "\n" + String(pRes.thoughtText || "");
       if (typeof onProgress === "function") {
-        onProgress({ pct: pct, msg: preview + (chars > 0 ? (" (" + chars.toLocaleString() + "자)") : "") });
+        onProgress({ pct: pct, msg: preview + (chars > 0 ? (" (" + chars.toLocaleString() + "자)") : ""), rawStream: rawStream });
       }
     }
   }
@@ -2147,9 +2408,10 @@
       return;
     }
     listEl.innerHTML = sagState.results.map(function(rec, idx) {
+      const qs = "exam=" + encodeURIComponent(rec.examName || "") + "&erp=" + encodeURIComponent(rec.erp || "");
       const teacherUrl = (typeof BASE_URL !== "undefined" && BASE_URL)
-        ? (BASE_URL + "?mode=teacher")
-        : "/teacher/";
+        ? (BASE_URL + "?mode=teacher&" + qs)
+        : ("/teacher/?" + qs);
       return '<div class="sag-res-card">' +
         (rec.annotatedImgDataUrl
           ? ('<img class="sag-res-thumb" src="' + rec.annotatedImgDataUrl + '" alt="첨삭지" onclick="sagOpenLightbox_(' + idx + ')">')
@@ -2163,7 +2425,7 @@
           (rec.teacherFullNote ? ('<div class="sag-res-note">' + sagEsc_(rec.teacherFullNote) + '</div>') : '') +
           '<div class="sag-res-actions">' +
             (rec.annotatedImgDataUrl ? ('<button type="button" class="sag-mini-btn" onclick="sagOpenLightbox_(' + idx + ')">🔍 첨삭지 확대</button>') : '') +
-            '<a class="sag-mini-btn dark" href="' + sagEsc_(teacherUrl) + '">선생님 성적표에서 보기 ↗</a>' +
+            '<a class="sag-mini-btn dark" href="' + sagEsc_(teacherUrl) + '" target="_blank" rel="noopener" title="현재 채점을 유지한 채 새 탭에서 학생 성적표와 빨간펜 첨삭지를 엽니다">선생님 성적표에서 보기 (새 탭) ↗</a>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -2241,41 +2503,110 @@
         ? allExams.find(function(e) { return e.examName === targetVal; })
         : null;
       const rosterDir = sagCollectRosterDirectory_();
+      const stuSel = document.getElementById("sagTargetStudentSel");
+      const stuVal = stuSel ? stuSel.value : "__AUTO__";
+      const lockedStudent = (stuVal && stuVal !== "__AUTO__")
+        ? rosterDir.find(function(r) { return r.erp === stuVal; }) || null
+        : null;
       const writeScores = Boolean(document.getElementById("sagWriteScoresChk") && document.getElementById("sagWriteScoresChk").checked);
       const autoCreate = Boolean(document.getElementById("sagAutoCreateExamChk") && document.getElementById("sagAutoCreateExamChk").checked);
 
-      // 최대 2장씩 묶어서 하이드로젠 미디움으로 안전 전송
+      // 최대 2장씩 묶어서 하이드로젠 미디움으로 안전 전송 + 실시간 배치 현황 스트립 구성
       const batchSize = 2;
+      const batchMetaList = [];
+      for (let bi = 0; bi < pages.length; bi += batchSize) {
+        const pFrom = bi + 1;
+        const pTo = Math.min(pages.length, bi + batchSize);
+        batchMetaList.push({
+          label: (pFrom === pTo) ? (pFrom + "쪽") : (pFrom + "~" + pTo + "쪽"),
+          state: "pending",
+          summary: "대기"
+        });
+      }
+
       let totalPhysicsStudents = 0;
       let lastExamName = "";
       let firstStudentName = "";
       let nonPhysicsReasons = [];
 
-      for (let b = 0; b < pages.length; b += batchSize) {
+      for (let b = 0, bIdx = 0; b < pages.length; b += batchSize, bIdx++) {
         const slice = pages.slice(b, b + batchSize);
+        const pageRangeLabel = batchMetaList[bIdx].label + " / 총 " + pages.length + "쪽";
         const pctBase = 20 + Math.round((b / pages.length) * 55);
-        hb(2, pctBase, "하이드로젠·미디움 물리 판별·채점 중 (" + (b + 1) + "~" + (b + slice.length) + "/" + pages.length + "쪽)...");
 
-        const prompt = sagBuildPhysicsGradePrompt_(slice, lockedExam, rosterDir, fileObj.fileName);
+        let liveStudents = lockedStudent ? [lockedStudent] : [];
+        let liveExamLabel = (lockedExam && (typeof getExamDisplayName_ === "function" ? getExamDisplayName_(lockedExam) : lockedExam.examName)) || "";
+        const loggedLiveNames = {};
+        batchMetaList[bIdx].state = "active";
+        batchMetaList[bIdx].summary = lockedStudent ? (lockedStudent.name + " 채점 중") : "판독·채점 중";
+
+        sagUpdateLiveTargetUi_({
+          slice: slice,
+          pageRangeLabel: pageRangeLabel,
+          students: liveStudents,
+          examLabel: liveExamLabel,
+          batches: batchMetaList
+        });
+        hb(2, pctBase, (liveStudents.length ? ("[" + liveStudents.map(function(s) { return s.name; }).join(", ") + "] ") : "") + "하이드로젠·미디움 물리 판별·채점 중 (" + pageRangeLabel + ")...");
+
+        const prompt = sagBuildPhysicsGradePrompt_(slice, lockedExam, rosterDir, fileObj.fileName, lockedStudent);
         const attachments = slice.map(function(p) {
           return { name: "scan_p" + p.pageNo + ".jpg", mimeType: "image/jpeg", dataUrl: p.dataUrl };
         });
 
         const rawText = await sagRunHydrogenMedium_(prompt, attachments, function(prog) {
-          hb(2, prog.pct, prog.msg);
+          if (prog && prog.rawStream) {
+            const sniff = sagSniffLiveFromStream_(prog.rawStream, rosterDir);
+            let changed = false;
+            if (!lockedStudent && sniff.students.length) {
+              const prevKey = liveStudents.map(function(x) { return x.name; }).join("|");
+              const nextKey = sniff.students.map(function(x) { return x.name; }).join("|");
+              if (nextKey !== prevKey) {
+                liveStudents = sniff.students;
+                changed = true;
+                sniff.students.forEach(function(st) {
+                  if (!loggedLiveNames[st.name]) {
+                    loggedLiveNames[st.name] = true;
+                    sagLog_("👤 학생 판독: " + st.name + (st.ban ? (" (" + st.ban + ")") : "") + " · " + batchMetaList[bIdx].label + " 채점 중...", "ok");
+                  }
+                });
+              }
+            }
+            if (!lockedExam && sniff.examLabel && sniff.examLabel !== liveExamLabel) {
+              liveExamLabel = sniff.examLabel;
+              changed = true;
+            }
+            if (changed) {
+              batchMetaList[bIdx].summary = liveStudents.map(function(s) { return s.name; }).join(", ") + " 채점 중";
+              sagUpdateLiveTargetUi_({
+                slice: slice,
+                pageRangeLabel: pageRangeLabel,
+                students: liveStudents,
+                examLabel: liveExamLabel,
+                batches: batchMetaList
+              });
+            }
+          }
+          const whoPrefix = liveStudents.length ? ("[" + liveStudents.map(function(s) { return s.name; }).join(", ") + "] ") : "";
+          hb(2, prog.pct, whoPrefix + prog.msg);
         });
 
         const parsedAi = sagExtractJsonFromRawText_(rawText);
         if (parsedAi.isPhysicsExam === false) {
           const reason = String(parsedAi.nonPhysicsReason || "물리학 시험지 아님");
           nonPhysicsReasons.push(reason);
-          sagLog_("📁 비물리 문서 판별 (" + (b + 1) + "~" + (b + slice.length) + "쪽): " + reason, "warn");
+          batchMetaList[bIdx].state = "warn";
+          batchMetaList[bIdx].summary = "비물리 문서";
+          sagUpdateLiveTargetUi_({ slice: slice, pageRangeLabel: pageRangeLabel, students: [], examLabel: reason, batches: batchMetaList });
+          sagLog_("📁 비물리 문서 판별 (" + batchMetaList[bIdx].label + "): " + reason, "warn");
           continue;
         }
 
         const aiStudents = Array.isArray(parsedAi.students) ? parsedAi.students : [];
         if (!aiStudents.length) {
-          sagLog_("⚠️ 물리 시험지이나 학생 풀이 항목이 비어 있습니다 (" + (b + 1) + "쪽)", "warn");
+          batchMetaList[bIdx].state = "warn";
+          batchMetaList[bIdx].summary = "풀이 없음";
+          sagLog_("⚠️ 물리 시험지이나 학생 풀이 항목이 비어 있습니다 (" + batchMetaList[bIdx].label + ")", "warn");
           continue;
         }
 
@@ -2284,9 +2615,21 @@
           || String(parsedAi.suggestedExamName || "").trim()
           || ("[" + (parsedAi.quarter || "4분기") + " " + (parsedAi.round || "1회") + "] " + (parsedAi.subject || "물리학"));
 
-        hb(3, 84, "빨간펜 자동 첨삭 채점지 렌더링 중...");
-        const studentPayloads = aiStudents.map(function(st) {
-          const matched = sagMatchStudentFromDir_(st, rosterDir);
+        const matchedPreviewList = aiStudents.map(function(st) {
+          return lockedStudent || sagMatchStudentFromDir_(st, rosterDir);
+        });
+        sagUpdateLiveTargetUi_({
+          slice: slice,
+          pageRangeLabel: pageRangeLabel,
+          students: matchedPreviewList,
+          examLabel: resolvedExamName,
+          batches: batchMetaList
+        });
+
+        const whoDoneLabel = matchedPreviewList.map(function(m) { return m.name; }).join(", ");
+        hb(3, 84, "[" + whoDoneLabel + "] 빨간펜 자동 첨삭 채점지 렌더링 중...");
+        const studentPayloads = aiStudents.map(function(st, si) {
+          const matched = matchedPreviewList[si];
           const pNo = Number(st.primaryPageNo || slice[0].pageNo);
           const pageObj = slice.find(function(p) { return p.pageNo === pNo; }) || slice[0];
           const annotatedImg = sagRenderAnnotatedSheetDataUrl_(pageObj.canvas, st);
@@ -2296,6 +2639,7 @@
             name: matched.name,
             school: matched.school || "",
             grade: matched.grade || "",
+            ban: matched.ban || "",
             examTitle: resolvedExamName,
             sourceFileName: fileObj.fileName,
             modelLabel: "하이드로젠 · 미디움",
@@ -2308,7 +2652,7 @@
           };
         });
 
-        hb(4, 92, "교사 전용 첨삭답안지 및 점수 시트 저장 중...");
+        hb(4, 92, "[" + whoDoneLabel + "] 교사 전용 첨삭답안지 및 점수 시트 저장 중...");
         const saveRes = await sagSaveGradedBatchToServer_(resolvedExamName, parsedAi, studentPayloads, {
           writeScores: writeScores,
           createExamIfMissing: autoCreate
@@ -2317,6 +2661,16 @@
         lastExamName = saveRes.examName || resolvedExamName;
         if (!firstStudentName && studentPayloads[0]) firstStudentName = studentPayloads[0].name;
         totalPhysicsStudents += studentPayloads.length;
+
+        batchMetaList[bIdx].state = "done";
+        batchMetaList[bIdx].summary = studentPayloads.map(function(sp) { return sp.name + " " + sp.totalScore + "점"; }).join(" · ");
+        sagUpdateLiveTargetUi_({
+          slice: slice,
+          pageRangeLabel: pageRangeLabel,
+          students: matchedPreviewList,
+          examLabel: lastExamName,
+          batches: batchMetaList
+        });
 
         const nowLabel = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
         studentPayloads.forEach(function(sp) {
@@ -2331,10 +2685,10 @@
             savedAt: nowLabel,
             annotatedImgDataUrl: sp.annotatedImgDataUrl
           });
+          sagLog_("✅ 채점 완료: " + sp.name + (sp.ban ? (" (" + sp.ban + ")") : "") + " · " + sp.totalScore + "/" + sp.maxTotalScore + "점 [" + lastExamName + "]", "ok");
         });
         if (sagState.results.length > 40) sagState.results.length = 40;
         sagRenderResults_();
-        sagLog_("✅ 저장 완료: " + (saveRes.msg || (lastExamName + " " + studentPayloads.length + "명")), "ok");
       }
 
       if (totalPhysicsStudents === 0) {
@@ -2449,6 +2803,7 @@
       sagState.relay.clientKey = String(res.relayConfig.clientKey || "").trim();
     }
     sagPopulateExamSelect_();
+    sagPopulateStudentSelect_();
     sagCheckWatcherStatus_(false);
     sagCheckRelayStatus_(false);
     if (!sagState.pollTimer) {
@@ -2462,6 +2817,26 @@
       }
     } catch (_) {}
   };
+
+  // 채점 진행 중 페이지 이탈 방지 + 상단 메뉴 클릭 시 자동으로 새 탭에서 열어 채점 중단 원천 차단
+  window.addEventListener("beforeunload", function(ev) {
+    if (!sagState.busy) return;
+    ev.preventDefault();
+    ev.returnValue = "AI 자동채점이 진행 중입니다. 페이지를 이동하면 채점이 중단됩니다.";
+    return ev.returnValue;
+  });
+
+  document.addEventListener("click", function(ev) {
+    if (!sagState.busy) return;
+    const a = ev.target && ev.target.closest ? ev.target.closest(".mode-nav-pills a") : null;
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    if (!href || href === "javascript:void(0)" || href === "#") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    window.open(href, "_blank", "noopener");
+    sagLog_("🔒 채점 중단 방지: '" + (a.textContent || "다른 화면").trim() + "' 메뉴를 새 탭에서 열었습니다.", "warn");
+  }, true);
 
   // 부팅 직후 로컬 크롬 브릿지 자동 탐지
   setTimeout(sagPingLocalBridge_, 450);
