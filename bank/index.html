@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205164731"></script>
+    <script src="/sci-edge-shim.js?v=20261205170643"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -219,7 +219,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205164731">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205170643">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4958,10 +4958,11 @@
       "2. 모든 수식·물리량·단위 기호는 KaTeX LaTeX($...$)로 쓰고, JSON 문자열 내 백슬래시는 이중(\\\\)으로 이스케이프하세요 (예: \\\\frac{1}{2}, \\\\Delta t, \\\\Omega).",
       "3. 객관식·단답형 문항도 subQuestions 배열(1개 이상)에 넣고, 객관식 보기 ①~⑤는 prompt 안에 줄바꿈과 함께 빠짐없이 옮기세요.",
       "4. JSON 잘림을 막기 위해 solution은 **정답과 핵심 풀이 과정(2~4줄)**으로 명료하게 작성하세요.",
+      "5. 모든 제시문(context)·질문(prompt)·보기·풀이(solution)·출제 의도(intent)는 자연스럽고 정확한 한국어 문법(받침에 맞는 조사 은/는·이/가·을/를·과/와·으로/로, 띄어쓰기, 어색한 번역투 배제)으로 다듬어 작성하세요.",
       unitRule,
       figInstruction,
       hwpxFigHint,
-      "5. 설명 문장 없이 순수 ```json ... ``` 코드블록 하나만 출력하세요.",
+      "6. 설명 문장 없이 순수 ```json ... ``` 코드블록 하나만 출력하세요.",
       "",
       "[출력 JSON 스키마]",
       "```json",
@@ -5021,6 +5022,7 @@
       "1. 물리 법칙·수치 계산·부호·단위(SI) 오류 검산",
       "2. 제시문(context)·질문(prompt)·정답/풀이(solution) 간 모순이나 누락된 조건 확인",
       "3. KaTeX 수식($...$) 문법 오류·닫히지 않은 괄호·오타 수정",
+      "4. 한국어 문법·맞춤법·받침에 맞는 조사(은/는·이/가·을/를·과/와·으로/로)·띄어쓰기 및 어색한 문장 교정",
       "",
       "각 문항마다 다음 3가지 중 하나로 판정하세요:",
       '- "pass": 물리·수학·수식 모두 정확함',
@@ -6525,6 +6527,7 @@
           "첨부된 이미지(있는 경우) 및 선생님의 요청을 바탕으로 문제은행에 추가할 **완벽한 물리 문항 1개**를 생성하고, 오직 ```json ... ``` 코드블록 하나로 출력하세요.",
           "교재명: " + bk + " / 과목: " + cs + (uHint !== "AUTO" ? (" / 지정 단원: " + uHint) : ""),
           userNote ? ("선생님 요청사항: " + userNote) : "첨부된 이미지의 문항을 수식·보기·그림까지 빠짐없이 복원하고 정확한 풀이와 채점기준을 작성하세요.",
+          "- 모든 제시문·발문·보기·풀이·채점기준은 자연스럽고 정확한 한국어 문법(받침에 맞는 조사, 띄어쓰기, 일관된 문체)으로 작성하세요.",
           chkRedraw ? "- 문항 상황에 맞는 깔끔하고 정확한 벡터 그림(<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 200'>...</svg>)을 반드시 작성하세요. JSON 깨짐 방지를 위해 SVG 속성은 반드시 작은따옴표('...')만 사용하세요." : "- 그림이 불필요하면 diagramSvg는 \"\"로 두세요."
         ];
       } else {
@@ -6533,7 +6536,7 @@
         promptLines = [
           "당신은 대한민국 영재학교·과학고 및 수능 물리 전문 문항 검수·편집자입니다.",
           "아래 [기존 문항 JSON]을 정밀 검수하고, 선생님의 요청에 따라 수정된 완성 문항 JSON을 오직 ```json ... ``` 코드블록 하나로 출력하세요.",
-          chkVerify ? "- 물리 법칙, 수치 계산, 단위, 보기(ㄱ·ㄴ·ㄷ/①~⑤), 정답과 풀이의 정합성, KaTeX LaTeX($...$) 문법을 처음부터 끝까지 재검산해 오류가 있으면 즉시 교정하세요." : "",
+          chkVerify ? "- 물리 법칙, 수치 계산, 단위, 보기(ㄱ·ㄴ·ㄷ/①~⑤), 정답과 풀이의 정합성, KaTeX LaTeX($...$) 문법, 한국어 맞춤법·조사·자연스러운 문장 표현을 처음부터 끝까지 재검산해 오류가 있으면 즉시 교정하세요." : "",
           chkRedraw ? "- 문항의 물리 상황·수치·방향 화살표·그래프·회로가 한눈에 들어오도록 고해상도 벡터 그림(<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 200'>...</svg>)을 새로 그려 diagramSvg에 넣으세요. JSON 깨짐 방지를 위해 SVG 내부 속성은 반드시 작은따옴표('...')만 사용하세요!" : "- 기존 그림이 괜찮다면 diagramSvg는 기존 값을 유지하거나 \"\"로 두세요.",
           userNote ? ("★ 선생님 특별 지시사항 (최우선 반영): " + userNote) : "",
           "",

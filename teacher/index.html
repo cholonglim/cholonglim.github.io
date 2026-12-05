@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205164731"></script>
+    <script src="/sci-edge-shim.js?v=20261205170643"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1667,8 +1667,34 @@
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
       }
       .tr-annot-lb-box img { max-width: 100%; max-height: 80vh; display: block; margin: 0 auto; border-radius: 6px; border: 1px solid #e4e4e7; }
+
+      /* 학부모 성적 안내 문자 모달 (Calm Monochrome · no-print) */
+      .tr-sms-modal-bg {
+        display: none; position: fixed; inset: 0; z-index: 9650;
+        background: rgba(9, 9, 11, 0.56); backdrop-filter: blur(2px);
+        align-items: center; justify-content: center; padding: 18px;
+      }
+      .tr-sms-modal-bg.open { display: flex; }
+      .tr-sms-modal-box {
+        width: min(560px, 100%); background: #ffffff; border: 1px solid #d4d4d8;
+        border-radius: 14px; padding: 18px 20px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+        display: flex; flex-direction: column; gap: 11px;
+      }
+      .tr-sms-modal-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .tr-sms-modal-title { font-size: 15px; font-weight: 800; color: #09090b; margin: 0; }
+      .tr-sms-modal-sub { font-size: 11.5px; color: #71717a; margin-top: 2px; }
+      .tr-sms-textarea {
+        width: 100%; min-height: 250px; padding: 12px 13px; border-radius: 10px;
+        border: 1px solid #d4d4d8; background: #fafafa; color: #18181b;
+        font-family: inherit; font-size: 13px; line-height: 1.65; resize: vertical;
+        box-sizing: border-box;
+      }
+      .tr-sms-textarea:focus { outline: none; border-color: #18181b; background: #ffffff; }
+      .tr-sms-modal-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .tr-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
+      .tr-sms-actions { display: inline-flex; gap: 6px; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205164731">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205170643">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1811,6 +1837,27 @@
 
     <!-- 일괄 인쇄용 숨김 루트 -->
     <div id="batchPrintRoot"></div>
+
+    <!-- 학부모 성적 안내 문자 확인 · 수정 모달 (교사 전용 · 인쇄 제외) -->
+    <div class="tr-sms-modal-bg no-print" id="trSmsModal" onclick="if(event.target===this) closeTrSmsModal_()">
+      <div class="tr-sms-modal-box">
+        <div class="tr-sms-modal-hd">
+          <div>
+            <h3 class="tr-sms-modal-title" id="trSmsModalTitle">학부모 성적 안내 문자</h3>
+            <div class="tr-sms-modal-sub">클립보드에 자동 복사되었습니다. 필요하면 문구를 다듬은 뒤 다시 복사해 주세요.</div>
+          </div>
+          <button type="button" class="tr-cmt-btn" onclick="closeTrSmsModal_()">닫기</button>
+        </div>
+        <textarea id="trSmsTextarea" class="tr-sms-textarea" oninput="updateTrSmsCount_()"></textarea>
+        <div class="tr-sms-modal-ft">
+          <span class="tr-sms-meta" id="trSmsCharCount">0자</span>
+          <div class="tr-sms-actions">
+            <button type="button" class="tr-cmt-btn" onclick="closeTrSmsModal_()">닫기</button>
+            <button type="button" class="tr-cmt-btn primary" onclick="copyTrSmsTextarea_()">문자 복사</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <script>
       (function applySciChartDefaults_() {
@@ -4105,20 +4152,20 @@
             stLabel = "부분 · 도전";
             if (t.level === 3) {
               fitMsg = bestCourseMeta.tier < 2
-                ? "현 단원 역량은 우수하나 물리학(상) 이상 과정 이수 시 통합형 5개교 기출 진입"
-                : ("현재 GPI " + gpi.toFixed(1) + " — 취약 단원(" + (weakUnits[0] ? weakUnits[0].name : "감점 영역") + ") 보완 시 통합형 기출 바로 진입");
+                ? "현재 단원 역량은 우수하며, 물리학(상) 이상 과정을 이수하면 통합형 5개교 기출에 진입할 수 있습니다"
+                : ("현재 GPI " + gpi.toFixed(1) + " — 취약 단원(" + (weakUnits[0] ? weakUnits[0].name : "감점 영역") + ")을 보완하면 통합형 기출에 바로 진입할 수 있습니다");
             } else if (t.level === 4) {
               fitMsg = bestCourseMeta.tier < 3
-                ? "물리학(하)/FT로 전자기·파동·광학 확장 시 KSA·경기 1교시 융합 기출 도달 가능"
-                : ("고난도 적중률(" + effKiller + "% → 50%+) 끌어올리면 KSA 융합 기출 실전 진입");
+                ? "물리학(하) · FT 과정으로 전자기 · 파동 · 광학을 확장하면 KSA · 경기 1교시 융합 기출에 도달할 수 있습니다"
+                : ("고난도 적중률(" + effKiller + "% → 50% 이상)을 끌어올리면 KSA 융합 기출 실전 풀이권에 진입할 수 있습니다");
             } else if (t.level === 5) {
               fitMsg = bestCourseMeta.tier < 4
-                ? "창의물리(역학·전자기) 심화 진입 후 킬러 서술 훈련 시 서울·경기 2단계 도달 유력"
+                ? "창의물리(역학 · 전자기) 심화 과정을 이수하고 서술형 훈련을 병행하면 서울 · 경기 2단계 도달이 유력합니다"
                 : (testedCore < 3
-                  ? ("이수 단원 최상위 — 미검증 영역(" + untestedDomains.map(function(d) { return d.label; }).join("·") + ") 확인 시 서울·경기 2단계 도달")
-                  : ("고난도 킬러 돌파(" + effKiller + "% → 65%+) 보강 시 서울·경기 2단계 진입"));
+                  ? ("이수 단원 성취가 최상위권입니다 — 미검증 영역(" + untestedDomains.map(function(d) { return d.label; }).join(" · ") + ")을 확인하면 서울 · 경기 2단계 도달이 가능합니다")
+                  : ("고난도 문항 돌파율(" + effKiller + "% → 65% 이상)을 보강하면 서울 · 경기 2단계에 진입할 수 있습니다"));
             } else {
-              fitMsg = "기본 문항 정확도 75%+ 확보 시 과학고 구술·창의면접 수준 도달";
+              fitMsg = "기본 문항 정확도를 75% 이상 확보하면 과학고 구술 · 창의면접 수준에 도달할 수 있습니다";
             }
           } else {
             fitMsg = t.reqDesc;
@@ -4672,6 +4719,7 @@
             "</div>" +
             "<div class='tr-cmt-controls no-print'>" +
               "<button type='button' class='tr-cmt-btn draft' onclick='fillTeacherCommentDraft()'>✨ 성적 기반 초안 채우기</button>" +
+              "<button type='button' class='tr-cmt-btn' onclick='openParentScoreSmsModal_()'>학부모 문자</button>" +
               "<button type='button' class='tr-cmt-btn primary' onclick='saveTeacherComment_(true)'>총평 저장</button>" +
             "</div>" +
           "</div>" +
@@ -4799,37 +4847,267 @@
           .saveScienceTeacherComment(teacherPwSession, examName, targetStu.erp, targetStu.name, text, teacherNameSession);
       }
 
+      // =========================================================================
+      // ★ 한글 받침 조사 · 자연스러운 총평 초안 · 학부모 성적 문자 엔진
+      // =========================================================================
+      function trKoBatchimInfo_(rawWord) {
+        const cleaned = String(rawWord || "").trim().replace(/[\s"'”’)\]}>~.!?,·:;]+$/g, "");
+        if (!cleaned) return { has: false, isRieul: false };
+        const last = cleaned.charAt(cleaned.length - 1);
+        if (last === "%") return { has: false, isRieul: false };
+        const code = last.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const jong = (code - 0xAC00) % 28;
+          return { has: jong !== 0, isRieul: jong === 8 };
+        }
+        if (last >= "0" && last <= "9") {
+          const d = Number(last);
+          if (d === 1 || d === 7 || d === 8) return { has: true, isRieul: true };
+          if (d === 0 || d === 3 || d === 6) return { has: true, isRieul: false };
+          return { has: false, isRieul: false };
+        }
+        const engM = cleaned.match(/([A-Za-z]+)$/);
+        if (engM) {
+          const tok = engM[1];
+          const upper = tok.toUpperCase();
+          if (/^(STEP|LAB|TOP|UP|CAP|MAP|GAP|TIP|VIP|AMP|OHM|WATT|VOLT)$/.test(upper)) return { has: true, isRieul: false };
+          if (/^(TEST|CAMP|CLASS|PHYSICS|MATH|WT|FT|KSA|AP|SAT|ACT)$/.test(upper)) return { has: false, isRieul: false };
+          if (/^(TPL|TR|SOL|MOL|CAL)$/.test(upper)) return { has: true, isRieul: true };
+          if (tok === upper && tok.length <= 4) {
+            const ch = upper.charAt(upper.length - 1);
+            if (ch === "L" || ch === "R") return { has: true, isRieul: true };
+            if (ch === "M" || ch === "N") return { has: true, isRieul: false };
+            return { has: false, isRieul: false };
+          }
+          const lc = upper.charAt(upper.length - 1);
+          if (lc === "L" || lc === "R") return { has: true, isRieul: true };
+          if (lc === "M" || lc === "N") return { has: true, isRieul: false };
+          if (/[BPKGC]/.test(lc) && tok.length >= 2 && /[AEIOU]/i.test(tok.charAt(tok.length - 2))) return { has: true, isRieul: false };
+          return { has: false, isRieul: false };
+        }
+        return { has: false, isRieul: false };
+      }
+
+      function trKoJosa_(word, pair) {
+        const info = trKoBatchimInfo_(word);
+        if (pair === "으로/로") return (info.has && !info.isRieul) ? "으로" : "로";
+        const parts = String(pair || "은/는").split("/");
+        return info.has ? (parts[0] || "") : (parts[1] !== undefined ? parts[1] : "");
+      }
+
+      function trKoW_(word, pair) {
+        const w = String(word || "").trim();
+        return w ? (w + trKoJosa_(w, pair)) : "";
+      }
+
+      function trKoFmtNum_(n) {
+        const v = Number(n);
+        if (!isFinite(v)) return "0";
+        const r = Math.round(v * 10) / 10;
+        return Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1);
+      }
+
+      function trKoExamPhrase_(dispName) {
+        const clean = String(dispName || "정기").trim();
+        if (/(시험|평가|테스트|모의고사|WT)$/i.test(clean)) return clean;
+        return clean + " 평가";
+      }
+
+      function trKoCleanText_(text) {
+        return String(text || "")
+          .split("\n")
+          .map(function(line) {
+            return line
+              .replace(/[ \t]{2,}/g, " ")
+              .replace(/\(\s*\)/g, "")
+              .replace(/\s+([,.])/g, "$1")
+              .replace(/([^.])\.\.(?!\.)/g, "$1.")
+              .trimEnd();
+          })
+          .join("\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+      }
+
+      function buildTeacherCommentDraftText_(ex, stu) {
+        if (!ex || !stu) return "";
+        const dispName = getExamDisplayName_(ex);
+        const examPhrase = trKoExamPhrase_(dispName);
+        const stuName = String(stu.name || "학생").trim();
+
+        if (stu.isAbsent) {
+          const reason = String(stu.absentReason || "").trim();
+          if (reason === "병결") {
+            return trKoCleanText_(
+              stuName + " 학생은 병결로 이번 " + examPhrase + "에 응시하지 못했습니다. 건강을 잘 회복한 뒤 보강 응시와 핵심 개념 점검을 마치고 상세한 학습 피드백을 다시 안내해 드리겠습니다."
+            );
+          }
+          if (reason && reason !== "미응시") {
+            return trKoCleanText_(
+              stuName + " 학생은 " + trKoW_(reason, "으로/로") + " 이번 " + examPhrase + "에 응시하지 못했습니다. 추후 보강 응시와 핵심 개념 점검을 마친 뒤 상세한 학습 피드백을 다시 안내해 드리겠습니다."
+            );
+          }
+          return trKoCleanText_(
+            stuName + " 학생은 이번 " + examPhrase + "에 응시하지 못했습니다. 추후 보강 응시와 핵심 개념 점검을 마친 뒤 상세한 학습 피드백을 다시 안내해 드리겠습니다."
+          );
+        }
+
+        const avg = Number((ex.stats && ex.stats.avg100) || 0);
+        const sc = Number(stu.score100 || 0);
+        const diff = Number(stu.diffFromAvg || (sc - avg));
+        const pct = Number(stu.percentile || 0);
+        const scTxt = trKoFmtNum_(sc);
+        const avgTxt = trKoFmtNum_(avg);
+        const diffAbs = Math.abs(Math.round(diff * 10) / 10);
+        const diffPhrase = diffAbs < 0.05
+          ? ("전체 평균 " + avgTxt + "점과 동일")
+          : ("평균 " + avgTxt + "점 대비 " + (diff > 0 ? "+" : "-") + trKoFmtNum_(diffAbs) + "점");
+        const rankPhrase = (pct > 0 && pct <= 35) ? (", 상위 " + trKoFmtNum_(pct) + "%") : "";
+        const metaParen = "(" + diffPhrase + rankPhrase + ")";
+
+        let line1 = "";
+        if (sc >= 95) {
+          line1 = stuName + " 학생은 이번 " + examPhrase + "에서 " + scTxt + "점" + metaParen + "의 매우 우수한 성적을 거두었습니다.";
+        } else if (diff >= 5) {
+          line1 = stuName + " 학생은 이번 " + examPhrase + "에서 " + scTxt + "점" + metaParen + "으로 안정적인 상위권 성취를 보였습니다.";
+        } else if (diff >= -5) {
+          line1 = stuName + " 학생은 이번 " + examPhrase + "에서 " + scTxt + "점" + metaParen + "을 기록하며 무난하게 학습 내용을 따라가고 있습니다.";
+        } else {
+          line1 = stuName + " 학생은 이번 " + examPhrase + "에서 " + scTxt + "점" + metaParen + "을 기록했습니다.";
+        }
+
+        const subs = (stu.subStats || []).filter(function(s) { return s && s.name; }).slice().sort(function(a, b) { return b.myPct - a.myPct; });
+        const best = subs[0];
+        const weak = subs[subs.length - 1];
+        let line2 = "";
+        if (best && weak && best.myPct >= 85 && weak.myPct >= 85) {
+          line2 = " 전 단원에서 고르게 높은 이해도를 보이고 있어 핵심 개념이 탄탄하게 자리 잡았습니다.";
+        } else if (best && weak && best.name !== weak.name && best.myPct >= 75 && weak.myPct < 80) {
+          line2 = " 특히 '" + best.name + "'(" + best.myPct + "%) 단원에서 탄탄한 이해도를 보였으며, '" + weak.name + "'(" + weak.myPct + "%) 단원의 핵심 개념과 대표 유형을 집중적으로 복습하면 한 단계 더 성장할 수 있습니다.";
+        } else if (weak && weak.myPct < 70) {
+          line2 = " 주요 개념의 연결과 문제 적용 연습을 차근차근 보완할 필요가 있으며, 특히 '" + weak.name + "'(" + weak.myPct + "%) 단원부터 핵심 원리와 기본 예제를 우선 정리하도록 지도하겠습니다.";
+        } else if (best && best.myPct >= 75) {
+          line2 = " '" + best.name + "'(" + best.myPct + "%) 단원의 핵심 개념을 안정적으로 이해하고 있습니다.";
+        } else if (diff < -5) {
+          line2 = " 주요 개념의 연결과 문제 적용 과정을 차근차근 보완해 나갈 수 있도록 지도하겠습니다.";
+        }
+
+        const easyMissed = (ex.questions || []).filter(function(q, qi) { return stu.qStatuses && stu.qStatuses[qi] !== "full" && Number(q.avgRate || 0) >= 60; });
+        let line3 = "";
+        if (easyMissed.length > 0) {
+          const missedLabels = easyMissed.slice(0, 3).map(function(q) {
+            const subClean = String(q.sub || "").trim();
+            return subClean ? (q.num + "번(" + subClean + ")") : (q.num + "번");
+          }).join(", ");
+          line3 = "\n정답률이 높았던 " + missedLabels + " 문항에서 아쉽게 감점이 있었으므로, 오답 노트를 통해 풀이 과정을 다시 점검하도록 지도하겠습니다.";
+        } else if (sc >= 90) {
+          line3 = "\n현재의 좋은 학습 흐름을 잘 유지하면서 고난도·서술형 문항의 응용력을 더욱 끌어올릴 수 있도록 지도하겠습니다.";
+        } else {
+          line3 = "\n배운 개념을 다양한 유형에 적용하는 연습을 꾸준히 이어가며 실전 감각을 높여 나가겠습니다.";
+        }
+
+        return trKoCleanText_(line1 + line2 + line3);
+      }
+
+      function buildParentScoreSmsText_(ex, stu, customComment) {
+        if (!ex || !stu) return "";
+        const portalUrl = "https://cholonglim.github.io/";
+        const center = String((appConfig && appConfig.centerName) || "임초롱Tr. 물리").trim() || "임초롱Tr. 물리";
+        const stuName = String(stu.name || "학생").trim();
+        const dispName = getExamDisplayName_(ex);
+        const examPhrase = trKoExamPhrase_(dispName);
+        const cmt = String(customComment !== undefined ? customComment : (stu.teacherComment || "")).trim()
+          || buildTeacherCommentDraftText_(ex, stu);
+
+        if (stu.isAbsent) {
+          return trKoCleanText_([
+            "[" + center + " · 평가 안내]",
+            "안녕하세요, " + center + "입니다.",
+            stuName + " 학생 학부모님께 " + examPhrase + " 응시 현황을 안내해 드립니다.",
+            "",
+            "■ 안내 내용",
+            cmt,
+            "",
+            "▶ 학부모 포털: " + portalUrl,
+            "궁금하신 점이 있으시면 언제든 편하게 연락 주세요. 감사합니다."
+          ].join("\n"));
+        }
+
+        const scTxt = trKoFmtNum_(stu.score100);
+        const avgTxt = trKoFmtNum_((ex.stats && ex.stats.avg100) || 0);
+        const pct = Number(stu.percentile || 0);
+        const scoreSummary = scTxt + "점 (전체 평균 " + avgTxt + "점" + ((pct > 0 && pct <= 35) ? (" · 상위 " + trKoFmtNum_(pct) + "%") : "") + ")";
+
+        return trKoCleanText_([
+          "[" + center + " · 성적표 안내]",
+          "안녕하세요, " + center + "입니다.",
+          stuName + " 학생 학부모님께 " + examPhrase + " 결과를 안내해 드립니다.",
+          "",
+          "■ 평가 결과: " + scoreSummary,
+          "■ 선생님 총평",
+          cmt,
+          "",
+          "자세한 문항별 분석과 단원별 성취도는 아래 학부모 포털에서 확인하실 수 있습니다.",
+          "▶ 학부모 포털: " + portalUrl,
+          "",
+          "가정에서도 따뜻한 격려 부탁드리며, 궁금하신 점은 언제든 편하게 연락 주세요. 감사합니다."
+        ].join("\n"));
+      }
+
+      function updateTrSmsCount_() {
+        const ta = document.getElementById("trSmsTextarea");
+        const meta = document.getElementById("trSmsCharCount");
+        if (!ta || !meta) return;
+        const len = ta.value.length;
+        meta.textContent = "총 " + len + "자 · " + (len <= 45 ? "단문(SMS)" : "장문(LMS)");
+      }
+
+      function closeTrSmsModal_() {
+        const m = document.getElementById("trSmsModal");
+        if (m) m.classList.remove("open");
+      }
+
+      function copyTrSmsTextarea_() {
+        const ta = document.getElementById("trSmsTextarea");
+        const txt = ta ? ta.value : "";
+        if (!txt) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function() {
+            if (window.__SCI_UI__ && window.__SCI_UI__.showToast) window.__SCI_UI__.showToast("학부모 성적 안내 문자가 복사되었습니다.");
+            else alert("학부모 성적 안내 문자가 클립보드에 복사되었습니다.");
+          }).catch(function() { prompt("아래 안내 문자를 복사해 주세요:", txt); });
+        } else {
+          prompt("아래 안내 문자를 복사해 주세요:", txt);
+        }
+      }
+
+      function openParentScoreSmsModal_() {
+        const ctx = trCmtActiveCtx;
+        if (!ctx || !ctx.stu || !currentExam) return;
+        const cmtTa = document.getElementById("trCmtTextarea");
+        const curCmt = cmtTa ? cmtTa.value.trim() : "";
+        const smsText = buildParentScoreSmsText_(currentExam, ctx.stu, curCmt);
+        const modal = document.getElementById("trSmsModal");
+        const ta = document.getElementById("trSmsTextarea");
+        const ttl = document.getElementById("trSmsModalTitle");
+        if (ttl) ttl.textContent = (ctx.stu.name || "학생") + " 학생 · 학부모 성적 안내 문자";
+        if (ta) ta.value = smsText;
+        updateTrSmsCount_();
+        if (modal) modal.classList.add("open");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(smsText).then(function() {
+            if (window.__SCI_UI__ && window.__SCI_UI__.showToast) window.__SCI_UI__.showToast((ctx.stu.name || "학생") + " 학생 성적 안내 문자가 복사되었습니다.");
+          }).catch(function() {});
+        }
+      }
+
       function fillTeacherCommentDraft() {
         const ctx = trCmtActiveCtx;
         const ta = document.getElementById("trCmtTextarea");
         if (!ctx || !ctx.stu || !currentExam || !ta) return;
-        const stu = ctx.stu;
-        const ex = currentExam;
         if (ta.value.trim() && !confirm("이미 입력된 총평이 있습니다. 성적 기반 초안으로 덮어쓸까요?")) return;
-
-        let draft = "";
-        const dispName = getExamDisplayName_(ex);
-        if (stu.isAbsent) {
-          draft = stu.name + " 학생은 이번 " + dispName + " 시험이 " + (stu.absentReason || "미응시") + " 상태입니다. 보강 응시 및 취약 개념 점검 후 다시 상세 피드백 드리겠습니다.";
-        } else {
-          const avg = Number((ex.stats && ex.stats.avg100) || 0);
-          const sc = Number(stu.score100 || 0);
-          const diff = Number(stu.diffFromAvg || 0);
-          const subs = (stu.subStats || []).slice().sort(function(a, b) { return b.myPct - a.myPct; });
-          const best = subs[0];
-          const weak = subs[subs.length - 1];
-          const easyMissed = (ex.questions || []).filter(function(q, qi) { return stu.qStatuses[qi] !== "full" && q.avgRate >= 60; });
-
-          const line1 = stu.name + " 학생은 이번 " + dispName + "에서 " + sc.toFixed(1) + "점(평균 " + avg.toFixed(1) + "점 대비 " + (diff >= 0 ? "+" : "") + diff.toFixed(1) + "점, 상위 " + Number(stu.percentile).toFixed(1) + "%)을 기록했습니다.";
-          const line2 = (best && weak && best.name !== weak.name)
-            ? (" 특히 '" + best.name + "'(" + best.myPct + "%) 단원에서 탄탄한 이해도를 보였으며, '" + weak.name + "'(" + weak.myPct + "%) 단원의 핵심 개념과 대표 유형을 집중 복습하면 한 단계 더 도약할 수 있습니다.")
-            : "";
-          const line3 = easyMissed.length > 0
-            ? ("\n정답률이 높았던 " + easyMissed.slice(0, 3).map(function(q) { return q.num + "번(" + q.sub + ")"; }).join(", ") + " 문항을 오답 노트로 다시 점검하도록 지도하겠습니다.")
-            : "\n현재의 좋은 학습 흐름을 유지하며 심화 문항 적용력을 더욱 끌어올리겠습니다.";
-          draft = line1 + line2 + line3;
-        }
-        ta.value = draft;
+        ta.value = buildTeacherCommentDraftText_(currentExam, ctx.stu);
         onTeacherCommentInput();
         ta.focus();
       }

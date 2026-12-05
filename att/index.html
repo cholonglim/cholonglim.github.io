@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205164731"></script>
+    <script src="/sci-edge-shim.js?v=20261205170643"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -875,8 +875,37 @@
         #panelBoard { padding: 14px 12px 18px; }
         #panelBoard.is-wallboard { padding: 14px 14px 24px; }
       }
+      /* 학부모 안내 문자 확인 · 편집 모달 (Calm Monochrome) */
+      .att-sms-modal-bg {
+        display: none; position: fixed; inset: 0; z-index: 9650;
+        background: rgba(9, 9, 11, 0.56); backdrop-filter: blur(2px);
+        align-items: center; justify-content: center; padding: 18px;
+      }
+      .att-sms-modal-bg.open { display: flex; }
+      .att-sms-modal-box {
+        width: min(560px, 100%); background: #ffffff; border: 1px solid #d4d4d8;
+        border-radius: 14px; padding: 18px 20px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+        display: flex; flex-direction: column; gap: 11px;
+      }
+      .att-sms-modal-hd {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      }
+      .att-sms-modal-title { font-size: 15px; font-weight: 800; color: #09090b; margin: 0; }
+      .att-sms-modal-sub { font-size: 11.5px; color: #71717a; margin-top: 2px; }
+      .att-sms-textarea {
+        width: 100%; min-height: 235px; padding: 12px 13px; border-radius: 10px;
+        border: 1px solid #d4d4d8; background: #fafafa; color: #18181b;
+        font-family: inherit; font-size: 13px; line-height: 1.65; resize: vertical;
+        box-sizing: border-box;
+      }
+      .att-sms-textarea:focus { outline: none; border-color: #18181b; background: #ffffff; }
+      .att-sms-modal-ft {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      }
+      .att-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
+      .att-sms-actions { display: inline-flex; gap: 6px; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205164731">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205170643">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1151,6 +1180,27 @@
         </div>
         <div class="mat-kpi-row" id="matrixKpiRow"></div>
         <div class="table-scroll" id="matrixTableWrap"></div>
+      </div>
+    </div>
+
+    <!-- 학부모 보강 안내 문자 확인 · 수정 모달 -->
+    <div class="att-sms-modal-bg" id="attSmsModal" onclick="if(event.target===this) closeAttSmsModal_()">
+      <div class="att-sms-modal-box">
+        <div class="att-sms-modal-hd">
+          <div>
+            <h3 class="att-sms-modal-title" id="attSmsModalTitle">학부모 보강 안내 문자</h3>
+            <div class="att-sms-modal-sub" id="attSmsModalSub">클립보드에 자동 복사되었습니다. 필요하면 문구를 수정한 뒤 다시 복사해 주세요.</div>
+          </div>
+          <button type="button" class="btn-top" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="closeAttSmsModal_()">닫기</button>
+        </div>
+        <textarea id="attSmsTextarea" class="att-sms-textarea" oninput="updateAttSmsCount_()"></textarea>
+        <div class="att-sms-modal-ft">
+          <span class="att-sms-meta" id="attSmsCharCount">0자</span>
+          <div class="att-sms-actions">
+            <button type="button" class="btn-top" style="height:32px; padding:0 12px; font-size:12px;" onclick="closeAttSmsModal_()">닫기</button>
+            <button type="button" class="btn-soft" style="height:32px; padding:0 14px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="copyAttSmsTextarea_()">문자 복사</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1858,27 +1908,222 @@
         }
       });
 
+      // =========================================================================
+      // ★ 한글 받침 조사 · 날짜 · 띄어쓰기 정밀 문법 엔진 (학부모 안내 문자 전용)
+      // =========================================================================
+      function koBatchimInfo_(rawWord) {
+        const cleaned = String(rawWord || "").trim().replace(/[\s"'”’)\]}>~.!?,·:;]+$/g, "");
+        if (!cleaned) return { has: false, isRieul: false };
+        const last = cleaned.charAt(cleaned.length - 1);
+        if (last === "%") return { has: false, isRieul: false }; // 퍼센트
+        const code = last.charCodeAt(0);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const jong = (code - 0xAC00) % 28;
+          return { has: jong !== 0, isRieul: jong === 8 };
+        }
+        if (last >= "0" && last <= "9") {
+          const d = Number(last);
+          if (d === 1 || d === 7 || d === 8) return { has: true, isRieul: true };
+          if (d === 0 || d === 3 || d === 6) return { has: true, isRieul: false };
+          return { has: false, isRieul: false };
+        }
+        const engM = cleaned.match(/([A-Za-z]+)$/);
+        if (engM) {
+          const tok = engM[1];
+          const upper = tok.toUpperCase();
+          if (/^(STEP|LAB|TOP|UP|CAP|MAP|GAP|TIP|VIP|AMP|OHM|WATT|VOLT)$/.test(upper)) return { has: true, isRieul: false };
+          if (/^(TEST|CAMP|CLASS|PHYSICS|MATH|WT|FT|KSA|AP|SAT|ACT)$/.test(upper)) return { has: false, isRieul: false };
+          if (/^(TPL|TR|SOL|MOL|CAL)$/.test(upper)) return { has: true, isRieul: true };
+          if (tok === upper && tok.length <= 4) {
+            const ch = upper.charAt(upper.length - 1);
+            if (ch === "L" || ch === "R") return { has: true, isRieul: true };
+            if (ch === "M" || ch === "N") return { has: true, isRieul: false };
+            return { has: false, isRieul: false };
+          }
+          const lc = upper.charAt(upper.length - 1);
+          if (lc === "L" || lc === "R") return { has: true, isRieul: true };
+          if (lc === "M" || lc === "N") return { has: true, isRieul: false };
+          if (/[BPKGC]/.test(lc) && tok.length >= 2 && /[AEIOU]/i.test(tok.charAt(tok.length - 2))) return { has: true, isRieul: false };
+          return { has: false, isRieul: false };
+        }
+        return { has: false, isRieul: false };
+      }
+
+      function koJosa_(word, pair) {
+        const info = koBatchimInfo_(word);
+        if (pair === "으로/로") return (info.has && !info.isRieul) ? "으로" : "로";
+        const parts = String(pair || "은/는").split("/");
+        return info.has ? (parts[0] || "") : (parts[1] !== undefined ? parts[1] : "");
+      }
+
+      function koW_(word, pair) {
+        const w = String(word || "").trim();
+        return w ? (w + koJosa_(w, pair)) : "";
+      }
+
+      function koFormatDateNatural_(iso) {
+        const m = String(iso || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (!m) return String(iso || "").trim();
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        const dows = ["일", "월", "화", "수", "목", "금", "토"];
+        const dt = new Date(y, mo - 1, d);
+        const dow = isNaN(dt.getTime()) ? "" : dows[dt.getDay()];
+        return mo + "월 " + d + "일" + (dow ? ("(" + dow + ")") : "");
+      }
+
+      function koCleanSmsText_(text) {
+        return String(text || "")
+          .split("\n")
+          .map(function(line) {
+            return line
+              .replace(/[ \t]{2,}/g, " ")
+              .replace(/\(\s*\)/g, "")
+              .replace(/\s+([,.])/g, "$1")
+              .replace(/([^.])\.\.(?!\.)/g, "$1.")
+              .trimEnd();
+          })
+          .join("\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+      }
+
+      function buildScienceAttendanceSms_(row) {
+        if (!row) return "";
+        const portalUrl = "https://cholonglim.github.io/";
+        const center = String((appConfig && appConfig.centerName) || "임초롱Tr. 물리").trim() || "임초롱Tr. 물리";
+        const stuName = String(row.name || "학생").trim();
+        const dateKo = koFormatDateNatural_(row.date);
+        const rawClass = String(row.className || "").trim();
+        const clsPhrase = rawClass ? (/수업$/.test(rawClass) ? rawClass : (rawClass + " 수업")) : "정규 수업";
+        const status = String(row.status || "결석").trim();
+        const hasVideo = Boolean(row.hasVideo || Number(row.vidCount || 0) > 0);
+        const topic = String(row.topic || "").trim();
+        const homework = String(row.homework || "").trim();
+
+        let headerTag = "결석 보강 안내";
+        let introLine = "";
+        let videoLine = "";
+        let closingLine = "";
+
+        const studyAction = homework
+          ? "보강 영상 시청과 과제 정리를 마칠 수 있도록"
+          : "보강 영상을 시청하며 수업 내용을 정리할 수 있도록";
+        const missAction = homework
+          ? "놓친 부분을 영상으로 보완하고 과제까지 정리할 수 있도록"
+          : "놓친 부분을 보강 영상으로 차근차근 보완할 수 있도록";
+
+        if (status === "조퇴") {
+          headerTag = "보강 영상 안내";
+          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 조퇴로 인해 놓친 부분의 보강 내용을 안내해 드립니다.";
+          videoLine = hasVideo
+            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
+            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
+          closingLine = hasVideo
+            ? ("다음 수업 전까지 " + missAction + " 가정에서도 함께 확인 부탁드립니다.")
+            : "영상이 등록되는 대로 놓친 부분을 시청하고 정리할 수 있도록 가정에서도 함께 확인 부탁드립니다.";
+        } else if (status === "보강완료") {
+          headerTag = "보강 완료 안내";
+          introLine = stuName + " 학생이 " + dateKo + " " + clsPhrase + " 보강 학습을 정상적으로 마쳤음을 안내해 드립니다.";
+          videoLine = hasVideo
+            ? "■ 복습 영상: 다시 확인이 필요하면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 언제든 시청하실 수 있습니다."
+            : "";
+          closingLine = "꾸준히 학습 흐름을 이어갈 수 있도록 가정에서도 따뜻한 격려 부탁드립니다.";
+        } else if (status === "영상보강") {
+          headerTag = "보강 영상 안내";
+          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 보강 영상 이용 방법을 안내해 드립니다.";
+          videoLine = hasVideo
+            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
+            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
+          closingLine = hasVideo
+            ? ("다음 수업 전까지 " + studyAction + " 가정에서도 함께 확인 부탁드립니다.")
+            : "영상이 등록되는 대로 다음 수업 전까지 시청할 수 있도록 가정에서도 함께 확인 부탁드립니다.";
+        } else if (status === "지각") {
+          headerTag = "수업 보강 안내";
+          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 지각으로 놓친 앞부분의 보강 내용을 안내해 드립니다.";
+          videoLine = hasVideo
+            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
+            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
+          closingLine = hasVideo
+            ? ("다음 수업 전까지 " + missAction + " 가정에서도 확인 부탁드립니다.")
+            : "영상이 등록되는 대로 놓친 부분을 확인하고 보완할 수 있도록 가정에서도 확인 부탁드립니다.";
+        } else {
+          headerTag = "결석 보강 안내";
+          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 결석에 따른 " + (hasVideo ? "보강 내용을 안내해 드립니다." : "수업 진도와 보강 일정을 먼저 안내해 드립니다.");
+          videoLine = hasVideo
+            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
+            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
+          closingLine = hasVideo
+            ? ("다음 수업 전까지 " + studyAction + " 가정에서도 함께 확인 부탁드립니다.")
+            : "영상이 등록되는 대로 다음 수업 전까지 시청할 수 있도록 가정에서도 함께 확인 부탁드립니다.";
+        }
+
+        const infoBlock = [
+          topic ? ("■ 수업 진도: " + topic) : "",
+          homework ? ("■ 과제 안내: " + homework) : "",
+          videoLine,
+          "▶ 학부모 포털: " + portalUrl
+        ].filter(Boolean).join("\n");
+
+        return koCleanSmsText_([
+          "[" + center + " · " + headerTag + "]",
+          "안녕하세요, " + center + "입니다.",
+          introLine,
+          "",
+          infoBlock,
+          "",
+          closingLine,
+          "궁금하신 점이 있으시면 언제든 편하게 연락 주세요. 감사합니다."
+        ].join("\n"));
+      }
+
+      function updateAttSmsCount_() {
+        const ta = document.getElementById("attSmsTextarea");
+        const meta = document.getElementById("attSmsCharCount");
+        if (!ta || !meta) return;
+        const len = ta.value.length;
+        meta.textContent = "총 " + len + "자 · " + (len <= 45 ? "단문(SMS)" : "장문(LMS)");
+      }
+
+      function closeAttSmsModal_() {
+        const m = document.getElementById("attSmsModal");
+        if (m) m.classList.remove("open");
+      }
+
+      function copyAttSmsTextarea_() {
+        const ta = document.getElementById("attSmsTextarea");
+        const txt = ta ? ta.value : "";
+        if (!txt) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function() {
+            showBoardToast_("학부모 안내 문자가 클립보드에 복사되었습니다.");
+          }).catch(function() { prompt("아래 안내 문자를 복사해 주세요:", txt); });
+        } else {
+          prompt("아래 안내 문자를 복사해 주세요:", txt);
+        }
+      }
+
+      function openAttSmsModal_(row) {
+        if (!row) return;
+        const smsText = buildScienceAttendanceSms_(row);
+        const modal = document.getElementById("attSmsModal");
+        const ta = document.getElementById("attSmsTextarea");
+        const ttl = document.getElementById("attSmsModalTitle");
+        if (ttl) ttl.textContent = (row.name || "학생") + " 학생 · 학부모 보강 안내 문자";
+        if (ta) ta.value = smsText;
+        updateAttSmsCount_();
+        if (modal) modal.classList.add("open");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(smsText).then(function() {
+            showBoardToast_((row.name || "학생") + " 학생 보강 안내 문자가 클립보드에 복사되었습니다.");
+          }).catch(function() {});
+        }
+      }
+
       function copyAbsenceSmsByIdx(idx) {
         const row = renderedAbsentRows[idx];
         if (!row) return;
-        const portalUrl = "https://cholonglim.github.io/";
-        const lines = [
-          "[" + appConfig.centerName + " 결석 보강영상 안내]",
-          row.name + " 학생 학부모님, 안녕하세요.",
-          row.date + " " + row.className + " 수업 결석(보강) 안내드립니다.",
-          row.topic ? ("■ 수업 진도: " + row.topic) : "",
-          row.homework ? ("■ 과제 안내: " + row.homework) : "",
-          row.hasVideo ? "■ 보강 영상: 아래 학부모 포털 로그인 > [출석부 · 결석 영상]에서 바로 시청하실 수 있습니다." : "■ 보강 영상이 곧 업로드될 예정입니다.",
-          "▶ 포털 주소: " + portalUrl
-        ].filter(Boolean).join("\n");
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(lines).then(function() {
-            alert(row.name + " 학생 결석 보강 안내문자가 클립보드에 복사되었습니다!");
-          }).catch(function() { prompt("아래 안내문자를 복사하세요:", lines); });
-        } else {
-          prompt("아래 안내문자를 복사하세요:", lines);
-        }
+        openAttSmsModal_(row);
       }
 
       function jumpToAbsentIdx(idx) {
@@ -1924,7 +2169,7 @@
           const desc = [vRec.topic || "", r.note || ""].filter(Boolean).join(" / ") || "-";
 
           renderedAbsentRows.push({
-            name: r.name, date: r.date, className: r.className,
+            name: r.name, date: r.date, className: r.className, status: r.status || "결석",
             topic: vRec.topic || "", homework: vRec.homework || "", hasVideo: mergedCnt > 0
           });
 
@@ -2877,13 +3122,13 @@
 
       function copyBoardSummaryText_() {
         const ds = boardState.lastSummarySnap || computeBoardDataset_();
-        const titleLine = "[" + (appConfig.centerName || "임초롱Tr. 물리") + " 출석 현황 브리핑] " +
-          (ds.isWeek ? (ds.startDate + " ~ " + ds.targetDate + " (최근 7일)") : formatKoreanDateLabel_(ds.targetDate));
+        const titleLine = "[" + (appConfig.centerName || "임초롱Tr. 물리") + " · 출석 현황 브리핑] " +
+          (ds.isWeek ? (koFormatDateNatural_(ds.startDate) + " ~ " + koFormatDateNatural_(ds.targetDate) + " (최근 7일)") : formatKoreanDateLabel_(ds.targetDate));
         const lines = [
           titleLine,
           "■ 전체 집계: 출석률 " + (ds.overallRate !== null ? (ds.overallRate + "%") : "체크 대기") +
-            " (출석 " + ds.totalPresent + " · 지각 " + ds.totalLate + " · 조퇴 " + ds.totalEarly +
-            " · 결석 " + ds.totalAbsent + " · 보강 " + ds.totalMakeup + (ds.isWeek ? "" : (" · 미체크 " + ds.totalUnchecked)) + ")"
+            " (출석 " + ds.totalPresent + "명 · 지각 " + ds.totalLate + "명 · 조퇴 " + ds.totalEarly +
+            "명 · 결석 " + ds.totalAbsent + "명 · 보강 " + ds.totalMakeup + "명" + (ds.isWeek ? "" : (" · 미체크 " + ds.totalUnchecked + "명")) + ")"
         ];
         if (ds.totalVidMissing > 0) {
           lines.push("■ 보강 영상 미등록: " + ds.totalVidMissing + "건");
@@ -2891,45 +3136,29 @@
         const issues = ds.allRows.filter(function(r) { return r.status === "결석" || r.status === "지각" || r.status === "조퇴"; });
         if (issues.length) {
           lines.push("");
-          lines.push("■ 결석 · 지각 · 조퇴 명단 (" + issues.length + "건)");
+          lines.push("■ 결석 · 지각 · 조퇴 명단 (" + issues.length + "명)");
           issues.forEach(function(r) {
             lines.push("- [" + r.status + "] " + r.className + " " + r.name +
-              (ds.isWeek ? (" (" + r.date.slice(5) + ")") : "") +
+              (ds.isWeek ? (" (" + koFormatDateNatural_(r.date) + ")") : "") +
               (r.note ? (" · " + r.note) : "") +
               (r.vidMissing ? " [영상 미등록]" : ""));
           });
         } else {
           lines.push("■ 결석 · 지각 · 조퇴 학생 없음");
         }
-        const text = lines.join("\n");
+        const text = koCleanSmsText_(lines.join("\n"));
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function() {
             showBoardToast_("출석 현황 브리핑이 클립보드에 복사되었습니다.");
-          }).catch(function() { prompt("아래 출석 요약을 복사하세요:", text); });
+          }).catch(function() { prompt("아래 출석 요약을 복사해 주세요:", text); });
         } else {
-          prompt("아래 출석 요약을 복사하세요:", text);
+          prompt("아래 출석 요약을 복사해 주세요:", text);
         }
       }
 
       function copyBoardRowSms_(row) {
         if (!row) return;
-        const portalUrl = "https://cholonglim.github.io/";
-        const lines = [
-          "[" + appConfig.centerName + " 결석 보강영상 안내]",
-          row.name + " 학생 학부모님, 안녕하세요.",
-          row.date + " " + row.className + " 수업 결석(보강) 안내드립니다.",
-          row.topic ? ("■ 수업 진도: " + row.topic) : "",
-          row.homework ? ("■ 과제 안내: " + row.homework) : "",
-          row.vidCount > 0 ? "■ 보강 영상: 아래 학부모 포털 로그인 > [출석부 · 결석 영상]에서 바로 시청하실 수 있습니다." : "■ 보강 영상이 곧 업로드될 예정입니다.",
-          "▶ 포털 주소: " + portalUrl
-        ].filter(Boolean).join("\n");
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(lines).then(function() {
-            showBoardToast_(row.name + " 학생 보강 안내문자가 복사되었습니다.");
-          }).catch(function() { prompt("아래 안내문자를 복사하세요:", lines); });
-        } else {
-          prompt("아래 안내문자를 복사하세요:", lines);
-        }
+        openAttSmsModal_(row);
       }
 
       // 전광판 이벤트 위임 (XSS 안전: 인라인 동적 문자열 핸들러 0건)
