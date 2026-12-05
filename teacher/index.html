@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205162303"></script>
-    <title>임초롱Tr. 물리 · 학생별 성적조회</title>
+    <script src="/sci-edge-shim.js?v=20261205164731"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1566,8 +1565,110 @@
           width: 100% !important; visibility: visible !important;
         }
       }
+
+      /* ===== 교사 전용 AI 자동채점 · 빨간펜 첨삭 채점지 카드 (모노톤 · 학부모 미공개) ===== */
+      .tr-annot-card {
+        margin-top: 12px;
+        border: 1px solid #d4d4d8;
+        border-radius: 12px;
+        background: #ffffff;
+        overflow: hidden;
+      }
+      .tr-annot-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 11px 14px;
+        background: #fafafa;
+        border-bottom: 1px solid #e4e4e7;
+      }
+      .tr-annot-head-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tr-annot-title { font-size: 13px; font-weight: 900; color: #09090b; letter-spacing: -0.02em; }
+      .tr-annot-priv-tag {
+        display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+        background: #18181b; color: #ffffff; font-size: 10px; font-weight: 800;
+      }
+      .tr-annot-meta-tag {
+        display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+        background: #f4f4f5; border: 1px solid #e4e4e7; color: #3f3f46; font-size: 11px; font-weight: 700;
+      }
+      .tr-annot-btn {
+        height: 29px; padding: 0 10px; border-radius: 7px; border: 1px solid #d4d4d8;
+        background: #ffffff; color: #18181b; font-size: 11.5px; font-weight: 800;
+        cursor: pointer; font-family: inherit; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 4px;
+      }
+      .tr-annot-btn:hover { background: #f4f4f5; }
+      .tr-annot-btn.dark { background: #18181b; border-color: #18181b; color: #ffffff; }
+      .tr-annot-btn.dark:hover { background: #27272a; }
+      .tr-annot-btn.danger { color: #b91c1c; border-color: #fecaca; background: #fff5f5; }
+      .tr-annot-body {
+        display: none; padding: 14px; flex-direction: column; gap: 12px; background: #ffffff;
+      }
+      .tr-annot-body.open { display: flex; }
+      .tr-annot-img-stage {
+        border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; background: #fafafa;
+      }
+      .tr-annot-img-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        padding: 8px 12px; border-bottom: 1px solid #e4e4e7; background: #f4f4f5;
+        font-size: 11.5px; font-weight: 800; color: #27272a;
+      }
+      .tr-annot-img-wrap { padding: 10px; text-align: center; cursor: zoom-in; background: #ffffff; }
+      .tr-annot-img-wrap img { max-width: 100%; max-height: 540px; border-radius: 6px; border: 1px solid #e4e4e7; display: inline-block; }
+      .tr-annot-summary {
+        padding: 9px 12px; border-radius: 8px; background: #fafafa; border: 1px solid #e4e4e7;
+        font-size: 12px; line-height: 1.55; color: #18181b; font-weight: 600;
+      }
+      .tr-annot-q-list { display: flex; flex-direction: column; gap: 8px; }
+      .tr-annot-q-card {
+        border: 1px solid #e4e4e7; border-radius: 9px; padding: 10px 12px; background: #ffffff;
+        display: flex; flex-direction: column; gap: 7px;
+      }
+      .tr-annot-q-card.is-wrong { border-left: 3px solid #dc2626; }
+      .tr-annot-q-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .tr-annot-q-num { font-size: 12.5px; font-weight: 900; color: #09090b; }
+      .tr-annot-sc-pill {
+        font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+        background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8;
+      }
+      .tr-annot-sc-pill.full { background: #18181b; color: #ffffff; border-color: #18181b; }
+      .tr-annot-sc-pill.zero { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+      .tr-annot-work {
+        font-size: 11.5px; color: #52525b; background: #fafafa; border: 1px solid #f4f4f5;
+        border-radius: 6px; padding: 6px 9px; line-height: 1.48;
+      }
+      .tr-annot-deds { display: flex; flex-wrap: wrap; gap: 5px; }
+      .tr-annot-ded-chip {
+        display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
+        font-size: 11.5px; font-weight: 700; border: 1px solid #e4e4e7; background: #ffffff; color: #27272a;
+      }
+      .tr-annot-ded-chip.neg { border-color: #fecaca; background: #fff5f5; color: #991b1b; }
+      .tr-annot-ded-chip.pos { border-color: #d4d4d8; background: #f4f4f5; color: #09090b; }
+      .tr-annot-fb { font-size: 12px; color: #18181b; line-height: 1.55; }
+      .tr-annot-sol {
+        border: 1px solid #e4e4e7; border-radius: 7px; background: #fafafa; padding: 6px 10px; font-size: 11.5px;
+      }
+      .tr-annot-sol summary { cursor: pointer; font-weight: 800; color: #3f3f46; }
+      .tr-annot-sol-inner { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; color: #27272a; line-height: 1.52; }
+      .tr-annot-empty-strip {
+        margin-top: 10px; padding: 8px 12px; border-radius: 9px;
+        border: 1px dashed #d4d4d8; background: #fafafa;
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        font-size: 11.5px; font-weight: 700; color: #52525b;
+      }
+      .tr-annot-lb-bg {
+        display: none; position: fixed; inset: 0; z-index: 9700;
+        background: rgba(9, 9, 11, 0.78); backdrop-filter: blur(2px);
+        align-items: center; justify-content: center; padding: 18px;
+      }
+      .tr-annot-lb-bg.open { display: flex; }
+      .tr-annot-lb-box {
+        width: min(1000px, 100%); max-height: 92vh; overflow-y: auto;
+        background: #ffffff; border-radius: 14px; border: 1px solid #d4d4d8; padding: 14px 16px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+      }
+      .tr-annot-lb-box img { max-width: 100%; max-height: 80vh; display: block; margin: 0 auto; border-radius: 6px; border: 1px solid #e4e4e7; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205162303">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205164731">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1604,6 +1705,20 @@
           <div class="tr-syl-meta-strip" id="trSylMetaStrip"></div>
         </div>
         <div class="tr-syl-body" id="trSylBody"></div>
+      </div>
+    </div>
+
+    <!-- 교사 전용 빨간펜 첨삭 채점지 확대 라이트박스 -->
+    <div class="tr-annot-lb-bg no-print" id="trAnnotLightbox" onclick="if(event.target===this) closeTrAnnotLightbox_()">
+      <div class="tr-annot-lb-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <strong id="trAnnotLbTitle" style="font-size:14px; color:#09090b;">빨간펜 자동 첨삭 채점지</strong>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="tr-annot-btn" id="trAnnotLbPrintBtn">🖨 첨삭지 인쇄</button>
+            <button type="button" class="tr-annot-btn dark" onclick="closeTrAnnotLightbox_()">닫기</button>
+          </div>
+        </div>
+        <img id="trAnnotLbImg" src="" alt="빨간펜 자동 첨삭 채점지">
       </div>
     </div>
 
@@ -1718,6 +1833,8 @@
       let allRosterClasses = [];
       let rosterByPeriod = { items: [] };
       let studentRoadmapMap = {};
+      let annotatedIndexMap = {};
+      const trAnnotDetailCache_ = {};
       let filteredStudents = [];
       let currentExam = null;
       let currentStuIdx = 0;
@@ -2317,6 +2434,9 @@
           : { items: [] };
         studentRoadmapMap = (res.studentRoadmapMap && typeof res.studentRoadmapMap === "object")
           ? res.studentRoadmapMap
+          : {};
+        annotatedIndexMap = (res.annotatedIndex && typeof res.annotatedIndex === "object")
+          ? res.annotatedIndex
           : {};
         document.getElementById("bootCard").style.display = "none";
         document.getElementById("loginBox").style.display = "none";
@@ -3420,7 +3540,10 @@
       }
 
       document.addEventListener("keydown", function(ev) {
-        if (ev.key === "Escape") closeTrSyllabusModal_();
+        if (ev.key === "Escape") {
+          closeTrSyllabusModal_();
+          if (typeof closeTrAnnotLightbox_ === "function") closeTrAnnotLightbox_();
+        }
       });
 
       function buildStudentReportMarkup_(ex, stu, isBatchPrint) {
@@ -3467,6 +3590,7 @@
             "</div>" +
             buildTeacherCommentCardHtml_(ex, stu, isBatchPrint) +
             buildTeacherGiftedReadinessHtml_(ex, stu, isBatchPrint) +
+            buildTeacherAnnotatedSheetSectionHtml_(ex, stu, isBatchPrint) +
           "</div>";
 
         if (stu.isAbsent) {
@@ -3725,7 +3849,6 @@
         card.classList.add("q-row-flash");
       }
 
-      // === 담당 선생님 총평 편집 · 자동 저장 · 초안 생성 + 진급 판정 연동 엔진 ===
       // =========================================================================
       // 교사 전용: 영재학교 물리 기출 풀이 역량 진단 엔진 (학부모·인쇄 완전 제외)
       // - 기준 코퍼스: 2018~2026 서울과고·경기과고·한국과학영재학교(KSA)·통합형 5개교·과학고 기출 DNA
@@ -4256,6 +4379,262 @@
         } else {
           prompt("아래 상담 메모를 복사하세요:", text);
         }
+      }
+
+      // =========================================================================
+      // ★ 교사 전용 AI 자동채점 · 빨간펜 첨삭 채점지 뷰어 (학부모 화면 100% 비공개)
+      // =========================================================================
+      function normTrAnnotKeyPart_(s) {
+        return String(s === undefined || s === null ? "" : s).replace(/\s+/g, "").toLowerCase();
+      }
+
+      function findTrAnnotatedEntry_(ex, stu) {
+        if (!ex || !stu || !annotatedIndexMap) return null;
+        const exName = String(ex.examName || "").trim();
+        const erp = String(stu.erp || "").trim();
+        if (!exName || !erp) return null;
+        const exact = annotatedIndexMap[exName + "|" + erp];
+        if (exact) return exact;
+        const wantNorm = normTrAnnotKeyPart_(exName) + "|" + erp;
+        const keys = Object.keys(annotatedIndexMap);
+        for (let i = 0; i < keys.length; i++) {
+          const it = annotatedIndexMap[keys[i]];
+          if (it && (normTrAnnotKeyPart_(it.examName) + "|" + String(it.erp || "").trim()) === wantNorm) {
+            return it;
+          }
+        }
+        return null;
+      }
+
+      function getTrAutoGradePageUrl_() {
+        if (typeof BASE_URL !== "undefined" && BASE_URL) {
+          return BASE_URL + "?mode=input&tab=autograde";
+        }
+        return "/input/?tab=autograde";
+      }
+
+      function buildTeacherAnnotatedSheetSectionHtml_(ex, stu, isBatchPrint) {
+        if (isBatchPrint || !ex || !stu) return "";
+        const entry = findTrAnnotatedEntry_(ex, stu);
+        const autoUrl = getTrAutoGradePageUrl_();
+        if (!entry) {
+          return "<div class=\"tr-annot-empty-strip no-print\">" +
+            "<span>🖍 AI 빨간펜 첨삭 채점지 <span class=\"tr-annot-priv-tag\" style=\"margin-left:4px;\">교사 전용 · 학부모 미공개</span> · 이 시험의 스캔 채점 기록 없음</span>" +
+            "<a class=\"tr-annot-btn\" href=\"" + escHtml_(autoUrl) + "\">C:\\SCAN 자동채점 열기 ↗</a>" +
+          "</div>";
+        }
+        const mKey = String(entry.matchKey || (ex.examName + "|" + stu.erp));
+        const mKeyAttr = escHtml_(mKey);
+        const exAttr = escHtml_(entry.examName || ex.examName);
+        const erpAttr = escHtml_(entry.erp || stu.erp);
+        return "<section class=\"tr-annot-card no-print\" id=\"trAnnotSection\">" +
+          "<div class=\"tr-annot-head\">" +
+            "<div class=\"tr-annot-head-l\">" +
+              "<span class=\"tr-annot-title\">🖍 AI 자동채점 · 빨간펜 첨삭 채점지</span>" +
+              "<span class=\"tr-annot-priv-tag\">교사 전용 · 학부모 미공개</span>" +
+              "<span class=\"tr-annot-meta-tag\">" + escHtml_(entry.modelLabel || "하이드로젠 · 미디움") + "</span>" +
+              "<span class=\"tr-annot-meta-tag\">" + escHtml_(entry.totalScore) + " / " + escHtml_(entry.maxTotalScore) + "점" +
+                (entry.wrongCount > 0 ? (" · 감점·오답 " + entry.wrongCount + "문항") : " · 만점") + "</span>" +
+              (entry.updatedAt ? ("<span class=\"tr-annot-meta-tag\">" + escHtml_(entry.updatedAt) + "</span>") : "") +
+            "</div>" +
+            "<div style=\"display:flex; gap:6px; flex-wrap:wrap;\">" +
+              "<button type=\"button\" class=\"tr-annot-btn dark\" id=\"trAnnotToggleBtn\" data-ex=\"" + exAttr + "\" data-erp=\"" + erpAttr + "\" data-key=\"" + mKeyAttr + "\" onclick=\"toggleTrAnnotatedSheet_(this)\">👁 첨삭 채점지 펼쳐보기 ▾</button>" +
+              "<a class=\"tr-annot-btn\" href=\"" + escHtml_(autoUrl) + "\">자동채점함 ↗</a>" +
+            "</div>" +
+          "</div>" +
+          "<div class=\"tr-annot-body\" id=\"trAnnotBody\"></div>" +
+        "</section>";
+      }
+
+      function renderTrAnnotatedDetailHtml_(detail) {
+        const meta = (detail && detail.meta) ? detail.meta : {};
+        const qs = Array.isArray(meta.questions) ? meta.questions : [];
+        const imgUrl = (detail && detail.annotatedImgDataUrl) ? detail.annotatedImgDataUrl : "";
+        const mKey = String((detail && detail.matchKey) || "");
+        const mKeyJs = escHtml_(mKey);
+        const exEsc = escHtml_((detail && detail.examName) || "");
+        const erpEsc = escHtml_((detail && detail.erp) || "");
+
+        let html = "";
+        if (imgUrl) {
+          html += "<div class=\"tr-annot-img-stage\">" +
+            "<div class=\"tr-annot-img-bar\">" +
+              "<span>🖍 빨간펜 자동 첨삭 채점지 (클릭하여 크게 확대)</span>" +
+              "<div style=\"display:flex; gap:6px; flex-wrap:wrap;\">" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">🔍 크게 확대</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">🖨 첨삭지·오답풀이 인쇄</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn danger\" data-ex=\"" + exEsc + "\" data-erp=\"" + erpEsc + "\" data-key=\"" + mKeyJs + "\" onclick=\"deleteTrAnnotatedSheet_(this)\">삭제</button>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"tr-annot-img-wrap\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">" +
+              "<img src=\"" + imgUrl + "\" alt=\"빨간펜 자동 첨삭 채점지\">" +
+            "</div>" +
+          "</div>";
+        } else {
+          html += "<div class=\"tr-annot-summary\" style=\"display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;\">" +
+            "<span>스캔 이미지 없이 문항별 첨삭·모범풀이가 저장된 기록입니다.</span>" +
+            "<div style=\"display:flex; gap:6px;\">" +
+              "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">🖨 첨삭지 인쇄</button>" +
+              "<button type=\"button\" class=\"tr-annot-btn danger\" data-ex=\"" + exEsc + "\" data-erp=\"" + erpEsc + "\" data-key=\"" + mKeyJs + "\" onclick=\"deleteTrAnnotatedSheet_(this)\">삭제</button>" +
+            "</div>" +
+          "</div>";
+        }
+
+        if (meta.teacherFullNote) {
+          html += "<div class=\"tr-annot-summary\"><strong>AI 채점 총평:</strong> " + escHtml_(meta.teacherFullNote) + "</div>";
+        }
+
+        if (qs.length > 0) {
+          html += "<div class=\"tr-annot-q-list\">" + qs.map(function(q, qi) {
+            const maxP = Number(q.maxPts || 10);
+            const hasSc = q.score !== null && q.score !== undefined && q.score !== "";
+            const sc = hasSc ? Number(q.score) : 0;
+            const isFull = hasSc && sc >= maxP;
+            const isZero = hasSc && sc <= 0;
+            const scCls = isFull ? "full" : (isZero ? "zero" : "");
+            const mark = isFull ? "만점 O" : (isZero ? "오답 X" : "부분 △");
+            const deds = Array.isArray(q.deductions) ? q.deductions : [];
+            const dedsHtml = deds.length ? ("<div class=\"tr-annot-deds\">" + deds.map(function(d) {
+              const dv = Number(d.delta || 0);
+              const mk = String(d.mark || "").toLowerCase();
+              const isPos = dv > 0 || (dv === 0 && (mk === "good" || mk === "tip"));
+              const pts = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : (mk === "tip" ? "💡" : "✓"));
+              return "<span class=\"tr-annot-ded-chip " + (isPos ? "pos" : "neg") + "\"><strong>" + escHtml_(pts) + "</strong> " + escHtml_(d.reason || "") + "</span>";
+            }).join("") + "</div>") : "";
+            const hasSol = Boolean(q.stem || q.answer || q.solution);
+            return "<div class=\"tr-annot-q-card" + (hasSc && !isFull ? " is-wrong" : "") + "\">" +
+              "<div class=\"tr-annot-q-top\">" +
+                "<span class=\"tr-annot-q-num\">문항 " + escHtml_(q.qNum || (qi + 1)) +
+                  (q.sub ? (" <span style=\"font-weight:600; color:#71717a;\">· " + escHtml_(q.sub) + "</span>") : "") + "</span>" +
+                "<div style=\"display:flex; align-items:center; gap:6px; flex-wrap:wrap;\">" +
+                  (q.recognizedAns ? ("<span style=\"font-size:11.5px; color:#52525b; font-weight:700;\">학생 답: <strong style=\"color:#09090b;\">" + escHtml_(q.recognizedAns) + "</strong></span>") : "") +
+                  "<span class=\"tr-annot-sc-pill " + scCls + "\">" + (hasSc ? (sc + " / " + maxP + "점 · " + mark) : ("배점 " + maxP + "점")) + "</span>" +
+                "</div>" +
+              "</div>" +
+              (q.studentWork ? ("<div class=\"tr-annot-work\"><strong>학생 풀이 전사:</strong> " + escHtml_(q.studentWork) + "</div>") : "") +
+              dedsHtml +
+              (q.feedback ? ("<div class=\"tr-annot-fb\">" + escHtml_(q.feedback) + "</div>") : "") +
+              (hasSol ? ("<details class=\"tr-annot-sol\"><summary>📖 모범 정답 · 풀이 보기</summary><div class=\"tr-annot-sol-inner\">" +
+                (q.stem ? ("<div><strong>[문제]</strong> " + escHtml_(q.stem) + "</div>") : "") +
+                (q.answer ? ("<div><strong>[모범 정답]</strong> " + escHtml_(q.answer) + "</div>") : "") +
+                (q.solution ? ("<div><strong>[모범 풀이]</strong> " + escHtml_(q.solution) + "</div>") : "") +
+              "</div></details>") : "") +
+            "</div>";
+          }).join("") + "</div>";
+        }
+        return html;
+      }
+
+      function toggleTrAnnotatedSheet_(btnEl) {
+        const body = document.getElementById("trAnnotBody");
+        if (!body || !btnEl) return;
+        const isOpen = body.classList.contains("open");
+        if (isOpen) {
+          body.classList.remove("open");
+          btnEl.textContent = "👁 첨삭 채점지 펼쳐보기 ▾";
+          return;
+        }
+        body.classList.add("open");
+        btnEl.textContent = "▲ 첨삭 채점지 접기";
+
+        const mKey = btnEl.getAttribute("data-key") || "";
+        const exName = btnEl.getAttribute("data-ex") || "";
+        const erp = btnEl.getAttribute("data-erp") || "";
+        if (trAnnotDetailCache_[mKey]) {
+          body.innerHTML = renderTrAnnotatedDetailHtml_(trAnnotDetailCache_[mKey]);
+          return;
+        }
+        body.innerHTML = "<div style=\"padding:18px; text-align:center; font-size:12px; font-weight:700; color:#52525b;\">⏳ 빨간펜 첨삭 채점지를 불러오는 중입니다...</div>";
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              body.innerHTML = "<div style=\"padding:14px; text-align:center; font-size:12px; color:#b91c1c;\">불러오기 실패: " + escHtml_((res && res.msg) || "오류") + "</div>";
+              return;
+            }
+            trAnnotDetailCache_[mKey] = res;
+            body.innerHTML = renderTrAnnotatedDetailHtml_(res);
+          })
+          .withFailureHandler(function(err) {
+            body.innerHTML = "<div style=\"padding:14px; text-align:center; font-size:12px; color:#b91c1c;\">통신 오류: " + escHtml_(err && err.message ? err.message : String(err)) + "</div>";
+          })
+          .getScienceTeacherAnnotatedDetail(teacherPwSession, exName, erp);
+      }
+
+      function openTrAnnotLightbox_(mKey) {
+        const detail = trAnnotDetailCache_[mKey];
+        if (!detail || !detail.annotatedImgDataUrl) return;
+        const m = document.getElementById("trAnnotLightbox");
+        const img = document.getElementById("trAnnotLbImg");
+        const ttl = document.getElementById("trAnnotLbTitle");
+        const prn = document.getElementById("trAnnotLbPrintBtn");
+        if (img) img.src = detail.annotatedImgDataUrl;
+        if (ttl) ttl.textContent = (detail.name || "") + " · " + (detail.examName || "") + " (" + detail.totalScore + " / " + detail.maxTotalScore + "점)";
+        if (prn) prn.onclick = function() { printTrAnnotatedSheet_(mKey); };
+        if (m) m.classList.add("open");
+      }
+
+      function closeTrAnnotLightbox_() {
+        const m = document.getElementById("trAnnotLightbox");
+        if (m) m.classList.remove("open");
+      }
+
+      function printTrAnnotatedSheet_(mKey) {
+        const detail = trAnnotDetailCache_[mKey];
+        if (!detail) return;
+        const meta = detail.meta || {};
+        const qs = Array.isArray(meta.questions) ? meta.questions : [];
+        const title = (detail.name || "학생") + " · " + (detail.examName || "물리 첨삭 채점지");
+        const qsHtml = qs.map(function(q, qi) {
+          const maxP = Number(q.maxPts || 10);
+          const scTxt = (q.score !== null && q.score !== undefined) ? (q.score + " / " + maxP + "점") : "";
+          const deds = Array.isArray(q.deductions) ? q.deductions.map(function(d) {
+            const dv = Number(d.delta || 0);
+            const p = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : "✓");
+            return "<span style=\"margin-right:8px;\"><strong>[" + escHtml_(p) + "]</strong> " + escHtml_(d.reason || "") + "</span>";
+          }).join("") : "";
+          return "<div style=\"border:1px solid #d4d4d8; border-radius:8px; padding:10px 12px; margin-bottom:9px; page-break-inside:avoid;\">" +
+            "<div style=\"display:flex; justify-content:space-between; font-weight:800; font-size:13.5px; margin-bottom:5px;\">" +
+              "<span>문항 " + escHtml_(q.qNum || (qi + 1)) + (q.sub ? (" (" + escHtml_(q.sub) + ")") : "") + "</span>" +
+              "<span>" + escHtml_(scTxt) + "</span>" +
+            "</div>" +
+            (deds ? ("<div style=\"font-size:12px; color:#991b1b; margin-bottom:5px;\">" + deds + "</div>") : "") +
+            (q.feedback ? ("<div style=\"font-size:12.5px; margin-bottom:5px;\">" + escHtml_(q.feedback) + "</div>") : "") +
+            (q.answer ? ("<div style=\"font-size:12px; font-weight:700;\">[모범 정답] " + escHtml_(q.answer) + "</div>") : "") +
+            (q.solution ? ("<div style=\"font-size:11.8px; background:#f8fafc; padding:6px 8px; border-radius:6px; margin-top:4px;\">[모범 풀이] " + escHtml_(q.solution) + "</div>") : "") +
+          "</div>";
+        }).join("");
+
+        const w = window.open("", "_blank", "width=960,height=780");
+        if (!w) { alert("팝업 차단을 해제해 주세요."); return; }
+        w.document.open();
+        w.document.write("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + escHtml_(title) + "<\/title>" +
+          "<style>body{font-family:'Pretendard','Malgun Gothic',sans-serif;color:#09090b;margin:16px;line-height:1.52;}" +
+          ".hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #09090b;padding-bottom:8px;margin-bottom:12px;}" +
+          ".img-box{text-align:center;margin-bottom:14px;}.img-box img{max-width:100%;max-height:680px;border:1px solid #d4d4d8;border-radius:6px;}" +
+          "@media print{.no-print{display:none !important;}}<\/style><\/head><body>" +
+          "<div class=\"hdr\"><strong style=\"font-size:15.5px;\">" + escHtml_(title) + " (" + escHtml_(detail.totalScore) + " / " + escHtml_(detail.maxTotalScore) + "점)<\/strong>" +
+          "<button class=\"no-print\" onclick=\"window.print()\" style=\"padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:800;cursor:pointer;\">🖨 인쇄 / PDF<\/button><\/div>" +
+          (detail.annotatedImgDataUrl ? ("<div class=\"img-box\"><img src=\"" + detail.annotatedImgDataUrl + "\" alt=\"첨삭 채점지\"><\/div>") : "") +
+          (meta.teacherFullNote ? ("<div style=\"padding:8px 11px;border:1px solid #d4d4d8;border-radius:7px;margin-bottom:10px;font-size:12.5px;\"><strong>총평:<\/strong> " + escHtml_(meta.teacherFullNote) + "<\/div>") : "") +
+          qsHtml + "<\/body><\/html>");
+        w.document.close();
+      }
+
+      function deleteTrAnnotatedSheet_(btnEl) {
+        if (!btnEl) return;
+        const exName = btnEl.getAttribute("data-ex") || "";
+        const erp = btnEl.getAttribute("data-erp") || "";
+        const mKey = btnEl.getAttribute("data-key") || "";
+        if (!confirm("이 학생의 AI 빨간펜 첨삭 채점지 기록을 삭제할까요?\n(시험 시트 점수는 유지됩니다.)")) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { alert((res && res.msg) || "삭제 실패"); return; }
+            delete trAnnotDetailCache_[mKey];
+            delete annotatedIndexMap[mKey];
+            renderCurrentStudent_();
+          })
+          .withFailureHandler(function(err) { alert("삭제 오류: " + (err && err.message ? err.message : String(err))); })
+          .deleteScienceTeacherAnnotatedDetail(teacherPwSession, exName, erp);
       }
 
       // === 담당 선생님 총평 편집 · 자동 저장 · 초안 생성 + 진급 판정 연동 엔진 ===
