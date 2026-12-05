@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205174447"></script>
+    <script src="/sci-edge-shim.js?v=20261205174854"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1694,7 +1694,7 @@
       .tr-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
       .tr-sms-actions { display: inline-flex; gap: 6px; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205174447">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205174854">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2604,6 +2604,7 @@
           if (trInitialDeepLink_.exam) prevExamName = trInitialDeepLink_.exam;
           if (trInitialDeepLink_.erp) effKeepErp = trInitialDeepLink_.erp;
           trInitialDeepLink_.applied = true;
+          trInitialDeepLink_.autoOpenAnnot = true;
         }
 
         if (!allExams.length) {
@@ -5148,6 +5149,13 @@
         stage.innerHTML = buildStudentReportMarkup_(currentExam, stu, false);
         if (!stu.isAbsent) renderTeacherCharts_(currentExam, stu);
         scheduleDrawLiveTreeConnectors_();
+        if (trInitialDeepLink_ && trInitialDeepLink_.autoOpenAnnot) {
+          trInitialDeepLink_.autoOpenAnnot = false;
+          setTimeout(function() {
+            const btn = document.getElementById("trAnnotToggleBtn");
+            if (btn) btn.click();
+          }, 120);
+        }
       }
 
       function renderTeacherCharts_(ex, stu) {
@@ -5272,20 +5280,23 @@
         }
         teacherPwSession = auth.pw;
         teacherNameSession = auth.name;
-        const cached = readBundleCache_();
-        if (cached && cached.res) {
-          try {
-            applyBundleResponse_(cached.res);
-            if ((Date.now() - cached.ts) > 15000) {
-              loadTeacherData(false, true);
+        const hasDeepLink = Boolean(trInitialDeepLink_ && (trInitialDeepLink_.exam || trInitialDeepLink_.erp));
+        if (!hasDeepLink) {
+          const cached = readBundleCache_();
+          if (cached && cached.res) {
+            try {
+              applyBundleResponse_(cached.res);
+              if ((Date.now() - cached.ts) > 15000) {
+                loadTeacherData(false, true);
+              }
+              return;
+            } catch (bootErr) {
+              try { sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_); } catch (e) {}
             }
-            return;
-          } catch (bootErr) {
-            try { sessionStorage.removeItem(TEACHER_BUNDLE_SS_KEY_); } catch (e) {}
           }
         }
         document.getElementById("bootCard").style.display = "block";
-        loadTeacherData(false, false);
+        loadTeacherData(hasDeepLink, false);
       }
       if (typeof Chart === "undefined" && document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bootTeacherSession_, { once: true });
