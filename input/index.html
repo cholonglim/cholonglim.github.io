@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205173416"></script>
+    <script src="/sci-edge-shim.js?v=20261205173829"></script>
     <title>임초롱Tr. 물리 · 성적 입력 · 설정</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -312,7 +312,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205173416">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205173829">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1689,13 +1689,26 @@
     const sel = document.getElementById("sagTargetStudentSel");
     if (!sel) return;
     const prev = sel.value || "__AUTO__";
-    const dir = sagCollectRosterDirectory_().slice().sort(function(a, b) {
-      return String(a.ban || "").localeCompare(String(b.ban || ""), "ko") || String(a.name || "").localeCompare(String(b.name || ""), "ko");
-    });
-    const opts = ['<option value="__AUTO__">자동 판별 (시험지 손글씨 이름 인식)</option>'];
+    const dir = sagCollectRosterDirectory_();
+    const groups = {};
     dir.forEach(function(st) {
-      const lbl = st.name + (st.ban ? (" · " + st.ban) : "") + " (" + st.erp + ")";
-      opts.push('<option value="' + sagEsc_(st.erp) + '">' + sagEsc_(lbl) + '</option>');
+      const g = String(st.ban || "").trim() || "미배정 · 기타";
+      if (!groups[g]) groups[g] = [];
+      groups[g].push(st);
+    });
+    const gNames = Object.keys(groups).sort(function(a, b) {
+      const am = (a === "미배정 · 기타") ? 1 : 0;
+      const bm = (b === "미배정 · 기타") ? 1 : 0;
+      return am - bm || a.localeCompare(b, "ko");
+    });
+    const opts = ['<option value="__AUTO__">자동 판별 (시험지 손글씨 이름 · QR 인식)</option>'];
+    gNames.forEach(function(gn) {
+      const list = groups[gn].sort(function(a, b) { return String(a.name || "").localeCompare(String(b.name || ""), "ko"); });
+      opts.push('<optgroup label="' + sagEsc_(gn + " (" + list.length + "명)") + '">');
+      list.forEach(function(st) {
+        opts.push('<option value="' + sagEsc_(st.erp) + '">' + sagEsc_(st.name + " (" + st.erp + ")") + '</option>');
+      });
+      opts.push('</optgroup>');
     });
     sel.innerHTML = opts.join("");
     if (prev && Array.from(sel.options).some(function(o) { return o.value === prev; })) {

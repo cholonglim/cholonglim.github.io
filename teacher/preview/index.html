@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205173416"></script>
+    <script src="/sci-edge-shim.js?v=20261205173829"></script>
     <title>임초롱Tr. 물리 · 학부모 화면 미리보기</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -120,8 +120,8 @@
       }
       .tp-select {
         height: 32px;
-        min-width: 210px;
-        max-width: 300px;
+        min-width: 195px;
+        max-width: 280px;
         padding: 0 10px;
         border-radius: 8px;
         border: 1px solid rgba(148, 163, 184, 0.45);
@@ -131,6 +131,12 @@
         font-weight: 800;
         font-family: inherit;
         cursor: pointer;
+      }
+      .tp-select.tp-class-select {
+        min-width: 155px;
+        max-width: 220px;
+        background: #f8fafc;
+        color: #1e293b;
       }
       .tp-btn {
         height: 32px;
@@ -1893,7 +1899,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205173416">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205173829">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -1945,10 +1951,11 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             선생님용 학부모 화면 미리보기
           </span>
+          <select id="tpClassSel" class="tp-select tp-class-select" onchange="onTeacherPreviewClassChange()" title="반별 필터" aria-label="반 선택"></select>
           <button type="button" class="tp-btn tp-step-btn" id="tpBtnPrev" onclick="stepTeacherPreviewStudent(-1)" title="이전 학생" aria-label="이전 학생">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
-          <select id="tpStudentSel" class="tp-select" onchange="onTeacherPreviewStudentChange()"></select>
+          <select id="tpStudentSel" class="tp-select" onchange="onTeacherPreviewStudentChange()" title="학생 선택" aria-label="학생 선택"></select>
           <button type="button" class="tp-btn tp-step-btn" id="tpBtnNext" onclick="stepTeacherPreviewStudent(1)" title="다음 학생" aria-label="다음 학생">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
@@ -2361,6 +2368,8 @@
       let isTeacherPreviewMode = false;
       let teacherPreviewPw = "";
       let teacherPreviewStudents = [];
+      let teacherPreviewFilteredStudents = [];
+      let teacherPreviewClassFilter = "__ALL__";
       let previewMobileSim = false;
 
       function applyBrandConfig_(cfg) {
@@ -5673,29 +5682,121 @@
         return null;
       }
 
+      function getTpStudentClassLabel_(st) {
+        if (!st) return "미배정 · 기타";
+        const cb = String(st.classBan || "").trim();
+        if (cb) return cb;
+        const b = String(st.ban || "").trim();
+        if (b && !/^\s*\[?\d\s*분기/.test(b) && !/(평가|테스트|WT|모의고사)\s*$/i.test(b)) return b;
+        return "미배정 · 기타";
+      }
+
       function populateTeacherPreviewStudentSelect_(selectedErp) {
+        const clsSel = document.getElementById("tpClassSel");
         const sel = document.getElementById("tpStudentSel");
         if (!sel) return;
-        sel.innerHTML = "";
+
+        // 1) 반별 그룹 집계 (미배정·기타는 맨 뒤 배치)
+        const groupMap = {};
         teacherPreviewStudents.forEach(function(st) {
-          const opt = document.createElement("option");
-          opt.value = st.erp;
-          const meta = [st.school, st.grade ? formatGradeLabel_(st.grade) : "", st.examCount > 0 ? ("시험 " + st.examCount) : ""].filter(Boolean).join(" · ");
-          opt.textContent = st.name + (meta ? (" (" + meta + ")") : (" (" + st.erp + ")"));
-          sel.appendChild(opt);
+          const g = getTpStudentClassLabel_(st);
+          if (!groupMap[g]) groupMap[g] = [];
+          groupMap[g].push(st);
         });
-        if (selectedErp) sel.value = selectedErp;
+        const classNames = Object.keys(groupMap).sort(function(a, b) {
+          const aMisc = (a === "미배정 · 기타") ? 1 : 0;
+          const bMisc = (b === "미배정 · 기타") ? 1 : 0;
+          return aMisc - bMisc || a.localeCompare(b, "ko");
+        });
+        classNames.forEach(function(cn) {
+          groupMap[cn].sort(function(a, b) {
+            return String(a.name).localeCompare(String(b.name), "ko") || String(a.erp).localeCompare(String(b.erp));
+          });
+        });
+
+        // 2) 선택된 학생이 현재 반 필터 밖이면 전체 반 또는 해당 학생의 반으로 맞춤
+        if (teacherPreviewClassFilter !== "__ALL__" && classNames.indexOf(teacherPreviewClassFilter) === -1) {
+          teacherPreviewClassFilter = "__ALL__";
+        }
+        if (selectedErp && teacherPreviewClassFilter !== "__ALL__") {
+          const selStu = teacherPreviewStudents.find(function(s) { return String(s.erp) === String(selectedErp); });
+          if (selStu && getTpStudentClassLabel_(selStu) !== teacherPreviewClassFilter) {
+            teacherPreviewClassFilter = getTpStudentClassLabel_(selStu);
+          }
+        }
+
+        // 3) 반 필터 드롭다운 구성
+        if (clsSel) {
+          clsSel.innerHTML = "";
+          const optAll = document.createElement("option");
+          optAll.value = "__ALL__";
+          optAll.textContent = "전체 반 (" + teacherPreviewStudents.length + "명)";
+          clsSel.appendChild(optAll);
+          classNames.forEach(function(cn) {
+            const o = document.createElement("option");
+            o.value = cn;
+            o.textContent = cn + " (" + groupMap[cn].length + "명)";
+            clsSel.appendChild(o);
+          });
+          clsSel.value = teacherPreviewClassFilter;
+        }
+
+        // 4) 학생 드롭다운 구성 (전체 반이면 반별 <optgroup>으로 깔끔히 구분, 특정 반 선택 시 해당 반 학생만 표시)
+        sel.innerHTML = "";
+        const targetGroups = (teacherPreviewClassFilter === "__ALL__")
+          ? classNames
+          : classNames.filter(function(cn) { return cn === teacherPreviewClassFilter; });
+
+        const flatFiltered = [];
+        targetGroups.forEach(function(cn) {
+          const members = groupMap[cn] || [];
+          const parentEl = (teacherPreviewClassFilter === "__ALL__")
+            ? (function() {
+                const og = document.createElement("optgroup");
+                og.label = cn + " (" + members.length + "명)";
+                sel.appendChild(og);
+                return og;
+              })()
+            : sel;
+          members.forEach(function(st) {
+            flatFiltered.push(st);
+            const opt = document.createElement("option");
+            opt.value = st.erp;
+            const meta = [st.school, st.grade ? formatGradeLabel_(st.grade) : "", st.examCount > 0 ? ("시험 " + st.examCount) : ""].filter(Boolean).join(" · ");
+            opt.textContent = st.name + (meta ? (" (" + meta + ")") : (" (" + st.erp + ")"));
+            parentEl.appendChild(opt);
+          });
+        });
+
+        teacherPreviewFilteredStudents = flatFiltered;
+        if (selectedErp && flatFiltered.some(function(s) { return String(s.erp) === String(selectedErp); })) {
+          sel.value = selectedErp;
+        } else if (flatFiltered.length > 0) {
+          sel.value = flatFiltered[0].erp;
+        }
         updateTeacherPreviewNavBtns_();
+      }
+
+      function onTeacherPreviewClassChange() {
+        const clsSel = document.getElementById("tpClassSel");
+        teacherPreviewClassFilter = clsSel ? clsSel.value : "__ALL__";
+        const prevErp = currentStudent ? String(currentStudent.erp || "") : "";
+        populateTeacherPreviewStudentSelect_(prevErp);
+        const sel = document.getElementById("tpStudentSel");
+        if (sel && sel.value && String(sel.value) !== prevErp) {
+          loadTeacherParentPreview_(sel.value, currentHubView);
+        }
       }
 
       function updateTeacherPreviewNavBtns_() {
         const sel = document.getElementById("tpStudentSel");
         const prevBtn = document.getElementById("tpBtnPrev");
         const nextBtn = document.getElementById("tpBtnNext");
-        if (!sel || !teacherPreviewStudents.length) return;
-        const idx = teacherPreviewStudents.findIndex(function(s) { return String(s.erp) === String(sel.value); });
+        const list = teacherPreviewFilteredStudents.length ? teacherPreviewFilteredStudents : teacherPreviewStudents;
+        if (!sel || !list.length) return;
+        const idx = list.findIndex(function(s) { return String(s.erp) === String(sel.value); });
         if (prevBtn) prevBtn.disabled = (idx <= 0);
-        if (nextBtn) nextBtn.disabled = (idx < 0 || idx >= teacherPreviewStudents.length - 1);
+        if (nextBtn) nextBtn.disabled = (idx < 0 || idx >= list.length - 1);
       }
 
       function setPreviewDeviceMode(isMobile) {
@@ -5801,11 +5902,12 @@
 
       function stepTeacherPreviewStudent(delta) {
         const sel = document.getElementById("tpStudentSel");
-        if (!sel || !teacherPreviewStudents.length) return;
-        const curIdx = teacherPreviewStudents.findIndex(function(s) { return String(s.erp) === String(sel.value); });
+        const list = teacherPreviewFilteredStudents.length ? teacherPreviewFilteredStudents : teacherPreviewStudents;
+        if (!sel || !list.length) return;
+        const curIdx = list.findIndex(function(s) { return String(s.erp) === String(sel.value); });
         const nextIdx = curIdx + delta;
-        if (nextIdx < 0 || nextIdx >= teacherPreviewStudents.length) return;
-        sel.value = teacherPreviewStudents[nextIdx].erp;
+        if (nextIdx < 0 || nextIdx >= list.length) return;
+        sel.value = list[nextIdx].erp;
         onTeacherPreviewStudentChange();
       }
 
