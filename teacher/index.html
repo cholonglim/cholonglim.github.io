@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205180230"></script>
+    <script src="/sci-edge-shim.js?v=20261205181452"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1694,7 +1694,7 @@
       .tr-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
       .tr-sms-actions { display: inline-flex; gap: 6px; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205180230">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205181452">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5280,9 +5280,12 @@
         teacherPwSession = auth.pw;
         teacherNameSession = auth.name;
         const hasDeepLink = Boolean(trInitialDeepLink_ && (trInitialDeepLink_.exam || trInitialDeepLink_.erp));
-        if (!hasDeepLink) {
+        let lastWriteTs = 0;
+        try { lastWriteTs = Number(localStorage.getItem("sci_last_write_ts_v1") || 0); } catch (_) {}
+        const recentWrite = lastWriteTs > 0 && (Date.now() - lastWriteTs) < 180000;
+        if (!hasDeepLink && !recentWrite) {
           const cached = readBundleCache_();
-          if (cached && cached.res) {
+          if (cached && cached.res && (!lastWriteTs || (cached.ts || 0) >= lastWriteTs)) {
             try {
               applyBundleResponse_(cached.res);
               if ((Date.now() - cached.ts) > 15000) {
@@ -5295,7 +5298,7 @@
           }
         }
         document.getElementById("bootCard").style.display = "block";
-        loadTeacherData(hasDeepLink, false);
+        loadTeacherData(hasDeepLink || recentWrite, false);
       }
       if (typeof Chart === "undefined" && document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bootTeacherSession_, { once: true });

@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205180230"></script>
+    <script src="/sci-edge-shim.js?v=20261205181452"></script>
     <title>임초롱Tr. 물리 · 성적 입력 · 설정</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -312,7 +312,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205180230">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205181452">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2989,16 +2989,17 @@
       ctx.restore();
     }
 
-    // 212KB 이하 자동 압축 보장 (5청크×44KB=220KB 시트 한도 안전 여유)
-    const maxLen = 212000;
-    const qualities = [0.84, 0.74, 0.64, 0.54];
+    // 495KB 이하 고해상도 자동 압축 보장 (12청크×44KB=528KB 시트 한도 안전 여유 — 첨삭지 이미지 100% 보존)
+    const maxLen = 495000;
+    const qualities = [0.86, 0.78, 0.70, 0.62];
     for (let i = 0; i < qualities.length; i++) {
       const out = cv.toDataURL("image/jpeg", qualities[i]);
       if (out.length <= maxLen) return out;
     }
     const resizeSteps = [
-      { ratio: 0.82, qs: [0.76, 0.66, 0.56] },
-      { ratio: 0.68, qs: [0.68, 0.58, 0.48] }
+      { ratio: 0.85, qs: [0.76, 0.66, 0.56] },
+      { ratio: 0.72, qs: [0.70, 0.60, 0.50] },
+      { ratio: 0.58, qs: [0.65, 0.55, 0.45] }
     ];
     let lastOut = "";
     for (let s = 0; s < resizeSteps.length; s++) {
@@ -3327,6 +3328,9 @@
           writeScores: writeScores,
           createExamIfMissing: autoCreate
         });
+        if (saveRes && saveRes.msg) {
+          sagLog_("💾 시트 즉시 저장: " + saveRes.msg, (writeScores && Number(saveRes.scoredCount || 0) === 0) ? "warn" : "ok");
+        }
 
         lastExamName = saveRes.examName || resolvedExamName;
         if (!firstStudentName && studentPayloads[0]) firstStudentName = studentPayloads[0].name;

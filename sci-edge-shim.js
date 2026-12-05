@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205180230";
+  var BUILD_TAG = "20261205181452";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -158,9 +158,23 @@
     return "";
   }
 
+  var LAST_WRITE_LS_KEY = "sci_last_write_ts_v1";
+  function hasRecentSciWrite_() {
+    try {
+      var ts = Number(localStorage.getItem(LAST_WRITE_LS_KEY) || 0);
+      return ts > 0 && (Date.now() - ts) < 180000;
+    } catch (_) { return false; }
+  }
+  function markRecentSciWrite_() {
+    try { localStorage.setItem(LAST_WRITE_LS_KEY, String(Date.now())); } catch (_) {}
+  }
+
   function canSwr(method, args) {
     if (!SWR_METHODS[method]) return false;
     if ((method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle" || method === "getScienceCustomBank") && args && args[1]) {
+      return false;
+    }
+    if (method === "getScienceTeacherBundle" && hasRecentSciWrite_()) {
       return false;
     }
     return true;
@@ -196,7 +210,11 @@
   function fetchEdgeSci(method, args, swrKey) {
     if (swrKey && inflightMap[swrKey]) return inflightMap[swrKey];
     var tReq0 = performance.now ? performance.now() : Date.now();
-    var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]);
+    var effArgs = Array.isArray(args) ? args.slice() : [];
+    var forceFreshBundle = (method === "getScienceTeacherBundle") && (Boolean(effArgs[1]) || hasRecentSciWrite_());
+    if (forceFreshBundle) effArgs[1] = true;
+    // forceRefresh 또는 최근 저장 직후(3분 이내)의 getScienceTeacherBundle은 Cloudflare 엣지 캐시를 건너뛰고 GAS 직결 최신 조회!
+    var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]) || forceFreshBundle;
     var p = fetch(isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL, {
       method: "POST",
       mode: "cors",
@@ -205,7 +223,7 @@
       body: JSON.stringify({
         action: isDirectGas ? "sci_teamchat_web" : "v2_sci_rpc",
         method: method,
-        args: Array.isArray(args) ? args : []
+        args: effArgs
       })
     }).then(function (resp) {
       var edgeMs = resp.headers.get("X-CMS-Edge-Ms") || "";
@@ -228,6 +246,7 @@
         ramCache[swrKey] = { ts: Date.now(), val: result };
         idbSet(swrKey, result);
       } else if (WRITE_RE.test(method) && method.indexOf("SciTeamChat") < 0 && result && result.success !== false) {
+        markRecentSciWrite_();
         idbClearAll();
         try {
           sessionStorage.removeItem("sci_teacher_bundle_v2");
@@ -306,7 +325,11 @@
         var sp2 = new URLSearchParams(window.location.search || "");
         jobs.push(["getScienceParentPreviewForTeacher", [pw, sp2.get("erp") || ""]]);
       } else if (p.indexOf("/teacher") === 0 || p.indexOf("/pivot") === 0 || p.indexOf("/input") === 0) {
-        jobs.push(["getScienceTeacherBundle", [pw, false]]);
+        var sp3 = new URLSearchParams(window.location.search || "");
+        var needFresh = Boolean(sp3.get("exam") || sp3.get("erp") || hasRecentSciWrite_());
+        if (!needFresh) {
+          jobs.push(["getScienceTeacherBundle", [pw, false]]);
+        }
       } else if (p.indexOf("/att") === 0) {
         jobs.push(["getScienceAttendanceBundle", [pw]]);
       } else if (p.indexOf("/manage") === 0) {
