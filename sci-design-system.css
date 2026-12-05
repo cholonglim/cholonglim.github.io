@@ -917,6 +917,87 @@
     text-align: center;
     letter-spacing: -0.01em;
   }
+  .sci-pw-warn-banner {
+    margin: -10px 0 20px;
+    padding: 13px 15px;
+    border-radius: 15px;
+    background: #fff8eb;
+    border: 1px solid rgba(180, 83, 9, 0.22);
+    text-align: left;
+  }
+  .sci-pw-warn-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sci-pw-warn-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sci-pw-warn-txt strong {
+    font-size: 12.8px;
+    font-weight: 700;
+    color: #92400e;
+  }
+  .sci-pw-warn-txt span {
+    font-size: 11.5px;
+    color: #b45309;
+    line-height: 1.4;
+  }
+  .sci-pw-warn-btn {
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: none;
+    background: #b45309;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sci-pw-warn-form {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(180, 83, 9, 0.16);
+    flex-direction: column;
+    gap: 7px;
+  }
+  .sci-pw-warn-form input {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--sci-hairline-strong);
+    background: var(--sci-surface);
+    color: var(--sci-ink);
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .sci-pw-warn-err {
+    font-size: 11.8px;
+    font-weight: 700;
+    color: var(--sci-danger);
+  }
+  .sci-pw-warn-save {
+    height: 38px;
+    border-radius: 9999px;
+    border: none;
+    background: var(--sci-blue);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  html[data-sci-theme="dark"] .sci-pw-warn-banner {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.30);
+  }
+  html[data-sci-theme="dark"] .sci-pw-warn-txt strong { color: #fbbf24; }
+  html[data-sci-theme="dark"] .sci-pw-warn-txt span { color: #fcd34d; }
   @media (max-width: 768px) {
     .sci-public-stage {
       justify-content: flex-start;

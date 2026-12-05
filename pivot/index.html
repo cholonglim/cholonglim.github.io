@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205073322"></script>
+    <script src="/sci-edge-shim.js?v=20261205074021"></script>
     <title>임초롱Tr. 물리 · 피벗 · 문항분석</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -182,7 +183,7 @@
         .header-top-row .top-actions, .mode-nav-pills, .filter-grid, .view-tabs { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205073322">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205074021">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -374,7 +375,7 @@
 
       const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
       const TEACHER_BUNDLE_SS_KEY_ = "sci_teacher_bundle_v2";
-      const TEACHER_AUTH_TTL_MS_ = 12 * 60 * 60 * 1000;
+      const TEACHER_AUTH_TTL_MS_ = 6 * 60 * 60 * 1000;
 
       function saveTeacherAuth_(pw, name) {
         try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
@@ -436,8 +437,10 @@
         google.script.run
           .withSuccessHandler(function(res) {
             if (!res || !res.success) { hideHud(false); err.textContent = (res && res.msg) || "인증 실패"; err.style.display = "block"; return; }
-            teacherPwSession = pw;
-            saveTeacherAuth_(pw, name);
+            const authCred = (res && res.sessionToken) ? res.sessionToken : pw;
+            teacherPwSession = authCred;
+            saveTeacherAuth_(authCred, name);
+            document.getElementById("tPw").value = "";
             applyBrand_(res.config);
             loadTeacherData(false);
           })
@@ -466,8 +469,11 @@
       }
 
       function doTeacherLogout() {
+        const oldTok = teacherPwSession;
         teacherPwSession = "";
         clearTeacherAuth_();
+        try { if (oldTok && String(oldTok).indexOf("STOK_") === 0) google.script.run.revokeScienceTeacherToken(oldTok); } catch (e) {}
+        try { if (window.__SCI_UI__ && window.__SCI_UI__.wipeSessionCaches) window.__SCI_UI__.wipeSessionCaches(); } catch (e) {}
         document.getElementById("bootCard").style.display = "none";
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("loginBox").style.display = "block";

@@ -3,13 +3,13 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205073322";
+  var BUILD_TAG = "20261205074021";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 20 * 60 * 1000;
   var RAM_TTL_MS = 25000;
   var AUTH_LS_KEY = "sci_teacher_auth_v1";
-  var AUTH_TTL_MS = 12 * 60 * 60 * 1000;
+  var AUTH_TTL_MS = 6 * 60 * 60 * 1000;
 
   window.__CMS_SCI_EDGE__ = true;
   window.__CMS_SCI_BUILD__ = BUILD_TAG;
@@ -717,6 +717,9 @@
       idbClearAll().then(function () {
         setTimeout(function () { window.location.reload(); }, 180);
       });
+    },
+    wipeSessionCaches: function () {
+      try { idbClearAll(); } catch (_) {}
     },
     triggerPwaInstall: function () {
       if (deferredInstallPrompt_ && typeof deferredInstallPrompt_.prompt === "function") {
