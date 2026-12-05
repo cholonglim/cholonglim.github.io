@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205090839";
+  var BUILD_TAG = "20261205114204";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -57,6 +57,7 @@
     getScienceManageInit: 1,
     getScienceManageStudentList: 1,
     getScienceCustomBank: 1,
+    getScienceBuiltinBanks: 1,
     getScienceParentPreviewForTeacher: 1
   };
   var WRITE_RE = /^(save|add|delete|update|sync|change|clear|create|move|rename|reset|import|revoke)/i;
@@ -159,7 +160,7 @@
 
   function canSwr(method, args) {
     if (!SWR_METHODS[method]) return false;
-    if ((method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle") && args && args[1]) {
+    if ((method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle" || method === "getScienceCustomBank") && args && args[1]) {
       return false;
     }
     return true;
@@ -171,7 +172,7 @@
     if (clean.length > 0 && typeof clean[0] === "string") {
       clean[0] = "__AUTH__";
     }
-    if (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle") {
+    if (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle" || method === "getScienceCustomBank") {
       if (clean.length > 1) clean[1] = false;
     }
     return "sci|" + method + "|" + JSON.stringify(clean);
@@ -181,7 +182,9 @@
     getSciTeamChatState: 1,
     sendSciTeamChatMessage: 1,
     updateSciTeamChatTask: 1,
-    deleteSciTeamChatMessage: 1
+    deleteSciTeamChatMessage: 1,
+    getScienceBuiltinBanks: 1,
+    revokeScienceTeacherToken: 1
   };
 
   function fetchEdgeSci(method, args, swrKey) {
