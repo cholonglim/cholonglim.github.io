@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261204165003"></script>
+    <script src="/sci-edge-shim.js?v=20261205071149"></script>
     <title>임초롱Tr. 물리 · 성적 입력 · 설정</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -308,7 +308,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261204165003">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205071149">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -831,7 +831,7 @@
 
     <script>
       try { if (document.documentElement) document.documentElement.setAttribute("data-cms-portal-app", "1"); } catch (_) {}
-      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"성적표","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"학부모 · 학생 전용 과학 성적 분석 · 결석 보강 · 물리 로드맵 포털","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
       const BASE_URL = "/router.html" || "";
       let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
 
@@ -3165,5 +3165,1462 @@
         loadTeacherData(false, false);
       })();
     </script>
+    <!-- =========================================================================
+     임초롱Tr. 물리 · Apple.co.kr 통합 디자인 최적화 + AI 팀채팅 (Antigravity 실시간 연동)
+     - @media screen 전용 (A4 시험지·성적표 @media print 100% 무손실 보존)
+     - 6개 선생님 페이지 공통 인클루드 (GAS + cholonglim.github.io 동시 지원)
+     ========================================================================= -->
+<style id="sci-apple-unified-css">
+@media screen {
+  :root {
+    --apple-canvas: #f5f5f7;
+    --apple-surface: #ffffff;
+    --apple-surface-2: #fbfbfd;
+    --apple-glass: rgba(255, 255, 255, 0.84);
+    --apple-ink: #1d1d1f;
+    --apple-ink-2: #424245;
+    --apple-ink-3: #6e6e73;
+    --apple-ink-4: #86868b;
+    --apple-blue: #0071e3;
+    --apple-blue-hover: #0077ed;
+    --apple-blue-soft: rgba(0, 113, 227, 0.09);
+    --apple-green: #248a3d;
+    --apple-green-dot: #34c759;
+    --apple-hairline: rgba(0, 0, 0, 0.08);
+    --apple-hairline-strong: rgba(0, 0, 0, 0.14);
+    --apple-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+    --apple-shadow-float: 0 18px 48px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+    --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Apple.co.kr 캔버스 & 타이포그래피 위계 (Cognitive Load 최소화 + 높은 데이터-잉크 비율) */
+  html {
+    background-color: var(--apple-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background-color: var(--apple-canvas) !important;
+    color: var(--apple-ink);
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.014em;
+  }
+
+  /* 공통 상단 반투명 글래스 헤더 (Apple.co.kr 글로벌 내비게이션 감성) */
+  body .header-box,
+  body .dashboard-top-header {
+    background: var(--apple-glass);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid var(--apple-hairline);
+    border-radius: 18px;
+    box-shadow: var(--apple-shadow-card);
+  }
+  body .page-h1,
+  body .dashboard-main-title {
+    color: var(--apple-ink);
+    letter-spacing: -0.032em;
+    font-weight: 800;
+  }
+
+  /* Apple Segmented Navigation Track */
+  body .mode-nav-pills {
+    background: rgba(0, 0, 0, 0.048);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  body .mode-pill {
+    border-radius: 999px;
+    color: var(--apple-ink-3);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transition: background-color 0.18s var(--apple-ease), color 0.18s var(--apple-ease), box-shadow 0.18s var(--apple-ease);
+  }
+  body .mode-pill:hover {
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--apple-ink);
+  }
+  body .mode-pill.active {
+    background: var(--apple-ink);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  /* 공통 카드 & 툴바 시각 정돈 (불필요한 테두리·그라디언트 노이즈 제거) */
+  body .card,
+  body .report-container,
+  body .admin-panel {
+    background: var(--apple-surface);
+    border: 1px solid var(--apple-hairline);
+    border-radius: 20px;
+    box-shadow: var(--apple-shadow-card);
+  }
+  body .filter-box,
+  body .filter-grid,
+  body .meta-settings-bar,
+  body .toolbar {
+    border-radius: 14px;
+    border-color: var(--apple-hairline);
+  }
+  body .view-tabs {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    padding: 3px;
+    border: none;
+  }
+  body .vtab-btn {
+    border-radius: 9px;
+    color: var(--apple-ink-3);
+    font-weight: 600;
+    border: none;
+    transition: all 0.18s var(--apple-ease);
+  }
+  body .vtab-btn.active {
+    background: #ffffff;
+    color: var(--apple-ink);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  body .btn-top,
+  body .btn-soft {
+    border-radius: 999px;
+    border: 1px solid var(--apple-hairline-strong);
+    background: #ffffff;
+    color: var(--apple-ink-2);
+    font-weight: 600;
+    transition: all 0.16s var(--apple-ease);
+  }
+  body .btn-top:hover,
+  body .btn-soft:hover {
+    background: #f5f5f7;
+    color: var(--apple-ink);
+    border-color: rgba(0, 0, 0, 0.22);
+  }
+  body .btn-save,
+  body .btn-primary,
+  body .btn-blue-primary {
+    background: var(--apple-blue);
+    border-color: var(--apple-blue);
+    color: #ffffff;
+    border-radius: 999px;
+  }
+  body .btn-save:hover,
+  body .btn-primary:hover,
+  body .btn-blue-primary:hover {
+    background: var(--apple-blue-hover);
+    border-color: var(--apple-blue-hover);
+  }
+  body select:focus,
+  body input:focus,
+  body textarea:focus {
+    outline: none;
+    border-color: var(--apple-blue);
+    box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.15);
+  }
+
+  /* =====================================================================
+     AI 팀채팅 (Apple iMessage × Antigravity 실시간 연동 드로어)
+     ===================================================================== */
+  .sci-tc-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 113, 227, 0.24);
+    background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s var(--apple-ease), background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .sci-tc-trigger:hover {
+    background: #eef6ff;
+    border-color: rgba(0, 113, 227, 0.45);
+    box-shadow: 0 3px 10px rgba(0, 113, 227, 0.14);
+    transform: translateY(-0.5px);
+  }
+  .sci-tc-trigger:active { transform: scale(0.97); }
+  .sci-tc-trigger.is-working {
+    border-color: rgba(0, 113, 227, 0.55);
+    background: rgba(0, 113, 227, 0.08);
+    color: #005bb5;
+  }
+
+  .sci-tc-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9400;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(29, 29, 31, 0.92);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    cursor: pointer;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+    transition: transform 0.18s var(--apple-ease), box-shadow 0.18s ease;
+  }
+  .sci-tc-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.30); }
+
+  .sci-tc-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #aeaeb2;
+    flex-shrink: 0;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .sci-tc-dot.online {
+    background: #34c759;
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.24);
+    animation: sciTcPulse 2.4s ease-in-out infinite;
+  }
+  .sci-tc-dot.working {
+    background: #0071e3;
+    box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.26);
+    animation: sciTcPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes sciTcPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.52; transform: scale(0.86); }
+  }
+
+  .sci-tc-badge {
+    display: none;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ff3b30;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+  }
+  .sci-tc-badge.show { display: inline-block; }
+
+  .sci-tc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(0, 0, 0, 0.24);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s var(--apple-ease);
+  }
+  .sci-tc-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sci-tc-drawer {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 9600;
+    width: min(448px, calc(100vw - 20px));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    border-radius: 24px;
+    box-shadow: var(--apple-shadow-float);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateX(calc(100% + 24px));
+    transition: transform 0.30s var(--apple-ease);
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    color: #1d1d1f;
+  }
+  .sci-tc-drawer.open {
+    transform: translateX(0);
+  }
+
+  .sci-tc-head {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    background: rgba(251, 251, 253, 0.85);
+    flex-shrink: 0;
+  }
+  .sci-tc-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .sci-tc-title-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .sci-tc-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #1d1d1f 0%, #0071e3 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.24);
+  }
+  .sci-tc-title-text {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #1d1d1f;
+    line-height: 1.2;
+  }
+  .sci-tc-sub-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #6e6e73;
+    margin-top: 2px;
+  }
+  .sci-tc-sub-status.online { color: #248a3d; }
+
+  .sci-tc-head-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sci-tc-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    color: #424245;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .sci-tc-icon-btn:hover { background: #f2f2f7; color: #1d1d1f; }
+
+  .sci-tc-live-banner {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: rgba(0, 113, 227, 0.08);
+    border: 1px solid rgba(0, 113, 227, 0.18);
+    color: #005bb5;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .sci-tc-live-banner.show { display: flex; }
+
+  .sci-tc-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: rgba(0, 0, 0, 0.055);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .sci-tc-seg-btn {
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #6e6e73;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.16s var(--apple-ease);
+  }
+  .sci-tc-seg-btn.active {
+    background: #ffffff;
+    color: #1d1d1f;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .sci-tc-seg-cnt {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0, 113, 227, 0.12);
+    color: #0071e3;
+    font-size: 10.5px;
+    font-weight: 800;
+  }
+
+  /* 메시지 피드 */
+  .sci-tc-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 14px 18px;
+    background: #fbfbfd;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .sci-tc-empty {
+    margin: auto 0;
+    text-align: center;
+    padding: 26px 14px;
+    color: #6e6e73;
+  }
+  .sci-tc-empty-ico {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 15px;
+    background: rgba(0, 113, 227, 0.10);
+    color: #0071e3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .sci-tc-empty-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: #1d1d1f;
+    margin-bottom: 5px;
+  }
+  .sci-tc-empty-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .sci-tc-prompts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sci-tc-prompt-chip {
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .sci-tc-prompt-chip:hover {
+    border-color: rgba(0, 113, 227, 0.35);
+    background: #f5f9ff;
+  }
+
+  .sci-tc-msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 88%;
+    gap: 4px;
+  }
+  .sci-tc-msg-row.mine {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+  .sci-tc-msg-row.ai {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+  .sci-tc-msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #86868b;
+    padding: 0 4px;
+  }
+  .sci-tc-bubble {
+    padding: 10px 13px;
+    font-size: 13px;
+    line-height: 1.52;
+    word-break: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .sci-tc-msg-row.mine .sci-tc-bubble {
+    background: #0071e3;
+    color: #ffffff;
+    border-radius: 18px 18px 5px 18px;
+  }
+  .sci-tc-msg-row.ai .sci-tc-bubble {
+    background: #f2f2f7;
+    color: #1d1d1f;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: 18px 18px 18px 5px;
+  }
+  .sci-tc-bubble code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.08);
+  }
+  .sci-tc-msg-row.mine .sci-tc-bubble code {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .sci-tc-msg-img {
+    display: block;
+    max-width: 240px;
+    max-height: 180px;
+    border-radius: 12px;
+    margin-top: 7px;
+    cursor: zoom-in;
+    border: 1px solid rgba(0, 0, 0, 0.10);
+  }
+  .sci-tc-msg-tags {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+  }
+  .sci-tc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.05);
+    color: #6e6e73;
+  }
+  .sci-tc-pill.queued { background: #fff4e5; color: #b25000; }
+  .sci-tc-pill.working { background: #e8f3ff; color: #005bb5; }
+  .sci-tc-pill.done { background: #eaf7ee; color: #248a3d; }
+  .sci-tc-pill.failed { background: #ffeceb; color: #c91d12; }
+  .sci-tc-del-btn {
+    border: none;
+    background: transparent;
+    color: #aeaeb2;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 1px 4px;
+  }
+  .sci-tc-del-btn:hover { color: #ff3b30; }
+
+  /* 작업함 카드 */
+  .sci-tc-task-card {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 12px 13px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  }
+  .sci-tc-task-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .sci-tc-task-id {
+    font-size: 11px;
+    font-weight: 800;
+    color: #0071e3;
+    letter-spacing: 0.01em;
+  }
+  .sci-tc-task-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1d1d1f;
+    line-height: 1.4;
+    margin-bottom: 5px;
+  }
+  .sci-tc-task-summary {
+    margin-top: 7px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f5f5f7;
+    color: #424245;
+    font-size: 11.5px;
+    line-height: 1.48;
+    white-space: pre-wrap;
+  }
+  .sci-tc-task-foot {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10.5px;
+    color: #86868b;
+  }
+  .sci-tc-mini-btn {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: #ffffff;
+    color: #1d1d1f;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sci-tc-mini-btn:hover { background: #f2f2f7; }
+
+  /* 입력 컴포저 */
+  .sci-tc-foot {
+    padding: 10px 13px 13px;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    background: rgba(255, 255, 255, 0.96);
+    flex-shrink: 0;
+  }
+  .sci-tc-opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sci-tc-ai-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 113, 227, 0.25);
+    background: rgba(0, 113, 227, 0.08);
+    color: #005bb5;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sci-tc-ai-toggle.off {
+    border-color: rgba(0, 0, 0, 0.10);
+    background: #f5f5f7;
+    color: #6e6e73;
+  }
+  .sci-tc-ctx-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #86868b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sci-tc-img-preview {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background: #f5f5f7;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .sci-tc-img-preview.show { display: flex; }
+  .sci-tc-img-preview img {
+    height: 44px;
+    border-radius: 7px;
+    object-fit: cover;
+  }
+
+  .sci-tc-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    padding: 6px 7px 6px 10px;
+    border-radius: 22px;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    background: #f5f5f7;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .sci-tc-composer:focus-within {
+    background: #ffffff;
+    border-color: #0071e3;
+    box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.14);
+  }
+  .sci-tc-attach-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #6e6e73;
+    font-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sci-tc-attach-btn:hover { background: rgba(0, 0, 0, 0.06); color: #1d1d1f; }
+  .sci-tc-input {
+    flex: 1;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    resize: none;
+    min-height: 28px;
+    max-height: 112px;
+    padding: 5px 2px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.42;
+    color: #1d1d1f;
+  }
+  .sci-tc-send-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: #0071e3;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+  }
+  .sci-tc-send-btn:hover { background: #0077ed; }
+  .sci-tc-send-btn:active { transform: scale(0.92); }
+  .sci-tc-send-btn:disabled { background: #c7c7cc; cursor: not-allowed; }
+
+  .sci-tc-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+  .sci-tc-lightbox.show { display: flex; }
+  .sci-tc-lightbox img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  @media (max-width: 640px) {
+    .sci-tc-drawer {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      border-radius: 0;
+    }
+  }
+}
+
+@media print {
+  .sci-tc-trigger,
+  .sci-tc-fab,
+  .sci-tc-backdrop,
+  .sci-tc-drawer,
+  .sci-tc-lightbox {
+    display: none !important;
+  }
+}
+</style>
+
+<!-- AI 팀채팅 플로팅 폴백 버튼 & 슬라이드오버 드로어 -->
+<button type="button" class="sci-tc-fab no-print" id="sciTcFab" onclick="window.SciTeamChat && window.SciTeamChat.open()">
+  <span class="sci-tc-dot" id="sciTcFabDot"></span>
+  <span>AI 팀채팅</span>
+  <span class="sci-tc-badge" id="sciTcFabBadge"></span>
+</button>
+
+<div class="sci-tc-backdrop no-print" id="sciTcBackdrop" onclick="window.SciTeamChat && window.SciTeamChat.close()"></div>
+
+<aside class="sci-tc-drawer no-print" id="sciTcDrawer" aria-label="AI 팀채팅">
+  <div class="sci-tc-head">
+    <div class="sci-tc-head-row">
+      <div class="sci-tc-title-group">
+        <div class="sci-tc-avatar" aria-hidden="true">✦</div>
+        <div style="min-width:0;">
+          <div class="sci-tc-title-text">AI 팀채팅</div>
+          <div class="sci-tc-sub-status" id="sciTcConnStatus">
+            <span class="sci-tc-dot" id="sciTcHeadDot"></span>
+            <span id="sciTcConnLabel">Antigravity 상태 확인 중…</span>
+          </div>
+        </div>
+      </div>
+      <div class="sci-tc-head-btns">
+        <button type="button" class="sci-tc-icon-btn" title="새로고침" onclick="window.SciTeamChat && window.SciTeamChat.refresh(true)">↻</button>
+        <button type="button" class="sci-tc-icon-btn" title="닫기 (Esc)" onclick="window.SciTeamChat && window.SciTeamChat.close()">✕</button>
+      </div>
+    </div>
+
+    <div class="sci-tc-live-banner" id="sciTcLiveBanner">
+      <span class="sci-tc-dot working"></span>
+      <span id="sciTcLiveBannerText">Antigravity 작업 진행 중…</span>
+    </div>
+
+    <div class="sci-tc-seg" role="tablist">
+      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">💬 팀채팅</button>
+      <button type="button" class="sci-tc-seg-btn" id="sciTcTabTasks" onclick="window.SciTeamChat && window.SciTeamChat.setTab('tasks')">
+        <span>⚡ AI 작업함</span>
+        <span class="sci-tc-seg-cnt" id="sciTcTaskCnt">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sci-tc-body" id="sciTcBody"></div>
+
+  <div class="sci-tc-foot">
+    <div class="sci-tc-opt-row">
+      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">
+        🤖 Antigravity 자동작업 ON
+      </button>
+      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">📍 과학성적표</span>
+    </div>
+
+    <div class="sci-tc-img-preview" id="sciTcImgPreview">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <img id="sciTcImgPreviewTag" src="" alt="첨부 미리보기" />
+        <span style="font-size:11.5px;font-weight:700;color:#424245;">캡처 이미지 첨부됨</span>
+      </div>
+      <button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat && window.SciTeamChat.clearImage()">제거</button>
+    </div>
+
+    <div class="sci-tc-composer">
+      <input type="file" id="sciTcFileInput" accept="image/*" style="display:none;" onchange="window.SciTeamChat && window.SciTeamChat.onFileChange(event)" />
+      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" onclick="document.getElementById('sciTcFileInput').click()">📎</button>
+      <textarea class="sci-tc-input" id="sciTcInput" rows="1" placeholder="요청을 입력하면 내 Antigravity에 바로 전달됩니다 (캡처 Ctrl+V 가능)" onkeydown="window.SciTeamChat && window.SciTeamChat.onKeyDown(event)" oninput="window.SciTeamChat && window.SciTeamChat.autoResize()" onpaste="window.SciTeamChat && window.SciTeamChat.onPaste(event)"></textarea>
+      <button type="button" class="sci-tc-send-btn" id="sciTcSendBtn" title="전송 (Enter)" onclick="window.SciTeamChat && window.SciTeamChat.send()">↑</button>
+    </div>
+  </div>
+</aside>
+
+<div class="sci-tc-lightbox no-print" id="sciTcLightbox" onclick="this.classList.remove('show')">
+  <img id="sciTcLightboxImg" src="" alt="확대 이미지" />
+</div>
+
+<script>
+(function () {
+  "use strict";
+  if (window.SciTeamChat) return;
+
+  var AUTH_LS_KEY = "sci_teacher_auth_v1";
+  var LAST_SEEN_KEY = "sci_tc_last_seen_v1";
+  var state = {
+    open: false,
+    tab: "chat",
+    autoAi: true,
+    rev: "",
+    messages: [],
+    tasks: [],
+    antigravity: { online: false, lastSeenAt: "", hostLabel: "내 Antigravity", activeTicketId: "", liveStatus: "" },
+    pendingImg: "",
+    sending: false,
+    loading: false,
+    mounted: false,
+    pollTimer: null
+  };
+
+  function readAuth_() {
+    var pw = "";
+    var name = "";
+    try {
+      pw = sessionStorage.getItem("sci_teacher_pw") || "";
+      name = sessionStorage.getItem("sci_teacher_name") || "";
+    } catch (_) {}
+    if (!pw) {
+      try {
+        var raw = localStorage.getItem(AUTH_LS_KEY);
+        if (raw) {
+          var obj = JSON.parse(raw);
+          if (obj && obj.pw) {
+            pw = String(obj.pw);
+            name = String(obj.name || name || "");
+          }
+        }
+      } catch (_) {}
+    }
+    return { pw: String(pw || "").trim(), name: String(name || "임초롱 선생님").trim() || "임초롱 선생님" };
+  }
+
+  function detectPageCtx_() {
+    var h1 = document.querySelector(".page-h1, .dashboard-main-title");
+    if (h1 && h1.textContent && h1.textContent.trim()) {
+      return h1.textContent.replace(/\s+/g, " ").trim().slice(0, 42);
+    }
+    var p = (location.pathname || "").toLowerCase();
+    if (p.indexOf("/att") >= 0) return "출석부 · 보강영상";
+    if (p.indexOf("/teacher") >= 0) return "학생별 성적조회";
+    if (p.indexOf("/pivot") >= 0) return "피벗 · 문항분석";
+    if (p.indexOf("/manage") >= 0) return "반 · 학생 관리";
+    if (p.indexOf("/input") >= 0) return "성적 입력 · 설정";
+    if (p.indexOf("/bank") >= 0) return "테스트 · 문제은행";
+    return (document.title || "과학성적표").replace(/^임초롱Tr\.\s*물리\s*·?\s*/i, "").trim().slice(0, 40) || "과학성적표";
+  }
+
+  function esc_(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatBubbleText_(text) {
+    var safe = esc_(text || "");
+    safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">$1</a>');
+    return safe;
+  }
+
+  function statusLabel_(st) {
+    if (st === "queued") return "⏳ 작업 대기";
+    if (st === "working") return "⚡ Antigravity 작업중";
+    if (st === "done") return "✅ 완료";
+    if (st === "failed") return "⚠️ 확인 필요";
+    return "";
+  }
+
+  function shortTime_(ts) {
+    var s = String(ts || "").trim();
+    if (s.length >= 16) return s.slice(5, 16);
+    return s;
+  }
+
+  function mountTrigger_() {
+    var auth = readAuth_();
+    if (!auth.pw) return false;
+    var existing = document.getElementById("sciTcHeaderBtn");
+    if (existing) return true;
+
+    var host =
+      document.querySelector(".header-actions") ||
+      document.querySelector(".dashboard-top-right") ||
+      document.querySelector(".top-actions") ||
+      document.querySelector(".header-top-row > div:last-child");
+
+    var ctxEl = document.getElementById("sciTcCtxLabel");
+    if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+
+    if (host && host !== document.querySelector(".header-brand-wrap")) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "sciTcHeaderBtn";
+      btn.className = "sci-tc-trigger no-print";
+      btn.title = "Antigravity 실시간 연결 AI 팀채팅 열기";
+      btn.innerHTML =
+        '<span class="sci-tc-dot" id="sciTcBtnDot"></span>' +
+        '<span>💬 AI 팀채팅</span>' +
+        '<span class="sci-tc-badge" id="sciTcBtnBadge"></span>';
+      btn.addEventListener("click", function () { SciTeamChat.open(); });
+      host.insertBefore(btn, host.firstChild);
+      state.mounted = true;
+    } else {
+      var fab = document.getElementById("sciTcFab");
+      if (fab) fab.style.display = "inline-flex";
+      state.mounted = true;
+    }
+    return true;
+  }
+
+  function updateIndicators_() {
+    var agy = state.antigravity || {};
+    var activeTasks = (state.tasks || []).filter(function (t) { return t.status === "queued" || t.status === "working"; });
+    var isWorking = Boolean(agy.activeTicketId || activeTasks.some(function (t) { return t.status === "working"; }));
+    var dotCls = isWorking ? "sci-tc-dot working" : (agy.online ? "sci-tc-dot online" : "sci-tc-dot");
+
+    ["sciTcBtnDot", "sciTcFabDot", "sciTcHeadDot"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.className = dotCls;
+    });
+
+    var hdrBtn = document.getElementById("sciTcHeaderBtn");
+    if (hdrBtn) hdrBtn.classList.toggle("is-working", isWorking);
+
+    var connWrap = document.getElementById("sciTcConnStatus");
+    var connLbl = document.getElementById("sciTcConnLabel");
+    if (connWrap) connWrap.classList.toggle("online", Boolean(agy.online));
+    if (connLbl) {
+      if (agy.online) {
+        connLbl.textContent = "Antigravity 연결됨 · " + (agy.hostLabel || "내 PC");
+      } else {
+        connLbl.textContent = "Antigravity 대기 중 (메시지는 자동 저장됨)";
+      }
+    }
+
+    var banner = document.getElementById("sciTcLiveBanner");
+    var bannerTxt = document.getElementById("sciTcLiveBannerText");
+    if (banner && bannerTxt) {
+      if (agy.liveStatus || agy.activeTicketId) {
+        bannerTxt.textContent = (agy.activeTicketId ? ("[" + agy.activeTicketId + "] ") : "") + (agy.liveStatus || "Antigravity 작업 실행 중…");
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    var taskCntEl = document.getElementById("sciTcTaskCnt");
+    if (taskCntEl) taskCntEl.textContent = String((state.tasks || []).length);
+
+    // 미확인 배지 계산
+    var unread = 0;
+    if (!state.open) {
+      var seenId = "";
+      try { seenId = localStorage.getItem(LAST_SEEN_KEY) || ""; } catch (_) {}
+      var msgs = state.messages || [];
+      if (msgs.length) {
+        if (!seenId) {
+          unread = activeTasks.length;
+        } else {
+          for (var i = msgs.length - 1; i >= 0; i--) {
+            if (msgs[i].id === seenId) break;
+            if (msgs[i].role === "ai") unread++;
+          }
+          unread = Math.max(unread, activeTasks.length);
+        }
+      }
+    }
+    ["sciTcBtnBadge", "sciTcFabBadge"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      if (unread > 0) {
+        b.textContent = unread > 9 ? "9+" : String(unread);
+        b.classList.add("show");
+      } else {
+        b.classList.remove("show");
+      }
+    });
+  }
+
+  function renderBody_(scrollBottom) {
+    var body = document.getElementById("sciTcBody");
+    if (!body) return;
+    updateIndicators_();
+
+    if (state.tab === "tasks") {
+      var tasks = state.tasks || [];
+      if (!tasks.length) {
+        body.innerHTML =
+          '<div class="sci-tc-empty">' +
+            '<div class="sci-tc-empty-ico">⚡</div>' +
+            '<div class="sci-tc-empty-title">아직 등록된 AI 작업이 없습니다</div>' +
+            '<div class="sci-tc-empty-desc">채팅창에 수정 요청을 올리면 티켓이 자동 생성되어<br>내 PC의 Antigravity로 즉시 전달됩니다.</div>' +
+          '</div>';
+        return;
+      }
+      body.innerHTML = tasks.map(function (t) {
+        var st = String(t.status || "queued");
+        return (
+          '<div class="sci-tc-task-card">' +
+            '<div class="sci-tc-task-top">' +
+              '<span class="sci-tc-task-id">' + esc_(t.ticketId) + '</span>' +
+              '<span class="sci-tc-pill ' + esc_(st) + '">' + esc_(statusLabel_(st) || st) + '</span>' +
+            '</div>' +
+            '<div class="sci-tc-task-title">' + esc_(t.title || t.detail) + '</div>' +
+            '<div style="font-size:11px;color:#6e6e73;">📍 ' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
+            (t.aiSummary ? ('<div class="sci-tc-task-summary">' + formatBubbleText_(t.aiSummary) + '</div>') : '') +
+            '<div class="sci-tc-task-foot">' +
+              '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
+              '<div style="display:flex;gap:5px;">' +
+                (st !== "queued" ? '<button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat.setTaskStatus(\'' + esc_(t.ticketId) + '\',\'queued\')">↻ 재요청</button>' : '') +
+                (st !== "done" ? '<button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat.setTaskStatus(\'' + esc_(t.ticketId) + '\',\'done\')">✓ 완료</button>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+      return;
+    }
+
+    // 채팅 탭
+    var msgs = state.messages || [];
+    if (!msgs.length) {
+      body.innerHTML =
+        '<div class="sci-tc-empty">' +
+          '<div class="sci-tc-empty-ico">✦</div>' +
+          '<div class="sci-tc-empty-title">Antigravity AI 팀채팅</div>' +
+          '<div class="sci-tc-empty-desc">여기에 수정·디자인·데이터 요청을 올리면<br>내 PC의 Antigravity가 자동으로 수신해 작업하고 결과를 회신합니다.</div>' +
+          '<div class="sci-tc-prompts">' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">📋 12월 출석부 반별 인원 점검 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">✨ 현재 화면 Apple 스타일 UI 개선 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">🧪 문제은행 신규 문항 출제 요청</button>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var taskStatusMap = {};
+    (state.tasks || []).forEach(function (t) { taskStatusMap[t.ticketId] = t.status; });
+
+    body.innerHTML = msgs.map(function (m) {
+      var isAi = m.role === "ai";
+      var cls = isAi ? "ai" : "mine";
+      var liveSt = (m.ticketId && taskStatusMap[m.ticketId]) ? taskStatusMap[m.ticketId] : m.status;
+      var stLbl = statusLabel_(liveSt);
+      return (
+        '<div class="sci-tc-msg-row ' + cls + '">' +
+          '<div class="sci-tc-msg-meta">' +
+            '<span>' + esc_(isAi ? (m.author || "Antigravity AI") : (m.author || "선생님")) + '</span>' +
+            '<span>·</span>' +
+            '<span>' + esc_(shortTime_(m.createdAt)) + '</span>' +
+          '</div>' +
+          '<div class="sci-tc-bubble">' +
+            formatBubbleText_(m.text) +
+            (m.imageData ? ('<img class="sci-tc-msg-img" src="' + esc_(m.imageData) + '" alt="첨부 이미지" onclick="window.SciTeamChat.openImage(this.src)" />') : '') +
+          '</div>' +
+          '<div class="sci-tc-msg-tags">' +
+            (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
+            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
+            (!isAi ? ('<button type="button" class="sci-tc-del-btn" onclick="window.SciTeamChat.deleteMsg(\'' + esc_(m.id) + '\')">삭제</button>') : '') +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    if (scrollBottom) {
+      requestAnimationFrame(function () { body.scrollTop = body.scrollHeight; });
+    }
+  }
+
+  function markSeen_() {
+    var msgs = state.messages || [];
+    if (!msgs.length) return;
+    try { localStorage.setItem(LAST_SEEN_KEY, msgs[msgs.length - 1].id); } catch (_) {}
+  }
+
+  function callServer_(method, args, onOk, onErr) {
+    if (typeof google === "undefined" || !google.script || !google.script.run) {
+      if (onErr) onErr(new Error("서버 브릿지를 찾지 못했습니다."));
+      return;
+    }
+    var runner = google.script.run
+      .withSuccessHandler(function (res) { if (onOk) onOk(res); })
+      .withFailureHandler(function (err) { if (onErr) onErr(err); });
+    if (typeof runner[method] !== "function") {
+      if (onErr) onErr(new Error("지원되지 않는 메서드: " + method));
+      return;
+    }
+    runner[method].apply(runner, args || []);
+  }
+
+  function poll_(forceFull) {
+    if (state.loading) return;
+    var auth = readAuth_();
+    if (!auth.pw) return;
+    state.loading = true;
+    callServer_("getSciTeamChatState", [auth.pw, forceFull ? "" : state.rev], function (res) {
+      state.loading = false;
+      if (!res || !res.success) return;
+      if (res.antigravity) state.antigravity = res.antigravity;
+      if (res.rev) state.rev = res.rev;
+      if (!res.unchanged) {
+        var prevLen = state.messages.length;
+        state.messages = Array.isArray(res.messages) ? res.messages : [];
+        state.tasks = Array.isArray(res.tasks) ? res.tasks : [];
+        if (state.open) {
+          markSeen_();
+          renderBody_(state.messages.length > prevLen);
+        } else {
+          updateIndicators_();
+        }
+      } else {
+        updateIndicators_();
+      }
+    }, function () {
+      state.loading = false;
+    });
+  }
+
+  function schedulePoll_() {
+    if (state.pollTimer) clearTimeout(state.pollTimer);
+    var interval = state.open ? 4500 : 25000;
+    state.pollTimer = setTimeout(function () {
+      if (!document.hidden && readAuth_().pw) {
+        if (!state.mounted) mountTrigger_();
+        poll_(false);
+      }
+      schedulePoll_();
+    }, interval);
+  }
+
+  function compressImageFile_(file) {
+    if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var maxDim = 960;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxDim || h > maxDim) {
+          var ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var q = 0.72;
+        var dataUrl = canvas.toDataURL("image/jpeg", q);
+        while (dataUrl.length > 41000 && q > 0.28) {
+          q -= 0.12;
+          dataUrl = canvas.toDataURL("image/jpeg", q);
+        }
+        if (dataUrl.length > 43000) {
+          var c2 = document.createElement("canvas");
+          c2.width = Math.max(1, Math.round(w * 0.65));
+          c2.height = Math.max(1, Math.round(h * 0.65));
+          c2.getContext("2d").drawImage(img, 0, 0, c2.width, c2.height);
+          dataUrl = c2.toDataURL("image/jpeg", 0.52);
+        }
+        state.pendingImg = dataUrl;
+        var prev = document.getElementById("sciTcImgPreview");
+        var imgTag = document.getElementById("sciTcImgPreviewTag");
+        if (imgTag) imgTag.src = dataUrl;
+        if (prev) prev.classList.add("show");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  var SciTeamChat = {
+    open: function () {
+      if (!readAuth_().pw) {
+        alert("선생님 로그인 후 AI 팀채팅을 사용할 수 있습니다.");
+        return;
+      }
+      state.open = true;
+      var ctxEl = document.getElementById("sciTcCtxLabel");
+      if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+      document.getElementById("sciTcBackdrop").classList.add("open");
+      document.getElementById("sciTcDrawer").classList.add("open");
+      markSeen_();
+      renderBody_(true);
+      poll_(true);
+      schedulePoll_();
+      setTimeout(function () {
+        var inp = document.getElementById("sciTcInput");
+        if (inp) inp.focus();
+      }, 220);
+    },
+    close: function () {
+      state.open = false;
+      document.getElementById("sciTcBackdrop").classList.remove("open");
+      document.getElementById("sciTcDrawer").classList.remove("open");
+      schedulePoll_();
+    },
+    setTab: function (tab) {
+      state.tab = tab === "tasks" ? "tasks" : "chat";
+      document.getElementById("sciTcTabChat").classList.toggle("active", state.tab === "chat");
+      document.getElementById("sciTcTabTasks").classList.toggle("active", state.tab === "tasks");
+      renderBody_(state.tab === "chat");
+    },
+    toggleAutoAi: function () {
+      state.autoAi = !state.autoAi;
+      var btn = document.getElementById("sciTcAutoAiBtn");
+      if (btn) {
+        btn.classList.toggle("off", !state.autoAi);
+        btn.textContent = state.autoAi ? "🤖 Antigravity 자동작업 ON" : "💬 일반 메모 모드 (AI 호출 안함)";
+      }
+    },
+    refresh: function (force) {
+      poll_(force !== false);
+    },
+    fillPrompt: function (txt) {
+      var inp = document.getElementById("sciTcInput");
+      if (!inp) return;
+      inp.value = txt;
+      this.autoResize();
+      inp.focus();
+    },
+    autoResize: function () {
+      var inp = document.getElementById("sciTcInput");
+      if (!inp) return;
+      inp.style.height = "auto";
+      inp.style.height = Math.min(112, Math.max(28, inp.scrollHeight)) + "px";
+    },
+    onKeyDown: function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        this.send();
+      }
+    },
+    onPaste: function (e) {
+      var items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf("image/") === 0) {
+          var f = items[i].getAsFile();
+          if (f) {
+            e.preventDefault();
+            compressImageFile_(f);
+            break;
+          }
+        }
+      }
+    },
+    onFileChange: function (e) {
+      var f = e.target && e.target.files && e.target.files[0];
+      if (f) compressImageFile_(f);
+      if (e.target) e.target.value = "";
+    },
+    clearImage: function () {
+      state.pendingImg = "";
+      var prev = document.getElementById("sciTcImgPreview");
+      if (prev) prev.classList.remove("show");
+    },
+    openImage: function (src) {
+      var lb = document.getElementById("sciTcLightbox");
+      var img = document.getElementById("sciTcLightboxImg");
+      if (img) img.src = src;
+      if (lb) lb.classList.add("show");
+    },
+    send: function () {
+      if (state.sending) return;
+      var auth = readAuth_();
+      if (!auth.pw) {
+        alert("선생님 로그인이 필요합니다.");
+        return;
+      }
+      var inp = document.getElementById("sciTcInput");
+      var text = inp ? inp.value.trim() : "";
+      var imgData = state.pendingImg || "";
+      if (!text && !imgData) return;
+
+      state.sending = true;
+      var sendBtn = document.getElementById("sciTcSendBtn");
+      if (sendBtn) sendBtn.disabled = true;
+
+      var payload = {
+        text: text,
+        imageData: imgData,
+        author: auth.name,
+        pageCtx: detectPageCtx_(),
+        autoAi: state.autoAi
+      };
+
+      if (inp) { inp.value = ""; this.autoResize(); }
+      this.clearImage();
+      if (state.tab !== "chat") this.setTab("chat");
+
+      callServer_("sendSciTeamChatMessage", [auth.pw, payload], function (res) {
+        state.sending = false;
+        if (sendBtn) sendBtn.disabled = false;
+        if (!res || !res.success) {
+          alert((res && res.msg) || "전송 중 오류가 발생했습니다.");
+          return;
+        }
+        if (res.rev) state.rev = res.rev;
+        if (res.antigravity) state.antigravity = res.antigravity;
+        if (res.messageObj) state.messages.push(res.messageObj);
+        if (res.taskObj) state.tasks.unshift(res.taskObj);
+        markSeen_();
+        renderBody_(true);
+      }, function (err) {
+        state.sending = false;
+        if (sendBtn) sendBtn.disabled = false;
+        alert("전송 실패: " + (err && err.message ? err.message : String(err)));
+      });
+    },
+    setTaskStatus: function (ticketId, nextStatus) {
+      var auth = readAuth_();
+      if (!auth.pw || !ticketId) return;
+      callServer_("updateSciTeamChatTask", [auth.pw, { ticketId: ticketId, status: nextStatus }], function (res) {
+        if (res && res.success) poll_(true);
+      });
+    },
+    deleteMsg: function (msgId) {
+      if (!confirm("이 메시지를 삭제할까요?")) return;
+      var auth = readAuth_();
+      if (!auth.pw || !msgId) return;
+      callServer_("deleteSciTeamChatMessage", [auth.pw, msgId], function (res) {
+        if (res && res.success) poll_(true);
+      });
+    }
+  };
+
+  window.SciTeamChat = SciTeamChat;
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && state.open) SciTeamChat.close();
+  });
+
+  function bootWatch_() {
+    if (mountTrigger_()) {
+      poll_(true);
+      schedulePoll_();
+      return;
+    }
+    var tries = 0;
+    var waitInt = setInterval(function () {
+      tries++;
+      if (mountTrigger_()) {
+        clearInterval(waitInt);
+        poll_(true);
+        schedulePoll_();
+      } else if (tries > 120) {
+        clearInterval(waitInt);
+      }
+    }, 1500);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootWatch_, { once: true });
+  } else {
+    bootWatch_();
+  }
+})();
+</script>
+
   </body>
 </html>

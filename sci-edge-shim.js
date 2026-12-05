@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261204165003";
+  var BUILD_TAG = "20261205071149";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 20 * 60 * 1000;
@@ -147,16 +147,24 @@
     return "sci|" + method + "|" + JSON.stringify(clean);
   }
 
+  var DIRECT_GAS_METHODS = {
+    getSciTeamChatState: 1,
+    sendSciTeamChatMessage: 1,
+    updateSciTeamChatTask: 1,
+    deleteSciTeamChatMessage: 1
+  };
+
   function fetchEdgeSci(method, args, swrKey) {
     if (swrKey && inflightMap[swrKey]) return inflightMap[swrKey];
     var tReq0 = performance.now ? performance.now() : Date.now();
-    var p = fetch(EDGE_API_URL, {
+    var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]);
+    var p = fetch(isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL, {
       method: "POST",
       mode: "cors",
       redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
-        action: "v2_sci_rpc",
+        action: isDirectGas ? "sci_teamchat_web" : "v2_sci_rpc",
         method: method,
         args: Array.isArray(args) ? args : []
       })
@@ -178,7 +186,7 @@
       if (swrKey && result !== undefined && !(result && result.success === false)) {
         ramCache[swrKey] = { ts: Date.now(), val: result };
         idbSet(swrKey, result);
-      } else if (WRITE_RE.test(method) && result && result.success !== false) {
+      } else if (WRITE_RE.test(method) && method.indexOf("SciTeamChat") < 0 && result && result.success !== false) {
         idbClearAll();
       }
       return result;
@@ -318,7 +326,458 @@
     }
   }
 
-  // Apple / Linear / NVIDIA 스타일 미니멀 브랜드 엠블럼 + 실시간 Edge 상태 배지 자동 주입 (기존 ID·기능 0% 무영향)
+  // Apple / Linear / NVIDIA 스타일 미니멀 브랜드 엠블럼 + 실시간 Edge 상태 배지 + 통합 설정 시트 + ⌘K 커맨드 팔레트
+  var THEME_LS_KEY = "sci_ui_theme_v1";
+  var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
+  var FS_LS_KEY = "sci_parent_fs_v1";
+  var DEFAULT_VIEW_LS_KEY = "sci_parent_default_view_v1";
+  var deferredInstallPrompt_ = null;
+  var darkMq_ = null;
+
+  function getSavedThemePref_() {
+    try {
+      var t = localStorage.getItem(THEME_LS_KEY);
+      if (t === "light" || t === "dark" || t === "auto") return t;
+    } catch (_) {}
+    return "light";
+  }
+
+  function resolveThemeMode_(pref) {
+    if (pref === "dark" || pref === "light") return pref;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+    } catch (_) {}
+    return "light";
+  }
+
+  function applyThemeNow_(pref) {
+    var p = (pref === "dark" || pref === "light" || pref === "auto") ? pref : getSavedThemePref_();
+    try {
+      document.documentElement.dataset.sciTheme = resolveThemeMode_(p);
+      document.documentElement.dataset.sciThemePref = p;
+    } catch (_) {}
+  }
+
+  function applyContrastNow_(on) {
+    try {
+      var val = (typeof on === "boolean") ? (on ? "1" : "0") : (localStorage.getItem(CONTRAST_LS_KEY) === "1" ? "1" : "0");
+      document.documentElement.dataset.sciContrast = val === "1" ? "high" : "normal";
+    } catch (_) {}
+  }
+
+  applyThemeNow_();
+  applyContrastNow_();
+  try {
+    if (window.matchMedia) {
+      darkMq_ = window.matchMedia("(prefers-color-scheme: dark)");
+      var onMqChange = function () {
+        if (getSavedThemePref_() === "auto") applyThemeNow_("auto");
+      };
+      if (darkMq_.addEventListener) darkMq_.addEventListener("change", onMqChange);
+      else if (darkMq_.addListener) darkMq_.addListener(onMqChange);
+    }
+  } catch (_) {}
+
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    try { ev.preventDefault(); deferredInstallPrompt_ = ev; } catch (_) {}
+  });
+
+  function showToast_(msg) {
+    try {
+      var el = document.getElementById("sciToast");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "sciToast";
+        el.className = "sci-toast no-print";
+        document.body.appendChild(el);
+      }
+      el.textContent = String(msg || "");
+      el.classList.add("is-show");
+      clearTimeout(el._tid);
+      el._tid = setTimeout(function () { el.classList.remove("is-show"); }, 3400);
+    } catch (_) {}
+  }
+
+  function isParentPortalPath_() {
+    var p = (window.location.pathname || "/").toLowerCase();
+    return p === "/" || p === "/index.html" || p === "/router.html";
+  }
+
+  function getNavItems_() {
+    return [
+      { id: "parent", title: "학부모 · 학생 포털", sub: "성적표 · 출석부 · 12주 로드맵", href: "/", key: "1" },
+      { id: "teacher", title: "학생별 성적조회", sub: "개별 리포트 · 총평 · 일괄 인쇄", href: "/teacher/", key: "2" },
+      { id: "att", title: "출석부 · 보강영상", sub: "출결 체크 · 보강 링크 등록", href: "/att/", key: "3" },
+      { id: "pivot", title: "피벗 · 문항분석", sub: "반/시험 통계 · 엑셀 내보내기", href: "/pivot/", key: "4" },
+      { id: "manage", title: "반 · 학생 관리", sub: "반 배정 · 분기 진급 · 마스터", href: "/manage/", key: "5" },
+      { id: "input", title: "성적 입력 · 설정", sub: "점수 입력 · 과목 · 센터 설정", href: "/input/", key: "6" },
+      { id: "bank", title: "테스트 · 문제은행", sub: "기출 문제은행 · 시험지 출제", href: "/bank/", key: "7" },
+      { id: "preview", title: "학부모 화면 미리보기", sub: "선생님 권한 학생별 화면 점검", href: "/?preview=1", key: "P" }
+    ];
+  }
+
+  function syncSettingsUi_() {
+    var sheet = document.getElementById("sciSettingsSheet");
+    if (!sheet) return;
+    var themePref = getSavedThemePref_();
+    sheet.querySelectorAll("[data-set-theme]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-set-theme") === themePref);
+    });
+    var fsVal = "md";
+    try { fsVal = localStorage.getItem(FS_LS_KEY) || "md"; } catch (_) {}
+    sheet.querySelectorAll("[data-set-fs]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-set-fs") === fsVal);
+    });
+    var dvVal = "home";
+    try { dvVal = localStorage.getItem(DEFAULT_VIEW_LS_KEY) || "home"; } catch (_) {}
+    sheet.querySelectorAll("[data-set-dv]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-set-dv") === dvVal);
+    });
+    var contrastEl = document.getElementById("sciSwitchContrast");
+    if (contrastEl) {
+      var isHigh = document.documentElement.dataset.sciContrast === "high";
+      contrastEl.checked = isHigh;
+      contrastEl.setAttribute("aria-checked", isHigh ? "true" : "false");
+    }
+    var edgeTxtEl = document.getElementById("sciSetEdgeStatus");
+    if (edgeTxtEl) edgeTxtEl.textContent = lastEdgeState_.title || "Cloudflare 서울 엣지 연결됨";
+
+    var isLoggedParent = isParentPortalPath_() && document.body && document.body.classList.contains("is-logged-in");
+    var rowPw = document.getElementById("sciSetRowPw");
+    var rowLogout = document.getElementById("sciSetRowLogout");
+    if (rowPw) rowPw.style.display = isParentPortalPath_() ? "flex" : "none";
+    if (rowLogout) rowLogout.style.display = isLoggedParent ? "flex" : "none";
+  }
+
+  function ensureSettingsSheet_() {
+    if (document.getElementById("sciSettingsSheet") || !document.body) return;
+    var backdrop = document.createElement("div");
+    backdrop.id = "sciSettingsBackdrop";
+    backdrop.className = "sci-settings-backdrop no-print";
+    backdrop.addEventListener("click", function () { SCI_UI.closeSettings(); });
+
+    var sheet = document.createElement("aside");
+    sheet.id = "sciSettingsSheet";
+    sheet.className = "sci-settings-sheet no-print";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", "화면 및 포털 설정");
+
+    var isParent = isParentPortalPath_();
+    var svgClose = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    var svgChev = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+
+    var html = '' +
+      '<div class="sci-set-head">' +
+        '<div class="sci-set-handle" aria-hidden="true"></div>' +
+        '<div class="sci-set-title-row">' +
+          '<div><div class="sci-set-eyebrow">Preferences</div><h2 class="sci-set-title">화면 · 포털 설정</h2></div>' +
+          '<button type="button" class="sci-set-close" aria-label="설정 닫기" data-sci-act="close">' + svgClose + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sci-set-body">' +
+        '<div class="sci-set-sec-label">화면 · 가독성</div>' +
+        '<div class="sci-set-group">' +
+          '<div class="sci-set-row is-col">' +
+            '<div class="sci-set-row-top"><div><div class="sci-set-lbl">화면 테마</div><div class="sci-set-desc">주간·야간 환경에 맞춰 밝기를 전환합니다</div></div></div>' +
+            '<div class="sci-set-seg" role="group" aria-label="화면 테마">' +
+              '<button type="button" data-set-theme="light">라이트</button>' +
+              '<button type="button" data-set-theme="auto">시스템 자동</button>' +
+              '<button type="button" data-set-theme="dark">다크</button>' +
+            '</div>' +
+          '</div>' +
+          (isParent ? (
+            '<div class="sci-set-row is-col">' +
+              '<div class="sci-set-row-top"><div><div class="sci-set-lbl">글자 크기</div><div class="sci-set-desc">성적표와 출결 기록의 글씨 배율을 조절합니다</div></div></div>' +
+              '<div class="sci-set-seg" role="group" aria-label="글자 크기">' +
+                '<button type="button" data-set-fs="sm">작게</button>' +
+                '<button type="button" data-set-fs="md">기본</button>' +
+                '<button type="button" data-set-fs="lg">크게</button>' +
+                '<button type="button" data-set-fs="xl">아주 크게</button>' +
+              '</div>' +
+            '</div>'
+          ) : '') +
+          '<label class="sci-set-row" for="sciSwitchContrast">' +
+            '<div><div class="sci-set-lbl">고대비 · 시인성 강화</div><div class="sci-set-desc">경계선과 텍스트 대비를 또렷하게 높입니다</div></div>' +
+            '<span class="sci-switch-wrap"><input id="sciSwitchContrast" type="checkbox"><span class="sci-switch-ui"></span></span>' +
+          '</label>' +
+        '</div>';
+
+    if (isParent) {
+      html += '' +
+        '<div class="sci-set-sec-label">학습 · 편의</div>' +
+        '<div class="sci-set-group">' +
+          '<div class="sci-set-row is-col">' +
+            '<div class="sci-set-row-top"><div><div class="sci-set-lbl">로그인 후 첫 화면</div><div class="sci-set-desc">로그인 직후 바로 열릴 메뉴를 지정합니다</div></div></div>' +
+            '<div class="sci-set-seg" role="group" aria-label="로그인 후 첫 화면">' +
+              '<button type="button" data-set-dv="home">홈 런처</button>' +
+              '<button type="button" data-set-dv="report">과학 성적표</button>' +
+              '<button type="button" data-set-dv="attendance">출석·보강</button>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="sci-set-row is-btn" data-sci-act="pwa">' +
+            '<div><div class="sci-set-lbl">홈 화면에 앱 추가 (PWA)</div><div class="sci-set-desc">아이콘을 추가해 앱처럼 빠르게 실행합니다</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</button>' +
+        '</div>';
+    }
+
+    html += '' +
+      '<div class="sci-set-sec-label">문서 · 데이터</div>' +
+      '<div class="sci-set-group">' +
+        '<button type="button" class="sci-set-row is-btn" data-sci-act="print">' +
+          '<div><div class="sci-set-lbl">현재 화면 인쇄 / PDF 저장</div><div class="sci-set-desc">A4 용지 비율에 맞춰 깔끔하게 출력합니다</div></div>' +
+          '<span class="sci-set-chev">' + svgChev + '</span>' +
+        '</button>' +
+        '<button type="button" class="sci-set-row is-btn" data-sci-act="reload">' +
+          '<div><div class="sci-set-lbl">최신 데이터 다시 불러오기</div><div class="sci-set-desc" id="sciSetEdgeStatus">Cloudflare 서울 엣지 연결 준비 완료</div></div>' +
+          '<span class="sci-set-chev">' + svgChev + '</span>' +
+        '</button>' +
+      '</div>';
+
+    if (isParent) {
+      html += '' +
+        '<div class="sci-set-sec-label">계정 · 이동</div>' +
+        '<div class="sci-set-group">' +
+          '<button type="button" id="sciSetRowPw" class="sci-set-row is-btn" data-sci-act="pw">' +
+            '<div><div class="sci-set-lbl">비밀번호 변경</div><div class="sci-set-desc">로그인 화면에서 새 비밀번호로 변경합니다</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</button>' +
+          '<a class="sci-set-row is-btn" href="/teacher/">' +
+            '<div><div class="sci-set-lbl">교사용 관리 포털</div><div class="sci-set-desc">성적조회 · 출석부 · 반관리 · 문제은행</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</a>' +
+          '<button type="button" id="sciSetRowLogout" class="sci-set-row is-btn is-danger" style="display:none;" data-sci-act="logout">' +
+            '<div><div class="sci-set-lbl">로그아웃</div><div class="sci-set-desc">현재 학생 세션을 안전하게 종료합니다</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</button>' +
+        '</div>';
+    } else {
+      html += '' +
+        '<div class="sci-set-sec-label">교사용 빠른 이동 (⌘K)</div>' +
+        '<div class="sci-set-group">' +
+          '<button type="button" class="sci-set-row is-btn" data-sci-act="cmdk">' +
+            '<div><div class="sci-set-lbl">빠른 메뉴 검색 열기</div><div class="sci-set-desc">단축키 Ctrl+K / ⌘K 로 언제든 이동</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</button>' +
+          '<a class="sci-set-row is-btn" href="/?preview=1">' +
+            '<div><div class="sci-set-lbl">학부모 화면 미리보기</div><div class="sci-set-desc">학생별 성적표·출석부 모바일 시뮬레이터</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</a>' +
+          '<a class="sci-set-row is-btn" href="?direct=1">' +
+            '<div><div class="sci-set-lbl">Apps Script 직접 연결</div><div class="sci-set-desc">엣지 장애 시 원본 서버로 즉시 우회</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</a>' +
+        '</div>';
+    }
+
+    html += '</div>';
+    sheet.innerHTML = html;
+    sheet.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (!btn) return;
+      var t = btn.getAttribute("data-set-theme");
+      if (t) { SCI_UI.setTheme(t); return; }
+      var fs = btn.getAttribute("data-set-fs");
+      if (fs) { SCI_UI.setFontSize(fs); return; }
+      var dv = btn.getAttribute("data-set-dv");
+      if (dv) { SCI_UI.setDefaultView(dv); return; }
+      var act = btn.getAttribute("data-sci-act");
+      if (act === "close") SCI_UI.closeSettings();
+      else if (act === "pwa") SCI_UI.triggerPwaInstall();
+      else if (act === "print") { SCI_UI.closeSettings(); setTimeout(function () { window.print(); }, 160); }
+      else if (act === "reload") SCI_UI.clearCacheAndReload();
+      else if (act === "pw") SCI_UI.openPwHelper();
+      else if (act === "logout") { SCI_UI.closeSettings(); if (typeof doStudentLogout === "function") doStudentLogout(); }
+      else if (act === "cmdk") { SCI_UI.closeSettings(); SCI_UI.openCmdK(); }
+    });
+    sheet.addEventListener("change", function (ev) {
+      if (ev.target && ev.target.id === "sciSwitchContrast") {
+        SCI_UI.setContrast(ev.target.checked);
+      }
+    });
+    document.body.appendChild(backdrop);
+    document.body.appendChild(sheet);
+    syncSettingsUi_();
+  }
+
+  var cmdkFocusIdx_ = 0;
+  function renderCmdKList_(q) {
+    var list = document.getElementById("sciCmdKList");
+    if (!list) return;
+    var query = String(q || "").trim().toLowerCase();
+    var items = getNavItems_().filter(function (it) {
+      if (!query) return true;
+      return (it.title + " " + it.sub + " " + it.href).toLowerCase().indexOf(query) !== -1;
+    });
+    if (cmdkFocusIdx_ >= items.length) cmdkFocusIdx_ = 0;
+    if (!items.length) {
+      list.innerHTML = '<div class="sci-cmdk-empty">일치하는 메뉴가 없습니다.</div>';
+      return;
+    }
+    list.innerHTML = items.map(function (it, idx) {
+      return '<a class="sci-cmdk-item' + (idx === cmdkFocusIdx_ ? ' is-active' : '') + '" href="' + it.href + '" data-cmdk-idx="' + idx + '">' +
+        '<div><div class="sci-cmdk-t">' + it.title + '</div><div class="sci-cmdk-s">' + it.sub + '</div></div>' +
+        '<kbd class="sci-cmdk-kbd">' + it.key + '</kbd>' +
+      '</a>';
+    }).join("");
+  }
+
+  function ensureCmdK_() {
+    if (document.getElementById("sciCmdKModal") || !document.body) return;
+    var bd = document.createElement("div");
+    bd.id = "sciCmdKBackdrop";
+    bd.className = "sci-cmdk-backdrop no-print";
+    bd.addEventListener("click", function () { SCI_UI.closeCmdK(); });
+
+    var modal = document.createElement("div");
+    modal.id = "sciCmdKModal";
+    modal.className = "sci-cmdk-modal no-print";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "빠른 메뉴 이동");
+    modal.innerHTML = '' +
+      '<div class="sci-cmdk-head">' +
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+        '<input id="sciCmdKInput" class="sci-cmdk-input" type="text" placeholder="이동할 화면 검색 (성적조회, 출석부, 피벗, 문제은행...)" autocomplete="off">' +
+        '<kbd class="sci-cmdk-esc">ESC</kbd>' +
+      '</div>' +
+      '<div id="sciCmdKList" class="sci-cmdk-list"></div>';
+    document.body.appendChild(bd);
+    document.body.appendChild(modal);
+
+    var inp = document.getElementById("sciCmdKInput");
+    inp.addEventListener("input", function () {
+      cmdkFocusIdx_ = 0;
+      renderCmdKList_(inp.value);
+    });
+    inp.addEventListener("keydown", function (ev) {
+      var items = document.querySelectorAll("#sciCmdKList .sci-cmdk-item");
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (items.length) { cmdkFocusIdx_ = (cmdkFocusIdx_ + 1) % items.length; renderCmdKList_(inp.value); }
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (items.length) { cmdkFocusIdx_ = (cmdkFocusIdx_ - 1 + items.length) % items.length; renderCmdKList_(inp.value); }
+      } else if (ev.key === "Enter") {
+        var cur = items[cmdkFocusIdx_];
+        if (cur && cur.getAttribute("href")) {
+          ev.preventDefault();
+          window.location.assign(cur.getAttribute("href"));
+        }
+      }
+    });
+    renderCmdKList_("");
+  }
+
+  var SCI_UI = {
+    openSettings: function () {
+      ensureSettingsSheet_();
+      syncSettingsUi_();
+      var bd = document.getElementById("sciSettingsBackdrop");
+      var sh = document.getElementById("sciSettingsSheet");
+      if (bd) bd.classList.add("is-open");
+      if (sh) sh.classList.add("is-open");
+    },
+    closeSettings: function () {
+      var bd = document.getElementById("sciSettingsBackdrop");
+      var sh = document.getElementById("sciSettingsSheet");
+      if (bd) bd.classList.remove("is-open");
+      if (sh) sh.classList.remove("is-open");
+    },
+    setTheme: function (val) {
+      var v = (val === "dark" || val === "light" || val === "auto") ? val : "light";
+      try { localStorage.setItem(THEME_LS_KEY, v); } catch (_) {}
+      applyThemeNow_(v);
+      syncSettingsUi_();
+    },
+    setContrast: function (on) {
+      try { localStorage.setItem(CONTRAST_LS_KEY, on ? "1" : "0"); } catch (_) {}
+      applyContrastNow_(!!on);
+      syncSettingsUi_();
+    },
+    setFontSize: function (val) {
+      var v = (val === "sm" || val === "md" || val === "lg" || val === "xl") ? val : "md";
+      if (typeof window.setFontScale === "function") {
+        window.setFontScale(v);
+      } else {
+        try { localStorage.setItem(FS_LS_KEY, v); } catch (_) {}
+        if (document.body) {
+          document.body.classList.remove("fs-sm", "fs-md", "fs-lg", "fs-xl");
+          document.body.classList.add("fs-" + v);
+        }
+      }
+      syncSettingsUi_();
+    },
+    setDefaultView: function (val) {
+      var v = (val === "report" || val === "attendance") ? val : "home";
+      try { localStorage.setItem(DEFAULT_VIEW_LS_KEY, v); } catch (_) {}
+      syncSettingsUi_();
+      showToast_("다음 로그인부터 기본 화면이 적용됩니다.");
+    },
+    clearCacheAndReload: function () {
+      showToast_("최신 데이터를 다시 불러옵니다...");
+      idbClearAll().then(function () {
+        setTimeout(function () { window.location.reload(); }, 180);
+      });
+    },
+    triggerPwaInstall: function () {
+      if (deferredInstallPrompt_ && typeof deferredInstallPrompt_.prompt === "function") {
+        deferredInstallPrompt_.prompt();
+        deferredInstallPrompt_ = null;
+        return;
+      }
+      var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      showToast_(isIos
+        ? "Safari 하단 [공유] 아이콘 → [홈 화면에 추가]를 눌러 설치하세요."
+        : "브라우저 주소창 우측 설치 아이콘 또는 메뉴 → [홈 화면에 추가]를 이용하세요.");
+    },
+    openPwHelper: function () {
+      SCI_UI.closeSettings();
+      if (document.body && document.body.classList.contains("is-logged-in")) {
+        showToast_("비밀번호 변경은 로그아웃 후 로그인 화면 하단에서 가능합니다.");
+        return;
+      }
+      var pwBox = document.getElementById("pwChangeBox");
+      if (pwBox && pwBox.style.display !== "block" && typeof window.togglePwBox === "function") {
+        window.togglePwBox();
+      }
+      if (pwBox && pwBox.scrollIntoView) {
+        pwBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    },
+    openCmdK: function () {
+      ensureCmdK_();
+      cmdkFocusIdx_ = 0;
+      var bd = document.getElementById("sciCmdKBackdrop");
+      var md = document.getElementById("sciCmdKModal");
+      var inp = document.getElementById("sciCmdKInput");
+      if (bd) bd.classList.add("is-open");
+      if (md) md.classList.add("is-open");
+      if (inp) { inp.value = ""; renderCmdKList_(""); setTimeout(function () { inp.focus(); }, 30); }
+    },
+    closeCmdK: function () {
+      var bd = document.getElementById("sciCmdKBackdrop");
+      var md = document.getElementById("sciCmdKModal");
+      if (bd) bd.classList.remove("is-open");
+      if (md) md.classList.remove("is-open");
+    },
+    syncSettingsUi: syncSettingsUi_
+  };
+  window.__SCI_UI__ = SCI_UI;
+
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.metaKey || ev.ctrlKey) && String(ev.key || "").toLowerCase() === "k") {
+      ev.preventDefault();
+      var md = document.getElementById("sciCmdKModal");
+      if (md && md.classList.contains("is-open")) SCI_UI.closeCmdK();
+      else SCI_UI.openCmdK();
+    } else if (ev.key === "Escape") {
+      SCI_UI.closeCmdK();
+      SCI_UI.closeSettings();
+    }
+  });
+
   var lastEdgeState_ = { label: "Edge", title: "Cloudflare 서울 엣지 연결 준비 완료" };
   function updateEdgeBadge_(cacheTag, ms) {
     var shortTag = /LOCAL|MEM|HIT/i.test(String(cacheTag || "")) ? (ms + "ms") : (ms ? (ms + "ms") : "Edge");
@@ -332,7 +791,19 @@
       var txt = el.querySelector(".sci-edge-txt");
       if (txt) txt.textContent = lastEdgeState_.label;
     }
+    var stEl = document.getElementById("sciSetEdgeStatus");
+    if (stEl) stEl.textContent = lastEdgeState_.title;
   }
+
+  var PILL_ICONS = {
+    navTeacher: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
+    navPivot: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+    navAttendance: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    navManage: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>',
+    navInput: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    navTestbank: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+    navParent: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+  };
 
   function enhanceEnterpriseChrome_() {
     try {
@@ -342,8 +813,7 @@
         var emb = document.createElement("div");
         emb.className = "sci-login-emblem";
         emb.setAttribute("aria-hidden", "true");
-        emb.innerHTML =
-          '<img src="/icon.svg" alt="" width="46" height="46" />';
+        emb.innerHTML = '<img src="/icon.svg" alt="" width="46" height="46" />';
         loginBox.insertBefore(emb, loginBox.firstChild);
 
         var foot = document.createElement("div");
@@ -364,10 +834,18 @@
         titleEl.insertBefore(mark, titleEl.firstChild);
       }
 
-      // 3) 우측 상단 초슬림 실시간 Edge 텔레메트리 배지
-      if (!document.getElementById("sciEdgeTelemetryPill")) {
-        var topRight = document.querySelector(".dashboard-top-right, .header-top-row > div:last-child");
-        if (topRight && !topRight.classList.contains("header-brand-wrap")) {
+      // 3) 교사 6개 도구 내비게이션 탭 SF Symbols 라인 SVG 병기 (Wiedenbeck 1999)
+      Object.keys(PILL_ICONS).forEach(function (pid) {
+        var pel = document.getElementById(pid);
+        if (!pel || pel.dataset.sciIconBound === "1") return;
+        pel.dataset.sciIconBound = "1";
+        pel.insertAdjacentHTML("afterbegin", PILL_ICONS[pid]);
+      });
+
+      // 4) 교사용 우측 상단 텔레메트리 배지 + ⌘K 빠른이동 + ⚙️ 설정 버튼
+      var topRight = document.querySelector(".dashboard-top-right, .header-top-row > div:last-child");
+      if (topRight && !topRight.classList.contains("header-brand-wrap")) {
+        if (!document.getElementById("sciEdgeTelemetryPill")) {
           var pill = document.createElement("span");
           pill.id = "sciEdgeTelemetryPill";
           pill.className = "sci-edge-pill no-print";
@@ -375,7 +853,41 @@
           pill.innerHTML = '<span class="sci-edge-dot"></span><span class="sci-edge-txt">' + lastEdgeState_.label + '</span>';
           topRight.insertBefore(pill, topRight.firstChild);
         }
+        if (!document.getElementById("sciBtnCmdK")) {
+          var cmdBtn = document.createElement("button");
+          cmdBtn.id = "sciBtnCmdK";
+          cmdBtn.type = "button";
+          cmdBtn.className = "btn-top sci-chrome-btn no-print";
+          cmdBtn.title = "빠른 화면 이동 (Ctrl+K / ⌘K)";
+          cmdBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>⌘K</span>';
+          cmdBtn.addEventListener("click", function () { SCI_UI.openCmdK(); });
+          topRight.appendChild(cmdBtn);
+        }
+        if (!document.getElementById("sciBtnSettings")) {
+          var setBtn = document.createElement("button");
+          setBtn.id = "sciBtnSettings";
+          setBtn.type = "button";
+          setBtn.className = "btn-top sci-chrome-btn no-print";
+          setBtn.title = "화면 · 포털 설정";
+          setBtn.setAttribute("aria-label", "화면 및 포털 설정");
+          setBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>설정</span>';
+          setBtn.addEventListener("click", function () { SCI_UI.openSettings(); });
+          topRight.appendChild(setBtn);
+        }
       }
+
+      // 5) 교사 로그인 화면에도 설정 버튼 1개 노출 (다크모드/인쇄/이동 즉시 접근)
+      if (!isParentPortalPath_() && loginBox && !document.getElementById("sciTeacherLoginSetBtn")) {
+        var lSet = document.createElement("button");
+        lSet.id = "sciTeacherLoginSetBtn";
+        lSet.type = "button";
+        lSet.className = "sci-login-set-btn no-print";
+        lSet.innerHTML = '화면 테마 · 빠른 이동 설정 ›';
+        lSet.addEventListener("click", function () { SCI_UI.openSettings(); });
+        loginBox.appendChild(lSet);
+      }
+
+      ensureSettingsSheet_();
     } catch (_) {}
   }
 
