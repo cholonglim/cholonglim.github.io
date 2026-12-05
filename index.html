@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205072736"></script>
+    <script src="/sci-edge-shim.js?v=20261205073322"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1747,7 +1747,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205072736">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205073322">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -1857,185 +1857,64 @@
     </div>
 
     <div class="hub-center-stage">
-      <!-- Apple.co.kr 스타일 공개 랜딩 + 통합 로그인 -->
-      <div class="sci-landing-wrap" id="publicLandingWrap">
-        <header class="sci-apple-gnb no-print" id="publicGnb">
-          <div class="sci-gnb-inner">
-            <a class="sci-gnb-brand" href="#publicLandingWrap">
-              <img src="/icon.svg" alt="" width="22" height="22">
-              <span id="gnbCenterName">임초롱Tr. 물리</span>
-            </a>
-            <nav class="sci-gnb-links" aria-label="주요 섹션">
-              <a href="#publicBento">핵심 기능</a>
-              <a href="#publicBentoRoadmap">물리 로드맵</a>
-              <a href="/teacher/">교사용 포털</a>
-            </nav>
-            <div class="sci-gnb-actions">
-              <button type="button" class="sci-gnb-icon-btn" onclick="window.__SCI_UI__ && window.__SCI_UI__.openSettings()" aria-label="화면 설정" title="화면 · 접근성 설정">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-                <span>설정</span>
-              </button>
-              <button type="button" class="sci-gnb-cta" onclick="var el=document.getElementById('sName');if(el){el.focus({preventScroll:false});}">로그인</button>
-            </div>
+      <!-- 학부모·학생 로그인 화면 (Apple iCloud 스타일 절제된 미니멀 구성 · 교사용 링크 완전 분리) -->
+      <div class="sci-public-stage" id="publicLandingWrap">
+        <div class="sci-public-top-util no-print">
+          <button type="button" class="sci-public-set-btn" id="publicSettingsBtn" onclick="window.__SCI_UI__ && window.__SCI_UI__.openSettings()" aria-label="화면 설정" title="화면 · 글자 크기 설정">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>화면 설정</span>
+          </button>
+        </div>
+
+        <div class="login-container" id="loginBox">
+          <div class="brand-chip" id="brandChip">CMS 영재관</div>
+          <div class="login-title" id="loginTitle">과학 성적표 · 출석부</div>
+          <div class="login-subtitle" id="loginSubtitle">학부모 · 학생 전용 성적 · 출석 · 보강 영상 조회</div>
+
+          <div class="login-error-msg" id="loginErrorMsg"></div>
+
+          <div class="input-group">
+            <label for="sName">학생 이름</label>
+            <input type="text" id="sName" placeholder="예: 홍길동" autocomplete="off">
           </div>
-        </header>
-
-        <section class="sci-landing-hero">
-          <div class="sci-hero-copy">
-            <div class="sci-hero-kicker">
-              <span class="sci-edge-dot"></span>
-              <span>CMS분당 주말과학 · Official Portal</span>
-            </div>
-            <h1 class="sci-hero-title">데이터로 선명해지는<br>우리 아이의 물리 성장.</h1>
-            <p class="sci-hero-desc">결석일 보강 영상 바로보기부터 단원·문항별 정밀 성적 분석, 12주 물리학 이수 로드맵까지 학부모와 학생을 위한 전용 포털에서 한눈에 확인하세요.</p>
-
-            <div class="sci-hero-chips" aria-label="제공 서비스">
-              <div class="sci-hero-chip">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-                <span>결석 보강 영상</span>
-              </div>
-              <div class="sci-hero-chip">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                <span>정규분포 성적표</span>
-              </div>
-              <div class="sci-hero-chip">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="6.5" cy="12.5" r="2.2"/><circle cx="17.5" cy="12.5" r="2.2"/><circle cx="12" cy="19.5" r="2.2"/><path d="M10.4 6.6L8 10.6M13.6 6.6L16 10.6M8.2 14.3L10.5 17.8M15.8 14.3L13.5 17.8"/></svg>
-                <span>12주 로드맵</span>
-              </div>
-            </div>
-
-            <div class="sci-hero-links">
-              <a class="sci-hero-link-primary" href="#publicBento">
-                <span>포털 기능 미리보기</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </a>
-              <a class="sci-hero-link-secondary" href="/teacher/">
-                <span>교사용 관리 포털</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-              </a>
-            </div>
+          <div class="input-group">
+            <label for="sErp">학생 고유번호 (ERP ID)</label>
+            <input type="text" id="sErp" placeholder="예: 1234567" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label for="sKey">비밀번호 (Key)</label>
+            <input type="password" id="sKey" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doStudentLogin()">
           </div>
 
-          <div class="sci-hero-auth">
-            <!-- 학부모·학생 로그인 화면 -->
-            <div class="login-container" id="loginBox">
-              <div class="brand-chip" id="brandChip">CMS 영재관</div>
-              <div class="login-title" id="loginTitle">과학 성적표 · 출석부</div>
-              <div class="login-subtitle" id="loginSubtitle">학부모 · 학생 전용 과학 성적 분석 · 결석 보강 · 물리 로드맵 포털</div>
+          <div class="login-hint" id="initialPwHint">최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.</div>
 
-              <div class="login-error-msg" id="loginErrorMsg"></div>
+          <button class="btn-login" onclick="doStudentLogin()">로그인하기</button>
+          <button type="button" class="btn-teacher-preview-shortcut" id="btnTeacherPreviewFromLogin" onclick="enterTeacherPreviewFromLogin()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>선생님 권한으로 학부모 화면 바로 미리보기</span>
+          </button>
+          <button type="button" class="btn-toggle-pw" id="btnTogglePw" onclick="togglePwBox()">
+            <span>비밀번호 변경하기</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
 
-              <div class="input-group">
-                <label for="sName">학생 이름</label>
-                <input type="text" id="sName" placeholder="예: 홍길동" autocomplete="off">
-              </div>
-              <div class="input-group">
-                <label for="sErp">학생 고유번호 (ERP ID)</label>
-                <input type="text" id="sErp" placeholder="예: 1234567" inputmode="numeric" autocomplete="off">
-              </div>
-              <div class="input-group">
-                <label for="sKey">비밀번호 (Key)</label>
-                <input type="password" id="sKey" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') doStudentLogin()">
-              </div>
-
-              <div class="login-hint" id="initialPwHint">최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.</div>
-
-              <button class="btn-login" onclick="doStudentLogin()">로그인하기</button>
-              <button type="button" class="btn-teacher-preview-shortcut" id="btnTeacherPreviewFromLogin" onclick="enterTeacherPreviewFromLogin()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>선생님 권한으로 학부모 화면 바로 미리보기</span>
-              </button>
-              <button type="button" class="btn-toggle-pw" id="btnTogglePw" onclick="togglePwBox()">
-                <span>비밀번호 변경하기</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-
-              <div class="pw-change-box" id="pwChangeBox">
-                <div class="pw-change-title">비밀번호 변경</div>
-                <div class="input-group">
-                  <label for="sNewKey">새 비밀번호 (4자리 이상)</label>
-                  <input type="password" id="sNewKey" placeholder="새로운 비밀번호">
-                </div>
-                <div class="input-group">
-                  <label for="sNewKeyConfirm">새 비밀번호 확인</label>
-                  <input type="password" id="sNewKeyConfirm" placeholder="새로운 비밀번호 재입력" onkeypress="if(event.key==='Enter') doChangePw()">
-                </div>
-                <button class="btn-change-pw" onclick="doChangePw()">변경 내용 저장</button>
-              </div>
+          <div class="pw-change-box" id="pwChangeBox">
+            <div class="pw-change-title">비밀번호 변경</div>
+            <div class="input-group">
+              <label for="sNewKey">새 비밀번호 (4자리 이상)</label>
+              <input type="password" id="sNewKey" placeholder="새로운 비밀번호">
             </div>
-          </div>
-        </section>
-
-        <section class="sci-bento-section no-print" id="publicBento" aria-label="포털 핵심 기능">
-          <div class="sci-bento-head">
-            <div class="sci-bento-eyebrow">Portal Experience</div>
-            <h2 class="sci-bento-title">수업 이후의 모든 성장을, 한 곳에서.</h2>
-            <p class="sci-bento-sub">복잡한 안내 문자나 PDF 파일 없이, 언제든 가장 최신 학습 리포트와 보강 영상을 확인합니다.</p>
-          </div>
-
-          <div class="sci-bento-grid">
-            <article class="sci-bento-card">
-              <div class="sci-bento-icon is-emerald">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polygon points="10 13 15 16 10 19 10 13" fill="currentColor" stroke="none"/></svg>
-              </div>
-              <div class="sci-bento-kicker">Attendance &amp; Video</div>
-              <h3 class="sci-bento-card-title">출석부 · 결석 보강 영상</h3>
-              <p class="sci-bento-card-desc">월간 출결 달력에서 출석·결석 현황을 확인하고, 결석일 수업 영상과 교안을 원클릭 인라인 플레이어로 바로 복습합니다.</p>
-              <div class="sci-bento-mock" aria-hidden="true">
-                <span class="sci-mock-pill is-ok">출석 11회</span>
-                <span class="sci-mock-pill is-blue">보강 영상 바로재생 ▶</span>
-              </div>
-            </article>
-
-            <article class="sci-bento-card">
-              <div class="sci-bento-icon is-blue">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
-              </div>
-              <div class="sci-bento-kicker">Precision Report</div>
-              <h3 class="sci-bento-card-title">과학 성적표 · 정밀 분석</h3>
-              <p class="sci-bento-card-desc">총점·정규분포 상위%와 대단원·소단원 성취도, 문항별 정오표 및 선생님 총평을 A4 인쇄에 최적화된 리포트로 제공합니다.</p>
-              <div class="sci-bento-mock" aria-hidden="true">
-                <span class="sci-mock-pill is-ink">상위 4.2%</span>
-                <span class="sci-mock-pill is-blue">단원 레이더 · 오답 필터</span>
-              </div>
-            </article>
-
-            <article class="sci-bento-card" id="publicBentoRoadmap">
-              <div class="sci-bento-icon is-indigo">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="6.5" cy="12.5" r="2.2"/><circle cx="17.5" cy="12.5" r="2.2"/><circle cx="12" cy="19.5" r="2.2"/><path d="M10.4 6.6L8 10.6M13.6 6.6L16 10.6M8.2 14.3L10.5 17.8M15.8 14.3L13.5 17.8"/></svg>
-              </div>
-              <div class="sci-bento-kicker">12-Week Curriculum</div>
-              <h3 class="sci-bento-card-title">물리학 로드맵 · 12주 계획표</h3>
-              <p class="sci-bento-card-desc">STEP 물리기초부터 고등물리학(상·하), 물리 심화, 창의역학·전자기, TPL까지 현재 수강 단계와 주차별 계획표를 확인합니다.</p>
-              <div class="sci-bento-mock" aria-hidden="true">
-                <span class="sci-mock-pill is-indigo">STEP → 물리(상·하)</span>
-                <span class="sci-mock-pill is-ink">12주 커리큘럼</span>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        <footer class="sci-apple-footer no-print">
-          <div class="sci-footer-top">
-            <div class="sci-footer-brand">
-              <strong>임초롱Tr. 물리 · CMS분당 주말과학</strong>
-              <span>학부모 · 학생 전용 학습 리포트 및 결석 보강 포털</span>
+            <div class="input-group">
+              <label for="sNewKeyConfirm">새 비밀번호 확인</label>
+              <input type="password" id="sNewKeyConfirm" placeholder="새로운 비밀번호 재입력" onkeypress="if(event.key==='Enter') doChangePw()">
             </div>
-            <div class="sci-footer-links">
-              <button type="button" class="sci-footer-link-btn" onclick="window.__SCI_UI__ && window.__SCI_UI__.triggerPwaInstall()">홈 화면에 앱 추가</button>
-              <a href="/teacher/">성적조회</a>
-              <a href="/att/">출석부</a>
-              <a href="/pivot/">피벗분석</a>
-              <a href="/manage/">반관리</a>
-              <a href="/input/">성적입력</a>
-              <a href="/bank/">문제은행</a>
-            </div>
+            <button class="btn-change-pw" onclick="doChangePw()">변경 내용 저장</button>
           </div>
-          <div class="sci-footer-bottom">
-            <span>Cloudflare Edge Accelerated · IndexedDB SWR</span>
-            <span>문의 및 비밀번호 초기화는 담당 선생님께 요청해 주세요.</span>
-          </div>
-        </footer>
+        </div>
+
+        <div class="sci-public-quiet-foot no-print" id="publicQuietFoot">
+          문의 및 비밀번호 초기화는 담당 선생님께 요청해 주세요.
+        </div>
       </div>
 
       <!-- 로그인 후 학부모 2-메뉴 홈 런처 (출석부·결석영상 / 과학 성적표) -->
@@ -2310,7 +2189,7 @@
         else document.addEventListener("DOMContentLoaded", setD, { once: true });
       })();
 
-      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"학부모 · 학생 전용 과학 성적 분석 · 결석 보강 · 물리 로드맵 포털","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"학부모 · 학생 전용 성적 · 출석 · 보강 영상 조회","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
       const BASE_URL = "/router.html" || "";
       const SSR_PREVIEW = (function(){try{var s=new URLSearchParams(location.search);return {preview:s.get("preview")==="1",erp:s.get("erp")||"",view:(s.get("view")||"").toLowerCase()};}catch(_){return {preview:false,erp:"",view:""};}})() || { preview: false, erp: "", view: "" };
       const IN_SHELL = true === true;
@@ -2364,11 +2243,9 @@
         if (cfg) appConfig = Object.assign(appConfig, cfg);
         const safeSub = (appConfig.loginSubtitle && String(appConfig.loginSubtitle).trim().length >= 6)
           ? String(appConfig.loginSubtitle).trim()
-          : "학부모 · 학생 전용 과학 성적 분석 · 결석 보강 · 물리 로드맵 포털";
+          : "학부모 · 학생 전용 성적 · 출석 · 보강 영상 조회";
         appConfig.loginSubtitle = safeSub;
         document.getElementById("brandChip").textContent = appConfig.centerName;
-        const gnbCenter = document.getElementById("gnbCenterName");
-        if (gnbCenter) gnbCenter.textContent = appConfig.centerName;
         document.getElementById("hubBrandChip").textContent = appConfig.centerName;
         document.getElementById("attCenterName").textContent = appConfig.centerName;
         const rmCenterEl = document.getElementById("rmCenterName");
@@ -2386,7 +2263,7 @@
       function setPublicLandingVisible_(show) {
         const wrap = document.getElementById("publicLandingWrap");
         const loginBox = document.getElementById("loginBox");
-        if (wrap) wrap.style.display = show ? "block" : "none";
+        if (wrap) wrap.style.display = show ? "flex" : "none";
         if (loginBox) loginBox.style.display = show ? "block" : "none";
         if (document.body) document.body.classList.toggle("is-logged-in", !show);
       }

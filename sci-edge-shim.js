@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205072736";
+  var BUILD_TAG = "20261205073322";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 20 * 60 * 1000;
@@ -538,16 +538,12 @@
 
     if (isParent) {
       html += '' +
-        '<div class="sci-set-sec-label">계정 · 이동</div>' +
+        '<div class="sci-set-sec-label">계정</div>' +
         '<div class="sci-set-group">' +
           '<button type="button" id="sciSetRowPw" class="sci-set-row is-btn" data-sci-act="pw">' +
             '<div><div class="sci-set-lbl">비밀번호 변경</div><div class="sci-set-desc">로그인 화면에서 새 비밀번호로 변경합니다</div></div>' +
             '<span class="sci-set-chev">' + svgChev + '</span>' +
           '</button>' +
-          '<a class="sci-set-row is-btn" href="/teacher/">' +
-            '<div><div class="sci-set-lbl">교사용 관리 포털</div><div class="sci-set-desc">성적조회 · 출석부 · 반관리 · 문제은행</div></div>' +
-            '<span class="sci-set-chev">' + svgChev + '</span>' +
-          '</a>' +
           '<button type="button" id="sciSetRowLogout" class="sci-set-row is-btn is-danger" style="display:none;" data-sci-act="logout">' +
             '<div><div class="sci-set-lbl">로그아웃</div><div class="sci-set-desc">현재 학생 세션을 안전하게 종료합니다</div></div>' +
             '<span class="sci-set-chev">' + svgChev + '</span>' +
@@ -748,6 +744,7 @@
       }
     },
     openCmdK: function () {
+      if (isParentPortalPath_()) return;
       ensureCmdK_();
       cmdkFocusIdx_ = 0;
       var bd = document.getElementById("sciCmdKBackdrop");
@@ -769,6 +766,7 @@
 
   document.addEventListener("keydown", function (ev) {
     if ((ev.metaKey || ev.ctrlKey) && String(ev.key || "").toLowerCase() === "k") {
+      if (isParentPortalPath_()) return;
       ev.preventDefault();
       var md = document.getElementById("sciCmdKModal");
       if (md && md.classList.contains("is-open")) SCI_UI.closeCmdK();
