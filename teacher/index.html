@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205075850"></script>
+    <script src="/sci-edge-shim.js?v=20261205081813"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
@@ -344,178 +347,172 @@
       .achv-mini-fill { height: 100%; border-radius: 2px; background: var(--primary); }
       .achv-mini-fill.below { background: var(--slate-400); }
 
-      /* ★ 문항별 정밀 분석 스튜디오 (4-KPI HUD · 택타일 매트릭스 · 2열 진단 카드) */
-      .qa-hud-grid {
-        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
+      /* ★ 문항별 정밀 분석 스튜디오 (모노톤 · 1초 핵심 브리핑 ➔ 10×2 매트릭스 ➔ 오답 우선 세부 확인) */
+      .qa-focus-strip {
+        display: grid; grid-template-columns: minmax(195px, 0.92fr) minmax(0, 2.08fr);
+        border-radius: 16px; background: #ffffff; border: 1px solid #e4e4e7;
+        overflow: hidden; margin-bottom: 12px;
       }
-      .qa-hud-card {
-        position: relative; overflow: hidden; border-radius: 15px; padding: 13px 15px;
-        background: #f8fafc; border: 1px solid var(--border-subtle);
-        display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      .qa-brief-hero {
+        padding: 15px 18px; background: #fafafa; border-right: 1px solid #ececef;
+        display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
       }
-      .qa-hud-card.is-hero {
-        background: linear-gradient(145deg, #18181b 0%, #09090b 100%);
-        border-color: rgba(255, 255, 255, 0.08); color: #ffffff;
-      }
-      .qa-hud-card.is-killer {
-        background: linear-gradient(145deg, #1e1b4b 0%, #312e81 100%);
-        border-color: rgba(129, 140, 248, 0.35); color: #ffffff;
-      }
-      .qa-hud-card.is-warn {
-        background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%);
-        border-color: #fed7aa;
-      }
-      .qa-hud-card.is-focus {
-        background: linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%);
-        border-color: #fecaca;
-      }
-      .qa-hud-card.is-ok {
-        background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
-        border-color: #a7f3d0;
-      }
-      .qa-hud-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--slate-500); text-transform: uppercase; }
-      .qa-hud-card.is-hero .qa-hud-lbl { color: #a1a1aa; }
-      .qa-hud-card.is-killer .qa-hud-lbl { color: #c7d2fe; }
-      .qa-hud-card.is-warn .qa-hud-lbl { color: #c2410c; }
-      .qa-hud-card.is-focus .qa-hud-lbl { color: #b91c1c; }
-      .qa-hud-card.is-ok .qa-hud-lbl { color: #047857; }
-      .qa-hud-val { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; color: var(--navy-950); line-height: 1.15; white-space: nowrap; }
-      .qa-hud-card.is-hero .qa-hud-val,
-      .qa-hud-card.is-killer .qa-hud-val { color: #ffffff; }
-      .qa-hud-card.is-warn .qa-hud-val { color: #9a3412; }
-      .qa-hud-card.is-focus .qa-hud-val { color: #991b1b; }
-      .qa-hud-card.is-ok .qa-hud-val { color: #065f46; }
-      .qa-hud-sub { font-size: 11px; font-weight: 600; color: var(--slate-500); line-height: 1.35; word-break: keep-all; }
-      .qa-hud-card.is-hero .qa-hud-sub { color: #a1a1aa; }
-      .qa-hud-card.is-killer .qa-hud-sub { color: #e0e7ff; }
-      .qa-hud-card.is-warn .qa-hud-sub { color: #c2410c; }
-      .qa-hud-card.is-focus .qa-hud-sub { color: #b91c1c; }
-      .qa-hud-card.is-ok .qa-hud-sub { color: #047857; }
-      .qa-seg-bar { display: flex; height: 5px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.16); margin-top: 4px; gap: 2px; }
-      .qa-seg-full { background: #38bdf8; }
-      .qa-seg-part { background: #fbbf24; }
-      .qa-seg-zero { background: #fb7185; }
+      .qa-brief-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; color: #71717a; }
+      .qa-brief-num-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+      .qa-brief-big { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; color: #18181b; line-height: 1; font-variant-numeric: tabular-nums; }
+      .qa-brief-big small { font-size: 14px; font-weight: 600; color: #71717a; margin-left: 2px; }
+      .qa-brief-pct { font-size: 12px; font-weight: 800; color: #18181b; background: #ececef; padding: 3px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+      .qa-mono-bar { height: 4px; border-radius: 999px; background: #e4e4e7; overflow: hidden; margin: 2px 0; }
+      .qa-mono-bar i { display: block; height: 100%; border-radius: 999px; background: #18181b; }
+      .qa-brief-meta { font-size: 11px; font-weight: 600; color: #71717a; }
 
-      .qa-filter-pills { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 16px; background: #f1f5f9; border: 1px solid #e2e8f0; flex-wrap: wrap; max-width: 100%; }
+      .qa-brief-metrics {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .qa-metric-btn {
+        appearance: none; -webkit-appearance: none; border: none; background: transparent;
+        border-right: 1px solid #ececef; padding: 14px 16px; text-align: left; font-family: inherit;
+        display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer;
+        transition: background 0.14s ease;
+      }
+      .qa-metric-btn:last-child { border-right: none; }
+      .qa-metric-btn:hover { background: #f7f7f8; }
+      .qa-metric-btn.is-active { background: #f4f4f5; box-shadow: inset 0 -2px 0 #18181b; }
+      .qa-metric-lbl { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: #71717a; }
+      .qa-dot-alert { width: 6px; height: 6px; border-radius: 999px; background: #b91c1c; flex-shrink: 0; }
+      .qa-dot-ink { width: 6px; height: 6px; border-radius: 999px; background: #18181b; flex-shrink: 0; }
+      .qa-metric-val { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: #18181b; line-height: 1.25; word-break: keep-all; }
+      .qa-metric-val.is-muted { color: #a1a1aa; font-weight: 700; }
+      .qa-metric-val.is-alert { color: #b91c1c; }
+      .qa-metric-sub { font-size: 11px; font-weight: 600; color: #71717a; line-height: 1.35; word-break: keep-all; }
+
+      .qa-detail-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        margin-bottom: 10px; padding-top: 2px;
+      }
+      .qa-detail-hint { font-size: 12px; font-weight: 700; color: #52525b; }
+      .qa-filter-pills { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #f4f4f5; border: 1px solid #e4e4e7; flex-wrap: wrap; max-width: 100%; }
       .qa-fpill {
-        height: 27px; padding: 0 11px; border-radius: 999px; border: none; background: transparent;
-        color: var(--slate-600); font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
-        transition: all 0.15s ease;
+        height: 26px; padding: 0 11px; border-radius: 999px; border: none; background: transparent;
+        color: #52525b; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+        transition: all 0.14s ease;
       }
-      .qa-fpill:hover { color: var(--navy-950); }
-      .qa-fpill.active { background: #1d1d1f; color: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+      .qa-fpill:hover { color: #18181b; }
+      .qa-fpill.active { background: #18181b; color: #ffffff; }
 
+      /* 10×2 모노톤 문항 매트릭스 */
       .q-chip-grid {
-        display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px;
+        display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px;
       }
       .q-chip {
         position: relative; appearance: none; -webkit-appearance: none; font-family: inherit; cursor: pointer;
-        height: 52px; padding: 5px 4px 6px; border-radius: 12px; text-align: center;
-        border: 1px solid var(--border-subtle); background: #ffffff;
+        height: 50px; padding: 5px 4px 6px; border-radius: 10px; text-align: center;
+        border: 1px solid #e4e4e7; background: #ffffff;
         display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-        transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.15s ease;
+        transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       }
-      .q-chip:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.10); }
-      .q-chip-num { font-size: 10px; font-weight: 800; color: var(--slate-500); line-height: 1; }
-      .q-chip-mark { font-size: 14px; font-weight: 900; line-height: 1; }
-      .q-chip-bar { width: 76%; height: 3px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
-      .q-chip-bar i { display: block; height: 100%; border-radius: 999px; }
-      .q-chip.st-full { background: #f0f7ff; border-color: #bfdbfe; }
-      .q-chip.st-full .q-chip-mark { color: #0071e3; }
-      .q-chip.st-full .q-chip-bar i { background: #0071e3; }
+      .q-chip:hover { transform: translateY(-1.5px); border-color: #71717a; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06); }
+      .q-chip-num { font-size: 10px; font-weight: 700; color: #71717a; line-height: 1; font-variant-numeric: tabular-nums; }
+      .q-chip-mark { font-size: 13px; font-weight: 800; line-height: 1; }
+      .q-chip-bar { width: 72%; height: 2.5px; border-radius: 999px; background: #ececef; overflow: hidden; }
+      .q-chip-bar i { display: block; height: 100%; border-radius: 999px; background: #a1a1aa; }
+
+      .q-chip.st-full { background: #ffffff; border-color: #e4e4e7; }
+      .q-chip.st-full .q-chip-mark { color: #a1a1aa; }
       .q-chip.st-full.is-killer-hit {
-        background: linear-gradient(155deg, #1e1b4b 0%, #3730a3 100%);
-        border-color: #6366f1; box-shadow: 0 5px 14px -4px rgba(79, 70, 229, 0.48);
+        background: #18181b; border-color: #18181b;
       }
-      .q-chip.st-full.is-killer-hit .q-chip-num { color: #c7d2fe; }
-      .q-chip.st-full.is-killer-hit .q-chip-mark { color: #fde047; }
-      .q-chip.st-full.is-killer-hit .q-chip-bar { background: rgba(255,255,255,0.2); }
-      .q-chip.st-full.is-killer-hit .q-chip-bar i { background: #fde047; }
-      .q-chip.st-partial { background: #fffbeb; border-color: #fcd34d; }
-      .q-chip.st-partial .q-chip-mark { color: #d97706; }
-      .q-chip.st-partial .q-chip-bar i { background: #f59e0b; }
-      .q-chip.st-zero { background: #fff1f2; border-color: #fecdd3; }
-      .q-chip.st-zero .q-chip-mark { color: #e11d48; }
-      .q-chip.st-zero .q-chip-bar i { background: #f43f5e; }
+      .q-chip.st-full.is-killer-hit .q-chip-num { color: #d4d4d8; }
+      .q-chip.st-full.is-killer-hit .q-chip-mark { color: #ffffff; }
+      .q-chip.st-full.is-killer-hit .q-chip-bar { background: rgba(255,255,255,0.22); }
+      .q-chip.st-full.is-killer-hit .q-chip-bar i { background: #ffffff; }
+
+      .q-chip.st-partial { background: #f4f4f5; border-color: #a1a1aa; }
+      .q-chip.st-partial .q-chip-num { color: #27272a; }
+      .q-chip.st-partial .q-chip-mark { color: #3f3f46; }
+      .q-chip.st-partial .q-chip-bar i { background: #52525b; }
+
+      .q-chip.st-zero { background: #fafafa; border-color: #d4d4d8; }
+      .q-chip.st-zero .q-chip-num { color: #18181b; font-weight: 800; }
+      .q-chip.st-zero .q-chip-mark { color: #b91c1c; }
+      .q-chip.st-zero .q-chip-bar i { background: #b91c1c; }
       .q-chip.st-zero.is-priority-miss {
-        background: linear-gradient(155deg, #fff1f2 0%, #ffe4e6 100%);
-        border-color: #fb7185; box-shadow: 0 4px 10px -4px rgba(225, 29, 72, 0.30);
+        background: #ffffff; border-color: rgba(185, 28, 28, 0.48);
+        box-shadow: inset 0 2px 0 #b91c1c;
       }
-      .q-chip.st-empty { background: #f9fafb; border-color: #e5e7eb; }
-      .q-chip.st-empty .q-chip-mark { color: #9ca3af; }
+      .q-chip.st-empty { background: #fafafa; border-color: #e4e4e7; }
+      .q-chip.st-empty .q-chip-mark { color: #a1a1aa; }
       .q-chip-star {
-        position: absolute; top: -4px; right: -4px; width: 14px; height: 14px; border-radius: 999px;
-        background: #f59e0b; color: #ffffff; font-size: 9px; font-weight: 900;
-        display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+        position: absolute; top: 3px; right: 4px; font-size: 8px; font-weight: 900; color: #e4e4e7; line-height: 1;
       }
 
-      /* 2열 문항 진단 카드 그리드 */
+      /* 2열 모노톤 문항 진단 카드 그리드 */
       .q-card-grid {
-        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
       }
       .q-diag-card {
         display: flex; align-items: center; justify-content: space-between; gap: 11px;
-        padding: 11px 13px; border-radius: 14px; background: #ffffff;
-        border: 1px solid var(--border-subtle);
-        transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.15s ease;
+        padding: 10px 13px; border-radius: 12px; background: #ffffff;
+        border: 1px solid #e4e4e7;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }
-      .q-diag-card:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06); }
+      .q-diag-card:hover { border-color: #a1a1aa; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04); }
       .q-diag-card.is-hidden-q { display: none; }
-      .q-diag-card.st-zero { background: #fff9fa; border-color: #fecdd3; }
-      .q-diag-card.st-partial { background: #fffdf5; border-color: #fde68a; }
-      .q-diag-card.is-killer-hit {
-        background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);
-        border-color: #a5b4fc;
-      }
+      .q-diag-card.st-zero { border-left: 3px solid #b91c1c; }
+      .q-diag-card.st-partial { border-left: 3px solid #71717a; }
+      .q-diag-card.is-killer-hit { border-left: 3px solid #18181b; background: #fafafa; }
       @keyframes qCardPulse {
-        0% { box-shadow: 0 0 0 0 rgba(0, 113, 227, 0.45); border-color: #0071e3; }
-        100% { box-shadow: 0 0 0 10px rgba(0, 113, 227, 0); }
+        0% { box-shadow: 0 0 0 0 rgba(24, 24, 27, 0.35); border-color: #18181b; }
+        100% { box-shadow: 0 0 0 8px rgba(24, 24, 27, 0); }
       }
-      .q-diag-card.q-row-flash { animation: qCardPulse 0.9s ease 2; }
+      .q-diag-card.q-row-flash { animation: qCardPulse 0.85s ease 2; }
       .q-diag-num {
-        width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+        width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em;
-        background: #f1f5f9; color: var(--navy-950);
+        font-size: 12px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+        background: #f4f4f5; color: #52525b;
       }
-      .q-diag-card.st-full .q-diag-num { background: rgba(0, 113, 227, 0.10); color: #0071e3; }
-      .q-diag-card.is-killer-hit .q-diag-num { background: #312e81; color: #fde047; }
-      .q-diag-card.st-zero .q-diag-num { background: #ffe4e6; color: #e11d48; }
-      .q-diag-card.st-partial .q-diag-num { background: #fef3c7; color: #d97706; }
+      .q-diag-card.is-killer-hit .q-diag-num { background: #18181b; color: #ffffff; }
+      .q-diag-card.st-zero .q-diag-num { background: rgba(185, 28, 28, 0.08); color: #b91c1c; }
+      .q-diag-card.st-partial .q-diag-num { background: #e4e4e7; color: #27272a; }
 
       .q-diag-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
       .q-diag-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-      .q-diag-unit { font-size: 13px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; }
+      .q-diag-unit { font-size: 13px; font-weight: 800; color: #18181b; letter-spacing: -0.02em; }
       .q-tag {
-        display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 999px;
-        font-size: 10px; font-weight: 800; white-space: nowrap; letter-spacing: -0.01em;
+        display: inline-flex; align-items: center; padding: 1.5px 7px; border-radius: 999px;
+        font-size: 10px; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em;
       }
-      .q-tag.killer-hit { background: #312e81; color: #fde047; }
-      .q-tag.priority-miss { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
-      .q-tag.most-wrong { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+      .q-tag.killer-hit { background: #18181b; color: #ffffff; }
+      .q-tag.priority-miss { background: #ffffff; color: #b91c1c; border: 1px solid rgba(185, 28, 28, 0.4); }
+      .q-tag.most-wrong { background: #f4f4f5; color: #52525b; border: 1px solid #d4d4d8; }
 
       .q-rate-row { display: flex; align-items: center; gap: 8px; }
-      .q-rate-track { flex: 1; height: 5px; border-radius: 999px; background: #e5e7eb; overflow: hidden; max-width: 150px; }
-      .q-rate-fill { height: 100%; border-radius: 999px; }
-      .q-rate-fill.hi { background: linear-gradient(90deg, #10b981, #34d399); }
-      .q-rate-fill.mid { background: linear-gradient(90deg, #0071e3, #38bdf8); }
-      .q-rate-fill.lo { background: linear-gradient(90deg, #e11d48, #fb7185); }
-      .q-rate-txt { font-size: 11px; font-weight: 700; color: var(--slate-500); white-space: nowrap; }
+      .q-rate-track { flex: 1; height: 4px; border-radius: 999px; background: #ececef; overflow: hidden; max-width: 145px; }
+      .q-rate-fill { height: 100%; border-radius: 999px; background: #52525b; }
+      .q-rate-fill.hi { background: #a1a1aa; }
+      .q-rate-fill.mid { background: #52525b; }
+      .q-rate-fill.lo { background: #18181b; }
+      .q-rate-txt { font-size: 11px; font-weight: 600; color: #71717a; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-      .q-diag-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-      .q-diag-score { font-size: 12.5px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; }
-      .q-status-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2.5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
-      .q-status-pill.st-full { background: rgba(0, 113, 227, 0.10); color: #0071e3; }
-      .q-status-pill.st-partial { background: #fef3c7; color: #b45309; }
-      .q-status-pill.st-zero { background: #ffe4e6; color: #e11d48; }
-      .q-empty-banner { grid-column: 1 / -1; text-align: center; padding: 18px; border-radius: 14px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; font-size: 13px; font-weight: 700; }
+      .q-diag-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+      .q-diag-score { font-size: 12.5px; font-weight: 800; color: #18181b; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .q-status-pill { display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+      .q-status-pill.st-full { background: #f4f4f5; color: #71717a; }
+      .q-status-pill.st-partial { background: #e4e4e7; color: #27272a; }
+      .q-status-pill.st-zero { background: rgba(185, 28, 28, 0.08); color: #b91c1c; }
+      .q-empty-banner { grid-column: 1 / -1; text-align: center; padding: 16px; border-radius: 12px; background: #fafafa; border: 1px solid #e4e4e7; color: #3f3f46; font-size: 12.5px; font-weight: 700; }
       @media screen and (max-width: 980px) {
-        .qa-hud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .qa-focus-strip { grid-template-columns: 1fr; }
+        .qa-brief-hero { border-right: none; border-bottom: 1px solid #ececef; }
         .q-card-grid { grid-template-columns: 1fr; }
       }
       @media screen and (max-width: 640px) {
         .info-and-score-area { flex-direction: column; }
         .main-score-box { width: 100%; }
+        .qa-brief-metrics { grid-template-columns: 1fr; }
+        .qa-metric-btn { border-right: none; border-bottom: 1px solid #ececef; padding: 11px 14px; }
+        .qa-metric-btn:last-child { border-bottom: none; }
         .q-chip-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
         .qa-filter-pills { width: 100%; justify-content: flex-start; border-radius: 14px; }
         .qa-fpill { padding: 0 9px; font-size: 11px; }
@@ -1337,14 +1334,14 @@
         .tr-charts-row { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important; gap: 10px !important; margin-bottom: 10px !important; }
         .tr-charts-row.is-batch { grid-template-columns: 1fr !important; }
         .radar-chart-container, .dist-chart-container { height: 185px !important; }
-        .qa-filter-pills, .q-filter-empty { display: none !important; }
-        .qa-hud-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; margin-bottom: 8px !important; }
-        .qa-hud-card { padding: 8px 10px !important; break-inside: avoid; page-break-inside: avoid; }
-        .qa-hud-val { font-size: 16px !important; }
+        .qa-filter-pills, .q-filter-empty, .qa-detail-hint { display: none !important; }
+        .qa-focus-strip { grid-template-columns: minmax(170px, 0.9fr) minmax(0, 2.1fr) !important; margin-bottom: 8px !important; break-inside: avoid; page-break-inside: avoid; }
+        .qa-brief-hero, .qa-metric-btn { padding: 8px 10px !important; }
+        .qa-brief-big { font-size: 20px !important; }
         .q-chip-grid { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; gap: 4px !important; margin-bottom: 8px !important; }
-        .q-chip { height: 42px !important; padding: 4px 2px !important; border-radius: 8px !important; }
+        .q-chip { height: 40px !important; padding: 3px 2px !important; border-radius: 7px !important; }
         .q-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
-        .q-diag-card { padding: 7px 9px !important; border-radius: 10px !important; break-inside: avoid; page-break-inside: avoid; }
+        .q-diag-card { padding: 7px 9px !important; border-radius: 9px !important; break-inside: avoid; page-break-inside: avoid; }
         .q-diag-card.is-hidden-q { display: flex !important; }
         body.batch-printing #dashboard { display: none !important; }
         body.batch-printing #batchPrintRoot {
@@ -1353,7 +1350,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205075850">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205081813">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2047,17 +2044,19 @@
       function readSavedTeacherAuth_() {
         try {
           const spw = sessionStorage.getItem("sci_teacher_pw");
-          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+          if (spw && spw.indexOf("STOK_") === 0) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+          if (spw) sessionStorage.removeItem("sci_teacher_pw");
         } catch (e) {}
         try {
           const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
           if (raw) {
             const obj = JSON.parse(raw);
-            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+            if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
               sessionStorage.setItem("sci_teacher_pw", obj.pw);
               sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
               return { pw: obj.pw, name: obj.name || "선생님" };
             }
+            localStorage.removeItem(TEACHER_AUTH_LS_KEY_);
           }
         } catch (e) {}
         return null;
@@ -3138,28 +3137,35 @@
           if (lostByUnit[u] > topLostPts) { topLostPts = lostByUnit[u]; topLostUnit = u; }
         });
 
+        const wrongCount = stu.zeroCount + stu.partialCount;
+        const defaultFilterMode = (!isBatchPrint && wrongCount > 0) ? "wrong" : "all";
         const qaHudHtml =
-          "<div class=\"qa-hud-grid\">" +
-            "<div class=\"qa-hud-card is-hero\">" +
-              "<span class=\"qa-hud-lbl\">문항 정오 요약</span>" +
-              "<div class=\"qa-hud-val\">" + stu.fullCount + " / " + qList.length + " <span style=\"font-size:13px;font-weight:700;color:#38bdf8;\">(" + fullPct + "%)</span></div>" +
-              "<div class=\"qa-hud-sub\">정답 " + stu.fullCount + " · 부분 " + stu.partialCount + " · 오답 " + stu.zeroCount + "</div>" +
-              "<div class=\"qa-seg-bar\"><span class=\"qa-seg-full\" style=\"width:" + fullPct + "%;\"></span><span class=\"qa-seg-part\" style=\"width:" + partPct + "%;\"></span><span class=\"qa-seg-zero\" style=\"width:" + zeroPct + "%;\"></span></div>" +
+          "<div class=\"qa-focus-strip\">" +
+            "<div class=\"qa-brief-hero\">" +
+              "<span class=\"qa-brief-eyebrow\">정답 현황</span>" +
+              "<div class=\"qa-brief-num-row\">" +
+                "<span class=\"qa-brief-big\">" + stu.fullCount + "<small>/ " + qList.length + "</small></span>" +
+                "<span class=\"qa-brief-pct\">" + fullPct + "%</span>" +
+              "</div>" +
+              "<div class=\"qa-mono-bar\"><i style=\"width:" + fullPct + "%;\"></i></div>" +
+              "<div class=\"qa-brief-meta\">정답 " + stu.fullCount + " · 부분 " + stu.partialCount + " · 오답 " + stu.zeroCount + "</div>" +
             "</div>" +
-            "<div class=\"qa-hud-card " + (killerHitNums.length > 0 ? "is-killer" : "") + "\">" +
-              "<span class=\"qa-hud-lbl\">★ 킬러 적중</span>" +
-              "<div class=\"qa-hud-val\">" + killerHitNums.length + "문항</div>" +
-              "<div class=\"qa-hud-sub\">" + (killerHitNums.length > 0 ? (killerHitNums.slice(0, 4).join(", ") + " 해결") : "최다오답 적중 없음") + "</div>" +
-            "</div>" +
-            "<div class=\"qa-hud-card " + (priorityMissNums.length > 0 ? "is-warn" : "is-ok") + "\">" +
-              "<span class=\"qa-hud-lbl\">⚡ 실수 · 우선 복습</span>" +
-              "<div class=\"qa-hud-val\">" + priorityMissNums.length + "문항</div>" +
-              "<div class=\"qa-hud-sub\">" + (priorityMissNums.length > 0 ? ("정답률 50%+ 오답 (" + priorityMissNums.slice(0, 3).join(", ") + ")") : "고정답률 실수 없음") + "</div>" +
-            "</div>" +
-            "<div class=\"qa-hud-card " + (topLostPts > 0 ? "is-focus" : "is-ok") + "\">" +
-              "<span class=\"qa-hud-lbl\">집중 보완 단원</span>" +
-              "<div class=\"qa-hud-val\" style=\"font-size:16px;\">" + (topLostUnit ? escHtml_(topLostUnit) : "전 단원 완벽") + "</div>" +
-              "<div class=\"qa-hud-sub\">" + (topLostPts > 0 ? ("총 -" + (Math.round(topLostPts * 10) / 10) + "점 감점 집중") : "감점 문항 없음") + "</div>" +
+            "<div class=\"qa-brief-metrics\">" +
+              "<button type=\"button\" class=\"qa-metric-btn\" data-qa-kpi=\"priority\" onclick=\"filterTrQuestions('priority', null)\">" +
+                "<span class=\"qa-metric-lbl\">" + (priorityMissNums.length > 0 ? "<span class=\"qa-dot-alert\"></span>" : "") + "01 우선 복습</span>" +
+                "<div class=\"qa-metric-val " + (priorityMissNums.length > 0 ? "is-alert" : "is-muted") + "\">" + (priorityMissNums.length > 0 ? escHtml_(priorityMissNums.slice(0, 4).join(", ")) : "없음") + "</div>" +
+                "<div class=\"qa-metric-sub\">" + (priorityMissNums.length > 0 ? ("정답률 50%+ 실수 " + priorityMissNums.length + "문항") : "고정답률 실수 없음") + "</div>" +
+              "</button>" +
+              "<button type=\"button\" class=\"qa-metric-btn\" data-qa-kpi=\"unit\" data-q-unit=\"" + escHtml_(topLostUnit) + "\" onclick=\"filterTrQuestions('unit', null, this.getAttribute('data-q-unit'))\">" +
+                "<span class=\"qa-metric-lbl\">02 최대 감점 단원</span>" +
+                "<div class=\"qa-metric-val " + (topLostPts > 0 ? "" : "is-muted") + "\">" + (topLostUnit ? escHtml_(topLostUnit) : "전 단원 만점") + "</div>" +
+                "<div class=\"qa-metric-sub\">" + (topLostPts > 0 ? ("총 -" + (Math.round(topLostPts * 10) / 10) + "점 집중 감점") : "감점 문항 없음") + "</div>" +
+              "</button>" +
+              "<button type=\"button\" class=\"qa-metric-btn\" data-qa-kpi=\"killer\" onclick=\"filterTrQuestions('killer', null)\">" +
+                "<span class=\"qa-metric-lbl\">" + (killerHitNums.length > 0 ? "<span class=\"qa-dot-ink\"></span>" : "") + "03 킬러 적중</span>" +
+                "<div class=\"qa-metric-val " + (killerHitNums.length > 0 ? "" : "is-muted") + "\">" + (killerHitNums.length > 0 ? escHtml_(killerHitNums.slice(0, 4).join(", ")) : "없음") + "</div>" +
+                "<div class=\"qa-metric-sub\">" + (killerHitNums.length > 0 ? ("최다오답 " + killerHitNums.length + "문항 해결") : "최다오답 적중 없음") + "</div>" +
+              "</button>" +
             "</div>" +
           "</div>";
 
@@ -3172,7 +3178,7 @@
           const numPad = String(q.num).length === 1 ? ("0" + q.num) : String(q.num);
           const extraCls = (isKillerHit ? " is-killer-hit" : "") + (isPriorityMiss ? " is-priority-miss" : "");
           const starHtml = isKillerHit ? "<span class=\"q-chip-star\" title=\"킬러 문항 적중\">★</span>" : "";
-          const clickAttr = isBatchPrint ? "" : (" onclick=\"focusTrQuestionCard('" + escHtml_(q.num) + "')\"");
+          const clickAttr = isBatchPrint ? "" : (" data-q-num=\"" + escHtml_(q.num) + "\" onclick=\"focusTrQuestionCard(this.getAttribute('data-q-num'))\"");
           return "<button type=\"button\" class=\"q-chip st-" + stCode + extraCls + "\"" + clickAttr + " title=\"" + escHtml_(q.num + "번 · " + q.sub + " · 정답률 " + q.avgRate + "%") + "\">" +
             starHtml +
             "<span class=\"q-chip-num\">" + escHtml_(numPad) + "</span>" +
@@ -3181,7 +3187,6 @@
           "</button>";
         }).join("");
 
-        const wrongCount = stu.zeroCount + stu.partialCount;
         const qCardsHtml = qList.map(function(q, qi) {
           const stCode = stu.qStatuses[qi] || "empty";
           if (isBatchPrint && stCode === "full") return "";
@@ -3192,11 +3197,12 @@
           const rateNum = Math.max(0, Math.min(100, Number(q.avgRate) || 0));
           const rateTier = rateNum >= 75 ? "hi" : (rateNum >= 45 ? "mid" : "lo");
           let tagHtml = "";
-          if (isKillerHit) tagHtml = "<span class=\"q-tag killer-hit\">★ 킬러 적중</span>";
-          else if (isPriorityMiss) tagHtml = "<span class=\"q-tag priority-miss\">⚡ 우선 복습</span>";
+          if (isKillerHit) tagHtml = "<span class=\"q-tag killer-hit\">킬러 적중</span>";
+          else if (isPriorityMiss) tagHtml = "<span class=\"q-tag priority-miss\">우선 복습</span>";
           else if (isMostWrong) tagHtml = "<span class=\"q-tag most-wrong\">최다오답</span>";
           const numPad = String(q.num).length === 1 ? ("0" + q.num) : String(q.num);
-          return "<div id=\"trq_" + escHtml_(q.num) + "\" class=\"q-diag-card st-" + stCode + (isKillerHit ? " is-killer-hit" : "") + "\" data-q-wrong=\"" + (stCode !== "full" ? "1" : "0") + "\" data-q-killer=\"" + (isKillerHit ? "1" : "0") + "\" data-q-priority=\"" + (isPriorityMiss ? "1" : "0") + "\">" +
+          const initHidden = (defaultFilterMode === "wrong" && stCode === "full") ? " is-hidden-q" : "";
+          return "<div id=\"trq_" + escHtml_(q.num) + "\" class=\"q-diag-card st-" + stCode + (isKillerHit ? " is-killer-hit" : "") + initHidden + "\" data-q-wrong=\"" + (stCode !== "full" ? "1" : "0") + "\" data-q-killer=\"" + (isKillerHit ? "1" : "0") + "\" data-q-priority=\"" + (isPriorityMiss ? "1" : "0") + "\" data-q-unit=\"" + escHtml_(q.sub) + "\">" +
             "<div class=\"q-diag-num\">" + escHtml_(numPad) + "</div>" +
             "<div class=\"q-diag-mid\">" +
               "<div class=\"q-diag-top\"><span class=\"q-diag-unit\">" + escHtml_(q.sub) + "</span>" + tagHtml + "</div>" +
@@ -3207,14 +3213,17 @@
               "<span class=\"q-status-pill st-" + stCode + "\">" + lbl + "</span>" +
             "</div>" +
           "</div>";
-        }).join("") || "<div class=\"q-empty-banner\">감점/오답 문항 없음 — 전 문항 만점입니다!</div>";
+        }).join("") || "<div class=\"q-empty-banner\">감점/오답 문항 없음 — 전 문항 만점입니다.</div>";
 
-        const qaFilterBarHtml = isBatchPrint ? "" : (
-          "<div class=\"qa-filter-pills no-print\">" +
-            "<button type=\"button\" class=\"qa-fpill active\" onclick=\"filterTrQuestions('all', this)\">전체 " + qList.length + "</button>" +
-            "<button type=\"button\" class=\"qa-fpill\" onclick=\"filterTrQuestions('wrong', this)\">오답·감점 " + wrongCount + "</button>" +
-            (killerHitNums.length > 0 ? ("<button type=\"button\" class=\"qa-fpill\" onclick=\"filterTrQuestions('killer', this)\">★ 킬러 적중 " + killerHitNums.length + "</button>") : "") +
-            (priorityMissNums.length > 0 ? ("<button type=\"button\" class=\"qa-fpill\" onclick=\"filterTrQuestions('priority', this)\">⚡ 우선 복습 " + priorityMissNums.length + "</button>") : "") +
+        const qaDetailBarHtml = isBatchPrint ? "" : (
+          "<div class=\"qa-detail-bar no-print\">" +
+            "<span id=\"trQFilterHint\" class=\"qa-detail-hint\">" + (defaultFilterMode === "wrong" ? ("오답·감점 " + wrongCount + "문항 우선 표시 · 위 번호를 누르면 해당 문항으로 이동") : ("전체 " + qList.length + "문항 표시 중")) + "</span>" +
+            "<div class=\"qa-filter-pills\">" +
+              (wrongCount > 0 ? ("<button type=\"button\" data-q-filter=\"wrong\" class=\"qa-fpill" + (defaultFilterMode === "wrong" ? " active" : "") + "\" onclick=\"filterTrQuestions('wrong', this)\">오답·감점 " + wrongCount + "</button>") : "") +
+              (priorityMissNums.length > 0 ? ("<button type=\"button\" data-q-filter=\"priority\" class=\"qa-fpill\" onclick=\"filterTrQuestions('priority', this)\">우선 복습 " + priorityMissNums.length + "</button>") : "") +
+              (killerHitNums.length > 0 ? ("<button type=\"button\" data-q-filter=\"killer\" class=\"qa-fpill\" onclick=\"filterTrQuestions('killer', this)\">킬러 적중 " + killerHitNums.length + "</button>") : "") +
+              "<button type=\"button\" data-q-filter=\"all\" class=\"qa-fpill" + (defaultFilterMode === "all" ? " active" : "") + "\" onclick=\"filterTrQuestions('all', this)\">전체 " + qList.length + "</button>" +
+            "</div>" +
           "</div>"
         );
 
@@ -3241,9 +3250,10 @@
                   "<div class=\"table-card\"><table><tr><th style=\"width:26%;\">대단원</th><th style=\"width:21%;\">출제 비중</th><th style=\"width:18%;\">성취도</th><th style=\"width:15%;\">평균</th><th style=\"width:20%;\">백분율(정규분포)</th></tr>" + majorRows + "</table></div>" +
                   "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot\"></span>세부 단원별 성취도</div></div>" +
                   "<div class=\"table-card\"><table><tr><th style=\"width:34%;\">세부 단원</th><th style=\"width:14%;\">문항</th><th style=\"width:17%;\">성취도</th><th style=\"width:15%;\">평균</th><th style=\"width:20%;\">백분율(정규분포)</th></tr>" + subRows + "</table></div>" +
-                  "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot slate\"></span>" + (isBatchPrint ? "문항별 정오표 및 오답·감점 문항" : "문항별 정밀 분석 · 정답률") + "</div>" + qaFilterBarHtml + "</div>" +
+                  "<div class=\"section-sub-row\"><div class=\"section-sub-title\"><span class=\"dot slate\"></span>" + (isBatchPrint ? "문항별 정오표 및 오답·감점 문항" : "문항별 정밀 분석 · 정답률") + "</div></div>" +
                   qaHudHtml +
                   "<div class=\"q-chip-grid\">" + qChips + "</div>" +
+                  qaDetailBarHtml +
                   "<div class=\"q-card-grid\" id=\"trQCardGrid\">" + qCardsHtml + "</div>" +
                 "</div>" +
               "</div>" +
@@ -3254,23 +3264,37 @@
       }
 
       // === 문항 정밀 분석 인터랙티브 필터 & 칩-카드 점프 ===
-      function filterTrQuestions(mode, btn) {
-        if (btn && btn.parentNode) {
-          btn.parentNode.querySelectorAll(".qa-fpill").forEach(function(b) {
-            b.classList.toggle("active", b === btn);
-          });
-        }
+      function filterTrQuestions(mode, btn, unitFilter) {
         const grid = document.getElementById("trQCardGrid");
         if (!grid) return;
+        const pillsWrap = document.querySelector(".qa-detail-bar .qa-filter-pills");
+        if (pillsWrap) {
+          pillsWrap.querySelectorAll(".qa-fpill").forEach(function(b) {
+            const match = btn ? (b === btn) : (b.getAttribute("data-q-filter") === mode);
+            b.classList.toggle("active", match);
+          });
+        }
+        document.querySelectorAll(".qa-brief-metrics .qa-metric-btn").forEach(function(kb) {
+          kb.classList.toggle("is-active", kb.getAttribute("data-qa-kpi") === mode);
+        });
         let visibleCount = 0;
         grid.querySelectorAll(".q-diag-card").forEach(function(card) {
           let show = true;
           if (mode === "wrong") show = card.getAttribute("data-q-wrong") === "1";
           else if (mode === "killer") show = card.getAttribute("data-q-killer") === "1";
           else if (mode === "priority") show = card.getAttribute("data-q-priority") === "1";
+          else if (mode === "unit" && unitFilter) show = (card.getAttribute("data-q-unit") === unitFilter);
           card.classList.toggle("is-hidden-q", !show);
           if (show) visibleCount++;
         });
+        const hintEl = document.getElementById("trQFilterHint");
+        if (hintEl) {
+          if (mode === "wrong") hintEl.textContent = "오답·감점 " + visibleCount + "문항 우선 표시 · 위 번호를 누르면 해당 문항으로 이동";
+          else if (mode === "priority") hintEl.textContent = "우선 복습(정답률 50%+ 오답) " + visibleCount + "문항 집중 표시";
+          else if (mode === "killer") hintEl.textContent = "킬러 적중(최다오답 해결) " + visibleCount + "문항 표시";
+          else if (mode === "unit" && unitFilter) hintEl.textContent = "'" + unitFilter + "' 단원 " + visibleCount + "문항 집중 표시";
+          else hintEl.textContent = "전체 " + visibleCount + "문항 표시 중";
+        }
         let emptyEl = grid.querySelector(".q-filter-empty");
         if (visibleCount === 0 && grid.querySelectorAll(".q-diag-card").length > 0) {
           if (!emptyEl) {
@@ -3279,7 +3303,7 @@
             grid.appendChild(emptyEl);
           }
           emptyEl.textContent = mode === "wrong"
-            ? "감점 또는 오답 문항이 없습니다! 전 문항 만점입니다."
+            ? "감점 또는 오답 문항이 없습니다. 전 문항 만점입니다."
             : "선택한 조건에 해당하는 문항이 없습니다.";
         } else if (emptyEl) {
           emptyEl.remove();
@@ -3290,7 +3314,7 @@
         const card = document.getElementById("trq_" + qNum);
         if (!card) return;
         if (card.classList.contains("is-hidden-q")) {
-          const allBtn = document.querySelector(".qa-filter-pills .qa-fpill");
+          const allBtn = document.querySelector(".qa-detail-bar .qa-fpill[data-q-filter='all']");
           filterTrQuestions("all", allBtn);
         }
         card.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -4571,11 +4595,16 @@
     pollTimer: null
   };
 
+  function isSafeRasterDataUrl_(s) {
+    return typeof s === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s.trim());
+  }
+
   function readAuth_() {
     var pw = "";
     var name = "";
     try {
-      pw = sessionStorage.getItem("sci_teacher_pw") || "";
+      var spw = sessionStorage.getItem("sci_teacher_pw") || "";
+      if (spw.indexOf("STOK_") === 0) pw = spw;
       name = sessionStorage.getItem("sci_teacher_name") || "";
     } catch (_) {}
     if (!pw) {
@@ -4583,7 +4612,7 @@
         var raw = localStorage.getItem(AUTH_LS_KEY);
         if (raw) {
           var obj = JSON.parse(raw);
-          if (obj && obj.pw) {
+          if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0) {
             pw = String(obj.pw);
             name = String(obj.name || name || "");
           }
@@ -4776,8 +4805,8 @@
             '<div class="sci-tc-task-foot">' +
               '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
               '<div style="display:flex;gap:5px;">' +
-                (st !== "queued" ? '<button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat.setTaskStatus(\'' + esc_(t.ticketId) + '\',\'queued\')">↻ 재요청</button>' : '') +
-                (st !== "done" ? '<button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat.setTaskStatus(\'' + esc_(t.ticketId) + '\',\'done\')">✓ 완료</button>' : '') +
+                (st !== "queued" ? '<button type="button" class="sci-tc-mini-btn" data-tid="' + esc_(t.ticketId) + '" onclick="window.SciTeamChat.setTaskStatus(this.getAttribute(\'data-tid\'),\'queued\')">↻ 재요청</button>' : '') +
+                (st !== "done" ? '<button type="button" class="sci-tc-mini-btn" data-tid="' + esc_(t.ticketId) + '" onclick="window.SciTeamChat.setTaskStatus(this.getAttribute(\'data-tid\'),\'done\')">✓ 완료</button>' : '') +
               '</div>' +
             '</div>' +
           '</div>'
@@ -4820,12 +4849,12 @@
           '</div>' +
           '<div class="sci-tc-bubble">' +
             formatBubbleText_(m.text) +
-            (m.imageData ? ('<img class="sci-tc-msg-img" src="' + esc_(m.imageData) + '" alt="첨부 이미지" onclick="window.SciTeamChat.openImage(this.src)" />') : '') +
+            (isSafeRasterDataUrl_(m.imageData) ? ('<img class="sci-tc-msg-img" src="' + esc_(m.imageData) + '" alt="첨부 이미지" onclick="window.SciTeamChat.openImage(this.src)" />') : '') +
           '</div>' +
           '<div class="sci-tc-msg-tags">' +
             (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
             (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
-            (!isAi ? ('<button type="button" class="sci-tc-del-btn" onclick="window.SciTeamChat.deleteMsg(\'' + esc_(m.id) + '\')">삭제</button>') : '') +
+            (!isAi ? ('<button type="button" class="sci-tc-del-btn" data-mid="' + esc_(m.id) + '" onclick="window.SciTeamChat.deleteMsg(this.getAttribute(\'data-mid\'))">삭제</button>') : '') +
           '</div>' +
         '</div>'
       );
@@ -5026,6 +5055,7 @@
       if (prev) prev.classList.remove("show");
     },
     openImage: function (src) {
+      if (!isSafeRasterDataUrl_(src)) return;
       var lb = document.getElementById("sciTcLightbox");
       var img = document.getElementById("sciTcLightboxImg");
       if (img) img.src = src;

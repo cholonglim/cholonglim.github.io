@@ -3,10 +3,10 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205075850";
+  var BUILD_TAG = "20261205081813";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
-  var IDB_TTL_MS = 20 * 60 * 1000;
+  var IDB_TTL_MS = 5 * 60 * 1000;
   var RAM_TTL_MS = 25000;
   var AUTH_LS_KEY = "sci_teacher_auth_v1";
   var AUTH_TTL_MS = 6 * 60 * 60 * 1000;
@@ -49,16 +49,16 @@
     }
   } catch (_) {}
 
+  // 보안 정책: 학생 로그인(loginAndGetScienceReport)은 절대 IndexedDB에 캐싱하지 않고 항상 서버 실시간 검증!
   var SWR_METHODS = {
     getScienceTeacherBundle: 1,
     getScienceAttendanceBundle: 1,
     getScienceManageInit: 1,
     getScienceManageStudentList: 1,
     getScienceCustomBank: 1,
-    getScienceParentPreviewForTeacher: 1,
-    loginAndGetScienceReport: 1
+    getScienceParentPreviewForTeacher: 1
   };
-  var WRITE_RE = /^(save|add|delete|update|sync|change|clear|create|move|rename|reset|import)/i;
+  var WRITE_RE = /^(save|add|delete|update|sync|change|clear|create|move|rename|reset|import|revoke)/i;
   var ramCache = {};
   var inflightMap = {};
   var idbProm = null;
@@ -114,16 +114,41 @@
     });
   }
 
-  function readSavedTeacherPw() {
+  function isValidTeacherTokenStr_(val) {
+    return typeof val === "string" && val.indexOf("STOK_") === 0 && val.length >= 20;
+  }
+
+  function purgeLegacyPlaintextAuth_() {
     try {
       var spw = sessionStorage.getItem("sci_teacher_pw");
-      if (spw) return spw;
+      if (spw && !isValidTeacherTokenStr_(spw)) {
+        sessionStorage.removeItem("sci_teacher_pw");
+      }
     } catch (_) {}
     try {
       var raw = localStorage.getItem(AUTH_LS_KEY);
       if (raw) {
         var obj = JSON.parse(raw);
-        if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < AUTH_TTL_MS)) {
+        if (!obj || !isValidTeacherTokenStr_(obj.pw) || (obj.ts && (Date.now() - obj.ts) >= AUTH_TTL_MS)) {
+          localStorage.removeItem(AUTH_LS_KEY);
+        }
+      }
+    } catch (_) {
+      try { localStorage.removeItem(AUTH_LS_KEY); } catch (_2) {}
+    }
+  }
+  purgeLegacyPlaintextAuth_();
+
+  function readSavedTeacherPw() {
+    try {
+      var spw = sessionStorage.getItem("sci_teacher_pw");
+      if (isValidTeacherTokenStr_(spw)) return spw;
+    } catch (_) {}
+    try {
+      var raw = localStorage.getItem(AUTH_LS_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && isValidTeacherTokenStr_(obj.pw) && (!obj.ts || (Date.now() - obj.ts) < AUTH_TTL_MS)) {
           return String(obj.pw);
         }
       }
@@ -141,6 +166,10 @@
 
   function makeSwrKey(method, args) {
     var clean = Array.isArray(args) ? args.slice() : [];
+    // 보안: IndexedDB 키에 비밀번호나 세션 토큰(STOK_)을 절대 평문 저장하지 않음
+    if (clean.length > 0 && typeof clean[0] === "string") {
+      clean[0] = "__AUTH__";
+    }
     if (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle") {
       if (clean.length > 1) clean[1] = false;
     }
@@ -183,7 +212,9 @@
       });
     }).then(function (result) {
       if (swrKey) delete inflightMap[swrKey];
-      if (swrKey && result !== undefined && !(result && result.success === false)) {
+      if (result && (result.authError || result.locked)) {
+        idbClearAll();
+      } else if (swrKey && result !== undefined && !(result && result.success === false)) {
         ramCache[swrKey] = { ts: Date.now(), val: result };
         idbSet(swrKey, result);
       } else if (WRITE_RE.test(method) && method.indexOf("SciTeamChat") < 0 && result && result.success !== false) {
@@ -285,17 +316,19 @@
     } catch (_) {}
   })();
 
-  // 내부 탭 이동(CMS_SCI_SHELL_NAV) 수신 시 즉시 깔끔한 경로로 전환
+  // 내부 탭 이동(CMS_SCI_SHELL_NAV) 수신 시 동일 출처 + 허용 내부 경로만 전환 (오픈 리다이렉트 원천 차단)
+  var SAFE_NAV_RE = /^\/(?:(?:teacher|pivot|att|manage|input|bank)\/?)?(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]*)?$/;
   window.addEventListener("message", function (ev) {
+    if (ev.origin !== window.location.origin) return;
     var d = ev && ev.data;
     if (!d || d.source !== "CMS_SCI_SHELL_NAV") return;
     var sp = String(d.shellPath || "").trim();
     if (!sp) {
       var q = String(d.query || "");
       var m = q.match(/mode=([a-z]+)/i);
-      sp = (m && ROUTE_MAP[m[1].toLowerCase()]) || ("/" + (q.indexOf("?") === 0 ? q : ""));
+      sp = (m && ROUTE_MAP[m[1].toLowerCase()]) || "/";
     }
-    if (sp && sp.charAt(0) === "/") {
+    if (sp && sp.indexOf("//") === -1 && sp.indexOf("\\") === -1 && SAFE_NAV_RE.test(sp)) {
       window.location.assign(sp);
     }
   });

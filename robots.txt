@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /teacher/
+Disallow: /pivot/
+Disallow: /att/
+Disallow: /manage/
+Disallow: /input/
+Disallow: /bank/
+Disallow: /bank-data/
+Disallow: /router.html

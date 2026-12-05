@@ -1,16 +1,19 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205075850"></script>
+    <script src="/sci-edge-shim.js?v=20261205081813"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
@@ -216,7 +219,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205075850">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205081813">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -7406,6 +7409,7 @@
   }
 
   window.addEventListener("message", function(ev) {
+    if (ev.source !== window) return;
     const d = ev && ev.data;
     if (!d || d.source !== "CMS_GEMINI_BRIDGE_EXT") return;
     if (d._bgSeq) {
@@ -10574,17 +10578,19 @@
       function readSavedTeacherAuth_() {
         try {
           const spw = sessionStorage.getItem("sci_teacher_pw");
-          if (spw) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+          if (spw && spw.indexOf("STOK_") === 0) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+          if (spw) sessionStorage.removeItem("sci_teacher_pw");
         } catch (e) {}
         try {
           const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
           if (raw) {
             const obj = JSON.parse(raw);
-            if (obj && obj.pw && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+            if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
               sessionStorage.setItem("sci_teacher_pw", obj.pw);
               sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
               return { pw: obj.pw, name: obj.name || "선생님" };
             }
+            localStorage.removeItem(TEACHER_AUTH_LS_KEY_);
           }
         } catch (e) {}
         return null;
@@ -11958,11 +11964,16 @@
     pollTimer: null
   };
 
+  function isSafeRasterDataUrl_(s) {
+    return typeof s === "string" && /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s.trim());
+  }
+
   function readAuth_() {
     var pw = "";
     var name = "";
     try {
-      pw = sessionStorage.getItem("sci_teacher_pw") || "";
+      var spw = sessionStorage.getItem("sci_teacher_pw") || "";
+      if (spw.indexOf("STOK_") === 0) pw = spw;
       name = sessionStorage.getItem("sci_teacher_name") || "";
     } catch (_) {}
     if (!pw) {
@@ -11970,7 +11981,7 @@
         var raw = localStorage.getItem(AUTH_LS_KEY);
         if (raw) {
           var obj = JSON.parse(raw);
-          if (obj && obj.pw) {
+          if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0) {
             pw = String(obj.pw);
             name = String(obj.name || name || "");
           }
@@ -12163,8 +12174,8 @@
             '<div class="sci-tc-task-foot">' +
               '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
               '<div style="display:flex;gap:5px;">' +
-                (st !== "queued" ? '<button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat.setTaskStatus(\'' + esc_(t.ticketId) + '\',\'queued\')">↻ 재요청</button>' : '') +
-                (st !== "done" ? '<button type="button" class="sci-tc-mini-btn" onclick="window.SciTeamChat.setTaskStatus(\'' + esc_(t.ticketId) + '\',\'done\')">✓ 완료</button>' : '') +
+                (st !== "queued" ? '<button type="button" class="sci-tc-mini-btn" data-tid="' + esc_(t.ticketId) + '" onclick="window.SciTeamChat.setTaskStatus(this.getAttribute(\'data-tid\'),\'queued\')">↻ 재요청</button>' : '') +
+                (st !== "done" ? '<button type="button" class="sci-tc-mini-btn" data-tid="' + esc_(t.ticketId) + '" onclick="window.SciTeamChat.setTaskStatus(this.getAttribute(\'data-tid\'),\'done\')">✓ 완료</button>' : '') +
               '</div>' +
             '</div>' +
           '</div>'
@@ -12207,12 +12218,12 @@
           '</div>' +
           '<div class="sci-tc-bubble">' +
             formatBubbleText_(m.text) +
-            (m.imageData ? ('<img class="sci-tc-msg-img" src="' + esc_(m.imageData) + '" alt="첨부 이미지" onclick="window.SciTeamChat.openImage(this.src)" />') : '') +
+            (isSafeRasterDataUrl_(m.imageData) ? ('<img class="sci-tc-msg-img" src="' + esc_(m.imageData) + '" alt="첨부 이미지" onclick="window.SciTeamChat.openImage(this.src)" />') : '') +
           '</div>' +
           '<div class="sci-tc-msg-tags">' +
             (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
             (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
-            (!isAi ? ('<button type="button" class="sci-tc-del-btn" onclick="window.SciTeamChat.deleteMsg(\'' + esc_(m.id) + '\')">삭제</button>') : '') +
+            (!isAi ? ('<button type="button" class="sci-tc-del-btn" data-mid="' + esc_(m.id) + '" onclick="window.SciTeamChat.deleteMsg(this.getAttribute(\'data-mid\'))">삭제</button>') : '') +
           '</div>' +
         '</div>'
       );
@@ -12413,6 +12424,7 @@
       if (prev) prev.classList.remove("show");
     },
     openImage: function (src) {
+      if (!isSafeRasterDataUrl_(src)) return;
       var lb = document.getElementById("sciTcLightbox");
       var img = document.getElementById("sciTcLightboxImg");
       if (img) img.src = src;
