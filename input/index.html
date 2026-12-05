@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205173829"></script>
+    <script src="/sci-edge-shim.js?v=20261205174447"></script>
     <title>임초롱Tr. 물리 · 성적 입력 · 설정</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -312,7 +312,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205173829">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205174447">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2498,30 +2498,56 @@
     return lines;
   }
 
+  function sagStripDupPtsSuffix_(reason, dv) {
+    let s = String(reason || "").replace(/\s+/g, " ").trim();
+    if (dv !== 0) {
+      s = s.replace(/\s*\(\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*\)\s*$/g, "").trim();
+      s = s.replace(/^\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*[:\-·]?\s*/g, "").trim();
+    }
+    return s;
+  }
+
+  // 수학적 0% 겹침 보장 2-Pass 우측 여백 카드 패커 (상단→하단 배치 + 하단 초과 시 상단 빈 공간으로 자동 당김)
+  function sagPackMarginCards_(cards, minY, maxBottomY, gap) {
+    const g = gap || 10;
+    if (!Array.isArray(cards) || !cards.length) return minY;
+    // Pass 1: 위에서 아래로 엄격 단조 증가 배치 (겹침 원천 불가)
+    for (let i = 0; i < cards.length; i++) {
+      const floorY = (i === 0) ? minY : (cards[i - 1].y + cards[i - 1].h + g);
+      cards[i].y = Math.max(cards[i].desiredY, floorY);
+    }
+    // Pass 2: 하단 여백을 넘어가면 위쪽 빈 공간으로 부드럽게 당겨 올림 (minY 이상 엄수)
+    const last = cards[cards.length - 1];
+    const overflow = (last.y + last.h) - maxBottomY;
+    if (overflow > 0) {
+      last.y -= overflow;
+      for (let i = cards.length - 2; i >= 0; i--) {
+        const ceilY = cards[i + 1].y - cards[i].h - g;
+        if (cards[i].y > ceilY) cards[i].y = ceilY;
+      }
+      if (cards[0].y < minY) {
+        const pushDown = minY - cards[0].y;
+        cards[0].y = minY;
+        for (let i = 1; i < cards.length; i++) {
+          const floorY = cards[i - 1].y + cards[i - 1].h + g;
+          if (cards[i].y < floorY) cards[i].y = floorY;
+          else if (pushDown > 0) break;
+        }
+      }
+    }
+    return cards[cards.length - 1].y + cards[cards.length - 1].h;
+  }
+
   function sagRenderAnnotatedSheetDataUrl_(srcCanvas, stuObj) {
     if (!srcCanvas) return "";
-    const W = Math.min(1340, srcCanvas.width || 1120);
-    const scale = W / Math.max(1, srcCanvas.width || W);
-    const paperH = Math.max(420, Math.round((srcCanvas.height || 1400) * scale));
-
-    // 하단 상세 총평이 학생 풀이를 가리지 않도록 아래쪽 전용 여백 확장
-    const fullNoteStr = String((stuObj && stuObj.teacherFullNote) || "").trim();
-    const noteFontPx = Math.max(17, Math.round(W * 0.018));
-    const noteLineH = Math.round(noteFontPx * 1.42);
-    const probeCv = document.createElement("canvas");
-    const probeCtx = probeCv.getContext("2d");
-    probeCtx.font = "800 " + noteFontPx + "px Pretendard, 'Malgun Gothic', sans-serif";
-    const noteLines = fullNoteStr ? sagWrapCanvasLines_(probeCtx, "🖍 상세 총평: " + fullNoteStr.slice(0, 210), W - 56, 3) : [];
-    const footerBoxH = noteLines.length > 0 ? (noteLines.length * noteLineH + 22) : 0;
-    const H = paperH + (footerBoxH > 0 ? (footerBoxH + 18) : 0);
-
-    const cv = document.createElement("canvas");
-    cv.width = W;
-    cv.height = H;
-    const ctx = cv.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, W, H);
-    ctx.drawImage(srcCanvas, 0, 0, W, paperH);
+    // 좌측: 원본 시험지 100% 가림 없이 유지 / 우측: 전용 빨간펜 상세 첨삭 여백 레일 (겹침 0% 보장)
+    const paperW = Math.min(960, Math.max(800, srcCanvas.width || 920));
+    const scale = paperW / Math.max(1, srcCanvas.width || paperW);
+    const paperH = Math.max(460, Math.round((srcCanvas.height || 1300) * scale));
+    const railGap = 16;
+    const railW = Math.round(paperW * 0.46); // ~440px 넉넉한 우측 첨삭 전용 칼럼
+    const W = paperW + railGap + railW + 14;
+    const railX = paperW + railGap;
 
     const qs = Array.isArray(stuObj.questions) ? stuObj.questions : [];
     const totalSc = isFinite(Number(stuObj.totalScore)) ? Number(stuObj.totalScore) : qs.reduce(function(a, q) { return a + (Number(q.score) || 0); }, 0);
@@ -2529,19 +2555,124 @@
       ? Number(stuObj.maxTotalScore)
       : (qs.reduce(function(a, q) { return a + (Number(q.maxPts) || 0); }, 0) || 100);
 
-    // 1) 우상단 빨간펜 총점 스탬프 (선명하고 큼직하게)
+    const probeCv = document.createElement("canvas");
+    const probeCtx = probeCv.getContext("2d");
+
+    // 1) 우측 상단 총점 스탬프 크기 사전 계산
+    const stampFont = Math.max(36, Math.round(railW * 0.105));
+    const stampH = Math.round(stampFont * 2.15);
+    const stampY = 14;
+    const railHeaderY = stampY + stampH + 14;
+    const cardMinY = railHeaderY + 26;
+
+    // 2) 모든 문항의 첨삭 항목을 수집·정렬·줄바꿈 높이 계산
+    const cardFontPx = Math.max(18, Math.round(railW * 0.044)); // ~19~21px 선명한 큰 글씨
+    const cardLineH = Math.round(cardFontPx * 1.38);
+    const cardTextMaxW = railW - 30;
+    probeCtx.font = "800 " + cardFontPx + "px Pretendard, 'Malgun Gothic', sans-serif";
+
+    const qCount = Math.max(1, qs.length);
+    const allCards = [];
+    qs.forEach(function(q, qi) {
+      const baseYRatio = (typeof q.boxY === "number" && q.boxY > 0.08 && q.boxY < 0.92)
+        ? q.boxY
+        : (0.14 + (qi * 0.74) / qCount);
+      const qLabel = (q.qNum || (qi + 1)) + "번";
+      const deds = Array.isArray(q.deductions) ? q.deductions.slice(0, 5) : [];
+      deds.forEach(function(d, di) {
+        if (!d || !d.reason) return;
+        const dv = Number(d.delta || 0);
+        const mk = String(d.mark || (dv > 0 ? "good" : "circle")).toLowerCase();
+        const isTip = mk === "tip" && dv === 0;
+        const isPos = !isTip && (dv > 0 || mk === "good" || mk === "plus");
+        const penCol = isTip ? "#0f766e" : (isPos ? "#1d4ed8" : "#dc2626");
+        const bgCol = isTip ? "#f0fdfa" : (isPos ? "#eff6ff" : "#fef2f2");
+
+        const nx = (typeof d.x === "number" && d.x > 0.08 && d.x < 0.92) ? d.x : (0.34 + (di % 2) * 0.28);
+        const ny = (typeof d.y === "number" && d.y > 0.09 && d.y < 0.89) ? d.y : Math.min(0.86, baseYRatio + 0.02 + di * 0.065);
+        const cx = Math.round(nx * paperW);
+        const cy = Math.round(ny * paperH);
+
+        const cleanReason = sagStripDupPtsSuffix_(d.reason, dv);
+        const ptsBadge = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : (isTip ? "팁" : (isPos ? "정확" : "체크")));
+        const wrapped = sagWrapCanvasLines_(probeCtx, cleanReason.slice(0, 96), cardTextMaxW, 4);
+        const headerH = Math.round(cardFontPx * 1.45);
+        const cardH = headerH + wrapped.length * cardLineH + 16;
+
+        allCards.push({
+          qLabel: qLabel,
+          dv: dv,
+          mk: mk,
+          isTip: isTip,
+          isPos: isPos,
+          penCol: penCol,
+          bgCol: bgCol,
+          ptsBadge: ptsBadge,
+          cx: cx,
+          cy: cy,
+          wrapped: wrapped,
+          headerH: headerH,
+          h: cardH,
+          desiredY: Math.max(cardMinY, cy - Math.round(cardH * 0.45)),
+          y: cardMinY
+        });
+      });
+    });
+
+    allCards.sort(function(a, b) { return a.cy - b.cy || a.cx - b.cx; });
+    allCards.forEach(function(c, idx) { c.pinNum = idx + 1; });
+
+    // 핀끼리 너무 가까우면 살짝 비켜 놓기 (가독성 확보)
+    for (let i = 1; i < allCards.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const dx = allCards[i].cx - allCards[j].cx;
+        const dy = allCards[i].cy - allCards[j].cy;
+        if (Math.hypot(dx, dy) < 28) {
+          allCards[i].cy = Math.min(paperH - 22, allCards[i].cy + 26);
+        }
+      }
+    }
+
+    const railEndBottom = sagPackMarginCards_(allCards, cardMinY, paperH - 12, 10);
+    const bodyH = Math.max(paperH, Math.ceil(railEndBottom + 14));
+
+    // 3) 하단 전체 폭 상세 총평 높이 계산
+    const fullNoteStr = String((stuObj && stuObj.teacherFullNote) || "").trim();
+    const noteFontPx = Math.max(19, Math.round(W * 0.0155));
+    const noteLineH = Math.round(noteFontPx * 1.44);
+    probeCtx.font = "800 " + noteFontPx + "px Pretendard, 'Malgun Gothic', sans-serif";
+    const noteLines = fullNoteStr ? sagWrapCanvasLines_(probeCtx, "🖍 상세 총평: " + fullNoteStr.slice(0, 220), W - 64, 3) : [];
+    const footerBoxH = noteLines.length > 0 ? (noteLines.length * noteLineH + 24) : 0;
+    const H = bodyH + (footerBoxH > 0 ? (footerBoxH + 20) : 0);
+
+    const cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext("2d");
+
+    // 전체 배경 + 우측 첨삭 여백 레일 배경
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#fafafa";
+    ctx.fillRect(paperW + 4, 0, W - paperW - 4, bodyH);
+    ctx.strokeStyle = "#e4e4e7";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(paperW + 4, 0);
+    ctx.lineTo(paperW + 4, bodyH);
+    ctx.stroke();
+
+    // 원본 시험지 그대로 깔끔하게 배치 (가림 0%)
+    ctx.drawImage(srcCanvas, 0, 0, paperW, paperH);
+
+    // 4) 우측 레일 상단: 빨간펜 총점 스탬프
     ctx.save();
-    const stampFont = Math.max(38, Math.round(W * 0.048));
-    ctx.fillStyle = "rgba(255, 255, 255, 0.90)";
+    ctx.fillStyle = "#ffffff";
     ctx.strokeStyle = "rgba(220, 38, 38, 0.90)";
     ctx.lineWidth = 2.8;
-    const boxW = Math.round(W * 0.255);
-    const boxH = Math.round(stampFont * 1.92);
-    const bx = W - boxW - 18;
-    const by = 14;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 10);
-    else ctx.rect(bx, by, boxW, boxH);
+    if (ctx.roundRect) ctx.roundRect(railX, stampY, railW, stampH, 10);
+    else ctx.rect(railX, stampY, railW, stampH);
     ctx.fill();
     ctx.stroke();
 
@@ -2549,30 +2680,30 @@
     ctx.font = "900 " + stampFont + "px Pretendard, 'Malgun Gothic', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(totalSc + " / " + maxSc, bx + boxW * 0.5, by + boxH * 0.43);
+    ctx.fillText(totalSc + " / " + maxSc, railX + railW * 0.5, stampY + stampH * 0.42);
     ctx.strokeStyle = "#dc2626";
-    ctx.lineWidth = 2.8;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(bx + 18, by + boxH * 0.71);
-    ctx.lineTo(bx + boxW - 18, by + boxH * 0.69);
-    ctx.moveTo(bx + 24, by + boxH * 0.78);
-    ctx.lineTo(bx + boxW - 22, by + boxH * 0.76);
+    ctx.moveTo(railX + 26, stampY + stampH * 0.70);
+    ctx.lineTo(railX + railW - 26, stampY + stampH * 0.68);
+    ctx.moveTo(railX + 34, stampY + stampH * 0.77);
+    ctx.lineTo(railX + railW - 32, stampY + stampH * 0.75);
     ctx.stroke();
 
     ctx.fillStyle = "#7f1d1d";
-    ctx.font = "800 " + Math.max(13, Math.round(W * 0.0125)) + "px Pretendard, 'Malgun Gothic', sans-serif";
-    ctx.fillText("AI 빨간펜 상세 첨삭 · 하이드로젠", bx + boxW * 0.5, by + boxH * 0.90);
+    ctx.font = "800 " + Math.max(13, Math.round(railW * 0.032)) + "px Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText("AI 빨간펜 상세 첨삭 · 하이드로젠", railX + railW * 0.5, stampY + stampH * 0.90);
+
+    // 우측 레일 섹션 타이틀
+    ctx.fillStyle = "#27272a";
+    ctx.font = "800 " + Math.max(14, Math.round(railW * 0.034)) + "px Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🖍 문항별 상세 첨삭 (" + allCards.length + "건)", railX + 4, railHeaderY + 10);
     ctx.restore();
 
-    // 2) 문항별 O/△/X 마킹 + 확대·줄바꿈 상세 첨삭 콜아웃(겹침 회피)
-    const placedBoxes = [{ x: bx - 8, y: by - 8, w: boxW + 16, h: boxH + 16 }];
-    const collides = function(r) {
-      return placedBoxes.some(function(p) {
-        return !(r.x + r.w < p.x || r.x > p.x + p.w || r.y + r.h < p.y || r.y > p.y + p.h);
-      });
-    };
-
-    const qCount = Math.max(1, qs.length);
+    // 5) 좌측 여백 문항별 O/△/X 스탬프 (서로 겹치지 않게 수직 간격 보장)
+    let prevQStampBottom = 10;
     qs.forEach(function(q, qi) {
       const maxP = Number(q.maxPts || 10);
       const sc = Number(q.score || 0);
@@ -2582,13 +2713,16 @@
         ? q.boxY
         : (0.14 + (qi * 0.74) / qCount);
 
-      // 좌측 여백 문항 O / △ / X 스탬프
       ctx.save();
-      const mx = Math.round(W * 0.068);
-      const my = Math.round(paperH * baseYRatio);
-      const mr = Math.max(20, Math.round(W * 0.025));
+      const mr = Math.max(18, Math.round(paperW * 0.024));
+      const pFontPx = Math.max(15, Math.round(paperW * 0.018));
+      const ph = Math.round(pFontPx * 1.48);
+      const mx = Math.round(paperW * 0.068);
+      const my = Math.max(prevQStampBottom + mr + 8, Math.min(paperH - mr - ph - 12, Math.round(paperH * baseYRatio)));
+      prevQStampBottom = my + mr + ph + 10;
+
       ctx.strokeStyle = isFull ? "rgba(220, 38, 38, 0.94)" : (isZero ? "rgba(220, 38, 38, 0.96)" : "rgba(234, 88, 12, 0.94)");
-      ctx.lineWidth = Math.max(3.6, W * 0.0042);
+      ctx.lineWidth = Math.max(3.4, paperW * 0.0042);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       if (isFull) {
@@ -2608,12 +2742,9 @@
         ctx.closePath();
         ctx.stroke();
       }
-      // 문항 점수 꼬리표 (크고 또렷하게)
       const pLbl = (q.qNum || (qi + 1)) + "번 " + sc + "/" + maxP;
-      const pFontPx = Math.max(16, Math.round(W * 0.0175));
       ctx.font = "900 " + pFontPx + "px Pretendard, 'Malgun Gothic', sans-serif";
-      const pw = ctx.measureText(pLbl).width + 16;
-      const ph = Math.round(pFontPx * 1.48);
+      const pw = ctx.measureText(pLbl).width + 14;
       ctx.fillStyle = isFull ? "rgba(254, 242, 242, 0.95)" : "rgba(255, 247, 237, 0.96)";
       ctx.fillRect(mx - pw * 0.5, my + mr + 5, pw, ph);
       ctx.strokeStyle = "#dc2626";
@@ -2623,98 +2754,104 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(pLbl, mx, my + mr + 5 + ph * 0.5);
-      placedBoxes.push({ x: mx - pw * 0.5 - 4, y: my - mr - 4, w: pw + 8, h: mr * 2 + ph + 14 });
       ctx.restore();
-
-      // 세부 감점/잘한점/팁 콜아웃 (큰 글씨 + 2~3줄 자동 줄바꿈으로 자세히 표시)
-      const deds = Array.isArray(q.deductions) ? q.deductions.slice(0, 5) : [];
-      deds.forEach(function(d, di) {
-        if (!d || !d.reason) return;
-        const dv = Number(d.delta || 0);
-        const mk = String(d.mark || (dv > 0 ? "good" : "circle")).toLowerCase();
-        const isTip = mk === "tip" && dv === 0;
-        const isPos = !isTip && (dv > 0 || mk === "good" || mk === "plus");
-        const penCol = isTip ? "#0f766e" : (isPos ? "#1d4ed8" : "#dc2626");
-        const bgCol = isTip ? "rgba(240, 253, 250, 0.96)" : (isPos ? "rgba(239, 246, 255, 0.96)" : "rgba(254, 242, 242, 0.96)");
-
-        const nx = (typeof d.x === "number" && d.x > 0.08 && d.x < 0.92) ? d.x : (0.34 + (di % 2) * 0.28);
-        const ny = (typeof d.y === "number" && d.y > 0.09 && d.y < 0.89) ? d.y : Math.min(0.86, baseYRatio + 0.02 + di * 0.065);
-        const cx = Math.round(nx * W);
-        const cy = Math.round(ny * paperH);
-
-        ctx.save();
-        ctx.strokeStyle = penCol;
-        ctx.lineWidth = Math.max(2.6, W * 0.0032);
-        ctx.lineCap = "round";
-        const rx = Math.max(18, Math.round(W * 0.028));
-        const ry = Math.max(10, Math.round(W * 0.014));
-        if (isTip || mk === "underline") {
-          sagDrawHandWavy_(ctx, cx - rx, cx + rx, cy + ry * 0.5, 3.5);
-        } else if (isPos || mk === "check") {
-          ctx.beginPath();
-          ctx.moveTo(cx - rx * 0.42, cy);
-          ctx.lineTo(cx - rx * 0.08, cy + ry * 0.68);
-          ctx.lineTo(cx + rx * 0.56, cy - ry * 0.68);
-          ctx.stroke();
-        } else {
-          sagDrawHandOval_(ctx, cx, cy, rx, ry);
-        }
-
-        const ptsPrefix = dv > 0 ? ("+" + dv + "점 ") : (dv < 0 ? (dv + "점 ") : (isTip ? "💡 " : (isPos ? "✓ " : "")));
-        const rawTag = (ptsPrefix + String(d.reason || "")).slice(0, 72);
-        const fPx = Math.max(18, Math.round(W * 0.0202));
-        const lineH = Math.round(fPx * 1.34);
-        ctx.font = "800 " + fPx + "px Pretendard, 'Malgun Gothic', sans-serif";
-        const maxBoxTextW = Math.round(W * 0.50);
-        const wrapped = sagWrapCanvasLines_(ctx, rawTag, maxBoxTextW, 3);
-        const maxLineW = wrapped.reduce(function(acc, ln) { return Math.max(acc, ctx.measureText(ln).width); }, 80);
-        const tw = Math.min(maxBoxTextW + 24, Math.ceil(maxLineW) + 24);
-        const th = wrapped.length * lineH + 16;
-
-        let tx = Math.min(W - tw - 12, Math.max(14, cx + rx + 10));
-        if (cx > W * 0.54) tx = Math.max(14, cx - rx - tw - 10);
-        let ty = Math.min(paperH - th - 12, Math.max(14, cy - th * 0.5));
-        let tries = 0;
-        while (collides({ x: tx, y: ty, w: tw, h: th }) && tries < 14) {
-          ty += th + 7;
-          if (ty > paperH - th - 12) ty = Math.max(14, cy - (th + 7) * (tries % 5 + 1));
-          tries++;
-        }
-        placedBoxes.push({ x: tx - 3, y: ty - 3, w: tw + 6, h: th + 6 });
-
-        // 지시선
-        ctx.strokeStyle = penCol;
-        ctx.globalAlpha = 0.72;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(tx < cx ? (tx + tw) : tx, ty + th * 0.5);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-
-        ctx.fillStyle = bgCol;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(tx, ty, tw, th, 8);
-        else ctx.rect(tx, ty, tw, th);
-        ctx.fill();
-        ctx.strokeStyle = penCol;
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        ctx.fillStyle = penCol;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        wrapped.forEach(function(ln, li) {
-          ctx.fillText(ln, tx + 12, ty + 8 + lineH * (li + 0.5));
-        });
-        ctx.restore();
-      });
     });
 
-    // 3) 하단 확장 상세 총평 배너 (원본 풀이를 절대 가리지 않음 · 2~3줄 큰 글씨)
+    // 6) 시험지 위 손글씨 마크 + 번호 핀 + 꺾은 지시선 + 우측 레일 카드 (겹침 0%)
+    allCards.forEach(function(c) {
+      ctx.save();
+      const rx = Math.max(16, Math.round(paperW * 0.026));
+      const ry = Math.max(9, Math.round(paperW * 0.013));
+      // 6-1) 학생 풀이 위치 마크 (동그라미 / 체크 / 물결밑줄)
+      ctx.strokeStyle = c.penCol;
+      ctx.lineWidth = Math.max(2.4, paperW * 0.003);
+      ctx.lineCap = "round";
+      if (c.isTip || c.mk === "underline") {
+        sagDrawHandWavy_(ctx, c.cx - rx, c.cx + rx, c.cy + ry * 0.55, 3.2);
+      } else if (c.isPos || c.mk === "check") {
+        ctx.beginPath();
+        ctx.moveTo(c.cx - rx * 0.42, c.cy);
+        ctx.lineTo(c.cx - rx * 0.08, c.cy + ry * 0.68);
+        ctx.lineTo(c.cx + rx * 0.56, c.cy - ry * 0.68);
+        ctx.stroke();
+      } else {
+        sagDrawHandOval_(ctx, c.cx, c.cy, rx, ry);
+      }
+
+      // 6-2) 꺾은 지시선 (학생 필기를 가리지 않게 은은한 점선으로 우측 카드와 연결)
+      const pinR = 13;
+      const pinX = Math.min(paperW - pinR - 4, c.cx + rx + pinR + 3);
+      const pinY = c.cy;
+      const cardMidY = c.y + c.h * 0.5;
+      const elbowX = paperW + 4;
+      ctx.strokeStyle = c.penCol;
+      ctx.globalAlpha = 0.48;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pinX + pinR, pinY);
+      ctx.lineTo(elbowX, pinY);
+      ctx.lineTo(railX, cardMidY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+
+      // 6-3) 시험지 위 번호 핀 배지 (1, 2, 3...)
+      ctx.fillStyle = c.penCol;
+      ctx.beginPath();
+      ctx.arc(pinX, pinY, pinR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 14px Pretendard, 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(c.pinNum), pinX, pinY + 0.5);
+
+      // 6-4) 우측 여백 레일 상세 첨삭 카드
+      ctx.fillStyle = c.bgCol;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(railX, c.y, railW, c.h, 9);
+      else ctx.rect(railX, c.y, railW, c.h);
+      ctx.fill();
+      ctx.strokeStyle = c.penCol;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // 카드 헤더: [번호 배지] + [문항 · 감점/정확/팁 배지]
+      const hY = c.y + 8 + c.headerH * 0.46;
+      ctx.fillStyle = c.penCol;
+      ctx.beginPath();
+      ctx.arc(railX + 20, hY, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 13px Pretendard, 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(c.pinNum), railX + 20, hY + 0.5);
+
+      ctx.fillStyle = c.penCol;
+      ctx.font = "900 " + Math.max(15, cardFontPx - 2) + "px Pretendard, 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(c.qLabel + " · " + c.ptsBadge, railX + 38, hY + 0.5);
+
+      // 카드 본문 (큰 글씨 · 최대 4줄 깔끔 줄바꿈)
+      ctx.fillStyle = "#18181b";
+      ctx.font = "800 " + cardFontPx + "px Pretendard, 'Malgun Gothic', sans-serif";
+      const textTop = c.y + 8 + c.headerH;
+      c.wrapped.forEach(function(ln, li) {
+        ctx.fillText(ln, railX + 15, textTop + cardLineH * (li + 0.5));
+      });
+      ctx.restore();
+    });
+
+    // 7) 하단 전체 폭 상세 총평 배너 (시험지·첨삭 카드 어느 것도 가리지 않음)
     if (noteLines.length > 0) {
       ctx.save();
-      const fy = paperH + 8;
+      const fy = bodyH + 10;
       ctx.fillStyle = "#fff5f5";
       ctx.strokeStyle = "rgba(220, 38, 38, 0.85)";
       ctx.lineWidth = 2.0;
@@ -2729,7 +2866,7 @@
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       noteLines.forEach(function(ln, li) {
-        ctx.fillText(ln, 28, fy + 11 + noteLineH * (li + 0.5));
+        ctx.fillText(ln, 30, fy + 12 + noteLineH * (li + 0.5));
       });
       ctx.restore();
     }
