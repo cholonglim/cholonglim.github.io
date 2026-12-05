@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205125632"></script>
+    <script src="/sci-edge-shim.js?v=20261205160747"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1568,7 +1568,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205125632">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205160747">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1718,6 +1718,7 @@
       let allExams = [];
       let allRosterClasses = [];
       let rosterByPeriod = { items: [] };
+      let studentRoadmapMap = {};
       let filteredStudents = [];
       let currentExam = null;
       let currentStuIdx = 0;
@@ -2315,6 +2316,9 @@
         rosterByPeriod = (res.rosterByPeriod && Array.isArray(res.rosterByPeriod.items))
           ? res.rosterByPeriod
           : { items: [] };
+        studentRoadmapMap = (res.studentRoadmapMap && typeof res.studentRoadmapMap === "object")
+          ? res.studentRoadmapMap
+          : {};
         document.getElementById("bootCard").style.display = "none";
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
@@ -2662,31 +2666,149 @@
           if (s.indexOf("역학") !== -1 && s.indexOf("전자기") === -1 && s.indexOf("파동") === -1) return "creative_mech";
           return "creative";
         }
-        if (s.indexOf("심화") !== -1 || s.indexOf("물2") !== -1 || s.indexOf("물ⅱ") !== -1 || s.indexOf("물ii") !== -1 || s.indexOf("역학과에너지") !== -1 || s.indexOf("전자기와양자") !== -1) return "phys_adv";
+        if (
+          s.indexOf("심화") !== -1 ||
+          s.indexOf("물2") !== -1 || s.indexOf("물ⅱ") !== -1 || s.indexOf("물ii") !== -1 ||
+          s.indexOf("물리2") !== -1 || s.indexOf("물리학2") !== -1 ||
+          s.indexOf("물리ⅱ") !== -1 || s.indexOf("물리ii") !== -1 ||
+          s.indexOf("물리학ⅱ") !== -1 || s.indexOf("물리학ii") !== -1 ||
+          s.indexOf("역학과에너지") !== -1 || s.indexOf("전자기와양자") !== -1
+        ) return "phys_adv";
         if (s.indexOf("ft") !== -1 || s.indexOf("fast") !== -1 || s.indexOf("패스트") !== -1) return "phys_ft";
-        if (s.indexOf("물리학") !== -1) {
-          if (s.indexOf("(하)") !== -1 || s.indexOf("물리학하") !== -1 || /하$/.test(s)) return "phys_low";
-          return "phys_high";
-        }
         if (s.indexOf("step") !== -1 || s.indexOf("스텝") !== -1) return "step";
+        const hasPhys = (
+          s.indexOf("물리학") !== -1 || s.indexOf("고등물리") !== -1 || s.indexOf("물리") !== -1 ||
+          s.indexOf("물1") !== -1 || s.indexOf("물ⅰ") !== -1 || s.indexOf("물i") !== -1
+        );
+        if (hasPhys) {
+          if (
+            s.indexOf("(하)") !== -1 || s.indexOf("[하]") !== -1 ||
+            s.indexOf("물리학하") !== -1 || s.indexOf("물리하") !== -1 ||
+            s.indexOf("물1하") !== -1 || s.indexOf("물ⅰ하") !== -1 || s.indexOf("물i하") !== -1 ||
+            /[_\-\/·•]하($|[^가-힣]|토|일|월|화|수|목|금|반|팀|기|권|편)/.test(s) ||
+            /하$/.test(s)
+          ) return "phys_low";
+          if (
+            s.indexOf("(상)") !== -1 || s.indexOf("[상]") !== -1 ||
+            s.indexOf("물리학상") !== -1 || s.indexOf("물리상") !== -1 ||
+            s.indexOf("물1상") !== -1 || s.indexOf("물ⅰ상") !== -1 || s.indexOf("물i상") !== -1 ||
+            /[_\-\/·•]상($|[^가-힣]|토|일|월|화|수|목|금|반|팀|기|권|편)/.test(s) ||
+            /상$/.test(s) ||
+            s.indexOf("물리학") !== -1 || s.indexOf("고등물리") !== -1
+          ) return "phys_high";
+        }
         return "";
       }
 
-      function detectStudentCurrentCourseId_(ex, stu) {
+      function detectExamCourseId_(ex) {
         const fromSubj = matchPhysicsCourseFromText_(ex && ex.meta && ex.meta.subject);
         if (fromSubj) return fromSubj;
         const fromExam = matchPhysicsCourseFromText_(ex && ex.examName);
         if (fromExam) return fromExam;
-        if (stu && stu.erp) {
-          const erpStr = String(stu.erp).trim();
+        return "";
+      }
+
+      function parseQuarterNumLocal_(qStr) {
+        const m = String(qStr || "").replace(/\s+/g, "").match(/(\d+)/);
+        return m ? (parseInt(m[1], 10) || 0) : 0;
+      }
+
+      function detectStudentCurrentCourseId_(ex, stu) {
+        const erpStr = (stu && stu.erp) ? String(stu.erp).trim() : "";
+        if (erpStr) {
+          // 1) 서버 학생명부 활성 반 맵 최우선 (반 변동·승반 시 과거 시험 조회 중에도 현재 반 자동 점등)
+          const rm = studentRoadmapMap && studentRoadmapMap[erpStr];
+          if (rm) {
+            if (rm.activeCourseId) return rm.activeCourseId;
+            const curList = Array.isArray(rm.current) ? rm.current : [];
+            if (rm.sorted) {
+              for (let i = 0; i < curList.length; i++) {
+                const hit = matchPhysicsCourseFromText_(curList[i]);
+                if (hit) return hit;
+              }
+            } else if (curList.length) {
+              let bestCid = "", bestTier = -1;
+              for (let i = 0; i < curList.length; i++) {
+                const hit = matchPhysicsCourseFromText_(curList[i]);
+                if (hit) {
+                  const t = getPhysicsCourseById_(hit).tierRank || 0;
+                  if (t > bestTier) { bestTier = t; bestCid = hit; }
+                }
+              }
+              if (bestCid) return bestCid;
+            }
+          }
+
+          // 2) allRosterClasses 폴백 (복수 반 등록 시 최신 학년도/분기/상위 단계 우선)
+          let bestRoster = null;
           for (let i = 0; i < allRosterClasses.length; i++) {
             const rc = allRosterClasses[i];
-            if ((rc.students || []).some(function(x) { return String(x.erp).trim() === erpStr; })) {
-              const hit = matchPhysicsCourseFromText_(rc.ban) || matchPhysicsCourseFromText_(rc.gyeyeol);
-              if (hit) return hit;
+            const hitStu = (rc.students || []).find(function(x) { return String(x.erp).trim() === erpStr; });
+            if (!hitStu) continue;
+            const cid = matchPhysicsCourseFromText_(rc.ban) || matchPhysicsCourseFromText_(rc.gyeyeol) || matchPhysicsCourseFromText_(hitStu.gyeyeol);
+            if (!cid) continue;
+            const cand = {
+              cid: cid,
+              yearNum: Number(hitStu.yearNum) || 0,
+              slotNum: Number(hitStu.slotNum) || 0,
+              tierRank: getPhysicsCourseById_(cid).tierRank || 0,
+              rowIdx: Number(hitStu.rowIdx) || i
+            };
+            if (
+              !bestRoster ||
+              cand.yearNum > bestRoster.yearNum ||
+              (cand.yearNum === bestRoster.yearNum && cand.slotNum > bestRoster.slotNum) ||
+              (cand.yearNum === bestRoster.yearNum && cand.slotNum === bestRoster.slotNum && cand.tierRank > bestRoster.tierRank) ||
+              (cand.yearNum === bestRoster.yearNum && cand.slotNum === bestRoster.slotNum && cand.tierRank === bestRoster.tierRank && cand.rowIdx > bestRoster.rowIdx)
+            ) {
+              bestRoster = cand;
+            }
+          }
+          if (bestRoster) return bestRoster.cid;
+
+          // 3) rosterByPeriod 최신 활성 분기 폴백
+          const pItems = (rosterByPeriod && Array.isArray(rosterByPeriod.items)) ? rosterByPeriod.items : [];
+          let bestPeriod = null;
+          for (let i = 0; i < pItems.length; i++) {
+            const it = pItems[i];
+            const hitStu = (it.students || []).find(function(x) { return String(x.erp).trim() === erpStr; });
+            if (!hitStu || hitStu.isInactive) continue;
+            const cid = matchPhysicsCourseFromText_(it.ban) || matchPhysicsCourseFromText_(it.gyeyeol);
+            if (!cid) continue;
+            const cand = {
+              cid: cid,
+              yearNum: parseInt(it.year, 10) || 0,
+              qNum: parseQuarterNumLocal_(it.quarter),
+              tierRank: getPhysicsCourseById_(cid).tierRank || 0
+            };
+            if (
+              !bestPeriod ||
+              cand.yearNum > bestPeriod.yearNum ||
+              (cand.yearNum === bestPeriod.yearNum && cand.qNum > bestPeriod.qNum) ||
+              (cand.yearNum === bestPeriod.yearNum && cand.qNum === bestPeriod.qNum && cand.tierRank > bestPeriod.tierRank)
+            ) {
+              bestPeriod = cand;
+            }
+          }
+          if (bestPeriod) return bestPeriod.cid;
+
+          // 4) 학생명부에 없는 경우: 이 학생이 포함된 최신 시험(오름차순이므로 뒤에서부터 탐색)
+          if (Array.isArray(allExams) && allExams.length) {
+            for (let i = allExams.length - 1; i >= 0; i--) {
+              const otherEx = allExams[i];
+              if (!otherEx) continue;
+              const hitStu = (otherEx.students || []).find(function(s) { return String(s.erp).trim() === erpStr; });
+              if (!hitStu) continue;
+              const cid = detectExamCourseId_(otherEx) || matchPhysicsCourseFromText_(hitStu.ban);
+              if (cid) return cid;
             }
           }
         }
+
+        const fromExam = detectExamCourseId_(ex);
+        if (fromExam) return fromExam;
+        const fromStuBan = matchPhysicsCourseFromText_(stu && stu.ban);
+        if (fromStuBan) return fromStuBan;
         return "step";
       }
 
@@ -2703,14 +2825,22 @@
 
         if (erpStr) {
           (allExams || []).forEach(function(otherEx) {
-            if (!otherEx || otherEx.examName === (ex && ex.examName)) return;
-            const cid = matchPhysicsCourseFromText_((otherEx.meta && otherEx.meta.subject) || otherEx.examName);
+            if (!otherEx) return;
+            const cid = detectExamCourseId_(otherEx);
             if (!cid || cid === curCourseId) return;
             const cObj = getPhysicsCourseById_(cid);
             const hitStu = (otherEx.students || []).find(function(s) { return String(s.erp).trim() === erpStr; });
             if (hitStu && !hitStu.isAbsent && cObj.tierRank < curCourse.tierRank) {
               done.add(cid);
             }
+          });
+          const rm = studentRoadmapMap && studentRoadmapMap[erpStr];
+          const histList = (rm && Array.isArray(rm.history)) ? rm.history : [];
+          histList.forEach(function(lbl) {
+            const cid = matchPhysicsCourseFromText_(lbl);
+            if (!cid || cid === curCourseId) return;
+            const cObj = getPhysicsCourseById_(cid);
+            if (cObj.tierRank < curCourse.tierRank) done.add(cid);
           });
           const pItems = (rosterByPeriod && Array.isArray(rosterByPeriod.items)) ? rosterByPeriod.items : [];
           pItems.forEach(function(it) {
@@ -3635,13 +3765,13 @@
           });
           if (!hit || hit.isAbsent) return;
           seenExams[exItem.examName] = true;
-          const cid = detectStudentCurrentCourseId_(exItem, hit);
+          const cid = detectExamCourseId_(exItem) || detectStudentCurrentCourseId_(exItem, hit);
           history.push({ ex: exItem, stu: hit, courseId: cid });
         });
 
         // 현재 선택 시험이 history에 없고 응시 완료 상태라면 보완 포함
         if (curEx && stu && !stu.isAbsent && !seenExams[curEx.examName]) {
-          history.push({ ex: curEx, stu: stu, courseId: detectStudentCurrentCourseId_(curEx, stu) });
+          history.push({ ex: curEx, stu: stu, courseId: detectExamCourseId_(curEx) || detectStudentCurrentCourseId_(curEx, stu) });
         }
 
         if (!history.length) {

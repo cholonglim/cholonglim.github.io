@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205125632";
+  var BUILD_TAG = "20261205160747";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -226,6 +226,10 @@
         idbSet(swrKey, result);
       } else if (WRITE_RE.test(method) && method.indexOf("SciTeamChat") < 0 && result && result.success !== false) {
         idbClearAll();
+        try {
+          sessionStorage.removeItem("sci_teacher_bundle_v2");
+          sessionStorage.removeItem("sci_teacher_bundle_v3");
+        } catch (_) {}
       }
       return result;
     }, function (err) {
