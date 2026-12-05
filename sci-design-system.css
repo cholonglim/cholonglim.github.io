@@ -2133,6 +2133,24 @@
   html[data-sci-theme="dark"] #panelBoard .bd-cls-bar { background: rgba(255, 255, 255, 0.12); }
   html[data-sci-theme="dark"] #panelBoard .bd-date-input { color-scheme: dark; }
 
+  /* 교사 전용 영재학교 물리 역량 진단 다크모드 대응 */
+  html[data-sci-theme="dark"] .tr-gifted-panel {
+    --gp-bg: #1c1c1e;
+    --gp-sub: #141416;
+    --gp-muted: #27272a;
+    --gp-line: rgba(255, 255, 255, 0.10);
+    --gp-line-strong: rgba(255, 255, 255, 0.18);
+    --gp-ink: #f4f4f5;
+    --gp-ink-2: #d4d4d8;
+    --gp-ink-3: #a1a1aa;
+    --gp-solid: #f4f4f5;
+    --gp-solid-ink: #09090b;
+    --gp-alert: #f87171;
+    --gp-alert-soft: rgba(248, 113, 113, 0.15);
+    --gp-alert-bd: rgba(248, 113, 113, 0.36);
+  }
+  html[data-sci-theme="dark"] .tr-gp-bar-track { background: rgba(255, 255, 255, 0.12); }
+
   @media (max-width: 980px) {
     .sci-gb-inner { padding: 0 12px; gap: 8px; }
     .sci-gb-brand span { display: none; }

@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205084118"></script>
+    <script src="/sci-edge-shim.js?v=20261205090839"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -582,6 +582,224 @@
       .tr-cmt-print-only-body {
         font-size: 12.5px; line-height: 1.65; color: #1f2937;
         font-weight: 500; white-space: pre-wrap; word-break: keep-all;
+      }
+
+      /* =====================================================================
+         교사 전용: 영재학교 물리 기출 풀이 역량 진단 스튜디오 (Calm Monochrome · no-print)
+         ===================================================================== */
+      .tr-gifted-panel {
+        --gp-bg: #ffffff;
+        --gp-sub: #f8f8fa;
+        --gp-muted: #f4f4f5;
+        --gp-line: rgba(0, 0, 0, 0.085);
+        --gp-line-strong: rgba(0, 0, 0, 0.16);
+        --gp-ink: #111827;
+        --gp-ink-2: #52525b;
+        --gp-ink-3: #71717a;
+        --gp-solid: #18181b;
+        --gp-solid-ink: #ffffff;
+        --gp-alert: #dc2626;
+        --gp-alert-soft: rgba(220, 38, 38, 0.08);
+        --gp-alert-bd: rgba(220, 38, 38, 0.24);
+        margin-top: 10px;
+        border-radius: 12px;
+        border: 1px solid var(--gp-line-strong);
+        background: var(--gp-bg);
+        overflow: hidden;
+        font-variant-numeric: tabular-nums;
+      }
+      .tr-gp-head {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; flex-wrap: wrap;
+        padding: 10px 15px;
+        background: var(--gp-sub);
+        border-bottom: 1px solid var(--gp-line);
+      }
+      .tr-gp-head-l { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .tr-gp-title {
+        font-size: 12.5px; font-weight: 800; color: var(--gp-ink); letter-spacing: -0.02em;
+      }
+      .tr-gp-private-pill {
+        font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+        background: var(--gp-solid); color: var(--gp-solid-ink); letter-spacing: 0.01em;
+      }
+      .tr-gp-evidence {
+        font-size: 11px; font-weight: 600; color: var(--gp-ink-3);
+      }
+      .tr-gp-head-r { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .tr-gp-mini-btn {
+        height: 26px; padding: 0 10px; border-radius: 999px;
+        border: 1px solid var(--gp-line-strong); background: var(--gp-bg); color: var(--gp-ink);
+        font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer;
+        transition: all 0.14s ease;
+      }
+      .tr-gp-mini-btn:hover { background: var(--gp-solid); color: var(--gp-solid-ink); border-color: var(--gp-solid); }
+
+      /* 1초 핵심 판정 영역 */
+      .tr-gp-verdict-row {
+        display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(240px, 1fr);
+        gap: 14px; align-items: center;
+        padding: 13px 15px 12px;
+        border-bottom: 1px solid var(--gp-line);
+      }
+      .tr-gp-verdict-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .tr-gp-verdict-kicker {
+        display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+        font-size: 11px; font-weight: 700; color: var(--gp-ink-3);
+      }
+      .tr-gp-gpi-chip {
+        font-size: 11px; font-weight: 800; padding: 1.5px 8px; border-radius: 999px;
+        background: var(--gp-muted); color: var(--gp-ink);
+      }
+      .tr-gp-pot-chip {
+        font-size: 10.5px; font-weight: 700; padding: 1.5px 8px; border-radius: 999px;
+        border: 1px solid var(--gp-line-strong); color: var(--gp-ink-2); background: var(--gp-bg);
+      }
+      .tr-gp-school-hero {
+        font-size: 17px; font-weight: 800; color: var(--gp-ink); letter-spacing: -0.03em; line-height: 1.25;
+      }
+      .tr-gp-verdict-desc {
+        font-size: 12px; font-weight: 500; color: var(--gp-ink-2); line-height: 1.48; word-break: keep-all;
+      }
+
+      /* 5단계 영재학교 사다리 */
+      .tr-gp-ladder {
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
+      }
+      .tr-gp-step {
+        display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
+      }
+      .tr-gp-step-bar {
+        width: 100%; height: 7px; border-radius: 999px;
+        background: var(--gp-muted); border: 1px solid var(--gp-line);
+        transition: background 0.2s ease;
+      }
+      .tr-gp-step.is-done .tr-gp-step-bar { background: var(--gp-ink-2); border-color: var(--gp-ink-2); }
+      .tr-gp-step.is-current .tr-gp-step-bar {
+        background: var(--gp-solid); border-color: var(--gp-solid);
+        box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.16);
+      }
+      .tr-gp-step.is-potential .tr-gp-step-bar {
+        background: repeating-linear-gradient(45deg, var(--gp-muted), var(--gp-muted) 3px, var(--gp-line-strong) 3px, var(--gp-line-strong) 6px);
+        border-color: var(--gp-ink-2);
+      }
+      .tr-gp-step-lv { font-size: 9.5px; font-weight: 700; color: var(--gp-ink-3); }
+      .tr-gp-step-nm { font-size: 10.5px; font-weight: 700; color: var(--gp-ink-3); line-height: 1.2; word-break: keep-all; }
+      .tr-gp-step.is-done .tr-gp-step-nm { color: var(--gp-ink-2); }
+      .tr-gp-step.is-current .tr-gp-step-lv,
+      .tr-gp-step.is-current .tr-gp-step-nm { color: var(--gp-ink); font-weight: 800; }
+
+      /* 4축 근거 미니 스트립 */
+      .tr-gp-metrics {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-bottom: 1px solid var(--gp-line);
+      }
+      .tr-gp-mcell {
+        padding: 9px 13px; border-right: 1px solid var(--gp-line);
+        display: flex; flex-direction: column; gap: 2px; min-width: 0;
+      }
+      .tr-gp-mcell:last-child { border-right: none; }
+      .tr-gp-mlbl { font-size: 10.5px; font-weight: 700; color: var(--gp-ink-3); }
+      .tr-gp-mval {
+        font-size: 14px; font-weight: 800; color: var(--gp-ink); letter-spacing: -0.02em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .tr-gp-mval.is-alert { color: var(--gp-alert); }
+      .tr-gp-msub {
+        font-size: 10.5px; font-weight: 500; color: var(--gp-ink-3);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+
+      /* 접이식 상세 매트릭스 토글 */
+      .tr-gp-toggle-bar {
+        width: 100%; border: none; background: var(--gp-sub); color: var(--gp-ink-2);
+        padding: 8px 15px; font-size: 11.5px; font-weight: 700; font-family: inherit;
+        cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .tr-gp-toggle-bar:hover { background: var(--gp-muted); color: var(--gp-ink); }
+      .tr-gp-detail {
+        display: none; padding: 14px 15px 15px;
+        border-top: 1px solid var(--gp-line); background: var(--gp-bg);
+      }
+      .tr-gifted-panel.is-open .tr-gp-detail { display: flex; flex-direction: column; gap: 13px; }
+
+      .tr-gp-sec-title {
+        font-size: 11.5px; font-weight: 800; color: var(--gp-ink);
+        margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .tr-gp-sec-hint { font-size: 10.5px; font-weight: 500; color: var(--gp-ink-3); }
+
+      /* 학교별 기출 풀이 가능 매트릭스 */
+      .tr-gp-school-list { display: flex; flex-direction: column; gap: 6px; }
+      .tr-gp-school-row {
+        display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: start;
+        padding: 9px 11px; border-radius: 9px;
+        border: 1px solid var(--gp-line); background: var(--gp-sub);
+      }
+      .tr-gp-school-row.is-reached { background: var(--gp-bg); border-color: var(--gp-line-strong); }
+      .tr-gp-school-row.is-target { border-left: 3px solid var(--gp-solid); background: var(--gp-bg); }
+      .tr-gp-status-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 22px; padding: 0 7px; border-radius: 999px;
+        font-size: 10.5px; font-weight: 800; white-space: nowrap;
+      }
+      .tr-gp-status-pill.st-ok { background: var(--gp-solid); color: var(--gp-solid-ink); }
+      .tr-gp-status-pill.st-part { background: var(--gp-bg); color: var(--gp-ink); border: 1px solid var(--gp-solid); }
+      .tr-gp-status-pill.st-prep { background: var(--gp-muted); color: var(--gp-ink-3); }
+      .tr-gp-sch-name { font-size: 12.5px; font-weight: 800; color: var(--gp-ink); margin-bottom: 2px; }
+      .tr-gp-sch-ref { font-size: 11px; font-weight: 500; color: var(--gp-ink-2); line-height: 1.45; }
+      .tr-gp-sch-fit { font-size: 11px; font-weight: 700; color: var(--gp-ink-3); margin-top: 3px; }
+      .tr-gp-school-row.is-reached .tr-gp-sch-fit { color: var(--gp-ink); }
+
+      /* 영역별 누적 숙달도 + 난이도 구간 */
+      .tr-gp-split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
+      .tr-gp-box {
+        border: 1px solid var(--gp-line); border-radius: 10px;
+        padding: 11px 12px; background: var(--gp-sub);
+      }
+      .tr-gp-dom-list { display: flex; flex-direction: column; gap: 7px; }
+      .tr-gp-dom-row { display: flex; flex-direction: column; gap: 3px; }
+      .tr-gp-dom-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; }
+      .tr-gp-dom-nm { font-weight: 700; color: var(--gp-ink); }
+      .tr-gp-dom-val { font-weight: 700; color: var(--gp-ink-2); }
+      .tr-gp-dom-val.is-alert { color: var(--gp-alert); }
+      .tr-gp-dom-val.is-none { color: var(--gp-ink-3); font-weight: 600; }
+      .tr-gp-bar-track {
+        width: 100%; height: 5px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); overflow: hidden;
+      }
+      .tr-gp-bar-fill { display: block; height: 100%; border-radius: 999px; background: var(--gp-solid); }
+      .tr-gp-bar-fill.is-alert { background: var(--gp-alert); }
+
+      .tr-gp-diff-list { display: flex; flex-direction: column; gap: 7px; }
+      .tr-gp-diff-item {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 6px 9px; border-radius: 7px; background: var(--gp-bg); border: 1px solid var(--gp-line);
+        font-size: 11.5px;
+      }
+      .tr-gp-diff-lbl { font-weight: 700; color: var(--gp-ink-2); }
+      .tr-gp-diff-val { font-weight: 800; color: var(--gp-ink); }
+
+      .tr-gp-rx-box {
+        padding: 10px 12px; border-radius: 9px;
+        border: 1px solid var(--gp-line-strong); background: var(--gp-sub);
+        font-size: 12px; color: var(--gp-ink); line-height: 1.55;
+      }
+      .tr-gp-rx-box strong { font-weight: 800; }
+      .tr-gp-exam-chips {
+        display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
+      }
+      .tr-gp-exam-chip {
+        font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+        background: var(--gp-bg); border: 1px solid var(--gp-line); color: var(--gp-ink-2);
+      }
+
+      @media screen and (max-width: 820px) {
+        .tr-gp-verdict-row { grid-template-columns: 1fr; }
+        .tr-gp-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .tr-gp-mcell { border-bottom: 1px solid var(--gp-line); }
+        .tr-gp-mcell:nth-child(2) { border-right: none; }
+        .tr-gp-split { grid-template-columns: 1fr; }
       }
 
       /* [왼쪽 성적표] × [오른쪽 물리학 이수 체계도 트리 (292~316px 밸런스)] */
@@ -1350,7 +1568,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205084118">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205090839">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1491,7 +1709,7 @@
         else document.addEventListener("DOMContentLoaded", setD, { once: true });
       })();
 
-      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"학부모 · 학생 전용 성적 · 출석 · 보강 영상 조회","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
+      const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"학부모 · 학생 전용 성적 · 출석 · 보강 영상 조회","initialPwHint":"최초 비밀번호는 학원 안내 문자를 확인해 주세요.","passCutScore":70} || {};
       const BASE_URL = "/teacher/" || "";
       let appConfig = Object.assign({ centerName: "CMS 영재관", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
 
@@ -3068,6 +3286,7 @@
               "<div class=\"osb-desc\">" + sig.desc + "</div>" +
             "</div>" +
             buildTeacherCommentCardHtml_(ex, stu, isBatchPrint) +
+            buildTeacherGiftedReadinessHtml_(ex, stu, isBatchPrint) +
           "</div>";
 
         if (stu.isAbsent) {
@@ -3324,6 +3543,539 @@
         card.classList.remove("q-row-flash");
         void card.offsetWidth;
         card.classList.add("q-row-flash");
+      }
+
+      // === 담당 선생님 총평 편집 · 자동 저장 · 초안 생성 + 진급 판정 연동 엔진 ===
+      // =========================================================================
+      // 교사 전용: 영재학교 물리 기출 풀이 역량 진단 엔진 (학부모·인쇄 완전 제외)
+      // - 기준 코퍼스: 2018~2026 서울과고·경기과고·한국과학영재학교(KSA)·통합형 5개교·과학고 기출 DNA
+      // - 학생의 누적 전체 응시 시험(allExams) 문항별 정오·단원·난이도(avgRate)·과정 깊이를 통합 산출
+      // =========================================================================
+      let lastTrGiftedDiag_ = null;
+      let trGiftedDetailOpen_ = false;
+
+      const GIFTED_COURSE_WEIGHT_ = {
+        step:          { tier: 1, depth: 36, weight: 0.72, label: "STEP 물리" },
+        phys_high:     { tier: 2, depth: 58, weight: 0.86, label: "물리학(상)" },
+        phys_low:      { tier: 3, depth: 76, weight: 0.94, label: "물리학(하)" },
+        phys_ft:       { tier: 3, depth: 78, weight: 0.96, label: "물리학 FT" },
+        phys_adv:      { tier: 4, depth: 90, weight: 1.03, label: "물리심화(물Ⅱ)" },
+        creative_mech: { tier: 4, depth: 92, weight: 1.05, label: "창의물리 역학" },
+        creative:      { tier: 4, depth: 92, weight: 1.05, label: "창의물리 전자기·파동" },
+        tpl_mid:       { tier: 5, depth: 100, weight: 1.08, label: "TPL 중급" }
+      };
+
+      const GIFTED_DOMAINS_ = [
+        { key: "mech", label: "역학 · 보존법칙", core: true, re: /(힘|평형|돌림힘|지레|도르래|운동|가속도|뉴턴|운동량|충격량|에너지|포물선|원운동|진자|단진동|케플러|중력|탈출|탄성|마찰|속력|속도)/ },
+        { key: "em", label: "전기 · 회로 · 자기", core: true, re: /(전기|정전기|대전|검전기|전위|옴|저항|직류|회로|소비전력|전력|축전기|자성|자기|전류|코일|전자석|전자기유도|맴돌이|발전기|전동기)/ },
+        { key: "wave_opt", label: "파동 · 소리 · 광학", core: true, re: /(파동|정상파|간섭|회절|굴절|반사|전반사|소리|음파|도플러|공명|빛|색|필터|광학|거울|렌즈|프리즘|분산|신기루|탄성파)/ },
+        { key: "thermo_fluid", label: "열역학 · 유체", core: true, re: /(열역학|열기관|열효율|열평형|열팽창|비열|열량|이상기체|엔트로피|단열|유체|부력|압력|베르누이|파스칼|밀도|열과)/ },
+        { key: "modern", label: "현대물리 · 상대성", core: false, re: /(현대|이중성|광전|스펙트럼|에너지준위|반도체|에너지띠|상대성|원자|양자)/ }
+      ];
+
+      const GIFTED_SCHOOL_TIERS_ = [
+        {
+          level: 1, short: "입문 기반",
+          title: "Lv.1 영재 · 과고 입문 기반 단계",
+          ref: "중등 물리 핵심 개념·단위·그래프 정착 및 단원별 대표 유형 정확도 확보 단계",
+          reqDesc: "기본 문항(정답률 70%+) 안정화와 핵심 단원 오답 정리가 우선입니다."
+        },
+        {
+          level: 2, short: "과학고 구술",
+          title: "Lv.2 과학고 구술 · 창의면접 (한성 · 세종 · 경기북 등)",
+          ref: "물리학Ⅰ 기본 원리 구술 설명, 변인 통제 실험 설계, 기본 역학·회로 정량 추론",
+          reqDesc: "GPI 46+ · 핵심 개념 원리 설명과 기본 정량 풀이 가능"
+        },
+        {
+          level: 3, short: "통합형 영재고",
+          title: "Lv.3 통합형 5개 영재학교 (대구 · 대전 · 광주 · 세종 · 인천)",
+          ref: "2026 공동출제 2단계 — 새 물리량('느림') 정의·그래프, 낙하 시소·저항·자기장 복합, RGB 필터·렌즈",
+          reqDesc: "GPI 60+ · 물리학(상) 이상 과정 & 평균 62점+ 충족 시 실전 기출 접근"
+        },
+        {
+          level: 4, short: "KSA · 경기 1교시",
+          title: "Lv.4 한국과학영재학교(KSA) · 경기 1교시",
+          ref: "2026 KSA 과학통합 — 피스톤 기체 열평형×위치에너지 융합, 낙하 자석 코일 전자기유도×전구 회로",
+          reqDesc: "GPI 73+ · 물리(하)/FT 이상 & 고난도(≤45%) 48%+ & 2개 이상 영역 검증"
+        },
+        {
+          level: 5, short: "서울·경기 2단계",
+          title: "Lv.5 서울과학고 · 경기과학고 2단계",
+          ref: "2018~2025 서울·경기 2단계 — 다체 충돌·상대속도 서술, 쿨롱 전하분할 불변량, 대칭 저항망·극값·오차 증명",
+          reqDesc: "GPI 84+ · 창의물리/심화 과정 & 고난도(≤45%) 65%+ & 3개 이상 핵심 영역 검증"
+        }
+      ];
+
+      function classifyGiftedDomain_(subName, majorName) {
+        const s = String(subName || "").replace(/\s+/g, "");
+        const m = String(majorName || "").replace(/\s+/g, "");
+        for (let i = 0; i < GIFTED_DOMAINS_.length; i++) {
+          if (GIFTED_DOMAINS_[i].re.test(s)) return GIFTED_DOMAINS_[i].key;
+        }
+        for (let i = 0; i < GIFTED_DOMAINS_.length; i++) {
+          if (GIFTED_DOMAINS_[i].re.test(m)) return GIFTED_DOMAINS_[i].key;
+        }
+        return "mech";
+      }
+
+      function evaluateGiftedPhysicsReadiness_(curEx, stu) {
+        const erpStr = stu ? String(stu.erp || "").trim() : "";
+        const stuName = stu ? String(stu.name || "").trim() : "";
+        const stuSchool = stu ? String(stu.school || "").trim() : "";
+
+        // 1) 이 학생이 지금까지 응시한 전체 시험 수집 (allExams 전체 스캔)
+        const history = [];
+        const seenExams = {};
+        const pool = Array.isArray(allExams) && allExams.length ? allExams : (curEx ? [curEx] : []);
+        pool.forEach(function(exItem) {
+          if (!exItem || seenExams[exItem.examName]) return;
+          const hit = (exItem.students || []).find(function(s) {
+            if (erpStr && String(s.erp || "").trim() === erpStr) return true;
+            return !erpStr && s.name === stuName && (!stuSchool || s.school === stuSchool);
+          });
+          if (!hit || hit.isAbsent) return;
+          seenExams[exItem.examName] = true;
+          const cid = detectStudentCurrentCourseId_(exItem, hit);
+          history.push({ ex: exItem, stu: hit, courseId: cid });
+        });
+
+        // 현재 선택 시험이 history에 없고 응시 완료 상태라면 보완 포함
+        if (curEx && stu && !stu.isAbsent && !seenExams[curEx.examName]) {
+          history.push({ ex: curEx, stu: stu, courseId: detectStudentCurrentCourseId_(curEx, stu) });
+        }
+
+        if (!history.length) {
+          return {
+            hasData: false,
+            studentName: stuName,
+            examCount: 0,
+            totalQ: 0
+          };
+        }
+
+        // 2) 최고 과정 깊이 + 문항/영역/난이도별 누적 집계
+        let bestCourseId = history[0].courseId;
+        let bestTier = (GIFTED_COURSE_WEIGHT_[bestCourseId] || GIFTED_COURSE_WEIGHT_.step).tier;
+
+        // 명부/이수 체계도 기준 현재 과정도 반영 (예: 창의물리 수강 중인데 과거 물리(상) 시험을 보고 있을 때)
+        const curId = curEx && stu ? detectStudentCurrentCourseId_(curEx, stu) : bestCourseId;
+        if ((GIFTED_COURSE_WEIGHT_[curId] || GIFTED_COURSE_WEIGHT_.step).tier > bestTier) {
+          bestCourseId = curId;
+          bestTier = GIFTED_COURSE_WEIGHT_[curId].tier;
+        }
+
+        const domAcc = {};
+        GIFTED_DOMAINS_.forEach(function(d) {
+          domAcc[d.key] = { key: d.key, label: d.label, core: d.core, earned: 0, maxPts: 0, qCount: 0, pct: null };
+        });
+
+        const unitAcc = {};
+        let totalQ = 0;
+        let killerEarned = 0, killerMax = 0, killerQ = 0, killerFull = 0;
+        let midEarned = 0, midMax = 0, midQ = 0;
+        let basicEarned = 0, basicMax = 0, basicQ = 0;
+
+        let wScoreSum = 0, wPctSum = 0, wWeightSum = 0;
+        let rawScoreSum = 0;
+
+        history.forEach(function(h, hIdx) {
+          const cw = GIFTED_COURSE_WEIGHT_[h.courseId] || GIFTED_COURSE_WEIGHT_.step;
+          if (cw.tier > bestTier) { bestTier = cw.tier; bestCourseId = h.courseId; }
+          const recencyW = 1 + (hIdx / Math.max(1, history.length)) * 0.35; // 최신 시험 약간 가중
+          const sc100 = Number(h.stu.score100) || 0;
+          const pctile = isFinite(Number(h.stu.percentile)) ? Number(h.stu.percentile) : 50;
+          wScoreSum += sc100 * cw.weight * recencyW;
+          wPctSum += Math.max(0, Math.min(100, 100 - pctile)) * cw.weight * recencyW;
+          wWeightSum += recencyW;
+          rawScoreSum += sc100;
+
+          const qList = h.ex.questions || [];
+          qList.forEach(function(q, qi) {
+            const stCode = (h.stu.qStatuses && h.stu.qStatuses[qi]) || "empty";
+            if (stCode === "empty") return;
+            const maxP = Number(q.maxPts) || 0;
+            const earnP = Number(h.stu.qScores && h.stu.qScores[qi]) || 0;
+            if (maxP <= 0) return;
+
+            totalQ++;
+            const dKey = classifyGiftedDomain_(q.sub, q.major);
+            if (domAcc[dKey]) {
+              domAcc[dKey].earned += earnP;
+              domAcc[dKey].maxPts += maxP;
+              domAcc[dKey].qCount++;
+            }
+
+            const uName = String(q.sub || q.major || "").trim();
+            if (uName) {
+              if (!unitAcc[uName]) unitAcc[uName] = { name: uName, domain: dKey, earned: 0, maxPts: 0, qCount: 0 };
+              unitAcc[uName].earned += earnP;
+              unitAcc[uName].maxPts += maxP;
+              unitAcc[uName].qCount++;
+            }
+
+            const rate = Number(q.avgRate);
+            if (isFinite(rate) && h.ex.testedCount >= 2) {
+              if (rate <= 45) {
+                killerQ++; killerEarned += earnP; killerMax += maxP;
+                if (stCode === "full") killerFull++;
+              } else if (rate < 70) {
+                midQ++; midEarned += earnP; midMax += maxP;
+              } else {
+                basicQ++; basicEarned += earnP; basicMax += maxP;
+              }
+            }
+          });
+        });
+
+        const bestCourseMeta = GIFTED_COURSE_WEIGHT_[bestCourseId] || GIFTED_COURSE_WEIGHT_.step;
+        const avgRawScore = Math.round((rawScoreSum / history.length) * 10) / 10;
+        const avgWeightedMastery = Math.min(100, Math.round(((wScoreSum * 0.80 + wPctSum * 0.20) / Math.max(0.01, wWeightSum)) * 10) / 10);
+
+        const killerPct = killerMax > 0 ? Math.round((killerEarned / killerMax) * 100) : null;
+        const midPct = midMax > 0 ? Math.round((midEarned / midMax) * 100) : null;
+        const basicPct = basicMax > 0 ? Math.round((basicEarned / basicMax) * 100) : null;
+        const effKiller = killerPct !== null ? killerPct : Math.round(avgWeightedMastery * 0.85);
+
+        const coreDomains = [];
+        let testedCore = 0, strongCore = 0;
+        GIFTED_DOMAINS_.forEach(function(d) {
+          const item = domAcc[d.key];
+          item.pct = item.maxPts > 0 ? Math.round((item.earned / item.maxPts) * 100) : null;
+          if (item.core) {
+            coreDomains.push(item);
+            if (item.qCount > 0) {
+              testedCore++;
+              if (item.pct >= 70) strongCore++;
+            }
+          }
+        });
+        const modernDom = domAcc.modern;
+
+        const breadthScore = Math.min(100, Math.round(((testedCore / 4) * 60 + (strongCore / Math.max(1, testedCore)) * 40) * 10) / 10);
+        const gpi = Math.min(100, Math.round((bestCourseMeta.depth * 0.32 + avgWeightedMastery * 0.32 + effKiller * 0.24 + breadthScore * 0.12) * 10) / 10);
+
+        // 도달 학교군 판정 (안전선 적용)
+        let level = 1;
+        if (gpi >= 46) level = 2;
+        if (gpi >= 60 && bestCourseMeta.tier >= 2 && avgRawScore >= 62) level = 3;
+        if (gpi >= 73 && bestCourseMeta.tier >= 3 && effKiller >= 48 && testedCore >= 2) level = 4;
+        if (gpi >= 84 && bestCourseMeta.tier >= 4 && effKiller >= 65 && testedCore >= 3) level = 5;
+
+        // 현 이수 과정 단원 기준 잠재력 (과정 깊이에 막힌 우수 학생 표시)
+        let potentialLevel = level;
+        if (bestCourseMeta.tier < 4 && avgRawScore >= 85 && effKiller >= 65) {
+          potentialLevel = Math.min(5, level + 1);
+        } else if (level === 4 && bestCourseMeta.tier >= 4 && effKiller >= 72 && gpi >= 82 && testedCore < 3) {
+          potentialLevel = 5;
+        }
+
+        // 데이터 신뢰도 판정
+        let confidence = "초기";
+        if (totalQ >= 40 && history.length >= 3 && testedCore >= 3) confidence = "높음";
+        else if (totalQ >= 18 && (history.length >= 2 || testedCore >= 2)) confidence = "보통";
+
+        const unitList = Object.keys(unitAcc).map(function(k) {
+          const u = unitAcc[k];
+          u.pct = u.maxPts > 0 ? Math.round((u.earned / u.maxPts) * 100) : 0;
+          return u;
+        }).sort(function(a, b) { return b.pct - a.pct; });
+
+        const strongUnits = unitList.filter(function(u) { return u.pct >= 75; }).slice(0, 3);
+        const weakUnits = unitList.slice().reverse().filter(function(u) { return u.pct < 60; }).slice(0, 3);
+        const untestedDomains = coreDomains.filter(function(d) { return d.qCount === 0; });
+
+        // 학교별 상태 & 맞춤 코멘트 생성
+        const schoolRows = GIFTED_SCHOOL_TIERS_.map(function(t) {
+          let st = "prep";
+          let stLabel = "준비 단계";
+          let fitMsg = "";
+          if (t.level <= level) {
+            st = "ok";
+            stLabel = "풀이 가능";
+            if (t.level === 5) fitMsg = "고난도 돌파(" + effKiller + "%)와 심화 과정 이수로 서울·경기 2단계 서술형 기출 실전 풀이 가능";
+            else if (t.level === 4) fitMsg = "이종 단원 융합 정량 추론(KSA·경기 1교시급) 기출의 핵심 단계 해결 가능";
+            else if (t.level === 3) fitMsg = "통합형 5개교 2단계(새 물리량·회로·광학 융합) 중상난도 문항 실전 접근 가능";
+            else if (t.level === 2) fitMsg = "과학고 구술·창의면접 수준의 원리 설명 및 기본 정량 추론 안정 대응";
+            else fitMsg = "기본 개념 및 대표 유형 풀이 정착 완료";
+          } else if (t.level === level + 1 && (gpi >= (t.level === 3 ? 52 : (t.level === 4 ? 66 : (t.level === 5 ? 76 : 38))) || potentialLevel >= t.level)) {
+            st = "part";
+            stLabel = "부분 · 도전";
+            if (t.level === 3) {
+              fitMsg = bestCourseMeta.tier < 2
+                ? "현 단원 역량은 우수하나 물리학(상) 이상 과정 이수 시 통합형 5개교 기출 진입"
+                : ("현재 GPI " + gpi.toFixed(1) + " — 취약 단원(" + (weakUnits[0] ? weakUnits[0].name : "감점 영역") + ") 보완 시 통합형 기출 바로 진입");
+            } else if (t.level === 4) {
+              fitMsg = bestCourseMeta.tier < 3
+                ? "물리학(하)/FT로 전자기·파동·광학 확장 시 KSA·경기 1교시 융합 기출 도달 가능"
+                : ("고난도 적중률(" + effKiller + "% → 50%+) 끌어올리면 KSA 융합 기출 실전 진입");
+            } else if (t.level === 5) {
+              fitMsg = bestCourseMeta.tier < 4
+                ? "창의물리(역학·전자기) 심화 진입 후 킬러 서술 훈련 시 서울·경기 2단계 도달 유력"
+                : (testedCore < 3
+                  ? ("이수 단원 최상위 — 미검증 영역(" + untestedDomains.map(function(d) { return d.label; }).join("·") + ") 확인 시 서울·경기 2단계 도달")
+                  : ("고난도 킬러 돌파(" + effKiller + "% → 65%+) 보강 시 서울·경기 2단계 진입"));
+            } else {
+              fitMsg = "기본 문항 정확도 75%+ 확보 시 과학고 구술·창의면접 수준 도달";
+            }
+          } else {
+            fitMsg = t.reqDesc;
+          }
+          return {
+            level: t.level, short: t.short, title: t.title, ref: t.ref,
+            status: st, statusLabel: stLabel, fitMsg: fitMsg,
+            isCurrent: t.level === level,
+            isNext: t.level === Math.min(5, level + 1)
+          };
+        });
+
+        // 1줄 핵심 총괄 진단 & 지도 처방 생성
+        const curTierObj = GIFTED_SCHOOL_TIERS_[level - 1];
+        let summaryLine = "";
+        if (level === 5) {
+          summaryLine = "누적 " + history.length + "회(" + totalQ + "문항) 기준 고난도 돌파율 " + effKiller + "%로 서울·경기과고 2단계 서술 기출까지 실전 접근이 가능합니다.";
+        } else if (level === 4) {
+          summaryLine = "누적 " + history.length + "회(" + totalQ + "문항) 기준 KSA·경기 1교시 융합 기출 풀이권입니다." + (potentialLevel === 5 ? " (미검증·심화 확장 시 서울·경기 2단계 도약 유력)" : "");
+        } else if (level === 3) {
+          summaryLine = "통합형 5개 영재학교 2단계 기출 실전 풀이권입니다." + (potentialLevel >= 4 ? " 이수 단원 화력은 KSA급으로 상위 과정 확장 시 빠른 도약이 기대됩니다." : "");
+        } else if (level === 2) {
+          summaryLine = "과학고 구술·창의면접 수준 풀이 가능권입니다." + (gpi >= 53 ? " 통합형 영재학교 기출 진입선(GPI 60)에 근접해 있습니다." : "");
+        } else {
+          summaryLine = "영재·과고 입문 기반을 다지는 단계로, 기본 문항 정확도와 핵심 개념 정착이 최우선입니다.";
+        }
+
+        const rxParts = [];
+        if (weakUnits.length) {
+          rxParts.push("우선 보완 단원: " + weakUnits.map(function(u) { return u.name + "(" + u.pct + "%)"; }).join(", "));
+        }
+        if (basicPct !== null && basicPct < 80) {
+          rxParts.push("기본 문항(정답률 70%+) 정확도 " + basicPct + "% — 계산·조건 누락 실수 방지 우선");
+        } else if (killerPct !== null && killerPct < 55) {
+          rxParts.push("고난도(정답률 ≤45%) 돌파율 " + killerPct + "% — 영재고 2단계 스캐폴딩(조건 모델링·서술) 훈련 권장");
+        }
+        if (untestedDomains.length) {
+          rxParts.push("미검증 핵심 영역(" + untestedDomains.map(function(d) { return d.label; }).join(" · ") + ") 추가 진단 필요");
+        }
+        if (!rxParts.length) {
+          rxParts.push("전 영역 고른 최상위 유지 — 서울·경기과고 2단계 실전 서술형(불변량·극값·실험설계) 집중 추천");
+        }
+
+        return {
+          hasData: true,
+          studentName: stuName,
+          school: stuSchool,
+          examCount: history.length,
+          totalQ: totalQ,
+          historySummaries: history.map(function(h) {
+            return { name: getExamDisplayName_(h.ex), score100: Number(h.stu.score100 || 0).toFixed(1), course: (GIFTED_COURSE_WEIGHT_[h.courseId] || GIFTED_COURSE_WEIGHT_.step).label };
+          }),
+          bestCourseLabel: bestCourseMeta.label,
+          bestCourseDepth: bestCourseMeta.depth,
+          avgRawScore: avgRawScore,
+          masteryScore: avgWeightedMastery,
+          killerPct: killerPct,
+          killerQ: killerQ,
+          killerFull: killerFull,
+          midPct: midPct,
+          midQ: midQ,
+          basicPct: basicPct,
+          basicQ: basicQ,
+          testedCore: testedCore,
+          strongCore: strongCore,
+          gpi: gpi,
+          level: level,
+          potentialLevel: potentialLevel,
+          confidence: confidence,
+          curTierTitle: curTierObj.title,
+          summaryLine: summaryLine,
+          coreDomains: coreDomains,
+          modernDom: modernDom,
+          strongUnits: strongUnits,
+          weakUnits: weakUnits,
+          schoolRows: schoolRows,
+          prescription: rxParts.join(" / ")
+        };
+      }
+
+      function buildTeacherGiftedReadinessHtml_(ex, stu, isBatchPrint) {
+        if (isBatchPrint) return "";
+        const diag = evaluateGiftedPhysicsReadiness_(ex, stu);
+        lastTrGiftedDiag_ = diag;
+
+        if (!diag.hasData) {
+          return "<div class=\"tr-gifted-panel no-print\" id=\"trGiftedPanel\">" +
+            "<div class=\"tr-gp-head\">" +
+              "<div class=\"tr-gp-head-l\">" +
+                "<span class=\"tr-gp-title\">영재학교 물리 기출 풀이 역량 진단</span>" +
+                "<span class=\"tr-gp-private-pill\">교사 전용 · 인쇄 제외</span>" +
+              "</div>" +
+              "<span class=\"tr-gp-evidence\">누적 응시 기록 없음</span>" +
+            "</div>" +
+            "<div style=\"padding:12px 15px; font-size:12px; color:var(--gp-ink-3);\">아직 누적된 시험 응시 기록이 없어 영재학교 기출 풀이 수준을 산출할 수 없습니다. 점수가 입력되면 자동 분석됩니다.</div>" +
+          "</div>";
+        }
+
+        const ladderHtml = GIFTED_SCHOOL_TIERS_.map(function(t) {
+          let cls = "tr-gp-step";
+          if (t.level < diag.level) cls += " is-done";
+          else if (t.level === diag.level) cls += " is-current";
+          else if (t.level <= diag.potentialLevel) cls += " is-potential";
+          return "<div class=\"" + cls + "\" title=\"" + escHtml_(t.title) + "\">" +
+            "<div class=\"tr-gp-step-bar\"></div>" +
+            "<span class=\"tr-gp-step-lv\">Lv." + t.level + "</span>" +
+            "<span class=\"tr-gp-step-nm\">" + escHtml_(t.short) + "</span>" +
+          "</div>";
+        }).join("");
+
+        const killerValTxt = diag.killerPct !== null ? (diag.killerPct + "%") : "미출제";
+        const killerSubTxt = diag.killerQ > 0 ? ("정답률 ≤45% · " + diag.killerFull + "/" + diag.killerQ + "문항 만점") : "고난도 변별 문항 아직 없음";
+        const domSubTxt = diag.weakUnits.length
+          ? ("보완: " + diag.weakUnits[0].name + " " + diag.weakUnits[0].pct + "%")
+          : (diag.strongUnits.length ? ("강점: " + diag.strongUnits[0].name + " " + diag.strongUnits[0].pct + "%") : "영역 누적 집계 중");
+
+        const schoolListHtml = diag.schoolRows.slice().reverse().map(function(r) {
+          const rowCls = "tr-gp-school-row" + (r.status === "ok" ? " is-reached" : "") + (r.isCurrent ? " is-target" : "");
+          return "<div class=\"" + rowCls + "\">" +
+            "<span class=\"tr-gp-status-pill st-" + r.status + "\">" + escHtml_(r.statusLabel) + "</span>" +
+            "<div>" +
+              "<div class=\"tr-gp-sch-name\">" + escHtml_(r.title) + (r.isCurrent ? " · 현재 도달" : "") + "</div>" +
+              "<div class=\"tr-gp-sch-ref\">기출 기준: " + escHtml_(r.ref) + "</div>" +
+              "<div class=\"tr-gp-sch-fit\">" + escHtml_(r.fitMsg) + "</div>" +
+            "</div>" +
+          "</div>";
+        }).join("");
+
+        const allDoms = diag.coreDomains.slice();
+        if (diag.modernDom && diag.modernDom.qCount > 0) allDoms.push(diag.modernDom);
+        const domBarsHtml = allDoms.map(function(d) {
+          const hasQ = d.qCount > 0;
+          const isAlert = hasQ && d.pct < 55;
+          return "<div class=\"tr-gp-dom-row\">" +
+            "<div class=\"tr-gp-dom-top\">" +
+              "<span class=\"tr-gp-dom-nm\">" + escHtml_(d.label) + "</span>" +
+              "<span class=\"tr-gp-dom-val" + (isAlert ? " is-alert" : (hasQ ? "" : " is-none")) + "\">" +
+                (hasQ ? (d.pct + "% (" + d.qCount + "문항)") : "미검증") +
+              "</span>" +
+            "</div>" +
+            "<div class=\"tr-gp-bar-track\"><i class=\"tr-gp-bar-fill" + (isAlert ? " is-alert" : "") + "\" style=\"width:" + (hasQ ? Math.max(4, d.pct) : 0) + "%;\"></i></div>" +
+          "</div>";
+        }).join("");
+
+        const examChipsHtml = diag.historySummaries.map(function(h) {
+          return "<span class=\"tr-gp-exam-chip\">" + escHtml_(h.name + " · " + h.score100 + "점") + "</span>";
+        }).join("");
+
+        return "<div class=\"tr-gifted-panel no-print" + (trGiftedDetailOpen_ ? " is-open" : "") + "\" id=\"trGiftedPanel\">" +
+          "<div class=\"tr-gp-head\">" +
+            "<div class=\"tr-gp-head-l\">" +
+              "<span class=\"tr-gp-title\">영재학교 물리 기출 풀이 역량 진단</span>" +
+              "<span class=\"tr-gp-private-pill\">교사 전용 · 학부모 미공개</span>" +
+              "<span class=\"tr-gp-evidence\">누적 " + diag.examCount + "회 · " + diag.totalQ + "문항 · 신뢰도 " + escHtml_(diag.confidence) + "</span>" +
+            "</div>" +
+            "<div class=\"tr-gp-head-r\">" +
+              "<button type=\"button\" class=\"tr-gp-mini-btn\" onclick=\"copyTrGiftedMemo_()\">상담 메모 복사</button>" +
+            "</div>" +
+          "</div>" +
+
+          "<div class=\"tr-gp-verdict-row\">" +
+            "<div class=\"tr-gp-verdict-main\">" +
+              "<div class=\"tr-gp-verdict-kicker\">" +
+                "<span>현재 물리 기출 풀이 가능 수준</span>" +
+                "<span class=\"tr-gp-gpi-chip\">GPI " + diag.gpi.toFixed(1) + " / 100</span>" +
+                (diag.potentialLevel > diag.level ? ("<span class=\"tr-gp-pot-chip\">이수 단원 잠재력 Lv." + diag.potentialLevel + "</span>") : "") +
+              "</div>" +
+              "<div class=\"tr-gp-school-hero\">" + escHtml_(diag.curTierTitle) + "</div>" +
+              "<div class=\"tr-gp-verdict-desc\">" + escHtml_(diag.summaryLine) + "</div>" +
+            "</div>" +
+            "<div class=\"tr-gp-ladder\" aria-label=\"5단계 영재학교 도달 사다리\">" + ladderHtml + "</div>" +
+          "</div>" +
+
+          "<div class=\"tr-gp-metrics\">" +
+            "<div class=\"tr-gp-mcell\">" +
+              "<span class=\"tr-gp-mlbl\">01 이수 과정 깊이</span>" +
+              "<span class=\"tr-gp-mval\">" + escHtml_(diag.bestCourseLabel) + "</span>" +
+              "<span class=\"tr-gp-msub\">과정 가중치 " + diag.bestCourseDepth + " / 100</span>" +
+            "</div>" +
+            "<div class=\"tr-gp-mcell\">" +
+              "<span class=\"tr-gp-mlbl\">02 누적 성취도</span>" +
+              "<span class=\"tr-gp-mval\">" + diag.avgRawScore.toFixed(1) + "점</span>" +
+              "<span class=\"tr-gp-msub\">난이도 보정 " + diag.masteryScore.toFixed(1) + "점</span>" +
+            "</div>" +
+            "<div class=\"tr-gp-mcell\">" +
+              "<span class=\"tr-gp-mlbl\">03 고난도 돌파력</span>" +
+              "<span class=\"tr-gp-mval" + (diag.killerPct !== null && diag.killerPct < 45 ? " is-alert" : "") + "\">" + escHtml_(killerValTxt) + "</span>" +
+              "<span class=\"tr-gp-msub\">" + escHtml_(killerSubTxt) + "</span>" +
+            "</div>" +
+            "<div class=\"tr-gp-mcell\">" +
+              "<span class=\"tr-gp-mlbl\">04 검증 핵심 영역</span>" +
+              "<span class=\"tr-gp-mval\">" + diag.testedCore + " / 4영역</span>" +
+              "<span class=\"tr-gp-msub\">" + escHtml_(domSubTxt) + "</span>" +
+            "</div>" +
+          "</div>" +
+
+          "<button type=\"button\" class=\"tr-gp-toggle-bar\" onclick=\"toggleTrGiftedDetail_()\">" +
+            "<span>학교별 영재고 기출 풀이 가능 매트릭스 · 영역별 누적 근거</span>" +
+            "<span id=\"trGpToggleLbl\">" + (trGiftedDetailOpen_ ? "상세 접기 ▴" : "상세 펼치기 ▾") + "</span>" +
+          "</button>" +
+
+          "<div class=\"tr-gp-detail\">" +
+            "<div>" +
+              "<div class=\"tr-gp-sec-title\"><span>학교군별 물리 기출 풀이 가능 판정</span><span class=\"tr-gp-sec-hint\">2018~2026 전국 영재학교·과학고 기출 DNA 기준</span></div>" +
+              "<div class=\"tr-gp-school-list\">" + schoolListHtml + "</div>" +
+            "</div>" +
+
+            "<div class=\"tr-gp-split\">" +
+              "<div class=\"tr-gp-box\">" +
+                "<div class=\"tr-gp-sec-title\"><span>핵심 영역별 누적 숙달도</span><span class=\"tr-gp-sec-hint\">전체 응시 문항 합산</span></div>" +
+                "<div class=\"tr-gp-dom-list\">" + domBarsHtml + "</div>" +
+              "</div>" +
+              "<div class=\"tr-gp-box\">" +
+                "<div class=\"tr-gp-sec-title\"><span>난이도 구간별 정답률</span><span class=\"tr-gp-sec-hint\">변별력 분석</span></div>" +
+                "<div class=\"tr-gp-diff-list\">" +
+                  "<div class=\"tr-gp-diff-item\"><span class=\"tr-gp-diff-lbl\">기본 문항 (정답률 70%+)</span><span class=\"tr-gp-diff-val\">" + (diag.basicPct !== null ? (diag.basicPct + "% (" + diag.basicQ + "문항)") : "-") + "</span></div>" +
+                  "<div class=\"tr-gp-diff-item\"><span class=\"tr-gp-diff-lbl\">중난도 문항 (46~69%)</span><span class=\"tr-gp-diff-val\">" + (diag.midPct !== null ? (diag.midPct + "% (" + diag.midQ + "문항)") : "-") + "</span></div>" +
+                  "<div class=\"tr-gp-diff-item\"><span class=\"tr-gp-diff-lbl\">고난도 · 킬러 (≤45%)</span><span class=\"tr-gp-diff-val\">" + (diag.killerPct !== null ? (diag.killerPct + "% (" + diag.killerQ + "문항)") : "-") + "</span></div>" +
+                "</div>" +
+              "</div>" +
+            "</div>" +
+
+            "<div class=\"tr-gp-rx-box\">" +
+              "<div><strong>교사 지도 처방:</strong> " + escHtml_(diag.prescription) + "</div>" +
+              "<div class=\"tr-gp-exam-chips\">" + examChipsHtml + "</div>" +
+            "</div>" +
+          "</div>" +
+        "</div>";
+      }
+
+      function toggleTrGiftedDetail_() {
+        const panel = document.getElementById("trGiftedPanel");
+        const lbl = document.getElementById("trGpToggleLbl");
+        if (!panel) return;
+        trGiftedDetailOpen_ = !panel.classList.contains("is-open");
+        panel.classList.toggle("is-open", trGiftedDetailOpen_);
+        if (lbl) lbl.textContent = trGiftedDetailOpen_ ? "상세 접기 ▴" : "상세 펼치기 ▾";
+      }
+
+      function copyTrGiftedMemo_() {
+        const d = lastTrGiftedDiag_;
+        if (!d || !d.hasData) return;
+        const domLine = d.coreDomains.map(function(x) {
+          return x.label + " " + (x.qCount > 0 ? (x.pct + "%") : "미검증");
+        }).join(" · ");
+        const text = [
+          "[교사 상담 메모 · 영재학교 물리 기출 역량 진단] " + d.studentName + (d.school ? (" (" + d.school + ")") : ""),
+          "- 현재 풀이 가능 수준: " + d.curTierTitle + " (GPI " + d.gpi.toFixed(1) + "/100 · 신뢰도 " + d.confidence + ")",
+          "- 분석 근거: 누적 " + d.examCount + "회 / " + d.totalQ + "문항 · 최고 과정 " + d.bestCourseLabel + " · 고난도 돌파 " + (d.killerPct !== null ? (d.killerPct + "%") : "미출제"),
+          "- 영역 숙달도: " + domLine,
+          "- 지도 처방: " + d.prescription
+        ].join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function() {
+            if (window.__SCI_UI__ && window.__SCI_UI__.showToast) window.__SCI_UI__.showToast("영재학교 역량 상담 메모가 복사되었습니다.");
+            else alert("상담 메모가 클립보드에 복사되었습니다.");
+          }).catch(function() { prompt("아래 상담 메모를 복사하세요:", text); });
+        } else {
+          prompt("아래 상담 메모를 복사하세요:", text);
+        }
       }
 
       // === 담당 선생님 총평 편집 · 자동 저장 · 초안 생성 + 진급 판정 연동 엔진 ===
