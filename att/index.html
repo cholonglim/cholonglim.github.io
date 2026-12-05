@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205081813"></script>
+    <script src="/sci-edge-shim.js?v=20261205082658"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -355,7 +355,7 @@
         .att-hero-title { font-size: 21px; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205081813">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205082658">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -515,7 +515,7 @@
 
     <script>
       const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"학부모 · 학생 전용 성적 · 출석 · 보강 영상 조회","initialPwHint":"최초 로그인 비밀번호는 ERP ID(숫자)와 동일합니다.","passCutScore":70} || {};
-      const BASE_URL = "/router.html" || "";
+      const BASE_URL = "/teacher/" || "";
       let appConfig = Object.assign({ centerName: "임초롱Tr. 물리", reportSubtitle: "과학 성적표" }, SSR_CONFIG);
 
       const TEACHER_AUTH_LS_KEY_ = "sci_teacher_auth_v1";
@@ -550,7 +550,7 @@
           ["navManage", "?mode=manage", "/manage/"],
           ["navInput", "?mode=input", "/input/"],
           ["navTestbank", "?mode=testbank", "/bank/"],
-          ["navParent", "?preview=1", "/?preview=1"]
+          ["navParent", "?mode=preview", "/teacher/preview/"]
         ].forEach(function(it) {
           const el = document.getElementById(it[0]);
           if (!el) return;

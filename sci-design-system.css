@@ -574,7 +574,7 @@
     transition: background-color 0.12s ease;
   }
 
-  /* 8. Problem Bank Studio (/bank/) — Linear × Apple Precision Polish */
+  /* 8. Studio Precision Polish */
   body #panelTestbank {
     background: var(--sci-surface);
     padding: 16px 18px 24px;
@@ -1628,7 +1628,7 @@
     display: none !important;
   }
 
-  /* /teacher/ — 이중 흰 박스 제거 후 Apple.co.kr 플로팅 Bento 스튜디오 */
+  /* 플로팅 Bento 스튜디오 레이아웃 */
   body.has-sci-global-bar .report-container {
     background: transparent;
     border: none;
@@ -1933,7 +1933,7 @@
     --ct-track-box-bd: rgba(255, 255, 255, 0.10);
   }
 
-  /* 나머지 5개 선생님 페이지 (/pivot/, /att/, /manage/, /input/, /bank/) 로컬 헤더 & Bento 카드 통일 */
+  /* 통합 스튜디오 헤더 & Bento 카드 스타일 */
   body.has-sci-global-bar .header-box {
     background: var(--sci-surface);
     border: 1px solid var(--sci-hairline);

@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205081813";
+  var BUILD_TAG = "20261205082658";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -17,6 +17,7 @@
   var ROUTE_MAP = {
     "": "/", "parent": "/", "학부모": "/",
     "teacher": "/teacher/", "선생님": "/teacher/", "조회": "/teacher/",
+    "preview": "/teacher/preview/", "미리보기": "/teacher/preview/",
     "pivot": "/pivot/", "피벗": "/pivot/",
     "att": "/att/", "attendance": "/att/", "출석부": "/att/",
     "manage": "/manage/", "반관리": "/manage/",
@@ -288,7 +289,10 @@
       if (!pw) return;
       var p = (window.location.pathname || "/").toLowerCase();
       var jobs = [];
-      if (p.indexOf("/teacher") === 0 || p.indexOf("/pivot") === 0 || p.indexOf("/input") === 0) {
+      if (p.indexOf("/teacher/preview") === 0) {
+        var sp2 = new URLSearchParams(window.location.search || "");
+        jobs.push(["getScienceParentPreviewForTeacher", [pw, sp2.get("erp") || ""]]);
+      } else if (p.indexOf("/teacher") === 0 || p.indexOf("/pivot") === 0 || p.indexOf("/input") === 0) {
         jobs.push(["getScienceTeacherBundle", [pw, false]]);
       } else if (p.indexOf("/att") === 0) {
         jobs.push(["getScienceAttendanceBundle", [pw]]);
@@ -297,11 +301,6 @@
       } else if (p.indexOf("/bank") === 0) {
         jobs.push(["getScienceCustomBank", [pw]]);
         jobs.push(["getScienceTeacherBundle", [pw, false]]);
-      } else {
-        var sp2 = new URLSearchParams(window.location.search || "");
-        if (sp2.get("preview") === "1") {
-          jobs.push(["getScienceParentPreviewForTeacher", [pw, sp2.get("erp") || ""]]);
-        }
       }
       jobs.forEach(function (j) {
         var k = makeSwrKey(j[0], j[1]);
@@ -317,7 +316,7 @@
   })();
 
   // 내부 탭 이동(CMS_SCI_SHELL_NAV) 수신 시 동일 출처 + 허용 내부 경로만 전환 (오픈 리다이렉트 원천 차단)
-  var SAFE_NAV_RE = /^\/(?:(?:teacher|pivot|att|manage|input|bank)\/?)?(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]*)?$/;
+  var SAFE_NAV_RE = /^\/(?:(?:teacher(?:\/preview)?|pivot|att|manage|input|bank)\/?)?(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]*)?$/;
   window.addEventListener("message", function (ev) {
     if (ev.origin !== window.location.origin) return;
     var d = ev && ev.data;
@@ -434,19 +433,23 @@
 
   function isParentPortalPath_() {
     var p = (window.location.pathname || "/").toLowerCase();
-    return p === "/" || p === "/index.html" || p === "/router.html";
+    return p === "/" || p === "/index.html";
+  }
+
+  function isTeacherPreviewPath_() {
+    var p = (window.location.pathname || "/").toLowerCase();
+    return p.indexOf("/teacher/preview") === 0;
   }
 
   function getNavItems_() {
     return [
-      { id: "parent", title: "학부모 · 학생 포털", sub: "성적표 · 출석부 · 12주 로드맵", href: "/", key: "1" },
-      { id: "teacher", title: "학생별 성적조회", sub: "개별 리포트 · 총평 · 일괄 인쇄", href: "/teacher/", key: "2" },
-      { id: "att", title: "출석부 · 보강영상", sub: "출결 체크 · 보강 링크 등록", href: "/att/", key: "3" },
-      { id: "pivot", title: "피벗 · 문항분석", sub: "반/시험 통계 · 엑셀 내보내기", href: "/pivot/", key: "4" },
-      { id: "manage", title: "반 · 학생 관리", sub: "반 배정 · 분기 진급 · 마스터", href: "/manage/", key: "5" },
-      { id: "input", title: "성적 입력 · 설정", sub: "점수 입력 · 과목 · 센터 설정", href: "/input/", key: "6" },
-      { id: "bank", title: "테스트 · 문제은행", sub: "기출 문제은행 · 시험지 출제", href: "/bank/", key: "7" },
-      { id: "preview", title: "학부모 화면 미리보기", sub: "선생님 권한 학생별 화면 점검", href: "/?preview=1", key: "P" }
+      { id: "teacher", title: "학생별 성적조회", sub: "개별 리포트 · 총평 · 일괄 인쇄", href: "/teacher/", key: "1" },
+      { id: "att", title: "출석부 · 보강영상", sub: "출결 체크 · 보강 링크 등록", href: "/att/", key: "2" },
+      { id: "pivot", title: "피벗 · 문항분석", sub: "반/시험 통계 · 엑셀 내보내기", href: "/pivot/", key: "3" },
+      { id: "manage", title: "반 · 학생 관리", sub: "반 배정 · 분기 진급 · 마스터", href: "/manage/", key: "4" },
+      { id: "input", title: "성적 입력 · 설정", sub: "점수 입력 · 과목 · 센터 설정", href: "/input/", key: "5" },
+      { id: "bank", title: "테스트 · 문제은행", sub: "기출 문제은행 · 시험지 출제", href: "/bank/", key: "6" },
+      { id: "preview", title: "학부모 화면 미리보기", sub: "선생님 권한 학생별 화면 점검", href: "/teacher/preview/", key: "P" }
     ];
   }
 
@@ -590,7 +593,7 @@
             '<div><div class="sci-set-lbl">빠른 메뉴 검색 열기</div><div class="sci-set-desc">단축키 Ctrl+K / ⌘K 로 언제든 이동</div></div>' +
             '<span class="sci-set-chev">' + svgChev + '</span>' +
           '</button>' +
-          '<a class="sci-set-row is-btn" href="/?preview=1">' +
+          '<a class="sci-set-row is-btn" href="/teacher/preview/">' +
             '<div><div class="sci-set-lbl">학부모 화면 미리보기</div><div class="sci-set-desc">학생별 성적표·출석부 모바일 시뮬레이터</div></div>' +
             '<span class="sci-set-chev">' + svgChev + '</span>' +
           '</a>' +
@@ -883,7 +886,7 @@
   }
 
   function mountTeacherGlobalBar_() {
-    if (isParentPortalPath_() || !document.body || document.getElementById("sciGlobalBar")) return;
+    if (isParentPortalPath_() || isTeacherPreviewPath_() || !document.body || document.getElementById("sciGlobalBar")) return;
     var activeId = detectActiveTeacherSeg_();
     var bar = document.createElement("header");
     bar.id = "sciGlobalBar";
@@ -984,7 +987,7 @@
       ["navManage", "/manage/", "getScienceManageInit"],
       ["navInput", "/input/", "getScienceTeacherBundle"],
       ["navTestbank", "/bank/", "getScienceCustomBank"],
-      ["navParent", "/?preview=1", ""]
+      ["navParent", "/teacher/preview/", ""]
     ];
     navMap.forEach(function (it) {
       var el = document.getElementById(it[0]);
