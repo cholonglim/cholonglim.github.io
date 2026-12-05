@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205171502"></script>
+    <script src="/sci-edge-shim.js?v=20261205173416"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -219,7 +219,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205171502">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205173416">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -659,12 +659,80 @@
     line-height: 1.68; color: #0f172a; text-align: left;
   }
   .tb-exam-hd {
-    border: 2px solid #0f172a; border-radius: 4px; padding: 13px 16px 10px; margin-bottom: 14px;
+    border: 2px solid #0f172a; border-radius: 4px; padding: 12px 15px 10px; margin-bottom: 14px;
+    position: relative;
   }
   .tb-exam-hd-top {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
     border-bottom: 1.5px solid #0f172a; padding-bottom: 8px; margin-bottom: 8px;
   }
+  .tb-exam-hd-right {
+    display: flex; align-items: stretch; gap: 8px; flex-shrink: 0;
+  }
+  .tb-stu-meta-tbl {
+    border-collapse: collapse; font-size: 11px; color: #0f172a; background: #ffffff;
+  }
+  .tb-stu-meta-tbl th, .tb-stu-meta-tbl td {
+    border: 1.2px solid #0f172a; padding: 3px 7px; white-space: nowrap;
+  }
+  .tb-stu-meta-tbl th {
+    background: #f1f5f9; font-weight: 800; color: #334155; text-align: center;
+  }
+  .tb-stu-meta-tbl td {
+    font-weight: 700; min-width: 68px; text-align: center;
+  }
+  .tb-stu-meta-tbl td.stu-name-cell {
+    font-size: 13.5px; font-weight: 900; color: #09090b; min-width: 78px;
+  }
+  .tb-qr-wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1.5px solid #0f172a; border-radius: 4px; padding: 3px; background: #ffffff;
+    width: 76px; flex-shrink: 0;
+  }
+  .tb-qr-box { width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; }
+  .tb-qr-box svg { width: 68px; height: 68px; display: block; }
+  .tb-qr-cap { font-size: 8.5px; font-weight: 800; color: #334155; margin-top: 1px; letter-spacing: -0.02em; }
+  .tb-fiducial {
+    position: absolute; width: 7px; height: 7px; border: 2px solid #0f172a; pointer-events: none;
+  }
+  .tb-fiducial.tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+  .tb-fiducial.tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+  .tb-fiducial.bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+  .tb-fiducial.br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+  /* 학생별 QR 시험지 일괄 인쇄 모달 */
+  .tb-qr-modal-back {
+    display: none; position: fixed; inset: 0; z-index: 9650;
+    background: rgba(9, 9, 11, 0.56); backdrop-filter: blur(2px);
+    align-items: center; justify-content: center; padding: 18px;
+  }
+  .tb-qr-modal-back.open { display: flex; }
+  .tb-qr-modal-box {
+    width: min(680px, 100%); max-height: 90vh; overflow-y: auto;
+    background: #ffffff; border: 1px solid #d4d4d8; border-radius: 14px;
+    padding: 18px 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    display: flex; flex-direction: column; gap: 12px; text-align: left;
+  }
+  .tb-qr-modal-hd {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding-bottom: 10px; border-bottom: 1px solid #e4e4e7;
+  }
+  .tb-qr-modal-hd h3 { margin: 0; font-size: 16px; font-weight: 900; color: #09090b; }
+  .tb-qr-stu-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 7px;
+    max-height: 250px; overflow-y: auto; padding: 10px; border-radius: 9px;
+    background: #fafafa; border: 1px solid #e4e4e7;
+  }
+  .tb-qr-stu-chip {
+    display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-radius: 7px;
+    border: 1px solid #d4d4d8; background: #ffffff; cursor: pointer; font-size: 12px; font-weight: 700; color: #18181b;
+  }
+  .tb-qr-stu-chip:has(input:checked) { border-color: #18181b; background: #f4f4f5; }
+  .tb-qr-stu-chip input { width: 14px; height: 14px; accent-color: #18181b; cursor: pointer; flex-shrink: 0; }
+  .tb-qr-stu-sub { font-size: 10.5px; color: #71717a; font-weight: 600; display: block; }
+  #tbQrBatchPrintStage { display: none; }
+  .tb-qr-sheet-wrap { page-break-after: always; break-after: page; }
+  .tb-qr-sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
   .tb-exam-kicker { font-size: 10.8px; font-weight: 800; color: #475569; letter-spacing: 0.03em; }
   .tb-exam-h2 { font-size: 18px; font-weight: 900; margin: 2px 0 0; color: #0f172a; }
   .tb-score-box {
@@ -795,6 +863,19 @@
     body.tb-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; }
     body.tb-printing .tb-subq { break-inside: avoid; page-break-inside: avoid; }
     body.tb-printing .tb-ans-space { break-inside: avoid; page-break-inside: avoid; }
+
+    body.tb-qr-batch-printing { background: #ffffff !important; padding: 0 !important; display: block !important; }
+    body.tb-qr-batch-printing > *:not(#tbQrBatchPrintStage) { display: none !important; }
+    body.tb-qr-batch-printing .shell,
+    body.tb-qr-batch-printing #panelTestbank > *:not(#tbQrBatchPrintStage) { display: none !important; }
+    body.tb-qr-batch-printing #tbQrBatchPrintStage { display: block !important; width: 100% !important; }
+    body.tb-qr-batch-printing .tb-paper-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    body.tb-qr-batch-printing .tb-no-print { display: none !important; }
+    body.tb-qr-batch-printing .tb-prob-block { break-inside: auto; page-break-inside: auto; }
+    body.tb-qr-batch-printing .tb-prob-head { break-after: avoid; page-break-after: avoid; }
+    body.tb-qr-batch-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; }
+    body.tb-qr-batch-printing .tb-subq { break-inside: avoid; page-break-inside: avoid; }
+    body.tb-qr-batch-printing .tb-ans-space { break-inside: avoid; page-break-inside: avoid; }
   }
 </style>
 
@@ -825,6 +906,7 @@
       <button type="button" class="tb-btn tb-btn-indigo" onclick="openTbIngestModal()" title="시중교재 PDF · HWPX · 이미지를 브릿지 AI로 추출·검수해 문제은행에 영구 등록">📥 교재 PDF·HWPX 등록</button>
       <button type="button" class="tb-btn" id="tbSettingsToggleBtn" onclick="tbToggleSettingsPop(event)">⚙ 시험지 설정</button>
       <button type="button" class="tb-btn tb-btn-emerald" onclick="tbSendToScoreBuilder()" title="선택한 문항을 [2. 새 과목·시험 만들기]에 자동 입력">🚀 ERP 시험 생성</button>
+      <button type="button" class="tb-btn" style="background:#18181b; color:#ffffff; border-color:#18181b;" onclick="tbOpenQrPrintModal()" title="반 학생별 이름과 자동채점 QR 코드가 인쇄된 맞춤 시험지 일괄 출력">🏷️ 학생별 QR 인쇄</button>
       <button type="button" class="tb-btn tb-btn-primary" onclick="tbPrintActiveSheet()">🖨 인쇄 / PDF</button>
 
       <!-- 접이식 시험지 설정 팝오버 -->
@@ -999,6 +1081,71 @@
 </div>
 
 <div class="tb-toast" id="tbToastBox"></div>
+
+<!-- 학생별 QR · 이름 탑재 시험지 일괄 인쇄 모달 -->
+<div class="tb-qr-modal-back tb-no-print" id="tbQrPrintModal" onclick="if(event.target===this) tbCloseQrPrintModal()">
+  <div class="tb-qr-modal-box">
+    <div class="tb-qr-modal-hd">
+      <div>
+        <h3>🏷️ 학생별 QR · 이름 탑재 시험지 일괄 인쇄</h3>
+        <div style="font-size:12px; color:#52525b; margin-top:3px;">각 학생 시험지 우상단에 <strong>이름 · 소속반 · ERP · 고대비 QR 코드</strong>가 인쇄되어, C:\SCAN 스캔 시 해당 학생 성적이 자동 입력됩니다.</div>
+      </div>
+      <button type="button" class="tb-mini-btn" onclick="tbCloseQrPrintModal()">✕</button>
+    </div>
+
+    <div class="tb-pop-grid">
+      <div class="tb-field full">
+        <label for="tbQrExamMatchSel">QR 연동 성적 시트 (스캔 시 자동 입력될 시험명)</label>
+        <select id="tbQrExamMatchSel" class="tb-select" onchange="tbOnQrExamSelChange_()">
+          <option value="__TITLE__">현재 시험지 제목 사용</option>
+        </select>
+        <div id="tbQrExamPreviewNote" style="font-size:11px; color:#52525b; font-weight:700; margin-top:3px;"></div>
+      </div>
+      <div class="tb-field">
+        <label for="tbQrClassSel">출력 대상 반 선택</label>
+        <select id="tbQrClassSel" class="tb-select" onchange="tbRenderQrStudentGrid_()">
+          <option value="__ALL__">전체 반 학생</option>
+        </select>
+      </div>
+      <div class="tb-field">
+        <label for="tbQrBlankCount">예비 빈칸 QR 시험지 (신규·보강용)</label>
+        <select id="tbQrBlankCount" class="tb-select" onchange="tbUpdateQrPrintBtnLabel_()">
+          <option value="0" selected>0부 (선택 학생만 출력)</option>
+          <option value="1">1부 추가</option>
+          <option value="2">2부 추가</option>
+          <option value="3">3부 추가</option>
+          <option value="5">5부 추가</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:800; color:#18181b;" id="tbQrStuCountLbl">학생 명단 (0명 선택)</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbToggleAllQrStudents_(true)">전체 선택</button>
+          <button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbToggleAllQrStudents_(false)">선택 해제</button>
+        </div>
+      </div>
+      <div class="tb-qr-stu-grid" id="tbQrStuGrid">
+        <div style="font-size:12px; color:#71717a; padding:12px;">반 명단을 불러오는 중입니다...</div>
+      </div>
+    </div>
+
+    <label style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#27272a; cursor:pointer;">
+      <input type="checkbox" id="tbQrIncludeTeacherKey" style="width:15px; height:15px; accent-color:#18181b;">
+      <span>맨 마지막 장에 교사용 5단 해설지 1부 함께 인쇄</span>
+    </label>
+
+    <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid #e4e4e7;">
+      <button type="button" class="tb-btn" onclick="tbCloseQrPrintModal()">닫기</button>
+      <button type="button" class="tb-btn tb-btn-primary" id="tbQrRunPrintBtn" style="background:#18181b; border-color:#18181b;" onclick="tbRunBatchQrPrint()">🖨 학생별 QR 시험지 인쇄 / PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- 학생별 QR 일괄 인쇄 전용 숨김 스테이지 -->
+<div id="tbQrBatchPrintStage"></div>
 
 <script>
   let tbSeedBankData = null;
@@ -2441,152 +2588,9 @@
     });
 
     if (tbViewTab === "student") {
-      let bodyHtml = "";
-      tbSelection.forEach(function(sel, idx) {
-        const it = tbGetItem_(sel.id);
-        if (!it) return;
-        const subPts = tbComputeSubPts_(it, sel.pts);
-        const subSummary = it.subQuestions.map(function(sq, i) { return sq.label + " " + subPts[i] + "점"; }).join(", ");
-        const subHtml = it.subQuestions.map(function(sq, i) {
-          const autoPx = tbComputeAnsSpacePx_(it, sq, subPts[i], layoutMode);
-          const ansBoxHtml = layoutMode === "compact" ? "" : tbBuildAnsSpaceHtml_(it.id + "|" + i, autoPx);
-          return '<div class="tb-subq">' +
-            '<strong>' + tbEsc_(sq.label) + '</strong> <strong style="color:#1d4ed8;">[' + subPts[i] + '점]</strong> ' +
-            '<span>' + tbRenderMd_(sq.prompt) + '</span>' +
-            ansBoxHtml +
-          "</div>";
-        }).join("");
-
-        const safeDiagImg = tbSanitizeImgSrc_(it.diagramImg);
-        const safeDiagSvg = tbSanitizeSvg_(it.diagramSvg);
-        const figBlockHtml = safeDiagImg
-          ? ('<div class="tb-diagram-inside"><img src="' + safeDiagImg + '" alt="문제 그림"></div>')
-          : (safeDiagSvg ? ('<div class="tb-diagram-inside">' + safeDiagSvg + "</div>") : "");
-
-        const showSrcOnStu = !!(document.getElementById("tbShowSourceOnStudent") && document.getElementById("tbShowSourceOnStudent").checked);
-        const stuSrcTag = (showSrcOnStu && (it.historyTag || it.eraYear || it.sourceBook))
-          ? (' <span style="font-size:11px; font-weight:700; color:#475569;">[' + tbEsc_(it.eraYear || it.sourceBook || it.historyTag) + ']</span>')
-          : "";
-
-        // 원본 PDF 고해상도 크롭 기출 문항(isImageCard)은 원본 시험지 이미지 그대로 초선명 인쇄!
-        if (it.isImageCard && safeDiagImg) {
-          bodyHtml += '<article class="tb-prob-block">' +
-            '<div class="tb-prob-head">' +
-              '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
-              '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
-                '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 원본 문항을 LaTeX·벡터SVG·상세해설로 변환 및 수정">🛡️ AI 검수·수정</button>' +
-                '<div class="tb-prob-pts">총 ' + sel.pts + "점</div>" +
-              '</div>' +
-            "</div>" +
-            '<div style="padding:4px 0;"><img class="tb-orig-card-img" src="' + safeDiagImg + '" alt="기출 원본 문항"></div>' +
-            (layoutMode === "compact" ? "" : tbBuildAnsSpaceHtml_(it.id + "|img", tbComputeAnsSpacePx_(it, (it.subQuestions && it.subQuestions[0]) || null, sel.pts, layoutMode))) +
-          "</article>";
-        } else {
-          // [제시문] 라벨 없이 통합 박스(.tb-passage-box) 안에 본문 + 그림(SVG/원본크롭) 일체형 배치!
-          bodyHtml += '<article class="tb-prob-block">' +
-            '<div class="tb-prob-head">' +
-              '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
-              '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
-                '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">🛡️ AI 검수·수정</button>' +
-                '<div class="tb-prob-pts">총 ' + sel.pts + "점 (" + tbEsc_(subSummary) + ")</div>" +
-              '</div>' +
-            "</div>" +
-            '<div class="tb-passage-box">' +
-              '<div class="tb-passage-text">' + tbRenderMd_(it.context) + "</div>" +
-              figBlockHtml +
-            "</div>" +
-            subHtml +
-          "</article>";
-        }
-      });
-
-      container.innerHTML =
-        '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
-          '<div class="tb-exam-hd">' +
-            '<div class="tb-exam-hd-top">' +
-              '<div>' +
-                '<div class="tb-exam-kicker">' + tbEsc_(appConfig.centerName || "CMS 영재관") + " · " + tbEsc_(tbBankData.course) + " · 영재학교 2단계 탐구형</div>" +
-                '<h2 class="tb-exam-h2">' + tbEsc_(title) + "</h2>" +
-              "</div>" +
-              '<div class="tb-score-box">' +
-                '<div style="font-size:10px; font-weight:700; color:#475569;">득점 / 만점</div>' +
-                '<div style="font-size:14.5px; font-weight:900; margin-top:2px;">____ / ' + totalPts + "</div>" +
-              "</div>" +
-            "</div>" +
-            '<div class="tb-exam-info">' +
-              '<div>영역: ' + tbEsc_(uniqueScope.join(" · ")) + "</div>" +
-              '<div>일시: ' + tbEsc_(dateStr) + " (" + tbEsc_(timeMin) + "분)</div>" +
-              '<div>이름: ___________ (학교: _______)</div>' +
-            "</div>" +
-          "</div>" +
-          '<div class="tb-notice"><strong>[응시 안내]</strong> 주어진 글과 그림을 차근차근 읽고, 답을 구한 이유·방향·단위를 알기 쉽게 적어 보시오. 따로 말이 없으면 공기의 방해나 바깥으로 새어 나가는 손실은 생각하지 않습니다.</div>' +
-          bodyHtml +
-        "</div>";
+      container.innerHTML = tbBuildStudentSheetHtml_(null, "");
     } else if (tbViewTab === "teacher") {
-      let solsHtml = "";
-      tbSelection.forEach(function(sel, idx) {
-        const it = tbGetItem_(sel.id);
-        if (!it) return;
-        const subPts = tbComputeSubPts_(it, sel.pts);
-        const subSolHtml = it.subQuestions.map(function(sq, i) {
-          return '<div class="tb-sol-sub">' +
-            '<div style="font-weight:900; color:#1d4ed8; margin-bottom:4px;">' + tbEsc_(sq.label) + " [" + subPts[i] + "점] — " + tbEsc_(sq.erpDesc) + "</div>" +
-            "<div>" + tbRenderMd_(sq.solution) + "</div>" +
-            '<div class="tb-rubric">✔ 채점 기준: ' + tbEsc_(sq.rubric) + "</div>" +
-          "</div>";
-        }).join("");
-
-        const grpSol = tbGetSourceGroup_(it);
-        const solOriginLabel = grpSol === "SSHS" ? "🏫 기출 출처 (서울과고 내신):"
-          : (grpSol === "KICE" ? "📝 기출 출처 (평가원 수능·모평):"
-          : (grpSol === "HAKPYEONG" ? "📋 기출 출처 (교육청 학평):"
-          : (it.isCustom ? "📘 교재 출처:" : "🏛 과학사 배경:")));
-        const proBoxHtml = (it.proShortcut && String(it.proShortcut).trim())
-          ? ('<div class="tb-pro-box"><div style="font-weight:900; color:#b45309; margin-bottom:3px;">④ [★ 서울과고·심화 초고속 별해]</div><div>' + tbRenderMd_(it.proShortcut) + "</div></div>")
-          : "";
-
-        solsHtml += '<article class="tb-prob-block">' +
-          '<div class="tb-prob-head">' +
-            '<div class="tb-prob-title">[문항 ' + (idx + 1) + " 해설] " + tbEsc_(it.title) + ' <span style="font-size:11.5px; color:#64748b;">(' + tbEsc_(it.id) + ")</span></div>" +
-            '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
-              '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">🛡️ AI 검수·수정</button>' +
-              '<div class="tb-prob-pts">' + sel.pts + "점 · " + tbEsc_(it.difficultyLabel || "실전") + "</div>" +
-            '</div>' +
-          "</div>" +
-          '<div class="tb-sol-meta">' +
-            '<div><strong>' + solOriginLabel + '</strong> ' + tbEsc_(it.historyTag || it.sourceBook || "") + "</div>" +
-            '<div style="margin-top:3px;"><strong>① 출제 의도:</strong> ' + tbRenderMd_(it.intent || "") + "</div>" +
-            '<div style="margin-top:3px;"><strong>② 기출 DNA · 유형:</strong> ' + tbEsc_((it.dnaAnchors && it.dnaAnchors.length ? it.dnaAnchors : [it.majorCat + " · " + it.problemType]).join(" / ")) + "</div>" +
-          "</div>" +
-          '<div style="font-size:12.8px; font-weight:900; margin-bottom:4px;">③ [정해] (교육과정 완결 풀이 & 채점 기준)</div>' +
-          subSolHtml +
-          (tbSanitizeImgSrc_(it.solutionImg) ? ('<div style="margin:8px 0;"><div style="font-size:11.2px; font-weight:800; color:#1e40af; margin-bottom:4px;">📄 공식 모범답안 · 해설 원본</div><img class="tb-sol-orig-img" src="' + tbSanitizeImgSrc_(it.solutionImg) + '" alt="공식 모범답안 원본"></div>') : "") +
-          proBoxHtml +
-          '<div style="margin-top:7px; font-size:11.5px; color:#475569;"><strong>⑤ 유사 기출 연결:</strong> ' + tbEsc_((it.similarPast || []).join(" · ")) + "</div>" +
-        "</article>";
-      });
-
-      container.innerHTML =
-        '<div class="tb-paper-sheet">' +
-          '<div class="tb-exam-hd" style="border-color:#1e40af;">' +
-            '<div class="tb-exam-hd-top" style="border-bottom-color:#1e40af;">' +
-              '<div>' +
-                '<div class="tb-exam-kicker" style="color:#1d4ed8;">강사용 5단 해설지 (배포 금지) · ' + tbEsc_(tbBankData.course) + "</div>" +
-                '<h2 class="tb-exam-h2">' + tbEsc_(title) + "</h2>" +
-              "</div>" +
-              '<div class="tb-score-box" style="border-color:#1e40af;">' +
-                '<div style="font-size:10px; font-weight:700; color:#1d4ed8;">문항 / 총점</div>' +
-                '<div style="font-size:14.5px; font-weight:900; margin-top:2px;">' + tbSelection.length + "문항 / " + totalPts + "점</div>" +
-              "</div>" +
-            "</div>" +
-            '<div class="tb-exam-info">' +
-              '<div>추출 코드: ' + tbEsc_(tbSelection.map(function(s) { return s.id; }).join(", ")) + "</div>" +
-              '<div>시험일: ' + tbEsc_(dateStr) + "</div>" +
-              '<div>제한시간: ' + tbEsc_(timeMin) + "분</div>" +
-            "</div>" +
-          "</div>" +
-          solsHtml +
-        "</div>";
+      container.innerHTML = tbBuildTeacherSheetHtml_();
     } else {
       const rows = tbBuildErpRows_();
       const rowsHtml = rows.map(function(r) {
@@ -2607,6 +2611,451 @@
 
     tbRenderMathInPreview_();
   }
+
+  let tbQrLibPromise_ = null;
+  function tbEnsureQrLibReady_() {
+    if (typeof window.qrcode === "function") return Promise.resolve(true);
+    if (tbQrLibPromise_) return tbQrLibPromise_;
+    tbQrLibPromise_ = new Promise(function(resolve) {
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
+      sc.onload = function() { resolve(typeof window.qrcode === "function"); };
+      sc.onerror = function() { tbQrLibPromise_ = null; resolve(false); };
+      document.head.appendChild(sc);
+    });
+    return tbQrLibPromise_;
+  }
+
+  function tbMakeQrSvg_(text, cellSize) {
+    if (typeof window.qrcode === "function") {
+      try {
+        if (window.qrcode.stringToBytesFuncs && window.qrcode.stringToBytesFuncs["UTF-8"]) {
+          window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
+        }
+        const qr = window.qrcode(0, "H");
+        qr.addData(String(text || ""), "Byte");
+        qr.make();
+        return qr.createSvgTag({ cellSize: cellSize || 2, margin: 2, scalable: true });
+      } catch (_) {
+        try {
+          const qr2 = window.qrcode(0, "M");
+          qr2.addData(String(text || ""));
+          qr2.make();
+          return qr2.createSvgTag({ cellSize: cellSize || 2, margin: 2, scalable: true });
+        } catch (__) {}
+      }
+    }
+    return '<div style="font-size:8px;font-family:monospace;text-align:center;color:#52525b;padding:4px;">QR<br>준비중</div>';
+  }
+
+  function tbSanitizeQrExamName_(raw) {
+    return String(raw || "CMS 물리 평가").replace(/\|/g, " ").replace(/[\[\]]/g, "").replace(/\s{2,}/g, " ").trim().slice(0, 64);
+  }
+
+  function tbBuildQrPayload_(examName, stuObj) {
+    const cleanExam = tbSanitizeQrExamName_(examName);
+    const erp = (stuObj && stuObj.erp) ? String(stuObj.erp).replace(/\|/g, "").trim() : "BLANK";
+    const nm = (stuObj && stuObj.name) ? String(stuObj.name).replace(/\|/g, "").trim() : "";
+    const ban = (stuObj && stuObj.ban) ? String(stuObj.ban).replace(/\|/g, "").trim() : "";
+    return ["CMSSCI", cleanExam, erp, nm, ban].join("|");
+  }
+
+  function tbBuildStudentSheetHtml_(stuObj, optQrExamName) {
+    const title = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 창의물리 주간탐구평가";
+    const dateStr = (document.getElementById("tbExamDateInput") && document.getElementById("tbExamDateInput").value) || "";
+    const timeMin = (document.getElementById("tbExamTimeInput") && document.getElementById("tbExamTimeInput").value) || "40";
+    const layoutMode = (document.getElementById("tbLayoutModeSel") && document.getElementById("tbLayoutModeSel").value) || "spacious";
+    const totalPts = tbSelection.reduce(function(a, b) { return a + b.pts; }, 0);
+    const seenScope = {};
+    const uniqueScope = [];
+    tbSelection.forEach(function(s) {
+      const it = tbGetItem_(s.id);
+      if (it && !seenScope[it.majorCat]) { seenScope[it.majorCat] = true; uniqueScope.push(it.majorCat); }
+    });
+
+    let bodyHtml = "";
+    tbSelection.forEach(function(sel, idx) {
+      const it = tbGetItem_(sel.id);
+      if (!it) return;
+      const subPts = tbComputeSubPts_(it, sel.pts);
+      const subSummary = it.subQuestions.map(function(sq, i) { return sq.label + " " + subPts[i] + "점"; }).join(", ");
+      const subHtml = it.subQuestions.map(function(sq, i) {
+        const autoPx = tbComputeAnsSpacePx_(it, sq, subPts[i], layoutMode);
+        const ansBoxHtml = layoutMode === "compact" ? "" : tbBuildAnsSpaceHtml_(it.id + "|" + i, autoPx);
+        return '<div class="tb-subq">' +
+          '<strong>' + tbEsc_(sq.label) + '</strong> <strong style="color:#1d4ed8;">[' + subPts[i] + '점]</strong> ' +
+          '<span>' + tbRenderMd_(sq.prompt) + '</span>' +
+          ansBoxHtml +
+        "</div>";
+      }).join("");
+
+      const safeDiagImg = tbSanitizeImgSrc_(it.diagramImg);
+      const safeDiagSvg = tbSanitizeSvg_(it.diagramSvg);
+      const figBlockHtml = safeDiagImg
+        ? ('<div class="tb-diagram-inside"><img src="' + safeDiagImg + '" alt="문제 그림"></div>')
+        : (safeDiagSvg ? ('<div class="tb-diagram-inside">' + safeDiagSvg + "</div>") : "");
+
+      const showSrcOnStu = !!(document.getElementById("tbShowSourceOnStudent") && document.getElementById("tbShowSourceOnStudent").checked);
+      const stuSrcTag = (showSrcOnStu && (it.historyTag || it.eraYear || it.sourceBook))
+        ? (' <span style="font-size:11px; font-weight:700; color:#475569;">[' + tbEsc_(it.eraYear || it.sourceBook || it.historyTag) + ']</span>')
+        : "";
+
+      if (it.isImageCard && safeDiagImg) {
+        bodyHtml += '<article class="tb-prob-block">' +
+          '<div class="tb-prob-head">' +
+            '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
+            '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+              '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 원본 문항을 LaTeX·벡터SVG·상세해설로 변환 및 수정">🛡️ AI 검수·수정</button>' +
+              '<div class="tb-prob-pts">총 ' + sel.pts + "점</div>" +
+            '</div>' +
+          "</div>" +
+          '<div style="padding:4px 0;"><img class="tb-orig-card-img" src="' + safeDiagImg + '" alt="기출 원본 문항"></div>' +
+          (layoutMode === "compact" ? "" : tbBuildAnsSpaceHtml_(it.id + "|img", tbComputeAnsSpacePx_(it, (it.subQuestions && it.subQuestions[0]) || null, sel.pts, layoutMode))) +
+        "</article>";
+      } else {
+        bodyHtml += '<article class="tb-prob-block">' +
+          '<div class="tb-prob-head">' +
+            '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
+            '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+              '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">🛡️ AI 검수·수정</button>' +
+              '<div class="tb-prob-pts">총 ' + sel.pts + "점 (" + tbEsc_(subSummary) + ")</div>" +
+            '</div>' +
+          "</div>" +
+          '<div class="tb-passage-box">' +
+            '<div class="tb-passage-text">' + tbRenderMd_(it.context) + "</div>" +
+            figBlockHtml +
+          "</div>" +
+          subHtml +
+        "</article>";
+      }
+    });
+
+    const qrExam = optQrExamName || title;
+    const qrPayload = tbBuildQrPayload_(qrExam, stuObj);
+    const qrSvg = tbMakeQrSvg_(qrPayload, 2);
+    const stuNameDisp = (stuObj && stuObj.name) ? tbEsc_(stuObj.name) : "&nbsp;";
+    const stuBanDisp = (stuObj && stuObj.ban) ? tbEsc_(stuObj.ban) : "&nbsp;";
+    const stuErpDisp = (stuObj && stuObj.erp && stuObj.erp !== "BLANK") ? tbEsc_(stuObj.erp) : "&nbsp;";
+    const stuSchoolDisp = (stuObj && stuObj.school) ? (" (" + tbEsc_(stuObj.school) + ")") : "";
+
+    return '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
+      '<div class="tb-exam-hd">' +
+        '<div class="tb-fiducial tl"></div><div class="tb-fiducial tr"></div><div class="tb-fiducial bl"></div><div class="tb-fiducial br"></div>' +
+        '<div class="tb-exam-hd-top">' +
+          '<div style="min-width:0; flex:1;">' +
+            '<div class="tb-exam-kicker">' + tbEsc_(appConfig.centerName || "임초롱Tr. 물리") + " · " + tbEsc_(tbBankData.course) + " · 영재학교 2단계 탐구형</div>" +
+            '<h2 class="tb-exam-h2">' + tbEsc_(title) + "</h2>" +
+          "</div>" +
+          '<div class="tb-exam-hd-right">' +
+            '<table class="tb-stu-meta-tbl">' +
+              '<tr><th>성명</th><td class="stu-name-cell">' + stuNameDisp + '</td><th>득점</th><td>____ / ' + totalPts + '</td></tr>' +
+              '<tr><th>소속반</th><td>' + stuBanDisp + '</td><th>ERP</th><td style="font-size:10.5px;">' + stuErpDisp + '</td></tr>' +
+            '</table>' +
+            '<div class="tb-qr-wrap" title="' + tbEsc_(qrPayload) + '">' +
+              '<div class="tb-qr-box">' + qrSvg + '</div>' +
+              '<div class="tb-qr-cap">QR 자동채점</div>' +
+            '</div>' +
+          '</div>' +
+        "</div>" +
+        '<div class="tb-exam-info">' +
+          '<div>영역: ' + tbEsc_(uniqueScope.join(" · ")) + "</div>" +
+          '<div>일시: ' + tbEsc_(dateStr) + " (" + tbEsc_(timeMin) + "분)</div>" +
+          '<div>' + ((stuObj && stuObj.name) ? ('응시자: <strong>' + tbEsc_(stuObj.name) + '</strong>' + stuSchoolDisp) : '학교/학년: ______________') + '</div>' +
+        "</div>" +
+      "</div>" +
+      '<div class="tb-notice"><strong>[응시 안내]</strong> 주어진 글과 그림을 차근차근 읽고, 답을 구한 이유·방향·단위를 알기 쉽게 적어 보시오. 따로 말이 없으면 공기의 방해나 바깥으로 새어 나가는 손실은 생각하지 않습니다.</div>' +
+      bodyHtml +
+    "</div>";
+  }
+
+  function tbBuildTeacherSheetHtml_() {
+    const title = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 창의물리 주간탐구평가";
+    const dateStr = (document.getElementById("tbExamDateInput") && document.getElementById("tbExamDateInput").value) || "";
+    const timeMin = (document.getElementById("tbExamTimeInput") && document.getElementById("tbExamTimeInput").value) || "40";
+    const totalPts = tbSelection.reduce(function(a, b) { return a + b.pts; }, 0);
+    let solsHtml = "";
+    tbSelection.forEach(function(sel, idx) {
+      const it = tbGetItem_(sel.id);
+      if (!it) return;
+      const subPts = tbComputeSubPts_(it, sel.pts);
+      const subSolHtml = it.subQuestions.map(function(sq, i) {
+        return '<div class="tb-sol-sub">' +
+          '<div style="font-weight:900; color:#1d4ed8; margin-bottom:4px;">' + tbEsc_(sq.label) + " [" + subPts[i] + "점] — " + tbEsc_(sq.erpDesc) + "</div>" +
+          "<div>" + tbRenderMd_(sq.solution) + "</div>" +
+          '<div class="tb-rubric">✔ 채점 기준: ' + tbEsc_(sq.rubric) + "</div>" +
+        "</div>";
+      }).join("");
+
+      const grpSol = tbGetSourceGroup_(it);
+      const solOriginLabel = grpSol === "SSHS" ? "🏫 기출 출처 (서울과고 내신):"
+        : (grpSol === "KICE" ? "📝 기출 출처 (평가원 수능·모평):"
+        : (grpSol === "HAKPYEONG" ? "📋 기출 출처 (교육청 학평):"
+        : (it.isCustom ? "📘 교재 출처:" : "🏛 과학사 배경:")));
+      const proBoxHtml = (it.proShortcut && String(it.proShortcut).trim())
+        ? ('<div class="tb-pro-box"><div style="font-weight:900; color:#b45309; margin-bottom:3px;">④ [★ 서울과고·심화 초고속 별해]</div><div>' + tbRenderMd_(it.proShortcut) + "</div></div>")
+        : "";
+
+      solsHtml += '<article class="tb-prob-block">' +
+        '<div class="tb-prob-head">' +
+          '<div class="tb-prob-title">[문항 ' + (idx + 1) + " 해설] " + tbEsc_(it.title) + ' <span style="font-size:11.5px; color:#64748b;">(' + tbEsc_(it.id) + ")</span></div>" +
+          '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+            '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">🛡️ AI 검수·수정</button>' +
+            '<div class="tb-prob-pts">' + sel.pts + "점 · " + tbEsc_(it.difficultyLabel || "실전") + "</div>" +
+          '</div>' +
+        "</div>" +
+        '<div class="tb-sol-meta">' +
+          '<div><strong>' + solOriginLabel + '</strong> ' + tbEsc_(it.historyTag || it.sourceBook || "") + "</div>" +
+          '<div style="margin-top:3px;"><strong>① 출제 의도:</strong> ' + tbRenderMd_(it.intent || "") + "</div>" +
+          '<div style="margin-top:3px;"><strong>② 기출 DNA · 유형:</strong> ' + tbEsc_((it.dnaAnchors && it.dnaAnchors.length ? it.dnaAnchors : [it.majorCat + " · " + it.problemType]).join(" / ")) + "</div>" +
+        "</div>" +
+        '<div style="font-size:12.8px; font-weight:900; margin-bottom:4px;">③ [정해] (교육과정 완결 풀이 & 채점 기준)</div>' +
+        subSolHtml +
+        (tbSanitizeImgSrc_(it.solutionImg) ? ('<div style="margin:8px 0;"><div style="font-size:11.2px; font-weight:800; color:#1e40af; margin-bottom:4px;">📄 공식 모범답안 · 해설 원본</div><img class="tb-sol-orig-img" src="' + tbSanitizeImgSrc_(it.solutionImg) + '" alt="공식 모범답안 원본"></div>') : "") +
+        proBoxHtml +
+        '<div style="margin-top:7px; font-size:11.5px; color:#475569;"><strong>⑤ 유사 기출 연결:</strong> ' + tbEsc_((it.similarPast || []).join(" · ")) + "</div>" +
+      "</article>";
+    });
+
+    return '<div class="tb-paper-sheet">' +
+      '<div class="tb-exam-hd" style="border-color:#1e40af;">' +
+        '<div class="tb-exam-hd-top" style="border-bottom-color:#1e40af;">' +
+          '<div>' +
+            '<div class="tb-exam-kicker" style="color:#1d4ed8;">강사용 5단 해설지 (배포 금지) · ' + tbEsc_(tbBankData.course) + "</div>" +
+            '<h2 class="tb-exam-h2">' + tbEsc_(title) + "</h2>" +
+          "</div>" +
+          '<div class="tb-score-box" style="border-color:#1e40af;">' +
+            '<div style="font-size:10px; font-weight:700; color:#1d4ed8;">문항 / 총점</div>' +
+            '<div style="font-size:14.5px; font-weight:900; margin-top:2px;">' + tbSelection.length + "문항 / " + totalPts + "점</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="tb-exam-info">' +
+          '<div>추출 코드: ' + tbEsc_(tbSelection.map(function(s) { return s.id; }).join(", ")) + "</div>" +
+          '<div>시험일: ' + tbEsc_(dateStr) + "</div>" +
+          '<div>제한시간: ' + tbEsc_(timeMin) + "분</div>" +
+        "</div>" +
+      "</div>" +
+      solsHtml +
+    "</div>";
+  }
+
+  function tbGetRosterClassesForQr_() {
+    if (typeof window.allRosterClasses !== "undefined" && Array.isArray(window.allRosterClasses) && window.allRosterClasses.length) {
+      return window.allRosterClasses;
+    }
+    if (typeof allRosterClasses !== "undefined" && Array.isArray(allRosterClasses) && allRosterClasses.length) {
+      return allRosterClasses;
+    }
+    return [];
+  }
+
+  function tbGetExamNamesForQr_() {
+    if (typeof window.allExamNamesForBank !== "undefined" && Array.isArray(window.allExamNamesForBank) && window.allExamNamesForBank.length) {
+      return window.allExamNamesForBank;
+    }
+    if (typeof allExams !== "undefined" && Array.isArray(allExams) && allExams.length) {
+      return allExams.map(function(ex) {
+        return {
+          examName: ex.examName,
+          quarter: (ex.meta && ex.meta.quarter) || "",
+          round: (ex.meta && ex.meta.round) || "",
+          subject: (ex.meta && ex.meta.subject) || ""
+        };
+      });
+    }
+    return [];
+  }
+
+  function tbRefreshQrRoster_() {
+    const clsSel = document.getElementById("tbQrClassSel");
+    const exSel = document.getElementById("tbQrExamMatchSel");
+    const classes = tbGetRosterClassesForQr_();
+    if (clsSel) {
+      const prevC = clsSel.value || "__ALL__";
+      const cOpts = ['<option value="__ALL__">전체 반 학생 (' + classes.reduce(function(a, c) { return a + (c.students || []).length; }, 0) + '명)</option>'];
+      classes.forEach(function(rc) {
+        const lbl = (rc.ban || rc.gyeyeol || "미분류") + " (" + (rc.students || []).length + "명)";
+        cOpts.push('<option value="' + tbEsc_(rc.ban || rc.gyeyeol || "") + '">' + tbEsc_(lbl) + '</option>');
+      });
+      clsSel.innerHTML = cOpts.join("");
+      if (prevC && Array.from(clsSel.options).some(function(o) { return o.value === prevC; })) clsSel.value = prevC;
+      else if (classes.length === 1) clsSel.value = classes[0].ban || classes[0].gyeyeol || "__ALL__";
+    }
+    if (exSel) {
+      const prevE = exSel.value || "__TITLE__";
+      const exList = tbGetExamNamesForQr_().slice().sort(function(a, b) {
+        const aq = String(a.quarter || "").indexOf("4") !== -1 ? 0 : 1;
+        const bq = String(b.quarter || "").indexOf("4") !== -1 ? 0 : 1;
+        return aq - bq || String(b.examName || "").localeCompare(String(a.examName || ""), "ko");
+      });
+      const eOpts = ['<option value="__TITLE__">현재 시험지 제목 그대로 사용 (자동 매칭)</option>'];
+      exList.forEach(function(e) {
+        const tag = e.quarter ? ("[" + e.quarter + "] ") : "";
+        eOpts.push('<option value="' + tbEsc_(e.examName) + '">' + tbEsc_(tag + e.examName) + '</option>');
+      });
+      exSel.innerHTML = eOpts.join("");
+      if (prevE && Array.from(exSel.options).some(function(o) { return o.value === prevE; })) exSel.value = prevE;
+    }
+    tbOnQrExamSelChange_();
+    tbRenderQrStudentGrid_();
+  }
+
+  function tbOnQrExamSelChange_() {
+    const exSel = document.getElementById("tbQrExamMatchSel");
+    const note = document.getElementById("tbQrExamPreviewNote");
+    if (!note) return;
+    const title = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 물리 평가";
+    const picked = (exSel && exSel.value && exSel.value !== "__TITLE__") ? exSel.value : tbSanitizeQrExamName_(title);
+    note.textContent = "QR 탑재 시험명: " + picked + " (스캔 시 해당 시험 시트에 자동 기록)";
+  }
+
+  function tbRenderQrStudentGrid_() {
+    const grid = document.getElementById("tbQrStuGrid");
+    if (!grid) return;
+    const clsSel = document.getElementById("tbQrClassSel");
+    const wantBan = clsSel ? clsSel.value : "__ALL__";
+    const classes = tbGetRosterClassesForQr_();
+    const list = [];
+    const seen = {};
+    classes.forEach(function(rc) {
+      const bName = rc.ban || rc.gyeyeol || "";
+      if (wantBan !== "__ALL__" && bName !== wantBan) return;
+      (rc.students || []).forEach(function(st) {
+        const erp = String((st && st.erp) || "").trim();
+        const nm = String((st && st.name) || "").trim();
+        if (!nm) return;
+        const k = erp + "|" + nm + "|" + bName;
+        if (seen[k]) return;
+        seen[k] = true;
+        list.push({ erp: erp || "BLANK", name: nm, ban: bName, school: st.school || "", grade: st.grade || "" });
+      });
+    });
+    list.sort(function(a, b) {
+      return String(a.ban).localeCompare(String(b.ban), "ko") || String(a.name).localeCompare(String(b.name), "ko");
+    });
+    window.__tbQrRenderedStudents = list;
+    if (!list.length) {
+      grid.innerHTML = '<div style="font-size:12px; color:#71717a; padding:12px; grid-column:1/-1;">등록된 반 명단이 없습니다. 예비 빈칸 QR 시험지를 선택하거나 [반 · 학생]에서 학생을 등록해 주세요.</div>';
+      tbUpdateQrPrintBtnLabel_();
+      return;
+    }
+    grid.innerHTML = list.map(function(st, i) {
+      return '<label class="tb-qr-stu-chip">' +
+        '<input type="checkbox" class="tb-qr-stu-chk" data-idx="' + i + '" checked onchange="tbUpdateQrPrintBtnLabel_()">' +
+        '<span>' + tbEsc_(st.name) + '<span class="tb-qr-stu-sub">' + tbEsc_(st.ban || "") + (st.erp && st.erp !== "BLANK" ? (" · " + tbEsc_(st.erp)) : "") + '</span></span>' +
+      '</label>';
+    }).join("");
+    tbUpdateQrPrintBtnLabel_();
+  }
+
+  function tbToggleAllQrStudents_(checked) {
+    document.querySelectorAll(".tb-qr-stu-chk").forEach(function(c) { c.checked = !!checked; });
+    tbUpdateQrPrintBtnLabel_();
+  }
+
+  function tbUpdateQrPrintBtnLabel_() {
+    const chks = Array.from(document.querySelectorAll(".tb-qr-stu-chk:checked"));
+    const blankCnt = Number((document.getElementById("tbQrBlankCount") && document.getElementById("tbQrBlankCount").value) || 0);
+    const total = chks.length + blankCnt;
+    const lbl = document.getElementById("tbQrStuCountLbl");
+    const btn = document.getElementById("tbQrRunPrintBtn");
+    if (lbl) lbl.textContent = "학생 명단 (" + chks.length + "명 선택" + (blankCnt > 0 ? (" + 예비 " + blankCnt + "부") : "") + ")";
+    if (btn) btn.textContent = total > 0 ? ("🖨 총 " + total + "부 학생별 QR 시험지 인쇄 / PDF") : "🖨 학생을 선택해 주세요";
+  }
+
+  async function tbOpenQrPrintModal() {
+    if (!tbSelection.length) { alert("인쇄할 문항을 먼저 선택해 주세요."); return; }
+    tbCloseSettingsPop();
+    await tbEnsureQrLibReady_();
+    tbRefreshQrRoster_();
+    const m = document.getElementById("tbQrPrintModal");
+    if (m) m.classList.add("open");
+  }
+
+  function tbCloseQrPrintModal() {
+    const m = document.getElementById("tbQrPrintModal");
+    if (m) m.classList.remove("open");
+  }
+
+  async function tbRunBatchQrPrint() {
+    if (!tbSelection.length) { alert("인쇄할 문항을 먼저 선택해 주세요."); return; }
+    await tbEnsureQrLibReady_();
+    const allList = window.__tbQrRenderedStudents || [];
+    const selected = Array.from(document.querySelectorAll(".tb-qr-stu-chk:checked")).map(function(c) {
+      return allList[Number(c.getAttribute("data-idx"))];
+    }).filter(Boolean);
+    const blankCnt = Number((document.getElementById("tbQrBlankCount") && document.getElementById("tbQrBlankCount").value) || 0);
+    const clsSel = document.getElementById("tbQrClassSel");
+    const defaultBan = (clsSel && clsSel.value !== "__ALL__") ? clsSel.value : "";
+    for (let i = 0; i < blankCnt; i++) {
+      selected.push({ erp: "BLANK", name: "", ban: defaultBan, school: "" });
+    }
+    if (!selected.length) {
+      alert("인쇄할 학생을 1명 이상 선택하거나 예비 빈칸 시험지를 추가해 주세요.");
+      return;
+    }
+
+    const exSel = document.getElementById("tbQrExamMatchSel");
+    const title = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 물리 평가";
+    const qrExamName = (exSel && exSel.value && exSel.value !== "__TITLE__") ? exSel.value : tbSanitizeQrExamName_(title);
+    const includeKey = Boolean(document.getElementById("tbQrIncludeTeacherKey") && document.getElementById("tbQrIncludeTeacherKey").checked);
+
+    const stage = document.getElementById("tbQrBatchPrintStage");
+    if (!stage) return;
+    if (stage.parentNode !== document.body) document.body.appendChild(stage);
+    let html = selected.map(function(st) {
+      return '<div class="tb-qr-sheet-wrap">' + tbBuildStudentSheetHtml_(st, qrExamName) + '</div>';
+    }).join("");
+    if (includeKey) {
+      html += '<div class="tb-qr-sheet-wrap">' + tbBuildTeacherSheetHtml_() + '</div>';
+    }
+    stage.innerHTML = html;
+
+    // KaTeX 렌더링 적용
+    try {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(stage, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    } catch (_) {}
+
+    tbCloseQrPrintModal();
+    document.body.classList.add("tb-qr-batch-printing");
+    let cleaned = false;
+    const cleanup = function() {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.classList.remove("tb-qr-batch-printing");
+      stage.innerHTML = "";
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    if (window.matchMedia) {
+      try {
+        const mql = window.matchMedia("print");
+        const onChange = function(ev) {
+          if (!ev.matches) {
+            cleanup();
+            if (mql.removeEventListener) mql.removeEventListener("change", onChange);
+          }
+        };
+        if (mql.addEventListener) mql.addEventListener("change", onChange);
+      } catch (_) {}
+    }
+    setTimeout(function() { window.print(); }, 180);
+  }
+
+  // 부팅 직후 QR 라이브러리 백그라운드 로드 후 미리보기 QR 갱신
+  setTimeout(function() {
+    tbEnsureQrLibReady_().then(function(ok) {
+      if (ok && typeof tbRenderPreview === "function" && tbSelection && tbSelection.length) {
+        tbRenderPreview();
+      }
+    });
+  }, 500);
 
   function tbRenderAll_() {
     tbRenderSourceBar_();
@@ -7007,6 +7456,8 @@
             if (res.relayConfig && typeof tbiSetRelayConfig_ === "function") {
               tbiSetRelayConfig_(res.relayConfig);
             }
+            window.allRosterClasses = Array.isArray(res.rosterClasses) ? res.rosterClasses : [];
+            window.allExamNamesForBank = Array.isArray(res.examNames) ? res.examNames : [];
             ensureBuiltinBanksLoaded_(function(ok) {
               hideHud(!!ok);
               if (!ok) return;
@@ -7014,6 +7465,7 @@
               if (typeof tbApplyCustomBankItems_ === "function") {
                 tbApplyCustomBankItems_(res.items || [], "");
               }
+              if (typeof tbRefreshQrRoster_ === "function") tbRefreshQrRoster_();
               switchBankStudioTab(activeBankStudioTab);
               syncLibBridgePill_();
             });
