@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205160747"></script>
+    <script src="/sci-edge-shim.js?v=20261205162303"></script>
     <title>임초롱Tr. 물리 · 학부모 화면 미리보기</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1599,16 +1599,15 @@
         cursor: not-allowed;
         filter: grayscale(0.28);
       }
-      .tr-tree-node.is-milestone.is-disabled { opacity: 0.64; }
-      .tr-tree-node.is-milestone.is-disabled.is-upcoming { opacity: 0.48; }
+      .tr-tree-node.is-milestone.is-disabled { opacity: 1; filter: none; border-style: solid; }
+      .tr-tree-node.is-milestone.is-disabled.is-upcoming { opacity: 0.44; filter: grayscale(0.6); background: var(--ct-muted-bg); border-color: var(--ct-divider); border-style: dashed; }
       .tr-tree-node.is-disabled:hover,
       .tr-tree-node:disabled:hover {
         transform: none;
-        background: var(--ct-tpl-bg);
         box-shadow: var(--ct-node-shadow);
       }
-      .tr-tree-node.is-milestone.is-disabled:hover { opacity: 0.64; }
-      .tr-tree-node.is-milestone.is-disabled.is-upcoming:hover { opacity: 0.48; }
+      .tr-tree-node.is-milestone.is-disabled:hover { opacity: 1; }
+      .tr-tree-node.is-milestone.is-disabled.is-upcoming:hover { opacity: 0.44; }
       .tr-tree-node.is-focused {
         border-color: var(--ct-reticle) !important;
         box-shadow: 0 0 0 1px var(--ct-reticle), 0 7px 16px -8px var(--node-glow, rgba(37, 99, 235, 0.35));
@@ -1894,7 +1893,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205160747">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205162303">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -5010,6 +5009,21 @@
         return "step";
       }
 
+      function isCreativeSiblingPair_(cidA, cidB) {
+        return (cidA === "creative_mech" && cidB === "creative") || (cidA === "creative" && cidB === "creative_mech");
+      }
+
+      function hasActiveCreativeBothParent_() {
+        const curList = (studentRoadmapClasses && Array.isArray(studentRoadmapClasses.current)) ? studentRoadmapClasses.current : [];
+        let hasMech = false, hasElec = false;
+        curList.forEach(function(lbl) {
+          const c = matchPhysicsCourseFromText_(lbl);
+          if (c === "creative_mech") hasMech = true;
+          else if (c === "creative") hasElec = true;
+        });
+        return hasMech && hasElec;
+      }
+
       function inferParentCompletedCourseIds_(curCourseId, optExam) {
         const done = new Set();
         const curCourse = getPhysicsCourseById_(curCourseId);
@@ -5021,7 +5035,7 @@
             || matchPhysicsCourseFromText_(otherEx.examName);
           if (!cid || cid === curCourseId) return;
           const cObj = getPhysicsCourseById_(cid);
-          if (cObj.tierRank < curCourse.tierRank) done.add(cid);
+          if (cObj.tierRank < curCourse.tierRank || isCreativeSiblingPair_(cid, curCourseId)) done.add(cid);
         });
 
         const histList = (studentRoadmapClasses && Array.isArray(studentRoadmapClasses.history)) ? studentRoadmapClasses.history : [];
@@ -5029,7 +5043,7 @@
           const cid = matchPhysicsCourseFromText_(lbl);
           if (!cid || cid === curCourseId) return;
           const cObj = getPhysicsCourseById_(cid);
-          if (cObj.tierRank < curCourse.tierRank) done.add(cid);
+          if (cObj.tierRank < curCourse.tierRank || isCreativeSiblingPair_(cid, curCourseId)) done.add(cid);
         });
 
         const attRecs = (studentAttendance && Array.isArray(studentAttendance.records)) ? studentAttendance.records : [];
@@ -5037,7 +5051,7 @@
           const cid = matchPhysicsCourseFromText_(r.className);
           if (!cid || cid === curCourseId) return;
           const cObj = getPhysicsCourseById_(cid);
-          if (cObj.tierRank < curCourse.tierRank) done.add(cid);
+          if (cObj.tierRank < curCourse.tierRank || isCreativeSiblingPair_(cid, curCourseId)) done.add(cid);
         });
 
         if (curCourseId === "phys_high" || curCourseId === "phys_ft") {
@@ -5067,12 +5081,35 @@
       function computeParentTreeStates_(curCourseId, optExam) {
         const curCourse = getPhysicsCourseById_(curCourseId);
         const doneSet = inferParentCompletedCourseIds_(curCourseId, optExam);
+        const bothCreativeActive = hasActiveCreativeBothParent_();
+        if (bothCreativeActive) {
+          doneSet.delete("creative_mech");
+          doneSet.delete("creative");
+        }
+        const mechCovered = bothCreativeActive || curCourseId === "creative_mech" || doneSet.has("creative_mech");
+        const elecCovered = bothCreativeActive || curCourseId === "creative" || doneSet.has("creative");
+        // ★ TPL 중급은 창의물리 역학 + 전자기·파동 2과정을 모두 이수/수강 충족한 경우에만 점등
+        const tplReady = mechCovered && elecCovered;
+
         const states = {};
         PHYSICS_COURSES_.forEach(function(c) {
-          if (doneSet.has(c.id)) states[c.id] = "completed";
-          else if (c.id === curCourseId) states[c.id] = "current_pass";
-          else if (curCourse.nextIds.indexOf(c.id) !== -1) states[c.id] = "next_available";
-          else states[c.id] = "upcoming";
+          if (bothCreativeActive && (c.id === "creative_mech" || c.id === "creative")) {
+            states[c.id] = "current_pass";
+          } else if (doneSet.has(c.id)) {
+            states[c.id] = "completed";
+          } else if (c.id === curCourseId) {
+            states[c.id] = "current_pass";
+          } else if (c.id === "tpl_mid") {
+            states[c.id] = tplReady ? "next_available" : "upcoming";
+          } else if (curCourseId === "creative_mech" && c.id === "creative") {
+            states[c.id] = "next_available";
+          } else if (curCourseId === "creative" && c.id === "creative_mech") {
+            states[c.id] = "next_available";
+          } else if (curCourse.nextIds.indexOf(c.id) !== -1) {
+            states[c.id] = "next_available";
+          } else {
+            states[c.id] = "upcoming";
+          }
         });
         return states;
       }
@@ -5188,7 +5225,13 @@
         if (curCourseId === "phys_low" || curCourseId === "phys_ft") {
           decisionMain = "→ 다음 연계: 물리심화 · 창의물리";
         } else if (curCourseId === "creative_mech" || curCourseId === "creative") {
-          decisionMain = "→ 목표 평가: TPL 중급 응시 (2월·8월)";
+          if (states.tpl_mid === "next_available") {
+            decisionMain = "→ 목표 평가: TPL 중급 응시 (2월·8월)";
+          } else {
+            decisionMain = curCourseId === "creative_mech"
+              ? "→ 다음 연계: 창의물리 전자기·파동 (2과정 이수 후 TPL)"
+              : "→ 다음 연계: 창의물리 역학 (2과정 이수 후 TPL)";
+          }
         } else if (nextCourses.length) {
           decisionMain = "→ 다음 연계: " + nextCourses.map(function(n) { return n.name; }).join(" · ");
         } else if (curCourseId === "phys_adv") {
