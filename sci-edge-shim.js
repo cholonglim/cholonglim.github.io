@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261205071149";
+  var BUILD_TAG = "20261205072736";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 20 * 60 * 1000;
@@ -367,6 +367,7 @@
 
   applyThemeNow_();
   applyContrastNow_();
+  try { document.documentElement.dataset.sciDs = "v3"; } catch (_) {}
   try {
     if (window.matchMedia) {
       darkMq_ = window.matchMedia("(prefers-color-scheme: dark)");
@@ -805,6 +806,106 @@
     navParent: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
   };
 
+  var TEACHER_NAV_ITEMS = [
+    { id: "teacher", label: "학생별 조회", href: "/teacher/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navTeacher },
+    { id: "pivot", label: "피벗·분석", href: "/pivot/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navPivot },
+    { id: "att", label: "출석부", href: "/att/", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navAttendance },
+    { id: "manage", label: "반·학생", href: "/manage/", rpc: "getScienceManageInit", icon: PILL_ICONS.navManage },
+    { id: "input", label: "성적 입력", href: "/input/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navInput },
+    { id: "bank", label: "문제은행", href: "/bank/", rpc: "getScienceCustomBank", icon: PILL_ICONS.navTestbank }
+  ];
+
+  function detectActiveTeacherSeg_() {
+    var p = (window.location.pathname || "/").toLowerCase();
+    if (p.indexOf("/teacher") === 0) return "teacher";
+    if (p.indexOf("/pivot") === 0) return "pivot";
+    if (p.indexOf("/att") === 0) return "att";
+    if (p.indexOf("/manage") === 0) return "manage";
+    if (p.indexOf("/input") === 0) return "input";
+    if (p.indexOf("/bank") === 0) return "bank";
+    return "";
+  }
+
+  function syncTeacherGlobalBar_() {
+    var bar = document.getElementById("sciGlobalBar");
+    if (!bar || !document.body) return;
+    var loginBox = document.getElementById("loginBox");
+    var bootCard = document.getElementById("bootCard");
+    var loginVisible = false;
+    var bootVisible = false;
+    try {
+      if (loginBox) loginVisible = window.getComputedStyle(loginBox).display !== "none";
+      if (bootCard) bootVisible = window.getComputedStyle(bootCard).display !== "none";
+    } catch (_) {}
+    var showBar = !loginVisible && !bootVisible;
+    bar.classList.toggle("is-visible", showBar);
+    document.body.classList.toggle("has-sci-global-bar", showBar);
+
+    var rightSlot = document.getElementById("sciGlobalRight");
+    var tcBtn = document.getElementById("sciTcHeaderBtn");
+    if (rightSlot && tcBtn && tcBtn.parentNode !== rightSlot) {
+      rightSlot.insertBefore(tcBtn, rightSlot.firstChild);
+    }
+  }
+
+  function mountTeacherGlobalBar_() {
+    if (isParentPortalPath_() || !document.body || document.getElementById("sciGlobalBar")) return;
+    var activeId = detectActiveTeacherSeg_();
+    var bar = document.createElement("header");
+    bar.id = "sciGlobalBar";
+    bar.className = "sci-global-bar no-print";
+    bar.setAttribute("aria-label", "교사용 전역 내비게이션");
+
+    var navHtml = TEACHER_NAV_ITEMS.map(function (it) {
+      var cls = "sci-gb-link" + (it.id === activeId ? " active" : "");
+      return '<a class="' + cls + '" href="' + it.href + '" data-gb-rpc="' + it.rpc + '">' + it.icon + '<span>' + it.label + '</span></a>';
+    }).join("");
+
+    bar.innerHTML = '' +
+      '<div class="sci-gb-inner">' +
+        '<a class="sci-gb-brand" href="/teacher/" title="임초롱Tr. 물리 교사용 포털">' +
+          '<img src="/icon.svg" alt="" width="24" height="24" />' +
+          '<span>임초롱Tr. 물리</span>' +
+        '</a>' +
+        '<nav class="sci-gb-nav" aria-label="선생님 도구">' + navHtml + '</nav>' +
+        '<div class="sci-global-right" id="sciGlobalRight">' +
+          '<button type="button" id="sciGbCmdK" class="sci-gb-tool-btn" title="빠른 화면 이동 (Ctrl+K / ⌘K)" aria-label="빠른 화면 이동">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+            '<span>⌘K</span>' +
+          '</button>' +
+          '<button type="button" id="sciGbSettings" class="sci-gb-tool-btn is-icon" title="화면 · 포털 설정" aria-label="화면 및 포털 설정">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    bar.querySelectorAll(".sci-gb-link").forEach(function (a) {
+      var href = a.getAttribute("href") || "";
+      var rpc = a.getAttribute("data-gb-rpc") || "";
+      var warm = function () { warmNavTarget(href, rpc); };
+      a.addEventListener("mouseenter", warm, { passive: true });
+      a.addEventListener("touchstart", warm, { passive: true, once: true });
+    });
+    var cmdBtn = document.getElementById("sciGbCmdK");
+    if (cmdBtn) cmdBtn.addEventListener("click", function () { SCI_UI.openCmdK(); });
+    var setBtn = document.getElementById("sciGbSettings");
+    if (setBtn) setBtn.addEventListener("click", function () { SCI_UI.openSettings(); });
+
+    syncTeacherGlobalBar_();
+    try {
+      var mo = new MutationObserver(function () { syncTeacherGlobalBar_(); });
+      var loginBox = document.getElementById("loginBox");
+      if (loginBox) mo.observe(loginBox, { attributes: true, attributeFilter: ["style", "class"] });
+      var bootCard = document.getElementById("bootCard");
+      if (bootCard) mo.observe(bootCard, { attributes: true, attributeFilter: ["style", "class"] });
+    } catch (_) {}
+    setTimeout(syncTeacherGlobalBar_, 250);
+    setTimeout(syncTeacherGlobalBar_, 1000);
+    setTimeout(syncTeacherGlobalBar_, 2500);
+  }
+
   function enhanceEnterpriseChrome_() {
     try {
       // 1) 로그인 카드 상단 미니멀 브랜드 엠블럼 & 하단 신뢰 푸터
@@ -822,61 +923,10 @@
         loginBox.appendChild(foot);
       }
 
-      // 2) 상단 헤더 타이틀 앞 22px 브랜드 아이콘 마크
-      var titleEl = document.querySelector(".page-h1, .dashboard-main-title");
-      if (titleEl && !titleEl.querySelector(".sci-title-mark")) {
-        var mark = document.createElement("img");
-        mark.className = "sci-title-mark";
-        mark.src = "/icon.svg";
-        mark.alt = "";
-        mark.width = 22;
-        mark.height = 22;
-        titleEl.insertBefore(mark, titleEl.firstChild);
-      }
+      // 2) 교사 6개 페이지 전역 2단 Apple 내비게이션 바 마운트 (1줄 과밀·잘림 원천 차단)
+      mountTeacherGlobalBar_();
 
-      // 3) 교사 6개 도구 내비게이션 탭 SF Symbols 라인 SVG 병기 (Wiedenbeck 1999)
-      Object.keys(PILL_ICONS).forEach(function (pid) {
-        var pel = document.getElementById(pid);
-        if (!pel || pel.dataset.sciIconBound === "1") return;
-        pel.dataset.sciIconBound = "1";
-        pel.insertAdjacentHTML("afterbegin", PILL_ICONS[pid]);
-      });
-
-      // 4) 교사용 우측 상단 텔레메트리 배지 + ⌘K 빠른이동 + ⚙️ 설정 버튼
-      var topRight = document.querySelector(".dashboard-top-right, .header-top-row > div:last-child");
-      if (topRight && !topRight.classList.contains("header-brand-wrap")) {
-        if (!document.getElementById("sciEdgeTelemetryPill")) {
-          var pill = document.createElement("span");
-          pill.id = "sciEdgeTelemetryPill";
-          pill.className = "sci-edge-pill no-print";
-          pill.title = lastEdgeState_.title;
-          pill.innerHTML = '<span class="sci-edge-dot"></span><span class="sci-edge-txt">' + lastEdgeState_.label + '</span>';
-          topRight.insertBefore(pill, topRight.firstChild);
-        }
-        if (!document.getElementById("sciBtnCmdK")) {
-          var cmdBtn = document.createElement("button");
-          cmdBtn.id = "sciBtnCmdK";
-          cmdBtn.type = "button";
-          cmdBtn.className = "btn-top sci-chrome-btn no-print";
-          cmdBtn.title = "빠른 화면 이동 (Ctrl+K / ⌘K)";
-          cmdBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>⌘K</span>';
-          cmdBtn.addEventListener("click", function () { SCI_UI.openCmdK(); });
-          topRight.appendChild(cmdBtn);
-        }
-        if (!document.getElementById("sciBtnSettings")) {
-          var setBtn = document.createElement("button");
-          setBtn.id = "sciBtnSettings";
-          setBtn.type = "button";
-          setBtn.className = "btn-top sci-chrome-btn no-print";
-          setBtn.title = "화면 · 포털 설정";
-          setBtn.setAttribute("aria-label", "화면 및 포털 설정");
-          setBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>설정</span>';
-          setBtn.addEventListener("click", function () { SCI_UI.openSettings(); });
-          topRight.appendChild(setBtn);
-        }
-      }
-
-      // 5) 교사 로그인 화면에도 설정 버튼 1개 노출 (다크모드/인쇄/이동 즉시 접근)
+      // 3) 교사 로그인 화면에도 설정 버튼 1개 노출 (다크모드/인쇄/이동 즉시 접근)
       if (!isParentPortalPath_() && loginBox && !document.getElementById("sciTeacherLoginSetBtn")) {
         var lSet = document.createElement("button");
         lSet.id = "sciTeacherLoginSetBtn";

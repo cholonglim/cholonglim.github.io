@@ -1729,4 +1729,578 @@
     opacity: 1;
     transform: translate(-50%, 0);
   }
+
+  /* 17. Apple.co.kr Teacher OS v3.0 — 2-Tier Global Glass Nav + Floating Bento Dashboard */
+  .sci-global-bar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 600;
+    height: 52px;
+    background: rgba(251, 251, 253, 0.84);
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    border-bottom: 1px solid var(--sci-hairline);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+  }
+  .sci-global-bar.is-visible {
+    display: block;
+  }
+  .sci-gb-inner {
+    max-width: 1440px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .sci-gb-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--sci-ink);
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .sci-gb-brand img {
+    border-radius: 7px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    display: block;
+  }
+  .sci-gb-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.048);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .sci-gb-nav::-webkit-scrollbar { display: none; }
+  .sci-gb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9999px;
+    text-decoration: none;
+    color: var(--sci-ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    transition: background-color 0.16s var(--sci-ease), color 0.16s var(--sci-ease), box-shadow 0.16s var(--sci-ease);
+  }
+  .sci-gb-link:hover {
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--sci-ink);
+  }
+  .sci-gb-link.active {
+    background: var(--sci-ink);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+  .sci-gb-link .sci-pill-ico {
+    margin-right: 0;
+    opacity: 0.82;
+  }
+  .sci-gb-link.active .sci-pill-ico {
+    opacity: 1;
+  }
+  .sci-global-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .sci-gb-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 9999px;
+    border: 1px solid var(--sci-hairline-strong);
+    background: var(--sci-surface);
+    color: var(--sci-ink-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: var(--sci-shadow-xs);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .sci-gb-tool-btn.is-icon {
+    width: 34px;
+    padding: 0;
+  }
+  .sci-gb-tool-btn:hover {
+    background: var(--sci-blue-soft);
+    border-color: rgba(0, 113, 227, 0.28);
+    color: var(--sci-blue);
+  }
+  .sci-global-right .sci-tc-trigger {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  /* 로그인된 교사 6개 화면: 전역 2단 구조 활성화 (중복 탭·이중 박스 제거 -> Apple Bento 캔버스) */
+  body.has-sci-global-bar {
+    padding-top: 70px !important;
+    background-color: var(--sci-canvas-alt);
+  }
+  body.has-sci-global-bar .mode-nav-pills,
+  body.has-sci-global-bar .sci-edge-pill,
+  body.has-sci-global-bar .sci-title-mark {
+    display: none !important;
+  }
+
+  /* /teacher/ — 이중 흰 박스 제거 후 Apple.co.kr 플로팅 Bento 스튜디오 */
+  body.has-sci-global-bar .report-container {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0 4px 44px;
+    max-width: 1400px;
+  }
+  body.has-sci-global-bar .dashboard-top-header {
+    position: static;
+    top: auto;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
+    padding: 2px 2px 14px;
+    margin: 0;
+    border-radius: 0;
+  }
+  body.has-sci-global-bar .dashboard-main-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.036em;
+    color: var(--sci-ink);
+  }
+  body.has-sci-global-bar .dashboard-top-right {
+    gap: 8px;
+  }
+  body.has-sci-global-bar .btn-preview-ghost {
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  body.has-sci-global-bar .split-print-group {
+    height: 36px;
+    border-radius: 9999px;
+    border: none;
+    box-shadow: 0 6px 16px -6px rgba(0, 113, 227, 0.52);
+  }
+  body.has-sci-global-bar .btn-split-main {
+    padding: 0 14px;
+    font-size: 12.5px;
+    gap: 6px;
+    background: linear-gradient(180deg, #0a82fa 0%, #0071e3 100%);
+  }
+  body.has-sci-global-bar .btn-split-caret {
+    padding: 0 11px 0 9px;
+    background: #0066cc;
+  }
+  body.has-sci-global-bar .btn-more-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+  }
+
+  /* Apple 플로팅 필터 데크 */
+  body.has-sci-global-bar .filter-box {
+    background: var(--sci-surface);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 18px;
+    padding: 10px 12px;
+    margin-bottom: 20px;
+    box-shadow: var(--sci-shadow-sm);
+    gap: 8px;
+  }
+  body.has-sci-global-bar .styled-select,
+  body.has-sci-global-bar .styled-search {
+    height: 36px;
+    border-radius: 10px;
+    border-color: var(--sci-hairline-strong);
+    background: var(--sci-canvas);
+    color: var(--sci-ink);
+    font-size: 12.8px;
+  }
+  body.has-sci-global-bar .styled-select:hover,
+  body.has-sci-global-bar .styled-search:hover {
+    background: var(--sci-surface);
+    border-color: rgba(0, 0, 0, 0.24);
+  }
+  body.has-sci-global-bar .stu-nav-group {
+    height: 36px;
+    border-radius: 10px;
+    border-color: var(--sci-hairline-strong);
+    background: var(--sci-canvas);
+  }
+  body.has-sci-global-bar .search-field-icon {
+    display: inline-flex;
+    align-items: center;
+    left: 10px;
+  }
+  body.has-sci-global-bar .search-field-wrap .styled-search {
+    padding-left: 30px;
+  }
+
+  /* Apple Keynote 리포트 히어로 · 시그널 · 총평 스튜디오 · 차트 · 로드맵 Bento */
+  body.has-sci-global-bar .title-area {
+    border-bottom: none;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+  body.has-sci-global-bar .report-eyebrow {
+    color: var(--sci-blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  body.has-sci-global-bar .header-title {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.036em;
+    color: var(--sci-ink);
+  }
+  body.has-sci-global-bar .header-subtitle {
+    border-radius: 9999px;
+    background: var(--sci-blue-soft);
+    border: 1px solid rgba(0, 113, 227, 0.16);
+    color: var(--sci-blue);
+    padding: 4px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  body.has-sci-global-bar .info-and-score-area {
+    background: var(--sci-surface);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 24px;
+    padding: 22px 26px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body.has-sci-global-bar .info-label {
+    color: var(--sci-ink-4);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+  body.has-sci-global-bar .info-value {
+    color: var(--sci-ink);
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  body.has-sci-global-bar .main-score-box {
+    width: 204px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, #27272a 0%, #111113 58%, #18181b 100%);
+    box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  body.has-sci-global-bar .ms-score {
+    font-size: 44px;
+    letter-spacing: -0.04em;
+    padding: 4px 0 8px;
+  }
+  body.has-sci-global-bar .ms-percent {
+    background: rgba(255, 255, 255, 0.07);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 8px 14px;
+  }
+  body.has-sci-global-bar .ms-percent-val {
+    color: #5ac8fa;
+  }
+
+  /* 투박한 왼쪽 4px 테두리 줄 제거 -> 세련된 Apple Bento 시그널 & 총평 에디터 */
+  body.has-sci-global-bar .overall-signal-banner {
+    margin-top: 14px;
+    background: var(--sci-surface);
+    border: 1px solid var(--sci-hairline);
+    border-left: 1px solid var(--sci-hairline);
+    border-radius: 20px;
+    padding: 16px 22px;
+    box-shadow: var(--sci-shadow-sm);
+    gap: 7px;
+  }
+  body.has-sci-global-bar .osb-desc {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--sci-ink-2);
+  }
+  body.has-sci-global-bar .tr-cmt-card {
+    margin-top: 14px;
+    background: var(--sci-surface);
+    border: 1px solid var(--sci-hairline);
+    border-left: 1px solid var(--sci-hairline);
+    border-radius: 22px;
+    padding: 18px 22px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body.has-sci-global-bar .tr-cmt-head {
+    border-bottom: 1px solid var(--sci-hairline);
+    padding-bottom: 11px;
+    margin-bottom: 12px;
+  }
+  body.has-sci-global-bar .tr-cmt-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sci-ink);
+  }
+  body.has-sci-global-bar .tr-cmt-author {
+    background: var(--sci-blue-soft);
+    border-color: rgba(0, 113, 227, 0.16);
+    color: var(--sci-blue);
+  }
+  body.has-sci-global-bar .tr-cmt-btn {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  body.has-sci-global-bar .tr-cmt-btn.draft {
+    background: var(--sci-blue-soft);
+    border-color: rgba(0, 113, 227, 0.18);
+    color: var(--sci-blue);
+  }
+  body.has-sci-global-bar .tr-cmt-btn.primary {
+    background: var(--sci-blue);
+    border-color: var(--sci-blue);
+  }
+  body.has-sci-global-bar .tr-cmt-textarea {
+    border-radius: 14px;
+    background: var(--sci-canvas-alt);
+    border: 1px solid transparent;
+    padding: 13px 15px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--sci-ink);
+    transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  body.has-sci-global-bar .tr-cmt-textarea:focus {
+    background: var(--sci-surface);
+    border-color: var(--sci-blue);
+    box-shadow: 0 0 0 3.5px var(--sci-blue-ring);
+  }
+
+  /* 차트 · 단원 성취도 · 물리 로드맵 Bento 통일 */
+  body.has-sci-global-bar .tr-charts-row {
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  body.has-sci-global-bar .radar-box,
+  body.has-sci-global-bar .subject-block {
+    background: var(--sci-surface);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 22px;
+    padding: 20px 22px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body.has-sci-global-bar .radar-title {
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--sci-ink);
+    padding: 0 0 10px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--sci-hairline);
+    border-radius: 0;
+  }
+  body.has-sci-global-bar .subject-title {
+    border-bottom: 1px solid var(--sci-hairline);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    font-size: 17px;
+    letter-spacing: -0.025em;
+  }
+  body.has-sci-global-bar .table-card {
+    border-radius: 14px;
+    border: 1px solid var(--sci-hairline);
+    background: var(--sci-surface);
+  }
+  body.has-sci-global-bar .table-card th,
+  body.has-sci-global-bar .table-card td {
+    border-right: none;
+    padding: 10px 6px;
+  }
+  body.has-sci-global-bar .table-card th {
+    background: var(--sci-canvas-alt);
+    color: var(--sci-ink-3);
+    font-weight: 600;
+  }
+  body.has-sci-global-bar .tr-tree-rail {
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--sci-shadow-sm);
+    border: 1px solid var(--sci-hairline);
+  }
+  html[data-sci-theme="dark"] .tr-tree-rail,
+  html[data-sci-theme="dark"] .tr-tree-rail[data-theme="light"] {
+    background: #1c1c1e !important;
+    color: #f5f5f7 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    --ct-bg: #1c1c1e;
+    --ct-canvas-bg: #1c1c1e;
+    --ct-text: #f5f5f7;
+    --ct-text-sub: #d1d1d6;
+    --ct-text-dim: #98989d;
+    --ct-border: rgba(255, 255, 255, 0.12);
+    --ct-divider: rgba(255, 255, 255, 0.10);
+    --ct-node-bg: #2c2c2e;
+    --ct-node-bd: rgba(255, 255, 255, 0.16);
+    --ct-track-box-bg: rgba(255, 255, 255, 0.04);
+    --ct-track-box-bd: rgba(255, 255, 255, 0.10);
+  }
+
+  /* 나머지 5개 선생님 페이지 (/pivot/, /att/, /manage/, /input/, /bank/) 로컬 헤더 & Bento 카드 통일 */
+  body.has-sci-global-bar .header-box {
+    background: var(--sci-surface);
+    border: 1px solid var(--sci-hairline);
+    border-radius: 22px;
+    padding: 16px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body.has-sci-global-bar .header-top-row {
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+  body.has-sci-global-bar .page-h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    color: var(--sci-ink);
+  }
+  body.has-sci-global-bar .card,
+  body.has-sci-global-bar .admin-panel,
+  body.has-sci-global-bar #panelTestbank {
+    border-radius: 22px;
+    box-shadow: var(--sci-shadow-sm);
+  }
+  body.has-sci-global-bar .btn-top,
+  body.has-sci-global-bar .btn-soft,
+  body.has-sci-global-bar .btn-excel {
+    border-radius: 9999px;
+    height: 34px;
+    padding: 0 14px;
+  }
+
+  /* 교사용 Dark Mode 완전 대응 */
+  html[data-sci-theme="dark"] .sci-global-bar {
+    background: rgba(22, 22, 24, 0.86);
+    border-bottom-color: rgba(255, 255, 255, 0.10);
+  }
+  html[data-sci-theme="dark"] .sci-gb-nav {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  html[data-sci-theme="dark"] .sci-gb-link:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+  }
+  html[data-sci-theme="dark"] .sci-gb-link.active {
+    background: #f5f5f7;
+    color: #09090b;
+  }
+  html[data-sci-theme="dark"] .sci-tc-trigger {
+    background: #2c2c2e;
+    border-color: rgba(41, 151, 255, 0.35);
+    color: #f5f5f7;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar {
+    background-color: #000000;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .header-box,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .filter-box,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .info-and-score-area,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .overall-signal-banner,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .tr-cmt-card,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .radar-box,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .subject-block,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .table-card,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .card,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .admin-panel,
+  html[data-sci-theme="dark"] body.has-sci-global-bar #panelTestbank {
+    background: #1c1c1e;
+    border-color: rgba(255, 255, 255, 0.11);
+    color: #f5f5f7;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .styled-select,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .styled-search,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .stu-nav-group,
+  html[data-sci-theme="dark"] body.has-sci-global-bar .tr-cmt-textarea {
+    background: #2c2c2e;
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #f5f5f7;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .stu-pos-chip {
+    color: #f5f5f7;
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .table-card th {
+    background: #2c2c2e;
+    color: #d1d1d6;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .score-blue {
+    background: rgba(41, 151, 255, 0.12);
+    color: #5ac8fa;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .top-popover-menu {
+    background: rgba(28, 28, 30, 0.96);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .top-pop-item {
+    color: #f5f5f7;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .top-pop-item:hover {
+    background: rgba(255, 255, 255, 0.10);
+  }
+
+  @media (max-width: 980px) {
+    .sci-gb-inner { padding: 0 12px; gap: 8px; }
+    .sci-gb-brand span { display: none; }
+    .sci-gb-link { padding: 0 10px; font-size: 12px; }
+  }
+  @media (max-width: 768px) {
+    .sci-gb-brand { display: none; }
+    .sci-gb-tool-btn span { display: none; }
+    .sci-tc-trigger span:not(.sci-tc-dot):not(.sci-tc-badge) { display: none; }
+  }
+}
+
+@media print {
+  .sci-global-bar,
+  .sci-settings-backdrop,
+  .sci-settings-sheet,
+  .sci-cmdk-backdrop,
+  .sci-cmdk-modal,
+  .sci-toast {
+    display: none !important;
+  }
 }

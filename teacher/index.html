@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205071149"></script>
+    <script src="/sci-edge-shim.js?v=20261205072736"></script>
     <title>임초롱Tr. 물리 · 학생별 성적조회</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1147,7 +1147,7 @@
         .tr-syl-backdrop { display: none !important; }
         body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .report-container { box-shadow: none; border: none; padding: 6px; max-width: 100%; }
-        .dashboard-top-header, .filter-box, .top-popover-menu, .no-print { display: none !important; }
+        .dashboard-top-header, .filter-box, .top-popover-menu, .sci-global-bar, .sci-settings-backdrop, .sci-settings-sheet, .sci-cmdk-backdrop, .no-print { display: none !important; }
         .tr-cmt-card.is-empty-cmt { display: none !important; }
         .tr-cmt-print-mirror { display: block !important; }
         .tr-report-tree-grid { display: grid !important; grid-template-columns: minmax(0, 1fr) 270px !important; gap: 10px !important; }
@@ -1183,7 +1183,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205071149">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205072736">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1255,24 +1255,30 @@
           </div>
         </div>
         <div class="dashboard-top-right">
-          <button type="button" class="btn-preview-ghost" onclick="openCurrentStudentParentPreview()" title="현재 학생의 학부모 성적표 미리보기">📱 학부모 보기</button>
+          <button type="button" class="btn-preview-ghost" onclick="openCurrentStudentParentPreview()" title="현재 학생의 학부모 성적표 미리보기">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>학부모 보기</span>
+          </button>
           <div class="top-menu-wrap" id="printMenuWrap">
             <div class="split-print-group">
-              <button type="button" class="btn-split-main" onclick="closeTopPopovers_(); window.print()" title="현재 학생 성적표 인쇄">🖨 인쇄</button>
+              <button type="button" class="btn-split-main" onclick="closeTopPopovers_(); window.print()" title="현재 학생 성적표 인쇄">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span>인쇄</span>
+              </button>
               <button type="button" class="btn-split-caret" id="btnPrintMenu" onclick="toggleTopPopover_('printActionMenu', event)" title="일괄 인쇄 옵션" aria-haspopup="true">▾</button>
             </div>
             <div class="top-popover-menu" id="printActionMenu">
-              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); window.print()"><span>🖨 현재 학생 인쇄</span><span class="top-pop-hint">A4 단건</span></button>
-              <button type="button" class="top-pop-item accent" onclick="closeTopPopovers_(); printAllStudentsInExam()"><span>📚 시험 전체 일괄 인쇄</span><span class="top-pop-hint">응시 전원</span></button>
+              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); window.print()"><span>현재 학생 인쇄</span><span class="top-pop-hint">A4 단건</span></button>
+              <button type="button" class="top-pop-item accent" onclick="closeTopPopovers_(); printAllStudentsInExam()"><span>시험 전체 일괄 인쇄</span><span class="top-pop-hint">응시 전원</span></button>
             </div>
           </div>
           <div class="top-menu-wrap" id="moreMenuWrap">
             <button type="button" class="btn-more-icon" id="btnMoreMenu" onclick="toggleTopPopover_('moreActionMenu', event)" title="더보기 (새로고침 · 학부모 포털 · 로그아웃)" aria-haspopup="true">⋯</button>
             <div class="top-popover-menu" id="moreActionMenu">
-              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); loadTeacherData(true)"><span>↻ 시트 새로고침</span><span class="top-pop-hint">최신화</span></button>
-              <a class="top-pop-item" id="navParent" href="javascript:void(0)" onclick="closeTopPopovers_()"><span>🔗 학부모 포털 전체</span><span class="top-pop-hint">미리보기</span></a>
+              <button type="button" class="top-pop-item" onclick="closeTopPopovers_(); loadTeacherData(true)"><span>시트 새로고침</span><span class="top-pop-hint">최신화</span></button>
+              <a class="top-pop-item" id="navParent" href="javascript:void(0)" onclick="closeTopPopovers_()"><span>학부모 포털 전체</span><span class="top-pop-hint">미리보기</span></a>
               <div class="top-pop-sep"></div>
-              <button type="button" class="top-pop-item danger" onclick="closeTopPopovers_(); doTeacherLogout()"><span>⎋ 로그아웃</span></button>
+              <button type="button" class="top-pop-item danger" onclick="closeTopPopovers_(); doTeacherLogout()"><span>로그아웃</span></button>
             </div>
           </div>
         </div>
@@ -1285,12 +1291,18 @@
         <select id="selSchool" class="styled-select" onchange="onFilterChange()" title="학교 필터"><option value="">전체 학교</option></select>
         <select id="selStudent" class="styled-select" onchange="onStudentSelectChange()" title="학생 선택"></select>
         <div class="stu-nav-group" title="학생 이동 (Alt+← / Alt+→)">
-          <button type="button" class="btn-stu-step" id="btnPrevStu" onclick="stepStudent(-1)" title="이전 학생 (Alt+←)">◀</button>
+          <button type="button" class="btn-stu-step" id="btnPrevStu" onclick="stepStudent(-1)" title="이전 학생 (Alt+←)" aria-label="이전 학생">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
           <span class="stu-pos-chip" id="stuPosChip">0 / 0</span>
-          <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" title="다음 학생 (Alt+→)">▶</button>
+          <button type="button" class="btn-stu-step" id="btnNextStu" onclick="stepStudent(1)" title="다음 학생 (Alt+→)" aria-label="다음 학생">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
         <div class="search-field-wrap">
-          <span class="search-field-icon">⌕</span>
+          <span class="search-field-icon" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
           <input type="text" id="txtSearch" class="styled-search" placeholder="이름·ERP 검색" oninput="onFilterChange()">
         </div>
       </div>
@@ -3375,23 +3387,23 @@
     --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Apple.co.kr 캔버스 & 타이포그래피 위계 (Cognitive Load 최소화 + 높은 데이터-잉크 비율) */
-  html {
+  /* Apple.co.kr 캔버스 & 타이포그래피 위계 (GAS 직접 실행용 폴백 — cholonglim.github.io v3 DS에서는 비간섭) */
+  html:not([data-sci-ds="v3"]) {
     background-color: var(--apple-canvas);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-  body {
-    background-color: var(--apple-canvas) !important;
+  html:not([data-sci-ds="v3"]) body {
+    background-color: var(--apple-canvas);
     color: var(--apple-ink);
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.014em;
   }
 
-  /* 공통 상단 반투명 글래스 헤더 (Apple.co.kr 글로벌 내비게이션 감성) */
-  body .header-box,
-  body .dashboard-top-header {
+  /* 공통 상단 반투명 글래스 헤더 (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .header-box,
+  html:not([data-sci-ds="v3"]) body .dashboard-top-header {
     background: var(--apple-glass);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -3399,76 +3411,76 @@
     border-radius: 18px;
     box-shadow: var(--apple-shadow-card);
   }
-  body .page-h1,
-  body .dashboard-main-title {
+  html:not([data-sci-ds="v3"]) body .page-h1,
+  html:not([data-sci-ds="v3"]) body .dashboard-main-title {
     color: var(--apple-ink);
     letter-spacing: -0.032em;
     font-weight: 800;
   }
 
-  /* Apple Segmented Navigation Track */
-  body .mode-nav-pills {
+  /* Apple Segmented Navigation Track (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .mode-nav-pills {
     background: rgba(0, 0, 0, 0.048);
     border: 1px solid rgba(0, 0, 0, 0.04);
     border-radius: 999px;
     padding: 3px;
     gap: 2px;
   }
-  body .mode-pill {
+  html:not([data-sci-ds="v3"]) body .mode-pill {
     border-radius: 999px;
     color: var(--apple-ink-3);
     font-weight: 600;
     letter-spacing: -0.015em;
     transition: background-color 0.18s var(--apple-ease), color 0.18s var(--apple-ease), box-shadow 0.18s var(--apple-ease);
   }
-  body .mode-pill:hover {
+  html:not([data-sci-ds="v3"]) body .mode-pill:hover {
     background: rgba(255, 255, 255, 0.85);
     color: var(--apple-ink);
   }
-  body .mode-pill.active {
+  html:not([data-sci-ds="v3"]) body .mode-pill.active {
     background: var(--apple-ink);
     color: #ffffff;
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   }
 
-  /* 공통 카드 & 툴바 시각 정돈 (불필요한 테두리·그라디언트 노이즈 제거) */
-  body .card,
-  body .report-container,
-  body .admin-panel {
+  /* 공통 카드 & 툴바 시각 정돈 (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .card,
+  html:not([data-sci-ds="v3"]) body .report-container,
+  html:not([data-sci-ds="v3"]) body .admin-panel {
     background: var(--apple-surface);
     border: 1px solid var(--apple-hairline);
     border-radius: 20px;
     box-shadow: var(--apple-shadow-card);
   }
-  body .filter-box,
-  body .filter-grid,
-  body .meta-settings-bar,
-  body .toolbar {
+  html:not([data-sci-ds="v3"]) body .filter-box,
+  html:not([data-sci-ds="v3"]) body .filter-grid,
+  html:not([data-sci-ds="v3"]) body .meta-settings-bar,
+  html:not([data-sci-ds="v3"]) body .toolbar {
     border-radius: 14px;
     border-color: var(--apple-hairline);
   }
-  body .view-tabs {
+  html:not([data-sci-ds="v3"]) body .view-tabs {
     background: rgba(0, 0, 0, 0.05);
     border-radius: 12px;
     padding: 3px;
     border: none;
   }
-  body .vtab-btn {
+  html:not([data-sci-ds="v3"]) body .vtab-btn {
     border-radius: 9px;
     color: var(--apple-ink-3);
     font-weight: 600;
     border: none;
     transition: all 0.18s var(--apple-ease);
   }
-  body .vtab-btn.active {
+  html:not([data-sci-ds="v3"]) body .vtab-btn.active {
     background: #ffffff;
     color: var(--apple-ink);
     font-weight: 700;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   }
-  body .btn-top,
-  body .btn-soft {
+  html:not([data-sci-ds="v3"]) body .btn-top,
+  html:not([data-sci-ds="v3"]) body .btn-soft {
     border-radius: 999px;
     border: 1px solid var(--apple-hairline-strong);
     background: #ffffff;
@@ -3476,29 +3488,29 @@
     font-weight: 600;
     transition: all 0.16s var(--apple-ease);
   }
-  body .btn-top:hover,
-  body .btn-soft:hover {
+  html:not([data-sci-ds="v3"]) body .btn-top:hover,
+  html:not([data-sci-ds="v3"]) body .btn-soft:hover {
     background: #f5f5f7;
     color: var(--apple-ink);
     border-color: rgba(0, 0, 0, 0.22);
   }
-  body .btn-save,
-  body .btn-primary,
-  body .btn-blue-primary {
+  html:not([data-sci-ds="v3"]) body .btn-save,
+  html:not([data-sci-ds="v3"]) body .btn-primary,
+  html:not([data-sci-ds="v3"]) body .btn-blue-primary {
     background: var(--apple-blue);
     border-color: var(--apple-blue);
     color: #ffffff;
     border-radius: 999px;
   }
-  body .btn-save:hover,
-  body .btn-primary:hover,
-  body .btn-blue-primary:hover {
+  html:not([data-sci-ds="v3"]) body .btn-save:hover,
+  html:not([data-sci-ds="v3"]) body .btn-primary:hover,
+  html:not([data-sci-ds="v3"]) body .btn-blue-primary:hover {
     background: var(--apple-blue-hover);
     border-color: var(--apple-blue-hover);
   }
-  body select:focus,
-  body input:focus,
-  body textarea:focus {
+  html:not([data-sci-ds="v3"]) body select:focus,
+  html:not([data-sci-ds="v3"]) body input:focus,
+  html:not([data-sci-ds="v3"]) body textarea:focus {
     outline: none;
     border-color: var(--apple-blue);
     box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.15);
@@ -3641,8 +3653,15 @@
     font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     color: #1d1d1f;
   }
+  .sci-tc-drawer:not(.open) {
+    box-shadow: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
   .sci-tc-drawer.open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .sci-tc-head {
@@ -4324,6 +4343,7 @@
     if (existing) return true;
 
     var host =
+      document.querySelector(".sci-global-right") ||
       document.querySelector(".header-actions") ||
       document.querySelector(".dashboard-top-right") ||
       document.querySelector(".top-actions") ||
@@ -4340,7 +4360,8 @@
       btn.title = "Antigravity 실시간 연결 AI 팀채팅 열기";
       btn.innerHTML =
         '<span class="sci-tc-dot" id="sciTcBtnDot"></span>' +
-        '<span>💬 AI 팀채팅</span>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+        '<span>AI 팀채팅</span>' +
         '<span class="sci-tc-badge" id="sciTcBtnBadge"></span>';
       btn.addEventListener("click", function () { SciTeamChat.open(); });
       host.insertBefore(btn, host.firstChild);

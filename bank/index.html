@@ -5,7 +5,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261205071149"></script>
+    <script src="/sci-edge-shim.js?v=20261205072736"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -215,7 +215,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261205071149">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261205072736">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -11069,23 +11069,23 @@
     --apple-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Apple.co.kr 캔버스 & 타이포그래피 위계 (Cognitive Load 최소화 + 높은 데이터-잉크 비율) */
-  html {
+  /* Apple.co.kr 캔버스 & 타이포그래피 위계 (GAS 직접 실행용 폴백 — cholonglim.github.io v3 DS에서는 비간섭) */
+  html:not([data-sci-ds="v3"]) {
     background-color: var(--apple-canvas);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-  body {
-    background-color: var(--apple-canvas) !important;
+  html:not([data-sci-ds="v3"]) body {
+    background-color: var(--apple-canvas);
     color: var(--apple-ink);
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.014em;
   }
 
-  /* 공통 상단 반투명 글래스 헤더 (Apple.co.kr 글로벌 내비게이션 감성) */
-  body .header-box,
-  body .dashboard-top-header {
+  /* 공통 상단 반투명 글래스 헤더 (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .header-box,
+  html:not([data-sci-ds="v3"]) body .dashboard-top-header {
     background: var(--apple-glass);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -11093,76 +11093,76 @@
     border-radius: 18px;
     box-shadow: var(--apple-shadow-card);
   }
-  body .page-h1,
-  body .dashboard-main-title {
+  html:not([data-sci-ds="v3"]) body .page-h1,
+  html:not([data-sci-ds="v3"]) body .dashboard-main-title {
     color: var(--apple-ink);
     letter-spacing: -0.032em;
     font-weight: 800;
   }
 
-  /* Apple Segmented Navigation Track */
-  body .mode-nav-pills {
+  /* Apple Segmented Navigation Track (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .mode-nav-pills {
     background: rgba(0, 0, 0, 0.048);
     border: 1px solid rgba(0, 0, 0, 0.04);
     border-radius: 999px;
     padding: 3px;
     gap: 2px;
   }
-  body .mode-pill {
+  html:not([data-sci-ds="v3"]) body .mode-pill {
     border-radius: 999px;
     color: var(--apple-ink-3);
     font-weight: 600;
     letter-spacing: -0.015em;
     transition: background-color 0.18s var(--apple-ease), color 0.18s var(--apple-ease), box-shadow 0.18s var(--apple-ease);
   }
-  body .mode-pill:hover {
+  html:not([data-sci-ds="v3"]) body .mode-pill:hover {
     background: rgba(255, 255, 255, 0.85);
     color: var(--apple-ink);
   }
-  body .mode-pill.active {
+  html:not([data-sci-ds="v3"]) body .mode-pill.active {
     background: var(--apple-ink);
     color: #ffffff;
     font-weight: 700;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   }
 
-  /* 공통 카드 & 툴바 시각 정돈 (불필요한 테두리·그라디언트 노이즈 제거) */
-  body .card,
-  body .report-container,
-  body .admin-panel {
+  /* 공통 카드 & 툴바 시각 정돈 (GAS 폴백) */
+  html:not([data-sci-ds="v3"]) body .card,
+  html:not([data-sci-ds="v3"]) body .report-container,
+  html:not([data-sci-ds="v3"]) body .admin-panel {
     background: var(--apple-surface);
     border: 1px solid var(--apple-hairline);
     border-radius: 20px;
     box-shadow: var(--apple-shadow-card);
   }
-  body .filter-box,
-  body .filter-grid,
-  body .meta-settings-bar,
-  body .toolbar {
+  html:not([data-sci-ds="v3"]) body .filter-box,
+  html:not([data-sci-ds="v3"]) body .filter-grid,
+  html:not([data-sci-ds="v3"]) body .meta-settings-bar,
+  html:not([data-sci-ds="v3"]) body .toolbar {
     border-radius: 14px;
     border-color: var(--apple-hairline);
   }
-  body .view-tabs {
+  html:not([data-sci-ds="v3"]) body .view-tabs {
     background: rgba(0, 0, 0, 0.05);
     border-radius: 12px;
     padding: 3px;
     border: none;
   }
-  body .vtab-btn {
+  html:not([data-sci-ds="v3"]) body .vtab-btn {
     border-radius: 9px;
     color: var(--apple-ink-3);
     font-weight: 600;
     border: none;
     transition: all 0.18s var(--apple-ease);
   }
-  body .vtab-btn.active {
+  html:not([data-sci-ds="v3"]) body .vtab-btn.active {
     background: #ffffff;
     color: var(--apple-ink);
     font-weight: 700;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
   }
-  body .btn-top,
-  body .btn-soft {
+  html:not([data-sci-ds="v3"]) body .btn-top,
+  html:not([data-sci-ds="v3"]) body .btn-soft {
     border-radius: 999px;
     border: 1px solid var(--apple-hairline-strong);
     background: #ffffff;
@@ -11170,29 +11170,29 @@
     font-weight: 600;
     transition: all 0.16s var(--apple-ease);
   }
-  body .btn-top:hover,
-  body .btn-soft:hover {
+  html:not([data-sci-ds="v3"]) body .btn-top:hover,
+  html:not([data-sci-ds="v3"]) body .btn-soft:hover {
     background: #f5f5f7;
     color: var(--apple-ink);
     border-color: rgba(0, 0, 0, 0.22);
   }
-  body .btn-save,
-  body .btn-primary,
-  body .btn-blue-primary {
+  html:not([data-sci-ds="v3"]) body .btn-save,
+  html:not([data-sci-ds="v3"]) body .btn-primary,
+  html:not([data-sci-ds="v3"]) body .btn-blue-primary {
     background: var(--apple-blue);
     border-color: var(--apple-blue);
     color: #ffffff;
     border-radius: 999px;
   }
-  body .btn-save:hover,
-  body .btn-primary:hover,
-  body .btn-blue-primary:hover {
+  html:not([data-sci-ds="v3"]) body .btn-save:hover,
+  html:not([data-sci-ds="v3"]) body .btn-primary:hover,
+  html:not([data-sci-ds="v3"]) body .btn-blue-primary:hover {
     background: var(--apple-blue-hover);
     border-color: var(--apple-blue-hover);
   }
-  body select:focus,
-  body input:focus,
-  body textarea:focus {
+  html:not([data-sci-ds="v3"]) body select:focus,
+  html:not([data-sci-ds="v3"]) body input:focus,
+  html:not([data-sci-ds="v3"]) body textarea:focus {
     outline: none;
     border-color: var(--apple-blue);
     box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.15);
@@ -11335,8 +11335,15 @@
     font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     color: #1d1d1f;
   }
+  .sci-tc-drawer:not(.open) {
+    box-shadow: none !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
   .sci-tc-drawer.open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .sci-tc-head {
@@ -12018,6 +12025,7 @@
     if (existing) return true;
 
     var host =
+      document.querySelector(".sci-global-right") ||
       document.querySelector(".header-actions") ||
       document.querySelector(".dashboard-top-right") ||
       document.querySelector(".top-actions") ||
@@ -12034,7 +12042,8 @@
       btn.title = "Antigravity 실시간 연결 AI 팀채팅 열기";
       btn.innerHTML =
         '<span class="sci-tc-dot" id="sciTcBtnDot"></span>' +
-        '<span>💬 AI 팀채팅</span>' +
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+        '<span>AI 팀채팅</span>' +
         '<span class="sci-tc-badge" id="sciTcBtnBadge"></span>';
       btn.addEventListener("click", function () { SciTeamChat.open(); });
       host.insertBefore(btn, host.firstChild);
