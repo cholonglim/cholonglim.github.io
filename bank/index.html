@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261206100414"></script>
+    <script src="/sci-edge-shim.js?v=20261206105734"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -222,7 +222,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206100414">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206105734">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -535,6 +535,10 @@
   .tb-genphy-badge {
     display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 800;
     padding: 1.5px 6px; border-radius: 5px; background: #eef2ff; color: #3730a3; border: 1px solid #a5b4fc;
+  }
+  .tb-csat-badge {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 800;
+    padding: 1.5px 6px; border-radius: 5px; background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5;
   }
   .tb-sshs-badge {
     display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 800;
@@ -1217,7 +1221,7 @@
     tbRemoteArchiveLoaded = true;
     try {
       const results = await Promise.all(TB_REMOTE_ARCHIVE_URLS_.map(function(pk) {
-        return fetch(pk.url + "?v=20261206_2", { cache: "default" })
+        return fetch(pk.url + "?v=20261206_3", { cache: "default" })
           .then(function(r) { return r.ok ? r.json() : null; })
           .then(function(d) { return { pk: pk, data: d }; })
           .catch(function() { return { pk: pk, data: null }; });
@@ -2134,7 +2138,7 @@
         : allPresets.filter(function(p) { return !p.sourceGroup && p.unitCode === tbUnitFilter; });
     }
     if (shown.length > 0) {
-      const maxPresets = tbSourceFilter === "CONCEPT" ? 4 : 3;
+      const maxPresets = tbSourceFilter === "CONCEPT" ? 6 : 3;
       wrap.innerHTML = shown.slice(0, maxPresets).map(function(p) {
         const cls = (p.id === tbPresetId) ? "tb-preset-pill active" : "tb-preset-pill";
         return '<button type="button" class="' + cls + '" title="' + tbEsc_(p.desc) + '" onclick="tbApplyPreset(\'' + p.id + '\', false)">⚡ ' + tbEsc_(p.name) + "</button>";
@@ -2246,7 +2250,9 @@
       const sourceBadge = grp === "CONCEPT"
         ? ((it.course === "일반물리"
           ? '<span class="tb-genphy-badge">🎓 일반물리 · 중등증명</span>'
-          : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + " · 개념·증명</span>")) + revBadge)
+          : (String(it.id || "").indexOf("CPB-CS") === 0
+            ? ('<span class="tb-csat-badge">🎯 ' + tbEsc_(it.course || "고등물리") + " · 수능핵심유형</span>")
+            : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + " · 개념·증명</span>"))) + revBadge)
         : (grp === "SSHS"
           ? ('<span class="tb-sshs-badge">🏫 ' + tbEsc_(it.eraYear || "서울과고 내신") + "</span>" + revBadge)
           : (grp === "KICE"
@@ -7790,7 +7796,9 @@
           const srcPill = grpCard === "CONCEPT"
             ? (it.course === "일반물리"
               ? '<span class="tb-genphy-badge">🎓 일반물리 · 중등증명</span>'
-              : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + ' · 개념·증명</span>'))
+              : (String(it.id || "").indexOf("CPB-CS") === 0
+                ? ('<span class="tb-csat-badge">🎯 ' + tbEsc_(it.course || "고등물리") + ' · 수능핵심유형</span>')
+                : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + ' · 개념·증명</span>')))
             : (grpCard === "SSHS"
               ? ('<span class="tb-sshs-badge">🏫 서울과고 · ' + tbEsc_(it.eraYear || "") + '</span>')
               : (grpCard === "KICE"
