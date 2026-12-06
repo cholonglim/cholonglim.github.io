@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261206092622"></script>
+    <script src="/sci-edge-shim.js?v=20261206100414"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -222,7 +222,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206092622">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206100414">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -531,6 +531,10 @@
   .tb-concept-badge {
     display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 800;
     padding: 1.5px 6px; border-radius: 5px; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
+  }
+  .tb-genphy-badge {
+    display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 800;
+    padding: 1.5px 6px; border-radius: 5px; background: #eef2ff; color: #3730a3; border: 1px solid #a5b4fc;
   }
   .tb-sshs-badge {
     display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 800;
@@ -1202,7 +1206,7 @@
   let tbSelection = []; // [{ id, pts }]
   let tbCustomAnsHeights_ = {}; // { "itemId|subIdx": px } 개별 풀이칸 수동 높이 조정
   const TB_REMOTE_ARCHIVE_URLS_ = [
-    { group: "CONCEPT", book: "고등 물리 개념 수력충전", url: "https://cholonglim.github.io/bank-data/concept-full.json" },
+    { group: "CONCEPT", book: "고등·일반물리 개념·증명", url: "https://cholonglim.github.io/bank-data/concept-full.json" },
     { group: "SSHS", book: "서울과고 물리 내신", url: "https://cholonglim.github.io/bank-data/sshs-full.json" },
     { group: "KICE", book: "평가원 수능·모평", url: "https://cholonglim.github.io/bank-data/kice-full.json" },
     { group: "HAKPYEONG", book: "교육청 학평", url: "https://cholonglim.github.io/bank-data/hakpyeong-full.json" }
@@ -1213,7 +1217,7 @@
     tbRemoteArchiveLoaded = true;
     try {
       const results = await Promise.all(TB_REMOTE_ARCHIVE_URLS_.map(function(pk) {
-        return fetch(pk.url + "?v=20261206_1", { cache: "default" })
+        return fetch(pk.url + "?v=20261206_2", { cache: "default" })
           .then(function(r) { return r.ok ? r.json() : null; })
           .then(function(d) { return { pk: pk, data: d }; })
           .catch(function() { return { pk: pk, data: null }; });
@@ -1266,7 +1270,7 @@
 
   function tbLoadOfficialPackSeeds_() {
     const packMeta = [
-      { elId: "tbBankConceptSeed", group: "CONCEPT", defaultBook: "고등 물리 개념 수력충전" },
+      { elId: "tbBankConceptSeed", group: "CONCEPT", defaultBook: "고등·일반물리 개념·증명" },
       { elId: "tbBankSshsSeed", group: "SSHS", defaultBook: "서울과고 물리 내신" },
       { elId: "tbBankKiceSeed", group: "KICE", defaultBook: "평가원 수능·모평" },
       { elId: "tbBankHakpyeongSeed", group: "HAKPYEONG", defaultBook: "교육청 학평" }
@@ -1621,7 +1625,7 @@
     const todayStr = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
     const period = (typeof getBundangAcademicPeriod_ === "function") ? getBundangAcademicPeriod_(now) : { year: String(now.getFullYear()), quarter: "4분기" };
     const curUnitObj = (tbBankData && tbBankData.majorUnits || []).find(function(u) { return u.code === tbUnitFilter; });
-    const scopeLbl = curUnitObj ? curUnitObj.name : (tbSourceFilter === "CONCEPT" ? "고등 물리 개념 수력충전" : (tbSourceFilter === "SSHS" ? "서울과고 물리 내신" : (tbSourceFilter === "KICE" ? "평가원 수능·모평" : (tbSourceFilter === "HAKPYEONG" ? "교육청 학평" : (tbSourceFilter !== "ALL" && tbSourceFilter !== "BUILTIN" ? tbSourceFilter : "전 범위")))));
+    const scopeLbl = curUnitObj ? curUnitObj.name : (tbSourceFilter === "CONCEPT" ? "고등·일반물리 개념·증명" : (tbSourceFilter === "SSHS" ? "서울과고 물리 내신" : (tbSourceFilter === "KICE" ? "평가원 수능·모평" : (tbSourceFilter === "HAKPYEONG" ? "교육청 학평" : (tbSourceFilter !== "ALL" && tbSourceFilter !== "BUILTIN" ? tbSourceFilter : "전 범위")))));
 
     const titleInp = document.getElementById("tbNewTitleInp");
     const dateInp = document.getElementById("tbNewDateInp");
@@ -2015,7 +2019,7 @@
     let html = '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "ALL" ? "active" : "") + '" onclick="tbSetSourceFilter(\'ALL\')">전체 ' + tbBankData.items.length + "</button>" +
       '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "BUILTIN" ? "active" : "") + '" onclick="tbSetSourceFilter(\'BUILTIN\')">🏛 창의물리 ' + builtinCnt + "</button>";
     if (conceptCnt > 0) {
-      html += '<button type="button" class="tb-src-pill concept ' + (tbSourceFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetSourceFilter(\'CONCEPT\')">⚡ 개념 수력충전 ' + conceptCnt + "</button>";
+      html += '<button type="button" class="tb-src-pill concept ' + (tbSourceFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetSourceFilter(\'CONCEPT\')">⚡ 개념·증명 ' + conceptCnt + "</button>";
     }
     if (sshsCnt > 0) {
       html += '<button type="button" class="tb-src-pill sshs ' + (tbSourceFilter === "SSHS" ? "active" : "") + '" onclick="tbSetSourceFilter(\'SSHS\')">🏫 서울과고 내신 ' + sshsCnt + "</button>";
@@ -2130,7 +2134,8 @@
         : allPresets.filter(function(p) { return !p.sourceGroup && p.unitCode === tbUnitFilter; });
     }
     if (shown.length > 0) {
-      wrap.innerHTML = shown.slice(0, 3).map(function(p) {
+      const maxPresets = tbSourceFilter === "CONCEPT" ? 4 : 3;
+      wrap.innerHTML = shown.slice(0, maxPresets).map(function(p) {
         const cls = (p.id === tbPresetId) ? "tb-preset-pill active" : "tb-preset-pill";
         return '<button type="button" class="' + cls + '" title="' + tbEsc_(p.desc) + '" onclick="tbApplyPreset(\'' + p.id + '\', false)">⚡ ' + tbEsc_(p.name) + "</button>";
       }).join("");
@@ -2239,7 +2244,9 @@
         ? ('<span class="tb-ai-ok-badge" title="' + tbEsc_(it.aiReviewNote || "AI 검수 완료") + '">' + (String(it.aiReviewNote || "").indexOf("네온") >= 0 ? "🌟 네온X검수" : "✓ AI검수") + "</span>")
         : "";
       const sourceBadge = grp === "CONCEPT"
-        ? ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + " · 수력충전</span>" + revBadge)
+        ? ((it.course === "일반물리"
+          ? '<span class="tb-genphy-badge">🎓 일반물리 · 중등증명</span>'
+          : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + " · 개념·증명</span>")) + revBadge)
         : (grp === "SSHS"
           ? ('<span class="tb-sshs-badge">🏫 ' + tbEsc_(it.eraYear || "서울과고 내신") + "</span>" + revBadge)
           : (grp === "KICE"
@@ -2821,7 +2828,7 @@
       }).join("");
 
       const grpSol = tbGetSourceGroup_(it);
-      const solOriginLabel = grpSol === "CONCEPT" ? "⚡ 개념 수력충전 (고등 물리 · 중등 눈높이):"
+      const solOriginLabel = grpSol === "CONCEPT" ? "⚡ 개념·증명 (고등·일반물리 · 중등 눈높이):"
         : (grpSol === "SSHS" ? "🏫 기출 출처 (서울과고 내신):"
         : (grpSol === "KICE" ? "📝 기출 출처 (평가원 수능·모평):"
         : (grpSol === "HAKPYEONG" ? "📋 기출 출처 (교육청 학평):"
@@ -7573,7 +7580,7 @@
         const builtin = Math.max(0, tot - cust - concept - sshs - kice - hak);
         const sel = (typeof tbSelection !== "undefined" && Array.isArray(tbSelection)) ? tbSelection.length : 0;
         const parts = ["창의물리 " + builtin];
-        if (concept > 0) parts.push("개념수력충전 " + concept);
+        if (concept > 0) parts.push("개념·증명 " + concept);
         if (sshs > 0) parts.push("서울과고 " + sshs);
         if (kice > 0) parts.push("평가원 " + kice);
         if (hak > 0) parts.push("학평 " + hak);
@@ -7662,7 +7669,7 @@
             '<div class="lib-book-chip ' + (libBookFilter === "ALL" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'ALL\')"><span>전체 문항</span><span class="lib-book-cnt">' + allItems.length + '</span></div>' +
             '<div class="lib-book-chip ' + (libBookFilter === "BUILTIN" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'BUILTIN\')"><span>🏛 기본 창의물리</span><span class="lib-book-cnt">' + builtinCnt + '</span></div>';
           if (conceptCnt > 0) {
-            shHtml += '<div class="lib-book-chip concept ' + (libBookFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'CONCEPT\')"><span>⚡ 고등 개념 수력충전</span><span class="lib-book-cnt">' + conceptCnt + '</span></div>';
+            shHtml += '<div class="lib-book-chip concept ' + (libBookFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'CONCEPT\')"><span>⚡ 개념·증명 (고등·일반물리)</span><span class="lib-book-cnt">' + conceptCnt + '</span></div>';
           }
           if (sshsCnt > 0) {
             shHtml += '<div class="lib-book-chip sshs ' + (libBookFilter === "SSHS" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'SSHS\')"><span>🏫 서울과고 물리 내신</span><span class="lib-book-cnt">' + sshsCnt + '</span></div>';
@@ -7781,7 +7788,9 @@
 
           const grpCard = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
           const srcPill = grpCard === "CONCEPT"
-            ? ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + ' · 개념수력충전</span>')
+            ? (it.course === "일반물리"
+              ? '<span class="tb-genphy-badge">🎓 일반물리 · 중등증명</span>'
+              : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + ' · 개념·증명</span>'))
             : (grpCard === "SSHS"
               ? ('<span class="tb-sshs-badge">🏫 서울과고 · ' + tbEsc_(it.eraYear || "") + '</span>')
               : (grpCard === "KICE"
