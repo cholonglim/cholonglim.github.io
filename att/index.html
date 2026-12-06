@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261206152654"></script>
+    <script src="/sci-edge-shim.js?v=20261206154315"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -335,6 +335,67 @@
 
       .vid-ok-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; }
       .vid-miss-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--rose-soft); color: var(--rose); font-size: 11px; font-weight: 700; }
+      .ho-ok-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px; font-weight: 700; margin-left: 4px; }
+
+      /* 교안 파일 직접 업로드 드롭존 · 첨부 칩 · 미리보기 모달 */
+      .ho-dropzone {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        padding: 8px 11px; border-radius: 10px;
+        border: 1.5px dashed rgba(0, 113, 227, 0.34); background: #f8fbff;
+        cursor: pointer; transition: all 0.14s ease; margin-bottom: 6px;
+      }
+      .ho-dropzone:hover, .ho-dropzone.is-dragover {
+        border-color: var(--accent); background: #eff6ff; box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.10);
+      }
+      .ho-drop-left { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #1d4ed8; }
+      .ho-drop-sub { font-size: 11px; font-weight: 500; color: var(--slate-500); }
+      .ho-btn-pick {
+        height: 27px; padding: 0 10px; border-radius: 8px; border: 1px solid #93c5fd;
+        background: #ffffff; color: #1d4ed8; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      }
+      .ho-btn-pick:hover { background: #dbeafe; }
+      .ho-prog-bar {
+        display: none; font-size: 11.5px; font-weight: 700; color: #1d4ed8;
+        background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+        padding: 6px 10px; margin-bottom: 6px;
+      }
+      .ho-chip-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+      .ho-chip-list:empty { display: none; margin-bottom: 0; }
+      .ho-chip {
+        display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+        padding: 4px 8px; border-radius: 8px;
+        background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+        font-size: 11.5px; font-weight: 700;
+      }
+      .ho-chip-name { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ho-chip-act {
+        border: none; background: rgba(5, 150, 105, 0.14); color: #047857;
+        border-radius: 5px; padding: 2px 6px; font-family: inherit; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      }
+      .ho-chip-act:hover { background: rgba(5, 150, 105, 0.24); }
+      .ho-chip-del {
+        border: none; background: transparent; color: #dc2626; font-size: 12px; font-weight: 900;
+        padding: 0 3px; cursor: pointer; line-height: 1;
+      }
+      .ho-chip-del:hover { transform: scale(1.15); }
+      .ho-preview-bg {
+        display: none; position: fixed; inset: 0; z-index: 1200;
+        background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(4px);
+        align-items: center; justify-content: center; padding: 18px;
+      }
+      .ho-preview-bg.open { display: flex; }
+      .ho-preview-box {
+        width: 100%; max-width: 880px; height: 86vh; background: #ffffff; border-radius: 16px;
+        overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      }
+      .ho-preview-hd {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 12px 16px; background: #0f172a; color: #ffffff;
+      }
+      .ho-preview-title { font-size: 13.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .ho-preview-body { flex: 1; background: #1e293b; display: flex; align-items: center; justify-content: center; overflow: auto; }
+      .ho-preview-body iframe { width: 100%; height: 100%; border: 0; background: #ffffff; }
+      .ho-preview-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
       .mat-chip { display: inline-block; min-width: 26px; padding: 3px 6px; border-radius: 7px; font-size: 11px; font-weight: 700; }
       .sticky-col { position: sticky; left: 0; background: #ffffff; z-index: 1; font-weight: 700; text-align: left; padding-left: 14px; }
@@ -927,7 +988,7 @@
         font-size: 10px; font-weight: 800; vertical-align: middle; margin-left: 4px;
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206152654">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206154315">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1169,8 +1230,17 @@
                 <textarea id="vidUrl" placeholder="https://youtu.be/..." oninput="onVideoFieldInput()" onblur="flushDirtyNow_()"></textarea>
               </div>
               <div class="f-field">
-                <label>수업 교안 / 자료 링크 (선택)</label>
-                <textarea id="vidHandout" placeholder="구글 드라이브 PDF 링크" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()"></textarea>
+                <label>수업 교안 / 자료 (파일 업로드 · 링크)</label>
+                <div class="ho-dropzone" id="hoDropZone" onclick="openSciHandoutPicker_()" ondragover="onSciHandoutDragOver_(event)" ondragleave="onSciHandoutDragLeave_(event)" ondrop="onSciHandoutDrop_(event)" title="PDF·이미지·HWP·문서를 클릭하거나 끌어다 놓아 업로드하세요">
+                  <div class="ho-drop-left">
+                    <span>📎 파일 올리기</span>
+                    <span class="ho-drop-sub">PDF·이미지·문서 (최대 15MB)</span>
+                  </div>
+                  <button type="button" class="ho-btn-pick" onclick="event.stopPropagation(); openSciHandoutPicker_()">파일 선택</button>
+                </div>
+                <div class="ho-prog-bar" id="hoUploadProg"></div>
+                <div class="ho-chip-list" id="hoChipList"></div>
+                <textarea id="vidHandout" style="min-height:38px;" placeholder="외부 링크가 있을 때만 입력 (구글 드라이브 등)" oninput="onVideoFieldInput()" onblur="flushDirtyNow_()"></textarea>
               </div>
               <div class="f-field">
                 <label>학부모 전달 메모 (선택)</label>
@@ -1203,6 +1273,21 @@
         </div>
         <div class="mat-kpi-row" id="matrixKpiRow"></div>
         <div class="table-scroll" id="matrixTableWrap"></div>
+      </div>
+    </div>
+
+    <!-- 교안 파일 업로드용 숨김 파일 입력 & 교사용 교안 미리보기 모달 -->
+    <input type="file" id="sciHandoutFileInp" multiple accept=".pdf,application/pdf,image/*,.hwp,.hwpx,.doc,.docx,.ppt,.pptx" style="display:none" onchange="onSciHandoutFilePicked_(this)">
+    <div class="ho-preview-bg" id="hoPreviewModal" onclick="if(event.target===this) closeSciHandoutPreview_()">
+      <div class="ho-preview-box">
+        <div class="ho-preview-hd">
+          <span class="ho-preview-title" id="hoPreviewTitle">📄 교안 미리보기</span>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn-soft" id="hoPreviewDlBtn" style="height:28px; padding:0 11px; font-size:11.5px;" onclick="downloadCurrentSciHandout_()">⬇ 다운로드</button>
+            <button type="button" class="btn-top" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="closeSciHandoutPreview_()">닫기</button>
+          </div>
+        </div>
+        <div class="ho-preview-body" id="hoPreviewBody"></div>
       </div>
     </div>
 
@@ -1246,6 +1331,11 @@
 
       let activeClassName = "";
       let activeDateStr = "";
+      let activeHandoutTokens_ = [];
+      let pendingHandoutTarget_ = null; // { className, date } when triggered from Absents tab
+      let handoutUploading_ = false;
+      let currentPreviewHandout_ = null;
+      window.CMS_SCI_HANDOUT_CACHE = window.CMS_SCI_HANDOUT_CACHE || {};
       let hasUnsavedChanges = false;
       let autoSaveTimer = null;
       let saveInFlight = false;
@@ -1349,14 +1439,434 @@
         if (lbl) lbl.textContent = willOpen ? "접기 ▴" : "펼쳐서 입력 ▾";
       }
 
+      function extractHandoutPartsClient_(raw) {
+        const s = String(raw || "").trim();
+        const tokens = [];
+        const urls = [];
+        const seenT = {}, seenU = {};
+        if (!s) return { tokens: tokens, urls: urls };
+        s.split(/\r?\n/).forEach(function(line) {
+          const ln = String(line || "").trim();
+          if (!ln) return;
+          if (ln.indexOf("handout://") === 0) {
+            if (!seenT[ln]) { seenT[ln] = true; tokens.push(ln); }
+            return;
+          }
+          extractUrlsClient_(ln).forEach(function(u) {
+            if (u && !seenU[u]) { seenU[u] = true; urls.push(u); }
+          });
+        });
+        return { tokens: tokens, urls: urls };
+      }
+
+      function parseSciHandoutToken_(tok) {
+        const raw = String(tok || "").trim();
+        if (raw.indexOf("handout://") !== 0) return null;
+        const rest = raw.slice("handout://".length);
+        const sep = rest.indexOf("|");
+        const docId = (sep >= 0 ? rest.slice(0, sep) : rest).trim();
+        const fileName = (sep >= 0 ? rest.slice(sep + 1) : "").trim() || "수업교안.pdf";
+        if (!docId) return null;
+        return { docId: docId, fileName: fileName, raw: raw };
+      }
+
+      function mergeActiveHandoutRaw_() {
+        const extUrls = extractUrlsClient_(document.getElementById("vidHandout").value);
+        const out = [];
+        const seen = {};
+        (activeHandoutTokens_ || []).forEach(function(t) {
+          if (t && !seen[t]) { seen[t] = true; out.push(t); }
+        });
+        extUrls.forEach(function(u) {
+          if (u && !seen[u]) { seen[u] = true; out.push(u); }
+        });
+        return out.join("\n");
+      }
+
+      function renderActiveHandoutChips_() {
+        const wrap = document.getElementById("hoChipList");
+        if (!wrap) return;
+        const list = activeHandoutTokens_ || [];
+        if (!list.length) {
+          wrap.innerHTML = "";
+          return;
+        }
+        wrap.innerHTML = list.map(function(tok, idx) {
+          const info = parseSciHandoutToken_(tok);
+          if (!info) return "";
+          return "<span class=\"ho-chip\" title=\"" + escHtml_(info.fileName) + "\">" +
+            "<span>📄</span>" +
+            "<span class=\"ho-chip-name\">" + escHtml_(info.fileName) + "</span>" +
+            "<button type=\"button\" class=\"ho-chip-act\" onclick=\"previewSciHandoutByIdx_(" + idx + ")\">보기</button>" +
+            "<button type=\"button\" class=\"ho-chip-del\" title=\"삭제\" onclick=\"deleteSciHandoutByIdx_(" + idx + ")\">✕</button>" +
+          "</span>";
+        }).join("");
+      }
+
+      function setHandoutUploadProg_(msg) {
+        const el = document.getElementById("hoUploadProg");
+        if (!el) return;
+        if (!msg) { el.style.display = "none"; el.textContent = ""; return; }
+        el.style.display = "block";
+        el.textContent = msg;
+      }
+
+      function openSciHandoutPicker_(optCls, optDate) {
+        if (handoutUploading_) {
+          showBoardToast_("교안 파일 업로드가 진행 중입니다. 잠시만 기다려 주세요.");
+          return;
+        }
+        const clsName = optCls || activeClassName || document.getElementById("selClass").value;
+        const dateStr = optDate || activeDateStr || document.getElementById("inpDate").value || todayDateStr;
+        if (!clsName || !dateStr) {
+          alert("교안을 올릴 반과 날짜를 먼저 선택해 주세요.");
+          return;
+        }
+        pendingHandoutTarget_ = { className: clsName, date: dateStr };
+        const inp = document.getElementById("sciHandoutFileInp");
+        if (inp) { inp.value = ""; inp.click(); }
+      }
+
+      function onSciHandoutDragOver_(ev) {
+        ev.preventDefault();
+        const dz = document.getElementById("hoDropZone");
+        if (dz) dz.classList.add("is-dragover");
+      }
+
+      function onSciHandoutDragLeave_(ev) {
+        ev.preventDefault();
+        const dz = document.getElementById("hoDropZone");
+        if (dz) dz.classList.remove("is-dragover");
+      }
+
+      function onSciHandoutDrop_(ev) {
+        ev.preventDefault();
+        const dz = document.getElementById("hoDropZone");
+        if (dz) dz.classList.remove("is-dragover");
+        const files = ev && ev.dataTransfer && ev.dataTransfer.files ? Array.from(ev.dataTransfer.files) : [];
+        if (!files.length) return;
+        const clsName = activeClassName || document.getElementById("selClass").value;
+        const dateStr = activeDateStr || document.getElementById("inpDate").value || todayDateStr;
+        if (!clsName || !dateStr) { alert("반과 날짜를 먼저 선택해 주세요."); return; }
+        uploadSciHandoutFiles_(files, { className: clsName, date: dateStr });
+      }
+
+      function onSciHandoutFilePicked_(inp) {
+        const files = inp && inp.files ? Array.from(inp.files) : [];
+        if (!files.length) return;
+        const target = pendingHandoutTarget_ || {
+          className: activeClassName || document.getElementById("selClass").value,
+          date: activeDateStr || document.getElementById("inpDate").value || todayDateStr
+        };
+        pendingHandoutTarget_ = null;
+        uploadSciHandoutFiles_(files, target);
+      }
+
+      function arrayBufferToB64Sci_(buf) {
+        const bytes = new Uint8Array(buf);
+        const step = 0x8000;
+        const chunks = [];
+        for (let i = 0; i < bytes.length; i += step) {
+          chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + step)));
+        }
+        return btoa(chunks.join(""));
+      }
+
+      function b64ToBytesSci_(b64) {
+        const bin = atob(String(b64 || "").replace(/\s+/g, ""));
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function uploadSciHandoutFiles_(files, target) {
+        if (!files.length || !target || !target.className || !target.date) return;
+        if (!teacherPwSession) { alert("선생님 로그인이 필요합니다."); return; }
+        const validFiles = [];
+        for (let i = 0; i < files.length; i++) {
+          if (files[i].size > 15 * 1024 * 1024) {
+            alert("'" + files[i].name + "' 파일이 15MB를 초과합니다.\n15MB 이하 파일만 직접 올릴 수 있으며, 더 큰 파일은 구글 드라이브 링크로 입력해 주세요.");
+            continue;
+          }
+          if (files[i].size <= 0) continue;
+          validFiles.push(files[i]);
+        }
+        if (!validFiles.length) return;
+
+        handoutUploading_ = true;
+        let idx = 0;
+
+        function nextFile_() {
+          if (idx >= validFiles.length) {
+            handoutUploading_ = false;
+            setHandoutUploadProg_("");
+            return;
+          }
+          const file = validFiles[idx];
+          const labelPrefix = validFiles.length > 1 ? ("[" + (idx + 1) + "/" + validFiles.length + "] ") : "";
+          setHandoutUploadProg_("⏳ " + labelPrefix + file.name + " 읽는 중...");
+          showBoardToast_("교안 업로드 중: " + file.name);
+
+          const reader = new FileReader();
+          reader.onload = function() {
+            try {
+              const b64 = arrayBufferToB64Sci_(reader.result);
+              const CHUNK_LEN = 540000;
+              const totalParts = Math.max(1, Math.ceil(b64.length / CHUNK_LEN));
+              const mimeType = file.type || (/\.pdf$/i.test(file.name) ? "application/pdf" : "application/octet-stream");
+              let docId = "";
+              const isSameActive = (normKey_(target.className) === normKey_(activeClassName) && target.date === activeDateStr);
+
+              function sendPart_(partIdx) {
+                const pct = Math.min(98, Math.max(5, Math.round(((partIdx + 0.5) / totalParts) * 100)));
+                setHandoutUploadProg_("⬆ " + labelPrefix + file.name + " 업로드 중 (" + pct + "%)...");
+                const slice = b64.slice(partIdx * CHUNK_LEN, (partIdx + 1) * CHUNK_LEN);
+                const isFinal = partIdx >= totalParts - 1;
+                const payload = {
+                  docId: docId,
+                  partIdx: partIdx,
+                  totalParts: totalParts,
+                  dataB64: slice,
+                  fileName: file.name,
+                  mimeType: mimeType,
+                  byteSize: file.size,
+                  date: target.date,
+                  className: target.className,
+                  teacher: isSameActive ? document.getElementById("vidTeacher").value.trim() : (teacherNameSession || "임초롱"),
+                  topic: isSameActive ? document.getElementById("vidTopic").value.trim() : "",
+                  homework: isSameActive ? document.getElementById("vidHomework").value.trim() : "",
+                  videoUrl: isSameActive ? document.getElementById("vidUrl").value.trim() : "",
+                  note: isSameActive ? document.getElementById("vidNote").value.trim() : "",
+                  existingHandoutRaw: isSameActive ? mergeActiveHandoutRaw_() : "",
+                  isFinal: isFinal
+                };
+                google.script.run
+                  .withSuccessHandler(function(res) {
+                    if (!res || !res.success) {
+                      handoutUploading_ = false;
+                      setHandoutUploadProg_("");
+                      if (res && res.authError) { doTeacherLogout(); return; }
+                      alert((res && res.msg) || "교안 파일 업로드에 실패했습니다.");
+                      return;
+                    }
+                    if (res.docId) docId = res.docId;
+                    if (!isFinal) { sendPart_(partIdx + 1); return; }
+
+                    // 로컬 Blob 캐시 저장 (즉시 미리보기 0ms)
+                    try {
+                      const blob = new Blob([reader.result], { type: mimeType });
+                      window.CMS_SCI_HANDOUT_CACHE[docId] = {
+                        docId: docId,
+                        blobUrl: URL.createObjectURL(blob),
+                        fileName: res.fileName || file.name,
+                        mimeType: mimeType,
+                        byteSize: file.size
+                      };
+                    } catch (_) {}
+
+                    // allVideos 메모리 동기화
+                    const tKey = normKey_(target.className);
+                    let vObj = allVideos.find(function(v) { return v.date === target.date && normKey_(v.className) === tKey; });
+                    if (!vObj) {
+                      vObj = {
+                        date: target.date, className: target.className,
+                        teacher: payload.teacher, topic: payload.topic, homework: payload.homework,
+                        videoRaw: payload.videoUrl, videoUrls: extractUrlsClient_(payload.videoUrl),
+                        handoutRaw: res.handoutRaw || "", handoutUrls: res.handoutUrls || [],
+                        note: payload.note, updatedAt: formatTimeNow_()
+                      };
+                      allVideos.push(vObj);
+                    } else {
+                      vObj.handoutRaw = res.handoutRaw || "";
+                      vObj.handoutUrls = Array.isArray(res.handoutUrls) ? res.handoutUrls : [];
+                      vObj.updatedAt = formatTimeNow_();
+                    }
+
+                    if (normKey_(target.className) === normKey_(activeClassName) && target.date === activeDateStr) {
+                      const parsed = extractHandoutPartsClient_(vObj.handoutRaw);
+                      activeHandoutTokens_ = parsed.tokens;
+                      renderActiveHandoutChips_();
+                      updateVideoSummaryChip_();
+                    }
+                    renderAbsentsList();
+                    updateHeaderStats_();
+                    setAutoSaveUi_("saved", "교안 업로드됨 · " + formatTimeNow_());
+                    showBoardToast_("📄 교안 업로드 완료: " + (res.fileName || file.name));
+                    idx++;
+                    nextFile_();
+                  })
+                  .withFailureHandler(function(err) {
+                    handoutUploading_ = false;
+                    setHandoutUploadProg_("");
+                    alert("교안 업로드 통신 오류: " + (err && err.message ? err.message : String(err)));
+                  })
+                  .uploadScienceHandoutChunk(teacherPwSession, payload);
+              }
+              sendPart_(0);
+            } catch (e) {
+              handoutUploading_ = false;
+              setHandoutUploadProg_("");
+              alert("파일 처리 오류: " + (e && e.message ? e.message : String(e)));
+            }
+          };
+          reader.onerror = function() {
+            handoutUploading_ = false;
+            setHandoutUploadProg_("");
+            alert("파일을 읽을 수 없습니다.");
+          };
+          reader.readAsArrayBuffer(file);
+        }
+
+        nextFile_();
+      }
+
+      function deleteSciHandoutByIdx_(idx) {
+        const tok = activeHandoutTokens_[idx];
+        const info = parseSciHandoutToken_(tok);
+        if (!tok || !info) return;
+        if (!confirm("'" + info.fileName + "' 교안 파일을 삭제할까요?\n(결석 학생 학부모 화면에서도 즉시 제거됩니다.)")) return;
+
+        const clsName = activeClassName || document.getElementById("selClass").value;
+        const dateStr = activeDateStr || document.getElementById("inpDate").value || todayDateStr;
+        setHandoutUploadProg_("🗑 교안 파일 삭제 중...");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            setHandoutUploadProg_("");
+            if (!res || !res.success) {
+              if (res && res.authError) { doTeacherLogout(); return; }
+              alert((res && res.msg) || "교안 삭제에 실패했습니다.");
+              return;
+            }
+            const tKey = normKey_(clsName);
+            const vObj = allVideos.find(function(v) { return v.date === dateStr && normKey_(v.className) === tKey; });
+            if (vObj) {
+              vObj.handoutRaw = res.handoutRaw || "";
+              vObj.handoutUrls = Array.isArray(res.handoutUrls) ? res.handoutUrls : [];
+            }
+            const parsed = extractHandoutPartsClient_(res.handoutRaw || "");
+            activeHandoutTokens_ = parsed.tokens;
+            renderActiveHandoutChips_();
+            updateVideoSummaryChip_();
+            renderAbsentsList();
+            showBoardToast_("교안 파일이 삭제되었습니다.");
+          })
+          .withFailureHandler(function(err) {
+            setHandoutUploadProg_("");
+            alert("교안 삭제 오류: " + (err && err.message ? err.message : String(err)));
+          })
+          .deleteScienceHandoutItem(teacherPwSession, { date: dateStr, className: clsName, ref: tok });
+      }
+
+      function loadSciHandoutBlobTeacher_(docId, fallbackName, onProg, onDone, onErr) {
+        const cached = window.CMS_SCI_HANDOUT_CACHE[docId];
+        if (cached && cached.blobUrl) { onDone(cached); return; }
+        const parts = [];
+        let meta = { fileName: fallbackName || "수업교안.pdf", mimeType: "application/pdf", byteSize: 0 };
+        function fetchP_(partIdx) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.success) { onErr((res && res.message) || "교안 파일을 불러오지 못했습니다."); return; }
+              if (res.fileName) meta.fileName = res.fileName;
+              if (res.mimeType) meta.mimeType = res.mimeType;
+              if (res.byteSize) meta.byteSize = res.byteSize;
+              parts.push(res.base64 || "");
+              const total = Math.max(1, Number(res.totalParts) || 1);
+              const cur = Number(res.partIdx) || 0;
+              if (onProg) onProg(Math.min(99, Math.round(((cur + 1) / total) * 100)));
+              if (res.complete || cur >= total - 1) {
+                try {
+                  const bytes = b64ToBytesSci_(parts.join(""));
+                  const blob = new Blob([bytes], { type: meta.mimeType || "application/pdf" });
+                  const rec = { docId: docId, blobUrl: URL.createObjectURL(blob), fileName: meta.fileName, mimeType: meta.mimeType, byteSize: bytes.length };
+                  window.CMS_SCI_HANDOUT_CACHE[docId] = rec;
+                  onDone(rec);
+                } catch (e) { onErr("파일 디코딩 오류: " + e.message); }
+              } else {
+                fetchP_(cur + 1);
+              }
+            })
+            .withFailureHandler(function(err) { onErr("통신 오류: " + (err && err.message ? err.message : String(err))); })
+            .getScienceHandoutFile(docId, partIdx, { teacherToken: teacherPwSession });
+        }
+        fetchP_(null);
+      }
+
+      function previewSciHandoutByIdx_(idx) {
+        const tok = activeHandoutTokens_[idx];
+        const info = parseSciHandoutToken_(tok);
+        if (!info) return;
+        const modal = document.getElementById("hoPreviewModal");
+        const titleEl = document.getElementById("hoPreviewTitle");
+        const bodyEl = document.getElementById("hoPreviewBody");
+        if (!modal || !bodyEl) return;
+        currentPreviewHandout_ = null;
+        if (titleEl) titleEl.textContent = "📄 " + info.fileName;
+        bodyEl.innerHTML = "<div style=\"color:#e2e8f0; font-size:13.5px; font-weight:700;\">교안 파일을 불러오는 중...</div>";
+        modal.classList.add("open");
+
+        loadSciHandoutBlobTeacher_(
+          info.docId,
+          info.fileName,
+          function(pct) {
+            bodyEl.innerHTML = "<div style=\"color:#e2e8f0; font-size:13.5px; font-weight:700;\">교안 파일을 불러오는 중 (" + pct + "%)...</div>";
+          },
+          function(rec) {
+            currentPreviewHandout_ = rec;
+            if (/^image\//i.test(rec.mimeType)) {
+              bodyEl.innerHTML = "<img src=\"" + rec.blobUrl + "\" alt=\"" + escHtml_(rec.fileName) + "\">";
+            } else if (/pdf/i.test(rec.mimeType) || /\.pdf$/i.test(rec.fileName)) {
+              bodyEl.innerHTML = "<iframe src=\"" + rec.blobUrl + "\" title=\"" + escHtml_(rec.fileName) + "\"></iframe>";
+            } else {
+              const kb = Math.max(1, Math.round((rec.byteSize || 0) / 1024));
+              bodyEl.innerHTML =
+                "<div style=\"text-align:center; color:#f8fafc; padding:28px;\">" +
+                  "<div style=\"font-size:36px; margin-bottom:10px;\">📎</div>" +
+                  "<div style=\"font-size:15px; font-weight:800; margin-bottom:6px;\">" + escHtml_(rec.fileName) + "</div>" +
+                  "<div style=\"font-size:12.5px; color:#94a3b8; margin-bottom:18px;\">크기 약 " + kb.toLocaleString() + " KB · 브라우저 미리보기가 지원되지 않는 문서입니다.</div>" +
+                  "<button type=\"button\" class=\"btn-soft\" style=\"height:36px; padding:0 18px;\" onclick=\"downloadCurrentSciHandout_()\">⬇ 파일 다운로드</button>" +
+                "</div>";
+            }
+          },
+          function(errMsg) {
+            bodyEl.innerHTML = "<div style=\"color:#fca5a5; font-size:13.5px; font-weight:700; padding:24px;\">" + escHtml_(errMsg) + "</div>";
+          }
+        );
+      }
+
+      function downloadCurrentSciHandout_() {
+        if (!currentPreviewHandout_ || !currentPreviewHandout_.blobUrl) return;
+        const a = document.createElement("a");
+        a.href = currentPreviewHandout_.blobUrl;
+        a.download = currentPreviewHandout_.fileName || "수업교안.pdf";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); }, 100);
+      }
+
+      function closeSciHandoutPreview_() {
+        const modal = document.getElementById("hoPreviewModal");
+        const bodyEl = document.getElementById("hoPreviewBody");
+        if (modal) modal.classList.remove("open");
+        if (bodyEl) bodyEl.innerHTML = "";
+        currentPreviewHandout_ = null;
+      }
+
+      function uploadHandoutForAbsentIdx(idx) {
+        const row = renderedAbsentRows[idx];
+        if (!row) return;
+        openSciHandoutPicker_(row.className, row.date);
+      }
+
       function updateVideoSummaryChip_() {
         const chip = document.getElementById("vpStatusChip");
         if (!chip) return;
         const urls = extractUrlsClient_(document.getElementById("vidUrl").value);
+        const hoCnt = (activeHandoutTokens_ ? activeHandoutTokens_.length : 0) + extractUrlsClient_(document.getElementById("vidHandout").value).length;
         const topic = document.getElementById("vidTopic").value.trim();
         const hw = document.getElementById("vidHomework").value.trim();
         const parts = [];
         if (urls.length) parts.push("영상 " + urls.length + "건");
+        if (hoCnt > 0) parts.push("교안 " + hoCnt + "건");
         if (topic) parts.push(topic.slice(0, 20) + (topic.length > 20 ? "…" : ""));
         else if (hw) parts.push("과제 입력됨");
         if (parts.length) {
@@ -1661,7 +2171,10 @@
         document.getElementById("vidTopic").value = (vRec && vRec.topic) ? vRec.topic : "";
         document.getElementById("vidHomework").value = (vRec && vRec.homework) ? vRec.homework : "";
         document.getElementById("vidUrl").value = (vRec && vRec.videoRaw) ? vRec.videoRaw : "";
-        document.getElementById("vidHandout").value = (vRec && vRec.handoutRaw) ? vRec.handoutRaw : "";
+        const parsedHo = extractHandoutPartsClient_((vRec && vRec.handoutRaw) ? vRec.handoutRaw : "");
+        activeHandoutTokens_ = parsedHo.tokens;
+        document.getElementById("vidHandout").value = parsedHo.urls.join("\n");
+        renderActiveHandoutChips_();
         document.getElementById("vidNote").value = (vRec && vRec.note) ? vRec.note : "";
         updateVideoSummaryChip_();
 
@@ -1864,7 +2377,7 @@
             topic: document.getElementById("vidTopic").value.trim(),
             homework: document.getElementById("vidHomework").value.trim(),
             videoUrl: document.getElementById("vidUrl").value.trim(),
-            handoutUrl: document.getElementById("vidHandout").value.trim(),
+            handoutUrl: mergeActiveHandoutRaw_(),
             note: document.getElementById("vidNote").value.trim()
           }
         };
@@ -1901,7 +2414,7 @@
             teacher: v.teacher || teacherNameSession || "",
             topic: v.topic || "", homework: v.homework || "",
             videoRaw: v.videoUrl || "", videoUrls: extractUrlsClient_(v.videoUrl || ""),
-            handoutRaw: v.handoutUrl || "", handoutUrls: extractUrlsClient_(v.handoutUrl || ""),
+            handoutRaw: v.handoutUrl || "", handoutUrls: (function(raw) { const p = extractHandoutPartsClient_(raw); return p.tokens.concat(p.urls); })(v.handoutUrl || ""),
             note: v.note || "", updatedAt: nowStr
           });
         }
@@ -2080,6 +2593,7 @@
         const clsPhrase = rawClass ? (/수업$/.test(rawClass) ? rawClass : (rawClass + " 수업")) : "정규 수업";
         const status = String(row.status || "결석").trim();
         const hasVideo = Boolean(row.hasVideo || Number(row.vidCount || 0) > 0);
+        const hasHandout = Boolean(row.hasHandout);
         const topic = String(row.topic || "").trim();
         const homework = String(row.homework || "").trim();
 
@@ -2144,6 +2658,7 @@
           topic ? ("■ 수업 진도: " + topic) : "",
           homework ? ("■ 과제 안내: " + homework) : "",
           videoLine,
+          hasHandout ? "■ 수업 교안: 학부모 포털 [출석부 · 결석 영상]에서 바로 보거나 내려받으실 수 있습니다." : "",
           "▶ 학부모 포털: " + portalUrl
         ].filter(Boolean).join("\n");
 
@@ -2246,14 +2761,16 @@
         items.forEach(function(r, idx) {
           const vRec = vidMap[r.date + "|" + normKey_(r.className)] || {};
           const mergedCnt = (r.personalVideoUrls ? r.personalVideoUrls.length : 0) + (vRec.videoUrls ? vRec.videoUrls.length : 0);
-          const vidBadge = mergedCnt > 0
-            ? "<span class=\"vid-ok-badge\">영상 " + mergedCnt + "개 연결됨</span>"
-            : "<span class=\"vid-miss-badge\">영상 미등록</span>";
+          const hoCnt = (vRec.handoutUrls && vRec.handoutUrls.length) ? vRec.handoutUrls.length : (function() { const p = extractHandoutPartsClient_(vRec.handoutRaw || ""); return p.tokens.length + p.urls.length; })();
+          const vidBadge = (mergedCnt > 0
+            ? "<span class=\"vid-ok-badge\">영상 " + mergedCnt + "개</span>"
+            : "<span class=\"vid-miss-badge\">영상 미등록</span>") +
+            (hoCnt > 0 ? "<span class=\"ho-ok-badge\">📄 교안 " + hoCnt + "개</span>" : "");
           const desc = [vRec.topic || "", r.note || ""].filter(Boolean).join(" / ") || "-";
 
           renderedAbsentRows.push({
             name: r.name, date: r.date, className: r.className, status: r.status || "결석",
-            topic: vRec.topic || "", homework: vRec.homework || "", hasVideo: mergedCnt > 0
+            topic: vRec.topic || "", homework: vRec.homework || "", hasVideo: mergedCnt > 0, hasHandout: hoCnt > 0
           });
 
           html += "<tr>" +
@@ -2263,9 +2780,10 @@
             "<td><span class=\"status-pill sp-" + escHtml_(r.status) + "\">" + escHtml_(r.status) + "</span></td>" +
             "<td>" + vidBadge + "</td>" +
             "<td style=\"text-align:left; white-space:normal; min-width:180px; color:var(--slate-600);\">" + escHtml_(desc) + "</td>" +
-            "<td>" +
-              "<button type=\"button\" class=\"btn-soft\" style=\"height:28px; padding:0 11px; font-size:11.5px; margin-right:5px;\" onclick=\"jumpToAbsentIdx(" + idx + ")\">" + (mergedCnt > 0 ? "수정" : "영상 등록") + "</button>" +
-              "<button type=\"button\" class=\"btn-top\" style=\"height:28px; padding:0 10px; font-size:11.5px;\" onclick=\"copyAbsenceSmsByIdx(" + idx + ")\">문자복사</button>" +
+            "<td style=\"white-space:nowrap;\">" +
+              "<button type=\"button\" class=\"btn-soft\" style=\"height:28px; padding:0 10px; font-size:11.5px; margin-right:4px;\" onclick=\"jumpToAbsentIdx(" + idx + ")\">" + (mergedCnt > 0 ? "수정" : "영상 등록") + "</button>" +
+              "<button type=\"button\" class=\"btn-top\" style=\"height:28px; padding:0 9px; font-size:11.5px; margin-right:4px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;\" onclick=\"uploadHandoutForAbsentIdx(" + idx + ")\" title=\"결석 학생에게 줄 교안 PDF·이미지 직접 올리기\">📎 교안</button>" +
+              "<button type=\"button\" class=\"btn-top\" style=\"height:28px; padding:0 9px; font-size:11.5px;\" onclick=\"copyAbsenceSmsByIdx(" + idx + ")\">문자복사</button>" +
             "</td>" +
           "</tr>";
         });

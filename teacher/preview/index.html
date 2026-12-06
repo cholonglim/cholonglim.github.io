@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261206152654"></script>
+    <script src="/sci-edge-shim.js?v=20261206154315"></script>
     <title>임초롱Tr. 물리 · 학부모 화면 미리보기</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1899,7 +1899,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206152654">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206154315">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -2866,6 +2866,54 @@
         syncInlinePlayerDom_(true);
       }
 
+      window.CMS_PREVIEW_HANDOUT_CACHE = window.CMS_PREVIEW_HANDOUT_CACHE || {};
+
+      function parsePreviewHandoutList_(arr) {
+        const out = [];
+        const seen = {};
+        (arr || []).forEach(function(item) {
+          const s = String(item || "").trim();
+          if (!s) return;
+          if (s.indexOf("handout://") === 0) {
+            const rest = s.slice("handout://".length);
+            const sep = rest.indexOf("|");
+            const docId = (sep >= 0 ? rest.slice(0, sep) : rest).trim();
+            const name = (sep >= 0 ? rest.slice(sep + 1) : "").trim() || "수업교안.pdf";
+            if (docId && !seen["db:" + docId]) {
+              seen["db:" + docId] = true;
+              out.push({ kind: "db", docId: docId, name: name, url: "", raw: s });
+            }
+            return;
+          }
+          const u = safeHttpUrl_(s);
+          if (u && !seen["url:" + u]) {
+            seen["url:" + u] = true;
+            out.push({ kind: "url", docId: "", name: "수업 교안 · 자료", url: u, raw: u });
+          }
+        });
+        return out;
+      }
+
+      function formatPreviewHoLabel_(ho, idx, total, isOn) {
+        if (isOn) return total > 1 ? ("▲ 교안 " + (idx + 1) + " 접기") : "▲ 교안 접기";
+        if (ho && ho.kind === "db" && ho.name) {
+          const shortNm = ho.name.length > 22 ? (ho.name.slice(0, 20) + "…") : ho.name;
+          return "📄 " + shortNm;
+        }
+        return total > 1 ? ("📄 교안 " + (idx + 1) + " 보기") : "📄 교안 · 자료 보기";
+      }
+
+      function downloadPreviewHandoutBlob_(docId) {
+        const rec = window.CMS_PREVIEW_HANDOUT_CACHE[docId];
+        if (!rec || !rec.blobUrl) return;
+        const a = document.createElement("a");
+        a.href = rec.blobUrl;
+        a.download = rec.fileName || "수업교안.pdf";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); }, 100);
+      }
+
       function toggleInlineHandout(slotId, hIdx) {
         const slot = attVideoSlots[slotId];
         if (!slot || !Array.isArray(slot.handouts) || !slot.handouts.length) return;
@@ -2876,18 +2924,80 @@
           return;
         }
 
-        const rawUrl = safeHttpUrl_(slot.handouts[idx]);
+        const ho = slot.handouts[idx];
+        if (!ho) return;
+        if (ho.kind === "db" && ho.docId) {
+          const cached = window.CMS_PREVIEW_HANDOUT_CACHE[ho.docId];
+          activeInlineMedia = {
+            kind: "handout", slotId: slotId, idx: idx, isDb: true, docId: ho.docId,
+            fileName: ho.name || "수업교안.pdf", mimeType: cached ? cached.mimeType : "",
+            byteSize: cached ? cached.byteSize : 0, rawUrl: cached ? cached.blobUrl : "",
+            embedUrl: cached ? cached.blobUrl : "", loading: !cached, progress: cached ? 100 : 10,
+            errorMsg: "", isDirectMedia: false, provider: "handout_db"
+          };
+          syncInlinePlayerDom_(true);
+          if (!cached) {
+            const parts = [];
+            let meta = { fileName: ho.name || "수업교안.pdf", mimeType: "application/pdf", byteSize: 0 };
+            const fetchP_ = function(partIdx) {
+              google.script.run
+                .withSuccessHandler(function(res) {
+                  if (!res || !res.success) {
+                    if (activeInlineMedia && activeInlineMedia.docId === ho.docId) {
+                      activeInlineMedia.loading = false;
+                      activeInlineMedia.errorMsg = (res && res.message) || "교안을 불러오지 못했습니다.";
+                      syncInlinePlayerDom_(false);
+                    }
+                    return;
+                  }
+                  if (res.fileName) meta.fileName = res.fileName;
+                  if (res.mimeType) meta.mimeType = res.mimeType;
+                  if (res.byteSize) meta.byteSize = res.byteSize;
+                  parts.push(res.base64 || "");
+                  const total = Math.max(1, Number(res.totalParts) || 1);
+                  const cur = Number(res.partIdx) || 0;
+                  if (res.complete || cur >= total - 1) {
+                    try {
+                      const bin = atob(parts.join("").replace(/\s+/g, ""));
+                      const bytes = new Uint8Array(bin.length);
+                      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                      const blob = new Blob([bytes], { type: meta.mimeType || "application/pdf" });
+                      const rec = { docId: ho.docId, blobUrl: URL.createObjectURL(blob), fileName: meta.fileName, mimeType: meta.mimeType, byteSize: bytes.length };
+                      window.CMS_PREVIEW_HANDOUT_CACHE[ho.docId] = rec;
+                      if (activeInlineMedia && activeInlineMedia.docId === ho.docId) {
+                        activeInlineMedia.loading = false;
+                        activeInlineMedia.rawUrl = rec.blobUrl;
+                        activeInlineMedia.embedUrl = rec.blobUrl;
+                        activeInlineMedia.mimeType = rec.mimeType;
+                        activeInlineMedia.byteSize = rec.byteSize;
+                        syncInlinePlayerDom_(false);
+                      }
+                    } catch (e) {}
+                  } else {
+                    fetchP_(cur + 1);
+                  }
+                })
+                .withFailureHandler(function(err) {
+                  if (activeInlineMedia && activeInlineMedia.docId === ho.docId) {
+                    activeInlineMedia.loading = false;
+                    activeInlineMedia.errorMsg = "통신 오류: " + (err && err.message ? err.message : String(err));
+                    syncInlinePlayerDom_(false);
+                  }
+                })
+                .getScienceHandoutFile(ho.docId, partIdx, { teacherToken: typeof teacherPreviewPw !== "undefined" ? teacherPreviewPw : "" });
+            };
+            fetchP_(null);
+          }
+          return;
+        }
+
+        const rawUrl = safeHttpUrl_(ho.url || ho);
         if (!rawUrl) return;
         const emb = buildHandoutEmbedUrl_(rawUrl);
         if (!emb) return;
         activeInlineMedia = {
-          kind: "handout",
-          slotId: slotId,
-          idx: idx,
-          rawUrl: rawUrl,
-          embedUrl: emb,
-          isDirectMedia: false,
-          provider: "handout"
+          kind: "handout", slotId: slotId, idx: idx, isDb: false, fileName: ho.name || "수업 교안 · 자료",
+          rawUrl: rawUrl, embedUrl: emb, isDirectMedia: false, provider: "handout"
         };
         syncInlinePlayerDom_(true);
       }
@@ -2975,10 +3085,10 @@
             const hIdx = Number(btn.getAttribute("data-ho-idx") || 0);
             const total = Number(btn.getAttribute("data-ho-total") || 1);
             const isOn = isCardActive && act.kind === "handout" && act.idx === hIdx;
+            const slotObj = attVideoSlots[sId];
+            const hoObj = slotObj && slotObj.handouts ? slotObj.handouts[hIdx] : null;
             btn.classList.toggle("is-active", isOn);
-            btn.textContent = total > 1
-              ? (isOn ? ("▲ 교안 " + (hIdx + 1) + " 접기") : ("📄 교안 " + (hIdx + 1) + " 보기"))
-              : (isOn ? "▲ 교안 접기" : "📄 교안 · 자료 보기");
+            btn.textContent = formatPreviewHoLabel_(hoObj, hIdx, total, isOn);
           });
 
           const mount = cardEl.querySelector(".ip-mount");
@@ -2989,7 +3099,7 @@
           }
 
           const slot = attVideoSlots[sId];
-          const embedKey = sId + "::" + act.kind + "::" + act.idx + "::" + act.embedUrl;
+          const embedKey = sId + "::" + act.kind + "::" + act.idx + "::" + (act.loading ? "LOAD" : (act.errorMsg ? "ERR" : act.embedUrl));
           const existingFrame = mount.querySelector(".ip-active-frame");
           if (existingFrame && existingFrame.getAttribute("data-embed-key") === embedKey) {
             openedBox = mount.querySelector("#sciInlinePlayerBox");
@@ -3010,25 +3120,42 @@
                 return "<button type='button' class='ip-part-btn" + (pIdx === act.idx ? " active" : "") + "' onclick=\"switchInlineMediaPart(" + pIdx + ")\">교안 " + (pIdx + 1) + "</button>";
               }).join("") + "</div>";
             }
+            let docBody = "";
+            let extraBtns = "<a class='ip-btn' href='" + escHtml_(act.rawUrl) + "' target='_blank' rel='noopener noreferrer'>새 창 ↗</a>";
+            if (act.isDb) {
+              if (act.loading) {
+                docBody = "<div class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' style='min-height:180px;display:flex;align-items:center;justify-content:center;color:#e2e8f0;background:#0f172a;font-size:13px;font-weight:700;'>교안 파일을 불러오는 중...</div>";
+              } else if (act.errorMsg) {
+                docBody = "<div class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' style='min-height:160px;display:flex;align-items:center;justify-content:center;color:#fca5a5;background:#0f172a;font-size:13px;font-weight:700;'>" + escHtml_(act.errorMsg) + "</div>";
+              } else {
+                const safeId = String(act.docId || "").replace(/'/g, "");
+                extraBtns = "<button type='button' class='ip-btn primary' onclick=\"downloadPreviewHandoutBlob_('" + safeId + "')\">⬇ 저장</button>" + extraBtns;
+                if (/^image\//i.test(act.mimeType || "")) {
+                  docBody = "<div class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' style='background:#0b1120;padding:10px;text-align:center;'><img src='" + escHtml_(act.embedUrl) + "' style='max-width:100%;max-height:70vh;object-fit:contain;border-radius:8px;'></div>";
+                } else {
+                  docBody = "<iframe class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' src='" + escHtml_(act.embedUrl) + "' style='width:100%;height:min(70vh,600px);border:0;background:#fff;' title='수업 교안 미리보기'></iframe>";
+                }
+              }
+            } else {
+              docBody = "<iframe class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' src='" + escHtml_(act.embedUrl) + "' title='수업 교안 미리보기' referrerpolicy='strict-origin-when-cross-origin' sandbox='allow-scripts allow-same-origin allow-popups allow-forms'></iframe>";
+            }
             mount.innerHTML =
               "<div id='sciInlinePlayerBox' class='inline-player" + (inlineVideoWide ? " is-wide" : "") + (inlinePseudoFs ? " is-pseudo-fullscreen" : "") + "'>" +
                 "<div class='ip-bar'>" +
                   "<div class='ip-info'>" +
                     "<span class='ip-live-dot handout'></span>" +
-                    "<span class='ip-title'>📄 수업 교안 · 자료</span>" +
+                    "<span class='ip-title'>📄 " + escHtml_(act.fileName || "수업 교안 · 자료") + "</span>" +
                     "<span class='ip-sub'>· " + escHtml_(slot.title) + "</span>" +
                     hoParts +
                   "</div>" +
                   "<div class='ip-actions'>" +
                     "<button type='button' id='sciInlineWideBtn' class='ip-btn ip-wide-btn' onclick='toggleInlineVideoWide()'>" + (inlineVideoWide ? "기본 크기" : "크게 보기") + "</button>" +
                     "<button type='button' class='ip-btn primary' onclick='toggleInlineVideoFullscreen()'>" + fsIconSvg + "<span id='sciInlineFsLabel'>전체화면</span></button>" +
-                    "<a class='ip-btn' href='" + escHtml_(act.rawUrl) + "' target='_blank' rel='noopener noreferrer'>새 창 ↗</a>" +
+                    extraBtns +
                     "<button type='button' class='ip-btn' onclick='closeInlineMedia()'>닫기 ✕</button>" +
                   "</div>" +
                 "</div>" +
-                "<div class='ip-doc-body'>" +
-                  "<iframe class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' src='" + escHtml_(act.embedUrl) + "' title='수업 교안 미리보기' referrerpolicy='strict-origin-when-cross-origin' sandbox='allow-scripts allow-same-origin allow-popups allow-forms'></iframe>" +
-                "</div>" +
+                "<div class='ip-doc-body'>" + docBody + "</div>" +
               "</div>";
             openedBox = mount.querySelector("#sciInlinePlayerBox");
             syncInlineFullscreenUi_();
@@ -3404,7 +3531,7 @@
           eligibleRecs.forEach(function(r, eIdx) {
             const slotId = "vid_" + eIdx;
             const safeVids = (r.videoUrls || []).filter(isSafeHttpUrl_);
-            const safeHandouts = (r.handoutUrls || []).filter(isSafeHttpUrl_);
+            const safeHandouts = parsePreviewHandoutList_(r.handoutUrls || []);
             const pillCls = getStatusPillClass_(r.status);
 
             attVideoSlots[slotId] = {
@@ -3433,10 +3560,10 @@
             } else {
               btnsHtml += "<span class=\"vid-wait-chip\">⏳ 보강 영상 업로드 대기 중 (등록 시 자동 연결)</span>";
             }
-            safeHandouts.forEach(function(_, idx) {
-              const hLbl = safeHandouts.length === 1 ? "📄 교안 · 자료 보기" : ("📄 교안 " + (idx + 1) + " 보기");
+            safeHandouts.forEach(function(ho, idx) {
+              const hLbl = formatPreviewHoLabel_(ho, idx, safeHandouts.length, false);
               btnsHtml +=
-                "<button type=\"button\" class=\"btn-handout-link\" data-ho-idx=\"" + idx + "\" data-ho-total=\"" + safeHandouts.length + "\" onclick=\"toggleInlineHandout('" + slotId + "'," + idx + ")\">" + hLbl + "</button>";
+                "<button type=\"button\" class=\"btn-handout-link\" data-ho-idx=\"" + idx + "\" data-ho-total=\"" + safeHandouts.length + "\" onclick=\"toggleInlineHandout('" + slotId + "'," + idx + ")\">" + escHtml_(hLbl) + "</button>";
             });
 
             cardsHtml +=
