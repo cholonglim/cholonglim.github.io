@@ -7,7 +7,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261206142811"></script>
+    <script src="/sci-parent-shim.js?v=20261206145112"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1818,7 +1818,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206142811">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206145112">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -1887,6 +1887,10 @@
           </button>
         </div>
         <div class="hub-nav-right">
+          <a class="btn-hub-settings" id="btnHubGuide" href="/guide/" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event)" aria-label="학부모 포털 이용 설명서" title="이용 설명서 보기" style="text-decoration:none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span class="hub-set-lbl">이용 안내</span>
+          </a>
           <button type="button" class="btn-hub-settings" id="btnHubSettings" onclick="window.__SCI_UI__ && window.__SCI_UI__.openSettings()" aria-label="화면 및 계정 설정" title="화면 · 계정 설정">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             <span class="hub-set-lbl">설정</span>
@@ -1900,6 +1904,10 @@
       <!-- 학부모·학생 로그인 화면 (Apple iCloud 스타일 절제된 미니멀 구성 · 교사용 링크 완전 분리) -->
       <div class="sci-public-stage" id="publicLandingWrap">
         <div class="sci-public-top-util no-print">
+          <a class="sci-public-set-btn" id="publicGuideBtn" href="/guide/" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event)" aria-label="학부모 포털 이용 설명서" title="학부모 · 학생 포털 이용 설명서" style="text-decoration:none;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>이용 안내</span>
+          </a>
           <button type="button" class="sci-public-set-btn" id="publicSettingsBtn" onclick="window.__SCI_UI__ && window.__SCI_UI__.openSettings()" aria-label="화면 설정" title="화면 · 글자 크기 설정">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             <span>화면 설정</span>
@@ -2031,6 +2039,7 @@
         <div class="hub-home-footer">
           <span>확인할 메뉴를 선택해주세요</span>
           <div class="hub-home-footer-actions">
+            <a class="btn-hub-logout-ghost" href="/guide/" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event)" style="text-decoration:none;">이용 안내</a>
             <button type="button" class="btn-hub-logout-ghost" onclick="window.__SCI_UI__ && window.__SCI_UI__.openSettings()">화면·계정 설정</button>
             <button type="button" class="btn-hub-logout-ghost" onclick="doStudentLogout()">로그아웃</button>
           </div>
@@ -2306,6 +2315,20 @@
         if (segRepFull) segRepFull.textContent = appConfig.reportSubtitle;
       }
       applyBrandConfig_(appConfig);
+
+      function openParentGuide_(ev) {
+        try {
+          const host = String(window.location.hostname || "").toLowerCase();
+          if (host.indexOf("github.io") !== -1 || host === "localhost" || host === "127.0.0.1") {
+            return true;
+          }
+          if (ev) ev.preventDefault();
+          window.open("?mode=guide", "_blank", "noopener,noreferrer");
+          return false;
+        } catch (e) {
+          return true;
+        }
+      }
 
       function setPublicLandingVisible_(show) {
         const wrap = document.getElementById("publicLandingWrap");

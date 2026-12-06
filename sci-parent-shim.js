@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261206142811";
+  var BUILD_TAG = "20261206145112";
   var THEME_LS_KEY = "sci_ui_theme_v1";
   var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
   var FS_LS_KEY = "sci_parent_fs_v1";
@@ -101,9 +101,14 @@
       contrastEl.checked = isHigh;
       contrastEl.setAttribute("aria-checked", isHigh ? "true" : "false");
     }
-    var isLoggedParent = document.body && document.body.classList.contains("is-logged-in");
+    var isGuidePage = (window.location.pathname || "").toLowerCase().indexOf("/guide") === 0;
+    var isLoggedParent = !isGuidePage && document.body && document.body.classList.contains("is-logged-in");
     var rowLogout = document.getElementById("sciSetRowLogout");
     if (rowLogout) rowLogout.style.display = isLoggedParent ? "flex" : "none";
+    var rowPw = document.getElementById("sciSetRowPw");
+    if (rowPw) rowPw.style.display = isGuidePage ? "none" : "flex";
+    var rowGuide = document.getElementById("sciSetRowGuide");
+    if (rowGuide) rowGuide.style.display = isGuidePage ? "none" : "flex";
   }
 
   function ensureSettingsSheet_() {
@@ -170,6 +175,10 @@
             '<div><div class="sci-set-lbl">홈 화면에 앱 추가 (PWA)</div><div class="sci-set-desc">아이콘을 추가해 앱처럼 빠르게 실행합니다</div></div>' +
             '<span class="sci-set-chev">' + svgChev + '</span>' +
           '</button>' +
+          '<a id="sciSetRowGuide" class="sci-set-row is-btn" href="/guide/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">' +
+            '<div><div class="sci-set-lbl">학부모 포털 이용 설명서</div><div class="sci-set-desc">로그인 · 사전 결석 신청 · 보강 영상 · 성적표 안내</div></div>' +
+            '<span class="sci-set-chev">' + svgChev + '</span>' +
+          '</a>' +
         '</div>' +
         '<div class="sci-set-sec-label">문서 · 계정</div>' +
         '<div class="sci-set-group">' +
@@ -280,6 +289,7 @@
       }
     },
     wipeSessionCaches: function () {},
+    showToast: showToast_,
     syncSettingsUi: syncSettingsUi_
   };
   window.__SCI_UI__ = SCI_UI;
