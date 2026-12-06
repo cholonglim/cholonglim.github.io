@@ -2,14 +2,15 @@
 (function () {
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261206132340";
+  var BUILD_TAG = "20261206141110";
   var THEME_LS_KEY = "sci_ui_theme_v1";
   var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
   var FS_LS_KEY = "sci_parent_fs_v1";
   var DEFAULT_VIEW_LS_KEY = "sci_parent_default_view_v1";
   var ALLOWED_PARENT_METHODS = {
     loginAndGetScienceReport: 1,
-    changeScienceStudentKey: 1
+    changeScienceStudentKey: 1,
+    saveScienceParentPreAbsence: 1
   };
   var deferredInstallPrompt_ = null;
   var darkMq_ = null;

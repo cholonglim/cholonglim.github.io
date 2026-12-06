@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261206132340"></script>
+    <script src="/sci-edge-shim.js?v=20261206141110"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -904,8 +904,30 @@
       }
       .att-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
       .att-sms-actions { display: inline-flex; gap: 6px; }
+      .preabs-banner {
+        margin-bottom: 12px; padding: 10px 13px; border-radius: 11px;
+        background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+        border: 1px solid #c4b5fd; display: flex; flex-direction: column; gap: 7px;
+      }
+      .preabs-banner-hd {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        font-size: 12.2px; font-weight: 800; color: #4c1d95;
+      }
+      .preabs-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .preabs-chip {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+        background: #ffffff; border: 1px solid #c4b5fd; color: #3730a3;
+        font-size: 11.5px; font-weight: 700; transition: all 0.13s ease;
+      }
+      .preabs-chip:hover { background: #ede9fe; border-color: #7c3aed; }
+      .preabs-tag {
+        display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 999px;
+        background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd;
+        font-size: 10px; font-weight: 800; vertical-align: middle; margin-left: 4px;
+      }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206132340">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206141110">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1104,6 +1126,7 @@
 
       <!-- 탭 1: 날짜별 출석 체크 · 보강 영상 등록 -->
       <div class="card" id="panelDaily">
+        <div class="preabs-banner" id="parentPreAbsBanner" style="display:none;"></div>
         <div class="toolbar">
           <select id="selClass" onchange="onClassOrDateChange()" title="반 선택"></select>
           <input type="date" id="inpDate" onchange="onClassOrDateChange()" title="수업 날짜">
@@ -1429,6 +1452,7 @@
             hasUnsavedChanges = false;
             populateClassSelectors_();
             updateHeaderStats_();
+            renderParentPreAbsBanner_();
             onClassOrDateChange();
             renderAbsentsList();
             renderMatrixTable();
@@ -1683,6 +1707,45 @@
         markDirtyAndScheduleAutoSave_(600);
       }
 
+      function isParentPreAbsRow_(r) {
+        return Boolean(r && String(r.note || "").indexOf("[학부모사전]") !== -1);
+      }
+
+      function renderParentPreAbsBanner_() {
+        const el = document.getElementById("parentPreAbsBanner");
+        if (!el) return;
+        const baseToday = todayDateStr || new Date().toISOString().slice(0, 10);
+        const upcoming = (allAttendance || []).filter(function(r) {
+          return isParentPreAbsRow_(r) && isVidEligible_(r.status) && String(r.date || "") >= baseToday;
+        }).sort(function(a, b) {
+          return String(a.date || "").localeCompare(String(b.date || "")) || String(a.className || "").localeCompare(String(b.className || ""), "ko");
+        });
+        if (!upcoming.length) {
+          el.style.display = "none";
+          el.innerHTML = "";
+          return;
+        }
+        el.style.display = "flex";
+        el.innerHTML =
+          "<div class=\"preabs-banner-hd\">" +
+            "<span>📱 학부모 사전 결석 · 보강 동영상 자동 신청 (" + upcoming.length + "건)</span>" +
+            "<span style=\"font-size:11px; font-weight:600; color:#6d28d9;\">클릭 시 해당 날짜 출석부로 이동 · 영상 업로드 시 학부모 화면에 자동 연결</span>" +
+          "</div>" +
+          "<div class=\"preabs-chips\">" +
+            upcoming.slice(0, 12).map(function(r) {
+              const shortDt = String(r.date || "").slice(5);
+              const rsn = String(r.note || "").replace(/\[학부모사전\]\s*/g, "").trim();
+              const safeCls = String(r.className || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              const safeDt = String(r.date || "").replace(/'/g, "\\'");
+              return "<button type=\"button\" class=\"preabs-chip\" onclick=\"jumpToClassAndDate('" + safeCls + "','" + safeDt + "',false)\">" +
+                "<strong>" + escHtml_(shortDt) + "</strong> " +
+                escHtml_(r.className || "") + " · <strong>" + escHtml_(r.name || "") + "</strong>" +
+                (rsn ? (" (" + escHtml_(rsn.slice(0, 18)) + ")") : "") +
+              "</button>";
+            }).join("") +
+          "</div>";
+      }
+
       function markAllStatus(stVal) {
         if (!stVal) {
           const hasAny = dailyRowStates.some(function(r) { return !!r.status; });
@@ -1690,8 +1753,27 @@
           if (!confirm((activeDateStr || "") + " " + (activeClassName || "") + " 출결 체크를 모두 지울까요?\n(즉시 구글 시트에도 자동 반영됩니다.)")) {
             return;
           }
+          dailyRowStates.forEach(function(r) { r.status = ""; });
+        } else if (stVal === "출석") {
+          // ★ 학부모 사전 결석·보강 또는 이미 결석/조퇴/보강 체크된 학생은 실수로 덮어쓰지 않고 보존!
+          let keptCnt = 0;
+          let filledCnt = 0;
+          dailyRowStates.forEach(function(r) {
+            if (isVidEligible_(r.status) || isParentPreAbsRow_(r)) {
+              keptCnt++;
+              return;
+            }
+            if (r.status !== "출석") {
+              r.status = "출석";
+              filledCnt++;
+            }
+          });
+          if (keptCnt > 0 && typeof showBoardToast_ === "function") {
+            showBoardToast_("미체크 " + filledCnt + "명 출석 처리 완료 (사전 결석·보강 " + keptCnt + "명 유지)");
+          }
+        } else {
+          dailyRowStates.forEach(function(r) { r.status = stVal; });
         }
-        dailyRowStates.forEach(function(r) { r.status = stVal; });
         renderDailyTable_();
         markDirtyAndScheduleAutoSave_(500);
       }
@@ -1756,7 +1838,7 @@
 
           html += "<tr class=\"" + rowCls + "\">" +
             "<td style=\"color:var(--slate-400); font-weight:600;\">" + (idx + 1) + "</td>" +
-            "<td class=\"sticky-col\"><strong>" + escHtml_(r.name) + "</strong><span style=\"display:block; font-size:10.5px; font-weight:500; color:var(--slate-400);\">" + escHtml_(r.erp) + "</span></td>" +
+            "<td class=\"sticky-col\"><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\" title=\"학부모가 달력에서 사전 결석·보강영상 신청함\">📱 사전신청</span>" : "") + "<span style=\"display:block; font-size:10.5px; font-weight:500; color:var(--slate-400);\">" + escHtml_(r.erp) + "</span></td>" +
             "<td style=\"color:var(--slate-500); font-weight:500;\">" + escHtml_((r.school || "-") + (r.grade ? (" " + r.grade) : "")) + "</td>" +
             "<td><div class=\"st-btn-group\">" + btns + "</div></td>" +
             "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.note) + "\" placeholder=\"결석 사유 · 메모\" oninput=\"onDailyFieldChange(" + idx + ",'note',this.value)\" onblur=\"flushDirtyNow_()\"></td>" +
@@ -1825,6 +1907,7 @@
         }
 
         updateHeaderStats_();
+        renderParentPreAbsBanner_();
         renderRecentDateChips_(activeClassName || snap.className, activeDateStr || snap.date);
         if (currentSubTab === "board") renderAttendanceBoard_();
       }
@@ -2176,7 +2259,7 @@
           html += "<tr>" +
             "<td style=\"font-weight:600;\">" + escHtml_(r.date) + "</td>" +
             "<td style=\"font-weight:600;\">" + escHtml_(r.className) + "</td>" +
-            "<td><strong>" + escHtml_(r.name) + "</strong> <span style=\"color:var(--slate-400); font-size:11px;\">" + escHtml_(r.erp) + "</span></td>" +
+            "<td><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\">📱 사전신청</span>" : "") + " <span style=\"color:var(--slate-400); font-size:11px;\">" + escHtml_(r.erp) + "</span></td>" +
             "<td><span class=\"status-pill sp-" + escHtml_(r.status) + "\">" + escHtml_(r.status) + "</span></td>" +
             "<td>" + vidBadge + "</td>" +
             "<td style=\"text-align:left; white-space:normal; min-width:180px; color:var(--slate-600);\">" + escHtml_(desc) + "</td>" +

@@ -7,7 +7,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261206132340"></script>
+    <script src="/sci-parent-shim.js?v=20261206141110"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -502,6 +502,100 @@
         border-radius: 999px; padding: 1px 7px; font-size: 10.5px; font-weight: 800;
         cursor: pointer; font-family: inherit;
       }
+      .att-cal-cell.is-bookable { cursor: pointer; }
+      .att-cal-cell.is-bookable:hover {
+        border-color: #93c5fd; background: #f8fbff; transform: translateY(-1px);
+        box-shadow: 0 3px 9px rgba(37, 99, 235, 0.10);
+      }
+      .att-cal-book-plus {
+        font-size: 9.5px; font-weight: 800; color: #94a3b8; opacity: 0.72;
+        margin-top: auto; letter-spacing: -0.02em;
+      }
+      .att-cal-cell.is-bookable:hover .att-cal-book-plus,
+      .att-cal-cell.is-bookable.is-selected .att-cal-book-plus {
+        color: #2563eb; opacity: 1;
+      }
+      .att-cal-guide-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 10px; padding: 8px 11px; border-radius: 10px;
+        background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+        border: 1px solid #c7d2fe; font-size: 11.8px; font-weight: 700; color: #1e3a8a;
+      }
+      .att-preabs-card {
+        margin-top: 11px; padding: 13px 14px; border-radius: 12px;
+        background: #f8fbff; border: 1.5px solid #93c5fd;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+      }
+      .att-preabs-card.is-done {
+        background: #f0fdfa; border-color: #5eead4;
+      }
+      .att-preabs-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 9px;
+      }
+      .att-preabs-title {
+        font-size: calc(13px * var(--fs-scale)); font-weight: 900; color: #0f172a;
+        display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      }
+      .att-preabs-badge {
+        display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+        background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd;
+        font-size: 10.5px; font-weight: 800;
+      }
+      .att-preabs-row {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+      }
+      .att-reason-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+      .att-reason-chip {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #334155; font-size: 11.5px; font-weight: 700;
+        transition: all 0.12s ease;
+      }
+      .att-reason-chip:hover { border-color: #2563eb; color: #1d4ed8; background: #eff6ff; }
+      .att-preabs-input {
+        width: 100%; height: 36px; padding: 0 11px; border-radius: 8px;
+        border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+        font-size: 12.5px; font-weight: 600; font-family: inherit;
+      }
+      .att-preabs-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.14); }
+      .att-preabs-chk {
+        display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 8px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+        font-size: 12px; font-weight: 800; cursor: pointer; user-select: none;
+      }
+      .att-preabs-chk input { width: 15px; height: 15px; accent-color: #2563eb; cursor: pointer; }
+      .att-preabs-actions {
+        display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .btn-preabs-submit {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        height: 36px; padding: 0 15px; border-radius: 9px; border: none;
+        background: #2563eb; color: #ffffff; font-size: 12.5px; font-weight: 800;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); transition: all 0.14s ease;
+      }
+      .btn-preabs-submit:hover { background: #1d4ed8; }
+      .btn-preabs-submit:disabled { opacity: 0.6; cursor: wait; }
+      .btn-preabs-cancel {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        height: 33px; padding: 0 12px; border-radius: 8px;
+        border: 1px solid #fca5a5; background: #ffffff; color: #dc2626;
+        font-size: 12px; font-weight: 800;
+      }
+      .btn-preabs-cancel:hover { background: #fef2f2; }
+      .btn-preabs-edit {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        height: 33px; padding: 0 12px; border-radius: 8px;
+        border: 1px solid #cbd5e1; background: #ffffff; color: #334155;
+        font-size: 12px; font-weight: 800;
+      }
+      .btn-preabs-edit:hover { background: #f1f5f9; }
+      .att-preabs-msg {
+        margin-top: 8px; padding: 8px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      }
+      .att-preabs-msg.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+      .att-preabs-msg.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
       .att-cal-filter-clear:hover { background: #1e40af; }
       .att-rec-item.is-cal-focus {
         border-color: #93c5fd; background: #f8fbff;
@@ -1723,7 +1817,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206132340">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206141110">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -2158,11 +2252,16 @@
       let currentStudent = null;
       let studentExams = [];
       let studentAttendance = null;
+      let studentTodayIso = "";
+      let studentActiveClasses = [];
       let studentRoadmapClasses = { current: [], history: [] };
       let selectedAttClass = "__ALL__";
       let attCalYear = null;
       let attCalMonth = null;
       let attCalSelectedDate = "";
+      let preAbsEditingDate_ = "";
+      let preAbsSaving_ = false;
+      let preAbsFlashMsg_ = null; // { type: "ok"|"err", text: "..." }
       let attVideoSlots = {};
       let activeInlineMedia = null; // { kind: "video"|"handout", slotId, idx, rawUrl, embedUrl, isDirectMedia, provider }
       let inlineVideoWide = (function() { try { return localStorage.getItem("sci_vid_wide_v1") === "1"; } catch (e) { return false; } })();
@@ -2947,12 +3046,148 @@
       function onAttCalDateClick(isoDate) {
         if (!isoDate) return;
         attCalSelectedDate = (attCalSelectedDate === isoDate) ? "" : isoDate;
+        preAbsEditingDate_ = "";
+        preAbsFlashMsg_ = null;
         renderAttendanceView_();
       }
 
       function clearAttCalDateFilter() {
         attCalSelectedDate = "";
+        preAbsEditingDate_ = "";
+        preAbsFlashMsg_ = null;
         renderAttendanceView_();
+      }
+
+      function getParentTodayIso_() {
+        if (studentTodayIso && /^\d{4}-\d{2}-\d{2}$/.test(studentTodayIso)) return studentTodayIso;
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        return y + "-" + (m < 10 ? "0" + m : String(m)) + "-" + (d < 10 ? "0" + d : String(d));
+      }
+
+      function getParentMaxPreAbsIso_(todayIso) {
+        const parts = String(todayIso || "").split("-");
+        if (parts.length !== 3) return "2099-12-31";
+        const dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10) + 90);
+        const y = dt.getFullYear();
+        const m = dt.getMonth() + 1;
+        const d = dt.getDate();
+        return y + "-" + (m < 10 ? "0" + m : String(m)) + "-" + (d < 10 ? "0" + d : String(d));
+      }
+
+      function getKorDowLabel_(iso) {
+        const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return "";
+        const dows = ["일", "월", "화", "수", "목", "금", "토"];
+        return dows[new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)).getDay()] || "";
+      }
+
+      function getParentActiveClassOptions_() {
+        const out = [];
+        const seen = {};
+        const addC = function(nm) {
+          const clean = String(nm || "").trim();
+          if (!clean) return;
+          const k = clean.replace(/\s+/g, "").toLowerCase();
+          if (seen[k]) return;
+          seen[k] = true;
+          out.push(clean);
+        };
+        (studentActiveClasses || []).forEach(addC);
+        if (studentRoadmapClasses && studentRoadmapClasses.activeBan) addC(studentRoadmapClasses.activeBan);
+        if (currentStudent && currentStudent.ban) addC(currentStudent.ban);
+        if (out.length === 0 && studentAttendance && Array.isArray(studentAttendance.records)) {
+          studentAttendance.records.forEach(function(r) { if (r.className) addC(r.className); });
+        }
+        return out;
+      }
+
+      function isParentPreAbsRecord_(r) {
+        if (!r) return false;
+        return Boolean(r.isParentPreAbsence || String(r.note || "").indexOf("[학부모사전]") !== -1);
+      }
+
+      function getCleanRecNote_(r) {
+        if (!r) return "";
+        if (typeof r.cleanNote === "string") return r.cleanNote;
+        return String(r.note || "").replace(/\[학부모사전\]\s*/g, "").trim();
+      }
+
+      function pickPreAbsReasonChip(text) {
+        const inp = document.getElementById("preAbsReasonInp");
+        if (!inp) return;
+        inp.value = String(text || "");
+        inp.focus();
+      }
+
+      function startEditParentPreAbs(isoDate) {
+        preAbsEditingDate_ = String(isoDate || "");
+        preAbsFlashMsg_ = null;
+        renderAttendanceView_();
+      }
+
+      function cancelEditParentPreAbs() {
+        preAbsEditingDate_ = "";
+        renderAttendanceView_();
+      }
+
+      function submitParentPreAbsence(action, isoDate, optClassName) {
+        if (preAbsSaving_) return;
+        if (!currentStudent || !currentStudent.erp || !stuSessionKey_) {
+          preAbsFlashMsg_ = { type: "err", text: "로그인 세션 확인이 필요합니다. 다시 로그인 후 이용해 주세요." };
+          renderAttendanceView_();
+          return;
+        }
+        const clsEl = document.getElementById("preAbsClassSel");
+        const rsnEl = document.getElementById("preAbsReasonInp");
+        const vidEl = document.getElementById("preAbsAutoVidChk");
+        const activeOpts = getParentActiveClassOptions_();
+        const chosenCls = optClassName
+          || (clsEl ? String(clsEl.value || "").trim() : "")
+          || ((selectedAttClass !== "__ALL__" && selectedAttClass) ? selectedAttClass : (activeOpts[0] || ""));
+        const reason = rsnEl ? String(rsnEl.value || "").trim() : "";
+        const autoVideo = vidEl ? Boolean(vidEl.checked) : true;
+
+        if (action === "cancel") {
+          if (!confirm(isoDate + " [" + chosenCls + "] 사전 결석 · 보강 동영상 신청을 취소할까요?")) return;
+        }
+
+        preAbsSaving_ = true;
+        preAbsFlashMsg_ = null;
+        showHud(action === "cancel" ? "사전 결석 신청을 취소하는 중입니다..." : "사전 결석 체크 및 보강 동영상을 자동 신청 중입니다...", "출결 반영");
+        google.script.run
+          .withSuccessHandler(function(res) {
+            preAbsSaving_ = false;
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) {
+              preAbsFlashMsg_ = { type: "err", text: (res && res.msg) || "요청 처리에 실패했습니다." };
+              renderAttendanceView_();
+              return;
+            }
+            if (res.attendance) {
+              studentAttendance = res.attendance;
+            }
+            preAbsEditingDate_ = "";
+            preAbsFlashMsg_ = { type: "ok", text: res.msg || "정상 반영되었습니다." };
+            populateAttendanceFilter_();
+            if (typeof updateHubHomeMeta_ === "function") updateHubHomeMeta_();
+            renderAttendanceView_();
+          })
+          .withFailureHandler(function(err) {
+            preAbsSaving_ = false;
+            hideHud(false);
+            preAbsFlashMsg_ = { type: "err", text: "서버 통신 오류: " + (err && err.message ? err.message : String(err)) };
+            renderAttendanceView_();
+          })
+          .saveScienceParentPreAbsence(currentStudent.name, currentStudent.erp, stuSessionKey_, {
+            action: action,
+            date: isoDate,
+            className: chosenCls,
+            reason: reason,
+            autoVideo: autoVideo
+          });
       }
 
       function renderAttendanceCalendar_(recs) {
@@ -2973,12 +3208,9 @@
         const monthKeys = Object.keys(monthCounts).sort();
         const latestYm = monthKeys.length ? monthKeys[monthKeys.length - 1] : "";
 
-        const now = new Date();
-        const todayY = now.getFullYear();
-        const todayM = now.getMonth() + 1;
-        const todayD = now.getDate();
-        const todayYm = todayY + "-" + (todayM < 10 ? "0" + todayM : String(todayM));
-        const todayIso = todayYm + "-" + (todayD < 10 ? "0" + todayD : String(todayD));
+        const todayIso = getParentTodayIso_();
+        const todayYm = todayIso.slice(0, 7);
+        const maxPreAbsIso = getParentMaxPreAbsIso_(todayIso);
 
         if (attCalYear === null || attCalMonth === null) {
           const initYm = latestYm || todayYm;
@@ -3061,11 +3293,22 @@
           if (isSelected) cellCls += " is-selected";
 
           if (dayRecs.length === 0) {
-            cellsHtml += "<div class=\"" + cellCls + "\">" +
-              "<div class=\"att-cal-day-top\">" +
-                "<span class=\"att-cal-day-num\">" + dayNum + "</span>" +
-                (isToday ? "<span class=\"att-cal-today-tag\">오늘</span>" : "") +
-              "</div></div>";
+            const canBook = (iso >= todayIso && iso <= maxPreAbsIso && Boolean(stuSessionKey_));
+            if (canBook) {
+              cellsHtml += "<button type=\"button\" class=\"" + cellCls + " is-bookable\" title=\"" + escHtml_(iso + " · 클릭하여 사전 결석 체크 및 보강 영상 자동 신청") + "\" onclick=\"onAttCalDateClick('" + iso + "')\">" +
+                "<div class=\"att-cal-day-top\">" +
+                  "<span class=\"att-cal-day-num\">" + dayNum + "</span>" +
+                  (isToday ? "<span class=\"att-cal-today-tag\">오늘</span>" : "") +
+                "</div>" +
+                "<span class=\"att-cal-book-plus\">+ 결석신청</span>" +
+              "</button>";
+            } else {
+              cellsHtml += "<div class=\"" + cellCls + "\">" +
+                "<div class=\"att-cal-day-top\">" +
+                  "<span class=\"att-cal-day-num\">" + dayNum + "</span>" +
+                  (isToday ? "<span class=\"att-cal-today-tag\">오늘</span>" : "") +
+                "</div></div>";
+            }
             continue;
           }
 
@@ -3082,8 +3325,9 @@
           const visibleChips = dayRecs.slice(0, 2).map(function(r) {
             const info = getAttCalStatusInfo_(r.status);
             const clsNm = String(r.className || "").trim();
+            const chipLbl = isParentPreAbsRecord_(r) ? "사전보강" : info.shortLabel;
             return "<span class=\"att-cal-chip st-" + info.key + "\">" +
-              "<span>" + escHtml_(info.shortLabel) + "</span>" +
+              "<span>" + escHtml_(chipLbl) + "</span>" +
               (clsNm ? "<span class=\"att-cal-cls-txt\">" + escHtml_(clsNm) + "</span>" : "") +
             "</span>";
           }).join("");
@@ -3113,24 +3357,123 @@
         }).join("") + "</div>";
 
         let selDetailHtml = "";
-        if (attCalSelectedDate && byDate[attCalSelectedDate] && byDate[attCalSelectedDate].length > 0) {
-          const selRecs = byDate[attCalSelectedDate];
-          selDetailHtml =
-            "<div style=\"margin-top:10px; padding:10px 12px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe;\">" +
-              "<div style=\"display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;\">" +
-                "<strong style=\"font-size:12.5px; color:#1e3a8a;\">📌 " + escHtml_(attCalSelectedDate) + " 수업 출결 (" + selRecs.length + "건)</strong>" +
-                "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">선택 해제 ✕</button>" +
-              "</div>" +
-              selRecs.map(function(r) {
-                const info = getAttCalStatusInfo_(r.status);
-                const metaLine = [r.className, r.topic, r.note ? ("메모: " + r.note) : ""].filter(Boolean).join(" · ");
-                return "<div style=\"display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:12px; color:#0f172a; padding:3px 0;\">" +
-                  "<span class=\"att-cal-chip st-" + info.key + "\">" + escHtml_(r.status || "출석") + "</span>" +
-                  "<span style=\"font-weight:700;\">" + escHtml_(metaLine || "과학 수업") + "</span>" +
+        if (attCalSelectedDate) {
+          const selRecs = byDate[attCalSelectedDate] || [];
+          const selDow = getKorDowLabel_(attCalSelectedDate);
+          const selDateDisp = attCalSelectedDate + (selDow ? (" (" + selDow + ")") : "");
+          const isFutureOrToday = (attCalSelectedDate >= todayIso && attCalSelectedDate <= maxPreAbsIso);
+          const preAbsRec = selRecs.find(isParentPreAbsRecord_) || null;
+          const teacherFinalRec = selRecs.find(function(r) {
+            const st = String(r.status || "").trim();
+            return !isParentPreAbsRecord_(r) && (st === "출석" || st === "지각" || st === "조퇴" || st === "보강완료");
+          }) || null;
+
+          if (selRecs.length > 0 && (!isFutureOrToday || teacherFinalRec)) {
+            selDetailHtml =
+              "<div style=\"margin-top:10px; padding:10px 12px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe;\">" +
+                "<div style=\"display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;\">" +
+                  "<strong style=\"font-size:12.5px; color:#1e3a8a;\">📌 " + escHtml_(selDateDisp) + " 수업 출결 (" + selRecs.length + "건)</strong>" +
+                  "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">선택 해제 ✕</button>" +
+                "</div>" +
+                selRecs.map(function(r) {
+                  const info = getAttCalStatusInfo_(r.status);
+                  const cNote = getCleanRecNote_(r);
+                  const metaLine = [r.className, r.topic, cNote ? ("메모: " + cNote) : ""].filter(Boolean).join(" · ");
+                  return "<div style=\"display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:12px; color:#0f172a; padding:3px 0;\">" +
+                    "<span class=\"att-cal-chip st-" + info.key + "\">" + escHtml_(r.status || "출석") + "</span>" +
+                    (isParentPreAbsRecord_(r) ? "<span class=\"att-preabs-badge\">📱 사전신청</span>" : "") +
+                    "<span style=\"font-weight:700;\">" + escHtml_(metaLine || "과학 수업") + "</span>" +
+                  "</div>";
+                }).join("") +
+              "</div>";
+          } else if (isFutureOrToday && stuSessionKey_) {
+            const activeOpts = getParentActiveClassOptions_();
+            const isEditing = (preAbsEditingDate_ === attCalSelectedDate);
+            const flashHtml = preAbsFlashMsg_
+              ? ("<div class=\"att-preabs-msg " + preAbsFlashMsg_.type + "\">" + escHtml_(preAbsFlashMsg_.text) + "</div>")
+              : "";
+
+            if (preAbsRec && !isEditing) {
+              const cleanReason = getCleanRecNote_(preAbsRec) || "사전 결석 · 보강영상 자동신청";
+              const isVidAuto = String(preAbsRec.status || "").indexOf("영상") !== -1 || String(preAbsRec.status || "").indexOf("보강") !== -1;
+              const safeClsArg = String(preAbsRec.className || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              selDetailHtml =
+                "<div class=\"att-preabs-card is-done\">" +
+                  "<div class=\"att-preabs-head\">" +
+                    "<div class=\"att-preabs-title\">" +
+                      "<span>✅ " + escHtml_(selDateDisp) + " 사전 결석 · 보강 동영상 신청 완료</span>" +
+                      "<span class=\"att-preabs-badge\">" + escHtml_(preAbsRec.className || "수강 반") + "</span>" +
+                    "</div>" +
+                    "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">닫기 ✕</button>" +
+                  "</div>" +
+                  "<div style=\"font-size:12.2px; color:#0f172a; line-height:1.6;\">" +
+                    "<div><strong>출결 반영:</strong> " + escHtml_(preAbsRec.status || "영상보강") + (isVidAuto ? " (보강 동영상 자동 신청됨)" : "") + "</div>" +
+                    "<div><strong>사유:</strong> " + escHtml_(cleanReason) + "</div>" +
+                    "<div style=\"margin-top:4px; color:#0f766e; font-weight:700;\">🎬 선생님 출석부에 자동 반영되었습니다. 수업 후 보강 영상이 올라오면 위 [결석 · 보강 수업 영상 바로보기]에서 바로 시청하실 수 있습니다.</div>" +
+                  "</div>" +
+                  flashHtml +
+                  "<div class=\"att-preabs-actions\">" +
+                    "<button type=\"button\" class=\"btn-preabs-edit\" onclick=\"startEditParentPreAbs('" + attCalSelectedDate + "')\">사유 수정</button>" +
+                    "<button type=\"button\" class=\"btn-preabs-cancel\" " + (preAbsSaving_ ? "disabled" : "") + " onclick=\"submitParentPreAbsence('cancel','" + attCalSelectedDate + "','" + safeClsArg + "')\">신청 취소</button>" +
+                  "</div>" +
                 "</div>";
-              }).join("") +
-            "</div>";
+            } else {
+              const defCls = (preAbsRec && preAbsRec.className)
+                || ((selectedAttClass !== "__ALL__" && selectedAttClass) ? selectedAttClass : (activeOpts[0] || ""));
+              const defReason = preAbsRec ? getCleanRecNote_(preAbsRec) : "";
+              const defAutoVid = preAbsRec ? (String(preAbsRec.status || "") !== "결석") : true;
+              const clsCtrlHtml = activeOpts.length > 1
+                ? ("<select id=\"preAbsClassSel\" class=\"styled-select\" style=\"height:34px; font-size:12px;\">" +
+                    activeOpts.map(function(c) {
+                      return "<option value=\"" + escHtml_(c) + "\"" + (c === defCls ? " selected" : "") + ">" + escHtml_(c) + "</option>";
+                    }).join("") +
+                  "</select>")
+                : ("<span class=\"att-preabs-badge\">수강반: " + escHtml_(defCls || "현재 수강 반") + "</span>" +
+                   "<input type=\"hidden\" id=\"preAbsClassSel\" value=\"" + escHtml_(defCls) + "\">");
+              selDetailHtml =
+                "<div class=\"att-preabs-card\">" +
+                  "<div class=\"att-preabs-head\">" +
+                    "<div class=\"att-preabs-title\">" +
+                      "<span>📝 " + escHtml_(selDateDisp) + " 결석 예정 미리 체크</span>" +
+                      clsCtrlHtml +
+                    "</div>" +
+                    "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">닫기 ✕</button>" +
+                  "</div>" +
+                  "<div class=\"att-reason-chips\">" +
+                    "<span style=\"font-size:11px; font-weight:800; color:#475569;\">빠른 사유:</span>" +
+                    "<button type=\"button\" class=\"att-reason-chip\" onclick=\"pickPreAbsReasonChip('학교 내신 준비')\">학교 내신</button>" +
+                    "<button type=\"button\" class=\"att-reason-chip\" onclick=\"pickPreAbsReasonChip('가족 일정')\">가족 일정</button>" +
+                    "<button type=\"button\" class=\"att-reason-chip\" onclick=\"pickPreAbsReasonChip('병원 · 건강')\">병원·건강</button>" +
+                    "<button type=\"button\" class=\"att-reason-chip\" onclick=\"pickPreAbsReasonChip('학교 행사')\">학교 행사</button>" +
+                  "</div>" +
+                  "<div class=\"att-preabs-row\">" +
+                    "<input type=\"text\" id=\"preAbsReasonInp\" class=\"att-preabs-input\" maxlength=\"100\" value=\"" + escHtml_(defReason) + "\" placeholder=\"결석 사유를 간단히 입력해 주세요 (예: 학교 내신, 가족 여행)\">" +
+                  "</div>" +
+                  "<div class=\"att-preabs-row\" style=\"margin-bottom:0;\">" +
+                    "<label class=\"att-preabs-chk\">" +
+                      "<input type=\"checkbox\" id=\"preAbsAutoVidChk\"" + (defAutoVid ? " checked" : "") + ">" +
+                      "<span>🎬 결석 보강 동영상 자동 신청 (수업 후 영상 업로드 시 자동 연결)</span>" +
+                    "</label>" +
+                  "</div>" +
+                  flashHtml +
+                  "<div class=\"att-preabs-actions\">" +
+                    (isEditing ? "<button type=\"button\" class=\"btn-preabs-edit\" onclick=\"cancelEditParentPreAbs()\">수정 취소</button>" : "") +
+                    "<button type=\"button\" class=\"btn-preabs-submit\" " + (preAbsSaving_ ? "disabled" : "") + " onclick=\"submitParentPreAbsence('register','" + attCalSelectedDate + "','')\">" +
+                      (preAbsSaving_ ? "저장 중..." : (preAbsRec ? "변경 내용 저장" : "결석 체크 · 보강 동영상 자동 신청")) +
+                    "</button>" +
+                  "</div>" +
+                "</div>";
+            }
+          }
+        } else if (preAbsFlashMsg_) {
+          selDetailHtml = "<div class=\"att-preabs-msg " + preAbsFlashMsg_.type + "\">" + escHtml_(preAbsFlashMsg_.text) + "</div>";
         }
+
+        const guideBarHtml = stuSessionKey_
+          ? "<div class=\"att-cal-guide-bar\">" +
+              "<span>📅 <strong>결석 예정일</strong>을 달력에서 누르면 <strong>사전 결석 체크 + 결석 보강 동영상 자동 신청</strong>이 선생님 출석부에 바로 반영됩니다.</span>" +
+            "</div>"
+          : "";
 
         card.innerHTML =
           "<div class=\"att-cal-head\">" +
@@ -3153,12 +3496,13 @@
               "<span class=\"att-cal-leg-item\"><span class=\"att-cal-dot done\"></span>보강완료</span>" +
             "</div>" +
           "</div>" +
+          guideBarHtml +
           monthPillsHtml +
           dowHtml +
           "<div class=\"att-cal-grid\">" + cellsHtml + "</div>" +
           selDetailHtml +
           "<div class=\"att-cal-foot-hint\">" +
-            "<span>출결이 표시된 날짜를 누르면 해당 날짜의 상세 내용과 아래 출결 기록이 바로 필터링됩니다.</span>" +
+            "<span>출결이 있는 날짜를 누르면 상세 기록이 표시되며, 오늘 이후 날짜를 누르면 사전 결석 · 보강 동영상을 바로 신청할 수 있습니다.</span>" +
           "</div>";
       }
 
@@ -3230,10 +3574,12 @@
             slotIdByRecKey[r.date + "|" + (r.className || "")] = slotId;
 
             const infoParts = [];
+            const isPreAbsCard = isParentPreAbsRecord_(r);
+            const cleanCardNote = getCleanRecNote_(r);
             if (r.topic) infoParts.push("<strong>수업 진도:</strong> " + escHtml_(r.topic));
             if (r.homework) infoParts.push("<strong>과제:</strong> " + escHtml_(r.homework));
             if (r.teacher) infoParts.push("<strong>담당:</strong> " + escHtml_(r.teacher));
-            if (r.note) infoParts.push("<strong>비고:</strong> " + escHtml_(r.note));
+            if (cleanCardNote) infoParts.push("<strong>" + (isPreAbsCard ? "사전 결석 사유:" : "비고:") + "</strong> " + escHtml_(cleanCardNote));
             if (r.lessonNote) infoParts.push("<strong>수업 안내:</strong> " + escHtml_(r.lessonNote));
 
             let btnsHtml = "";
@@ -3243,6 +3589,8 @@
                 btnsHtml +=
                   "<button type=\"button\" class=\"btn-watch-video\" data-vid-idx=\"" + idx + "\" data-vid-total=\"" + safeVids.length + "\" onclick=\"toggleInlineVideo('" + slotId + "'," + idx + ",false)\">" + lbl + "</button>";
               });
+            } else if (isPreAbsCard) {
+              btnsHtml += "<span class=\"vid-wait-chip\" style=\"background:#eef2ff; border-color:#c7d2fe; color:#3730a3;\">🎬 보강 동영상 자동 신청 완료 · 수업 후 영상 업로드 시 자동 연결</span>";
             } else {
               btnsHtml += "<span class=\"vid-wait-chip\">⏳ 보강 영상 업로드 대기 중 (등록 시 자동 연결)</span>";
             }
@@ -3255,7 +3603,9 @@
             cardsHtml +=
               "<div class=\"vid-card\" data-vid-slot=\"" + slotId + "\">" +
                 "<div class=\"vid-card-top\">" +
-                  "<span class=\"vid-card-meta\">" + escHtml_(r.date) + " · " + escHtml_(r.className || "과학 수업") + "</span>" +
+                  "<span class=\"vid-card-meta\">" + escHtml_(r.date) + " · " + escHtml_(r.className || "과학 수업") +
+                    (isPreAbsCard ? " <span class=\"att-preabs-badge\" style=\"margin-left:4px;\">📱 사전신청</span>" : "") +
+                  "</span>" +
                   "<span class=\"att-status-pill " + pillCls + "\">" + escHtml_(r.status) + "</span>" +
                 "</div>" +
                 (infoParts.length > 0 ? "<div class=\"vid-card-info\">" + infoParts.join("<br>") + "</div>" : "") +
@@ -3293,9 +3643,11 @@
         visibleRecs.forEach(function(r) {
           const pillCls = getStatusPillClass_(r.status);
           const safeVids = r.videoAllowed ? (r.videoUrls || []).filter(isSafeHttpUrl_) : [];
+          const isPreRow = isParentPreAbsRecord_(r);
+          const cleanRowNote = getCleanRecNote_(r);
           const subPieces = [];
           if (r.topic) subPieces.push(r.topic);
-          if (r.note) subPieces.push("메모: " + r.note);
+          if (cleanRowNote) subPieces.push((isPreRow ? "사유: " : "메모: ") + cleanRowNote);
 
           let rightAction = "";
           if (r.videoAllowed) {
@@ -3303,7 +3655,7 @@
             if (safeVids.length > 0 && linkedSlotId) {
               rightAction = "<button type=\"button\" class=\"btn-mini-vid\" onclick=\"toggleInlineVideo('" + linkedSlotId + "',0,true)\">▶ 보강 영상</button>";
             } else {
-              rightAction = "<span style=\"font-size:11.5px; color:var(--slate-400); font-weight:700;\">영상 대기</span>";
+              rightAction = "<span style=\"font-size:11.5px; color:" + (isPreRow ? "#4f46e5" : "var(--slate-400)") + "; font-weight:700;\">" + (isPreRow ? "🎬 영상 자동신청" : "영상 대기") + "</span>";
             }
           }
 
@@ -3313,6 +3665,7 @@
                 "<div class=\"att-rec-head\">" +
                   "<span>" + escHtml_(r.date) + "</span>" +
                   "<span class=\"att-status-pill " + pillCls + "\">" + escHtml_(r.status || "-") + "</span>" +
+                  (isPreRow ? "<span class=\"att-preabs-badge\">📱 사전신청</span>" : "") +
                   "<span style=\"color:var(--slate-600); font-weight:700; font-size:calc(12.5px * var(--fs-scale));\">" + escHtml_(r.className || "") + "</span>" +
                 "</div>" +
                 (subPieces.length > 0 ? "<div class=\"att-rec-sub\">" + escHtml_(subPieces.join(" · ")) + "</div>" : "") +
@@ -3349,6 +3702,13 @@
             }
             applyBrandConfig_(res.config);
             currentStudent = res.info || { name: name, erp: erp };
+            studentTodayIso = String(res.today || "").trim();
+            studentActiveClasses = (res.info && Array.isArray(res.info.activeClasses)) ? res.info.activeClasses : [];
+            attCalYear = null;
+            attCalMonth = null;
+            attCalSelectedDate = "";
+            preAbsEditingDate_ = "";
+            preAbsFlashMsg_ = null;
             stuSessionKey_ = key;
             const warnEl = document.getElementById("initialPwWarnBanner");
             const inlineForm = document.getElementById("inlinePwForm");
