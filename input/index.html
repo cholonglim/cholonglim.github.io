@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261206024108"></script>
+    <script src="/sci-edge-shim.js?v=20261206025237"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206024108">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206025237">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1022,6 +1022,40 @@
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
   }
   .sag-lightbox-img { max-width: 100%; max-height: 76vh; border-radius: 8px; border: 1px solid #e4e4e7; display: block; margin: 0 auto; }
+  .sag-setup-banner {
+    display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 10px;
+    font-size: 12.5px; font-weight: 800; line-height: 1.5; margin-bottom: 12px;
+    background: #fafafa; border: 1px solid #d4d4d8; color: #18181b;
+  }
+  .sag-setup-banner.waiting { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .sag-setup-banner.connected { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .sag-setup-banner.mobile { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+  .sag-setup-os-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sag-os-tab {
+    height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid #d4d4d8;
+    background: #ffffff; color: #52525b; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .sag-os-tab.active { background: #18181b; color: #ffffff; border-color: #18181b; }
+  .sag-setup-step {
+    padding: 12px 14px; border-radius: 10px; background: #fafafa; border: 1px solid #e4e4e7;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sag-setup-step.primary { background: #ffffff; border: 1.5px solid #18181b; }
+  .sag-setup-step-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 900; color: #09090b; }
+  .sag-setup-step-desc { font-size: 12px; color: #3f3f46; line-height: 1.58; font-weight: 600; }
+  .sag-cmd-row { display: flex; gap: 6px; align-items: stretch; }
+  .sag-cmd-input {
+    flex: 1; min-width: 0; height: 34px; padding: 0 10px; border-radius: 7px; border: 1px solid #d4d4d8;
+    background: #18181b; color: #f4f4f5; font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .sag-setup-btn-lg {
+    height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #18181b;
+    background: #18181b; color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+  }
+  .sag-setup-btn-lg:hover { background: #27272a; }
+  .sag-setup-btn-lg.ghost { background: #ffffff; color: #18181b; border-color: #d4d4d8; }
+  .sag-setup-btn-lg.ghost:hover { background: #f4f4f5; }
 </style>
 
 <!-- 탭 5: AI 스캔 자동채점 (C:\SCAN) -->
@@ -1039,7 +1073,7 @@
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <button type="button" class="sag-mini-btn" onclick="sagCheckWatcherStatus_(true)">새로고침</button>
-          <button type="button" class="sag-mini-btn dark" onclick="sagOpenSetupGuide_()">PC 설치 안내</button>
+          <button type="button" class="sag-mini-btn dark" id="sagInstallBtn" onclick="sagOpenSetupGuide_()">⚡ PC 자동 설치</button>
         </div>
       </div>
 
@@ -1155,33 +1189,14 @@
   </div>
 </div>
 
-<!-- 설치 안내 모달 -->
+<!-- 원클릭 PC 자동 설치 & 실시간 연결 감지 모달 -->
 <div class="sag-modal-bg" id="sagSetupModal" onclick="if(event.target===this) sagCloseSetupGuide_()">
-  <div class="sag-modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:16px; font-weight:900; color:#09090b;">선생님 PC C:\SCAN 자동감시 10초 설치 안내</h3>
+  <div class="sag-modal-box" style="width:min(640px, 100%);">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:16px; font-weight:900; color:#09090b;">⚡ C:\SCAN 스캔 자동감시 원클릭 PC 설치</h3>
       <button type="button" class="sag-mini-btn" onclick="sagCloseSetupGuide_()">닫기</button>
     </div>
-    <div style="font-size:13px; color:#27272a; line-height:1.68; display:flex; flex-direction:column; gap:10px;">
-      <div style="padding:11px 13px; border-radius:9px; background:#fafafa; border:1px solid #e4e4e7;">
-        <strong>1단계 · 폴더 복사</strong><br>
-        공유 폴더의 <code>과학성적표_스캔자동감시</code> 폴더를 선생님 Windows PC(예: 바탕화면)에 복사합니다.<br>
-        <span style="font-size:11.5px; color:#52525b;">※ Node.js LTS(https://nodejs.org)만 1회 설치되어 있으면 되며, 크롬 확장이나 AI 계정 로그인은 전혀 필요 없습니다.</span>
-      </div>
-      <div style="padding:11px 13px; border-radius:9px; background:#fafafa; border:1px solid #e4e4e7;">
-        <strong>2단계 · 원클릭 자동감시 등록</strong><br>
-        <code>물리_스캔폴더_자동감시_등록.bat</code> 파일을 더블클릭합니다.<br>
-        → <code>C:\SCAN</code> 폴더 자동 생성 + 백그라운드 감시(<code>127.0.0.1:43822</code>) 즉시 시작 + PC 재부팅 시 자동 실행 등록.
-      </div>
-      <div style="padding:11px 13px; border-radius:9px; background:#fafafa; border:1px solid #e4e4e7;">
-        <strong>3단계 · 스캔만 넣으면 끝!</strong><br>
-        복합기에서 물리학 시험지를 <code>C:\SCAN</code>으로 스캔하면 이 페이지가 자동으로 감지하여:<br>
-        ① 물리학 시험지 판별 (비대상 문서는 <code>C:\SCAN\기타(스캔)\</code> 자동 이동)<br>
-        ② 원장님 PC 브릿지(<strong>하이드로젠 · 미디움</strong>)로 자동 채점 &amp; 빨간펜 첨삭 채점지 생성<br>
-        ③ 점수 시트 자동 입력 + <strong>선생님 성적표(/teacher/)</strong>에만 첨삭지 노출 (학부모 비공개)<br>
-        ④ 완료 스캔본은 <code>C:\SCAN\채점완료\</code> 폴더로 자동 이름변경·이동!
-      </div>
-    </div>
+    <div id="sagSetupBody"></div>
   </div>
 </div>
 
@@ -1259,11 +1274,235 @@
     if (el) el.innerHTML = '<div class="sag-log-row">[초기화됨] 로그를 비웠습니다.</div>';
   };
 
+  const SAG_TOOLS_BASE = "https://cholonglim.github.io/tools";
+  const SAG_PC_SETUP_URL = "https://cholonglim.github.io/input/?tab=autograde&setup=1";
+  const SAG_WIN_PS_CMD = "powershell -NoProfile -ExecutionPolicy Bypass -Command \"[Net.ServicePointManager]::SecurityProtocol=3072;$w=New-Object Net.WebClient;$w.Encoding=[Text.Encoding]::UTF8;iex $w.DownloadString('https://cholonglim.github.io/tools/install-win.ps1')\"";
+  const SAG_MAC_SH_CMD = "curl -fsSL https://cholonglim.github.io/tools/install-mac.sh | bash";
+
+  function sagDetectClientOs_() {
+    const ua = String((navigator && navigator.userAgent) || "");
+    const plat = String((navigator && navigator.platform) || "");
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (plat === "MacIntel" && navigator.maxTouchPoints > 1)) {
+      return "mobile";
+    }
+    if (/Mac/i.test(plat) || /Macintosh|Mac OS X/i.test(ua)) return "mac";
+    return "win";
+  }
+
+  window.sagTriggerInstallerDownload_ = function(kind) {
+    const files = {
+      "win": { url: SAG_TOOLS_BASE + "/CMS_%EB%AC%BC%EB%A6%AC_%EC%8A%A4%EC%BA%94%EC%9E%90%EB%8F%99%EA%B0%90%EC%8B%9C_%EC%9B%90%ED%81%B4%EB%A6%AD%EC%84%A4%EC%B9%98.cmd", name: "CMS_물리_스캔자동감시_원클릭설치.cmd" },
+      "win-uninstall": { url: SAG_TOOLS_BASE + "/CMS_%EB%AC%BC%EB%A6%AC_%EC%8A%A4%EC%BA%94%EC%9E%90%EB%8F%99%EA%B0%90%EC%8B%9C_%ED%95%B4%EC%A0%9C.cmd", name: "CMS_물리_스캔자동감시_해제.cmd" },
+      "mac": { url: SAG_TOOLS_BASE + "/CMS_%EB%AC%BC%EB%A6%AC_%EC%8A%A4%EC%BA%94%EC%9E%90%EB%8F%99%EA%B0%90%EC%8B%9C_%EC%9B%90%ED%81%B4%EB%A6%AD%EC%84%A4%EC%B9%98.command", name: "CMS_물리_스캔자동감시_원클릭설치.command" },
+      "mac-uninstall": { url: SAG_TOOLS_BASE + "/CMS_%EB%AC%BC%EB%A6%AC_%EC%8A%A4%EC%BA%94%EC%9E%90%EB%8F%99%EA%B0%90%EC%8B%9C_%ED%95%B4%EC%A0%9C.command", name: "CMS_물리_스캔자동감시_해제.command" }
+    };
+    const item = files[kind] || files.win;
+    const a = document.createElement("a");
+    a.href = item.url;
+    a.download = item.name;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); }, 300);
+    sagLog_("⬇ 원클릭 설치 파일 다운로드 시작: " + item.name, "ok");
+  };
+
+  window.sagCopySetupCmd_ = function(kind, btnEl) {
+    const txt = kind === "mac" ? SAG_MAC_SH_CMD : (kind === "url" ? SAG_PC_SETUP_URL : SAG_WIN_PS_CMD);
+    const done = function() {
+      if (btnEl) {
+        const prev = btnEl.getAttribute("data-orig") || btnEl.textContent;
+        btnEl.setAttribute("data-orig", prev);
+        btnEl.textContent = "✅ 복사 완료!";
+        setTimeout(function() { btnEl.textContent = prev; }, 2200);
+      }
+      if (window.__SCI_UI__ && window.__SCI_UI__.showToast) {
+        window.__SCI_UI__.showToast(kind === "url" ? "PC 자동설치 주소를 복사했습니다." : "설치 명령어를 복사했습니다. 붙여넣고 엔터를 누르세요.");
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(function() { prompt("아래 내용을 복사해 주세요:", txt); });
+    } else {
+      prompt("아래 내용을 복사해 주세요:", txt);
+    }
+  };
+
+  window.sagSharePcSetupLink_ = function(btnEl) {
+    if (navigator.share) {
+      navigator.share({
+        title: "임초롱Tr. 물리 · C:\\SCAN 자동채점 원클릭 설치",
+        text: "스캐너가 연결된 선생님 PC에서 이 주소를 열면 C:\\SCAN 자동감시가 자동으로 설치·연결됩니다.",
+        url: SAG_PC_SETUP_URL
+      }).catch(function() {});
+      return;
+    }
+    window.sagCopySetupCmd_("url", btnEl);
+  };
+
+  function sagStopSetupPoll_() {
+    if (sagState.setupPollTimer) {
+      clearInterval(sagState.setupPollTimer);
+      sagState.setupPollTimer = null;
+    }
+  }
+
+  function sagRenderSetupModal_(activeOs, autoDownloadedWin) {
+    const body = document.getElementById("sagSetupBody");
+    if (!body) return;
+    const osTab = activeOs || sagDetectClientOs_();
+    const isOnline = Boolean(sagState.watcher.online);
+
+    const tabsHtml = '<div class="sag-setup-os-tabs">' +
+      '<button type="button" class="sag-os-tab' + (osTab === "win" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'win\')">🪟 Windows PC</button>' +
+      '<button type="button" class="sag-os-tab' + (osTab === "mac" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'mac\')">🍎 Mac</button>' +
+      '<button type="button" class="sag-os-tab' + (osTab === "mobile" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'mobile\')">📱 모바일 안내</button>' +
+    '</div>';
+
+    if (isOnline) {
+      body.innerHTML =
+        '<div class="sag-setup-banner connected">' +
+          '<span class="sag-dot online"></span>' +
+          '<div>🎉 이미 이 PC에 자동 연결되어 있습니다!<br><span style="font-weight:700;font-size:11.5px;">감시 폴더: ' + sagEsc_(sagState.watcher.watchDir || "C:\\SCAN") + ' · 재부팅 시에도 자동 실행됩니다.</span></div>' +
+        '</div>' +
+        tabsHtml +
+        '<div style="display:flex; flex-direction:column; gap:10px;">' +
+          '<div class="sag-setup-step">' +
+            '<div class="sag-setup-step-hd"><span>최신 버전 업데이트 · 재설치 또는 해제</span></div>' +
+            '<div class="sag-setup-step-desc">설치를 최신 상태로 다시 적용하거나, 이 PC의 백그라운드 폴더 감시를 깔끔하게 해제할 수 있습니다.</div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="sag-setup-btn-lg" onclick="sagTriggerInstallerDownload_(\'' + (osTab === "mac" ? "mac" : "win") + '\')">🔄 최신 설치 파일 받기</button>' +
+              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'' + (osTab === "mac" ? "mac-uninstall" : "win-uninstall") + '\')">자동감시 해제 파일 받기</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    if (osTab === "mobile") {
+      body.innerHTML =
+        '<div class="sag-setup-banner mobile">' +
+          '<span style="font-size:18px;">📱</span>' +
+          '<div>현재 모바일에서 접속 중입니다.<br><span style="font-weight:700;font-size:11.5px;">C:\\SCAN 자동감시는 스캐너가 연결된 선생님 PC에서 1회만 실행하면 끝납니다.</span></div>' +
+        '</div>' +
+        tabsHtml +
+        '<div style="display:flex; flex-direction:column; gap:10px;">' +
+          '<div class="sag-setup-step primary">' +
+            '<div class="sag-setup-step-hd"><span>1. 스캐너 PC로 원클릭 설치 주소 보내기</span></div>' +
+            '<div class="sag-setup-step-desc">아래 주소를 카톡(나에게 보내기) 등으로 PC에 보내서 클릭하면, <strong>PC에서 즉시 자동 설치가 시작</strong>됩니다.</div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="sag-setup-btn-lg" onclick="sagSharePcSetupLink_(this)">📤 카톡 · 문자로 PC에 보내기</button>' +
+              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagCopySetupCmd_(\'url\', this)">📋 PC 설치 주소 복사</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sag-setup-step">' +
+            '<div class="sag-setup-step-hd"><span>💡 모바일에서는 지금 바로 수동 채점 가능</span></div>' +
+            '<div class="sag-setup-step-desc">PC 설치 전이라도 아래 <strong>[스캔 시험지 직접 올리기]</strong>를 눌러 시험지 사진이나 PDF를 올리면 즉시 채점·첨삭·오답노트가 생성됩니다.</div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    if (osTab === "mac") {
+      body.innerHTML =
+        '<div class="sag-setup-banner waiting" id="sagSetupLiveBanner">' +
+          '<span class="sag-dot busy"></span>' +
+          '<div>⏳ 설치 실행 대기 중... 아래 1줄 명령을 터미널에 붙여넣으면 <strong>실행 즉시 자동으로 초록색 연결</strong>됩니다!</div>' +
+        '</div>' +
+        tabsHtml +
+        '<div style="display:flex; flex-direction:column; gap:10px;">' +
+          '<div class="sag-setup-step primary">' +
+            '<div class="sag-setup-step-hd"><span>방법 1 · 보안 경고 없이 5초 자동 설치 (추천)</span></div>' +
+            '<div class="sag-setup-step-desc"><strong>① [명령 복사]</strong> 클릭 → <strong>② Mac에서 <code>⌘+Space</code> 후 <code>터미널</code> 실행</strong> → <strong>③ 붙여넣기(<code>⌘+V</code>) + <code>Enter</code></strong><br>Node.js 자동 확인/설치 · <code>~/SCAN</code> 생성 · 재부팅 자동실행까지 모두 자동 처리됩니다.</div>' +
+            '<div class="sag-cmd-row">' +
+              '<input type="text" class="sag-cmd-input" readonly value="' + sagEsc_(SAG_MAC_SH_CMD) + '" onclick="this.select()">' +
+              '<button type="button" class="sag-setup-btn-lg" onclick="sagCopySetupCmd_(\'mac\', this)">📋 1줄 명령 복사</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sag-setup-step">' +
+            '<div class="sag-setup-step-hd"><span>방법 2 · 설치 파일로 받기</span></div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'mac\')">⬇ Mac 원클릭 설치 파일 (.command)</button>' +
+              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'mac-uninstall\')">해제 파일</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    // Windows PC (기본)
+    body.innerHTML =
+      '<div class="sag-setup-banner waiting" id="sagSetupLiveBanner">' +
+        '<span class="sag-dot busy"></span>' +
+        '<div>' +
+          (autoDownloadedWin
+            ? '⬇ <strong>원클릭 설치 파일 다운로드가 자동으로 시작되었습니다!</strong><br><span style="font-weight:700;font-size:11.5px;">브라우저 상단/하단의 <code>CMS_물리_스캔자동감시_원클릭설치.cmd</code>를 한 번만 클릭하면 Node.js·C:\\SCAN·자동연결까지 모두 해결됩니다.</span>'
+            : '⏳ 설치 실행 대기 중... 아래 설치 파일을 한 번만 실행하면 <strong>실행 즉시 자동으로 연결</strong>됩니다!') +
+        '</div>' +
+      '</div>' +
+      tabsHtml +
+      '<div style="display:flex; flex-direction:column; gap:10px;">' +
+        '<div class="sag-setup-step primary">' +
+          '<div class="sag-setup-step-hd"><span>방법 1 · 원클릭 설치 파일 실행 (Node.js 없어도 자동 설치)</span></div>' +
+          '<div class="sag-setup-step-desc">관리자 권한·폴더 복사·크롬 확장·AI 로그인 모두 필요 없습니다.<br>※ 파란색 <strong>"Windows의 PC 보호"</strong> 창이 뜨면 <strong>[추가 정보] ➔ [실행]</strong>을 눌러주세요.</div>' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+            '<button type="button" class="sag-setup-btn-lg" onclick="sagTriggerInstallerDownload_(\'win\')">⬇ 원클릭 설치 파일 ' + (autoDownloadedWin ? '다시 받기' : '다운로드') + ' (.cmd)</button>' +
+            '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'win-uninstall\')">감시 해제 파일</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sag-setup-step">' +
+          '<div class="sag-setup-step-hd"><span>방법 2 · 다운로드 경고 없이 3초 설치 (Win + R 붙여넣기)</span></div>' +
+          '<div class="sag-setup-step-desc"><strong>① [명령 복사]</strong> → <strong>② 키보드 <code>Win + R</code></strong> → <strong>③ 붙여넣기(<code>Ctrl + V</code>) + <code>Enter</code></strong></div>' +
+          '<div class="sag-cmd-row">' +
+            '<input type="text" class="sag-cmd-input" readonly value="' + sagEsc_(SAG_WIN_PS_CMD) + '" onclick="this.select()">' +
+            '<button type="button" class="sag-setup-btn-lg" onclick="sagCopySetupCmd_(\'win\', this)">📋 1줄 명령 복사</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  window.sagSwitchSetupOs_ = function(osKey) {
+    sagRenderSetupModal_(osKey, false);
+  };
+
   window.sagOpenSetupGuide_ = function() {
     const m = document.getElementById("sagSetupModal");
-    if (m) m.classList.add("open");
+    if (!m) return;
+    m.classList.add("open");
+    const detectedOs = sagDetectClientOs_();
+    const shouldAutoDownloadWin = (!sagState.watcher.online && detectedOs === "win");
+    if (shouldAutoDownloadWin) {
+      window.sagTriggerInstallerDownload_("win");
+    }
+    sagRenderSetupModal_(detectedOs, shouldAutoDownloadWin);
+
+    sagStopSetupPoll_();
+    if (!sagState.watcher.online && detectedOs !== "mobile") {
+      sagState.setupPollTimer = setInterval(async function() {
+        const modal = document.getElementById("sagSetupModal");
+        if (!modal || !modal.classList.contains("open")) {
+          sagStopSetupPoll_();
+          return;
+        }
+        const st = await sagCheckWatcherStatus_(false);
+        if (st && st.ok) {
+          sagStopSetupPoll_();
+          sagLog_("🎉 원클릭 PC 자동 설치 및 로컬 폴더 감시 연결 완료! (" + (st.watchDir || "C:\\SCAN") + ")", "ok");
+          const b = document.getElementById("sagSetupLiveBanner");
+          if (b) {
+            b.className = "sag-setup-banner connected";
+            b.innerHTML = '<span class="sag-dot online"></span><div>🎉 자동 연결 완료! <strong>' + sagEsc_(st.watchDir || "C:\\SCAN") + '</strong> 스캔 자동감시가 활성화되었습니다!</div>';
+          } else {
+            sagRenderSetupModal_(detectedOs, false);
+          }
+          sagPollWatcherLoop_();
+          setTimeout(function() { sagCloseSetupGuide_(); }, 2200);
+        }
+      }, 1500);
+    }
   };
+
   window.sagCloseSetupGuide_ = function() {
+    sagStopSetupPoll_();
     const m = document.getElementById("sagSetupModal");
     if (m) m.classList.remove("open");
   };
@@ -1647,6 +1886,7 @@
   window.sagCheckWatcherStatus_ = async function(logResult) {
     const dot = document.getElementById("sagWatcherDot");
     const sub = document.getElementById("sagWatcherSub");
+    const instBtn = document.getElementById("sagInstallBtn");
     const st = await sagWatcherFetch_("/status", "GET");
     if (st && st.ok) {
       sagState.watcher.online = true;
@@ -1658,12 +1898,20 @@
         sub.textContent = "감시 중 · " + sagState.watcher.watchDir +
           (sagState.watcher.pendingCount > 0 ? (" · 대기 " + sagState.watcher.pendingCount + "건") : " · 대기 없음");
       }
+      if (instBtn) {
+        instBtn.textContent = "설치 · 관리";
+        instBtn.classList.remove("dark");
+      }
       if (logResult) sagLog_("C:\\SCAN 감시 데몬 연결 확인 (" + sagState.watcher.watchDir + ")", "ok");
       return st;
     }
     sagState.watcher.online = false;
     if (dot) dot.className = "sag-dot offline";
-    if (sub) sub.textContent = "미연결 · 선생님 PC에서 [물리_스캔폴더_자동감시_등록.bat] 실행 필요";
+    if (sub) sub.textContent = "미연결 · [⚡ PC 자동 설치] 버튼을 누르면 자동으로 연결됩니다";
+    if (instBtn) {
+      instBtn.textContent = "⚡ PC 자동 설치";
+      instBtn.classList.add("dark");
+    }
     if (logResult) sagLog_("C:\\SCAN 감시 데몬 미실행 (수동 파일 업로드는 바로 사용 가능)", "warn");
     return null;
   };
@@ -3540,6 +3788,13 @@
       if (sp.get("tab") === "autograde" && typeof switchTab === "function") {
         switchTab("autograde");
         setTimeout(sagPollWatcherLoop_, 800);
+        if (sp.get("setup") === "1") {
+          setTimeout(function() {
+            sagCheckWatcherStatus_(false).then(function(st) {
+              if (!st) sagOpenSetupGuide_();
+            });
+          }, 700);
+        }
       }
     } catch (_) {}
   };
