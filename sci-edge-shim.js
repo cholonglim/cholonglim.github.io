@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261206125208";
+  var BUILD_TAG = "20261206132340";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -189,10 +189,7 @@
     if (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle" || method === "getScienceCustomBank") {
       if (clean.length > 1) clean[1] = false;
     }
-    if (method === "getScienceBuiltinBanks") {
-      return "sci|" + method + "|" + BUILD_TAG + "|" + JSON.stringify(clean);
-    }
-    return "sci|" + method + "|" + JSON.stringify(clean);
+    return "sci|" + method + "|" + BUILD_TAG + "|" + JSON.stringify(clean);
   }
 
   var DIRECT_GAS_METHODS = {
@@ -212,7 +209,7 @@
     if (swrKey && inflightMap[swrKey]) return inflightMap[swrKey];
     var tReq0 = performance.now ? performance.now() : Date.now();
     var effArgs = Array.isArray(args) ? args.slice() : [];
-    var forceFreshBundle = (method === "getScienceTeacherBundle") && (Boolean(effArgs[1]) || hasRecentSciWrite_());
+    var forceFreshBundle = (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle") && (Boolean(effArgs[1]) || hasRecentSciWrite_());
     if (forceFreshBundle) effArgs[1] = true;
     // forceRefresh 또는 최근 저장 직후(3분 이내)의 getScienceTeacherBundle은 Cloudflare 엣지 캐시를 건너뛰고 GAS 직결 최신 조회!
     var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]) || forceFreshBundle;
