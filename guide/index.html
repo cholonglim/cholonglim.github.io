@@ -7,7 +7,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261206145112"></script>
+    <script src="/sci-parent-shim.js?v=20261206152654"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -703,15 +703,54 @@
         font-size: 11px;
       }
       .mk-chip {
-        font-size: 8px;
+        font-size: 7.5px;
         font-weight: 800;
-        letter-spacing: -0.05em;
+        letter-spacing: -0.07em;
         padding: 1.5px 1px;
         border-radius: 4px;
         text-align: center;
         white-space: nowrap;
         max-width: 100%;
         overflow: hidden;
+      }
+
+      /* 한눈에 보는 3단계 요약 배지 바 */
+      .pg-flow-strip {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+        padding: 10px 12px;
+        border-radius: 13px;
+        background: var(--g-green-soft);
+        border: 1px solid var(--g-green-bd);
+        font-size: calc(12.8px * var(--fs-scale));
+        font-weight: 800;
+        color: var(--g-green);
+      }
+      .pg-flow-pill {
+        background: var(--g-card);
+        color: var(--g-ink);
+        border: 1px solid var(--g-green-bd);
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: calc(12.2px * var(--fs-scale));
+      }
+      .pg-flow-arr { opacity: 0.65; font-weight: 900; }
+
+      .pg-step-title {
+        display: block;
+        font-size: calc(14.6px * var(--fs-scale));
+        font-weight: 800;
+        color: var(--g-ink);
+        margin-bottom: 2px;
+      }
+      .pg-step-desc {
+        display: block;
+        font-size: calc(13.4px * var(--fs-scale));
+        color: var(--g-ink-2);
+        line-height: 1.52;
       }
       .mk-chip.present { background: var(--g-green-soft); color: var(--g-green); }
       .mk-chip.pre { background: var(--g-indigo-soft); color: var(--g-indigo); }
@@ -1124,7 +1163,7 @@
         .pg-footer-cta p { color: #334155 !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206145112">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261206152654">
   </head>
   <body class="fs-md">
     <!-- 상단 고정 내비게이션 -->
@@ -1174,14 +1213,13 @@
       <section class="pg-hero">
         <div>
           <div class="pg-eyebrow" id="pgHeroEyebrow">임초롱Tr. 물리 · CMS분당 주말과학</div>
-          <h1 class="pg-hero-title">학부모 · 학생 전용 포털<br>이용 설명서</h1>
+          <h1 class="pg-hero-title">학부모 · 학생 포털<br>쉬운 이용 안내</h1>
           <p class="pg-hero-sub">
-            <strong>출결 확인 · 사전 결석 체크 · 보강 동영상 시청</strong>부터
-            <strong>단원·문항별 과학 성적 분석</strong>, <strong>물리학 12주 교육과정 로드맵</strong>까지
-            스마트폰과 PC에서 언제든 한눈에 확인하실 수 있습니다.
+            <strong>결석 신청 · 보강 영상 · 과학 성적표 · 물리학 로드맵</strong>을<br>
+            스마트폰과 PC에서 1분 만에 편하게 확인해 보세요.
           </p>
           <div class="pg-url-bar">
-            <span class="pg-url-label">전용 접속 주소</span>
+            <span class="pg-url-label">포털 주소</span>
             <a class="pg-url-val" href="https://cholonglim.github.io/" target="_blank" rel="noopener noreferrer">https://cholonglim.github.io</a>
             <button type="button" class="pg-copy-btn no-print" onclick="copyPortalUrl_()">주소 복사</button>
           </div>
@@ -1195,8 +1233,8 @@
             </svg>
           </div>
           <div>
-            <div class="pg-qr-title">스마트폰 바로 접속</div>
-            <div class="pg-qr-desc">기본 카메라로 QR을 비추면<br>포털 로그인 화면이 열립니다</div>
+            <div class="pg-qr-title">카메라로 바로 접속</div>
+            <div class="pg-qr-desc">QR을 비추면 로그인 화면이<br>바로 열려요</div>
           </div>
         </div>
       </section>
@@ -1215,11 +1253,11 @@
               </svg>
             </div>
             <div>
-              <div class="pg-ov-tag">MENU 01 · 가장 자주 이용</div>
+              <div class="pg-ov-tag">메뉴 1 · 가장 자주 사용</div>
               <div class="pg-ov-title">출석부 · 결석 영상</div>
             </div>
           </div>
-          <p class="pg-ov-desc">월별 출결 달력 확인, <strong>결석 예정일 사전 체크 &amp; 보강 동영상 자동 신청</strong>, 수업 영상·교안 바로 시청</p>
+          <p class="pg-ov-desc">결석할 날 미리 알리고, <strong>보강 동영상과 교안</strong>을 바로 시청해요.</p>
         </a>
 
         <a class="pg-ov-card" href="#sec-report">
@@ -1233,11 +1271,11 @@
               </svg>
             </div>
             <div>
-              <div class="pg-ov-tag blue">MENU 02 · 정밀 진단</div>
+              <div class="pg-ov-tag blue">메뉴 2 · 성적 분석</div>
               <div class="pg-ov-title">과학 성적표</div>
             </div>
           </div>
-          <p class="pg-ov-desc">100점 환산 점수, 정규분포 상위 %, <strong>단원별 성취도·오답 우선 복습 필터</strong>, 담당 선생님 총평 및 PDF 인쇄</p>
+          <p class="pg-ov-desc">시험 점수, <strong>단원별 강약점·오답 복습</strong>, 선생님 총평을 한눈에 봐요.</p>
         </a>
 
         <a class="pg-ov-card" href="#sec-roadmap">
@@ -1252,11 +1290,11 @@
               </svg>
             </div>
             <div>
-              <div class="pg-ov-tag indigo">MENU 03 · 진도 안내</div>
+              <div class="pg-ov-tag indigo">메뉴 3 · 진도 안내</div>
               <div class="pg-ov-title">물리학 로드맵</div>
             </div>
           </div>
-          <p class="pg-ov-desc">STEP부터 창의물리·TPL까지 <strong>우리 아이 현재 위치 · 이수 현황 · 과정별 12주 수강계획표</strong> 확인</p>
+          <p class="pg-ov-desc">우리 아이의 <strong>현재 과정 · 다음 단계 · 12주 진도표</strong>를 확인해요.</p>
         </a>
       </section>
 
@@ -1264,9 +1302,9 @@
       <section class="pg-section" id="sec-login">
         <div class="pg-sec-head">
           <div>
-            <span class="pg-step-pill">STEP 01 · 시작하기</span>
-            <h2 class="pg-sec-title">로그인 및 비밀번호 안전 설정</h2>
-            <p class="pg-sec-lead">별도 회원가입 없이 학생 정보 3가지만 입력하면 바로 이용할 수 있습니다.</p>
+            <span class="pg-step-pill">STEP 1 · 시작하기</span>
+            <h2 class="pg-sec-title">로그인 &amp; 비밀번호 바꾸기</h2>
+            <p class="pg-sec-lead">회원가입 없이 3가지만 입력하면 바로 들어갈 수 있어요.</p>
           </div>
         </div>
 
@@ -1276,36 +1314,35 @@
               <li class="pg-step-item">
                 <span class="pg-num">1</span>
                 <div class="pg-step-body">
-                  <strong>학생 이름</strong>을 입력합니다.<br>
-                  동명이인 구분 기호(예: 영문 표기)가 등록된 학생도 학생 본명 그대로 입력하시면 정상 인식됩니다.
+                  <span class="pg-step-title">학생 이름 입력</span>
+                  <span class="pg-step-desc">우리 아이 본명을 그대로 적어 주세요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num">2</span>
                 <div class="pg-step-body">
-                  <strong>학생 고유번호 (ERP ID)</strong> 숫자 7자리를 입력합니다.<br>
-                  (학원 안내 문자 또는 기존 성적표 상단에 기재된 학생 번호)
+                  <span class="pg-step-title">학생 고유번호(ERP ID) 7자리 입력</span>
+                  <span class="pg-step-desc">학원 안내 문자나 기존 성적표에서 확인하실 수 있어요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num">3</span>
                 <div class="pg-step-body">
-                  <strong>비밀번호 (Key)</strong>를 입력한 뒤 <strong>[로그인하기]</strong>를 누릅니다.<br>
-                  최초 비밀번호는 학원에서 발송해 드린 안내 문자를 확인해 주세요.
+                  <span class="pg-step-title">비밀번호 입력 후 [로그인하기]</span>
+                  <span class="pg-step-desc">최초 비밀번호는 학원 안내 문자를 확인해 주세요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num">4</span>
                 <div class="pg-step-body">
-                  <strong>최초 로그인 후 비밀번호 변경을 꼭 권장합니다.</strong><br>
-                  로그인 화면 하단 <strong>[비밀번호 변경하기]</strong> 또는 로그인 직후 홈 화면 상단의 <strong>보안 안내 배너 [변경하기]</strong>에서 영문·숫자 조합 <strong>6자리 이상</strong>의 나만의 비밀번호로 변경할 수 있습니다. (암호화 안전 저장)
+                  <span class="pg-step-title">나만의 비밀번호로 변경 (권장)</span>
+                  <span class="pg-step-desc">아래 <strong>[비밀번호 변경하기]</strong> 또는 로그인 후 상단 배너에서 <strong>6자리 이상</strong>으로 안전하게 바꿀 수 있어요.</span>
                 </div>
               </li>
             </ol>
 
             <div class="pg-callout">
-              <strong>🔒 개인정보 보호 안내</strong><br>
-              본 포털은 학부모·학생 전용으로 운영되며, 로그인 시 해당 학생의 출결·성적 데이터만 안전하게 표시됩니다. 비밀번호를 잊으셨을 경우 담당 선생님께 요청하시면 즉시 초기화해 드립니다.
+              <strong>🔒 안심하고 이용하세요</strong> · 내 아이 정보만 안전하게 보이며, 비밀번호를 잊으셨을 땐 담당 선생님께 말씀해 주시면 바로 초기화해 드려요.
             </div>
           </div>
 
@@ -1338,16 +1375,24 @@
       <section class="pg-section" id="sec-attendance">
         <div class="pg-sec-head">
           <div>
-            <span class="pg-step-pill green">STEP 02 · 출결 · 결석 신청 · 보강 영상</span>
-            <h2 class="pg-sec-title">출석부 · 사전 결석 체크 및 보강 동영상 시청</h2>
-            <p class="pg-sec-lead">결석 예정일을 달력에서 미리 체크하면 선생님 출석부 반영과 보강 동영상 신청이 한 번에 완료됩니다.</p>
+            <span class="pg-step-pill green">STEP 2 · 결석 신청 · 보강 영상</span>
+            <h2 class="pg-sec-title">결석 미리 알리기 &amp; 보강 영상 보기</h2>
+            <p class="pg-sec-lead">달력에서 날짜만 누르면 선생님께 결석 전달과 보강 영상 신청이 한 번에 끝나요.</p>
           </div>
+        </div>
+
+        <div class="pg-flow-strip" aria-label="결석 신청 3단계 요약">
+          <span class="pg-flow-pill">① 달력 날짜(+) 터치</span>
+          <span class="pg-flow-arr">→</span>
+          <span class="pg-flow-pill">② 결석 사유 선택</span>
+          <span class="pg-flow-arr">→</span>
+          <span class="pg-flow-pill">③ 출석부 반영 &amp; 영상 자동 신청 끝!</span>
         </div>
 
         <div class="pg-split reverse">
           <div class="pg-mock-frame" aria-hidden="true">
             <div class="pg-mock-caption">
-              <span>📅 출결 달력 사전 결석 체크 예시</span>
+              <span>📅 출결 달력 예시</span>
               <span>오늘~90일 이내</span>
             </div>
             <div class="pg-mock-card">
@@ -1396,31 +1441,29 @@
               <li class="pg-step-item">
                 <span class="pg-num green">1</span>
                 <div class="pg-step-body">
-                  홈 화면 또는 하단 탭에서 <strong>[출석부 · 결석 영상]</strong>을 선택한 뒤 <strong>📅 출결 달력</strong>으로 이동합니다.
+                  <span class="pg-step-title">달력에서 결석할 날짜(+) 누르기</span>
+                  <span class="pg-step-desc"><strong>[출석부 · 결석 영상]</strong> 아래 달력에서 오늘~90일 이내 날짜를 눌러 주세요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num green">2</span>
                 <div class="pg-step-body">
-                  오늘부터 <strong>90일 이내</strong>의 날짜 칸 오른쪽 위에는 작은 <strong><code>+</code> 표시</strong>가 있습니다. 결석 예정 날짜를 가볍게 터치해 주세요.
+                  <span class="pg-step-title">사유 고르고 신청 버튼 누르기</span>
+                  <span class="pg-step-desc">빠른 사유 버튼(<code>학교 내신</code>·<code>가족 일정</code> 등)을 누르거나 간단히 적은 뒤 신청하면 끝!</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num green">3</span>
                 <div class="pg-step-body">
-                  달력 아래에 열리는 신청 카드에서 <strong>수강 반</strong>을 확인하고, <strong>빠른 사유 버튼</strong>(<code>학교 내신</code> · <code>가족 일정</code> · <code>병원·건강</code> · <code>학교 행사</code>)을 누르거나 사유를 직접 입력합니다.
+                  <span class="pg-step-title">선생님 전달 &amp; 보강 영상 자동 연결</span>
+                  <span class="pg-step-desc">선생님 출석부에 바로 표시되고, 수업 후 영상이 올라오면 따로 요청하지 않아도 자동으로 떠요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num green">4</span>
                 <div class="pg-step-body">
-                  <strong>[🎬 결석 보강 동영상 자동 신청]</strong>에 체크된 상태로 신청 버튼을 누르면, 선생님 출석부에 <strong><code>영상보강 (📱 사전신청)</code></strong>으로 즉시 자동 반영됩니다.
-                </div>
-              </li>
-              <li class="pg-step-item">
-                <span class="pg-num green">5</span>
-                <div class="pg-step-body">
-                  일정이 변경되면 달력에서 <strong><code>사전보강</code></strong> 날짜를 다시 눌러 <strong>[사유 수정]</strong> 또는 <strong>[신청 취소]</strong>를 언제든 처리할 수 있습니다.
+                  <span class="pg-step-title">일정이 바뀌면 언제든 수정 · 취소</span>
+                  <span class="pg-step-desc">달력에서 <strong><code>사전보강</code></strong> 날짜를 다시 눌러 <strong>[사유 수정]</strong>이나 <strong>[신청 취소]</strong>를 하실 수 있어요.</span>
                 </div>
               </li>
             </ol>
@@ -1429,19 +1472,17 @@
 
         <div class="pg-sub-grid">
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">🎬 보강 동영상 · 수업 교안 바로 시청</h3>
+            <h3 class="pg-mini-title">🎬 보강 영상 · 교안 바로 보기</h3>
             <ul class="pg-mini-list">
-              <li><strong>결석 · 조퇴 · 영상보강</strong> 날짜의 영상만 상단 파란색 박스(<strong>결석 · 보강 수업 영상 바로보기</strong>)에 자동으로 모입니다.</li>
-              <li><strong>[▶ 수업 영상 보기]</strong> 또는 <strong>[📄 교안 · 자료 보기]</strong>를 누르면 외부 사이트로 이탈하지 않고 <strong>페이지 안 플레이어</strong>에서 바로 재생됩니다.</li>
-              <li>플레이어 상단의 <strong>[크게 보기]</strong>, <strong>[전체화면]</strong>, 분할 영상 <strong>[영상 1 / 2]</strong> 버튼으로 편하게 시청하세요.</li>
+              <li><strong>결석 · 조퇴 · 영상보강</strong> 날짜의 영상이 화면 위 파란 박스에 자동으로 모여요.</li>
+              <li><strong>[▶ 수업 영상 보기]</strong> · <strong>[📄 교안 보기]</strong>를 누르면 화면 안에서 바로 열려요. (<strong>크게 보기 · 전체화면</strong> 지원)</li>
             </ul>
           </div>
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">📌 출결 상태 표시 &amp; 유의 사항</h3>
+            <h3 class="pg-mini-title">📌 참고해 주세요</h3>
             <ul class="pg-mini-list">
               <li>달력 색상: <strong>출석</strong>(초록) · <strong>지각</strong>(노랑) · <strong>조퇴</strong>(주황) · <strong>결석</strong>(빨강) · <strong>영상보강</strong>(파랑) · <strong>보강완료</strong>(청록)</li>
-              <li>사전 신청 후 <strong>실제 수업이 종료되고 선생님이 영상을 업로드하면</strong> 별도 문의 없이도 영상 버튼이 자동으로 활성화됩니다.</li>
-              <li>이미 선생님이 출결을 확정 기록한 날짜는 오입력 방지를 위해 보호되므로, 수정이 필요하면 학원으로 연락해 주세요.</li>
+              <li>선생님이 이미 출결을 체크하신 날짜는 학원으로 연락해 주시면 수정해 드려요.</li>
             </ul>
           </div>
         </div>
@@ -1451,9 +1492,9 @@
       <section class="pg-section" id="sec-report">
         <div class="pg-sec-head">
           <div>
-            <span class="pg-step-pill">STEP 03 · 시험 결과 · 오답 정밀 분석</span>
-            <h2 class="pg-sec-title">과학 성적표 200% 활용하기</h2>
-            <p class="pg-sec-lead">단순 점수 확인을 넘어, 어떤 단원과 문항을 먼저 복습해야 하는지 한눈에 짚어 드립니다.</p>
+            <span class="pg-step-pill">STEP 3 · 시험 성적 · 오답 복습</span>
+            <h2 class="pg-sec-title">과학 성적표 한눈에 보기</h2>
+            <p class="pg-sec-lead">우리 아이 점수와 꼭 복습해야 할 문항만 콕 짚어 드려요.</p>
           </div>
         </div>
 
@@ -1463,29 +1504,29 @@
               <li class="pg-step-item">
                 <span class="pg-num">1</span>
                 <div class="pg-step-body">
-                  <strong>시험 · 분기 선택</strong><br>
-                  상단 <strong>열람할 시험 선택</strong> 드롭다운이나 <strong>빠른 시험 탭</strong>으로 응시한 모든 시험을 전환합니다. (2개 분기 이상 기록이 쌓이면 분기 필터가 자동 표시됩니다.)
+                  <span class="pg-step-title">보고 싶은 시험 고르기</span>
+                  <span class="pg-step-desc">위쪽 <strong>시험 선택</strong> 탭을 눌러 응시한 시험들을 편하게 바꿔 볼 수 있어요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num">2</span>
                 <div class="pg-step-body">
-                  <strong>성적 요약 · 종합 학습 시그널 · 💬 선생님 총평</strong><br>
-                  100점 환산 점수, 시험 평균·최고점, <strong>정규분포 상위 백분율(%)</strong>과 함께 자동 학습 진단 배너 및 <strong>담당 선생님 총평</strong>을 확인할 수 있습니다.
+                  <span class="pg-step-title">점수 · 상위 % · 💬 선생님 총평 확인</span>
+                  <span class="pg-step-desc">100점 환산 점수, 평균, 우리 아이 위치(상위 %)와 담당 선생님 코멘트가 함께 나와요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num">3</span>
                 <div class="pg-step-body">
-                  <strong>대단원 · 세부 단원 성취도 &amp; 누적 비교</strong><br>
-                  내 성취도와 시험 평균을 막대 그래프로 비교합니다. 2회 이상 응시 시 <strong>[이번 시험 / 전체 누적]</strong> 전환으로 장기 추이를 볼 수 있으며, 차트는 <strong>가로막대 ↔ 레이더</strong> 전환을 지원합니다.
+                  <span class="pg-step-title">단원별 강점 · 약점 비교</span>
+                  <span class="pg-step-desc">내 성취도와 평균을 막대로 비교하고, <strong>[전체 누적]</strong> 버튼으로 쌓인 실력도 확인해요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num">4</span>
                 <div class="pg-step-body">
-                  <strong>문항별 정밀 분석 &amp; 스마트 오답 필터</strong><br>
-                  <strong>[01 우선 복습]</strong>(정답률 50% 이상 실수 문항), <strong>[02 최대 감점 단원]</strong>, <strong>[03 킬러 적중]</strong>(최다오답 해결 문항) 버튼을 눌러 복습할 문항만 모아 보세요. 번호 칩을 누르면 해당 문항 상세 카드로 바로 이동합니다.
+                  <span class="pg-step-title">오답만 골라 집중 복습</span>
+                  <span class="pg-step-desc"><strong>[01 우선 복습]</strong>(아까운 실수) · <strong>[02 최대 감점 단원]</strong> · <strong>[03 킬러 적중]</strong> 버튼을 누르면 해당 문제만 바로 모여요.</span>
                 </div>
               </li>
             </ol>
@@ -1493,7 +1534,7 @@
 
           <div class="pg-mock-frame" aria-hidden="true">
             <div class="pg-mock-caption">
-              <span>📊 성적표 · 문항 분석 예시</span>
+              <span>📊 성적표 예시</span>
               <span>오답 우선 표시</span>
             </div>
             <div class="pg-mock-card">
@@ -1531,15 +1572,14 @@
                 <div class="mk-q-chip star">15 ★</div>
               </div>
               <div style="margin-top:8px; font-size:10.8px; color:var(--g-muted); text-align:center;">
-                ✓ 완전 정답 · △ 부분 점수 · ✕ 오답 · ★ 최다오답 적중
+                ✓ 정답 · △ 부분점수 · ✕ 오답 · ★ 어려운 문제 적중
               </div>
             </div>
           </div>
         </div>
 
         <div class="pg-callout green">
-          <strong>💡 스마트폰에서 더 편하게 보기</strong><br>
-          성적표 상단의 <strong>빠른 이동 바</strong>(<code>성적 요약</code> · <code>단원</code> · <code>문항</code> · <code>로드맵</code> · <code>차트</code>)를 터치하면 원하는 영역으로 즉시 이동하며, 우측 상단 <strong>[인쇄 / PDF]</strong> 버튼으로 A4 양식 그대로 보관할 수 있습니다.
+          <strong>🖨️ 인쇄 · PDF 저장</strong> · 우측 상단 <strong>[인쇄 / PDF]</strong> 버튼을 누르면 A4 용지에 딱 맞게 저장하거나 출력할 수 있어요.
         </div>
       </section>
 
@@ -1547,17 +1587,17 @@
       <section class="pg-section" id="sec-roadmap">
         <div class="pg-sec-head">
           <div>
-            <span class="pg-step-pill indigo">STEP 04 · 교육과정 이수 체계 · 수강계획표</span>
-            <h2 class="pg-sec-title">물리학 로드맵 &amp; 12주 수강계획표</h2>
-            <p class="pg-sec-lead">우리 아이의 현재 수강 위치와 다음 연계 과정, 각 과정의 12주 진도 계획을 확인합니다.</p>
+            <span class="pg-step-pill indigo">STEP 4 · 진도 · 수강계획표</span>
+            <h2 class="pg-sec-title">물리학 로드맵 &amp; 12주 계획표</h2>
+            <p class="pg-sec-lead">우리 아이가 지금 어디를 공부하고 있고, 다음엔 무엇을 배우는지 보여 드려요.</p>
           </div>
         </div>
 
         <div class="pg-split reverse">
           <div class="pg-mock-frame" aria-hidden="true">
             <div class="pg-mock-caption">
-              <span>🧭 물리학 교육과정 로드맵 구조</span>
-              <span>과정 클릭 → 12주 계획</span>
+              <span>🧭 물리학 로드맵</span>
+              <span>카드 터치 → 12주 진도표</span>
             </div>
             <div class="pg-rm-flow">
               <div class="pg-rm-tier">
@@ -1577,17 +1617,17 @@
               </div>
               <div class="pg-rm-arrow">↓</div>
               <div class="pg-rm-tier">
-                <div class="pg-rm-lbl">03 심화 · 경시·영재 입시 연계</div>
+                <div class="pg-rm-lbl">03 심화 · 경시·영재 연계</div>
                 <div class="pg-rm-nodes">
-                  <div class="pg-rm-node next">물리심화 <small>→ 고교 현행과정</small></div>
+                  <div class="pg-rm-node next">물리심화 <small>→ 고교 현행</small></div>
                   <div class="pg-rm-node next">창의물리 (역학 · 전자기/파동) <small>→ ★ TPL 중급 (2월·8월)</small></div>
                 </div>
               </div>
             </div>
             <div class="pg-legend-row">
-              <span class="pg-leg"><span class="pg-dot" style="background:var(--g-green);"></span>이수 · 현재 수강</span>
-              <span class="pg-leg"><span class="pg-dot" style="background:var(--g-blue);"></span>다음 연계</span>
-              <span class="pg-leg"><span class="pg-dot" style="background:#94a3b8;"></span>후속 과정</span>
+              <span class="pg-leg"><span class="pg-dot" style="background:var(--g-green);"></span>완료 · 수강 중</span>
+              <span class="pg-leg"><span class="pg-dot" style="background:var(--g-blue);"></span>다음 과정</span>
+              <span class="pg-leg"><span class="pg-dot" style="background:#94a3b8;"></span>앞으로 배울 과정</span>
             </div>
           </div>
 
@@ -1596,29 +1636,22 @@
               <li class="pg-step-item">
                 <span class="pg-num indigo">1</span>
                 <div class="pg-step-body">
-                  <strong>현재 위치 자동 점등</strong><br>
-                  학생의 현재 재원 반과 이전 이수 기록을 바탕으로 로드맵의 <strong>이수 완료 · 현재 수강 · 다음 연계 과정</strong>이 자동으로 표시됩니다.
+                  <span class="pg-step-title">현재 위치가 색깔로 바로 보여요</span>
+                  <span class="pg-step-desc">🟢 초록은 <strong>완료·수강 중</strong>, 🔵 파랑은 <strong>다음 연계 과정</strong>이에요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num indigo">2</span>
                 <div class="pg-step-body">
-                  <strong>과정 카드 터치 → 12주 수강계획표 확인</strong><br>
-                  어느 과정 카드를 누르든 <strong>주차별 진도 계획, 수업 시간, 사용 교재, 담당 강사</strong> 안내가 즉시 펼쳐집니다.
+                  <span class="pg-step-title">과정 카드를 누르면 12주 계획표가 열려요</span>
+                  <span class="pg-step-desc">주차별 진도와 수업 시간, 교재, 담당 선생님을 한눈에 확인해 보세요.</span>
                 </div>
               </li>
               <li class="pg-step-item">
                 <span class="pg-num indigo">3</span>
                 <div class="pg-step-body">
-                  <strong>성적표 단원 연계 확인</strong><br>
-                  성적표 화면의 로드맵에서 특정 과정을 클릭하면, 세부 단원 성취도 표에서 해당 과정과 이어지는 단원에 <strong><code>연계</code></strong> 배지가 표시되어 다음 단계 준비에 도움이 됩니다.
-                </div>
-              </li>
-              <li class="pg-step-item">
-                <span class="pg-num indigo">4</span>
-                <div class="pg-step-body">
-                  <strong>창의물리 &amp; TPL 중급 안내</strong><br>
-                  경시·영재 입시 트랙은 <strong>창의물리(역학)</strong>과 <strong>창의물리(전자기·파동)</strong> 두 과정을 모두 이수·수강 충족 시 목표 평가인 <strong>★ TPL 중급(2월·8월)</strong> 연계로 안내됩니다.
+                  <span class="pg-step-title">창의물리 → ★ TPL 중급 연계</span>
+                  <span class="pg-step-desc"><strong>창의물리 역학·전자기/파동</strong> 두 과정을 마치면 목표 평가인 <strong>TPL 중급(2월·8월)</strong>으로 이어져요.</span>
                 </div>
               </li>
             </ol>
@@ -1626,49 +1659,46 @@
         </div>
       </section>
 
-      <!-- STEP 5: 스마트폰 홈 화면 앱 추가(PWA) & 화면 설정 -->
+      <!-- STEP 5: 앱처럼 쓰기 & 화면 설정 -->
       <section class="pg-section" id="sec-tips">
         <div class="pg-sec-head">
           <div>
-            <span class="pg-step-pill amber">STEP 05 · 더 편리하게 쓰기</span>
-            <h2 class="pg-sec-title">스마트폰 홈 화면에 앱 추가 &amp; 맞춤 설정</h2>
-            <p class="pg-sec-lead">바탕화면에 아이콘을 추가해 두면 매번 주소를 찾지 않고 앱처럼 1초 만에 열 수 있습니다.</p>
+            <span class="pg-step-pill amber">STEP 5 · 꿀팁</span>
+            <h2 class="pg-sec-title">스마트폰 앱처럼 쓰기 &amp; 글씨 크기 조절</h2>
+            <p class="pg-sec-lead">바탕화면에 아이콘을 꺼내 두면 매번 주소를 찾지 않고 1초 만에 열 수 있어요.</p>
           </div>
         </div>
 
         <div class="pg-sub-grid" style="margin-top:0;">
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">🍎 아이폰 (iPhone · Safari)</h3>
+            <h3 class="pg-mini-title">🍎 아이폰 (Safari)</h3>
             <ul class="pg-mini-list">
-              <li><strong>Safari 브라우저</strong>에서 <code>https://cholonglim.github.io</code>에 접속합니다.</li>
-              <li>화면 하단 가운데 <strong>공유 버튼(□↑)</strong>을 누릅니다.</li>
-              <li>아래로 내려 <strong>[홈 화면에 추가]</strong> → 우측 상단 <strong>[추가]</strong>를 누르면 완료!</li>
+              <li>Safari로 접속 → 하단 <strong>공유(□↑)</strong> 버튼 클릭</li>
+              <li><strong>[홈 화면에 추가]</strong> → <strong>[추가]</strong> 누르면 끝!</li>
             </ul>
           </div>
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">🤖 갤럭시 · 안드로이드 (Chrome / 삼성 인터넷)</h3>
+            <h3 class="pg-mini-title">🤖 갤럭시 (Chrome · 삼성 인터넷)</h3>
             <ul class="pg-mini-list">
-              <li><strong>Chrome</strong> 또는 <strong>삼성 인터넷</strong>으로 접속합니다.</li>
-              <li>포털 내 <strong>[설정] → [홈 화면에 앱 추가 (PWA)]</strong>를 누르거나, 브라우저 우측 상단 <strong>메뉴(⋮) → [홈 화면에 추가 / 앱 설치]</strong>를 선택합니다.</li>
-              <li>홈 화면에 전용 아이콘이 생성되어 앱처럼 실행됩니다.</li>
+              <li>우측 상단 <strong>메뉴(⋮)</strong> → <strong>[홈 화면에 추가]</strong> 클릭</li>
+              <li>또는 포털 <strong>[설정] → [홈 화면에 앱 추가]</strong> 이용</li>
             </ul>
           </div>
         </div>
 
         <div class="pg-sub-grid">
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">⚙️ 화면 · 계정 설정 활용하기</h3>
+            <h3 class="pg-mini-title">⚙️ 글씨 크기 · 다크모드 설정</h3>
             <ul class="pg-mini-list">
-              <li><strong>글자 크기 조절</strong>: <code>작게</code> / <code>기본</code> / <code>크게</code> / <code>아주 크게</code> 4단계 지원 (스마트폰에서 크게 보실 때 추천!)</li>
-              <li><strong>화면 테마 &amp; 고대비</strong>: 라이트 · 시스템 자동 · 다크 모드 및 고대비 시인성 강화</li>
-              <li><strong>로그인 후 첫 화면 지정</strong>: 홈 런처 / 과학 성적표 / 출석·보강 중 자주 여는 화면으로 바로 진입 설정 가능</li>
+              <li>우측 상단 <strong>[설정]</strong>에서 글씨를 <strong>크게 / 아주 크게</strong> 바꿀 수 있어요.</li>
+              <li><strong>다크모드</strong>와 <strong>로그인 후 첫 화면</strong>(성적표·출석부)도 지정 가능해요.</li>
             </ul>
           </div>
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">💬 카카오톡에서 링크를 여셨다면?</h3>
+            <h3 class="pg-mini-title">💬 카톡에서 링크를 여셨다면</h3>
             <ul class="pg-mini-list">
-              <li>카카오톡 내장 브라우저에서는 <strong>홈 화면 앱 추가</strong>나 <strong>영상 전체화면</strong>이 제한될 수 있습니다.</li>
-              <li>우측 하단 <strong><code>⋯</code> → [다른 브라우저로 열기 (Safari / Chrome)]</strong>를 한 번만 눌러 열어 주시면 모든 기능을 가장 쾌적하게 이용하실 수 있습니다.</li>
+              <li>우측 하단 <strong><code>⋯</code> → [다른 브라우저로 열기]</strong>를 한 번 눌러 주세요.</li>
+              <li>Safari·Chrome에서 열면 앱 추가와 영상 전체화면이 훨씬 편해요.</li>
             </ul>
           </div>
         </div>
@@ -1679,69 +1709,59 @@
         <div class="pg-sec-head">
           <div>
             <span class="pg-step-pill">FAQ · 자주 묻는 질문</span>
-            <h2 class="pg-sec-title">궁금한 점을 빠르게 확인해 보세요</h2>
-            <p class="pg-sec-lead">질문을 클릭하면 답변이 펼쳐집니다. (인쇄·PDF 저장 시 전체 답변이 함께 출력됩니다.)</p>
+            <h2 class="pg-sec-title">자주 물어보시는 질문</h2>
+            <p class="pg-sec-lead">궁금한 질문을 눌러 바로 확인해 보세요.</p>
           </div>
         </div>
 
         <div class="pg-faq-list">
           <details class="pg-faq-item" open>
             <summary>
-              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 최초 비밀번호를 모르거나 변경한 비밀번호를 잊어버렸어요.</span>
+              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 비밀번호를 모르거나 잊어버렸어요.</span>
               <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="pg-faq-ans">
-              최초 비밀번호는 학원에서 발송해 드린 안내 문자를 확인해 주세요. 비밀번호를 변경하신 뒤 분실하셨거나 로그인이 되지 않는 경우, 담당 선생님께 말씀해 주시면 즉시 안전하게 초기화해 드립니다.
+              최초 비밀번호는 학원 안내 문자를 확인해 주세요. 잊으셨다면 담당 선생님께 말씀해 주시면 바로 초기화해 드려요.
             </div>
           </details>
 
           <details class="pg-faq-item" open>
             <summary>
-              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 사전 결석 신청을 했는데 보강 영상이 아직 안 보여요.</span>
+              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 결석 신청을 했는데 보강 영상이 아직 안 보여요.</span>
               <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="pg-faq-ans">
-              사전 결석 신청을 완료하시면 선생님 출석부에 <strong>영상보강</strong>으로 즉시 반영되며, 상단 영상 영역에 <strong>「보강 동영상 자동 신청 완료」</strong> 상태로 표시됩니다. 실제 수업이 진행된 후 선생님이 보강 영상을 업로드하시면 별도 신청 없이도 <strong>[▶ 수업 영상 보기]</strong> 버튼이 자동으로 연결됩니다.
+              수업이 끝난 뒤 선생님이 영상을 올리시면 <strong>[▶ 수업 영상 보기]</strong> 버튼이 자동으로 생겨요. 따로 다시 신청하지 않으셔도 괜찮아요.
             </div>
           </details>
 
           <details class="pg-faq-item">
             <summary>
-              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 달력 날짜를 눌렀는데 결석 신청 창이 열리지 않아요.</span>
+              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 달력 날짜를 눌렀는데 결석 신청 창이 안 떠요.</span>
               <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="pg-faq-ans">
-              사전 결석 체크는 <strong>오늘부터 90일 이내의 날짜 중 아직 선생님이 출결을 확정 기록하지 않은 날짜</strong>에서 가능합니다. 이미 지난 날짜이거나 선생님이 출결(출석·결석·영상보강 등)을 직접 기록하신 날짜는 데이터 보호를 위해 학부모 화면에서 수정되지 않으므로 학원으로 연락해 주세요.
+              <strong>오늘~90일 이내</strong>이면서 선생님이 아직 출결을 체크하지 않으신 날짜만 신청할 수 있어요. 이미 기록된 날짜는 학원으로 연락해 주세요.
             </div>
           </details>
 
           <details class="pg-faq-item">
             <summary>
-              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 정상 출석한 날의 수업 영상도 다시 볼 수 있나요?</span>
+              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 출석한 날의 수업 영상도 볼 수 있나요?</span>
               <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="pg-faq-ans">
-              보강 수업 영상은 수업에 참석하지 못했거나 일부 수강한 <strong>결석 · 조퇴 · 영상보강</strong> 날짜에 한해 자동으로 제공됩니다. 정상 출석 및 지각 날짜에는 보강 영상 버튼이 표시되지 않습니다.
+              보강 영상은 수업을 못 들은 <strong>결석 · 조퇴 · 영상보강</strong> 날짜에 한해 자동으로 제공돼요.
             </div>
           </details>
 
           <details class="pg-faq-item">
             <summary>
-              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 성적표의 '상위 백분율(정규분포)'은 무엇을 의미하나요?</span>
+              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 새로 바뀐 기능이 화면에 안 보여요.</span>
               <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
             <div class="pg-faq-ans">
-              시험 전체 응시자의 평균과 표준편차를 바탕으로 정규분포상 상위 몇 % 위치에 해당하는지 산출한 객관적 지표입니다. 시험 난이도가 회차마다 다르더라도 학생의 상대적 성취도와 성장 흐름을 안정적으로 확인하실 수 있습니다.
-            </div>
-          </details>
-
-          <details class="pg-faq-item">
-            <summary>
-              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 새 기능이 업데이트되었는데 이전 화면처럼 보여요.</span>
-              <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </summary>
-            <div class="pg-faq-ans">
-              브라우저에서 <strong>새로고침(당겨서 새로고침)</strong>을 1회 해 주시면 최신 버전이 즉시 적용됩니다. 홈 화면 앱으로 열어 두신 경우에는 앱을 완전히 종료 후 다시 실행해 주세요.
+              화면을 아래로 당겨 <strong>새로고침</strong> 한 번만 해 주시면 최신 버전이 바로 적용돼요.
             </div>
           </details>
         </div>
@@ -1750,12 +1770,12 @@
       <!-- 하단 안내 배너 -->
       <section class="pg-footer-cta">
         <div>
-          <h3>지금 바로 학부모 · 학생 포털을 이용해 보세요</h3>
-          <p id="pgFooterContact">포털 이용 문의 및 비밀번호 초기화는 담당 선생님께 편하게 요청해 주세요.</p>
+          <h3>도움이 필요하시면 언제든 말씀해 주세요</h3>
+          <p id="pgFooterContact">포털 이용 문의 및 비밀번호 초기화는 담당 선생님께 편하게 연락해 주세요.</p>
         </div>
         <div class="pg-cta-actions no-print">
-          <button type="button" class="pg-cta-btn ghost" onclick="printParentGuide_()">🖨️ 설명서 인쇄 / PDF</button>
-          <a class="pg-cta-btn" href="/" onclick="return openPortalMain_(event)">학부모 포털 바로가기 →</a>
+          <button type="button" class="pg-cta-btn ghost" onclick="printParentGuide_()">🖨️ 인쇄 / PDF</button>
+          <a class="pg-cta-btn" href="/" onclick="return openPortalMain_(event)">학부모 포털 열기 →</a>
         </div>
       </section>
     </main>
