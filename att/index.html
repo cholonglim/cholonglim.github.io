@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261206154315"></script>
+    <script src="/sci-edge-shim.js?v=20261207150736"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -336,6 +336,15 @@
       .vid-ok-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; }
       .vid-miss-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--rose-soft); color: var(--rose); font-size: 11px; font-weight: 700; }
       .ho-ok-badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 11px; font-weight: 700; margin-left: 4px; }
+      .vid-exp-badge {
+        display: inline-block; padding: 3px 8px; border-radius: 999px;
+        font-size: 10.5px; font-weight: 800; margin-left: 4px; white-space: nowrap;
+        background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      }
+      .vid-exp-badge.is-soon { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+      .vid-exp-badge.is-urgent { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+      .vid-exp-badge.is-expired { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+      .vp-expiry-hint { margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--slate-500); line-height: 1.4; }
 
       /* 교안 파일 직접 업로드 드롭존 · 첨부 칩 · 미리보기 모달 */
       .ho-dropzone {
@@ -988,7 +997,7 @@
         font-size: 10px; font-weight: 800; vertical-align: middle; margin-left: 4px;
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206154315">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261207150736">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1228,6 +1237,7 @@
               <div class="f-field">
                 <label>결석 보강 영상 URL (여러 개면 줄바꿈)</label>
                 <textarea id="vidUrl" placeholder="https://youtu.be/..." oninput="onVideoFieldInput()" onblur="flushDirtyNow_()"></textarea>
+                <div class="vp-expiry-hint">※ 학부모 화면에서는 수업일로부터 2주(14일)간 시청 가능하며, 만료 후 영상 링크가 자동 숨김 처리됩니다.</div>
               </div>
               <div class="f-field">
                 <label>수업 교안 / 자료 (파일 업로드 · 링크)</label>
@@ -2583,6 +2593,46 @@
           .trim();
       }
 
+      const SCI_VIDEO_LIMIT_DAYS_ = 14;
+
+      function computeTeacherVidExpiry_(dateStr) {
+        const m = String(dateStr || "").trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (!m) {
+          return { valid: false, expiresAtMs: 0, expiresDate: "", expiresKo: "", isExpired: false, remainDays: 0, badgeLabel: "", tier: "normal" };
+        }
+        const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+        const expiresAtMs = Date.UTC(y, mo - 1, d + SCI_VIDEO_LIMIT_DAYS_, 14, 59, 59, 999);
+        const expKst = new Date(expiresAtMs + 9 * 3600 * 1000);
+        const ey = expKst.getUTCFullYear();
+        const emo = expKst.getUTCMonth() + 1;
+        const ed = expKst.getUTCDate();
+        const expiresDate = ey + "-" + String(emo).padStart(2, "0") + "-" + String(ed).padStart(2, "0");
+        const expiresKo = koFormatDateNatural_(expiresDate);
+        const remMs = expiresAtMs - Date.now();
+        if (remMs <= 0) {
+          return {
+            valid: true, expiresAtMs: expiresAtMs, expiresDate: expiresDate, expiresKo: expiresKo,
+            isExpired: true, remainDays: 0, badgeLabel: "🔒 2주 만료(학부모 숨김)", tier: "expired"
+          };
+        }
+        const totalSec = Math.floor(remMs / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        let badgeLabel = "";
+        let tier = "normal";
+        if (days >= 1) {
+          badgeLabel = "⏳ D-" + days + " (" + emo + "/" + ed + " 마감)";
+          tier = days <= 3 ? "soon" : "normal";
+        } else {
+          badgeLabel = "🔥 오늘 마감 (" + Math.max(1, hours) + "시간 남음)";
+          tier = "urgent";
+        }
+        return {
+          valid: true, expiresAtMs: expiresAtMs, expiresDate: expiresDate, expiresKo: expiresKo,
+          isExpired: false, remainDays: days, badgeLabel: badgeLabel, tier: tier
+        };
+      }
+
       function buildScienceAttendanceSms_(row) {
         if (!row) return "";
         const portalUrl = "https://cholonglim.github.io/";
@@ -2654,10 +2704,16 @@
             : "영상이 등록되는 대로 다음 수업 전까지 시청할 수 있도록 가정에서도 함께 확인 부탁드립니다.";
         }
 
+        const vidExp = computeTeacherVidExpiry_(row.date);
+        const expiryLine = (videoLine && vidExp.valid && !vidExp.isExpired)
+          ? ("■ 시청 기한: " + vidExp.expiresKo + " 23:59까지 (수업일로부터 2주간 제공 · 기간 경과 후 자동 비공개)")
+          : "";
+
         const infoBlock = [
           topic ? ("■ 수업 진도: " + topic) : "",
           homework ? ("■ 과제 안내: " + homework) : "",
           videoLine,
+          expiryLine,
           hasHandout ? "■ 수업 교안: 학부모 포털 [출석부 · 결석 영상]에서 바로 보거나 내려받으실 수 있습니다." : "",
           "▶ 학부모 포털: " + portalUrl
         ].filter(Boolean).join("\n");
@@ -2762,8 +2818,12 @@
           const vRec = vidMap[r.date + "|" + normKey_(r.className)] || {};
           const mergedCnt = (r.personalVideoUrls ? r.personalVideoUrls.length : 0) + (vRec.videoUrls ? vRec.videoUrls.length : 0);
           const hoCnt = (vRec.handoutUrls && vRec.handoutUrls.length) ? vRec.handoutUrls.length : (function() { const p = extractHandoutPartsClient_(vRec.handoutRaw || ""); return p.tokens.length + p.urls.length; })();
+          const vidExp = computeTeacherVidExpiry_(r.date);
+          const expChip = (mergedCnt > 0 && vidExp.valid)
+            ? ("<span class=\"vid-exp-badge" + (vidExp.tier === "expired" ? " is-expired" : (vidExp.tier === "urgent" ? " is-urgent" : (vidExp.tier === "soon" ? " is-soon" : ""))) + "\" title=\"학부모 보강 영상 시청 제한 기한: " + escHtml_(vidExp.expiresDate) + " 23:59까지 (2주)\">" + escHtml_(vidExp.badgeLabel) + "</span>")
+            : "";
           const vidBadge = (mergedCnt > 0
-            ? "<span class=\"vid-ok-badge\">영상 " + mergedCnt + "개</span>"
+            ? "<span class=\"vid-ok-badge\">영상 " + mergedCnt + "개</span>" + expChip
             : "<span class=\"vid-miss-badge\">영상 미등록</span>") +
             (hoCnt > 0 ? "<span class=\"ho-ok-badge\">📄 교안 " + hoCnt + "개</span>" : "");
           const desc = [vRec.topic || "", r.note || ""].filter(Boolean).join(" / ") || "-";

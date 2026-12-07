@@ -7,7 +7,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261206154315"></script>
+    <script src="/sci-parent-shim.js?v=20261207150736"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -304,6 +304,65 @@
       .vid-wait-chip {
         display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 8px;
         background: #f3f4f6; color: var(--slate-500); font-size: calc(12px * var(--fs-scale)); font-weight: 700;
+      }
+      .vid-card.is-expired {
+        border-color: #e2e8f0; border-left-color: #94a3b8; background: #fafbfc;
+      }
+      .vid-timer-row {
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      }
+      .vid-timer-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 10px; border-radius: 999px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+        font-size: calc(11.8px * var(--fs-scale)); font-weight: 800; letter-spacing: -0.01em;
+      }
+      .vid-timer-pill.is-soon {
+        background: #fffbeb; border-color: #fde68a; color: #b45309;
+      }
+      .vid-timer-pill.is-urgent {
+        background: #fef2f2; border-color: #fecaca; color: #dc2626;
+      }
+      .vid-expired-chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 7px 11px; border-radius: 8px;
+        background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569;
+        font-size: calc(12px * var(--fs-scale)); font-weight: 800; line-height: 1.4;
+      }
+      .att-rec-right-wrap {
+        display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+      }
+      .att-rec-dtag {
+        display: inline-flex; align-items: center; padding: 3px 7px; border-radius: 999px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+        font-size: 11px; font-weight: 800; white-space: nowrap;
+      }
+      .att-rec-dtag.is-soon { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+      .att-rec-dtag.is-urgent { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+      .att-rec-exp-tag {
+        display: inline-flex; align-items: center; gap: 3px;
+        padding: 3px 8px; border-radius: 999px;
+        background: #f1f5f9; border: 1px solid #cbd5e1; color: #64748b;
+        font-size: 11px; font-weight: 800; white-space: nowrap;
+      }
+      html[data-sci-theme="dark"] .vid-card.is-expired {
+        background: rgba(30, 41, 59, 0.45); border-color: rgba(148, 163, 184, 0.24); border-left-color: #64748b;
+      }
+      html[data-sci-theme="dark"] .vid-timer-pill,
+      html[data-sci-theme="dark"] .att-rec-dtag {
+        background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.36); color: #7dd3fc;
+      }
+      html[data-sci-theme="dark"] .vid-timer-pill.is-soon,
+      html[data-sci-theme="dark"] .att-rec-dtag.is-soon {
+        background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.38); color: #fcd34d;
+      }
+      html[data-sci-theme="dark"] .vid-timer-pill.is-urgent,
+      html[data-sci-theme="dark"] .att-rec-dtag.is-urgent {
+        background: rgba(248, 113, 113, 0.16); border-color: rgba(248, 113, 113, 0.40); color: #fca5a5;
+      }
+      html[data-sci-theme="dark"] .vid-expired-chip,
+      html[data-sci-theme="dark"] .att-rec-exp-tag {
+        background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.30); color: #cbd5e1;
       }
 
       /* ★ 인라인 수업영상 · 교안 미니 플레이어 드로어 (하단 펼침 → 크게 보기 → 전체화면) */
@@ -1871,7 +1930,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261206154315">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261207150736">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -2145,7 +2204,7 @@
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               <span>결석 · 보강 수업 영상 바로보기</span>
             </div>
-            <span style="font-size:11.5px; color:var(--slate-500); font-weight:700;">결석·조퇴·영상보강 날짜의 수업 영상만 표시됩니다</span>
+            <span style="font-size:11.5px; color:var(--slate-500); font-weight:700;">결석·조퇴·영상보강 날짜의 영상 표시 · 시청 기한: 수업일로부터 2주(14일)</span>
           </div>
           <div class="vid-card-list" id="attVideoCards"></div>
         </div>
@@ -2542,6 +2601,157 @@
         if (btn) btn.classList.toggle("is-open", !isOpen);
       }
 
+      const SCI_VIDEO_LIMIT_DAYS_ = 14;
+      let sciServerClockOffsetMs_ = 0;
+      let sciVidCountdownTimer_ = null;
+
+      function syncSciServerClock_(att) {
+        if (att && typeof att.serverNowMs === "number" && isFinite(att.serverNowMs) && att.serverNowMs > 0) {
+          sciServerClockOffsetMs_ = att.serverNowMs - Date.now();
+        }
+      }
+
+      function getSciNowMs_() {
+        return Date.now() + sciServerClockOffsetMs_;
+      }
+
+      function computeClientVidExpInfo_(dateStr) {
+        const m = String(dateStr || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return { valid: false, expiresAtMs: 0, expiresDate: "", expiresText: "" };
+        const expiresAtMs = Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10) + SCI_VIDEO_LIMIT_DAYS_, 14, 59, 59, 999);
+        const expKst = new Date(expiresAtMs + 9 * 3600 * 1000);
+        const ey = expKst.getUTCFullYear();
+        const emo = String(expKst.getUTCMonth() + 1).padStart(2, "0");
+        const ed = String(expKst.getUTCDate()).padStart(2, "0");
+        const expiresDate = ey + "-" + emo + "-" + ed;
+        return { valid: true, expiresAtMs: expiresAtMs, expiresDate: expiresDate, expiresText: expiresDate + " 23:59" };
+      }
+
+      function getRecVideoState_(r) {
+        const safeRaw = (r && r.videoAllowed) ? (r.videoUrls || []).filter(isSafeHttpUrl_) : [];
+        const calc = computeClientVidExpInfo_(r && r.date);
+        const expiresAtMs = (r && Number(r.videoExpiresAtMs) > 0) ? Number(r.videoExpiresAtMs) : calc.expiresAtMs;
+        const expiresDate = (r && r.videoExpiresDate) ? String(r.videoExpiresDate) : calc.expiresDate;
+        const expiresText = (r && r.videoExpiresText) ? String(r.videoExpiresText) : calc.expiresText;
+        const nowMs = getSciNowMs_();
+        const windowExpired = Boolean((r && r.videoWindowExpired) || (expiresAtMs > 0 && nowMs > expiresAtMs));
+        const expired = Boolean((r && r.videoExpired) || (windowExpired && safeRaw.length > 0));
+        const watchableUrls = (expired || windowExpired) ? [] : safeRaw;
+        const remainingMs = (expiresAtMs > 0 && !expired && !windowExpired) ? Math.max(0, expiresAtMs - nowMs) : 0;
+        return {
+          hasWatchable: watchableUrls.length > 0,
+          watchableUrls: watchableUrls,
+          expired: expired,
+          windowExpired: windowExpired,
+          expiresAtMs: expiresAtMs,
+          expiresDate: expiresDate,
+          expiresText: expiresText,
+          remainingMs: remainingMs
+        };
+      }
+
+      function formatVideoRemainBadge_(remMs, expiresDate) {
+        const ms = Math.max(0, Number(remMs) || 0);
+        const totalSec = Math.floor(ms / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        let shortDate = "";
+        const dm = String(expiresDate || "").match(/^\d{4}-(\d{2})-(\d{2})$/);
+        if (dm) shortDate = parseInt(dm[1], 10) + "/" + parseInt(dm[2], 10) + " 마감";
+
+        let text = "";
+        let shortTag = "";
+        let tier = "normal";
+        if (days >= 1) {
+          text = (days <= 3 ? "⏰ 마감 임박 · " : "⏳ 시청 가능 · ") + days + "일 " + hours + "시간 남음";
+          shortTag = "D-" + days;
+          tier = days <= 3 ? "soon" : "normal";
+        } else if (hours >= 1) {
+          text = "🔥 오늘 마감 · " + hours + "시간 " + mins + "분 남음";
+          shortTag = hours + "시간 남음";
+          tier = "urgent";
+        } else {
+          text = "🔥 곧 마감 · " + (mins > 0 ? (mins + "분 " + secs + "초") : (secs + "초")) + " 남음";
+          shortTag = mins > 0 ? (mins + "분 남음") : (secs + "초 남음");
+          tier = "urgent";
+        }
+        if (shortDate && days >= 1) text += " (~" + shortDate + ")";
+        return { text: text, shortTag: shortTag, tier: tier };
+      }
+
+      function countLiveWatchableVideos_(att) {
+        const recs = (att && Array.isArray(att.records)) ? att.records : [];
+        let cnt = 0;
+        recs.forEach(function(r) {
+          if (r && r.videoAllowed && getRecVideoState_(r).hasWatchable) cnt++;
+        });
+        return cnt;
+      }
+
+      function stopSciVideoCountdownTimer_() {
+        if (sciVidCountdownTimer_) {
+          clearTimeout(sciVidCountdownTimer_);
+          sciVidCountdownTimer_ = null;
+        }
+      }
+
+      function tickSciVideoCountdowns_() {
+        stopSciVideoCountdownTimer_();
+        const pills = document.querySelectorAll("[data-vid-exp-ms]");
+        if (!pills || !pills.length) return;
+        const nowMs = getSciNowMs_();
+        let anyExpiredJustNow = false;
+        let minRemMs = Infinity;
+        pills.forEach(function(el) {
+          const expMs = Number(el.getAttribute("data-vid-exp-ms")) || 0;
+          if (!expMs) return;
+          const remMs = expMs - nowMs;
+          if (remMs <= 0) {
+            anyExpiredJustNow = true;
+            return;
+          }
+          if (remMs < minRemMs) minRemMs = remMs;
+          const expDate = el.getAttribute("data-vid-exp-date") || "";
+          const kind = el.getAttribute("data-vid-exp-kind") || "pill";
+          const fmt = formatVideoRemainBadge_(remMs, expDate);
+          if (kind === "short") {
+            el.textContent = fmt.shortTag;
+            el.className = "att-rec-dtag" + (fmt.tier === "urgent" ? " is-urgent" : (fmt.tier === "soon" ? " is-soon" : ""));
+          } else {
+            el.textContent = fmt.text;
+            el.className = "vid-timer-pill" + (fmt.tier === "urgent" ? " is-urgent" : (fmt.tier === "soon" ? " is-soon" : ""));
+          }
+        });
+        if (anyExpiredJustNow) {
+          if (activeInlineMedia && activeInlineMedia.kind === "video") {
+            const slot = attVideoSlots[activeInlineMedia.slotId];
+            if (slot && slot.expiresAtMs > 0 && nowMs > slot.expiresAtMs) {
+              closeInlineMedia(false);
+            }
+          }
+          if (studentAttendance && Array.isArray(studentAttendance.records)) {
+            studentAttendance.records.forEach(function(r) {
+              if (!r || !r.videoAllowed) return;
+              const st = getRecVideoState_(r);
+              if (st.expired || st.windowExpired) {
+                if ((r.videoUrls || []).length > 0) r.videoExpired = true;
+                r.videoWindowExpired = true;
+                r.videoUrls = [];
+                r.videoRemainingMs = 0;
+              }
+            });
+            studentAttendance.videoAvailableCount = countLiveWatchableVideos_(studentAttendance);
+          }
+          updateHubHomeMeta_();
+          renderAttendanceView_();
+          return;
+        }
+        const nextDelay = (minRemMs <= 3600 * 1000) ? 1000 : 15000;
+        sciVidCountdownTimer_ = setTimeout(tickSciVideoCountdowns_, nextDelay);
+      }
+
       function updateHubHomeMeta_() {
         if (!currentStudent) return;
         const att = studentAttendance || {
@@ -2557,8 +2767,13 @@
         document.getElementById("hubStuMeta").textContent = stuMetaParts.join(" · ") || "학생 포털";
         document.getElementById("hubNavStuBadge").textContent = (currentStudent.name || "") + (currentStudent.school ? (" (" + currentStudent.school + ")") : "");
 
-        const vidCnt = Number(att.videoAvailableCount) || 0;
+        const vidCnt = Array.isArray(att.records) ? countLiveWatchableVideos_(att) : (Number(att.videoAvailableCount) || 0);
         const absAllCnt = (Number(att.absentCount) || 0) + (Number(att.earlyLeaveCount) || 0) + (Number(att.makeupCount) || 0);
+        const hasPendingUnexpired = (Array.isArray(att.records) ? att.records : []).some(function(r) {
+          if (!r || !r.videoAllowed) return false;
+          const vs = getRecVideoState_(r);
+          return !vs.hasWatchable && !vs.expired && !vs.windowExpired;
+        });
         const attBadge = document.getElementById("hubBadgeAtt");
         const attDot = document.getElementById("hubSegAttDot");
         if (vidCnt > 0) {
@@ -2570,7 +2785,7 @@
           attBadge.textContent = "결석 " + absAllCnt;
           attBadge.style.display = "inline-block";
           attDot.style.display = "none";
-          document.getElementById("hubDescAtt").textContent = "출석 기록 " + (att.totalDays || 0) + "일 · 영상 대기";
+          document.getElementById("hubDescAtt").textContent = "출석 기록 " + (att.totalDays || 0) + "일 · " + (hasPendingUnexpired ? "영상 대기" : "시청 기한 경과");
         } else {
           attBadge.style.display = "none";
           attDot.style.display = "none";
@@ -2859,6 +3074,13 @@
       function toggleInlineVideo(slotId, urlIdx, keepOpenAndScroll) {
         const slot = attVideoSlots[slotId];
         if (!slot || !Array.isArray(slot.urls) || !slot.urls.length) return;
+        if (slot.expiresAtMs > 0 && getSciNowMs_() > slot.expiresAtMs) {
+          slot.urls = [];
+          closeInlineMedia(false);
+          updateHubHomeMeta_();
+          renderAttendanceView_();
+          return;
+        }
         const idx = Math.max(0, Math.min(slot.urls.length - 1, Number(urlIdx) || 0));
 
         if (!keepOpenAndScroll && activeInlineMedia && activeInlineMedia.kind === "video" && activeInlineMedia.slotId === slotId && activeInlineMedia.idx === idx) {
@@ -3500,6 +3722,7 @@
             }
             if (res.attendance) {
               studentAttendance = res.attendance;
+              syncSciServerClock_(studentAttendance);
             }
             preAbsEditingDate_ = "";
             preAbsFlashMsg_ = { type: "ok", text: res.msg || "정상 반영되었습니다." };
@@ -3649,7 +3872,7 @@
           dayRecs.forEach(function(r) {
             const info = getAttCalStatusInfo_(r.status);
             if (info.priority > primaryInfo.priority) primaryInfo = info;
-            if (r.videoAllowed && (r.videoUrls || []).some(isSafeHttpUrl_)) hasVid = true;
+            if (r.videoAllowed && getRecVideoState_(r).hasWatchable) hasVid = true;
           });
           cellCls += " has-rec st-" + primaryInfo.key;
 
@@ -3863,8 +4086,7 @@
 
           if (r.videoAllowed) {
             eligibleRecs.push(r);
-            const safeVids = (r.videoUrls || []).filter(isSafeHttpUrl_);
-            if (safeVids.length > 0) videoAvailC++;
+            if (getRecVideoState_(r).hasWatchable) videoAvailC++;
           }
         });
 
@@ -3891,7 +4113,8 @@
           let cardsHtml = "";
           eligibleRecs.forEach(function(r, eIdx) {
             const slotId = "vid_" + eIdx;
-            const safeVids = (r.videoUrls || []).filter(isSafeHttpUrl_);
+            const vState = getRecVideoState_(r);
+            const safeVids = vState.watchableUrls;
             const safeHandouts = parseParentHandoutList_(r.handoutUrls || []);
             const pillCls = getStatusPillClass_(r.status);
 
@@ -3900,6 +4123,7 @@
               title: (r.date || "") + " · " + (r.className || "과학 수업"),
               subtitle: r.topic || (r.teacher ? ("담당 " + r.teacher) : ""),
               urls: safeVids,
+              expiresAtMs: vState.expiresAtMs,
               handouts: safeHandouts
             };
             slotIdByRecKey[r.date + "|" + (r.className || "")] = slotId;
@@ -3913,17 +4137,33 @@
             if (cleanCardNote) infoParts.push("<strong>" + (isPreAbsCard ? "사전 결석 사유:" : "비고:") + "</strong> " + escHtml_(cleanCardNote));
             if (r.lessonNote) infoParts.push("<strong>수업 안내:</strong> " + escHtml_(r.lessonNote));
 
+            let timerHtml = "";
+            if (vState.hasWatchable && vState.expiresAtMs > 0) {
+              const fmt = formatVideoRemainBadge_(vState.remainingMs, vState.expiresDate);
+              timerHtml =
+                "<div class=\"vid-timer-row\">" +
+                  "<span class=\"vid-timer-pill" + (fmt.tier === "urgent" ? " is-urgent" : (fmt.tier === "soon" ? " is-soon" : "")) + "\" data-vid-exp-ms=\"" + vState.expiresAtMs + "\" data-vid-exp-date=\"" + escHtml_(vState.expiresDate) + "\" data-vid-exp-kind=\"pill\">" +
+                    escHtml_(fmt.text) +
+                  "</span>" +
+                "</div>";
+            }
+
             let btnsHtml = "";
+            const isCardExpired = !vState.hasWatchable && (vState.expired || vState.windowExpired);
             if (safeVids.length > 0) {
               safeVids.forEach(function(_, idx) {
                 const lbl = safeVids.length === 1 ? "▶ 수업 영상 보기" : ("▶ 보강 영상 " + (idx + 1) + " 보기");
                 btnsHtml +=
                   "<button type=\"button\" class=\"btn-watch-video\" data-vid-idx=\"" + idx + "\" data-vid-total=\"" + safeVids.length + "\" onclick=\"toggleInlineVideo('" + slotId + "'," + idx + ",false)\">" + lbl + "</button>";
               });
+            } else if (vState.expired) {
+              btnsHtml += "<span class=\"vid-expired-chip\">🔒 시청 기한 만료 (2주 경과 · 영상 링크 비공개" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
+            } else if (vState.windowExpired) {
+              btnsHtml += "<span class=\"vid-expired-chip\">🔒 보강 영상 제공 기한 종료 (수업일로부터 2주 경과" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
             } else if (isPreAbsCard) {
-              btnsHtml += "<span class=\"vid-wait-chip\" style=\"background:#eef2ff; border-color:#c7d2fe; color:#3730a3;\">🎬 보강 동영상 자동 신청 완료 · 수업 후 영상 업로드 시 자동 연결</span>";
+              btnsHtml += "<span class=\"vid-wait-chip\" style=\"background:#eef2ff; border-color:#c7d2fe; color:#3730a3;\">🎬 보강 동영상 자동 신청 완료 · 수업 후 영상 업로드 시 자동 연결 (2주간 시청)</span>";
             } else {
-              btnsHtml += "<span class=\"vid-wait-chip\">⏳ 보강 영상 업로드 대기 중 (등록 시 자동 연결)</span>";
+              btnsHtml += "<span class=\"vid-wait-chip\">⏳ 보강 영상 업로드 대기 중 (등록 시 자동 연결 · 2주간 시청 가능)</span>";
             }
             safeHandouts.forEach(function(ho, idx) {
               const hLbl = formatHandoutBtnLabel_(ho, idx, safeHandouts.length, false);
@@ -3932,13 +4172,14 @@
             });
 
             cardsHtml +=
-              "<div class=\"vid-card\" data-vid-slot=\"" + slotId + "\">" +
+              "<div class=\"vid-card" + (isCardExpired ? " is-expired" : "") + "\" data-vid-slot=\"" + slotId + "\">" +
                 "<div class=\"vid-card-top\">" +
                   "<span class=\"vid-card-meta\">" + escHtml_(r.date) + " · " + escHtml_(r.className || "과학 수업") +
                     (isPreAbsCard ? " <span class=\"att-preabs-badge\" style=\"margin-left:4px;\">📱 사전신청</span>" : "") +
                   "</span>" +
                   "<span class=\"att-status-pill " + pillCls + "\">" + escHtml_(r.status) + "</span>" +
                 "</div>" +
+                timerHtml +
                 (infoParts.length > 0 ? "<div class=\"vid-card-info\">" + infoParts.join("<br>") + "</div>" : "") +
                 "<div class=\"vid-btn-row\">" + btnsHtml + "</div>" +
                 "<div class=\"ip-mount\"></div>" +
@@ -3967,13 +4208,15 @@
         const recListEl = document.getElementById("attRecordList");
         if (visibleRecs.length === 0) {
           recListEl.innerHTML = "<div class=\"empty-exam-box\" style=\"padding:24px 14px;\">표시할 출결 기록이 없습니다.</div>";
+          tickSciVideoCountdowns_();
           return;
         }
 
         let listHtml = "";
         visibleRecs.forEach(function(r) {
           const pillCls = getStatusPillClass_(r.status);
-          const safeVids = r.videoAllowed ? (r.videoUrls || []).filter(isSafeHttpUrl_) : [];
+          const vState = r.videoAllowed ? getRecVideoState_(r) : null;
+          const safeVids = vState ? vState.watchableUrls : [];
           const isPreRow = isParentPreAbsRecord_(r);
           const cleanRowNote = getCleanRecNote_(r);
           const subPieces = [];
@@ -3984,7 +4227,14 @@
           if (r.videoAllowed) {
             const linkedSlotId = slotIdByRecKey[r.date + "|" + (r.className || "")];
             if (safeVids.length > 0 && linkedSlotId) {
-              rightAction = "<button type=\"button\" class=\"btn-mini-vid\" onclick=\"toggleInlineVideo('" + linkedSlotId + "',0,true)\">▶ 보강 영상</button>";
+              let dTagHtml = "";
+              if (vState.expiresAtMs > 0) {
+                const fmt = formatVideoRemainBadge_(vState.remainingMs, vState.expiresDate);
+                dTagHtml = "<span class=\"att-rec-dtag" + (fmt.tier === "urgent" ? " is-urgent" : (fmt.tier === "soon" ? " is-soon" : "")) + "\" data-vid-exp-ms=\"" + vState.expiresAtMs + "\" data-vid-exp-date=\"" + escHtml_(vState.expiresDate) + "\" data-vid-exp-kind=\"short\">" + escHtml_(fmt.shortTag) + "</span>";
+              }
+              rightAction = "<span class=\"att-rec-right-wrap\">" + dTagHtml + "<button type=\"button\" class=\"btn-mini-vid\" onclick=\"toggleInlineVideo('" + linkedSlotId + "',0,true)\">▶ 보강 영상</button></span>";
+            } else if (vState && (vState.expired || vState.windowExpired)) {
+              rightAction = "<span class=\"att-rec-exp-tag\">🔒 기한 만료 (2주)</span>";
             } else {
               rightAction = "<span style=\"font-size:11.5px; color:" + (isPreRow ? "#4f46e5" : "var(--slate-400)") + "; font-weight:700;\">" + (isPreRow ? "🎬 영상 자동신청" : "영상 대기") + "</span>";
             }
@@ -4009,6 +4259,7 @@
         if (activeInlineMedia && attVideoSlots[activeInlineMedia.slotId]) {
           syncInlinePlayerDom_(false);
         }
+        tickSciVideoCountdowns_();
       }
 
       let stuSessionKey_ = "";
@@ -4050,6 +4301,7 @@
               totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
               absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
             };
+            syncSciServerClock_(studentAttendance);
             studentRoadmapClasses = (res.roadmapClasses && typeof res.roadmapClasses === "object")
               ? res.roadmapClasses
               : { current: [], history: [] };
@@ -4155,6 +4407,8 @@
       }
 
       function doStudentLogout() {
+        stopSciVideoCountdownTimer_();
+        sciServerClockOffsetMs_ = 0;
         closeInlineMedia(true);
         closeTrSyllabusModal_();
         stuSessionKey_ = "";
