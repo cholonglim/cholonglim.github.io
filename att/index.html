@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261207150736"></script>
+    <script src="/sci-edge-shim.js?v=20261207154611"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -953,17 +953,46 @@
       }
       .att-sms-modal-bg.open { display: flex; }
       .att-sms-modal-box {
-        width: min(560px, 100%); background: #ffffff; border: 1px solid #d4d4d8;
+        width: min(630px, 100%); max-height: 92vh; overflow-y: auto;
+        background: #ffffff; border: 1px solid #d4d4d8;
         border-radius: 14px; padding: 18px 20px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
-        display: flex; flex-direction: column; gap: 11px;
+        display: flex; flex-direction: column; gap: 10px;
       }
       .att-sms-modal-hd {
         display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
       }
       .att-sms-modal-title { font-size: 15px; font-weight: 800; color: #09090b; margin: 0; }
       .att-sms-modal-sub { font-size: 11.5px; color: #71717a; margin-top: 2px; }
+      .att-sms-queue-bar {
+        display: none; flex-wrap: wrap; gap: 6px; padding: 8px 10px;
+        border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+        max-height: 92px; overflow-y: auto;
+      }
+      .att-sms-queue-bar.show { display: flex; }
+      .att-sms-qchip {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 10px; border-radius: 999px;
+        background: #ffffff; border: 1px solid #cbd5e1; color: #334155;
+        font-size: 11.5px; font-weight: 700; transition: all 0.12s ease;
+      }
+      .att-sms-qchip:hover { border-color: #2563eb; color: #1d4ed8; background: #eff6ff; }
+      .att-sms-qchip.is-active { background: #18181b; border-color: #18181b; color: #ffffff; }
+      .att-sms-qchip.is-copied:not(.is-active) { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+      .att-sms-qchip-erp { font-size: 10.5px; opacity: 0.78; font-weight: 600; }
+      .att-sms-info-strip {
+        display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+        padding: 7px 11px; border-radius: 9px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+        font-size: 11.8px; font-weight: 700;
+      }
+      .att-sms-info-pill {
+        display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+        background: #ffffff; border: 1px solid #93c5fd; color: #1d4ed8; font-size: 11px; font-weight: 800;
+      }
+      .att-sms-info-pill.is-warn { background: #fffbeb; border-color: #fde68a; color: #b45309; }
       .att-sms-textarea {
-        width: 100%; min-height: 235px; padding: 12px 13px; border-radius: 10px;
+        width: 100%; min-height: 295px; padding: 12px 13px; border-radius: 10px;
         border: 1px solid #d4d4d8; background: #fafafa; color: #18181b;
         font-family: inherit; font-size: 13px; line-height: 1.65; resize: vertical;
         box-sizing: border-box;
@@ -973,7 +1002,26 @@
         display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       }
       .att-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
-      .att-sms-actions { display: inline-flex; gap: 6px; }
+      .att-sms-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .btn-absent-sms-batch {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 5px;
+        height: 31px; padding: 0 12px; border-radius: 8px;
+        background: #18181b; border: 1px solid #18181b; color: #ffffff;
+        font-size: 12px; font-weight: 700; white-space: nowrap;
+        transition: background 0.13s ease, transform 0.1s ease;
+      }
+      .btn-absent-sms-batch:hover { background: #27272a; }
+      .btn-absent-sms-batch:active { transform: scale(0.98); }
+      .btn-daily-sms {
+        appearance: none; -webkit-appearance: none; cursor: pointer; font-family: inherit;
+        display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+        height: 28px; padding: 0 9px; border-radius: 7px;
+        background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8;
+        font-size: 11.5px; font-weight: 800; white-space: nowrap;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+      .btn-daily-sms:hover { background: #dbeafe; border-color: #3b82f6; }
       .preabs-banner {
         margin-bottom: 12px; padding: 10px 13px; border-radius: 11px;
         background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
@@ -997,7 +1045,7 @@
         font-size: 10px; font-weight: 800; vertical-align: middle; margin-left: 4px;
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261207150736">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261207154611">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1115,6 +1163,11 @@
                 <button type="button" id="bdModeDay" class="bd-seg-btn active" data-bd-act="set-range" data-val="day">당일 실시간</button>
                 <button type="button" id="bdModeWeek" class="bd-seg-btn" data-bd-act="set-range" data-val="week">최근 7일</button>
               </div>
+
+              <button type="button" class="bd-btn" data-bd-act="open-absent-sms" title="결석 · 보강 대상 학생 전용 학부모 문자(ERP ID · 앱 주소 · 영상 링크 포함) 확인 및 복사">
+                <svg class="bd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>결석자 문자</span>
+              </button>
 
               <button type="button" class="bd-btn" data-bd-act="copy-summary" title="출석 · 결석 현황을 교무 공유용 텍스트로 복사">
                 <svg class="bd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -1271,6 +1324,7 @@
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--slate-600); cursor:pointer;">
             <input type="checkbox" id="chkOnlyMissingVid" onchange="renderAbsentsList()"> 영상 미등록 건만 보기
           </label>
+          <button type="button" id="btnAbsentsBatchSms" class="btn-absent-sms-batch" style="margin-left:auto; display:none;" onclick="openAbsentsTabSmsQueue_()">📩 결석자 전용 문자</button>
         </div>
         <div class="table-scroll" id="absentsTableWrap"></div>
       </div>
@@ -1301,21 +1355,25 @@
       </div>
     </div>
 
-    <!-- 학부모 보강 안내 문자 확인 · 수정 모달 -->
+    <!-- 학부모 결석 · 보강 전용 안내 문자 확인 · 수정 모달 -->
     <div class="att-sms-modal-bg" id="attSmsModal" onclick="if(event.target===this) closeAttSmsModal_()">
       <div class="att-sms-modal-box">
         <div class="att-sms-modal-hd">
           <div>
-            <h3 class="att-sms-modal-title" id="attSmsModalTitle">학부모 보강 안내 문자</h3>
-            <div class="att-sms-modal-sub" id="attSmsModalSub">클립보드에 자동 복사되었습니다. 필요하면 문구를 수정한 뒤 다시 복사해 주세요.</div>
+            <h3 class="att-sms-modal-title" id="attSmsModalTitle">결석 학생 전용 안내 문자</h3>
+            <div class="att-sms-modal-sub" id="attSmsModalSub">학생 ERP ID · 학부모 포털 주소 · 간단 이용 안내 · 보강 영상 링크가 자동 포함됩니다.</div>
           </div>
           <button type="button" class="btn-top" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="closeAttSmsModal_()">닫기</button>
         </div>
+        <div id="attSmsQueueBar" class="att-sms-queue-bar"></div>
+        <div id="attSmsInfoStrip" class="att-sms-info-strip" style="display:none;"></div>
         <textarea id="attSmsTextarea" class="att-sms-textarea" oninput="updateAttSmsCount_()"></textarea>
         <div class="att-sms-modal-ft">
           <span class="att-sms-meta" id="attSmsCharCount">0자</span>
           <div class="att-sms-actions">
-            <button type="button" class="btn-top" style="height:32px; padding:0 12px; font-size:12px;" onclick="closeAttSmsModal_()">닫기</button>
+            <button type="button" id="attSmsPrevBtn" class="btn-top" style="display:none; height:32px; padding:0 10px; font-size:12px;" onclick="stepAttSmsQueue_(-1)">‹ 이전</button>
+            <button type="button" id="attSmsNextBtn" class="btn-top" style="display:none; height:32px; padding:0 10px; font-size:12px;" onclick="stepAttSmsQueue_(1)">다음 ›</button>
+            <button type="button" id="attSmsCopyAllBtn" class="btn-top" style="display:none; height:32px; padding:0 11px; font-size:12px; color:#1d4ed8; border-color:#93c5fd; background:#eff6ff;" onclick="copyAllAttSmsQueue_()">전체 복사</button>
             <button type="button" class="btn-soft" style="height:32px; padding:0 14px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="copyAttSmsTextarea_()">문자 복사</button>
           </div>
         </div>
@@ -2333,9 +2391,14 @@
             "<span class=\"mp-item\">보강<strong>" + m + "</strong></span>" +
             "<span class=\"mp-item\" style=\"color:var(--slate-400);\">미체크 " + none + "</span>" +
           "</div>" +
-          "<span style=\"font-size:12px; font-weight:600; color:" + (vidTarget > 0 ? "var(--accent)" : "var(--slate-400)") + ";\">" +
-            (vidTarget > 0 ? ("▶ 보강 영상 공개 대상 " + vidTarget + "명") : "보강 영상 공개 대상 없음") +
-          "</span>";
+          "<div style=\"display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;\">" +
+            "<span style=\"font-size:12px; font-weight:600; color:" + (vidTarget > 0 ? "var(--accent)" : "var(--slate-400)") + ";\">" +
+              (vidTarget > 0 ? ("▶ 보강 영상 공개 대상 " + vidTarget + "명") : "보강 영상 공개 대상 없음") +
+            "</span>" +
+            (vidTarget > 0
+              ? ("<button type=\"button\" class=\"btn-absent-sms-batch\" onclick=\"openDailyAbsentSmsQueue_()\" title=\"결석·조퇴·영상보강 학생 전용 안내 문자(ERP ID·포털 주소·영상 링크 포함) 일괄 확인·복사\">📩 결석자 전용 문자 (" + vidTarget + "명)</button>")
+              : "") +
+          "</div>";
       }
 
       function renderDailyTable_() {
@@ -2346,7 +2409,7 @@
         }
         let html = "<table><thead><tr>" +
           "<th style=\"width:44px;\">#</th><th class=\"sticky-col\">학생</th><th>학교 · 학년</th>" +
-          "<th>출결 상태</th><th>비고 · 메모</th><th>개별 영상 URL</th>" +
+          "<th>출결 상태</th><th>비고 · 메모</th><th>개별 영상 URL</th><th style=\"width:86px;\">결석 문자</th>" +
           "</tr></thead><tbody>";
 
         dailyRowStates.forEach(function(r, idx) {
@@ -2359,6 +2422,10 @@
             return "<button type=\"button\" class=\"st-btn" + act + "\" onclick=\"setStudentStatus(" + idx + ",'" + st + "')\">" + st + "</button>";
           }).join("");
 
+          const smsBtnHtml = isVidEligible_(r.status)
+            ? ("<button type=\"button\" class=\"btn-daily-sms\" onclick=\"openDailyRowSms_(" + idx + ")\" title=\"" + escHtml_(r.name) + " 학생 결석 전용 문자(ERP ID · 영상 링크 포함) 복사\">📩 문자</button>")
+            : "<span style=\"color:var(--slate-400); font-size:11px;\">-</span>";
+
           html += "<tr class=\"" + rowCls + "\">" +
             "<td style=\"color:var(--slate-400); font-weight:600;\">" + (idx + 1) + "</td>" +
             "<td class=\"sticky-col\"><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\" title=\"학부모가 달력에서 사전 결석·보강영상 신청함\">📱 사전신청</span>" : "") + "<span style=\"display:block; font-size:10.5px; font-weight:500; color:var(--slate-400);\">" + escHtml_(r.erp) + "</span></td>" +
@@ -2366,6 +2433,7 @@
             "<td><div class=\"st-btn-group\">" + btns + "</div></td>" +
             "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.note) + "\" placeholder=\"결석 사유 · 메모\" oninput=\"onDailyFieldChange(" + idx + ",'note',this.value)\" onblur=\"flushDirtyNow_()\"></td>" +
             "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.personalVideo) + "\" placeholder=\"별도 영상 있을 때만\" oninput=\"onDailyFieldChange(" + idx + ",'personalVideo',this.value)\" onblur=\"flushDirtyNow_()\"></td>" +
+            "<td>" + smsBtnHtml + "</td>" +
           "</tr>";
         });
         html += "</tbody></table>";
@@ -2633,23 +2701,62 @@
         };
       }
 
+      function dedupeVideoUrlsClient_(arrA, arrB) {
+        const out = [];
+        const seen = {};
+        const add = function(list) {
+          (list || []).forEach(function(u) {
+            const s = String(u || "").trim();
+            if (!/^https?:\/\/\S+$/i.test(s) || seen[s]) return;
+            seen[s] = true;
+            out.push(s);
+          });
+        };
+        add(arrA);
+        add(arrB);
+        return out;
+      }
+
+      function resolveStudentErpClient_(row) {
+        const direct = String((row && row.erp) || "").trim();
+        if (direct) return direct;
+        const targetName = String((row && row.name) || "").trim();
+        const targetCls = normKey_((row && row.className) || "");
+        if (!targetName) return "";
+        let fallback = "";
+        (attClasses || []).forEach(function(c) {
+          const sameCls = targetCls && normKey_(c.className) === targetCls;
+          (c.students || []).forEach(function(st) {
+            if (String(st.name || "").trim() === targetName && String(st.erp || "").trim()) {
+              if (sameCls && !fallback) fallback = String(st.erp).trim();
+              else if (!fallback) fallback = String(st.erp).trim();
+            }
+          });
+        });
+        return fallback;
+      }
+
       function buildScienceAttendanceSms_(row) {
         if (!row) return "";
         const portalUrl = "https://cholonglim.github.io/";
+        const guideUrl = "https://cholonglim.github.io/guide/";
         const center = String((appConfig && appConfig.centerName) || "임초롱Tr. 물리").trim() || "임초롱Tr. 물리";
         const stuName = String(row.name || "학생").trim();
+        const stuErp = resolveStudentErpClient_(row);
         const dateKo = koFormatDateNatural_(row.date);
         const rawClass = String(row.className || "").trim();
         const clsPhrase = rawClass ? (/수업$/.test(rawClass) ? rawClass : (rawClass + " 수업")) : "정규 수업";
         const status = String(row.status || "결석").trim();
-        const hasVideo = Boolean(row.hasVideo || Number(row.vidCount || 0) > 0);
+        const videoUrls = dedupeVideoUrlsClient_(row.videoUrls, row.personalVideoUrls);
+        const hasVideo = Boolean(videoUrls.length > 0 || row.hasVideo || Number(row.vidCount || 0) > 0);
         const hasHandout = Boolean(row.hasHandout);
         const topic = String(row.topic || "").trim();
         const homework = String(row.homework || "").trim();
+        const vidExp = computeTeacherVidExpiry_(row.date);
+        const isExpired = Boolean(vidExp.valid && vidExp.isExpired);
 
         let headerTag = "결석 보강 안내";
         let introLine = "";
-        let videoLine = "";
         let closingLine = "";
 
         const studyAction = homework
@@ -2660,53 +2767,53 @@
           : "놓친 부분을 보강 영상으로 차근차근 보완할 수 있도록";
 
         if (status === "조퇴") {
-          headerTag = "보강 영상 안내";
-          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 조퇴로 인해 놓친 부분의 보강 내용을 안내해 드립니다.";
-          videoLine = hasVideo
-            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
-            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
+          headerTag = "조퇴 · 보강 영상 안내";
+          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 조퇴로 인해 놓친 부분의 보강 영상과 이용 방법을 안내해 드립니다.";
           closingLine = hasVideo
             ? ("다음 수업 전까지 " + missAction + " 가정에서도 함께 확인 부탁드립니다.")
             : "영상이 등록되는 대로 놓친 부분을 시청하고 정리할 수 있도록 가정에서도 함께 확인 부탁드립니다.";
         } else if (status === "보강완료") {
           headerTag = "보강 완료 안내";
           introLine = stuName + " 학생이 " + dateKo + " " + clsPhrase + " 보강 학습을 정상적으로 마쳤음을 안내해 드립니다.";
-          videoLine = hasVideo
-            ? "■ 복습 영상: 다시 확인이 필요하면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 언제든 시청하실 수 있습니다."
-            : "";
           closingLine = "꾸준히 학습 흐름을 이어갈 수 있도록 가정에서도 따뜻한 격려 부탁드립니다.";
         } else if (status === "영상보강") {
           headerTag = "보강 영상 안내";
-          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 보강 영상 이용 방법을 안내해 드립니다.";
-          videoLine = hasVideo
-            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
-            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
+          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 보강 영상과 포털 이용 방법을 안내해 드립니다.";
           closingLine = hasVideo
             ? ("다음 수업 전까지 " + studyAction + " 가정에서도 함께 확인 부탁드립니다.")
             : "영상이 등록되는 대로 다음 수업 전까지 시청할 수 있도록 가정에서도 함께 확인 부탁드립니다.";
         } else if (status === "지각") {
           headerTag = "수업 보강 안내";
           introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 지각으로 놓친 앞부분의 보강 내용을 안내해 드립니다.";
-          videoLine = hasVideo
-            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
-            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
           closingLine = hasVideo
             ? ("다음 수업 전까지 " + missAction + " 가정에서도 확인 부탁드립니다.")
             : "영상이 등록되는 대로 놓친 부분을 확인하고 보완할 수 있도록 가정에서도 확인 부탁드립니다.";
         } else {
           headerTag = "결석 보강 안내";
-          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 결석에 따른 " + (hasVideo ? "보강 내용을 안내해 드립니다." : "수업 진도와 보강 일정을 먼저 안내해 드립니다.");
-          videoLine = hasVideo
-            ? "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다."
-            : "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다.";
+          introLine = stuName + " 학생 학부모님께 " + dateKo + " " + clsPhrase + " 결석에 따른 " + (hasVideo ? "보강 영상과 포털 이용 방법을 안내해 드립니다." : "수업 진도와 보강 이용 방법을 안내해 드립니다.");
           closingLine = hasVideo
             ? ("다음 수업 전까지 " + studyAction + " 가정에서도 함께 확인 부탁드립니다.")
             : "영상이 등록되는 대로 다음 수업 전까지 시청할 수 있도록 가정에서도 함께 확인 부탁드립니다.";
         }
 
-        const vidExp = computeTeacherVidExpiry_(row.date);
-        const expiryLine = (videoLine && vidExp.valid && !vidExp.isExpired)
-          ? ("■ 시청 기한: " + vidExp.expiresKo + " 23:59까지 (수업일로부터 2주간 제공 · 기간 경과 후 자동 비공개)")
+        let videoLine = "";
+        if (isExpired && hasVideo) {
+          videoLine = "■ 보강 영상: 수업일로부터 2주가 경과하여 학부모 포털 영상 시청 기한이 종료되었습니다.";
+        } else if (videoUrls.length === 1) {
+          videoLine = (status === "보강완료" ? "■ 복습 영상 링크: " : "■ 보강 영상 링크: ") + videoUrls[0];
+        } else if (videoUrls.length > 1) {
+          videoLine = (status === "보강완료" ? "■ 복습 영상 링크:" : "■ 보강 영상 링크:") + "\n" +
+            videoUrls.map(function(u, i) { return "- " + (i + 1) + "부: " + u; }).join("\n");
+        } else if (hasVideo) {
+          videoLine = (status === "보강완료"
+            ? "■ 복습 영상: 아래 학부모 포털의 [출석부 · 결석 영상] 메뉴에서 시청하실 수 있습니다."
+            : "■ 보강 영상: 아래 학부모 포털에 로그인하신 뒤 [출석부 · 결석 영상] 메뉴에서 바로 시청하실 수 있습니다.");
+        } else if (status !== "보강완료") {
+          videoLine = "■ 보강 영상: 현재 업로드 준비 중입니다. 등록이 완료되면 아래 학부모 포털 [출석부 · 결석 영상]에서 바로 시청하실 수 있습니다.";
+        }
+
+        const expiryLine = (videoLine && vidExp.valid && !isExpired)
+          ? ("■ 시청 기한: " + vidExp.expiresKo + " 23:59까지 (수업일로부터 2주간 시청 가능 · 기한 경과 후 자동 비공개)")
           : "";
 
         const infoBlock = [
@@ -2714,9 +2821,20 @@
           homework ? ("■ 과제 안내: " + homework) : "",
           videoLine,
           expiryLine,
-          hasHandout ? "■ 수업 교안: 학부모 포털 [출석부 · 결석 영상]에서 바로 보거나 내려받으실 수 있습니다." : "",
-          "▶ 학부모 포털: " + portalUrl
+          hasHandout ? "■ 수업 교안: 아래 학부모 포털 [출석부 · 결석 영상]에서 바로 보거나 내려받으실 수 있습니다." : ""
         ].filter(Boolean).join("\n");
+
+        const stuIdLine = stuErp
+          ? ("▶ 학생 정보: " + stuName + " / ERP ID: " + stuErp)
+          : ("▶ 학생 이름: " + stuName);
+
+        const portalGuideBlock = [
+          "[학부모 포털 접속 · 이용 안내]",
+          "▶ 앱(포털) 주소: " + portalUrl,
+          "▶ 쉬운 이용 설명서: " + guideUrl,
+          stuIdLine,
+          "▶ 이용 방법: 포털 접속 후 학생 이름과 위 ERP ID로 로그인하시면 [출석부 · 결석 영상]에서 보강 영상·남은 시청 시간·수업 교안을 바로 확인하고, 향후 결석 예정일도 달력에서 미리 신청하실 수 있습니다."
+        ].join("\n");
 
         return koCleanSmsText_([
           "[" + center + " · " + headerTag + "]",
@@ -2725,17 +2843,23 @@
           "",
           infoBlock,
           "",
+          portalGuideBlock,
+          "",
           closingLine,
           "궁금하신 점이 있으시면 언제든 편하게 연락 주세요. 감사합니다."
         ].join("\n"));
       }
+
+      let attSmsQueueState_ = { rows: [], idx: 0, copiedMap: {}, ctxLabel: "" };
 
       function updateAttSmsCount_() {
         const ta = document.getElementById("attSmsTextarea");
         const meta = document.getElementById("attSmsCharCount");
         if (!ta || !meta) return;
         const len = ta.value.length;
-        meta.textContent = "총 " + len + "자 · " + (len <= 45 ? "단문(SMS)" : "장문(LMS)");
+        const qLen = attSmsQueueState_.rows.length;
+        const posStr = qLen > 1 ? ((attSmsQueueState_.idx + 1) + " / " + qLen + "명 · ") : "";
+        meta.textContent = posStr + "총 " + len + "자 · " + (len <= 45 ? "단문(SMS)" : "장문(LMS)");
       }
 
       function closeAttSmsModal_() {
@@ -2743,41 +2867,218 @@
         if (m) m.classList.remove("open");
       }
 
+      function renderAttSmsQueueUi_() {
+        const bar = document.getElementById("attSmsQueueBar");
+        const prevBtn = document.getElementById("attSmsPrevBtn");
+        const nextBtn = document.getElementById("attSmsNextBtn");
+        const allBtn = document.getElementById("attSmsCopyAllBtn");
+        const rows = attSmsQueueState_.rows || [];
+        const curIdx = attSmsQueueState_.idx || 0;
+        const multi = rows.length > 1;
+
+        if (prevBtn) { prevBtn.style.display = multi ? "inline-flex" : "none"; prevBtn.disabled = curIdx <= 0; }
+        if (nextBtn) { nextBtn.style.display = multi ? "inline-flex" : "none"; nextBtn.disabled = curIdx >= rows.length - 1; }
+        if (allBtn) {
+          allBtn.style.display = multi ? "inline-flex" : "none";
+          allBtn.textContent = "전체 " + rows.length + "명 복사";
+        }
+        if (!bar) return;
+        if (!multi) {
+          bar.classList.remove("show");
+          bar.innerHTML = "";
+          return;
+        }
+        bar.classList.add("show");
+        bar.innerHTML = rows.map(function(r, i) {
+          const isAct = i === curIdx;
+          const isCp = !!attSmsQueueState_.copiedMap[i];
+          const erpStr = resolveStudentErpClient_(r);
+          return "<button type=\"button\" class=\"att-sms-qchip" + (isAct ? " is-active" : "") + (isCp ? " is-copied" : "") + "\" onclick=\"selectAttSmsQueueIdx_(" + i + ",true)\">" +
+            (isCp ? "✓ " : "") + escHtml_(r.name || "학생") + " (" + escHtml_(r.status || "결석") + ")" +
+            (erpStr ? (" <span class=\"att-sms-qchip-erp\">" + escHtml_(erpStr) + "</span>") : "") +
+          "</button>";
+        }).join("");
+      }
+
+      function selectAttSmsQueueIdx_(idx, autoCopy) {
+        const rows = attSmsQueueState_.rows || [];
+        if (!rows.length) return;
+        const safeIdx = Math.max(0, Math.min(rows.length - 1, Number(idx) || 0));
+        attSmsQueueState_.idx = safeIdx;
+        const row = rows[safeIdx];
+        const smsText = buildScienceAttendanceSms_(row);
+        const ta = document.getElementById("attSmsTextarea");
+        const ttl = document.getElementById("attSmsModalTitle");
+        const sub = document.getElementById("attSmsModalSub");
+        const strip = document.getElementById("attSmsInfoStrip");
+        const erpStr = resolveStudentErpClient_(row);
+        const urls = dedupeVideoUrlsClient_(row.videoUrls, row.personalVideoUrls);
+        const vidExp = computeTeacherVidExpiry_(row.date);
+
+        if (ttl) {
+          ttl.textContent = (row.name || "학생") + " 학생 · 결석 전용 안내 문자" + (rows.length > 1 ? (" (" + (safeIdx + 1) + "/" + rows.length + ")") : "");
+        }
+        if (sub) {
+          sub.textContent = (attSmsQueueState_.ctxLabel ? (attSmsQueueState_.ctxLabel + " · ") : "") + "클립보드에 자동 복사되었습니다. 수정 후 [문자 복사]로 다시 복사할 수 있습니다.";
+        }
+        if (strip) {
+          strip.style.display = "flex";
+          strip.innerHTML =
+            "<span>👤 " + escHtml_(row.name || "학생") + "</span>" +
+            "<span class=\"att-sms-info-pill\">ERP ID: " + escHtml_(erpStr || "미등록") + "</span>" +
+            "<span class=\"att-sms-info-pill\">" + escHtml_(row.className || "") + " · " + escHtml_(row.status || "결석") + "</span>" +
+            (urls.length > 0 && !(vidExp.valid && vidExp.isExpired)
+              ? ("<span class=\"att-sms-info-pill\">🎬 영상 링크 " + urls.length + "개 포함</span>")
+              : "<span class=\"att-sms-info-pill is-warn\">⏳ 영상 링크 미등록</span>");
+        }
+        if (ta) ta.value = smsText;
+        updateAttSmsCount_();
+        renderAttSmsQueueUi_();
+
+        if (autoCopy && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(smsText).then(function() {
+            attSmsQueueState_.copiedMap[safeIdx] = true;
+            renderAttSmsQueueUi_();
+            showBoardToast_((row.name || "학생") + " 학생 결석 전용 문자(ERP " + (erpStr || "-") + ")가 복사되었습니다.");
+          }).catch(function() {});
+        }
+      }
+
+      function stepAttSmsQueue_(delta) {
+        selectAttSmsQueueIdx_((attSmsQueueState_.idx || 0) + Number(delta || 0), true);
+      }
+
       function copyAttSmsTextarea_() {
         const ta = document.getElementById("attSmsTextarea");
         const txt = ta ? ta.value : "";
         if (!txt) return;
+        const curIdx = attSmsQueueState_.idx || 0;
+        const curRow = (attSmsQueueState_.rows || [])[curIdx];
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(function() {
-            showBoardToast_("학부모 안내 문자가 클립보드에 복사되었습니다.");
+            attSmsQueueState_.copiedMap[curIdx] = true;
+            renderAttSmsQueueUi_();
+            showBoardToast_((curRow ? (curRow.name + " 학생 ") : "") + "결석 전용 문자가 클립보드에 복사되었습니다.");
           }).catch(function() { prompt("아래 안내 문자를 복사해 주세요:", txt); });
         } else {
           prompt("아래 안내 문자를 복사해 주세요:", txt);
         }
       }
 
+      function copyAllAttSmsQueue_() {
+        const rows = attSmsQueueState_.rows || [];
+        if (!rows.length) return;
+        const merged = rows.map(function(r, i) {
+          const erpStr = resolveStudentErpClient_(r);
+          return "═══ [" + (i + 1) + "/" + rows.length + "] " + (r.name || "학생") + (erpStr ? (" (ERP " + erpStr + ")") : "") + " · " + (r.className || "") + " ═══\n" +
+            buildScienceAttendanceSms_(r);
+        }).join("\n\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(merged).then(function() {
+            rows.forEach(function(_, i) { attSmsQueueState_.copiedMap[i] = true; });
+            renderAttSmsQueueUi_();
+            showBoardToast_("결석자 " + rows.length + "명 전용 문자가 한꺼번에 복사되었습니다.");
+          }).catch(function() { prompt("아래 결석자 전체 문자를 복사해 주세요:", merged); });
+        } else {
+          prompt("아래 결석자 전체 문자를 복사해 주세요:", merged);
+        }
+      }
+
+      function openAttSmsQueueModal_(rows, startIdx, ctxLabel) {
+        const list = (rows || []).filter(Boolean);
+        if (!list.length) {
+          showBoardToast_("결석 · 보강 대상 학생이 없습니다.");
+          return;
+        }
+        attSmsQueueState_ = {
+          rows: list,
+          idx: Math.max(0, Math.min(list.length - 1, Number(startIdx) || 0)),
+          copiedMap: {},
+          ctxLabel: String(ctxLabel || "")
+        };
+        const modal = document.getElementById("attSmsModal");
+        if (modal) modal.classList.add("open");
+        selectAttSmsQueueIdx_(attSmsQueueState_.idx, true);
+      }
+
       function openAttSmsModal_(row) {
         if (!row) return;
-        const smsText = buildScienceAttendanceSms_(row);
-        const modal = document.getElementById("attSmsModal");
-        const ta = document.getElementById("attSmsTextarea");
-        const ttl = document.getElementById("attSmsModalTitle");
-        if (ttl) ttl.textContent = (row.name || "학생") + " 학생 · 학부모 보강 안내 문자";
-        if (ta) ta.value = smsText;
-        updateAttSmsCount_();
-        if (modal) modal.classList.add("open");
+        openAttSmsQueueModal_([row], 0, "");
+      }
 
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(smsText).then(function() {
-            showBoardToast_((row.name || "학생") + " 학생 보강 안내 문자가 클립보드에 복사되었습니다.");
-          }).catch(function() {});
+      function buildDailySmsRow_(r) {
+        const dateStr = activeDateStr || document.getElementById("inpDate").value || todayDateStr;
+        const clsName = activeClassName || document.getElementById("selClass").value || "";
+        const clsVidUrls = extractUrlsClient_(document.getElementById("vidUrl") ? document.getElementById("vidUrl").value : "");
+        const perVidUrls = extractUrlsClient_(r.personalVideo || "");
+        const mergedUrls = dedupeVideoUrlsClient_(perVidUrls, clsVidUrls);
+        const hoParts = extractHandoutPartsClient_(mergeActiveHandoutRaw_());
+        return {
+          erp: r.erp || "",
+          name: r.name || "",
+          date: dateStr,
+          className: clsName,
+          status: r.status || "결석",
+          topic: document.getElementById("vidTopic") ? document.getElementById("vidTopic").value.trim() : "",
+          homework: document.getElementById("vidHomework") ? document.getElementById("vidHomework").value.trim() : "",
+          videoUrls: mergedUrls,
+          hasVideo: mergedUrls.length > 0,
+          hasHandout: (hoParts.tokens.length + hoParts.urls.length) > 0
+        };
+      }
+
+      function openDailyRowSms_(idx) {
+        const r = dailyRowStates[idx];
+        if (!r || !isVidEligible_(r.status)) return;
+        const eligible = dailyRowStates.filter(function(st) { return isVidEligible_(st.status); });
+        const rows = eligible.map(buildDailySmsRow_);
+        const startIdx = Math.max(0, eligible.indexOf(r));
+        const dateStr = activeDateStr || document.getElementById("inpDate").value || todayDateStr;
+        const clsName = activeClassName || document.getElementById("selClass").value || "";
+        openAttSmsQueueModal_(rows, startIdx, dateStr + " · " + clsName);
+      }
+
+      function openDailyAbsentSmsQueue_() {
+        const eligible = dailyRowStates.filter(function(st) { return isVidEligible_(st.status); });
+        if (!eligible.length) {
+          showBoardToast_("현재 선택한 반·날짜에 결석 · 보강 대상 학생이 없습니다.");
+          return;
         }
+        const rows = eligible.map(buildDailySmsRow_);
+        const dateStr = activeDateStr || document.getElementById("inpDate").value || todayDateStr;
+        const clsName = activeClassName || document.getElementById("selClass").value || "";
+        openAttSmsQueueModal_(rows, 0, dateStr + " · " + clsName);
+      }
+
+      function openAbsentsTabSmsQueue_() {
+        if (!renderedAbsentRows.length) {
+          showBoardToast_("현재 필터에 해당하는 결석 · 보강 대상 학생이 없습니다.");
+          return;
+        }
+        openAttSmsQueueModal_(renderedAbsentRows, 0, "결석 · 보강 영상 현황");
+      }
+
+      function openBoardAbsentSmsQueue_() {
+        const ds = boardState.lastSummarySnap || computeBoardDataset_();
+        const eligible = (ds.allRows || []).filter(function(r) {
+          if (!r.vidEligible) return false;
+          if (boardState.selectedClass && normKey_(r.className) !== normKey_(boardState.selectedClass)) return false;
+          return true;
+        });
+        if (!eligible.length) {
+          showBoardToast_("현재 전광판 조건에 결석 · 보강 대상 학생이 없습니다.");
+          return;
+        }
+        const label = ds.isWeek
+          ? (ds.startDate + " ~ " + ds.targetDate + " 전광판")
+          : (ds.targetDate + " 실시간 전광판");
+        openAttSmsQueueModal_(eligible, 0, label);
       }
 
       function copyAbsenceSmsByIdx(idx) {
         const row = renderedAbsentRows[idx];
         if (!row) return;
-        openAttSmsModal_(row);
+        openAttSmsQueueModal_(renderedAbsentRows, idx, "결석 · 보강 영상 현황");
       }
 
       function jumpToAbsentIdx(idx) {
@@ -2805,7 +3106,9 @@
         });
 
         renderedAbsentRows = [];
+        const batchBtn = document.getElementById("btnAbsentsBatchSms");
         if (!items.length) {
+          if (batchBtn) batchBtn.style.display = "none";
           document.getElementById("absentsTableWrap").innerHTML = "<div style=\"padding:40px; color:var(--slate-500); font-weight:500;\">해당 조건의 결석 · 보강 대상 기록이 없습니다.</div>";
           return;
         }
@@ -2816,7 +3119,8 @@
 
         items.forEach(function(r, idx) {
           const vRec = vidMap[r.date + "|" + normKey_(r.className)] || {};
-          const mergedCnt = (r.personalVideoUrls ? r.personalVideoUrls.length : 0) + (vRec.videoUrls ? vRec.videoUrls.length : 0);
+          const mergedUrls = dedupeVideoUrlsClient_(r.personalVideoUrls, vRec.videoUrls);
+          const mergedCnt = mergedUrls.length;
           const hoCnt = (vRec.handoutUrls && vRec.handoutUrls.length) ? vRec.handoutUrls.length : (function() { const p = extractHandoutPartsClient_(vRec.handoutRaw || ""); return p.tokens.length + p.urls.length; })();
           const vidExp = computeTeacherVidExpiry_(r.date);
           const expChip = (mergedCnt > 0 && vidExp.valid)
@@ -2829,8 +3133,9 @@
           const desc = [vRec.topic || "", r.note || ""].filter(Boolean).join(" / ") || "-";
 
           renderedAbsentRows.push({
-            name: r.name, date: r.date, className: r.className, status: r.status || "결석",
-            topic: vRec.topic || "", homework: vRec.homework || "", hasVideo: mergedCnt > 0, hasHandout: hoCnt > 0
+            erp: r.erp || "", name: r.name, date: r.date, className: r.className, status: r.status || "결석",
+            topic: vRec.topic || "", homework: vRec.homework || "",
+            videoUrls: mergedUrls, hasVideo: mergedCnt > 0, hasHandout: hoCnt > 0
           });
 
           html += "<tr>" +
@@ -2849,6 +3154,10 @@
         });
         html += "</tbody></table>";
         document.getElementById("absentsTableWrap").innerHTML = html;
+        if (batchBtn) {
+          batchBtn.style.display = "inline-flex";
+          batchBtn.textContent = "📩 결석자 전용 문자 (" + renderedAbsentRows.length + "명)";
+        }
       }
 
       function renderMatrixTable() {
@@ -3221,10 +3530,15 @@
             roster.forEach(function(row) {
               const st = row.status;
               const vidEligible = isVidEligible_(st);
-              const totalVids = clsVidCnt + (row.personalVideoUrls ? row.personalVideoUrls.length : 0);
+              const mergedUrls = dedupeVideoUrlsClient_(row.personalVideoUrls, vRec ? vRec.videoUrls : []);
+              const totalVids = mergedUrls.length;
+              const hoCnt = vRec ? ((vRec.handoutUrls && vRec.handoutUrls.length) ? vRec.handoutUrls.length : (function() { const p = extractHandoutPartsClient_(vRec.handoutRaw || ""); return p.tokens.length + p.urls.length; })()) : 0;
               const missingVid = vidEligible && totalVids === 0;
               row.topic = vRec ? (vRec.topic || "") : "";
               row.homework = vRec ? (vRec.homework || "") : "";
+              row.videoUrls = mergedUrls;
+              row.hasVideo = totalVids > 0;
+              row.hasHandout = hoCnt > 0;
               row.vidCount = totalVids;
               row.vidEligible = vidEligible;
               row.vidMissing = missingVid;
@@ -3294,7 +3608,9 @@
             const b = clsBucket[cKey];
             const vRec = vidMap[r.date + "|" + cKey] || null;
             const clsVidCnt = (vRec && vRec.videoUrls) ? vRec.videoUrls.length : 0;
-            const totalVids = clsVidCnt + (r.personalVideoUrls ? r.personalVideoUrls.length : 0);
+            const mergedUrls = dedupeVideoUrlsClient_(r.personalVideoUrls, vRec ? vRec.videoUrls : []);
+            const totalVids = mergedUrls.length;
+            const hoCnt = vRec ? ((vRec.handoutUrls && vRec.handoutUrls.length) ? vRec.handoutUrls.length : (function() { const p = extractHandoutPartsClient_(vRec.handoutRaw || ""); return p.tokens.length + p.urls.length; })()) : 0;
             const vidEligible = isVidEligible_(r.status);
             const missingVid = vidEligible && totalVids === 0;
 
@@ -3323,6 +3639,7 @@
               personalVideoUrls: r.personalVideoUrls || [],
               topic: vRec ? (vRec.topic || "") : "",
               homework: vRec ? (vRec.homework || "") : "",
+              videoUrls: mergedUrls, hasVideo: totalVids > 0, hasHandout: hoCnt > 0,
               vidCount: totalVids, vidEligible: vidEligible, vidMissing: missingVid,
               updatedAt: r.updatedAt || ""
             });
@@ -3862,6 +4179,8 @@
             boardState.rangeMode = btn.getAttribute("data-val") === "week" ? "week" : "day";
             boardState.page = 0;
             renderAttendanceBoard_();
+          } else if (act === "open-absent-sms") {
+            openBoardAbsentSmsQueue_();
           } else if (act === "copy-summary") {
             copyBoardSummaryText_();
           } else if (act === "refresh") {
