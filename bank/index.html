@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261208155114"></script>
+    <script src="/sci-edge-shim.js?v=20261208155925"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -225,7 +225,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261208155114">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261208155925">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4654,9 +4654,12 @@
     }
 
     const probs = sheet.problems;
+    const sheetTitle = sheet.title || sheet.examTitle || "STEP물리 WT";
+    const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
+    const sheetPts = sheet.totalPoints || sheet.totalPts || 100;
     const catCnt = probs.filter(function(p) { return (p.stem + " " + p.title).indexOf("고양이") >= 0; }).length;
     if (metaEl) {
-      metaEl.textContent = sheet.title + " · " + sheet.subtitle + " · " + probs.length + "문항(" + (sheet.totalPoints || 100) + "점) · 평균 EBS " + (sheet.avgEbsRate || "-") + "% · 🐱 " + catCnt + "/" + probs.length;
+      metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · " + probs.length + "문항(" + sheetPts + "점) · 평균 EBS " + (sheet.avgEbsRate || "-") + "% · 🐱 " + catCnt + "/" + probs.length;
     }
     if (pdfLink) {
       pdfLink.style.display = sheet.isWeek2OfficialPreset ? "inline-flex" : "none";
@@ -4689,10 +4692,10 @@
           ? ('<div class="wt-a4-top-rule"></div>' +
              '<header class="wt-a4-header">' +
                '<div class="wt-a4-logo"><img src="' + WT_LOGO_URL_ + '" alt="CMS" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"><span class="wt-a4-logo-fallback" style="display:none;">CMS</span></div>' +
-               '<div class="wt-a4-title-wrap"><div class="wt-a4-title-main">' + wtEsc_(sheet.title || "STEP물리 WT") + '</div><div class="wt-a4-title-sub">' + wtEsc_(sheet.subtitle || "") + '</div></div>' +
-               '<div><table class="wt-a4-score-tbl"><tr><td>이름 :</td></tr><tr><td>점수 : <span style="float:right;">/' + (sheet.totalPoints || 100) + '점</span></td></tr></table></div>' +
+               '<div class="wt-a4-title-wrap"><div class="wt-a4-title-main">' + wtEsc_(sheetTitle) + '</div><div class="wt-a4-title-sub">' + wtEsc_(sheetSub) + '</div></div>' +
+               '<div><table class="wt-a4-score-tbl"><tr><td>이름 :</td></tr><tr><td>점수 : <span style="float:right;">/' + sheetPts + '점</span></td></tr></table></div>' +
              '</header>')
-          : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheet.title || "STEP물리 WT") + ' · ' + wtEsc_(sheet.subtitle || "") + '</span><span>이름 : ________________</span></div>');
+          : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + '</span><span>이름 : ________________</span></div>');
 
         pagesHtml.push(
           '<section class="wt-a4-page">' +
@@ -4722,7 +4725,7 @@
       pagesHtml.push(
         '<section class="wt-a4-page">' +
           '<div class="wt-sol-hdr">' +
-            '<span>📘 [강사용] ' + wtEsc_(sheet.title || "STEP물리 WT") + ' ' + wtEsc_(sheet.subtitle || "") + ' 정답 및 해설</span>' +
+            '<span>📘 [강사용] ' + wtEsc_(sheetTitle) + ' ' + wtEsc_(sheetSub) + ' 정답 및 해설</span>' +
             '<span class="wt-sol-sub">수능·학평 기출 ' + probs.length + '선 변형 (평균 EBS ' + (sheet.avgEbsRate || "-") + '%) · ' + wtEsc_(sheet.theme || "고양이 에디션") + '</span>' +
           '</div>' +
           '<table class="wt-sol-tbl"><thead><tr><th>번호</th><th>원천 기출 · EBS 정답률</th><th>정답</th><th>핵심 풀이</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
@@ -4850,6 +4853,10 @@
       const resp = await fetch(WT_WEEK2_PRESET_URL_ + "?v=20261209_cat1", { cache: "default" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
+      data.title = data.title || data.examTitle || "STEP물리 WT";
+      data.subtitle = data.subtitle || data.examSubtitle || data.weekLabel || "2주차 · 힘과 평형 🐱";
+      data.totalPoints = data.totalPoints || data.totalPts || 100;
+      data.theme = data.theme || (data.catTheme ? "🐱 고양이 에디션" : "표준 에디션");
       data.isWeek2OfficialPreset = true;
       wtState.sheet = data;
       wtState.presetLoadedOnce = true;
