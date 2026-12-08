@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261208225736"></script>
+    <script src="/sci-edge-shim.js?v=20261208231802"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -226,7 +226,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261208225736">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261208231802">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4135,11 +4135,13 @@
 
       <div class="wt-cat-palette-box" id="wtCatPaletteBox">
         <div class="wt-cat-palette-hdr">
-          <span>🐾 문항에 등장할 말랑 카와이 고양이 16종 (클릭해 원하는 품종만 고르거나 전체 자동 순환)</span>
+          <span>🐾 문항에 등장할 말랑 카와이 고양이 16종 (수능 모노톤 선화 기본 · 클릭해 품종 선택)</span>
           <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="wt-mini-btn" id="wtCatInkKiceBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatInk_('kice')">수능 흑백선화</button>
+            <button type="button" class="wt-mini-btn" id="wtCatInkColorBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatInk_('color')">파스텔 컬러</button>
             <button type="button" class="wt-mini-btn" id="wtCatPoseSitBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatPose_('sitting')">전신 앉기</button>
             <button type="button" class="wt-mini-btn" id="wtCatPoseChibiBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatPose_('chibi')">빼꼼 아이콘</button>
-            <button type="button" class="wt-mini-btn" style="height:22px;font-size:10.4px;" onclick="wtAutoResetCatBreeds_()">🎲 16종 자동 순환</button>
+            <button type="button" class="wt-mini-btn" style="height:22px;font-size:10.4px;" onclick="wtAutoResetCatBreeds_()">16종 자동 순환</button>
           </div>
         </div>
         <div class="wt-cat-palette-grid" id="wtCatPaletteGrid"></div>
@@ -4242,9 +4244,9 @@
   const WT_LOGO_URL_ = WT_ASSET_BASE_ + "/cms-logo.png";
   const WT_CAT_URL_ = WT_ASSET_BASE_ + "/cms-einstein-cat.png";
   const WT_CAT_SCOREBOX_URL_ = WT_ASSET_BASE_ + "/cms-cat-scorebox.png";
-  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_cats16";
-  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_cats16";
-  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_cats16";
+  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_kice1";
+  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_kice1";
+  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_kice1";
 
   const WT_UNIT_LABELS_ = {
     K: "역학 (힘·운동·에너지)",
@@ -4317,6 +4319,7 @@
     slotStatuses: {},
     selectedCatBreeds: [], // empty => 16종 자동 순환
     catStampPose: "sitting", // "sitting" | "chibi"
+    catInkMode: "kice", // "kice" (수능 흑백 펜화 기본) | "color"
     catPaletteOpen: false,
     catPickerProbIdx: -1,
     catPickerCorner: "tr",
@@ -4401,7 +4404,41 @@
     return out;
   }
 
-  function wtBuildKawaiiCatInner_(breedKey, pose, badge) {
+  const WT_CAT_KICE_MONO_MAP_ = [
+    ["#4a3728", "#111827"], ["#36241c", "#111827"], ["#4a2c2a", "#111827"], ["#27272a", "#111827"],
+    ["#1e3a5f", "#111827"], ["#1e3a34", "#111827"], ["#1e3a8a", "#111827"], ["#1c1917", "#111827"],
+    ["#27303f", "#111827"], ["#292524", "#111827"], ["#8c7365", "#4b5563"], ["#a8a29e", "#9ca3af"],
+    ["#ffd9a8", "#eceef1"], ["#fff7ed", "#ffffff"], ["#fffdf7", "#ffffff"], ["#fff5f7", "#f9fafb"],
+    ["#fef0c7", "#f3f4f6"], ["#fffbeb", "#ffffff"], ["#fef9e7", "#f8fafc"], ["#fffdf5", "#ffffff"],
+    ["#cfd8e4", "#d1d5db"], ["#eef2f6", "#f3f4f6"], ["#fff0f3", "#f9fafb"], ["#fde6a8", "#eceef1"],
+    ["#d6a985", "#c7ccd1"], ["#faebd7", "#f8fafc"], ["#fffaf2", "#ffffff"], ["#f6dfc4", "#eceef1"],
+    ["#fef6e4", "#f8fafc"], ["#f7dc94", "#e5e7eb"], ["#f5b26b", "#d1d5db"], ["#b07d5b", "#9ca3af"],
+    ["#7c5c49", "#6b7280"], ["#9c7a63", "#9ca3af"], ["#6b4f3b", "#4b5563"], ["#fb923c", "#9ca3af"],
+    ["#f59e0b", "#6b7280"], ["#e6b88a", "#d1d5db"], ["#b8a5b2", "#9ca3af"], ["#434d5e", "#374151"],
+    ["#3a3335", "#262626"], ["#4a4245", "#3f3f46"],
+    ["#ffb4c4", "#e5e7eb"], ["#ffb8c8", "#e5e7eb"], ["#e2a9b8", "#d1d5db"], ["#ffc2d1", "#e5e7eb"],
+    ["#fbb6ce", "#e5e7eb"], ["#e5b8c8", "#e5e7eb"], ["#d8c3c8", "#d1d5db"], ["#d994a8", "#9ca3af"],
+    ["#f9b4c4", "#e5e7eb"], ["#fda4af", "#d1d5db"], ["#f4b8c4", "#e5e7eb"], ["#ffc8d6", "#e5e7eb"],
+    ["#ffb8c6", "#e5e7eb"], ["#fecdd3", "#e5e7eb"], ["#f4978e", "#d1d5db"],
+    ["#fb7185", "#374151"], ["#f472b6", "#4b5563"], ["#f43f5e", "#374151"], ["#5c4033", "#1f2937"], ["#7c4a36", "#1f2937"],
+    ["#ef4444", "#374151"], ["#fbbf24", "#d1d5db"], ["#fde047", "#e5e7eb"], ["#fde68a", "#d1d5db"],
+    ["#34d399", "#6b7280"], ["#60a5fa", "#6b7280"], ["#a78bfa", "#6b7280"], ["#facc15", "#9ca3af"],
+    ["#38bdf8", "#6b7280"], ["#2563eb", "#374151"], ["#3b82f6", "#4b5563"], ["#1d4ed8", "#374151"],
+    ["#b45309", "#1f2937"], ["#93c5fd", "#d1d5db"], ["#7dd3fc", "#d1d5db"], ["#6ee7b7", "#d1d5db"],
+    ["#fcd34d", "#d1d5db"], ["#c4b5fd", "#d1d5db"], ["#fca5a5", "#e5e7eb"], ["#fff1f2", "#ffffff"],
+    ["#16a34a", "#374151"], ["#4ade80", "#d1d5db"], ["#86efac", "#e5e7eb"], ["#15803d", "#374151"],
+    ["#fffaf5", "#ffffff"], ["#fde6e8", "#f3f4f6"], ["#fef08a", "#e5e7eb"], ["#fef3c7", "#f3f4f6"]
+  ];
+
+  function wtApplyCatKiceMono_(svgFrag) {
+    let s = String(svgFrag || "");
+    for (let i = 0; i < WT_CAT_KICE_MONO_MAP_.length; i++) {
+      s = s.split(WT_CAT_KICE_MONO_MAP_[i][0]).join(WT_CAT_KICE_MONO_MAP_[i][1]);
+    }
+    return s;
+  }
+
+  function wtBuildKawaiiCatInner_(breedKey, pose, badge, optInkMode) {
     const c = wtGetCatBreedCfg_(breedKey);
     const st = WT_CAT_STROKE_;
     const isSit = (pose !== "chibi");
@@ -4522,7 +4559,8 @@
     if (!isSit) {
       out += "<ellipse cx='-7.5' cy='7.0' rx='3.2' ry='2.0' fill='" + pawFill + "' stroke='" + st + "' stroke-width='1.3'/><ellipse cx='7.5' cy='7.0' rx='3.2' ry='2.0' fill='" + pawFill + "' stroke='" + st + "' stroke-width='1.3'/><path d='M -8.2,7.1 L -8.2,8.2 M -6.8,7.1 L -6.8,8.2 M 6.8,7.1 L 6.8,8.2 M 8.2,7.1 L 8.2,8.2' stroke='" + st + "' stroke-width='0.75' stroke-linecap='round'/>";
     }
-    return out;
+    const mode = optInkMode || wtState.catInkMode || "kice";
+    return (mode === "kice") ? wtApplyCatKiceMono_(out) : out;
   }
 
   function wtBuildKawaiiCatStandaloneSvg_(breedKey, pose, sizePx, badge) {
@@ -4608,9 +4646,19 @@
     const badge = document.getElementById("wtCatPoolBadge");
     const sitBtn = document.getElementById("wtCatPoseSitBtn");
     const chibiBtn = document.getElementById("wtCatPoseChibiBtn");
+    const inkKiceBtn = document.getElementById("wtCatInkKiceBtn");
+    const inkColorBtn = document.getElementById("wtCatInkColorBtn");
     const sel = wtState.selectedCatBreeds || [];
     if (badge) {
       badge.textContent = sel.length ? ("(" + sel.length + "종 선택)") : "(16종 순환)";
+    }
+    if (inkKiceBtn) {
+      inkKiceBtn.style.background = wtState.catInkMode === "kice" ? "#e2e8f0" : "#ffffff";
+      inkKiceBtn.style.borderColor = wtState.catInkMode === "kice" ? "#0f172a" : "#cbd5e1";
+    }
+    if (inkColorBtn) {
+      inkColorBtn.style.background = wtState.catInkMode === "color" ? "#fef3c7" : "#ffffff";
+      inkColorBtn.style.borderColor = wtState.catInkMode === "color" ? "#f59e0b" : "#cbd5e1";
     }
     if (sitBtn) {
       sitBtn.style.background = wtState.catStampPose === "sitting" ? "#fef3c7" : "#ffffff";
@@ -4662,6 +4710,12 @@
 
   function wtAutoSetCatPose_(pose) {
     wtState.catStampPose = (pose === "chibi") ? "chibi" : "sitting";
+    wtRenderCatPalette_();
+    if (wtState.catPickerProbIdx >= 0) wtRenderCatPopoverBody_();
+  }
+
+  function wtAutoSetCatInk_(mode) {
+    wtState.catInkMode = (mode === "color") ? "color" : "kice";
     wtRenderCatPalette_();
     if (wtState.catPickerProbIdx >= 0) wtRenderCatPopoverBody_();
   }
@@ -5354,9 +5408,10 @@
       "1. [STEP물리 눈높이 구조 단순화]: 원천 문항이 2단 복합 막대·30°/60° 삼각함수·연립 킬러처럼 지나치게 복잡하면, 반드시 1단 수평 막대·직각(90°)·수직/수평 힘·깔끔한 정수(예: 2 kg, 4 m, 10 N, g=10 m/s²)로 구조와 수치를 단순화하여 STEP물리 학생이 정확히 풀 수 있게 재설계하라.",
       "2. [문항 형식 & 배점]: 객관식 5지선다 절대 금지! 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
       "3. [정확한 물리 검산]: 정답과 풀이 식을 반드시 끝까지 검산해 모순·오답이 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
-      "4. [고품질 물리 벡터 SVG 필수]: `svg` 필드를 절대 비워두지 마라! `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 실제 문제 상황(지면·천장·받침점 삼각형·균일 막대·물체 상자·실·도르래·힘 화살표·거리 치수선·수치 라벨)을 정확히 그려라.",
-      "   - 화살촉은 `<marker>` 대신 선 끝에 직접 작은 `<polygon>` 삼각형으로 그리면 모든 뷰어·HWPX에서 100% 선명하다.",
-      "   - 모든 `<text>` 라벨은 선·도형과 절대 겹치지 않도록 10px 이상 여백을 두고 배치하라.",
+      "4. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 필수]: `svg` 필드를 절대 비워두지 마라! 장난스럽거나 알록달록한 만화풍을 절대 금지하고, 실제 한국교육과정평가원(KICE) 수능·모평 물리학 시험지와 동일한 진지한 과학 기술 도해로 그려라!",
+      "   - [엄격한 무채색 팔레트]: `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 오직 검정 잉크(`#111827`)와 차분한 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만 사용하라! 빨강·파랑·노랑·초록 같은 장난스러운 원색 사용을 절대 금지한다.",
+      "   - [수능 필수 45° 해칭 & 정밀 기구]: 지면·천장·벽면에는 반드시 45° 대각 해칭 선(간격 7px, `stroke='#4b5563' stroke-width='0.85'`)을 그려 넣어라. 물체 상자는 직각 모서리(`rx='0'`), 도르래는 천장 브래킷+이중 원+중심축, 저울은 접시+본체+디지털 표시창, 화살촉은 날카로운 검정 `<polygon>` 삼각형, 거리 치수선은 수직 연장선+양방향 화살표로 정교하게 작도하라.",
+      "   - [수능 공식 타이포그래피]: 물리 변수(`F₁, F₂, T, m, L, θ, x, y, p, q, A, B`)는 세리프 이탤릭(`font-family='Georgia,Times New Roman,serif' font-style='italic'`), 한글 라벨(`수평면, 천장, 무게중심, 실`)은 단정한 고딕체로 선·도형과 절대 겹치지 않게 10px 이상 여백을 두어 배치하라.",
       "   - JSON 깨짐 방지를 위해 SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄 문자열로 작성하라.",
       "5. " + catRule,
       "6. [정답 칸 단위 비노출 필수]: 학생이 단위를 보고 답을 추측하지 못하도록 질문에서 '몇 N인지' 대신 '크기를 구하시오. (단위 포함)'처럼 쓰고, `answerBoxLabel`에는 절대 단위(N, m/s, m/s², J, Ω, N·m 등)나 빈 괄호를 넣지 말고 단위 없는 `\"정답 :\"` (복수 항목일 때만 `\"방향 :                  크기 :\"`)만 작성하라.",
@@ -5399,8 +5454,8 @@
     const hasCatNow = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || String(probObj.svg || "").indexOf("data-wt-cat-") >= 0));
     const catReq = hasCatNow || wtShouldHaveCatForIndex_(((probObj && probObj.no) || 1) - 1, total, wtGetCatDensity_());
     return [
-      "당신은 한국 물리 교과서·평가원 전문 과학 일러스트레이터(SVG 벡터 디자이너)입니다.",
-      "아래 물리 문항의 상황을 정확하고 깔끔하게 시각화하는 **단 하나의 벡터 `<svg>` 도해**를 JSON으로 출력하세요.",
+      "당신은 한국교육과정평가원(KICE) 수능 물리학 시험지 전문 과학 기술 일러스트레이터(SVG 벡터 디자이너)입니다.",
+      "아래 물리 문항의 상황을 실제 수능·모평 시험지와 똑같은 **진지하고 정밀한 흑백·그레이스케일 벡터 `<svg>` 도해**로 JSON 출력하세요.",
       "",
       "## 문항 정보",
       "- 제목: " + (probObj.title || ""),
@@ -5408,11 +5463,11 @@
       probObj.question ? ("- 질문: " + probObj.question) : "",
       "- 정답/풀이 핵심: " + (probObj.answerSummary || "") + " / " + String(probObj.solution || "").slice(0, 260),
       "",
-      "## SVG 필수 제작 규칙",
-      "1. `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 그리세요.",
-      "2. 제시문에 나온 모든 물리 요소(지면·천장·받침점·막대·물체·질량·길이 치수선·힘 화살표·방향·기호)를 정확한 기하학적 비례로 그리세요.",
-      "3. 화살표 머리는 `<polygon>` 삼각형으로 직접 그려 호환성을 100% 보장하고, 텍스트(`<text>`)는 어떤 선이나 도형과도 절대 겹치지 않게 충분한 여백을 두세요.",
-      catReq ? "4. 고양이는 직접 그리지 말고(앱이 검증된 16종 카와이 벡터 고양이를 우측 상단에 자동 배치함), 우측 상단(x=290~340, y=0~48) 여백만 비워 둔 깔끔한 순수 물리 도해로 그리세요." : "4. 교과서 스타일의 군더더기 없는 깔끔한 순수 물리 도해로 그리세요.",
+      "## 수능 평가원 정통 SVG 필수 제작 규칙 (장난스러운 만화풍 절대 금지)",
+      "1. `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 오직 검정 잉크(`#111827`)와 절제된 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만 사용하세요. 빨강·파랑·노랑·초록 등 원색을 쓰지 마세요.",
+      "2. 모든 지면·천장·벽면에는 45° 대각 해칭 선(간격 7px)을 넣고, 물체는 직각 모서리, 도르래는 천장 브래킷+이중 원, 저울은 접시+본체+표시창, 치수선은 수직 보조눈금+양방향 화살표로 정밀하게 그리세요.",
+      "3. 화살촉은 날카로운 검정 `<polygon>` 삼각형으로 직접 그리고, 물리 변수(`F₁, F₂, T, θ, x, y, A, B`)는 세리프 이탤릭(`font-family='Georgia,Times New Roman,serif' font-style='italic'`)으로 선·도형과 겹침 없이 배치하세요.",
+      catReq ? "4. 고양이는 직접 그리지 말고(앱이 검증된 수능 흑백선화 벡터 고양이를 우측 상단에 자동 배치함), 우측 상단(x=290~340, y=0~48) 여백만 비워 둔 진지한 순수 물리 도해로 그리세요." : "4. 군더더기 없는 진지한 평가원 수능 스타일의 순수 물리 도해로 그리세요.",
       "5. SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄로 작성하세요.",
       "",
       "## 출력 형식 (오직 JSON 하나만 출력)",
@@ -5574,7 +5629,7 @@
     const avgEbs = rates.length ? Number((rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1)) : null;
     wtState.sheet = {
       title: meta.examTitle || "STEP물리 WT",
-      subtitle: (meta.examSub || "유형 맞춤 테스트") + (meta.catReq ? " 🐱" : ""),
+      subtitle: (meta.examSub || "유형 맞춤 테스트"),
       theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
       testPoints: meta.testPtsTarget || 90,
       totalPoints: 100,
@@ -5984,14 +6039,7 @@
 
     return '<article class="wt-q-blk">' +
       '<div class="wt-q-hdr">' +
-        '<div style="display:flex;align-items:center;">' +
-          '<span class="wt-q-num">' + p.no + '.</span>' +
-          '<span class="wt-q-act-btns wt-no-print">' +
-            '<button type="button" class="wt-q-act-btn" onclick="wtAutoOpenCatPicker_(' + idx + ', this)" title="이 문항의 귀여운 고양이 품종(16종) 변경 · 추가 · 숨기기">🐱 냥이</button>' +
-            '<button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')" title="이 문항의 물리 도해 SVG만 새로 그리기">🎨 그림</button>' +
-            '<button type="button" class="wt-q-act-btn" onclick="wtAutoRegenOneProblem_(' + idx + ')" title="이 문항 전체만 다시 변형하기">🔄 재변형</button>' +
-          '</span>' +
-        '</div>' +
+        '<span class="wt-q-num">' + p.no + '.</span>' +
         '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
       '</div>' +
       '<div class="wt-q-stem">' + wtEsc_(p.stem) + '</div>' +
@@ -6567,7 +6615,14 @@
       '</div>' +
       wtState.sheet.problems.map(function(p, idx) {
         return '<div class="wt-edit-item">' +
-          '<div style="font-size:11.6px; font-weight:900; color:#1d4ed8;">' + p.no + '번 (' + wtEsc_(p.ptsBadge || "") + ') · ' + wtEsc_(p.sourceLabel || "") + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<span style="font-size:11.6px; font-weight:900; color:#1d4ed8;">' + p.no + '번 (' + wtEsc_(p.ptsBadge || "") + ') · ' + wtEsc_(p.sourceLabel || "") + '</span>' +
+            '<span style="display:inline-flex;gap:4px;">' +
+              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoOpenCatPicker_(' + idx + ', this)">고양이 변경</button>' +
+              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRedrawOneSvg_(' + idx + ')">그림 다시 그리기</button>' +
+              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRegenOneProblem_(' + idx + ')">문항 재변형</button>' +
+            '</span>' +
+          '</div>' +
           '<textarea rows="2" style="width:100%; border:1px solid #cbd5e1; border-radius:6px; padding:6px; font-size:11.8px; font-family:inherit; box-sizing:border-box;" oninput="wtAutoEditProb_(' + idx + ', \'stem\', this.value)">' + wtEsc_(p.stem || "") + '</textarea>' +
           '<div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px;">' +
             '<input type="text" style="border:1px solid #cbd5e1; border-radius:6px; padding:5px 7px; font-size:11.5px;" value="' + wtEsc_(p.answerSummary || "") + '" placeholder="정답" oninput="wtAutoEditProb_(' + idx + ', \'answerSummary\', this.value)">' +
@@ -6593,13 +6648,13 @@
     const titleInp = document.getElementById("wtExamTitleInp");
     const subInp = document.getElementById("wtExamSubInp");
     if (titleInp) titleInp.value = "STEP물리 WT";
-    if (subInp) subInp.value = "2주차 · 힘과 평형 🐱";
+    if (subInp) subInp.value = "2주차 · 힘과 평형";
     try {
-      const resp = await fetch(WT_WEEK2_PRESET_URL_ + "?v=20261209_cat2", { cache: "default" });
+      const resp = await fetch(WT_WEEK2_PRESET_URL_, { cache: "default" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
       data.title = data.title || data.examTitle || "STEP물리 WT";
-      data.subtitle = data.subtitle || data.examSubtitle || data.weekLabel || "2주차 · 힘과 평형 🐱";
+      data.subtitle = data.subtitle || data.examSubtitle || data.weekLabel || "2주차 · 힘과 평형";
       data.totalPoints = data.totalPoints || data.totalPts || 100;
       data.testPoints = data.testPoints || 100;
       data.theme = data.theme || "🐱 HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션";
@@ -6709,7 +6764,7 @@
         const pop = document.getElementById("wtCatPopover");
         if (!pop || pop.style.display !== "block") return;
         if (pop.contains(ev.target)) return;
-        if (ev.target && ev.target.closest && ev.target.closest(".wt-q-act-btn")) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".wt-q-act-btn, .wt-mini-btn")) return;
         wtAutoCloseCatPicker_();
       });
     }
@@ -6752,6 +6807,7 @@
   window.wtAutoToggleCatBreed_ = wtAutoToggleCatBreed_;
   window.wtAutoResetCatBreeds_ = wtAutoResetCatBreeds_;
   window.wtAutoSetCatPose_ = wtAutoSetCatPose_;
+  window.wtAutoSetCatInk_ = wtAutoSetCatInk_;
   window.wtAutoSetCatCorner_ = wtAutoSetCatCorner_;
   window.wtAutoOpenCatPicker_ = wtAutoOpenCatPicker_;
   window.wtAutoCloseCatPicker_ = wtAutoCloseCatPicker_;
