@@ -8,7 +8,8 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261208155925"></script>
+    <script src="/sci-edge-shim.js?v=20261208164001"></script>
+    <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -225,7 +226,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261208155925">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261208164001">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -290,7 +291,7 @@
           <div class="view-tabs">
             <button type="button" class="vtab-btn active" id="tabAuthor" onclick="switchBankStudioTab('author')">📝 1. 테스트 만들기 (시험지 · 해설 · ERP 연동)</button>
             <button type="button" class="vtab-btn" id="tabLibrary" onclick="switchBankStudioTab('library')">📚 2. 문제은행 관리 · 교재 PDF/HWPX 등록</button>
-            <button type="button" class="vtab-btn" id="tabWtAuto" onclick="switchBankStudioTab('wtauto')">🐱 3. 진도맞춤 기출 자동변형 WT (AI 브릿지)</button>
+            <button type="button" class="vtab-btn" id="tabWtAuto" onclick="switchBankStudioTab('wtauto')">🐱 3. 유형별 자동선택 · AI 변형 WT</button>
           </div>
           <span id="tbHeaderMeta" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
         </div>
@@ -722,6 +723,38 @@
   .tb-qr-box { width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; }
   .tb-qr-box svg { width: 68px; height: 68px; display: block; }
   .tb-qr-cap { font-size: 8.5px; font-weight: 800; color: #334155; margin-top: 1px; letter-spacing: -0.02em; }
+  .tb-wt-cat-hd {
+    border-top: 2px solid #0f172a; border-bottom: 1.8px solid #0f172a;
+    padding: 9px 2px 10px; margin-bottom: 12px; position: relative;
+  }
+  .tb-wt-cat-hd-grid {
+    display: grid; grid-template-columns: 112px 1fr auto; align-items: center; gap: 10px;
+    padding-bottom: 8px; border-bottom: 1px solid #cbd5e1; margin-bottom: 7px;
+  }
+  .tb-wt-cat-logo img { width: 92px; height: auto; display: block; }
+  .tb-wt-cat-title {
+    display: inline-block; font-size: 19px; font-weight: 900; color: #0f172a;
+    border-bottom: 2px solid #0f172a; padding: 0 8px 2px; line-height: 1.2;
+  }
+  .tb-wt-cat-sub { font-size: 11.8px; font-weight: 800; color: #334155; margin-top: 4px; }
+  .tb-wt-cat-footer-wrap {
+    margin-top: 22px; display: flex; justify-content: flex-end; break-inside: avoid; page-break-inside: avoid;
+  }
+  .tb-wt-cat-footer-box {
+    width: 292px; display: flex; flex-direction: column;
+  }
+  .tb-wt-cat-footer-box img {
+    width: 142px; height: auto; display: block; margin-left: 10px; margin-bottom: -1px; position: relative; z-index: 2;
+  }
+  .tb-wt-cat-score-tbl {
+    width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; color: #0f172a; background: #ffffff;
+  }
+  .tb-wt-cat-score-tbl td {
+    border: 1.3px solid #0f172a; padding: 5px 4px; text-align: center; vertical-align: middle; height: 32px;
+  }
+  .tb-wt-cat-score-tbl td.lbl { width: 35%; font-weight: 800; line-height: 1.25; }
+  .tb-wt-cat-score-tbl td.lbl span { font-size: 10px; font-weight: 700; }
+  .tb-wt-cat-score-tbl td.grd { font-weight: 700; font-size: 10.8px; }
   .tb-fiducial {
     position: absolute; width: 7px; height: 7px; border: 2px solid #0f172a; pointer-events: none;
   }
@@ -933,6 +966,7 @@
         <span class="b-dot"></span><span id="tbBridgeStatusTxt">브릿지 확인</span>
       </button>
       <button type="button" class="tb-btn tb-btn-soft" onclick="tbOpenNewExamModal()" title="기존 슬롯과 제목을 비우고 새 시험지를 처음부터 시작">✨ 새 시험지</button>
+      <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border-color:#d97706;" onclick="tbOpenWtAutoFromCurrentFilter_()" title="현재 선택한 단원·유형·출처 기준으로 문제를 자동 선택해 AI 브릿지로 변형하고 CMS 로고+아인슈타인 고양이 시험지를 만듭니다">🐱 유형맞춤 AI 변형 WT</button>
       <button type="button" class="tb-btn tb-btn-indigo" onclick="openTbIngestModal()" title="시중교재 PDF · HWPX · 이미지를 브릿지 AI로 추출·검수해 문제은행에 영구 등록">📥 교재 PDF·HWPX 등록</button>
       <button type="button" class="tb-btn" id="tbSettingsToggleBtn" onclick="tbToggleSettingsPop(event)">⚙ 시험지 설정</button>
       <button type="button" class="tb-btn tb-btn-emerald" onclick="tbSendToScoreBuilder()" title="선택한 문항을 [2. 새 과목·시험 만들기]에 자동 입력">🚀 ERP 시험 생성</button>
@@ -971,6 +1005,13 @@
             <select id="tbErpGranularity" class="tb-select" onchange="tbRenderPreview()">
               <option value="sub">소문항 (정밀)</option>
               <option value="major">대문항 (간편)</option>
+            </select>
+          </div>
+          <div class="tb-field full">
+            <label for="tbSheetStyleSel">시험지 헤더 · 하단 양식</label>
+            <select id="tbSheetStyleSel" class="tb-select" onchange="tbRenderPreview()">
+              <option value="standard">CMS 표준 탐구형 (QR 자동채점)</option>
+              <option value="cms_wt_cat">🐱 CMS STEP물리 WT 양식 (HWP CMS 로고 + 아인슈타인 고양이 채점표)</option>
             </select>
           </div>
           <div class="tb-field full" style="margin-top:2px;">
@@ -1023,6 +1064,7 @@
         <div class="tb-preset-strip">
           <div id="tbPresetBtnWrap" style="display:contents;"></div>
           <button type="button" class="tb-preset-pill rand" onclick="tbPickRandomThree()">🎲 랜덤 3</button>
+          <button type="button" class="tb-preset-pill" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbOpenWtAutoFromCurrentFilter_()">🎯 현재 유형 자동선별 → AI 변형</button>
         </div>
 
         <!-- 검색 + 난이도 세그먼트 -->
@@ -1054,6 +1096,7 @@
           <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
             <button type="button" class="tb-btn tb-btn-soft" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbOpenNewExamModal()">✨ 새 시험지 만들기</button>
             <button type="button" class="tb-btn tb-btn-soft" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbAutoBalanceTo100(false)">⚖ 100점 맞춤</button>
+            <button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 9px; background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbSendSlotsToWtAuto_()">🐱 슬롯 → AI 변형 WT</button>
             <button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbClearSelection()">슬롯 비우기</button>
           </div>
         </div>
@@ -2870,6 +2913,49 @@
     const stuBanDisp = (stuObj && stuObj.ban) ? tbEsc_(stuObj.ban) : "&nbsp;";
     const stuErpDisp = (stuObj && stuObj.erp && stuObj.erp !== "BLANK") ? tbEsc_(stuObj.erp) : "&nbsp;";
     const stuSchoolDisp = (stuObj && stuObj.school) ? (" (" + tbEsc_(stuObj.school) + ")") : "";
+    const sheetStyle = (document.getElementById("tbSheetStyleSel") && document.getElementById("tbSheetStyleSel").value) || "standard";
+
+    if (sheetStyle === "cms_wt_cat") {
+      const catFooterHtml =
+        '<div class="tb-wt-cat-footer-wrap">' +
+          '<div class="tb-wt-cat-footer-box">' +
+            '<img src="https://cholonglim.github.io/bank-data/wt/cms-einstein-cat.png" alt="아인슈타인 고양이" />' +
+            '<table class="tb-wt-cat-score-tbl">' +
+              '<tr><td class="lbl">테스트 점수<br><span>(총 ' + totalPts + '점)</span></td><td colspan="4"></td></tr>' +
+              '<tr><td class="lbl">숙제 점수<br><span>(총 10점)</span></td><td class="grd">A:10</td><td class="grd">B:6</td><td class="grd">C:3</td><td class="grd">F:0</td></tr>' +
+              '<tr><td class="lbl">총점</td><td colspan="4"></td></tr>' +
+            '</table>' +
+          '</div>' +
+        '</div>';
+
+      return '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
+        '<div class="tb-wt-cat-hd">' +
+          '<div class="tb-fiducial tl"></div><div class="tb-fiducial tr"></div><div class="tb-fiducial bl"></div><div class="tb-fiducial br"></div>' +
+          '<div class="tb-wt-cat-hd-grid">' +
+            '<div class="tb-wt-cat-logo"><img src="https://cholonglim.github.io/bank-data/wt/cms-logo.png" alt="CMS" /></div>' +
+            '<div style="text-align:center; min-width:0;">' +
+              '<div class="tb-wt-cat-title">' + tbEsc_(title) + '</div>' +
+              '<div class="tb-wt-cat-sub">' + tbEsc_(uniqueScope.join(" · ")) + '</div>' +
+            '</div>' +
+            '<div class="tb-exam-hd-right">' +
+              '<table class="tb-stu-meta-tbl">' +
+                '<tr><th>성명</th><td class="stu-name-cell">' + stuNameDisp + '</td><th>득점</th><td>____ / ' + totalPts + '</td></tr>' +
+                '<tr><th>소속반</th><td>' + stuBanDisp + '</td><th>ERP</th><td style="font-size:10.5px;">' + stuErpDisp + '</td></tr>' +
+              '</table>' +
+              '<div class="tb-qr-wrap" title="' + tbEsc_(qrPayload) + '"><div class="tb-qr-box">' + qrSvg + '</div><div class="tb-qr-cap">QR 자동채점</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tb-exam-info">' +
+            '<div>영역: ' + tbEsc_(uniqueScope.join(" · ")) + '</div>' +
+            '<div>일시: ' + tbEsc_(dateStr) + ' (' + tbEsc_(timeMin) + '분)</div>' +
+            '<div>' + ((stuObj && stuObj.name) ? ('응시자: <strong>' + tbEsc_(stuObj.name) + '</strong>' + stuSchoolDisp) : '학교/학년: ______________') + '</div>' +
+          '</div>' +
+        '</div>' +
+        sheetNoticeHtml +
+        bodyHtml +
+        catFooterHtml +
+      '</div>';
+    }
 
     return '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
       '<div class="tb-exam-hd">' +
@@ -3402,6 +3488,39 @@
     reader.readAsText(file, "utf-8");
     ev.target.value = "";
   }
+
+  function tbOpenWtAutoFromCurrentFilter_() {
+    tbCloseSettingsPop();
+    const selTypes = (tbTypeFilter && tbTypeFilter !== "ALL") ? [tbTypeFilter] : [];
+    const filterOpts = {
+      source: tbSourceFilter || "ALL",
+      unit: tbUnitFilter || "K",
+      types: selTypes,
+      diff: tbDiffFilterVal || "all",
+      ebs: tbEbsRateFilter || "ALL"
+    };
+    if (typeof switchBankStudioTab === "function") {
+      switchBankStudioTab("wtauto");
+    }
+    if (typeof window.wtAutoOpenFromBankFilter_ === "function") {
+      window.wtAutoOpenFromBankFilter_(filterOpts);
+    }
+  }
+
+  function tbSendSlotsToWtAuto_() {
+    tbCloseSettingsPop();
+    const items = (tbSelection || []).map(function(s) { return tbGetItem_(s.id); }).filter(Boolean);
+    if (!items.length) {
+      tbOpenWtAutoFromCurrentFilter_();
+      return;
+    }
+    if (typeof switchBankStudioTab === "function") {
+      switchBankStudioTab("wtauto");
+    }
+    if (typeof window.wtAutoOpenFromSelection_ === "function") {
+      window.wtAutoOpenFromSelection_(items);
+    }
+  }
 </script>
 
 
@@ -3460,133 +3579,145 @@
 
       <!-- 탭 3: 진도맞춤 기출 자동변형 WT 스튜디오 (AI 브릿지 · 고양이 필수 에디션) -->
       <!-- =========================================================================
-     🐱 CMS 진도맞춤 기출 자동변형 WT 스튜디오 (AI 브릿지 · 고양이 에디션)
-     - 문제은행 공식 EBSi 정답률·난이도 기반 진도맞춤 수능·모평·학평 자동 선별
-     - Gemini AI 브릿지(로컬 확장 / 원격 릴레이 / 수동 반자동) 자동 변형
-     - 고양이 캐릭터·시나리오·SVG 도해 필수 포함 + 단답형·OX CMS 2단 A4 출력
+     🐱 CMS 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오
+     - 문제은행 전 문항(5,730+ · 창의물리/개념증명/개념연습/서울과고/평가원/학평/등록교재)
+       대단원(K,T,E,C,M,W,S,O,P) & 세부유형 다중 선택 -> 균형 자동 선별
+     - Gemini AI 브릿지(원격 서버 릴레이 / 로컬 크롬 확장 / 반자동 복사·붙여넣기) 자동 변형
+     - HWP 원본 CMS 로고(BIN0001) + 아인슈타인 고양이(E=mc²) 채점표(BIN000A) 시험지 & 네이티브 .hwpx 직접 생성
      ========================================================================= -->
 <style>
-  #panelWtAuto {
-    display: none;
-  }
+  #panelWtAuto { display: none; }
   .wt-hero {
     display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    padding: 16px 20px; border-radius: 14px; margin-bottom: 14px;
-    background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 52%, #ecfdf5 100%);
+    padding: 15px 18px; border-radius: 14px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #fffbeb 0%, #eff6ff 54%, #ecfdf5 100%);
     border: 1.5px solid #fcd34d;
   }
   .wt-hero-title {
-    margin: 0; font-size: 17.5px; font-weight: 900; color: #0f172a;
+    margin: 0; font-size: 17px; font-weight: 900; color: #0f172a;
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
   .wt-hero-sub {
-    margin-top: 4px; font-size: 12.4px; color: #475569; font-weight: 600; line-height: 1.5;
+    margin-top: 4px; font-size: 12.2px; color: #475569; font-weight: 600; line-height: 1.5;
   }
   .wt-cat-badge {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 900;
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 900;
     background: #fef3c7; color: #92400e; border: 1px solid #f59e0b;
   }
   .wt-grid-top {
-    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr); gap: 14px;
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr); gap: 14px;
     margin-bottom: 14px;
   }
-  @media (max-width: 1120px) {
-    .wt-grid-top { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 1120px) { .wt-grid-top { grid-template-columns: 1fr; } }
   .wt-box {
     background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px;
-    padding: 15px 16px; display: flex; flex-direction: column; gap: 11px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
   }
   .wt-box-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
   }
   .wt-box-title {
-    font-size: 14px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 6px;
+    font-size: 13.8px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 6px;
+  }
+  .wt-mode-seg {
+    display: inline-flex; gap: 3px; background: #f1f5f9; padding: 3px; border-radius: 9px;
+    border: 1px solid #e2e8f0;
+  }
+  .wt-mode-btn {
+    border: none; background: transparent; color: #475569; padding: 5px 11px;
+    border-radius: 7px; font-size: 11.6px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .wt-mode-btn.active {
+    background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
   }
   .wt-form-grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px;
   }
-  @media (max-width: 640px) {
-    .wt-form-grid { grid-template-columns: 1fr; }
-  }
-  .wt-field { display: flex; flex-direction: column; gap: 4px; }
-  .wt-field label { font-size: 11.4px; font-weight: 800; color: #334155; }
+  @media (max-width: 640px) { .wt-form-grid { grid-template-columns: 1fr; } }
+  .wt-field { display: flex; flex-direction: column; gap: 3.5px; }
+  .wt-field label { font-size: 11.2px; font-weight: 800; color: #334155; }
   .wt-field select, .wt-field input[type="text"], .wt-field textarea {
-    width: 100%; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 7px 10px;
-    font-size: 12.6px; font-weight: 700; color: #0f172a; background: #ffffff;
+    width: 100%; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 6.5px 9px;
+    font-size: 12.2px; font-weight: 700; color: #0f172a; background: #ffffff;
     font-family: inherit; box-sizing: border-box;
   }
   .wt-field select:focus, .wt-field input:focus, .wt-field textarea:focus {
     outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
   }
+  .wt-type-box {
+    background: #f8fafc; border: 1.2px solid #cbd5e1; border-radius: 10px; padding: 9px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .wt-type-chips-wrap {
+    display: flex; flex-wrap: wrap; gap: 5px; max-height: 118px; overflow-y: auto;
+  }
+  .wt-type-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+    border: 1.2px solid #cbd5e1; background: #ffffff; color: #334155;
+    font-size: 11.2px; font-weight: 800; cursor: pointer; font-family: inherit; transition: all 0.12s ease;
+  }
+  .wt-type-chip:hover { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+  .wt-type-chip.active {
+    background: #1d4ed8; border-color: #1d4ed8; color: #ffffff;
+  }
+  .wt-type-chip .cnt { opacity: 0.72; font-size: 10px; }
+  .wt-template-lock-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 11px; border-radius: 10px; background: #eff6ff; border: 1.2px solid #bfdbfe;
+    font-size: 11.6px; font-weight: 800; color: #1e3a8a;
+  }
   .wt-cat-toggle-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding: 9px 12px; border-radius: 10px; background: #fffbeb; border: 1.5px solid #fcd34d;
+    padding: 8px 11px; border-radius: 10px; background: #fffbeb; border: 1.5px solid #fcd34d;
   }
   .wt-cat-toggle-bar label {
-    display: flex; align-items: center; gap: 7px; font-size: 12.6px; font-weight: 900;
+    display: flex; align-items: center; gap: 7px; font-size: 12.2px; font-weight: 900;
     color: #92400e; cursor: pointer;
   }
   .wt-cat-toggle-bar input[type="checkbox"] {
-    width: 16px; height: 16px; accent-color: #d97706; cursor: pointer;
+    width: 15px; height: 15px; accent-color: #d97706; cursor: pointer;
   }
-  .wt-action-row {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  }
+  .wt-action-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .wt-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    height: 36px; padding: 0 13px; border-radius: 9px; border: 1.5px solid #cbd5e1;
-    background: #ffffff; color: #1e293b; font-size: 12.4px; font-weight: 800;
+    height: 35px; padding: 0 13px; border-radius: 9px; border: 1.5px solid #cbd5e1;
+    background: #ffffff; color: #1e293b; font-size: 12.2px; font-weight: 800;
     cursor: pointer; transition: all 0.14s ease; text-decoration: none; font-family: inherit;
   }
   .wt-btn:hover { background: #f8fafc; border-color: #94a3b8; }
   .wt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-  .wt-btn-primary {
-    background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-color: #1d4ed8;
-  }
+  .wt-btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border-color: #1d4ed8; }
   .wt-btn-primary:hover { filter: brightness(1.06); background: linear-gradient(135deg, #2563eb, #1d4ed8); }
-  .wt-btn-cat {
-    background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border-color: #d97706;
-  }
+  .wt-btn-cat { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border-color: #d97706; }
   .wt-btn-cat:hover { filter: brightness(1.06); background: linear-gradient(135deg, #f59e0b, #ea580c); }
-  .wt-btn-emerald {
-    background: #059669; color: #ffffff; border-color: #047857;
-  }
+  .wt-btn-emerald { background: #059669; color: #ffffff; border-color: #047857; }
   .wt-btn-emerald:hover { background: #047857; }
-  .wt-btn-soft {
-    background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;
-  }
+  .wt-btn-soft { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
   .wt-btn-soft:hover { background: #dbeafe; }
 
-  /* 선별된 원천 기출 리스트 */
+  /* 선별된 원천 문항 카드 */
   .wt-src-list {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-    max-height: 350px; overflow-y: auto; padding-right: 4px;
+    max-height: 410px; overflow-y: auto; padding-right: 4px;
   }
-  @media (max-width: 720px) {
-    .wt-src-list { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 720px) { .wt-src-list { grid-template-columns: 1fr; } }
   .wt-src-card {
     border: 1.2px solid #e2e8f0; border-radius: 10px; padding: 8px 10px;
     background: #f8fafc; display: flex; flex-direction: column; gap: 5px;
   }
-  .wt-src-card-top {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  }
+  .wt-src-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .wt-src-num {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px;
     background: #1e293b; color: #ffffff; font-size: 11px; font-weight: 900;
   }
   .wt-src-title {
-    font-size: 11.8px; font-weight: 800; color: #0f172a; line-height: 1.38;
+    font-size: 11.7px; font-weight: 800; color: #0f172a; line-height: 1.38;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .wt-src-foot {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto;
-  }
+  .wt-src-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
   .wt-mini-btn {
     height: 23px; padding: 0 7px; border-radius: 6px; border: 1px solid #cbd5e1;
     background: #ffffff; color: #334155; font-size: 10.6px; font-weight: 800; cursor: pointer;
@@ -3599,14 +3730,10 @@
     background: #0f172a; color: #e2e8f0; border: 1.5px solid #334155;
   }
   .wt-ai-hud.active { display: block; }
-  .wt-ai-prog-track {
-    width: 100%; height: 9px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 8px 0;
-  }
-  .wt-ai-prog-bar {
-    height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #10b981); transition: width 0.25s ease;
-  }
+  .wt-ai-prog-track { width: 100%; height: 9px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 8px 0; }
+  .wt-ai-prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #10b981); transition: width 0.25s ease; }
   .wt-ai-log {
-    max-height: 110px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    max-height: 120px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11.2px; line-height: 1.5; color: #cbd5e1; background: rgba(15, 23, 42, 0.7);
     border-radius: 8px; padding: 7px 9px; border: 1px solid #334155;
   }
@@ -3619,30 +3746,23 @@
   .wt-manual-box.active { display: block; }
 
   /* CMS STEP물리 WT 2단 A4 미리보기 컨테이너 */
-  .wt-preview-shell {
-    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px;
-    overflow: hidden;
-  }
+  .wt-preview-shell { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; }
   .wt-preview-toolbar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
   }
-  .wt-view-pills {
-    display: inline-flex; gap: 4px; background: #e2e8f0; padding: 3px; border-radius: 10px;
-  }
+  .wt-view-pills { display: inline-flex; gap: 4px; background: #e2e8f0; padding: 3px; border-radius: 10px; }
   .wt-vpill {
     border: none; background: transparent; color: #334155; padding: 6px 12px;
     border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
   }
-  .wt-vpill.active {
-    background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
-  }
+  .wt-vpill.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1); }
   .wt-sheet-stage {
     background: #e2e8f0; padding: 20px 14px; overflow-x: auto;
     display: flex; flex-direction: column; align-items: center; gap: 18px;
   }
 
-  /* 실제 A4 시험지 페이지 (STEP물리 WT 원본 HWP 양식 100% 매칭) */
+  /* 실제 A4 시험지 페이지 (HWP 원본 CMS 로고 + 아인슈타인 고양이 채점표) */
   .wt-a4-page {
     width: 210mm; min-height: 297mm; background: #ffffff; color: #111827;
     padding: 12mm 13mm 11mm 13mm; box-sizing: border-box;
@@ -3655,39 +3775,26 @@
     display: grid; grid-template-columns: 118px 1fr 142px; align-items: center; gap: 10px;
     padding-bottom: 7px; border-bottom: 1.5px solid #0f172a; margin-bottom: 8px;
   }
-  .wt-a4-logo img { width: 92px; height: auto; display: block; }
-  .wt-a4-logo-fallback {
-    font-size: 26px; font-weight: 900; letter-spacing: -0.04em; color: #475569;
-  }
+  .wt-a4-logo img { width: 94px; height: auto; display: block; }
+  .wt-a4-logo-fallback { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; color: #475569; }
   .wt-a4-title-wrap { text-align: center; }
   .wt-a4-title-main {
     display: inline-block; font-size: 21px; font-weight: 900; letter-spacing: -0.02em;
     border-bottom: 2px solid #0f172a; padding: 0 8px 2px 8px; line-height: 1.15;
   }
-  .wt-a4-title-sub {
-    margin-top: 5px; font-size: 13px; font-weight: 800; color: #1e293b;
-  }
-  .wt-a4-score-tbl {
-    width: 100%; border-collapse: collapse; font-size: 11.5px; font-weight: 700;
-  }
-  .wt-a4-score-tbl td {
-    border: 1.3px solid #0f172a; padding: 4px 7px; height: 22px;
-  }
+  .wt-a4-title-sub { margin-top: 5px; font-size: 13px; font-weight: 800; color: #1e293b; }
+  .wt-a4-score-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; font-weight: 700; }
+  .wt-a4-score-tbl td { border: 1.3px solid #0f172a; padding: 4px 7px; height: 22px; }
   .wt-a4-sub-hdr {
     display: flex; justify-content: space-between; align-items: center;
     font-size: 11px; font-weight: 800; color: #334155;
     border-bottom: 1.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 9px;
   }
-  .wt-a4-cols {
-    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative;
-  }
+  .wt-a4-cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative; }
   .wt-a4-col-l { padding-right: 11px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 11px; }
   .wt-a4-col-r { padding-left: 11px; display: flex; flex-direction: column; gap: 11px; }
   .wt-q-blk { display: flex; flex-direction: column; gap: 4.5px; break-inside: avoid; }
-  .wt-q-hdr {
-    display: flex; justify-content: space-between; align-items: baseline;
-    border-bottom: 1px solid #cbd5e1; padding-bottom: 2px;
-  }
+  .wt-q-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
   .wt-q-num { font-size: 14.5px; font-weight: 900; color: #0f172a; }
   .wt-q-pts { font-size: 10.6px; font-weight: 800; color: #334155; }
   .wt-q-stem { font-size: 11.1px; line-height: 1.56; color: #111827; word-break: keep-all; text-align: justify; }
@@ -3695,10 +3802,7 @@
   .wt-q-fig svg { max-width: 100%; height: auto; display: inline-block; }
   .wt-q-inst { font-size: 10.7px; font-weight: 800; color: #0f172a; margin-top: 2px; }
   .wt-ox-list { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
-  .wt-ox-row {
-    display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
-    font-size: 10.7px; line-height: 1.45; word-break: keep-all;
-  }
+  .wt-ox-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; font-size: 10.7px; line-height: 1.45; word-break: keep-all; }
   .wt-ox-blank { white-space: nowrap; font-weight: 800; color: #334155; }
   .wt-q-ask { font-size: 11.1px; font-weight: 800; color: #0f172a; margin-top: 2px; }
   .wt-ans-box {
@@ -3709,10 +3813,30 @@
   .wt-sm-list { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
   .wt-sm-row { display: flex; flex-direction: column; gap: 3px; font-size: 10.8px; line-height: 1.48; }
   .wt-sm-blank { align-self: flex-end; font-weight: 800; color: #334155; }
-  .wt-cat-cheer {
-    margin-top: auto; border: 1.2px solid #cbd5e1; border-radius: 8px;
-    padding: 9px 11px; background: #f8fafc;
+
+  /* HWP 원본 아인슈타인 고양이 채점표 (BIN000A) */
+  .wt-cat-score-wrap {
+    margin-top: auto; width: 100%; max-width: 318px; align-self: flex-end;
+    display: flex; flex-direction: column; break-inside: avoid; page-break-inside: avoid;
   }
+  .wt-cat-score-wrap.docked-bottom {
+    margin-top: 10px;
+  }
+  .wt-einstein-cat-img {
+    width: 144px; height: auto; display: block; margin-left: 10px; margin-bottom: -1px;
+    position: relative; z-index: 2;
+  }
+  .wt-cat-score-tbl {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+    font-size: 11px; color: #0f172a; background: #ffffff;
+  }
+  .wt-cat-score-tbl td {
+    border: 1.3px solid #0f172a; padding: 5px 4px; text-align: center; vertical-align: middle; height: 32px;
+  }
+  .wt-cat-score-tbl td.lbl { width: 35%; font-weight: 800; line-height: 1.25; }
+  .wt-cat-score-tbl td.lbl span { font-size: 10px; font-weight: 700; }
+  .wt-cat-score-tbl td.grd { width: 16.25%; font-weight: 700; font-size: 10.8px; }
+
   .wt-a4-footer {
     margin-top: 8px; padding-top: 4px; border-top: 1px solid #334155;
     text-align: center; font-size: 10.8px; font-weight: 700; color: #334155;
@@ -3726,9 +3850,7 @@
   }
   .wt-sol-sub { font-size: 10px; font-weight: 800; color: #1d4ed8; white-space: nowrap; }
   .wt-sol-tbl { width: 100%; border-collapse: collapse; font-size: 10.2px; line-height: 1.48; }
-  .wt-sol-tbl th, .wt-sol-tbl td {
-    border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; word-break: keep-all;
-  }
+  .wt-sol-tbl th, .wt-sol-tbl td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; word-break: keep-all; }
   .wt-sol-tbl th { background: #f1f5f9; font-weight: 800; text-align: center; color: #0f172a; }
   .wt-sol-ebs {
     display: inline-block; margin-top: 2px; padding: 1px 5px; border-radius: 4px;
@@ -3736,9 +3858,7 @@
   }
 
   /* 인라인 문항 빠른 편집기 */
-  .wt-edit-drawer {
-    display: none; padding: 14px 16px; border-top: 1.5px solid #e2e8f0; background: #f8fafc;
-  }
+  .wt-edit-drawer { display: none; padding: 14px 16px; border-top: 1.5px solid #e2e8f0; background: #f8fafc; }
   .wt-edit-drawer.open { display: block; }
   .wt-edit-item {
     background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px;
@@ -3779,13 +3899,13 @@
   <div class="wt-hero">
     <div>
       <h2 class="wt-hero-title">
-        🐱 진도맞춤 수능·학평 기출 자동변형 WT 스튜디오
-        <span class="wt-cat-badge">🐾 고양이 필수 탑재 엔진</span>
-        <span class="tb-ebs-badge hi" id="wtBankEbsStatBadge">📊 EBS 정답률 연동 준비 중...</span>
+        🐱 문제은행 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오
+        <span class="wt-cat-badge">🐾 HWP 원본 CMS 로고 + 아인슈타인 고양이 채점표</span>
+        <span class="tb-ebs-badge hi" id="wtBankEbsStatBadge">📊 문제은행 연동 준비 중...</span>
       </h2>
       <div class="wt-hero-sub">
-        문제은행의 공식 EBSi 정답률·난이도 데이터를 바탕으로 <strong>수업 진도에 맞는 수능·모평·학평 기출을 자동 선별</strong>하고,
-        <strong>Gemini AI 브릿지</strong>로 STEP물리 WT 2단 A4 양식(단답형·OX + 🐱 고양이 캐릭터·도해 필수)으로 즉시 자동 변형합니다.
+        <strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 등록 시중교재</strong>까지 문제은행의 단원·세부유형에 맞춰 문제를 자동 선택(또는 직접 고르기)하고,
+        <strong>Gemini AI 브릿지</strong>로 자동 변형해 <strong>HWP 원본 CMS 로고 + 아인슈타인 고양이(E=mc²) 채점표</strong> 시험지(A4 PDF · 네이티브 <code>.hwpx</code>)로 즉시 완성합니다.
       </div>
     </div>
     <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
@@ -3798,98 +3918,147 @@
 
   <!-- 2단 설정 + 자동 선별 패널 -->
   <div class="wt-grid-top">
-    <!-- 좌측: 진도·조건 설정 및 AI 브릿지 실행 -->
+    <!-- 좌측: 유형별 선택 / 진도 선택 + 변형 옵션 -->
     <div class="wt-box">
       <div class="wt-box-head">
-        <div class="wt-box-title">① 과정 · 진도 · 변형 조건 설정</div>
-        <span style="font-size:11.2px; font-weight:800; color:#64748b;" id="wtTopicHintPill">STEP물리 2주차</span>
+        <div class="wt-box-title">① 문제은행 유형 · 조건 자동선택 설정</div>
+        <div class="wt-mode-seg">
+          <button type="button" class="wt-mode-btn active" id="wtPickModeTypeBtn" onclick="wtAutoSetPickMode_('type')">🎯 유형별 자동선택</button>
+          <button type="button" class="wt-mode-btn" id="wtPickModeCurrBtn" onclick="wtAutoSetPickMode_('curr')">📅 과정·주차 진도</button>
+        </div>
       </div>
 
+      <!-- 모드 A: 문제은행 유형별 다중 선택 -->
+      <div id="wtTypeModePane" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="wt-form-grid">
+          <div class="wt-field">
+            <label for="wtSourceScopeSel">원천 문제은행 출처</label>
+            <select id="wtSourceScopeSel" onchange="wtAutoOnSourceChange_()"></select>
+          </div>
+          <div class="wt-field">
+            <label for="wtUnitSel">대단원 선택</label>
+            <select id="wtUnitSel" onchange="wtAutoOnUnitChange_()"></select>
+          </div>
+          <div class="wt-field">
+            <label for="wtDiffSel">원본 난이도</label>
+            <select id="wtDiffSel" onchange="wtAutoPickSources_()">
+              <option value="all" selected>전체 난이도</option>
+              <option value="1">●○○ Lv.1 기본</option>
+              <option value="2">●●○ Lv.2 실전</option>
+              <option value="3">●●● Lv.3 심화</option>
+            </select>
+          </div>
+          <div class="wt-field">
+            <label for="wtMinEbsSel">EBS 정답률 필터 (수능·학평)</label>
+            <select id="wtMinEbsSel" onchange="wtAutoPickSources_()">
+              <option value="0" selected>전체 (출처 전체 · 비EBS 포함)</option>
+              <option value="60">EBS 60%↑ (STEP물리 권장)</option>
+              <option value="70">EBS 70%↑ (매우 친절)</option>
+              <option value="50">EBS 50%↑ (기본+표준)</option>
+              <option value="40">EBS 40%↑ (심화 포함)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="wt-type-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:11.3px; font-weight:900; color:#0f172a;">세부 유형 복수 선택 <span id="wtSelectedTypeCount" style="color:#1d4ed8;">(전체 유형에서 균형 선별)</span></span>
+            <button type="button" class="wt-mini-btn" onclick="wtAutoClearTypeChips_()">전체 유형</button>
+          </div>
+          <div class="wt-type-chips-wrap" id="wtTypeChipsBox"></div>
+        </div>
+      </div>
+
+      <!-- 모드 B: 과정·주차 진도 프리셋 -->
+      <div id="wtCurrModePane" style="display:none; flex-direction:column; gap:8px;">
+        <div class="wt-form-grid">
+          <div class="wt-field">
+            <label for="wtCourseSel">과정 선택</label>
+            <select id="wtCourseSel" onchange="wtAutoOnCourseChange_()">
+              <option value="STEP물리" selected>STEP물리 (주간테스트 WT)</option>
+              <option value="고등물리학(상)">고등물리학(상) (역학·열역학)</option>
+              <option value="고등물리학(하)">고등물리학(하) (전자기·파동·현대)</option>
+              <option value="물리FT">물리FT / 물리심화</option>
+            </select>
+          </div>
+          <div class="wt-field">
+            <label for="wtWeekSel">주차 · 진도 주제</label>
+            <select id="wtWeekSel" onchange="wtAutoOnWeekChange_()"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 공통 시험지·변형 설정 -->
       <div class="wt-form-grid">
         <div class="wt-field">
-          <label for="wtCourseSel">과정 선택</label>
-          <select id="wtCourseSel" onchange="wtAutoOnCourseChange_()">
-            <option value="STEP물리" selected>STEP물리 (주간테스트 WT)</option>
-            <option value="고등물리학(상)">고등물리학(상) (역학·열역학)</option>
-            <option value="고등물리학(하)">고등물리학(하) (전자기·파동·현대)</option>
-            <option value="물리FT">물리FT / 물리심화</option>
-          </select>
+          <label for="wtExamTitleInp">시험지 대제목 (HWP 양식)</label>
+          <input type="text" id="wtExamTitleInp" value="STEP물리 WT" oninput="wtAutoSyncHeaderMeta_()">
         </div>
         <div class="wt-field">
-          <label for="wtWeekSel">주차 · 진도 주제</label>
-          <select id="wtWeekSel" onchange="wtAutoOnWeekChange_()"></select>
+          <label for="wtExamSubInp">주차 · 단원 부제목</label>
+          <input type="text" id="wtExamSubInp" value="2주차 · 힘과 평형" oninput="wtAutoSyncHeaderMeta_()">
         </div>
         <div class="wt-field">
-          <label for="wtSourceScopeSel">원천 기출 범위</label>
-          <select id="wtSourceScopeSel" onchange="wtAutoPickSources_()">
-            <option value="ALL_EXAM" selected>수능·모평 + 교육청 학평 전체</option>
-            <option value="KICE">평가원 수능·모평만</option>
-            <option value="HAKPYEONG">교육청 학력평가만</option>
-          </select>
-        </div>
-        <div class="wt-field">
-          <label for="wtMinEbsSel">최소 EBS 정답률 (난이도 하한)</label>
-          <select id="wtMinEbsSel" onchange="wtAutoPickSources_()">
-            <option value="70">EBS 70% 이상 (매우 기본 · 친절)</option>
-            <option value="60" selected>EBS 60% 이상 (STEP물리 기본 권장)</option>
-            <option value="50">EBS 50% 이상 (기본 + 표준 실전)</option>
-            <option value="40">EBS 40% 이상 (실전 심화 포함)</option>
-            <option value="0">전체 (EBS 정답률 무관)</option>
-          </select>
-        </div>
-        <div class="wt-field">
-          <label for="wtCountSel">출제 문항 수 (총 100점 자동 배점)</label>
+          <label for="wtCountSel">문항 수 · 배점 구조 (총 100점)</label>
           <select id="wtCountSel" onchange="wtAutoPickSources_()">
-            <option value="8">8문항 (100점)</option>
-            <option value="10" selected>10문항 (각 10점 · 100점 권장)</option>
-            <option value="12">12문항 (100점)</option>
+            <option value="9_90" selected>9문항 (테스트 90점 + 숙제 10점 · HWP 원본)</option>
+            <option value="10_100">10문항 (각 10점 · 테스트 100점)</option>
+            <option value="8_90">8문항 (테스트 90점 + 숙제 10점)</option>
+            <option value="8_100">8문항 (테스트 100점)</option>
+            <option value="6_100">6문항 (테스트 100점)</option>
+            <option value="12_100">12문항 (테스트 100점)</option>
           </select>
         </div>
         <div class="wt-field">
-          <label for="wtFormatSel">변형 문항 형식</label>
+          <label for="wtFormatSel">변형 문항 형식 · 눈높이</label>
           <select id="wtFormatSel">
             <option value="OX_SHORT" selected>단답형 + OX 혼합 (STEP물리 WT 표준)</option>
-            <option value="SHORT_ONLY">단답형 집중 (계산 · 단답 위주)</option>
+            <option value="SHORT_ONLY">단답형 집중 (깔끔한 정수 계산)</option>
             <option value="OX_HEAVY">OX 개념 집중 + 단답형 혼합</option>
+            <option value="KEEP_ORIG">원본 형식 유지 · 수치/고양이 상황 변형</option>
           </select>
         </div>
       </div>
 
-      <!-- 고양이 필수 포함 토글 -->
+      <div class="wt-template-lock-bar">
+        <span>✅ 시험지 고정 양식: <strong>HWP 원본 CMS 로고</strong>(상단) + <strong>아인슈타인 고양이(E=mc²) 채점표</strong>(하단)</span>
+        <span style="font-size:10.6px; color:#2563eb;">HTML · A4 PDF · 네이티브 HWPX 일괄 탑재</span>
+      </div>
+
       <div class="wt-cat-toggle-bar">
         <label for="wtCatRequiredChk">
           <input type="checkbox" id="wtCatRequiredChk" checked>
-          <span>🐱 모든 문항(상황·등장인물·SVG 그림)에 고양이 필수 등장!</span>
+          <span>🐱 개별 문항 내용·SVG 그림에도 고양이 캐릭터 등장!</span>
         </label>
-        <span style="font-size:11px; font-weight:800; color:#b45309;">치즈·나비·모찌·루나·코코 등 자동 삽입</span>
+        <span style="font-size:10.8px; font-weight:800; color:#b45309;">나비·치즈·모찌·루나 자동 삽입</span>
       </div>
 
       <div class="wt-field">
         <label for="wtCustomNoteInp">추가 요청사항 (선택 · AI 브릿지 지시사항)</label>
-        <input type="text" id="wtCustomNoteInp" placeholder="예: 중등~STEP 수준 정수 계산으로 쉽게, 돌림힘은 1~2문항만 포함" value="STEP물리 학생이 부담 없이 풀 수 있도록 깔끔한 정수 계산과 직관적 개념 위주로 변형해 주세요.">
+        <input type="text" id="wtCustomNoteInp" placeholder="예: STEP물리 학생 수준 정수 계산 위주로 깔끔하게 변형" value="STEP물리 학생이 부담 없이 풀 수 있도록 깔끔한 정수 계산과 핵심 물리 개념이 돋보이게 변형해 주세요.">
       </div>
 
       <div class="wt-action-row">
-        <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoPickSources_()">🎯 진도맞춤 기출 자동 선별</button>
-        <button type="button" class="wt-btn wt-btn-cat" id="wtRunAiBtn" onclick="wtAutoRunAiVariation_()">🐱 AI 브릿지로 자동 변형 실행</button>
+        <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoPickSources_()">🎯 유형맞춤 자동 선택</button>
+        <button type="button" class="wt-btn wt-btn-cat" id="wtRunAiBtn" onclick="wtAutoRunAiVariation_()">🐱 AI 브릿지로 자동 변형 · 시험지 생성</button>
         <button type="button" class="wt-btn" id="wtCancelAiBtn" style="display:none; color:#dc2626; border-color:#fca5a5;" onclick="wtAutoCancelAi_()">⏹ 중지</button>
       </div>
     </div>
 
-    <!-- 우측: 자동 선별된 원천 기출 목록 -->
+    <!-- 우측: 자동 선별된 원천 문항 목록 -->
     <div class="wt-box">
       <div class="wt-box-head">
         <div class="wt-box-title">
-          ② 진도맞춤 자동 선별 기출 <span id="wtPickedSummary" style="font-size:12px; color:#1d4ed8; font-weight:900;">(0문항)</span>
+          ② 유형맞춤 자동 선별 원천 문항 <span id="wtPickedSummary" style="font-size:12px; color:#1d4ed8; font-weight:900;">(0문항)</span>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <span id="wtPoolInfoBadge" style="font-size:11px; font-weight:700; color:#64748b;">후보 풀 집계 중...</span>
-          <button type="button" class="wt-mini-btn" onclick="wtAutoShuffleSources_()">🔀 다른 조합 뽑기</button>
+          <button type="button" class="wt-mini-btn" onclick="wtAutoShuffleSources_()">🔀 다른 문제 뽑기</button>
         </div>
       </div>
       <div class="wt-src-list" id="wtPickedList">
         <div style="grid-column:1/-1; padding:30px 10px; text-align:center; color:#64748b; font-size:12.4px;">
-          문제은행의 공식 수능·학평 EBS 정답률 데이터를 불러오는 중입니다...
+          문제은행 전체 데이터를 불러오는 중입니다...
         </div>
       </div>
     </div>
@@ -3898,7 +4067,7 @@
   <!-- AI 브릿지 실행 진행률 HUD -->
   <div class="wt-ai-hud" id="wtAiHud">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <strong style="font-size:13.2px; color:#fde68a;" id="wtAiHudTitle">🐱 AI 브릿지 고양이 WT 자동 변형 실행 중...</strong>
+      <strong style="font-size:13.2px; color:#fde68a;" id="wtAiHudTitle">🐱 AI 브릿지 자동 변형 실행 중...</strong>
       <span style="font-size:12px; font-weight:800; color:#38bdf8;" id="wtAiHudPct">0%</span>
     </div>
     <div class="wt-ai-prog-track"><div class="wt-ai-prog-bar" id="wtAiProgBar"></div></div>
@@ -3915,7 +4084,7 @@
       </div>
     </div>
     <div style="font-size:12px; color:#78350f; margin-bottom:7px;">
-      1) 자동 변형 프롬프트가 클립보드에 복사되었습니다. Gemini 창에 붙여넣어 실행한 뒤,<br>
+      1) 자동 변형 프롬프트가 클립보드에 복사되었습니다. Gemini에 붙여넣어 실행한 뒤,<br>
       2) 반환된 JSON 응답을 아래 칸에 붙여넣고 <strong>[✅ 적용하기]</strong>를 눌러 주세요.
     </div>
     <textarea id="wtManualJsonTa" rows="6" style="width:100%; border:1.5px solid #f59e0b; border-radius:8px; padding:8px; font-family:monospace; font-size:11.6px; box-sizing:border-box;" placeholder='{"problems":[ ... ]}'></textarea>
@@ -3938,8 +4107,8 @@
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
         <button type="button" class="wt-btn" style="height:33px; font-size:12px;" onclick="wtAutoToggleEditor_()">✏ 문항 빠른 수정</button>
         <button type="button" class="wt-btn wt-btn-primary" style="height:33px; font-size:12px;" onclick="wtAutoPrintSheet_()">🖨️ A4 인쇄 / PDF 저장</button>
-        <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoDownloadHwpx_()" id="wtDownloadHwpxBtn">📥 HWPX 다운로드</button>
-        <a class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" id="wtDownloadPdfLink" href="https://cholonglim.github.io/bank-data/wt/STEP_WT_W2_Cat.pdf" target="_blank" rel="noopener">📄 완성 PDF 열기</a>
+        <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoDownloadHwpx_()" id="wtDownloadHwpxBtn">📥 네이티브 HWPX 다운로드</button>
+        <a class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" id="wtDownloadPdfLink" href="https://cholonglim.github.io/bank-data/wt/STEP_WT_W2_Cat.pdf" target="_blank" rel="noopener">📄 2주차 PDF 열기</a>
       </div>
     </div>
 
@@ -3949,7 +4118,7 @@
     <!-- 실제 CMS A4 2단 시험지 렌더 무대 -->
     <div class="wt-sheet-stage" id="wtSheetPagesHost">
       <div style="padding:42px 16px; text-align:center; color:#475569; font-weight:700;">
-        🐱 STEP물리 WT 2주차 (힘과 평형 · 고양이 에디션) 시험지를 불러오는 중입니다...
+        🐱 HWP 원본 CMS 로고 & 아인슈타인 고양이 채점표 시험지를 불러오는 중입니다...
       </div>
     </div>
   </div>
@@ -3959,46 +4128,65 @@
 (function() {
   const WT_ASSET_BASE_ = "https://cholonglim.github.io/bank-data/wt";
   const WT_LOGO_URL_ = WT_ASSET_BASE_ + "/cms-logo.png";
+  const WT_CAT_URL_ = WT_ASSET_BASE_ + "/cms-einstein-cat.png";
+  const WT_CAT_SCOREBOX_URL_ = WT_ASSET_BASE_ + "/cms-cat-scorebox.png";
   const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json";
   const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx";
   const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf";
 
+  const WT_UNIT_LABELS_ = {
+    K: "역학 (힘·운동·에너지)",
+    T: "열·에너지 (열역학)",
+    E: "전기 (정전기·전기장·축전기)",
+    C: "직류회로 (저항·반도체)",
+    M: "자기 (자기장·전자기유도)",
+    W: "파동 (진행·굴절·간섭)",
+    S: "소리·빛 (도플러·간섭)",
+    O: "기하광학 (거울·렌즈·전반사)",
+    P: "현대물리 (상대성·양자·핵)",
+    X: "통합과학"
+  };
+  const WT_UNIT_ORDER_ = ["K", "T", "E", "C", "M", "W", "S", "O", "P", "X"];
+
+  // 문제은행 실제 대단원 코드(K, T, E, C, M, W, S, O, P)와 100% 일치
   const SCI_WT_CURRICULUM_ = {
     "STEP물리": [
-      { id: "w1", weekLabel: "1주차", topic: "운동의 기술 (속도·가속도·그래프)", unitCodes: ["K1"], keywords: ["속도", "가속도", "등가속도", "변위", "이동 거리", "그래프", "평균 속력", "직선 운동"], defaultMinEbs: 60 },
-      { id: "w2", weekLabel: "2주차", topic: "힘과 평형 (합력·작용반작용·돌림힘)", unitCodes: ["K1", "K2"], keywords: ["평형", "돌림힘", "무게중심", "합력", "작용", "반작용", "장력", "수직항력", "저울", "도르래", "자석", "정지", "힘의 합"], defaultMinEbs: 60, presetUrl: WT_WEEK2_PRESET_URL_, hwpxUrl: WT_WEEK2_HWPX_URL_, pdfUrl: WT_WEEK2_PDF_URL_ },
-      { id: "w3", weekLabel: "3주차", topic: "뉴턴 운동 법칙 (F=ma · 연결 물체)", unitCodes: ["K1"], keywords: ["뉴턴", "알짜힘", "가속도", "질량", "연결", "실", "도르래", "운동 법칙", "등가속도"], defaultMinEbs: 60 },
-      { id: "w4", weekLabel: "4주차", topic: "충격량과 운동량 보존", unitCodes: ["K1", "K2"], keywords: ["운동량", "충격량", "충돌", "보존", "반발", "평균 힘"], defaultMinEbs: 60 },
-      { id: "w5", weekLabel: "5주차", topic: "일과 역학적 에너지 보존", unitCodes: ["K1", "K2"], keywords: ["일", "운동 에너지", "퍼텐셜", "역학적 에너지", "탄성", "용수철", "빗면", "마찰"], defaultMinEbs: 60 },
-      { id: "w6", weekLabel: "6주차", topic: "열과 에너지 (열역학 제1법칙)", unitCodes: ["T"], keywords: ["열역학", "이상 기체", "등압", "등적", "등온", "단열", "내부 에너지", "열기관", "열효율"], defaultMinEbs: 60 },
-      { id: "w7", weekLabel: "7주차", topic: "전기력과 전기장 (점전하·정전기)", unitCodes: ["E"], keywords: ["전하", "전기력", "전기장", "쿨롱", "점전하", "정전기"], defaultMinEbs: 60 },
-      { id: "w8", weekLabel: "8주차", topic: "전류·저항·전기 회로 (반도체·다이오드)", unitCodes: ["E"], keywords: ["전류", "저항", "전압", "회로", "다이오드", "반도체", "p-n", "소비 전력", "트랜지스터"], defaultMinEbs: 60 },
-      { id: "w9", weekLabel: "9주차", topic: "전류의 자기작용 · 전자기 유도", unitCodes: ["M"], keywords: ["자기장", "전류", "도선", "솔레노이드", "전자기 유도", "렌츠", "유도 전류", "자석"], defaultMinEbs: 60 },
-      { id: "w10", weekLabel: "10주차", topic: "파동의 성질 · 굴절 · 간섭", unitCodes: ["W"], keywords: ["파동", "파장", "진동수", "굴절", "전반사", "간섭", "정상파", "전자기파", "소리"], defaultMinEbs: 60 },
-      { id: "w11", weekLabel: "11주차", topic: "빛과 렌즈 · 광전효과 · 물질파", unitCodes: ["O", "P"], keywords: ["렌즈", "빛", "광전", "광자", "스펙트럼", "이중성", "물질파", "회절"], defaultMinEbs: 60 },
-      { id: "w12", weekLabel: "12주차", topic: "특수 상대성 이론 · 핵반응", unitCodes: ["P"], keywords: ["상대성", "시간 팽창", "길이 수축", "질량 결손", "핵분열", "핵융합", "보어", "에너지 준위"], defaultMinEbs: 60 }
+      { id: "w1", weekLabel: "1주차", topic: "운동의 기술 (속도·가속도·그래프)", unitCodes: ["K"], keywords: ["속도", "가속도", "등가속", "변위", "이동 거리", "그래프", "직선 운동"], defaultMinEbs: 60 },
+      { id: "w2", weekLabel: "2주차", topic: "힘과 평형 (합력·작용반작용·돌림힘)", unitCodes: ["K"], keywords: ["평형", "돌림힘", "토크", "무게중심", "합력", "작용", "반작용", "장력", "수직항력", "저울", "도르래", "힘의"], defaultMinEbs: 60 },
+      { id: "w3", weekLabel: "3주차", topic: "뉴턴 운동 법칙 (F=ma · 연결 물체)", unitCodes: ["K"], keywords: ["뉴턴", "알짜힘", "가속도", "질량", "연결", "실", "도르래", "운동법칙"], defaultMinEbs: 60 },
+      { id: "w4", weekLabel: "4주차", topic: "충격량과 운동량 보존", unitCodes: ["K"], keywords: ["운동량", "충격량", "충돌", "보존", "반발"], defaultMinEbs: 60 },
+      { id: "w5", weekLabel: "5주차", topic: "일과 역학적 에너지 보존", unitCodes: ["K"], keywords: ["일", "운동 에너지", "퍼텐셜", "역학적 에너지", "탄성", "용수철", "빗면"], defaultMinEbs: 60 },
+      { id: "w6", weekLabel: "6주차", topic: "열과 에너지 (열역학 법칙)", unitCodes: ["T"], keywords: ["열역학", "이상 기체", "등압", "등적", "등온", "단열", "내부에너지", "열기관", "비열"], defaultMinEbs: 60 },
+      { id: "w7", weekLabel: "7주차", topic: "전기력과 전기장 (정전기·전위)", unitCodes: ["E"], keywords: ["전하", "전기력", "전기장", "쿨롱", "점전하", "정전기", "축전기"], defaultMinEbs: 60 },
+      { id: "w8", weekLabel: "8주차", topic: "전류·저항·전기 회로 (반도체·다이오드)", unitCodes: ["C", "E"], keywords: ["전류", "저항", "전압", "회로", "다이오드", "반도체", "옴", "소비전력"], defaultMinEbs: 60 },
+      { id: "w9", weekLabel: "9주차", topic: "전류의 자기작용 · 전자기 유도", unitCodes: ["M"], keywords: ["자기장", "전류", "도선", "솔레노이드", "전자기 유도", "렌츠", "유도"], defaultMinEbs: 60 },
+      { id: "w10", weekLabel: "10주차", topic: "파동의 성질 · 굴절 · 소리", unitCodes: ["W", "S"], keywords: ["파동", "파장", "진동수", "굴절", "전반사", "간섭", "정상파", "소리", "도플러"], defaultMinEbs: 60 },
+      { id: "w11", weekLabel: "11주차", topic: "빛과 렌즈 · 광전효과 · 물질파", unitCodes: ["O", "P"], keywords: ["렌즈", "거울", "빛", "광전", "스펙트럼", "물질파", "보어"], defaultMinEbs: 60 },
+      { id: "w12", weekLabel: "12주차", topic: "특수 상대성 이론 · 핵반응", unitCodes: ["P"], keywords: ["상대성", "시간", "길이", "질량 결손", "핵분열", "핵융합", "에너지 준위"], defaultMinEbs: 60 }
     ],
     "고등물리학(상)": [
-      { id: "h1", weekLabel: "1단원", topic: "힘과 운동 (속도·가속도·뉴턴 법칙)", unitCodes: ["K1"], keywords: ["속도", "가속도", "뉴턴", "힘", "평형", "연결"], defaultMinEbs: 50 },
-      { id: "h2", weekLabel: "2단원", topic: "운동량 보존 · 충격량", unitCodes: ["K1", "K2"], keywords: ["운동량", "충격량", "충돌"], defaultMinEbs: 50 },
-      { id: "h3", weekLabel: "3단원", topic: "역학적 에너지 보존 · 포물선·원운동", unitCodes: ["K1", "K2"], keywords: ["역학적 에너지", "포물선", "원운동", "단진동", "케플러", "돌림힘"], defaultMinEbs: 50 },
-      { id: "h4", weekLabel: "4단원", topic: "열역학 법칙과 열기관", unitCodes: ["T"], keywords: ["열역학", "기체", "열기관", "내부 에너지"], defaultMinEbs: 50 }
+      { id: "h1", weekLabel: "1단원", topic: "힘과 운동 (속도·가속도·평형·뉴턴)", unitCodes: ["K"], keywords: ["속도", "가속도", "뉴턴", "힘", "평형", "연결"], defaultMinEbs: 50 },
+      { id: "h2", weekLabel: "2단원", topic: "운동량 보존 · 충격량 · 에너지", unitCodes: ["K"], keywords: ["운동량", "충격량", "충돌", "역학적 에너지", "돌림힘"], defaultMinEbs: 50 },
+      { id: "h3", weekLabel: "3단원", topic: "열역학 법칙과 열기관", unitCodes: ["T"], keywords: ["열역학", "기체", "열기관", "내부에너지"], defaultMinEbs: 50 }
     ],
     "고등물리학(하)": [
-      { id: "l1", weekLabel: "1단원", topic: "전기력·전기장·축전기·회로", unitCodes: ["E"], keywords: ["전기력", "전기장", "전하", "저항", "축전기", "다이오드"], defaultMinEbs: 50 },
-      { id: "l2", weekLabel: "2단원", topic: "자기장·전자기 유도·로런츠 힘", unitCodes: ["M"], keywords: ["자기장", "유도", "전류", "도선", "자석"], defaultMinEbs: 50 },
-      { id: "l3", weekLabel: "3단원", topic: "파동·굴절·간섭·도플러·렌즈", unitCodes: ["W", "O"], keywords: ["파동", "굴절", "간섭", "전반사", "도플러", "렌즈"], defaultMinEbs: 50 },
+      { id: "l1", weekLabel: "1단원", topic: "전기·회로 (전기력·축전기·반도체)", unitCodes: ["E", "C"], keywords: ["전기력", "전기장", "전하", "저항", "축전기", "다이오드"], defaultMinEbs: 50 },
+      { id: "l2", weekLabel: "2단원", topic: "자기장·전자기 유도", unitCodes: ["M"], keywords: ["자기장", "유도", "전류", "도선", "자석"], defaultMinEbs: 50 },
+      { id: "l3", weekLabel: "3단원", topic: "파동·소리·기하광학", unitCodes: ["W", "S", "O"], keywords: ["파동", "굴절", "간섭", "전반사", "도플러", "렌즈", "거울"], defaultMinEbs: 50 },
       { id: "l4", weekLabel: "4단원", topic: "상대성 이론·양자·핵물리", unitCodes: ["P"], keywords: ["상대성", "광전", "스펙트럼", "핵", "물질파"], defaultMinEbs: 50 }
     ],
     "물리FT": [
-      { id: "f1", weekLabel: "역학", topic: "힘과 평형 · 돌림힘 · 역학 종합", unitCodes: ["K1", "K2"], keywords: ["평형", "돌림힘", "가속도", "에너지", "충돌"], defaultMinEbs: 40 },
-      { id: "f2", weekLabel: "열·전자기", topic: "열역학 · 전기장 · 전자기 유도", unitCodes: ["T", "E", "M"], keywords: ["열역학", "전하", "전기력", "자기장", "유도"], defaultMinEbs: 40 },
-      { id: "f3", weekLabel: "파동·현대", topic: "파동 · 광학 · 현대물리 종합", unitCodes: ["W", "O", "P"], keywords: ["파동", "굴절", "간섭", "광전", "상대성"], defaultMinEbs: 40 }
+      { id: "f1", weekLabel: "역학", topic: "힘과 평형 · 돌림힘 · 역학 종합", unitCodes: ["K"], keywords: ["평형", "돌림힘", "가속도", "에너지", "충돌"], defaultMinEbs: 40 },
+      { id: "f2", weekLabel: "열·전자기", topic: "열역학 · 전기 · 회로 · 자기", unitCodes: ["T", "E", "C", "M"], keywords: ["열역학", "전하", "전기력", "회로", "자기장", "유도"], defaultMinEbs: 40 },
+      { id: "f3", weekLabel: "파동·광학·현대", topic: "파동 · 기하광학 · 현대물리 종합", unitCodes: ["W", "S", "O", "P"], keywords: ["파동", "굴절", "간섭", "렌즈", "광전", "상대성"], defaultMinEbs: 40 }
     ]
   };
 
   const wtState = {
     inited: false,
+    pickMode: "type", // "type" | "curr"
+    selectedTypes: [], // empty => all types in unit
+    showAllTypes: false,
     picked: [],
     pool: [],
     shuffleOffset: 0,
@@ -4015,6 +4203,181 @@
     return (typeof tbEsc_ === "function")
       ? tbEsc_(s)
       : String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function wtXmlEsc_(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+
+  function wtGetItemTypeInfo_(it) {
+    if (typeof tbCanonicalTypeForItem_ === "function") return tbCanonicalTypeForItem_(it);
+    return {
+      code: (it && (it.typeCode || ("T_" + (it.problemType || "일반")))) || "GEN",
+      name: (it && it.problemType) || "일반"
+    };
+  }
+
+  function wtGetCountSpec_() {
+    const val = (document.getElementById("wtCountSel") && document.getElementById("wtCountSel").value) || "9_90";
+    const parts = val.split("_");
+    const count = parseInt(parts[0], 10) || 9;
+    const testPts = parseInt(parts[1], 10) || 90;
+    return { count: count, testPts: testPts };
+  }
+
+  function wtMatchesBankSource_(it, srcScope) {
+    if (!it) return false;
+    if (!srcScope || srcScope === "ALL") return true;
+    const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
+    if (srcScope === "ALL_EXAM") return grp === "KICE" || grp === "HAKPYEONG";
+    if (srcScope === "KICE" || srcScope === "HAKPYEONG" || srcScope === "SSHS" || srcScope === "CONCEPT" || srcScope === "DRILL" || srcScope === "BUILTIN") {
+      return grp === srcScope;
+    }
+    if (srcScope.indexOf("BOOK::") === 0) {
+      const book = srcScope.slice(6);
+      return Boolean(it.isCustom && (it.sourceBook || "시중교재").trim() === book);
+    }
+    return true;
+  }
+
+  function wtPopulateSourceScope_(preferValue) {
+    const sel = document.getElementById("wtSourceScopeSel");
+    if (!sel) return;
+    const items = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
+    const prev = preferValue || sel.value || "ALL";
+    const cnt = { ALL: items.length, ALL_EXAM: 0, KICE: 0, HAKPYEONG: 0, SSHS: 0, CONCEPT: 0, DRILL: 0, BUILTIN: 0 };
+    const bookCounts = {};
+    items.forEach(function(it) {
+      const g = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
+      if (g === "KICE" || g === "HAKPYEONG") cnt.ALL_EXAM++;
+      if (cnt[g] !== undefined) cnt[g]++;
+      if (it.isCustom) {
+        const bn = String(it.sourceBook || "시중교재").trim();
+        bookCounts[bn] = (bookCounts[bn] || 0) + 1;
+      }
+    });
+    let html =
+      '<option value="ALL">전체 문제은행 (' + cnt.ALL.toLocaleString() + ')</option>' +
+      '<option value="ALL_EXAM">수능·모평 + 학평 (' + cnt.ALL_EXAM.toLocaleString() + ')</option>' +
+      '<option value="KICE">📝 평가원 수능·모평 (' + cnt.KICE.toLocaleString() + ')</option>' +
+      '<option value="HAKPYEONG">📋 교육청 학평 (' + cnt.HAKPYEONG.toLocaleString() + ')</option>';
+    if (cnt.SSHS > 0) html += '<option value="SSHS">🏫 서울과고 내신 (' + cnt.SSHS.toLocaleString() + ')</option>';
+    if (cnt.CONCEPT > 0) html += '<option value="CONCEPT">⚡ 개념·증명 (' + cnt.CONCEPT.toLocaleString() + ')</option>';
+    if (cnt.DRILL > 0) html += '<option value="DRILL">✏️ 개념연습 (' + cnt.DRILL.toLocaleString() + ')</option>';
+    if (cnt.BUILTIN > 0) html += '<option value="BUILTIN">🏛 창의물리 (' + cnt.BUILTIN.toLocaleString() + ')</option>';
+    Object.keys(bookCounts).sort().forEach(function(bn) {
+      html += '<option value="BOOK::' + wtEsc_(bn) + '">📘 ' + wtEsc_(bn) + ' (' + bookCounts[bn] + ')</option>';
+    });
+    sel.innerHTML = html;
+    sel.value = Array.from(sel.options).some(function(o) { return o.value === prev; }) ? prev : "ALL";
+  }
+
+  function wtPopulateUnitSel_(preferUnit) {
+    const sel = document.getElementById("wtUnitSel");
+    if (!sel) return;
+    const src = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
+    const items = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
+    const prev = preferUnit || sel.value || "K";
+    const counts = {};
+    let totalInSrc = 0;
+    items.forEach(function(it) {
+      if (!wtMatchesBankSource_(it, src)) return;
+      totalInSrc++;
+      const u = it.unitCode || "E";
+      counts[u] = (counts[u] || 0) + 1;
+    });
+    let html = '<option value="ALL">전 범위 대단원 (' + totalInSrc.toLocaleString() + ')</option>';
+    WT_UNIT_ORDER_.forEach(function(code) {
+      if (!(counts[code] > 0)) return;
+      html += '<option value="' + code + '">' + wtEsc_(WT_UNIT_LABELS_[code] || code) + ' (' + counts[code].toLocaleString() + ')</option>';
+    });
+    Object.keys(counts).forEach(function(code) {
+      if (WT_UNIT_ORDER_.indexOf(code) >= 0) return;
+      html += '<option value="' + wtEsc_(code) + '">' + wtEsc_(code) + ' (' + counts[code] + ')</option>';
+    });
+    sel.innerHTML = html;
+    if (Array.from(sel.options).some(function(o) { return o.value === prev; })) sel.value = prev;
+    else if (counts.K > 0) sel.value = "K";
+    else sel.value = "ALL";
+  }
+
+  function wtRenderTypeChips_() {
+    const box = document.getElementById("wtTypeChipsBox");
+    const cntLbl = document.getElementById("wtSelectedTypeCount");
+    if (!box) return;
+    const src = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
+    const unit = (document.getElementById("wtUnitSel") && document.getElementById("wtUnitSel").value) || "K";
+    const items = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
+
+    const scoped = items.filter(function(it) {
+      if (!wtMatchesBankSource_(it, src)) return false;
+      if (unit !== "ALL" && (it.unitCode || "E") !== unit) return false;
+      return true;
+    });
+    const mapCnt = {};
+    const mapName = {};
+    scoped.forEach(function(it) {
+      const ti = wtGetItemTypeInfo_(it);
+      mapCnt[ti.code] = (mapCnt[ti.code] || 0) + 1;
+      if (!mapName[ti.code]) mapName[ti.code] = ti.name;
+    });
+
+    wtState.selectedTypes = (wtState.selectedTypes || []).filter(function(tc) { return mapCnt[tc] > 0; });
+    const sortedCodes = Object.keys(mapCnt).sort(function(a, b) {
+      const selA = wtState.selectedTypes.indexOf(a) >= 0 ? 1 : 0;
+      const selB = wtState.selectedTypes.indexOf(b) >= 0 ? 1 : 0;
+      if (selB !== selA) return selB - selA;
+      return (mapCnt[b] - mapCnt[a]) || String(mapName[a]).localeCompare(String(mapName[b]), "ko");
+    });
+
+    const MAX_SHOWN = 16;
+    const shown = wtState.showAllTypes ? sortedCodes : sortedCodes.slice(0, MAX_SHOWN);
+    const remain = Math.max(0, sortedCodes.length - shown.length);
+
+    let html = '<button type="button" class="wt-type-chip ' + (wtState.selectedTypes.length === 0 ? "active" : "") + '" onclick="wtAutoClearTypeChips_()">전체 유형 <span class="cnt">' + scoped.length + '</span></button>';
+    shown.forEach(function(tc) {
+      const isAct = wtState.selectedTypes.indexOf(tc) >= 0;
+      const safeTc = tc.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      html += '<button type="button" class="wt-type-chip ' + (isAct ? "active" : "") + '" onclick="wtAutoToggleTypeChip_(\'' + safeTc + '\')">' +
+        wtEsc_(mapName[tc]) + ' <span class="cnt">' + mapCnt[tc] + '</span></button>';
+    });
+    if (remain > 0) {
+      html += '<button type="button" class="wt-type-chip" style="color:#1d4ed8;border-style:dashed;" onclick="wtAutoToggleMoreTypes_(true)">+ ' + remain + '개 더보기</button>';
+    } else if (wtState.showAllTypes && sortedCodes.length > MAX_SHOWN) {
+      html += '<button type="button" class="wt-type-chip" style="color:#475569;border-style:dashed;" onclick="wtAutoToggleMoreTypes_(false)">▲ 접기</button>';
+    }
+    box.innerHTML = html;
+
+    if (cntLbl) {
+      if (wtState.selectedTypes.length === 0) {
+        cntLbl.textContent = "(전체 유형에서 골고루 선별)";
+      } else {
+        const names = wtState.selectedTypes.slice(0, 3).map(function(tc) { return mapName[tc] || tc; });
+        cntLbl.textContent = "(" + wtState.selectedTypes.length + "개 유형 선택: " + names.join(", ") + (wtState.selectedTypes.length > 3 ? " 외" : "") + ")";
+      }
+    }
+  }
+
+  function wtSyncSubTitleFromSelection_() {
+    const subInp = document.getElementById("wtExamSubInp");
+    if (!subInp) return;
+    if (wtState.pickMode === "curr") {
+      const info = wtGetCurWeekObj_();
+      if (info && info.week) subInp.value = info.week.weekLabel + " · " + info.week.topic.split("(")[0].trim();
+      return;
+    }
+    const unit = (document.getElementById("wtUnitSel") && document.getElementById("wtUnitSel").value) || "K";
+    const uName = unit === "ALL" ? "물리학 종합" : (WT_UNIT_LABELS_[unit] || unit).split("(")[0].trim();
+    if (wtState.selectedTypes.length > 0 && wtState.picked.length > 0) {
+      const names = [];
+      wtState.picked.forEach(function(it) {
+        const nm = wtGetItemTypeInfo_(it).name;
+        if (nm && names.indexOf(nm) < 0) names.push(nm);
+      });
+      subInp.value = uName + " · " + names.slice(0, 2).join(" / ") + (names.length > 2 ? " 등" : "");
+    } else {
+      subInp.value = uName + " 핵심 유형 점검";
+    }
   }
 
   function wtGetCurWeekObj_() {
@@ -4035,18 +4398,8 @@
     sel.innerHTML = list.map(function(w) {
       return '<option value="' + wtEsc_(w.id) + '">' + wtEsc_(w.weekLabel + " · " + w.topic) + '</option>';
     }).join("");
-    if (preferId && list.some(function(w) { return w.id === preferId; })) {
-      sel.value = preferId;
-    } else if (course === "STEP물리") {
-      sel.value = "w2";
-    }
-    const info = wtGetCurWeekObj_();
-    const minSel = document.getElementById("wtMinEbsSel");
-    if (minSel && info.week && typeof info.week.defaultMinEbs === "number") {
-      minSel.value = String(info.week.defaultMinEbs);
-    }
-    const hint = document.getElementById("wtTopicHintPill");
-    if (hint && info.week) hint.textContent = info.course + " " + info.week.weekLabel;
+    if (preferId && list.some(function(w) { return w.id === preferId; })) sel.value = preferId;
+    else if (course === "STEP물리") sel.value = "w2";
   }
 
   function wtSyncBridgePill_() {
@@ -4069,15 +4422,14 @@
         if (it.correctRate >= 60) ge60++;
       }
     });
-    el.textContent = matched > 0
-      ? ("📊 EBS 정답률 " + matched.toLocaleString() + "문항 연동 (60%↑ " + ge60.toLocaleString() + "문항)")
-      : "📊 공식 기출 아카이브 로딩 중...";
+    el.textContent = "📊 총 " + items.length.toLocaleString() + "문항 연동" +
+      (matched > 0 ? (" · EBS 정답률 " + matched.toLocaleString() + "문항 (60%↑ " + ge60.toLocaleString() + ")") : "");
   }
 
-  function wtScoreCandidate_(it, weekObj, minEbs) {
+  function wtScoreCandidateForCurr_(it, weekObj, minEbs) {
     let score = 0;
     const uCodes = (weekObj && weekObj.unitCodes) || [];
-    if (uCodes.indexOf(it.unitCode || "") >= 0) score += 36;
+    if (uCodes.indexOf(it.unitCode || "") >= 0) score += 38;
     const hay = [it.title, it.majorCat, it.problemType, it.inquiryType, it.searchText, it.context, it.eraYear].join(" ").toLowerCase();
     const kws = (weekObj && weekObj.keywords) || [];
     let kwHits = 0;
@@ -4085,20 +4437,14 @@
       if (kw && hay.indexOf(kw.toLowerCase()) >= 0) kwHits++;
     });
     score += Math.min(kwHits, 5) * 18;
-    const yr = Number(it.examYear || 0);
-    if (yr >= 2021) score += 8;
-    else if (yr >= 2018) score += 4;
+    if (it.diagramImg || it.diagramSvg) score += 6;
     const rate = Number(it.correctRate);
-    if (isFinite(rate)) {
-      if (rate >= minEbs && rate <= Math.min(96, minEbs + 32)) score += 7;
-      else if (rate >= minEbs) score += 4;
-    }
-    if (it.diagramImg || it.diagramSvg) score += 5;
+    if (isFinite(rate) && rate >= minEbs) score += 6;
     if (kwHits === 0 && uCodes.indexOf(it.unitCode || "") < 0) score -= 50;
-    return { score: score, kwHits: kwHits };
+    return score;
   }
 
-  function wtAutoPickSources_(keepOffset) {
+  function wtAutoPickSources_(keepOffset, skipSubSync) {
     wtUpdateBankEbsBadge_();
     if (!keepOffset) wtState.shuffleOffset = 0;
     const listEl = document.getElementById("wtPickedList");
@@ -4108,65 +4454,113 @@
       if (listEl) listEl.innerHTML = '<div style="grid-column:1/-1; padding:26px; text-align:center; color:#64748b;">문제은행 데이터를 불러오는 중입니다...</div>';
       return;
     }
-    const info = wtGetCurWeekObj_();
-    const scope = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL_EXAM";
-    const minEbs = Number((document.getElementById("wtMinEbsSel") && document.getElementById("wtMinEbsSel").value) || 60);
-    const targetCount = Number((document.getElementById("wtCountSel") && document.getElementById("wtCountSel").value) || 10);
 
-    const hint = document.getElementById("wtTopicHintPill");
-    if (hint && info.week) hint.textContent = info.course + " " + info.week.weekLabel;
-
-    const candidates = [];
-    (tbBankData.items || []).forEach(function(it) {
-      const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : "";
-      if (scope === "KICE" && grp !== "KICE") return;
-      if (scope === "HAKPYEONG" && grp !== "HAKPYEONG") return;
-      if (scope === "ALL_EXAM" && grp !== "KICE" && grp !== "HAKPYEONG") return;
-      const rate = Number(it.correctRate);
-      if (minEbs > 0 && (!isFinite(rate) || rate < minEbs)) return;
-      const sc = wtScoreCandidate_(it, info.week, minEbs);
-      if (sc.score > 0) {
-        candidates.push({ item: it, score: sc.score, kwHits: sc.kwHits });
-      }
-    });
-
-    candidates.sort(function(a, b) {
-      if (b.score !== a.score) return b.score - a.score;
-      return (Number(b.item.examYear || 0) - Number(a.item.examYear || 0)) || ((b.item.correctRate || 0) - (a.item.correctRate || 0));
-    });
-
-    wtState.pool = candidates.map(function(c) { return c.item; });
-
-    // 다양한 시험 회차에서 고르게 선별 (같은 시험 최대 2문항)
+    const cntSpec = wtGetCountSpec_();
+    const targetCount = cntSpec.count;
+    const items = tbBankData.items || [];
     const picked = [];
-    const seenPaper = {};
-    const startIdx = wtState.pool.length > targetCount
-      ? (wtState.shuffleOffset % Math.max(1, wtState.pool.length - targetCount))
-      : 0;
-    const rotated = wtState.pool.slice(startIdx).concat(wtState.pool.slice(0, startIdx));
-    for (let i = 0; i < rotated.length && picked.length < targetCount; i++) {
-      const it = rotated[i];
-      const paperKey = String(it.eraYear || it.examYear || "").slice(0, 14);
-      if ((seenPaper[paperKey] || 0) >= 2 && rotated.length > targetCount * 2) continue;
-      seenPaper[paperKey] = (seenPaper[paperKey] || 0) + 1;
-      picked.push(it);
-    }
-    if (picked.length < targetCount) {
-      for (let j = 0; j < rotated.length && picked.length < targetCount; j++) {
-        if (picked.indexOf(rotated[j]) < 0) picked.push(rotated[j]);
+    let poolItems = [];
+
+    if (wtState.pickMode === "curr") {
+      const info = wtGetCurWeekObj_();
+      const scope = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
+      const minEbs = Number((document.getElementById("wtMinEbsSel") && document.getElementById("wtMinEbsSel").value) || 60);
+      const strictEbsOnly = (scope === "ALL_EXAM" || scope === "KICE" || scope === "HAKPYEONG");
+      const scored = [];
+      items.forEach(function(it) {
+        if (!wtMatchesBankSource_(it, scope)) return;
+        const rate = Number(it.correctRate);
+        if (minEbs > 0) {
+          if (isFinite(rate)) { if (rate < minEbs) return; }
+          else if (strictEbsOnly) return;
+        }
+        const sc = wtScoreCandidateForCurr_(it, info.week, minEbs);
+        if (sc > 0) scored.push({ item: it, sc: sc });
+      });
+      scored.sort(function(a, b) {
+        if (b.sc !== a.sc) return b.sc - a.sc;
+        return (Number(b.item.examYear || 0) - Number(a.item.examYear || 0));
+      });
+      poolItems = scored.map(function(x) { return x.item; });
+      const off = poolItems.length > targetCount ? (wtState.shuffleOffset % Math.max(1, poolItems.length - targetCount)) : 0;
+      const rot = poolItems.slice(off).concat(poolItems.slice(0, off));
+      for (let i = 0; i < rot.length && picked.length < targetCount; i++) picked.push(rot[i]);
+    } else {
+      // 모드 A: 문제은행 유형별 균형 라운드-로빈 자동선택
+      const scope = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
+      const unit = (document.getElementById("wtUnitSel") && document.getElementById("wtUnitSel").value) || "K";
+      const diff = (document.getElementById("wtDiffSel") && document.getElementById("wtDiffSel").value) || "all";
+      const minEbs = Number((document.getElementById("wtMinEbsSel") && document.getElementById("wtMinEbsSel").value) || 0);
+      const strictEbsOnly = (scope === "ALL_EXAM" || scope === "KICE" || scope === "HAKPYEONG");
+      const selTypes = wtState.selectedTypes || [];
+
+      poolItems = items.filter(function(it) {
+        if (!wtMatchesBankSource_(it, scope)) return false;
+        if (unit !== "ALL" && (it.unitCode || "E") !== unit) return false;
+        if (diff !== "all" && String(it.difficulty || "2") !== diff) return false;
+        if (minEbs > 0) {
+          const rate = Number(it.correctRate);
+          if (isFinite(rate)) { if (rate < minEbs) return false; }
+          else if (strictEbsOnly) return false;
+        }
+        if (selTypes.length > 0) {
+          const tc = wtGetItemTypeInfo_(it).code;
+          if (selTypes.indexOf(tc) < 0) return false;
+        }
+        return true;
+      });
+
+      // 유형별 버킷으로 묶어 균형 라운드-로빈 추출
+      const buckets = {};
+      poolItems.forEach(function(it) {
+        const tc = wtGetItemTypeInfo_(it).code;
+        if (!buckets[tc]) buckets[tc] = [];
+        buckets[tc].push(it);
+      });
+      const bucketKeys = selTypes.length > 0
+        ? selTypes.filter(function(tc) { return buckets[tc] && buckets[tc].length > 0; })
+        : Object.keys(buckets).sort(function(a, b) { return buckets[b].length - buckets[a].length; });
+
+      bucketKeys.forEach(function(k) {
+        buckets[k].sort(function(a, b) {
+          const aHasImg = (a.diagramImg || a.diagramSvg) ? 1 : 0;
+          const bHasImg = (b.diagramImg || b.diagramSvg) ? 1 : 0;
+          if (bHasImg !== aHasImg) return bHasImg - aHasImg;
+          return (Number(b.examYear || 0) - Number(a.examYear || 0)) || String(a.id).localeCompare(String(b.id));
+        });
+        const arr = buckets[k];
+        if (arr.length > 1 && wtState.shuffleOffset > 0) {
+          const rotBy = wtState.shuffleOffset % arr.length;
+          buckets[k] = arr.slice(rotBy).concat(arr.slice(0, rotBy));
+        }
+      });
+
+      const cursors = {};
+      bucketKeys.forEach(function(k) { cursors[k] = 0; });
+      while (picked.length < targetCount && bucketKeys.length > 0) {
+        let progressed = false;
+        for (let b = 0; b < bucketKeys.length && picked.length < targetCount; b++) {
+          const key = bucketKeys[b];
+          const arr = buckets[key];
+          if (cursors[key] < arr.length) {
+            picked.push(arr[cursors[key]++]);
+            progressed = true;
+          }
+        }
+        if (!progressed) break;
       }
     }
+
+    wtState.pool = poolItems;
     wtState.picked = picked;
 
-    if (poolEl) {
-      poolEl.textContent = "적합 후보 " + wtState.pool.length.toLocaleString() + "문항 중 상위 선별";
-    }
+    if (poolEl) poolEl.textContent = "조건 적합 " + poolItems.length.toLocaleString() + "문항 중 유형 균형 선별";
     if (sumEl) {
-      const avgRate = picked.length
-        ? (picked.reduce(function(acc, x) { return acc + (Number(x.correctRate) || 0); }, 0) / picked.length).toFixed(1)
-        : "0.0";
-      sumEl.textContent = "(" + picked.length + "문항 · 평균 EBS " + avgRate + "%)";
+      const rates = picked.map(function(x) { return Number(x.correctRate); }).filter(function(v) { return isFinite(v) && v > 0; });
+      const avgStr = rates.length ? (" · 평균 EBS " + (rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1) + "%") : "";
+      sumEl.textContent = "(" + picked.length + "문항 · 테스트 " + cntSpec.testPts + "점" + avgStr + ")";
     }
+    if (!skipSubSync) wtSyncSubTitleFromSelection_();
     wtRenderPickedList_();
   }
 
@@ -4174,52 +4568,94 @@
     const listEl = document.getElementById("wtPickedList");
     if (!listEl) return;
     if (!wtState.picked.length) {
-      listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#64748b; font-size:12.2px;">조건에 맞는 수능·학평 기출이 없습니다. 최소 EBS 정답률을 낮추거나 출처 범위를 넓혀 보세요.</div>';
+      listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#64748b; font-size:12.2px;">선택한 출처·대단원·유형 조건에 맞는 문항이 없습니다. 난이도 또는 EBS 필터를 완화해 주세요.</div>';
       return;
     }
     listEl.innerHTML = wtState.picked.map(function(it, idx) {
-      const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : "";
-      const srcTag = grp === "KICE"
-        ? '<span class="tb-kice-badge" style="font-size:10px; padding:1px 6px;">📝 평가원</span>'
-        : '<span class="tb-hak-badge" style="font-size:10px; padding:1px 6px;">📋 학평</span>';
+      const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
+      const srcTag = grp === "KICE" ? '<span class="tb-kice-badge" style="font-size:10px;padding:1px 6px;">📝 평가원</span>'
+        : (grp === "HAKPYEONG" ? '<span class="tb-hak-badge" style="font-size:10px;padding:1px 6px;">📋 학평</span>'
+        : (grp === "SSHS" ? '<span class="tb-sshs-badge" style="font-size:10px;padding:1px 6px;">🏫 서울과고</span>'
+        : (grp === "CONCEPT" ? '<span class="tb-concept-badge" style="font-size:10px;padding:1px 6px;">⚡ 개념증명</span>'
+        : (grp === "DRILL" ? '<span class="tb-drill-badge" style="font-size:10px;padding:1px 6px;">✏️ 개념연습</span>'
+        : (it.isCustom ? '<span class="tb-custom-badge" style="font-size:10px;padding:1px 6px;">📘 ' + wtEsc_((it.sourceBook || "교재").slice(0, 12)) + '</span>'
+        : '<span class="tb-era-pill" style="font-size:10px;padding:1px 6px;">🏛 창의물리</span>')))));
       const ebsTag = (typeof tbBuildEbsRateBadge_ === "function") ? tbBuildEbsRateBadge_(it) : "";
+      const typeName = wtGetItemTypeInfo_(it).name;
       return '<div class="wt-src-card">' +
         '<div class="wt-src-card-top">' +
           '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
             '<span class="wt-src-num">' + (idx + 1) + '</span>' + srcTag + ebsTag +
           '</div>' +
           '<div style="display:flex; gap:4px;">' +
-            '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="다른 기출 문항으로 교체">🔄</button>' +
+            '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="같은 조건의 다른 문항으로 교체">🔄</button>' +
             '<button type="button" class="wt-mini-btn" style="color:#dc2626;" onclick="wtAutoRemoveSource_(' + idx + ')" title="제외">✕</button>' +
           '</div>' +
         '</div>' +
         '<div class="wt-src-title">' + wtEsc_(it.title || it.id) + '</div>' +
         '<div class="wt-src-foot">' +
-          '<span style="font-size:10.5px; color:#64748b; font-weight:700;">' + wtEsc_(it.eraYear || "") + ' · ' + wtEsc_(it.majorCat || "") + '</span>' +
-          '<span style="font-size:10px; color:#94a3b8; font-family:monospace;">' + wtEsc_(it.id) + '</span>' +
+          '<span style="font-size:10.5px; color:#1d4ed8; font-weight:800;">' + wtEsc_(typeName) + '</span>' +
+          '<span style="font-size:10px; color:#64748b; font-weight:700;">' + wtEsc_(it.eraYear || it.course || it.id) + '</span>' +
         '</div>' +
       '</div>';
     }).join("");
+  }
+
+  function wtAutoSetPickMode_(mode) {
+    wtState.pickMode = (mode === "curr") ? "curr" : "type";
+    const b1 = document.getElementById("wtPickModeTypeBtn");
+    const b2 = document.getElementById("wtPickModeCurrBtn");
+    const p1 = document.getElementById("wtTypeModePane");
+    const p2 = document.getElementById("wtCurrModePane");
+    if (b1) b1.classList.toggle("active", wtState.pickMode === "type");
+    if (b2) b2.classList.toggle("active", wtState.pickMode === "curr");
+    if (p1) p1.style.display = wtState.pickMode === "type" ? "flex" : "none";
+    if (p2) p2.style.display = wtState.pickMode === "curr" ? "flex" : "none";
+    wtAutoPickSources_();
+  }
+
+  function wtAutoOnSourceChange_() {
+    wtState.selectedTypes = [];
+    wtPopulateUnitSel_();
+    wtRenderTypeChips_();
+    wtAutoPickSources_();
+  }
+  function wtAutoOnUnitChange_() {
+    wtState.selectedTypes = [];
+    wtRenderTypeChips_();
+    wtAutoPickSources_();
+  }
+  function wtAutoToggleTypeChip_(tc) {
+    const i = wtState.selectedTypes.indexOf(tc);
+    if (i >= 0) wtState.selectedTypes.splice(i, 1);
+    else wtState.selectedTypes.push(tc);
+    wtRenderTypeChips_();
+    wtAutoPickSources_();
+  }
+  function wtAutoClearTypeChips_() {
+    wtState.selectedTypes = [];
+    wtRenderTypeChips_();
+    wtAutoPickSources_();
+  }
+  function wtAutoToggleMoreTypes_(expand) {
+    wtState.showAllTypes = Boolean(expand);
+    wtRenderTypeChips_();
   }
 
   function wtAutoSwapSource_(idx) {
     if (!wtState.pool.length || idx < 0 || idx >= wtState.picked.length) return;
     const usedIds = {};
     wtState.picked.forEach(function(x) { usedIds[x.id] = true; });
-    const alt = wtState.pool.find(function(x) { return !usedIds[x.id]; });
+    const curType = wtGetItemTypeInfo_(wtState.picked[idx]).code;
+    const alt = wtState.pool.find(function(x) { return !usedIds[x.id] && wtGetItemTypeInfo_(x).code === curType; }) ||
+      wtState.pool.find(function(x) { return !usedIds[x.id]; });
     if (!alt) {
       if (typeof tbShowToast_ === "function") tbShowToast_("교체할 추가 후보 문항이 없습니다.");
       return;
     }
     wtState.picked[idx] = alt;
-    // 후보 풀 맨 뒤로 이동해 순환 교체 가능
     wtState.pool = wtState.pool.filter(function(x) { return x.id !== alt.id; }).concat([alt]);
     wtRenderPickedList_();
-    const sumEl = document.getElementById("wtPickedSummary");
-    if (sumEl && wtState.picked.length) {
-      const avg = (wtState.picked.reduce(function(a, x) { return a + (Number(x.correctRate) || 0); }, 0) / wtState.picked.length).toFixed(1);
-      sumEl.textContent = "(" + wtState.picked.length + "문항 · 평균 EBS " + avg + "%)";
-    }
   }
 
   function wtAutoRemoveSource_(idx) {
@@ -4229,17 +4665,16 @@
   }
 
   function wtAutoShuffleSources_() {
-    wtState.shuffleOffset += 4;
+    wtState.shuffleOffset += 3;
     wtAutoPickSources_(true);
   }
 
-  // ===== 고양이 필수 미니 SVG 폴백 (AI 응답에서 SVG 누락 시 안전 보강) =====
   function wtBuildFallbackCatSvg_(labelText) {
-    const safeTxt = wtEsc_(String(labelText || "고양이 물리 실험").slice(0, 26));
+    const safeTxt = wtEsc_(String(labelText || "고양이 물리 탐구").slice(0, 26));
     return '<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:290px;height:auto;">' +
       '<rect width="300" height="120" fill="#ffffff" rx="8" stroke="#e2e8f0"/>' +
       '<line x1="20" y1="98" x2="280" y2="98" stroke="#1e293b" stroke-width="2"/>' +
-      '<g transform="translate(88,68)">' +
+      '<g transform="translate(86,68)">' +
         '<ellipse cx="0" cy="14" rx="16" ry="13" fill="#fff7ed" stroke="#1e293b" stroke-width="1.6"/>' +
         '<polygon points="-13,-4 -15,-18 -4,-10" fill="#fff7ed" stroke="#1e293b" stroke-width="1.5"/>' +
         '<polygon points="13,-4 15,-18 4,-10" fill="#fff7ed" stroke="#1e293b" stroke-width="1.5"/>' +
@@ -4248,13 +4683,13 @@
         '<polygon points="-2,2 2,2 0,4.5" fill="#fb7185"/>' +
       '</g>' +
       '<text x="192" y="64" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">' + safeTxt + '</text>' +
-      '<text x="192" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">🐱 STEP물리 탐구 상황</text>' +
+      '<text x="192" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">🐱 STEP물리 탐구</text>' +
     '</svg>';
   }
 
-  // ===== AI 브릿지 자동 변형 프롬프트 생성 =====
-  function wtBuildVariationPrompt_(batchItems, startNo, totalCount, ptsEach) {
-    const info = wtGetCurWeekObj_();
+  function wtBuildVariationPrompt_(batchItems, startNo, totalCount, testPtsTotal, ptsArr) {
+    const examTitle = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
+    const examSub = (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트";
     const fmt = (document.getElementById("wtFormatSel") && document.getElementById("wtFormatSel").value) || "OX_SHORT";
     const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
     const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
@@ -4262,69 +4697,70 @@
     const fmtRule = fmt === "SHORT_ONLY"
       ? "모든 문항을 단답형(short 또는 short_multi)으로만 작성하라. 객관식 5지선다 절대 금지."
       : (fmt === "OX_HEAVY"
-        ? "문항의 약 50~60%를 5개 소문항 OX형(kind='ox', 각 2점), 나머지를 단답형(kind='short' 또는 'short_multi')으로 작성하라. 객관식 5지선다 절대 금지."
-        : "STEP물리 WT 표준 양식에 맞춰 약 30%는 5개 소문항 OX형(kind='ox', 각 2점), 약 50%는 단답형(kind='short'), 약 20%는 2소문항 단답형(kind='short_multi', 각 5점)으로 섞어 작성하라. 객관식 5지선다 절대 금지.");
+        ? "문항의 약 50~60%를 5개 소문항 OX형(kind='ox'), 나머지를 단답형(kind='short' 또는 'short_multi')으로 작성하라. 객관식 금지."
+        : (fmt === "KEEP_ORIG"
+          ? "원천 문항의 핵심 물리 논리를 살리되, 단답형·OX·소문항 서술 중 가장 적합한 형식으로 깔끔하게 수치와 상황을 변형하라."
+          : "CMS STEP물리 WT 표준 양식에 맞춰 약 30%는 5개 소문항 OX형(kind='ox'), 약 50%는 단답형(kind='short'), 약 20%는 2소문항 단답형(kind='short_multi')으로 섞어 작성하라."));
 
     const catRule = catReq
-      ? [
-          "★ [절대 필수 규칙 — 고양이(🐱) 100% 등장]:",
-          "1) 모든 문항의 상황·발문·등장인물에 반드시 귀여운 고양이(예: 고양이 나비, 치즈, 모찌, 루나, 코코, 보리, 콩이, 호두, 미미, 대장이 등)가 등장해야 한다.",
-          "2) 모든 문항의 `svg` 도해 안에도 반드시 뾰족한 귀·눈·코·수염이 있는 귀여운 고양이 벡터 일러스트를 포함하고, 힘 화살표·수치·치수 라벨과 글자가 겹치지 않게 viewBox='0 0 320 148' 흰 배경으로 깔끔하게 그려라."
-        ].join("\n")
-      : "각 문항마다 개념을 직관적으로 보여주는 깔끔한 물리 도해 SVG(viewBox='0 0 320 148')를 작성하라.";
+      ? "★ [고양이 등장 규칙]: 모든 문항의 상황·등장인물(예: 고양이 나비, 치즈, 모찌, 루나, 코코 등)에 귀여운 고양이를 등장시키고, `svg` 도해(viewBox='0 0 320 148') 안에도 뾰족한 귀·눈·수염이 있는 고양이 일러스트와 물리 도식을 겹침 없이 그려라."
+      : "각 문항마다 물리 상황을 직관적으로 보여주는 깔끔한 SVG 도해(viewBox='0 0 320 148')를 그려라.";
 
     const srcBlock = batchItems.map(function(it, i) {
       const no = startNo + i;
-      const rateStr = (typeof it.correctRate === "number" && isFinite(it.correctRate)) ? (it.correctRate.toFixed(1) + "%") : "미상";
+      const myPts = ptsArr[no - 1] || 10;
+      const rateStr = (typeof it.correctRate === "number" && isFinite(it.correctRate)) ? ("EBS " + it.correctRate.toFixed(1) + "%") : (it.sourceBook || it.eraYear || "문제은행");
+      const subTxt = (it.subQuestions || []).map(function(sq) {
+        return "  • " + (sq.label || "") + " " + String(sq.prompt || "").slice(0, 160) + " [풀이/정답: " + String(sq.solution || "").slice(0, 160) + "]";
+      }).join("\n");
       return [
-        "--- [원천 기출 #" + no + "] ---",
+        "--- [원천 문항 #" + no + " · 배점 " + myPts + "점] ---",
         "- ID: " + it.id,
-        "- 출처: " + (it.eraYear || "") + " " + (it.sourceBook || ""),
-        "- 공식 EBS 정답률: " + rateStr + " (배점: " + (it.ebsPoint || 2) + "점)",
-        "- 단원/유형: " + (it.majorCat || "") + " / " + (it.problemType || ""),
+        "- 출처: " + (it.eraYear || it.sourceBook || "") + " (" + rateStr + ")",
+        "- 대단원/유형: " + (it.majorCat || "") + " / " + wtGetItemTypeInfo_(it).name,
         "- 제목: " + (it.title || ""),
-        "- 제시문/요약: " + String(it.context || it.searchText || "").slice(0, 420),
-        "- 정답 힌트: " + String((it.subQuestions && it.subQuestions[0] && it.subQuestions[0].solution) || "").slice(0, 180)
-      ].join("\n");
+        "- 제시문: " + String(it.context || it.searchText || "").slice(0, 420),
+        subTxt ? ("- 소문항/해설:\n" + subTxt) : ""
+      ].filter(Boolean).join("\n");
     }).join("\n\n");
 
     return [
-      "당신은 CMS 평촌 영재관 [" + info.course + " WT] 전담 물리 출제위원입니다.",
-      "아래 원천 수능·모평·학평 기출 문제들의 핵심 물리 원리를 그대로 살리되, [" + info.course + " " + info.week.weekLabel + " · " + info.week.topic + "] 수업 진도와 학생 눈높이에 맞게 새롭게 변형한 주간테스트(WT) 문항 JSON을 작성하세요.",
+      "당신은 CMS 평촌 영재관 [" + examTitle + " · " + examSub + "] 전담 물리 출제위원입니다.",
+      "아래 원천 문항들의 핵심 물리 원리를 그대로 살리되, 수치·상황·등장인물을 새롭게 변형한 주간테스트(WT) 문항 JSON을 작성하세요.",
       "",
       "## 핵심 출제 규칙",
-      "1. 난이도 보정: 복잡한 무리수·삼각함수·미적분·연립 고차방정식을 피하고, STEP물리 학생이 암산·기본 식 정리만으로 깔끔한 정수(또는 간단한 분수) 답을 낼 수 있게 숫자를 재설계하라.",
+      "1. 난이도·계산 보정: 불필요하게 복잡한 무리수·미적분을 피하고, 깔끔한 정수(또는 간단한 분수) 답이 나오도록 수치를 재설계하라.",
       "2. 문항 형식: " + fmtRule,
-      "3. 배점: 이번 배치 문항은 각각 " + ptsEach + "점 배점으로 작성하라 (전체 " + totalCount + "문항 총 100점).",
-      "4. 수학·물리 검산: 모든 정답과 풀이를 단계별로 검산해 오답·조건 누락이 없게 하라. LaTeX 대신 일반 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용해 HTML/HWPX 호환성을 높여라.",
+      "3. 배점: 이번 배치 각 문항의 `pts`는 위에 표기된 배점(전체 " + totalCount + "문항 테스트 총 " + testPtsTotal + "점)을 그대로 사용하라.",
+      "4. 수학·물리 검산: 모든 정답과 풀이를 단계별로 검산해 오류가 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용해 HTML·HWPX 호환성을 높여라.",
       "5. " + catRule,
       customNote ? ("6. 선생님 추가 요청: " + customNote) : "",
       "",
-      "## 원천 기출 자료 (첨부 이미지가 있으면 원본 그림을 함께 참고하세요)",
+      "## 원천 문항 자료 (첨부 이미지가 있으면 원본 그림을 함께 참고하세요)",
       srcBlock,
       "",
-      "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 마크다운 설명 금지)",
+      "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 금지)",
       "```json",
       '{',
       '  "problems": [',
       '    {',
       '      "no": ' + startNo + ',',
       '      "kind": "ox" | "short" | "short_multi",',
-      '      "pts": ' + ptsEach + ',',
-      '      "ptsBadge": "[각 2점 / 10점]" 또는 "[10점]" 또는 "[각 5점 / 10점]",',
+      '      "pts": 10,',
+      '      "ptsBadge": "[10점]" 또는 "[각 2점 / 10점]",',
       '      "sourceId": "원천ID",',
-      '      "sourceLabel": "예: 2025.05 고3(경기) 물리학Ⅱ 1번",',
+      '      "sourceLabel": "출처 표기",',
       '      "ebsRate": 85.2,',
-      '      "title": "고양이 등장 짧은 문항 제목",',
-      '      "stem": "상황 설명 발문 (단, ~무시한다 포함)",',
+      '      "title": "문항 제목",',
+      '      "stem": "상황 설명 발문",',
       '      "instruction": "kind=ox일 때: 이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",',
       '      "subItems": [{"no":"(1)","text":"진술문","ans":"○"}],',
-      '      "question": "kind=short일 때 핵심 질문 1문장",',
-      '      "answerBoxLabel": "kind=short일 때 예: 정답: (             ) N",',
+      '      "question": "kind=short일 때 질문 1문장",',
+      '      "answerBoxLabel": "정답: (             ) N",',
       '      "subQuestions": [{"no":"(1)","text":"소질문","ans":"10 N"}],',
-      '      "answerSummary": "강사용 정답 요약 (예: 10 N 또는 (1) ○ (2) × ...)",',
+      '      "answerSummary": "강사용 정답 요약",',
       '      "solution": "줄바꿈(\\n)으로 구분된 명쾌한 풀이",',
-      '      "svg": "<svg viewBox=\'0 0 320 148\' xmlns=\'http://www.w3.org/2000/svg\'>...귀여운 고양이 + 물리 도해(속성은 반드시 작은따옴표 \' 사용)...</svg>"',
+      '      "svg": "<svg viewBox=\'0 0 320 148\' xmlns=\'http://www.w3.org/2000/svg\'>...속성은 반드시 작은따옴표(\') 사용...</svg>"',
       '    }',
       '  ]',
       '}',
@@ -4379,19 +4815,17 @@
       else p.ptsBadge = "[" + p.pts + "점]";
     }
     p.sourceId = p.sourceId || (fallbackSrc && fallbackSrc.id) || "";
-    p.sourceLabel = p.sourceLabel || (fallbackSrc ? ((fallbackSrc.eraYear || "") + " " + (fallbackSrc.title || "")).trim() : "");
+    p.sourceLabel = p.sourceLabel || (fallbackSrc ? ((fallbackSrc.eraYear || fallbackSrc.sourceBook || "") + " " + (fallbackSrc.title || "")).trim() : "");
     p.ebsRate = (typeof p.ebsRate === "number" && isFinite(p.ebsRate))
       ? p.ebsRate
       : (fallbackSrc && typeof fallbackSrc.correctRate === "number" ? fallbackSrc.correctRate : null);
     p.title = String(p.title || (fallbackSrc && fallbackSrc.title) || ("문항 " + no));
-    p.stem = String(p.stem || "");
+    p.stem = String(p.stem || (fallbackSrc && fallbackSrc.context) || "");
     if (catReq && p.stem.indexOf("고양이") < 0 && p.title.indexOf("고양이") < 0) {
-      p.stem = "고양이 나비가 관찰한 상황이다. " + p.stem;
+      p.stem = "고양이 나비가 실험을 관찰하는 상황이다. " + p.stem;
     }
     let cleanSvg = (typeof tbSanitizeSvg_ === "function") ? tbSanitizeSvg_(p.svg || p.diagramSvg || "") : String(p.svg || "");
-    if (!cleanSvg || cleanSvg.indexOf("<svg") < 0) {
-      cleanSvg = wtBuildFallbackCatSvg_(p.title);
-    }
+    if (!cleanSvg || cleanSvg.indexOf("<svg") < 0) cleanSvg = wtBuildFallbackCatSvg_(p.title);
     p.svg = cleanSvg;
     p.answerSummary = String(p.answerSummary || "");
     p.solution = String(p.solution || "");
@@ -4440,14 +4874,20 @@
   async function wtAutoRunAiVariation_() {
     if (wtState.running) return;
     if (!wtState.picked.length) {
-      alert("먼저 진도맞춤 기출을 1문항 이상 선별해 주세요.");
+      alert("먼저 유형에 맞춰 1문항 이상 자동 선별해 주세요.");
       return;
     }
-    const info = wtGetCurWeekObj_();
-    const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
+    const cntSpec = wtGetCountSpec_();
     const total = wtState.picked.length;
-    const basePts = Math.floor(100 / total);
-    const remPts = 100 - basePts * total;
+    const testPtsTarget = cntSpec.testPts;
+    const basePts = Math.floor(testPtsTarget / total);
+    const remPts = testPtsTarget - basePts * total;
+    const ptsArr = [];
+    for (let i = 0; i < total; i++) ptsArr.push(basePts + (i >= total - remPts ? 1 : 0));
+
+    const examTitle = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
+    const examSub = (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트";
+    const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
 
     wtState.running = true;
     wtState.cancelReq = false;
@@ -4466,29 +4906,22 @@
 
     const route = (typeof tbiResolveEffectiveRoute_ === "function") ? tbiResolveEffectiveRoute_() : "manual";
     const bridgeReady = (route === "remote") || (route === "local" && typeof tbiBridge !== "undefined" && tbiBridge && tbiBridge.connected);
-    wtLog_("🚀 [" + info.course + " " + info.week.weekLabel + " · " + info.week.topic + "] " + total + "문항 변형 시작 (경로: " + (bridgeReady ? route.toUpperCase() + " 브릿지" : "반자동 복사/붙여넣기") + ", 고양이 필수: " + (catReq ? "ON 🐱" : "OFF") + ")");
+    wtLog_("🚀 [" + examTitle + " · " + examSub + "] " + total + "문항(테스트 " + testPtsTarget + "점) AI 브릿지 자동 변형 시작 (경로: " + (bridgeReady ? route.toUpperCase() : "반자동") + ")");
 
-    // 브릿지 연결 시 2~3문항 배치, 수동 모드 시 5문항씩 묶어 편의성 극대화
     const batchSize = bridgeReady ? 2 : 5;
     const batches = [];
-    for (let i = 0; i < total; i += batchSize) {
-      batches.push({ startIdx: i, items: wtState.picked.slice(i, i + batchSize) });
-    }
-
+    for (let i = 0; i < total; i += batchSize) batches.push({ startIdx: i, items: wtState.picked.slice(i, i + batchSize) });
     const generated = new Array(total);
     let doneCount = 0;
 
     try {
       for (let b = 0; b < batches.length; b++) {
-        if (wtState.cancelReq) {
-          wtLog_("⏹ 사용자 요청으로 자동 변형을 중지했습니다.");
-          break;
-        }
+        if (wtState.cancelReq) { wtLog_("⏹ 사용자 요청으로 자동 변형을 중지했습니다."); break; }
         const batch = batches[b];
         const startNo = batch.startIdx + 1;
         const endNo = batch.startIdx + batch.items.length;
         const batchLabel = "배치 " + (b + 1) + "/" + batches.length + " (" + startNo + "~" + endNo + "번)";
-        wtLog_("⏳ " + batchLabel + " — 원천 기출 이미지 준비 및 Gemini 요청 중...");
+        wtLog_("⏳ " + batchLabel + " — 원천 기출 그림/내용 첨부 및 Gemini AI 변형 요청...");
 
         const attachments = [];
         if (bridgeReady) {
@@ -4502,7 +4935,7 @@
           }
         }
 
-        const promptText = wtBuildVariationPrompt_(batch.items, startNo, total, basePts);
+        const promptText = wtBuildVariationPrompt_(batch.items, startNo, total, testPtsTarget, ptsArr);
         let res;
         if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
           res = await tbiCallBridgeOnce_(promptText, attachments, batchLabel, false, {
@@ -4520,45 +4953,47 @@
           wtLog_("⚠️ " + batchLabel + " 실패: " + ((res && res.error) || "응답 없음"));
           continue;
         }
-
         let probs = [];
-        try {
-          probs = wtParseProblemsFromRaw_(res.rawText);
-        } catch (parseErr) {
-          wtLog_("⚠️ " + batchLabel + " JSON 파싱 오류: " + parseErr.message);
-          continue;
-        }
+        try { probs = wtParseProblemsFromRaw_(res.rawText); }
+        catch (parseErr) { wtLog_("⚠️ " + batchLabel + " JSON 파싱 오류: " + parseErr.message); continue; }
 
         for (let k = 0; k < batch.items.length; k++) {
           const gIdx = batch.startIdx + k;
-          const ptsForThis = basePts + (gIdx === total - 1 ? remPts : 0);
-          generated[gIdx] = wtNormalizeProblem_(probs[k] || {}, batch.items[k], gIdx + 1, ptsForThis, catReq);
+          generated[gIdx] = wtNormalizeProblem_(probs[k] || {}, batch.items[k], gIdx + 1, ptsArr[gIdx], catReq);
           doneCount++;
         }
 
         const pct = Math.min(100, Math.round((doneCount / total) * 100));
         if (progBar) progBar.style.width = pct + "%";
         if (pctEl) pctEl.textContent = pct + "%";
-        wtLog_("✅ " + batchLabel + " 완료! (" + doneCount + "/" + total + "문항 변형·고양이 검수 통과)");
+        wtLog_("✅ " + batchLabel + " 완료! (" + doneCount + "/" + total + "문항)");
+
+        // 배치 완료마다 즉시 미리보기 반영
+        const partialValid = generated.filter(Boolean);
+        if (partialValid.length > 0) {
+          wtState.sheet = {
+            title: examTitle,
+            subtitle: examSub + (catReq ? " 🐱" : ""),
+            theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
+            testPoints: testPtsTarget,
+            totalPoints: 100,
+            avgEbsRate: 0,
+            isWeek2OfficialPreset: false,
+            problems: partialValid
+          };
+          wtRenderSheet_();
+        }
       }
 
       const validProblems = generated.filter(Boolean);
       if (validProblems.length > 0) {
-        // 배점 합 100점 정밀 보정
-        const sumPts = validProblems.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0);
-        if (sumPts !== 100 && validProblems.length) {
-          validProblems[validProblems.length - 1].pts += (100 - sumPts);
-        }
         const rates = validProblems.map(function(p) { return Number(p.ebsRate); }).filter(function(v) { return isFinite(v) && v > 0; });
-        const avgEbs = rates.length ? Number((rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1)) : 0;
-
+        const avgEbs = rates.length ? Number((rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1)) : null;
         wtState.sheet = {
-          title: info.course + " WT",
-          subtitle: info.week.weekLabel + " · " + info.week.topic.split("(")[0].trim() + (catReq ? " 🐱" : ""),
-          course: info.course,
-          week: info.week.weekLabel,
-          topic: info.week.topic,
-          theme: catReq ? "고양이 에디션" : "표준 에디션",
+          title: examTitle,
+          subtitle: examSub + (catReq ? " 🐱" : ""),
+          theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
+          testPoints: testPtsTarget,
           totalPoints: 100,
           avgEbsRate: avgEbs,
           isWeek2OfficialPreset: false,
@@ -4566,7 +5001,7 @@
         };
         wtRenderSheet_();
         if (typeof tbShowToast_ === "function") {
-          tbShowToast_("🐱 " + validProblems.length + "문항 자동 변형 완료! CMS 2단 A4 시험지를 확인하세요.");
+          tbShowToast_("🐱 " + validProblems.length + "문항 자동 변형 완료! CMS 로고 + 아인슈타인 고양이 시험지가 완성되었습니다.");
         }
       }
     } finally {
@@ -4583,7 +5018,6 @@
     if (typeof tbiState !== "undefined" && tbiState) tbiState.cancelReq = true;
     setTimeout(function() { if (typeof tbiState !== "undefined" && tbiState) tbiState.cancelReq = false; }, 1500);
   }
-
   function wtAutoCopyManualPrompt_() {
     if (!wtState.manualPending) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4592,7 +5026,6 @@
       });
     }
   }
-
   function wtAutoSubmitManualJson_() {
     if (!wtState.manualPending) return;
     const raw = (document.getElementById("wtManualJsonTa") && document.getElementById("wtManualJsonTa").value || "").trim();
@@ -4603,7 +5036,6 @@
     if (box) box.classList.remove("active");
     fn({ ok: true, rawText: raw });
   }
-
   function wtAutoCloseManual_() {
     if (wtState.manualPending) {
       const fn = wtState.manualPending.resolve;
@@ -4614,7 +5046,18 @@
     if (box) box.classList.remove("active");
   }
 
-  // ===== CMS STEP물리 WT 2단 A4 시험지 렌더링 =====
+  // ===== HWP 원본 아인슈타인 고양이 채점표 렌더링 =====
+  function wtRenderCatScoreBoxHtml_(testPts, dockedBottom) {
+    return '<div class="wt-cat-score-wrap' + (dockedBottom ? ' docked-bottom' : '') + '">' +
+      '<img class="wt-einstein-cat-img" src="' + WT_CAT_URL_ + '" alt="아인슈타인 고양이" />' +
+      '<table class="wt-cat-score-tbl">' +
+        '<tr><td class="lbl">테스트 점수<br><span>(총 ' + (testPts || 90) + '점)</span></td><td colspan="4"></td></tr>' +
+        '<tr><td class="lbl">숙제 점수<br><span>(총 10점)</span></td><td class="grd">A:10</td><td class="grd">B:6</td><td class="grd">C:3</td><td class="grd">F:0</td></tr>' +
+        '<tr><td class="lbl">총점</td><td colspan="4"></td></tr>' +
+      '</table>' +
+    '</div>';
+  }
+
   function wtRenderOneProblemHtml_(p) {
     const safeSvg = (typeof tbSanitizeSvg_ === "function") ? tbSanitizeSvg_(p.svg || "") : String(p.svg || "");
     let body = "";
@@ -4649,27 +5092,28 @@
     if (!host) return;
     const sheet = wtState.sheet;
     if (!sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) {
-      host.innerHTML = '<div style="padding:36px; text-align:center; color:#475569;">아직 생성된 시험지가 없습니다. 위에서 기출을 선별한 뒤 <strong>[🐱 AI 브릿지로 자동 변형 실행]</strong>을 눌러 주세요.</div>';
+      host.innerHTML = '<div style="padding:36px; text-align:center; color:#475569;">아직 생성된 시험지가 없습니다. 위에서 문항을 자동 선택하고 <strong>[🐱 AI 브릿지로 자동 변형]</strong>을 눌러 주세요.</div>';
       return;
     }
 
     const probs = sheet.problems;
     const sheetTitle = sheet.title || sheet.examTitle || "STEP물리 WT";
     const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
-    const sheetPts = sheet.totalPoints || sheet.totalPts || 100;
+    const testPts = sheet.testPoints || probs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100;
+    const totalPts = sheet.totalPoints || sheet.totalPts || 100;
+    const avgEbsLabel = (typeof sheet.avgEbsRate === "number" && sheet.avgEbsRate > 0) ? (" · 평균 EBS " + sheet.avgEbsRate + "%") : "";
     const catCnt = probs.filter(function(p) { return (p.stem + " " + p.title).indexOf("고양이") >= 0; }).length;
     if (metaEl) {
-      metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · " + probs.length + "문항(" + sheetPts + "점) · 평균 EBS " + (sheet.avgEbsRate || "-") + "% · 🐱 " + catCnt + "/" + probs.length;
+      metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · " + probs.length + "문항(테스트 " + testPts + "점)" + avgEbsLabel + " · 🐱 " + catCnt + "/" + probs.length;
     }
     if (pdfLink) {
       pdfLink.style.display = sheet.isWeek2OfficialPreset ? "inline-flex" : "none";
       pdfLink.href = WT_WEEK2_PDF_URL_;
     }
     if (hwpxBtn) {
-      hwpxBtn.textContent = sheet.isWeek2OfficialPreset ? "📥 네이티브 HWPX 다운로드" : "📥 시험지 HTML·한글 저장";
+      hwpxBtn.textContent = "📥 네이티브 HWPX 다운로드 (CMS로고+고양이)";
     }
 
-    // 페이지당 4문항씩 2단 A4 배치 (좌 2문항 / 우 2문항)
     const pagesHtml = [];
     const showStu = (wtState.viewMode === "both" || wtState.viewMode === "student");
     const showTea = (wtState.viewMode === "both" || wtState.viewMode === "teacher");
@@ -4683,17 +5127,17 @@
         const leftItems = slice.slice(0, half);
         const rightItems = slice.slice(half);
         const isLast = (pg === numPages - 1);
-        const cheerHtml = (isLast && rightItems.length <= 1)
-          ? ('<div class="wt-cat-cheer"><div style="font-size:11.3px; font-weight:900; color:#1e3a8a; margin-bottom:4px;">🐾 ' + wtEsc_(sheet.course || "STEP물리") + ' 핵심 점검 체크!</div>' +
-             '<div style="font-size:10.4px; line-height:1.58; color:#334155;">• 모든 단답형 문항은 단위(N, m/s 등)와 방향을 함께 확인하세요.<br>• OX 문항은 반례와 작용 대상(어느 물체에 작용하는 힘인지)을 꼭 점검하세요.<br>• 🐱 고양이 친구들과 함께 끝까지 검산하면 100점!</div></div>')
-          : "";
+
+        // 마지막 페이지 우측 칼럼에 여유가 있으면 칼럼 하단에, 꽉 차 있으면(2문항) 우측 하단 도킹
+        const catInRightCol = (isLast && rightItems.length <= 1) ? wtRenderCatScoreBoxHtml_(testPts, false) : "";
+        const catDocked = (isLast && rightItems.length >= 2) ? wtRenderCatScoreBoxHtml_(testPts, true) : "";
 
         const hdrHtml = pg === 0
           ? ('<div class="wt-a4-top-rule"></div>' +
              '<header class="wt-a4-header">' +
                '<div class="wt-a4-logo"><img src="' + WT_LOGO_URL_ + '" alt="CMS" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"><span class="wt-a4-logo-fallback" style="display:none;">CMS</span></div>' +
                '<div class="wt-a4-title-wrap"><div class="wt-a4-title-main">' + wtEsc_(sheetTitle) + '</div><div class="wt-a4-title-sub">' + wtEsc_(sheetSub) + '</div></div>' +
-               '<div><table class="wt-a4-score-tbl"><tr><td>이름 :</td></tr><tr><td>점수 : <span style="float:right;">/' + sheetPts + '점</span></td></tr></table></div>' +
+               '<div><table class="wt-a4-score-tbl"><tr><td>이름 :</td></tr><tr><td>점수 : <span style="float:right;">/' + totalPts + '점</span></td></tr></table></div>' +
              '</header>')
           : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + '</span><span>이름 : ________________</span></div>');
 
@@ -4702,8 +5146,9 @@
             hdrHtml +
             '<div class="wt-a4-cols">' +
               '<div class="wt-a4-col-l">' + leftItems.map(wtRenderOneProblemHtml_).join("") + '</div>' +
-              '<div class="wt-a4-col-r">' + rightItems.map(wtRenderOneProblemHtml_).join("") + cheerHtml + '</div>' +
+              '<div class="wt-a4-col-r">' + rightItems.map(wtRenderOneProblemHtml_).join("") + catInRightCol + '</div>' +
             '</div>' +
+            catDocked +
             '<footer class="wt-a4-footer">' + (pg + 1) + '</footer>' +
           '</section>'
         );
@@ -4726,9 +5171,9 @@
         '<section class="wt-a4-page">' +
           '<div class="wt-sol-hdr">' +
             '<span>📘 [강사용] ' + wtEsc_(sheetTitle) + ' ' + wtEsc_(sheetSub) + ' 정답 및 해설</span>' +
-            '<span class="wt-sol-sub">수능·학평 기출 ' + probs.length + '선 변형 (평균 EBS ' + (sheet.avgEbsRate || "-") + '%) · ' + wtEsc_(sheet.theme || "고양이 에디션") + '</span>' +
+            '<span class="wt-sol-sub">' + probs.length + '문항' + avgEbsLabel + ' · ' + wtEsc_(sheet.theme || "HWP CMS 로고 + 아인슈타인 고양이") + '</span>' +
           '</div>' +
-          '<table class="wt-sol-tbl"><thead><tr><th>번호</th><th>원천 기출 · EBS 정답률</th><th>정답</th><th>핵심 풀이</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+          '<table class="wt-sol-tbl"><thead><tr><th>번호</th><th>원천 기출 · 출처</th><th>정답</th><th>핵심 풀이</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
           '<footer class="wt-a4-footer">강사용 해설지 (1 / 1)</footer>' +
         '</section>'
       );
@@ -4736,6 +5181,14 @@
 
     host.innerHTML = pagesHtml.join("");
     if (wtState.editorOpen) wtRenderEditor_();
+  }
+
+  function wtAutoSyncHeaderMeta_() {
+    if (!wtState.sheet) return;
+    wtState.sheet.title = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
+    wtState.sheet.subtitle = (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "";
+    wtState.sheet.isWeek2OfficialPreset = false;
+    wtRenderSheet_();
   }
 
   function wtAutoSetView_(mode) {
@@ -4766,7 +5219,367 @@
     }, 80);
   }
 
-  function wtAutoDownloadHwpx_() {
+  // ===== 브라우저 내 네이티브 한컴 HWPX (KS X 6101) 생성기 (Pure JS STORE ZIP) =====
+  const wtCrcTable_ = (function() {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function wtCrc32_(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) crc = wtCrcTable_[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function wtBuildZipStore_(entries) {
+    const te = new TextEncoder();
+    const localChunks = [];
+    const centralChunks = [];
+    let offset = 0;
+    entries.forEach(function(ent) {
+      const nameBytes = te.encode(ent.name);
+      const data = ent.bytes instanceof Uint8Array ? ent.bytes : te.encode(String(ent.data || ""));
+      const crc = wtCrc32_(data);
+      const lf = new Uint8Array(30 + nameBytes.length);
+      const dv = new DataView(lf.buffer);
+      dv.setUint32(0, 0x04034b50, true);
+      dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true); // UTF-8
+      dv.setUint16(8, 0, true); // STORE
+      dv.setUint16(10, 0, true);
+      dv.setUint16(12, 0x5421, true);
+      dv.setUint32(14, crc, true);
+      dv.setUint32(18, data.length, true);
+      dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameBytes.length, true);
+      dv.setUint16(28, 0, true);
+      lf.set(nameBytes, 30);
+      localChunks.push(lf, data);
+
+      const cf = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cf.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cf.set(nameBytes, 46);
+      centralChunks.push(cf);
+      offset += lf.length + data.length;
+    });
+    const cdSize = centralChunks.reduce(function(a, c) { return a + c.length; }, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+
+    const totalLen = offset + cdSize + 22;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    localChunks.forEach(function(c) { out.set(c, pos); pos += c.length; });
+    centralChunks.forEach(function(c) { out.set(c, pos); pos += c.length; });
+    out.set(eocd, pos);
+    return out;
+  }
+
+  async function wtFetchPngAsset_(url) {
+    try {
+      const r = await fetch(url, { mode: "cors", cache: "force-cache" });
+      if (!r.ok) return null;
+      const buf = new Uint8Array(await r.arrayBuffer());
+      const blob = new Blob([buf], { type: "image/png" });
+      const dims = await new Promise(function(resolve) {
+        const img = new Image();
+        img.onload = function() { resolve({ w: img.naturalWidth || 400, h: img.naturalHeight || 200 }); };
+        img.onerror = function() { resolve({ w: 400, h: 200 }); };
+        img.src = URL.createObjectURL(blob);
+      });
+      return { bytes: buf, w: dims.w, h: dims.h };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function wtSvgToPngAsset_(svgStr) {
+    if (!svgStr || svgStr.indexOf("<svg") < 0) return null;
+    try {
+      let vbW = 320, vbH = 150;
+      const m = svgStr.match(/viewBox=['"]\s*0\s+0\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*['"]/i);
+      if (m) { vbW = Math.round(Number(m[1]) || 320); vbH = Math.round(Number(m[2]) || 150); }
+      const w = vbW * 2, h = vbH * 2;
+      let clean = svgStr.replace(/<svg\b([^>]*)>/i, function(_, attrs) {
+        let a = attrs.replace(/\s*(?:width|height)\s*=\s*['"][^'"]*['"]/gi, "");
+        return '<svg' + a + ' width="' + w + '" height="' + h + '">';
+      });
+      const url = URL.createObjectURL(new Blob([clean], { type: "image/svg+xml;charset=utf-8" }));
+      const pngBytes = await new Promise(function(resolve) {
+        const img = new Image();
+        img.onload = function() {
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          cv.toBlob(function(b) {
+            if (!b) { resolve(null); return; }
+            b.arrayBuffer().then(function(ab) { resolve(new Uint8Array(ab)); }).catch(function() { resolve(null); });
+          }, "image/png");
+        };
+        img.onerror = function() { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      });
+      return pngBytes ? { bytes: pngBytes, w: w, h: h } : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function wtBuildClientHwpxBytes_(sheetOverride) {
+    const sheet = sheetOverride || wtState.sheet;
+    if (!sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) {
+      throw new Error("변환할 시험지 문항이 없습니다.");
+    }
+    const probs = sheet.problems;
+    const sheetTitle = sheet.title || sheet.examTitle || "STEP물리 WT";
+    const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
+    const totalPts = sheet.totalPoints || sheet.totalPts || 100;
+    const testPts = sheet.testPoints || probs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || totalPts;
+
+    const logoAsset = await wtFetchPngAsset_(WT_LOGO_URL_);
+    const catBoxAsset = await wtFetchPngAsset_(WT_CAT_SCOREBOX_URL_);
+    const figAssets = {};
+    for (let i = 0; i < probs.length; i++) {
+      const fig = await wtSvgToPngAsset_(probs[i].svg || "");
+      if (fig) figAssets[probs[i].no] = fig;
+    }
+
+    const bins = [];
+    if (logoAsset) bins.push({ id: "BIN_LOGO", href: "BinData/cms_logo.png", asset: logoAsset });
+    if (catBoxAsset) bins.push({ id: "BIN_CAT", href: "BinData/einstein_cat_scorebox.png", asset: catBoxAsset });
+    probs.forEach(function(p) {
+      if (figAssets[p.no]) {
+        bins.push({ id: "BIN_FIG_" + p.no, href: "BinData/fig_" + p.no + ".png", asset: figAssets[p.no] });
+      }
+    });
+
+    const MM = 283.465;
+    let uid = 2000;
+    const nid = function() { return ++uid; };
+
+    const hpP = function(txt, charPr, paraPr, pb, cb) {
+      return '<hp:p id="' + nid() + '" paraPrIDRef="' + (paraPr || 0) + '" styleIDRef="0" pageBreak="' + (pb || 0) + '" columnBreak="' + (cb || 0) + '" merged="0">' +
+        '<hp:run charPrIDRef="' + (charPr || 0) + '"><hp:t>' + wtXmlEsc_(txt) + '</hp:t></hp:run></hp:p>';
+    };
+
+    const hpPicP = function(binId, wPx, hPx, maxW, paraPr) {
+      const mw = maxW || Math.round(78 * MM);
+      let tw = Math.min(mw, Math.round(wPx * 36));
+      let th = Math.round((tw * hPx) / Math.max(1, wPx));
+      const maxH = Math.round(68 * MM);
+      if (th > maxH) { th = maxH; tw = Math.round((th * wPx) / Math.max(1, hPx)); }
+      const oid = nid();
+      return '<hp:p id="' + nid() + '" paraPrIDRef="' + (paraPr || 1) + '" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
+        '<hp:pic id="' + oid + '" zOrder="0" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="' + oid + '" reverse="0">' +
+        '<hp:offset x="0" y="0"/><hp:orgSz width="' + tw + '" height="' + th + '"/><hp:curSz width="' + tw + '" height="' + th + '"/>' +
+        '<hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="' + Math.floor(tw / 2) + '" centerY="' + Math.floor(th / 2) + '" rotateimage="1"/>' +
+        '<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo>' +
+        '<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="' + tw + '" y="0"/><hc:pt2 x="' + tw + '" y="' + th + '"/><hc:pt3 x="0" y="' + th + '"/></hp:imgRect>' +
+        '<hp:imgClip left="0" right="' + tw + '" top="0" bottom="' + th + '"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>' +
+        '<hp:imgDim dimwidth="' + tw + '" dimheight="' + th + '"/>' +
+        '<hc:img binaryItemIDRef="' + binId + '" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/>' +
+        '<hp:sz width="' + tw + '" widthRelTo="ABSOLUTE" height="' + th + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+        '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="CENTER" vertOffset="0" horzOffset="0"/>' +
+        '<hp:outMargin left="0" right="0" top="120" bottom="120"/></hp:pic></hp:run></hp:p>';
+    };
+
+    const w1 = Math.round(54 * MM), w2 = Math.round(78 * MM), w3 = Math.round(50 * MM), totW = w1 + w2 + w3;
+    const h1 = Math.round(9.5 * MM), totH = h1 * 2;
+    const logoCellBody = logoAsset
+      ? hpPicP("BIN_LOGO", logoAsset.w, logoAsset.h, Math.round(40 * MM), 0)
+      : hpP("CMS 영재관", 2, 1);
+
+    const hdrTbl = '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
+      '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="2" colCnt="3" cellSpacing="0" borderFillIDRef="2" noAdjust="0">' +
+      '<hp:sz width="' + totW + '" widthRelTo="ABSOLUTE" height="' + totH + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+      '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
+      '<hp:outMargin left="0" right="0" top="0" bottom="380"/><hp:inMargin left="120" right="120" top="80" bottom="80"/>' +
+      '<hp:tr>' +
+        '<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="3"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + logoCellBody + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="2"/><hp:cellSz width="' + w1 + '" height="' + totH + '"/><hp:cellMargin left="120" right="120" top="60" bottom="60"/></hp:tc>' +
+        '<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="3"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP(sheetTitle, 3, 1) + hpP(sheetSub, 2, 1) + '</hp:subList><hp:cellAddr colAddr="1" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="2"/><hp:cellSz width="' + w2 + '" height="' + totH + '"/><hp:cellMargin left="120" right="120" top="60" bottom="60"/></hp:tc>' +
+        '<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP("이름 :", 1, 0) + '</hp:subList><hp:cellAddr colAddr="2" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + w3 + '" height="' + h1 + '"/><hp:cellMargin left="160" right="160" top="60" bottom="60"/></hp:tc>' +
+      '</hp:tr>' +
+      '<hp:tr>' +
+        '<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP("점수 :         /" + totalPts + "점", 1, 0) + '</hp:subList><hp:cellAddr colAddr="2" rowAddr="1"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + w3 + '" height="' + h1 + '"/><hp:cellMargin left="160" right="160" top="60" bottom="60"/></hp:tc>' +
+      '</hp:tr></hp:tbl></hp:run></hp:p>';
+
+    const hpProbHdr = function(noTxt, ptsTxt) {
+      const pw1 = Math.round(20 * MM), pw2 = Math.round(66 * MM), ph = Math.round(6.5 * MM);
+      return '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
+        '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="2" cellSpacing="0" borderFillIDRef="4" noAdjust="0">' +
+        '<hp:sz width="' + (pw1 + pw2) + '" widthRelTo="ABSOLUTE" height="' + ph + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+        '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
+        '<hp:outMargin left="0" right="0" top="160" bottom="120"/><hp:inMargin left="40" right="40" top="30" bottom="40"/>' +
+        '<hp:tr>' +
+          '<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="4"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="BOTTOM" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP(noTxt, 2, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + pw1 + '" height="' + ph + '"/><hp:cellMargin left="40" right="40" top="20" bottom="40"/></hp:tc>' +
+          '<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="4"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="BOTTOM" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP(ptsTxt, 4, 2) + '</hp:subList><hp:cellAddr colAddr="1" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + pw2 + '" height="' + ph + '"/><hp:cellMargin left="40" right="40" top="20" bottom="40"/></hp:tc>' +
+        '</hp:tr></hp:tbl></hp:run></hp:p>';
+    };
+
+    const secPr = '<hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="1700" tabStop="8000" outlineShapeIDRef="1" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0">' +
+      '<hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/><hp:startNum pageStartsOn="BOTH" page="0" pic="0" tbl="0" equation="0"/>' +
+      '<hp:visibility hideFirstHeader="0" hideFirstFooter="0" hideFirstMasterPage="0" border="SHOW_ALL" fill="SHOW_ALL" hideFirstPageNum="0" hideFirstEmptyLine="0" showLineNumber="0"/>' +
+      '<hp:lineNumberShape restartType="0" countBy="0" distance="0" startNumber="0"/>' +
+      '<hp:pagePr landscape="WIDELY" width="59528" height="84188" gutterType="LEFT_ONLY"><hp:margin header="1417" footer="1417" gutter="0" left="3969" right="3969" top="3118" bottom="3118"/></hp:pagePr>' +
+      '<hp:footNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="-1" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="283" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="EACH_COLUMN" beneathText="0"/></hp:footNotePr>' +
+      '<hp:endNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="14692344" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="0" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="END_OF_DOCUMENT" beneathText="0"/></hp:endNotePr>' +
+      '<hp:pageBorderFill type="BOTH" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill>' +
+    '</hp:secPr>';
+
+    const col1 = '<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="1" sameSz="1" sameGap="0"/></hp:ctrl>';
+    const col2 = '<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="2" sameSz="1" sameGap="1700"><hp:colLine type="SOLID" width="0.12 mm" color="#334155"/></hp:colPr></hp:ctrl>';
+
+    const parts = [
+      '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' + secPr + col1 + '</hp:run></hp:p>',
+      hdrTbl,
+      '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' + col2 + '</hp:run></hp:p>'
+    ];
+
+    probs.forEach(function(p, idx) {
+      const isPgBrk = (idx > 0 && idx % 4 === 0) ? 1 : 0;
+      const isColBrk = (idx % 4 === 2) ? 1 : 0;
+      if (isPgBrk || isColBrk) parts.push(hpP("", 0, 0, isPgBrk, isColBrk));
+      parts.push(hpProbHdr(p.no + ".", p.ptsBadge || ("[" + p.pts + "점]")));
+      parts.push(hpP(p.stem || "", 0, 0));
+      if (figAssets[p.no]) {
+        parts.push(hpPicP("BIN_FIG_" + p.no, figAssets[p.no].w, figAssets[p.no].h, Math.round(78 * MM), 1));
+      }
+      if (p.kind === "ox") {
+        parts.push(hpP(p.instruction || "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.", 1, 0));
+        (p.subItems || []).forEach(function(si) {
+          parts.push(hpP((si.no || "") + " " + (si.text || ""), 0, 0));
+          parts.push(hpP("(      )", 0, 2));
+        });
+      } else if (p.kind === "short_multi") {
+        (p.subQuestions || []).forEach(function(sq) {
+          parts.push(hpP((sq.no || "") + " " + (sq.text || ""), 0, 0));
+          parts.push(hpP("정답: (            )", 1, 2));
+        });
+      } else {
+        parts.push(hpP(p.question || "알맞은 값을 구하시오.", 1, 0));
+        parts.push(hpP(String(p.answerBoxLabel || "정답: (            )").replace(/&nbsp;/g, " "), 1, 2));
+      }
+      parts.push(hpP("", 0, 0));
+    });
+
+    if (catBoxAsset) {
+      parts.push(hpPicP("BIN_CAT", catBoxAsset.w, catBoxAsset.h, Math.round(80 * MM), 1));
+    } else {
+      parts.push(hpP("[테스트 점수 총 " + testPts + "점 | 숙제 A:10 B:6 C:3 F:0 | 총점]", 1, 1));
+    }
+
+    // 강사용 해설 페이지
+    parts.push('<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="1" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' + col1 + '</hp:run></hp:p>');
+    parts.push(hpP("[강사용] " + sheetTitle + " " + sheetSub + " 정답 및 해설", 2, 0));
+    parts.push(hpP("", 0, 0));
+    probs.forEach(function(p) {
+      const ratePart = (typeof p.ebsRate === "number" && isFinite(p.ebsRate)) ? (" (EBS " + p.ebsRate.toFixed(1) + "%)") : "";
+      parts.push(hpP(p.no + "번 " + (p.ptsBadge || "") + "  정답: " + (p.answerSummary || "-") + "  |  출처: " + (p.sourceLabel || "-") + ratePart, 1, 0));
+      String(p.solution || "").split(/\r?\n/).forEach(function(ln) {
+        parts.push(hpP("  " + ln, 4, 0));
+      });
+      parts.push(hpP("", 0, 0));
+    });
+
+    const section0Xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<hs:sec xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hhs="http://www.hancom.co.kr/hwpml/2011/history" xmlns:hm="http://www.hancom.co.kr/hwpml/2011/master-page" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/">' +
+      parts.join("") + '</hs:sec>';
+
+    const headerXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<hh:head xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" version="1.4" secCnt="1">' +
+      '<hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>' +
+      '<hh:refList>' +
+        '<hh:fontfaces itemCnt="7">' +
+          '<hh:fontface lang="HANGUL" fontCnt="1"><hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface>' +
+          '<hh:fontface lang="LATIN" fontCnt="1"><hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface>' +
+          '<hh:fontface lang="HANJA" fontCnt="1"><hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface>' +
+          '<hh:fontface lang="JAPANESE" fontCnt="1"><hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface>' +
+          '<hh:fontface lang="OTHER" fontCnt="1"><hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface>' +
+          '<hh:fontface lang="SYMBOL" fontCnt="1"><hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface>' +
+          '<hh:fontface lang="USER" fontCnt="1"><hh:font id="0" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface>' +
+        '</hh:fontfaces>' +
+        '<hh:borderFills itemCnt="4">' +
+          '<hh:borderFill id="1" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/></hh:borderFill>' +
+          '<hh:borderFill id="2" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.15 mm" color="#000000"/><hh:rightBorder type="SOLID" width="0.15 mm" color="#000000"/><hh:topBorder type="SOLID" width="0.15 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.15 mm" color="#000000"/></hh:borderFill>' +
+          '<hh:borderFill id="3" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="SOLID" width="0.2 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.2 mm" color="#000000"/></hh:borderFill>' +
+          '<hh:borderFill id="4" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.15 mm" color="#1E293B"/></hh:borderFill>' +
+        '</hh:borderFills>' +
+        '<hh:charProperties itemCnt="5">' +
+          '<hh:charPr id="0" height="950" textColor="#0F172A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/></hh:charPr>' +
+          '<hh:charPr id="1" height="950" textColor="#0F172A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/></hh:charPr>' +
+          '<hh:charPr id="2" height="1200" textColor="#0F172A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/></hh:charPr>' +
+          '<hh:charPr id="3" height="1700" textColor="#0F172A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/><hh:underline type="BOTTOM" shape="SOLID" color="#0F172A"/></hh:charPr>' +
+          '<hh:charPr id="4" height="880" textColor="#334155" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/></hh:charPr>' +
+        '</hh:charProperties>' +
+        '<hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties>' +
+        '<hh:numberings itemCnt="1"><hh:numbering id="1" start="0"/></hh:numberings>' +
+        '<hh:paraProperties itemCnt="3">' +
+          '<hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="120" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="145" unit="HWPUNIT"/><hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>' +
+          '<hh:paraPr id="1" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0"><hh:align horizontal="CENTER" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="100" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="135" unit="HWPUNIT"/><hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>' +
+          '<hh:paraPr id="2" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0"><hh:align horizontal="RIGHT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="100" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="135" unit="HWPUNIT"/><hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr>' +
+        '</hh:paraProperties>' +
+        '<hh:styles itemCnt="1"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/></hh:styles>' +
+      '</hh:refList></hh:head>';
+
+    const binManifest = bins.map(function(b) {
+      return '<opf:item id="' + b.id + '" href="' + b.href + '" media-type="image/png" isEmbeded="1"/>';
+    }).join("");
+    const contentHpf = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<opf:package xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:dc="http://purl.org/dc/elements/1.1/" version="" unique-identifier="" id="">' +
+      '<opf:metadata><opf:title>' + wtXmlEsc_(sheetTitle + " " + sheetSub) + '</opf:title><opf:language>ko</opf:language></opf:metadata>' +
+      '<opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/><opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/><opf:item id="settings" href="settings.xml" media-type="application/xml"/>' + binManifest + '</opf:manifest>' +
+      '<opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine></opf:package>';
+    const containerXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>';
+    const versionXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="1" buildNumber="0" os="1" xmlVersion="1.5" application="Hancom Office Hangul" appVersion="11, 0, 0, 0"/>';
+    const settingsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ha:HWPApplicationSetting xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0"><ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/></ha:HWPApplicationSetting>';
+
+    const zipEntries = [
+      { name: "mimetype", data: "application/hwp+zip" },
+      { name: "version.xml", data: versionXml },
+      { name: "settings.xml", data: settingsXml },
+      { name: "META-INF/container.xml", data: containerXml },
+      { name: "Contents/content.hpf", data: contentHpf },
+      { name: "Contents/header.xml", data: headerXml },
+      { name: "Contents/section0.xml", data: section0Xml }
+    ];
+    bins.forEach(function(b) {
+      zipEntries.push({ name: b.href, bytes: b.asset.bytes });
+    });
+    return wtBuildZipStore_(zipEntries);
+  }
+
+  async function wtAutoDownloadHwpx_() {
     const sheet = wtState.sheet;
     if (!sheet) { alert("다운로드할 시험지가 없습니다."); return; }
     if (sheet.isWeek2OfficialPreset) {
@@ -4778,24 +5591,26 @@
       document.body.removeChild(a);
       return;
     }
-    // 새로 AI 변형한 임의의 주차 시험지는 즉시 인쇄·한글 복사 호환되는 단독 HTML 시험지 다운로드
-    const host = document.getElementById("wtSheetPagesHost");
-    const htmlDoc = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>임초롱Tr. 물리 · 테스트 · 문제은행</title>' +
-      '<style>' +
-      '@page { size: A4 portrait; margin: 0; } body { margin:0; background:#e2e8f0; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; }' +
-      '.wt-a4-page { width:210mm; min-height:297mm; background:#fff; margin:10mm auto; padding:12mm 13mm 11mm 13mm; box-sizing:border-box; display:flex; flex-direction:column; page-break-after:always; }' +
-      '.wt-a4-top-rule{border-top:2px solid #0f172a;margin-bottom:7px}.wt-a4-header{display:grid;grid-template-columns:118px 1fr 142px;align-items:center;gap:10px;padding-bottom:7px;border-bottom:1.5px solid #0f172a;margin-bottom:8px}.wt-a4-logo img{width:92px}.wt-a4-title-wrap{text-align:center}.wt-a4-title-main{display:inline-block;font-size:21px;font-weight:900;border-bottom:2px solid #0f172a;padding:0 8px 2px}.wt-a4-title-sub{margin-top:5px;font-size:13px;font-weight:800}.wt-a4-score-tbl{width:100%;border-collapse:collapse;font-size:11.5px;font-weight:700}.wt-a4-score-tbl td{border:1.3px solid #0f172a;padding:4px 7px;height:22px}.wt-a4-sub-hdr{display:flex;justify-content:space-between;font-size:11px;font-weight:800;border-bottom:1.5px solid #0f172a;padding-bottom:4px;margin-bottom:9px}.wt-a4-cols{flex:1;display:grid;grid-template-columns:1fr 1fr}.wt-a4-col-l{padding-right:11px;border-right:1px solid #334155;display:flex;flex-direction:column;gap:11px}.wt-a4-col-r{padding-left:11px;display:flex;flex-direction:column;gap:11px}.wt-q-blk{display:flex;flex-direction:column;gap:4.5px}.wt-q-hdr{display:flex;justify-content:space-between;border-bottom:1px solid #cbd5e1;padding-bottom:2px}.wt-q-num{font-size:14.5px;font-weight:900}.wt-q-pts{font-size:10.6px;font-weight:800}.wt-q-stem{font-size:11.1px;line-height:1.56;word-break:keep-all}.wt-q-fig{text-align:center}.wt-q-inst{font-size:10.7px;font-weight:800}.wt-ox-list,.wt-sm-list{display:flex;flex-direction:column;gap:4px}.wt-ox-row{display:flex;justify-content:space-between;gap:8px;font-size:10.7px}.wt-ox-blank,.wt-sm-blank{white-space:nowrap;font-weight:800;align-self:flex-end}.wt-q-ask{font-size:11.1px;font-weight:800}.wt-ans-box{border:1px dashed #94a3b8;border-radius:6px;padding:7px 10px;font-size:11px;font-weight:800;background:#f8fafc;text-align:right}.wt-cat-cheer{margin-top:auto;border:1.2px solid #cbd5e1;border-radius:8px;padding:9px 11px;background:#f8fafc}.wt-a4-footer{margin-top:8px;padding-top:4px;border-top:1px solid #334155;text-align:center;font-size:10.8px;font-weight:700}.wt-sol-hdr{font-size:14.2px;font-weight:900;border-bottom:2px solid #0f172a;padding-bottom:5px;margin-bottom:8px;display:flex;justify-content:space-between}.wt-sol-sub{font-size:10px;font-weight:800;color:#1d4ed8}.wt-sol-tbl{width:100%;border-collapse:collapse;font-size:10.2px;line-height:1.48}.wt-sol-tbl th,.wt-sol-tbl td{border:1px solid #cbd5e1;padding:5px 7px;vertical-align:top}.wt-sol-tbl th{background:#f1f5f9}.wt-sol-ebs{display:inline-block;padding:1px 5px;border-radius:4px;background:#ecfdf5;color:#047857;font-weight:800;font-size:9.4px}' +
-      '@media print{body{background:#fff}.wt-a4-page{margin:0;height:296mm;min-height:296mm}}' +
-      '</style></head><body>' + (host ? host.innerHTML : "") + '</body></html>';
-    const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = (sheet.title + "_" + sheet.week + "_고양이WT.html").replace(/[^\w가-힣._-]+/g, "_");
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+    const btn = document.getElementById("wtDownloadHwpxBtn");
+    const prevTxt = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 네이티브 HWPX 생성 중..."; }
+    try {
+      const bytes = await wtBuildClientHwpxBytes_(sheet);
+      const blob = new Blob([bytes], { type: "application/hwp+zip" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = ((sheet.title || "STEP물리WT") + "_" + (sheet.subtitle || "고양이에디션") + ".hwpx").replace(/[^\w가-힣._-]+/g, "_");
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+      if (typeof tbShowToast_ === "function") tbShowToast_("📥 HWP 원본 CMS 로고+아인슈타인 고양이 .hwpx 파일을 저장했습니다!");
+    } catch (e) {
+      alert("HWPX 생성 오류: " + e.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = prevTxt; }
+    }
   }
 
   // ===== 빠른 문항 편집기 =====
@@ -4805,18 +5620,19 @@
     if (dr) dr.classList.toggle("open", wtState.editorOpen);
     if (wtState.editorOpen) wtRenderEditor_();
   }
-
   function wtRenderEditor_() {
     const dr = document.getElementById("wtEditDrawer");
     if (!dr || !wtState.sheet || !Array.isArray(wtState.sheet.problems)) return;
+    const curTitle = wtState.sheet.title || wtState.sheet.examTitle || "";
+    const curSub = wtState.sheet.subtitle || wtState.sheet.examSubtitle || "";
     dr.innerHTML =
       '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
         '<strong style="font-size:13px; color:#0f172a;">✏ 시험지 제목 · 문항 빠른 수정 (수정 즉시 아래 A4 시험지에 반영)</strong>' +
         '<button type="button" class="wt-mini-btn" onclick="wtAutoToggleEditor_()">접기</button>' +
       '</div>' +
       '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">' +
-        '<div class="wt-field"><label>시험지 대제목</label><input type="text" value="' + wtEsc_(wtState.sheet.title || "") + '" oninput="wtAutoEditHeader_(\'title\', this.value)"></div>' +
-        '<div class="wt-field"><label>주차 · 단원 부제목</label><input type="text" value="' + wtEsc_(wtState.sheet.subtitle || "") + '" oninput="wtAutoEditHeader_(\'subtitle\', this.value)"></div>' +
+        '<div class="wt-field"><label>시험지 대제목</label><input type="text" value="' + wtEsc_(curTitle) + '" oninput="wtAutoEditHeader_(\'title\', this.value)"></div>' +
+        '<div class="wt-field"><label>주차 · 단원 부제목</label><input type="text" value="' + wtEsc_(curSub) + '" oninput="wtAutoEditHeader_(\'subtitle\', this.value)"></div>' +
       '</div>' +
       wtState.sheet.problems.map(function(p, idx) {
         return '<div class="wt-edit-item">' +
@@ -4829,7 +5645,6 @@
         '</div>';
       }).join("");
   }
-
   function wtAutoEditHeader_(key, val) {
     if (!wtState.sheet) return;
     wtState.sheet[key] = val;
@@ -4843,20 +5658,20 @@
     wtRenderSheet_();
   }
 
-  // ===== STEP물리 2주차 (힘과 평형 · 고양이 에디션) 검증 완료 프리셋 불러오기 =====
   async function wtAutoLoadPresetWeek2_() {
-    const cSel = document.getElementById("wtCourseSel");
-    if (cSel) cSel.value = "STEP물리";
-    wtPopulateWeeks_("w2");
-    wtAutoPickSources_();
+    const titleInp = document.getElementById("wtExamTitleInp");
+    const subInp = document.getElementById("wtExamSubInp");
+    if (titleInp) titleInp.value = "STEP물리 WT";
+    if (subInp) subInp.value = "2주차 · 힘과 평형 🐱";
     try {
-      const resp = await fetch(WT_WEEK2_PRESET_URL_ + "?v=20261209_cat1", { cache: "default" });
+      const resp = await fetch(WT_WEEK2_PRESET_URL_ + "?v=20261209_cat2", { cache: "default" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
       data.title = data.title || data.examTitle || "STEP물리 WT";
       data.subtitle = data.subtitle || data.examSubtitle || data.weekLabel || "2주차 · 힘과 평형 🐱";
       data.totalPoints = data.totalPoints || data.totalPts || 100;
-      data.theme = data.theme || (data.catTheme ? "🐱 고양이 에디션" : "표준 에디션");
+      data.testPoints = data.testPoints || 100;
+      data.theme = data.theme || "🐱 HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션";
       data.isWeek2OfficialPreset = true;
       wtState.sheet = data;
       wtState.presetLoadedOnce = true;
@@ -4864,23 +5679,72 @@
     } catch (e) {
       const host = document.getElementById("wtSheetPagesHost");
       if (host) {
-        host.innerHTML = '<div style="padding:36px; text-align:center; color:#dc2626; font-weight:700;">프리셋을 불러오지 못했습니다 (' + wtEsc_(e.message) + '). 위에서 [🐱 AI 브릿지로 자동 변형 실행]으로 즉시 생성할 수 있습니다.</div>';
+        host.innerHTML = '<div style="padding:36px; text-align:center; color:#dc2626; font-weight:700;">프리셋을 불러오지 못했습니다 (' + wtEsc_(e.message) + '). 위에서 [🐱 AI 브릿지로 자동 변형]으로 즉시 생성할 수 있습니다.</div>';
       }
     }
   }
 
   function wtAutoOnCourseChange_() {
     wtPopulateWeeks_();
+    wtSyncSubTitleFromSelection_();
     wtAutoPickSources_();
   }
-
   function wtAutoOnWeekChange_() {
     const info = wtGetCurWeekObj_();
     const minSel = document.getElementById("wtMinEbsSel");
     if (minSel && info.week && typeof info.week.defaultMinEbs === "number") {
       minSel.value = String(info.week.defaultMinEbs);
     }
+    wtSyncSubTitleFromSelection_();
     wtAutoPickSources_();
+  }
+
+  // ===== 1번 탭 [유형맞춤 AI 변형 WT] & [슬롯 -> AI 변형 WT] 핸드오프 =====
+  function wtAutoOpenFromBankFilter_(opts) {
+    wtAutoEnsureInit_();
+    wtAutoSetPickMode_("type");
+    const o = opts || {};
+    wtPopulateSourceScope_(o.source || "ALL");
+    const sSel = document.getElementById("wtSourceScopeSel");
+    if (sSel) {
+      const bookKey = "BOOK::" + String(o.source || "");
+      if (Array.from(sSel.options).some(function(op) { return op.value === o.source; })) sSel.value = o.source;
+      else if (Array.from(sSel.options).some(function(op) { return op.value === bookKey; })) sSel.value = bookKey;
+      else sSel.value = "ALL";
+    }
+    wtPopulateUnitSel_(o.unit || "K");
+    const uSel = document.getElementById("wtUnitSel");
+    if (uSel && o.unit && Array.from(uSel.options).some(function(op) { return op.value === o.unit; })) uSel.value = o.unit;
+    const dSel = document.getElementById("wtDiffSel");
+    if (dSel && o.diff) dSel.value = o.diff;
+    const eSel = document.getElementById("wtMinEbsSel");
+    if (eSel && o.ebs) {
+      const eVal = o.ebs === "60up" ? "60" : (o.ebs === "70up" ? "70" : "0");
+      eSel.value = eVal;
+    }
+    wtState.selectedTypes = Array.isArray(o.types) ? o.types.slice() : [];
+    wtRenderTypeChips_();
+    wtAutoPickSources_();
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("🎯 선택한 단원·유형 기준으로 " + wtState.picked.length + "문항을 자동 선별했습니다. [🐱 AI 브릿지로 자동 변형]을 눌러 보세요!");
+    }
+  }
+
+  function wtAutoOpenFromSelection_(items) {
+    wtAutoEnsureInit_();
+    const list = Array.isArray(items) ? items.filter(Boolean) : [];
+    if (!list.length) return;
+    wtState.picked = list.slice();
+    wtState.pool = list.slice();
+    const cntSpec = wtGetCountSpec_();
+    const sumEl = document.getElementById("wtPickedSummary");
+    const poolEl = document.getElementById("wtPoolInfoBadge");
+    if (poolEl) poolEl.textContent = "1번 탭 슬롯에서 직접 넘겨받은 " + list.length + "문항";
+    if (sumEl) sumEl.textContent = "(" + list.length + "문항 · 테스트 " + cntSpec.testPts + "점)";
+    wtRenderPickedList_();
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("🐱 슬롯 문항 " + list.length + "개를 AI 변형 대기열로 가져왔습니다!");
+    }
   }
 
   function wtAutoPingBridge_() {
@@ -4891,6 +5755,9 @@
   function wtAutoEnsureInit_() {
     if (!wtState.inited) {
       wtState.inited = true;
+      wtPopulateSourceScope_("ALL");
+      wtPopulateUnitSel_("K");
+      wtRenderTypeChips_();
       wtPopulateWeeks_("w2");
       wtSyncBridgePill_();
       setInterval(wtSyncBridgePill_, 4000);
@@ -4904,13 +5771,21 @@
   function wtAutoOnBankUpdated_() {
     wtUpdateBankEbsBadge_();
     if (wtState.inited) {
+      wtPopulateSourceScope_();
+      wtPopulateUnitSel_();
+      wtRenderTypeChips_();
       wtAutoPickSources_(true);
     }
   }
 
-  // 전역 공개
   window.wtAutoEnsureInit_ = wtAutoEnsureInit_;
   window.wtAutoOnBankUpdated_ = wtAutoOnBankUpdated_;
+  window.wtAutoSetPickMode_ = wtAutoSetPickMode_;
+  window.wtAutoOnSourceChange_ = wtAutoOnSourceChange_;
+  window.wtAutoOnUnitChange_ = wtAutoOnUnitChange_;
+  window.wtAutoToggleTypeChip_ = wtAutoToggleTypeChip_;
+  window.wtAutoClearTypeChips_ = wtAutoClearTypeChips_;
+  window.wtAutoToggleMoreTypes_ = wtAutoToggleMoreTypes_;
   window.wtAutoOnCourseChange_ = wtAutoOnCourseChange_;
   window.wtAutoOnWeekChange_ = wtAutoOnWeekChange_;
   window.wtAutoPickSources_ = wtAutoPickSources_;
@@ -4923,12 +5798,16 @@
   window.wtAutoSubmitManualJson_ = wtAutoSubmitManualJson_;
   window.wtAutoCloseManual_ = wtAutoCloseManual_;
   window.wtAutoSetView_ = wtAutoSetView_;
+  window.wtAutoSyncHeaderMeta_ = wtAutoSyncHeaderMeta_;
   window.wtAutoPrintSheet_ = wtAutoPrintSheet_;
   window.wtAutoDownloadHwpx_ = wtAutoDownloadHwpx_;
+  window.wtBuildClientHwpxBytes_ = wtBuildClientHwpxBytes_;
   window.wtAutoToggleEditor_ = wtAutoToggleEditor_;
   window.wtAutoEditHeader_ = wtAutoEditHeader_;
   window.wtAutoEditProb_ = wtAutoEditProb_;
   window.wtAutoLoadPresetWeek2_ = wtAutoLoadPresetWeek2_;
+  window.wtAutoOpenFromBankFilter_ = wtAutoOpenFromBankFilter_;
+  window.wtAutoOpenFromSelection_ = wtAutoOpenFromSelection_;
   window.wtAutoPingBridge_ = wtAutoPingBridge_;
 })();
 </script>

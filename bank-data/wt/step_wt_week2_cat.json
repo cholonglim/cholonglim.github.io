@@ -1,11 +1,16 @@
 {
+  "title": "STEP물리 WT",
+  "subtitle": "2주차 · 힘과 평형 🐱",
   "examTitle": "STEP물리 WT",
   "examSubtitle": "2주차 · 힘과 평형 🐱",
   "course": "STEP물리",
   "weekLabel": "2주차 · 힘과 평형",
+  "theme": "🐱 아인슈타인 고양이 에디션",
   "minEbsRate": 60,
   "avgEbsRate": 77.6,
+  "totalPoints": 100,
   "totalPts": 100,
+  "testPoints": 100,
   "catTheme": true,
   "problems": [
     {
