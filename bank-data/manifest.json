@@ -29,5 +29,12 @@
     "hak_extra": 1843,
     "sshs_extra": 1451,
     "grand_extra": 4698
+  },
+  "ebsEnrichedAt": "2026-12-09 00:33:25",
+  "ebsMatched": {
+    "kice": 1404,
+    "hak": 1823,
+    "curatedKice": 36,
+    "total": 3263
   }
 }
