@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261208164356"></script>
+    <script src="/sci-edge-shim.js?v=20261208171501"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -226,7 +226,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261208164356">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261208171501">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3732,10 +3732,40 @@
   .wt-ai-hud.active { display: block; }
   .wt-ai-prog-track { width: 100%; height: 9px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 8px 0; }
   .wt-ai-prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #10b981); transition: width 0.25s ease; }
+  .wt-ai-prog-bar.warn { background: linear-gradient(90deg, #f97316, #ef4444); }
+  .wt-slot-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px;
+  }
+  .wt-slot-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    background: #1e293b; border: 1px solid #475569; font-size: 11px; font-weight: 700; color: #e2e8f0;
+  }
+  .wt-slot-chip.done { border-color: #10b981; color: #6ee7b7; }
+  .wt-slot-chip.err { border-color: #f87171; color: #fca5a5; }
   .wt-ai-log {
     max-height: 120px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11.2px; line-height: 1.5; color: #cbd5e1; background: rgba(15, 23, 42, 0.7);
     border-radius: 8px; padding: 7px 9px; border: 1px solid #334155;
+  }
+  .wt-q-act-btns {
+    display: inline-flex; gap: 4px; align-items: center; margin-left: 6px;
+  }
+  .wt-q-act-btn {
+    height: 20px; padding: 0 6px; border-radius: 5px; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: #334155; font-size: 10px; font-weight: 800;
+    cursor: pointer; font-family: inherit;
+  }
+  .wt-q-act-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+  .wt-q-act-btn:disabled { opacity: 0.5; cursor: wait; }
+  .wt-fig-empty-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px; border: 1.2px dashed #cbd5e1; border-radius: 8px;
+    background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 700; margin: 4px 0;
+  }
+  .wt-q-failed-box {
+    border: 1.5px dashed #fca5a5; border-radius: 9px; padding: 12px;
+    background: #fef2f2; color: #991b1b; font-size: 11.4px; font-weight: 700;
+    display: flex; flex-direction: column; gap: 7px; align-items: flex-start;
   }
 
   /* 수동 브릿지 반자동 카드 */
@@ -3876,6 +3906,7 @@
     body.wt-cat-printing .wt-manual-box,
     body.wt-cat-printing .wt-preview-toolbar,
     body.wt-cat-printing .wt-edit-drawer,
+    body.wt-cat-printing .wt-no-print,
     body.wt-cat-printing #sciTeamChatFab,
     body.wt-cat-printing #sciTeamChatDrawer { display: none !important; }
     body.wt-cat-printing,
@@ -3951,11 +3982,11 @@
           <div class="wt-field">
             <label for="wtMinEbsSel">EBS 정답률 필터 (수능·학평)</label>
             <select id="wtMinEbsSel" onchange="wtAutoPickSources_()">
-              <option value="0" selected>전체 (출처 전체 · 비EBS 포함)</option>
-              <option value="60">EBS 60%↑ (STEP물리 권장)</option>
+              <option value="60" selected>EBS 60%↑ (STEP물리 권장 · 비EBS 포함)</option>
               <option value="70">EBS 70%↑ (매우 친절)</option>
               <option value="50">EBS 50%↑ (기본+표준)</option>
               <option value="40">EBS 40%↑ (심화 포함)</option>
+              <option value="0">전체 (EBS 무관 · 킬러 포함)</option>
             </select>
           </div>
         </div>
@@ -4015,8 +4046,20 @@
             <option value="OX_SHORT" selected>단답형 + OX 혼합 (STEP물리 WT 표준)</option>
             <option value="SHORT_ONLY">단답형 집중 (깔끔한 정수 계산)</option>
             <option value="OX_HEAVY">OX 개념 집중 + 단답형 혼합</option>
-            <option value="KEEP_ORIG">원본 형식 유지 · 수치/고양이 상황 변형</option>
+            <option value="KEEP_ORIG">원본 형식 유지 · 수치/상황 변형</option>
           </select>
+        </div>
+        <div class="wt-field">
+          <label for="wtAiSpeedSel">AI 브릿지 병렬 속도 · 품질</label>
+          <select id="wtAiSpeedSel">
+            <option value="fast" selected>⚡ 빠름 · 안정 권장 (3병렬 · 정체 방지)</option>
+            <option value="std">⚖ 표준 정밀 (3병렬 · 추론 강화)</option>
+            <option value="pro">🌟 최고 정밀 (2병렬 · 심화 도해)</option>
+          </select>
+        </div>
+        <div class="wt-field">
+          <label for="wtCustomNoteInp">추가 요청사항 (선택)</label>
+          <input type="text" id="wtCustomNoteInp" placeholder="예: 중등~STEP 정수 계산 위주로 단순화" value="복잡한 각도·2단 막대는 수직·수평 1단 구조와 깔끔한 정수 계산으로 단순화해 주세요.">
         </div>
       </div>
 
@@ -4027,20 +4070,15 @@
 
       <div class="wt-cat-toggle-bar">
         <label for="wtCatRequiredChk">
-          <input type="checkbox" id="wtCatRequiredChk" checked>
-          <span>🐱 개별 문항 내용·SVG 그림에도 고양이 캐릭터 등장!</span>
+          <input type="checkbox" id="wtCatRequiredChk">
+          <span>🐱 개별 문항 상황·도해에도 고양이 캐릭터 등장시키기 (선택 · 미체크 시 순수 물리 도해)</span>
         </label>
-        <span style="font-size:10.8px; font-weight:800; color:#b45309;">나비·치즈·모찌·루나 자동 삽입</span>
-      </div>
-
-      <div class="wt-field">
-        <label for="wtCustomNoteInp">추가 요청사항 (선택 · AI 브릿지 지시사항)</label>
-        <input type="text" id="wtCustomNoteInp" placeholder="예: STEP물리 학생 수준 정수 계산 위주로 깔끔하게 변형" value="STEP물리 학생이 부담 없이 풀 수 있도록 깔끔한 정수 계산과 핵심 물리 개념이 돋보이게 변형해 주세요.">
+        <span style="font-size:10.6px; font-weight:800; color:#b45309;">체크 해제 시 물리 그림 집중</span>
       </div>
 
       <div class="wt-action-row">
         <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoPickSources_()">🎯 유형맞춤 자동 선택</button>
-        <button type="button" class="wt-btn wt-btn-cat" id="wtRunAiBtn" onclick="wtAutoRunAiVariation_()">🐱 AI 브릿지로 자동 변형 · 시험지 생성</button>
+        <button type="button" class="wt-btn wt-btn-cat" id="wtRunAiBtn" onclick="wtAutoRunAiVariation_()">⚡ AI 브릿지 고속 병렬 변형 · 시험지 생성</button>
         <button type="button" class="wt-btn" id="wtCancelAiBtn" style="display:none; color:#dc2626; border-color:#fca5a5;" onclick="wtAutoCancelAi_()">⏹ 중지</button>
       </div>
     </div>
@@ -4067,10 +4105,14 @@
   <!-- AI 브릿지 실행 진행률 HUD -->
   <div class="wt-ai-hud" id="wtAiHud">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <strong style="font-size:13.2px; color:#fde68a;" id="wtAiHudTitle">🐱 AI 브릿지 자동 변형 실행 중...</strong>
-      <span style="font-size:12px; font-weight:800; color:#38bdf8;" id="wtAiHudPct">0%</span>
+      <strong style="font-size:13.2px; color:#fde68a;" id="wtAiHudTitle">⚡ AI 브릿지 고속 병렬 변형 실행 중...</strong>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" class="wt-btn wt-btn-cat" id="wtRetryFailedBtn" style="display:none; height:28px; font-size:11.5px; padding:0 10px;" onclick="wtAutoRetryFailed_()">🔄 실패한 문항만 이어서 생성</button>
+        <span style="font-size:12px; font-weight:800; color:#38bdf8;" id="wtAiHudPct">0%</span>
+      </div>
     </div>
     <div class="wt-ai-prog-track"><div class="wt-ai-prog-bar" id="wtAiProgBar"></div></div>
+    <div class="wt-slot-bar" id="wtSlotStatusBar"></div>
     <div class="wt-ai-log" id="wtAiLogBox"></div>
   </div>
 
@@ -4196,7 +4238,13 @@
     cancelReq: false,
     manualPending: null,
     editorOpen: false,
-    presetLoadedOnce: false
+    presetLoadedOnce: false,
+    lastRunItems: [],
+    lastRunPts: [],
+    lastRunMeta: null,
+    generatedArr: [],
+    failedIndices: [],
+    slotStatuses: {}
   };
 
   function wtEsc_(s) {
@@ -4674,22 +4722,81 @@
     wtAutoPickSources_(true);
   }
 
-  function wtBuildFallbackCatSvg_(labelText) {
-    const safeTxt = wtEsc_(String(labelText || "고양이 물리 탐구").slice(0, 26));
-    return '<svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:290px;height:auto;">' +
-      '<rect width="300" height="120" fill="#ffffff" rx="8" stroke="#e2e8f0"/>' +
-      '<line x1="20" y1="98" x2="280" y2="98" stroke="#1e293b" stroke-width="2"/>' +
-      '<g transform="translate(86,68)">' +
-        '<ellipse cx="0" cy="14" rx="16" ry="13" fill="#fff7ed" stroke="#1e293b" stroke-width="1.6"/>' +
-        '<polygon points="-13,-4 -15,-18 -4,-10" fill="#fff7ed" stroke="#1e293b" stroke-width="1.5"/>' +
-        '<polygon points="13,-4 15,-18 4,-10" fill="#fff7ed" stroke="#1e293b" stroke-width="1.5"/>' +
-        '<circle cx="0" cy="-1" r="13" fill="#fff7ed" stroke="#1e293b" stroke-width="1.6"/>' +
-        '<circle cx="-4.5" cy="-2" r="1.8" fill="#1e293b"/><circle cx="4.5" cy="-2" r="1.8" fill="#1e293b"/>' +
-        '<polygon points="-2,2 2,2 0,4.5" fill="#fb7185"/>' +
-      '</g>' +
-      '<text x="192" y="64" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e293b">' + safeTxt + '</text>' +
-      '<text x="192" y="82" text-anchor="middle" font-size="10" font-weight="700" fill="#d97706">🐱 STEP물리 탐구</text>' +
-    '</svg>';
+  // ===== 고품질 물리 SVG 추출 · 고유 ID 네임스페이스화 · 품질 검증 =====
+  function wtExtractAndCleanSvg_(rawObj, qNo, fallbackSrc) {
+    let raw = "";
+    if (typeof rawObj === "string") {
+      raw = rawObj;
+    } else if (rawObj && typeof rawObj === "object") {
+      raw = rawObj.svg || rawObj.diagramSvg || rawObj.figureSvg || rawObj.svgCode || rawObj.diagram || "";
+    }
+    raw = String(raw || "").trim();
+    if (raw.indexOf("&lt;svg") >= 0) {
+      raw = raw.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    }
+    const mSvg = raw.match(/<svg[\s\S]*?<\/svg>/i);
+    let svg = mSvg ? mSvg[0] : "";
+    if (svg && typeof tbSanitizeSvg_ === "function") svg = tbSanitizeSvg_(svg);
+
+    if (svg && svg.indexOf("<svg") >= 0) {
+      // viewBox 누락 시 안전 보정 및 반응형 스타일 통일
+      if (!/viewBox\s*=/i.test(svg)) {
+        svg = svg.replace(/<svg\b/i, "<svg viewBox='0 0 340 165'");
+      }
+      svg = svg.replace(/<svg\b([^>]*)>/i, function(_, attrs) {
+        let a = attrs
+          .replace(/\s+width\s*=\s*(?:"[^"]*"|'[^']*')/gi, "")
+          .replace(/\s+height\s*=\s*(?:"[^"]*"|'[^']*')/gi, "")
+          .replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*')/gi, "");
+        if (!/xmlns\s*=/i.test(a)) a += " xmlns='http://www.w3.org/2000/svg'";
+        return "<svg" + a + " style='width:100%;max-width:325px;height:auto;display:block;margin:4px auto;'>";
+      });
+      // 문항별 고유 SVG id/url(#...) 네임스페이스 적용 (한 페이지 내 여러 SVG 마커 충돌 방지!)
+      const pfx = "wtq" + String(qNo || 0) + "_";
+      const ids = [];
+      svg.replace(/\bid\s*=\s*['"]([^'"]+)['"]/gi, function(_, idVal) {
+        if (idVal && idVal.indexOf(pfx) !== 0 && ids.indexOf(idVal) < 0) ids.push(idVal);
+      });
+      ids.forEach(function(oldId) {
+        const escId = oldId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const newId = pfx + oldId;
+        svg = svg
+          .replace(new RegExp("\\bid\\s*=\\s*(['\"])" + escId + "\\1", "g"), "id='" + newId + "'")
+          .replace(new RegExp("url\\(\\s*#" + escId + "\\s*\\)", "g"), "url(#" + newId + ")")
+          .replace(new RegExp("(xlink:href|href)\\s*=\\s*(['\"])#" + escId + "\\2", "g"), "$1='#" + newId + "'");
+      });
+      return svg;
+    }
+
+    // AI SVG가 완전히 누락되었을 때 원천 문항에 기존 벡터 SVG가 있으면 차선 보존 (엉터리 가짜 그림 금지!)
+    if (fallbackSrc && fallbackSrc.diagramSvg && String(fallbackSrc.diagramSvg).indexOf("<svg") >= 0) {
+      return wtExtractAndCleanSvg_(String(fallbackSrc.diagramSvg), qNo, null);
+    }
+    return "";
+  }
+
+  function wtIsQualitySvg_(svgStr) {
+    const s = String(svgStr || "");
+    if (!s || s.indexOf("<svg") < 0 || s.length < 180) return false;
+    const shapes = s.match(/<(line|rect|circle|ellipse|path|polygon|polyline)\b/gi);
+    return Boolean(shapes && shapes.length >= 3);
+  }
+
+  function wtGetAiModelOpts_() {
+    const speed = (document.getElementById("wtAiSpeedSel") && document.getElementById("wtAiSpeedSel").value) || "fast";
+    if (speed === "pro") return { modelTier: "neon", thinkingLevel: "medium", maxConc: 2 };
+    if (speed === "std") return { modelTier: "hydrogen", thinkingLevel: "medium", maxConc: 3 };
+    return { modelTier: "hydrogen", thinkingLevel: "low", maxConc: 3 };
+  }
+
+  function wtPickDesiredKindForIndex_(idx, totalCount, fmt) {
+    if (fmt === "SHORT_ONLY") return (idx % 4 === 3) ? "short_multi" : "short";
+    if (fmt === "OX_HEAVY") return (idx % 2 === 0) ? "ox" : "short";
+    if (fmt === "KEEP_ORIG") return "auto";
+    // OX_SHORT (CMS STEP물리 WT 표준): 약 30% OX, 50% short, 20% short_multi
+    if (idx === 0 || idx === 4 || idx === 8) return "ox";
+    if (idx === 6 || idx === 9) return "short_multi";
+    return "short";
   }
 
   function wtBuildVariationPrompt_(batchItems, startNo, totalCount, testPtsTotal, ptsArr) {
@@ -4699,24 +4806,25 @@
     const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
     const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
 
-    const fmtRule = fmt === "SHORT_ONLY"
-      ? "모든 문항을 단답형(short 또는 short_multi)으로만 작성하라. 객관식 5지선다 절대 금지."
-      : (fmt === "OX_HEAVY"
-        ? "문항의 약 50~60%를 5개 소문항 OX형(kind='ox'), 나머지를 단답형(kind='short' 또는 'short_multi')으로 작성하라. 객관식 금지."
-        : (fmt === "KEEP_ORIG"
-          ? "원천 문항의 핵심 물리 논리를 살리되, 단답형·OX·소문항 서술 중 가장 적합한 형식으로 깔끔하게 수치와 상황을 변형하라."
-          : "CMS STEP물리 WT 표준 양식에 맞춰 약 30%는 5개 소문항 OX형(kind='ox'), 약 50%는 단답형(kind='short'), 약 20%는 2소문항 단답형(kind='short_multi')으로 섞어 작성하라."));
+    const kindHints = batchItems.map(function(_, i) {
+      const no = startNo + i;
+      const k = wtPickDesiredKindForIndex_(no - 1, totalCount, fmt);
+      const lbl = k === "ox" ? "5소문항 OX형(kind='ox')"
+        : (k === "short_multi" ? "2소문항 단답형(kind='short_multi')"
+        : (k === "short" ? "단답형(kind='short')" : "가장 적합한 단답형 또는 OX형"));
+      return no + "번=" + lbl;
+    }).join(", ");
 
     const catRule = catReq
-      ? "★ [고양이 등장 규칙]: 모든 문항의 상황·등장인물(예: 고양이 나비, 치즈, 모찌, 루나, 코코 등)에 귀여운 고양이를 등장시키고, `svg` 도해(viewBox='0 0 320 148') 안에도 뾰족한 귀·눈·수염이 있는 고양이 일러스트와 물리 도식을 겹침 없이 그려라."
-      : "각 문항마다 물리 상황을 직관적으로 보여주는 깔끔한 SVG 도해(viewBox='0 0 320 148')를 그려라.";
+      ? "문항 상황·등장인물에 귀여운 고양이(예: 나비·치즈·모찌)를 자연스럽게 넣고, 물리 도해 SVG 옆 여백에 작은 고양이 아이콘을 겹치지 않게 추가하라."
+      : "문항 상황과 도해는 깔끔한 교과서·평가원 스타일의 순수 물리 실험 상황으로 작성하라. (고양이 얼굴을 물리 그림 안에 억지로 넣지 말 것!)";
 
     const srcBlock = batchItems.map(function(it, i) {
       const no = startNo + i;
       const myPts = ptsArr[no - 1] || 10;
       const rateStr = (typeof it.correctRate === "number" && isFinite(it.correctRate)) ? ("EBS " + it.correctRate.toFixed(1) + "%") : (it.sourceBook || it.eraYear || "문제은행");
       const subTxt = (it.subQuestions || []).map(function(sq) {
-        return "  • " + (sq.label || "") + " " + String(sq.prompt || "").slice(0, 160) + " [풀이/정답: " + String(sq.solution || "").slice(0, 160) + "]";
+        return "  • " + (sq.label || "") + " " + String(sq.prompt || "").slice(0, 150) + " [풀이/정답: " + String(sq.solution || "").slice(0, 150) + "]";
       }).join("\n");
       return [
         "--- [원천 문항 #" + no + " · 배점 " + myPts + "점] ---",
@@ -4731,45 +4839,74 @@
 
     return [
       "당신은 CMS 평촌 영재관 [" + examTitle + " · " + examSub + "] 전담 물리 출제위원입니다.",
-      "아래 원천 문항들의 핵심 물리 원리를 그대로 살리되, 수치·상황·등장인물을 새롭게 변형한 주간테스트(WT) 문항 JSON을 작성하세요.",
+      "아래 원천 문항의 핵심 물리 원리를 살려 주간테스트(WT) 변형 문항 JSON을 작성하세요.",
       "",
-      "## 핵심 출제 규칙",
-      "1. 난이도·계산 보정: 불필요하게 복잡한 무리수·미적분을 피하고, 깔끔한 정수(또는 간단한 분수) 답이 나오도록 수치를 재설계하라.",
-      "2. 문항 형식: " + fmtRule,
-      "3. 배점: 이번 배치 각 문항의 `pts`는 위에 표기된 배점(전체 " + totalCount + "문항 테스트 총 " + testPtsTotal + "점)을 그대로 사용하라.",
-      "4. 수학·물리 검산: 모든 정답과 풀이를 단계별로 검산해 오류가 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용해 HTML·HWPX 호환성을 높여라.",
+      "## 절대 준수 규칙",
+      "1. [STEP물리 눈높이 구조 단순화]: 원천 문항이 2단 복합 막대·30°/60° 삼각함수·연립 킬러처럼 지나치게 복잡하면, 반드시 1단 수평 막대·직각(90°)·수직/수평 힘·깔끔한 정수(예: 2 kg, 4 m, 10 N, g=10 m/s²)로 구조와 수치를 단순화하여 STEP물리 학생이 정확히 풀 수 있게 재설계하라.",
+      "2. [문항 형식 & 배점]: 객관식 5지선다 절대 금지! 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
+      "3. [정확한 물리 검산]: 정답과 풀이 식을 반드시 끝까지 검산해 모순·오답이 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
+      "4. [고품질 물리 벡터 SVG 필수]: `svg` 필드를 절대 비워두지 마라! `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 실제 문제 상황(지면·천장·받침점 삼각형·균일 막대·물체 상자·실·도르래·힘 화살표·거리 치수선·수치 라벨)을 정확히 그려라.",
+      "   - 화살촉은 `<marker>` 대신 선 끝에 직접 작은 `<polygon>` 삼각형으로 그리면 모든 뷰어·HWPX에서 100% 선명하다.",
+      "   - 모든 `<text>` 라벨은 선·도형과 절대 겹치지 않도록 10px 이상 여백을 두고 배치하라.",
+      "   - JSON 깨짐 방지를 위해 SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄 문자열로 작성하라.",
       "5. " + catRule,
       customNote ? ("6. 선생님 추가 요청: " + customNote) : "",
       "",
-      "## 원천 문항 자료 (첨부 이미지가 있으면 원본 그림을 함께 참고하세요)",
+      "## 원천 문항 자료 (첨부 이미지가 있으면 핵심 물리 개념을 참고하되 단순화하여 새 도해로 재구성하세요)",
       srcBlock,
       "",
-      "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 금지)",
+      "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 문장 절대 금지)",
       "```json",
       '{',
       '  "problems": [',
       '    {',
       '      "no": ' + startNo + ',',
       '      "kind": "ox" | "short" | "short_multi",',
-      '      "pts": 10,',
+      '      "pts": ' + (ptsArr[startNo - 1] || 10) + ',',
       '      "ptsBadge": "[10점]" 또는 "[각 2점 / 10점]",',
       '      "sourceId": "원천ID",',
       '      "sourceLabel": "출처 표기",',
-      '      "ebsRate": 85.2,',
-      '      "title": "문항 제목",',
-      '      "stem": "상황 설명 발문",',
+      '      "ebsRate": 80.5,',
+      '      "title": "짧은 문항 제목",',
+      '      "stem": "상황 설명 발문 (단, ~무시한다 포함)",',
       '      "instruction": "kind=ox일 때: 이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",',
       '      "subItems": [{"no":"(1)","text":"진술문","ans":"○"}],',
-      '      "question": "kind=short일 때 질문 1문장",',
+      '      "question": "kind=short일 때 핵심 질문 1문장",',
       '      "answerBoxLabel": "정답: (             ) N",',
       '      "subQuestions": [{"no":"(1)","text":"소질문","ans":"10 N"}],',
       '      "answerSummary": "강사용 정답 요약",',
       '      "solution": "줄바꿈(\\n)으로 구분된 명쾌한 풀이",',
-      '      "svg": "<svg viewBox=\'0 0 320 148\' xmlns=\'http://www.w3.org/2000/svg\'>...속성은 반드시 작은따옴표(\') 사용...</svg>"',
+      '      "svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'><rect width=\'340\' height=\'165\' fill=\'#ffffff\'/>...</svg>"',
       '    }',
       '  ]',
       '}',
       "```"
+    ].filter(Boolean).join("\n");
+  }
+
+  function wtBuildSvgRedrawPrompt_(probObj) {
+    const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
+    return [
+      "당신은 한국 물리 교과서·평가원 전문 과학 일러스트레이터(SVG 벡터 디자이너)입니다.",
+      "아래 물리 문항의 상황을 정확하고 깔끔하게 시각화하는 **단 하나의 벡터 `<svg>` 도해**를 JSON으로 출력하세요.",
+      "",
+      "## 문항 정보",
+      "- 제목: " + (probObj.title || ""),
+      "- 제시문: " + (probObj.stem || ""),
+      probObj.question ? ("- 질문: " + probObj.question) : "",
+      "- 정답/풀이 핵심: " + (probObj.answerSummary || "") + " / " + String(probObj.solution || "").slice(0, 260),
+      "",
+      "## SVG 필수 제작 규칙",
+      "1. `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 그리세요.",
+      "2. 제시문에 나온 모든 물리 요소(지면·천장·받침점·막대·물체·질량·길이 치수선·힘 화살표·방향·기호)를 정확한 기하학적 비례로 그리세요.",
+      "3. 화살표 머리는 `<polygon>` 삼각형으로 직접 그려 호환성을 100% 보장하고, 텍스트(`<text>`)는 어떤 선이나 도형과도 절대 겹치지 않게 충분한 여백을 두세요.",
+      catReq ? "4. 여백 한쪽에 작은 귀여운 고양이 아이콘을 물리 도식과 겹치지 않게 배치하세요." : "4. 교과서 스타일의 군더더기 없는 깔끔한 순수 물리 도해로 그리세요.",
+      "5. SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄로 작성하세요.",
+      "",
+      "## 출력 형식 (오직 JSON 하나만 출력)",
+      '```json',
+      '{"svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'><rect width=\'340\' height=\'165\' fill=\'#ffffff\'/>...</svg>"}',
+      '```'
     ].filter(Boolean).join("\n");
   }
 
@@ -4803,10 +4940,24 @@
     box.scrollTop = box.scrollHeight;
   }
 
+  function wtRenderSlotBar_() {
+    const bar = document.getElementById("wtSlotStatusBar");
+    if (!bar) return;
+    const keys = Object.keys(wtState.slotStatuses || {}).sort();
+    if (!keys.length) { bar.innerHTML = ""; return; }
+    bar.innerHTML = keys.map(function(k) {
+      const s = wtState.slotStatuses[k];
+      const cls = s.kind === "done" ? "done" : (s.kind === "err" ? "err" : "");
+      return '<span class="wt-slot-chip ' + cls + '"><strong>' + wtEsc_(k) + '</strong> ' + wtEsc_(s.text) + '</span>';
+    }).join("");
+  }
+
   function wtNormalizeProblem_(raw, fallbackSrc, no, ptsEach, catReq) {
     const p = Object.assign({}, raw || {});
     p.no = no;
     p.pts = Number(p.pts) || ptsEach;
+    p._failed = false;
+    p._failMsg = "";
     let kind = String(p.kind || "").toLowerCase();
     if (kind !== "ox" && kind !== "short" && kind !== "short_multi") {
       if (Array.isArray(p.subItems) && p.subItems.length >= 2) kind = "ox";
@@ -4827,11 +4978,9 @@
     p.title = String(p.title || (fallbackSrc && fallbackSrc.title) || ("문항 " + no));
     p.stem = String(p.stem || (fallbackSrc && fallbackSrc.context) || "");
     if (catReq && p.stem.indexOf("고양이") < 0 && p.title.indexOf("고양이") < 0) {
-      p.stem = "고양이 나비가 실험을 관찰하는 상황이다. " + p.stem;
+      p.stem = "고양이 나비가 관찰한 물리 상황이다. " + p.stem;
     }
-    let cleanSvg = (typeof tbSanitizeSvg_ === "function") ? tbSanitizeSvg_(p.svg || p.diagramSvg || "") : String(p.svg || "");
-    if (!cleanSvg || cleanSvg.indexOf("<svg") < 0) cleanSvg = wtBuildFallbackCatSvg_(p.title);
-    p.svg = cleanSvg;
+    p.svg = wtExtractAndCleanSvg_(p, no, fallbackSrc);
     p.answerSummary = String(p.answerSummary || "");
     p.solution = String(p.solution || "");
     if (kind === "ox") {
@@ -4846,6 +4995,25 @@
     return p;
   }
 
+  function wtBuildFailedPlaceholder_(fallbackSrc, no, ptsEach, errMsg) {
+    return {
+      no: no,
+      kind: "short",
+      pts: ptsEach,
+      ptsBadge: "[" + ptsEach + "점]",
+      sourceId: (fallbackSrc && fallbackSrc.id) || "",
+      sourceLabel: (fallbackSrc && (fallbackSrc.eraYear || fallbackSrc.sourceBook || fallbackSrc.title)) || "",
+      ebsRate: (fallbackSrc && typeof fallbackSrc.correctRate === "number") ? fallbackSrc.correctRate : null,
+      title: (fallbackSrc && fallbackSrc.title) || ("문항 " + no),
+      stem: "",
+      svg: "",
+      answerSummary: "(재생성 필요)",
+      solution: "",
+      _failed: true,
+      _failMsg: String(errMsg || "AI 브릿지 응답 정체 또는 파싱 실패")
+    };
+  }
+
   function wtParseProblemsFromRaw_(rawText) {
     let parsed = null;
     if (typeof tbiParseJsonFromRaw_ === "function") {
@@ -4858,6 +5026,7 @@
     if (parsed && Array.isArray(parsed.problems)) return parsed.problems;
     if (parsed && Array.isArray(parsed.items)) return parsed.items;
     if (parsed && Array.isArray(parsed.questions)) return parsed.questions;
+    if (parsed && (parsed.stem || parsed.title)) return [parsed];
     return [];
   }
 
@@ -4876,145 +5045,322 @@
     });
   }
 
-  async function wtAutoRunAiVariation_() {
-    if (wtState.running) return;
-    if (!wtState.picked.length) {
-      alert("먼저 유형에 맞춰 1문항 이상 자동 선별해 주세요.");
-      return;
+  function wtSyncSheetFromGenerated_() {
+    const meta = wtState.lastRunMeta || {};
+    const arr = wtState.generatedArr || [];
+    const list = [];
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i]) list.push(arr[i]);
     }
-    const cntSpec = wtGetCountSpec_();
-    const total = wtState.picked.length;
-    const testPtsTarget = cntSpec.testPts;
-    const basePts = Math.floor(testPtsTarget / total);
-    const remPts = testPtsTarget - basePts * total;
-    const ptsArr = [];
-    for (let i = 0; i < total; i++) ptsArr.push(basePts + (i >= total - remPts ? 1 : 0));
+    if (!list.length) return;
+    const okList = list.filter(function(p) { return !p._failed; });
+    const rates = okList.map(function(p) { return Number(p.ebsRate); }).filter(function(v) { return isFinite(v) && v > 0; });
+    const avgEbs = rates.length ? Number((rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1)) : null;
+    wtState.sheet = {
+      title: meta.examTitle || "STEP물리 WT",
+      subtitle: (meta.examSub || "유형 맞춤 테스트") + (meta.catReq ? " 🐱" : ""),
+      theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
+      testPoints: meta.testPtsTarget || 90,
+      totalPoints: 100,
+      avgEbsRate: avgEbs,
+      isWeek2OfficialPreset: false,
+      problems: list
+    };
+    wtRenderSheet_();
+  }
 
-    const examTitle = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
-    const examSub = (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트";
-    const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
+  async function wtRedrawQuestionSvgInternal_(probObj, slotKey, modelOpts) {
+    if (typeof tbiCallBridgeOnce_ !== "function") return "";
+    const prompt = wtBuildSvgRedrawPrompt_(probObj);
+    const res = await tbiCallBridgeOnce_(prompt, [], probObj.no + "번 물리 그림 생성", false, {
+      slotKey: slotKey || ("wt_svg_" + probObj.no),
+      modelTier: modelOpts.modelTier,
+      thinkingLevel: "low"
+    });
+    if (!res || !res.ok || !res.rawText) return "";
+    // JSON 우선 파싱, 실패 시 rawText 내 <svg> 직접 추출
+    try {
+      const parsed = (typeof tbiParseJsonFromRaw_ === "function") ? tbiParseJsonFromRaw_(res.rawText) : JSON.parse(res.rawText);
+      const svg1 = wtExtractAndCleanSvg_(parsed, probObj.no, null);
+      if (wtIsQualitySvg_(svg1)) return svg1;
+    } catch (_) {}
+    const svg2 = wtExtractAndCleanSvg_(res.rawText, probObj.no, null);
+    return wtIsQualitySvg_(svg2) ? svg2 : "";
+  }
+
+  async function wtRunOneQuestionVariation_(qIdx, slotIdx, bridgeReady, modelOpts) {
+    const srcItem = wtState.lastRunItems[qIdx];
+    const ptsEach = wtState.lastRunPts[qIdx] || 10;
+    const total = wtState.lastRunItems.length;
+    const meta = wtState.lastRunMeta || {};
+    const no = qIdx + 1;
+    const slotName = "슬롯" + (slotIdx + 1);
+    const slotKey = "wt_s" + slotIdx;
+
+    const setSlot = function(text, kind) {
+      wtState.slotStatuses[slotName] = { text: no + "번 " + text, kind: kind || "run" };
+      wtRenderSlotBar_();
+    };
+
+    const attachments = [];
+    if (bridgeReady && srcItem) {
+      const imgUrl = (typeof tbSanitizeImgSrc_ === "function") ? tbSanitizeImgSrc_(srcItem.diagramImg) : "";
+      if (imgUrl) {
+        const att = await wtFetchImageAsAttachment_(imgUrl, "src_q" + no + "_" + srcItem.id + ".png");
+        if (att) attachments.push(att);
+      }
+    }
+
+    const promptText = wtBuildVariationPrompt_([srcItem], no, total, meta.testPtsTarget || 90, wtState.lastRunPts);
+    let lastErr = "";
+
+    // 최대 2회 시도 (1차 실패 시 자동으로 새 탭에서 1회 재시도!)
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (wtState.cancelReq) return { ok: false, canceled: true };
+      const forceNew = (attempt > 1);
+      setSlot(attempt === 1 ? "전송 중..." : "자동 재시도 중...", "run");
+      if (attempt === 2) wtLog_("🔄 " + no + "번 자동 재시도 (새 탭 강제 재연결)...");
+
+      let res;
+      if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
+        res = await tbiCallBridgeOnce_(promptText, attachments, no + "번 변형", forceNew, {
+          slotKey: slotKey,
+          modelTier: modelOpts.modelTier,
+          thinkingLevel: modelOpts.thinkingLevel,
+          onStatus: function(st) {
+            const ch = st && st.chars ? (" " + st.chars + "자") : "";
+            setSlot((st && st.stage ? st.stage : "변형 중") + ch, "run");
+          }
+        });
+      } else {
+        res = await wtOpenManualPrompt_(promptText, no + "번 변형");
+      }
+
+      if (!res || !res.ok || !res.rawText) {
+        lastErr = (res && res.error) || "응답 없음";
+        if (res && res.canceled) return { ok: false, canceled: true };
+        wtLog_("⚠️ " + no + "번 (" + attempt + "차) 실패: " + lastErr);
+        if (!bridgeReady) break;
+        continue;
+      }
+
+      let probs = [];
+      try { probs = wtParseProblemsFromRaw_(res.rawText); }
+      catch (parseErr) {
+        lastErr = "JSON 파싱 오류: " + parseErr.message;
+        wtLog_("⚠️ " + no + "번 (" + attempt + "차) " + lastErr);
+        continue;
+      }
+
+      const rawP = probs[0];
+      if (!rawP || (!rawP.stem && !rawP.title)) {
+        lastErr = "AI 응답에 문항 본문이 비어 있음";
+        wtLog_("⚠️ " + no + "번 (" + attempt + "차) " + lastErr);
+        continue;
+      }
+
+      const norm = wtNormalizeProblem_(rawP, srcItem, no, ptsEach, Boolean(meta.catReq));
+      // SVG가 누락되었거나 너무 부실하면 자동으로 1회 그림 전용 보강!
+      if (bridgeReady && !wtIsQualitySvg_(norm.svg) && !wtState.cancelReq) {
+        setSlot("물리 그림 보강 중...", "run");
+        wtLog_("🎨 " + no + "번 물리 도해 자동 보강 생성 중...");
+        const fixedSvg = await wtRedrawQuestionSvgInternal_(norm, slotKey, modelOpts);
+        if (fixedSvg) {
+          norm.svg = fixedSvg;
+          wtLog_("✨ " + no + "번 물리 도해 보강 완료!");
+        }
+      }
+      setSlot("완료 ✓", "done");
+      return { ok: true, problem: norm };
+    }
+
+    setSlot("실패 ⚠️", "err");
+    return { ok: false, error: lastErr || "변형 실패" };
+  }
+
+  async function wtAutoRunAiVariation_(onlyIndices) {
+    if (wtState.running) return;
+    const isRetryOnly = Array.isArray(onlyIndices) && onlyIndices.length > 0;
+    if (!isRetryOnly) {
+      if (!wtState.picked.length) {
+        alert("먼저 유형에 맞춰 1문항 이상 자동 선별해 주세요.");
+        return;
+      }
+      const cntSpec = wtGetCountSpec_();
+      const total = wtState.picked.length;
+      const testPtsTarget = cntSpec.testPts;
+      const basePts = Math.floor(testPtsTarget / total);
+      const remPts = testPtsTarget - basePts * total;
+      const ptsArr = [];
+      for (let i = 0; i < total; i++) ptsArr.push(basePts + (i >= total - remPts ? 1 : 0));
+
+      wtState.lastRunItems = wtState.picked.slice();
+      wtState.lastRunPts = ptsArr;
+      wtState.lastRunMeta = {
+        examTitle: (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT",
+        examSub: (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트",
+        catReq: Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked),
+        testPtsTarget: testPtsTarget
+      };
+      wtState.generatedArr = new Array(total);
+      wtState.failedIndices = [];
+    }
+
+    const total = wtState.lastRunItems.length;
+    const targetIndices = isRetryOnly
+      ? onlyIndices.filter(function(idx) { return idx >= 0 && idx < total; })
+      : wtState.lastRunItems.map(function(_, i) { return i; });
+    if (!targetIndices.length) return;
+
+    const meta = wtState.lastRunMeta || {};
+    const modelOpts = wtGetAiModelOpts_();
+    const route = (typeof tbiResolveEffectiveRoute_ === "function") ? tbiResolveEffectiveRoute_() : "manual";
+    const bridgeReady = (route === "remote") || (route === "local" && typeof tbiBridge !== "undefined" && tbiBridge && tbiBridge.connected);
+    const sysConc = (typeof tbiResolveConcurrency_ === "function") ? tbiResolveConcurrency_(route) : 1;
+    const conc = bridgeReady ? Math.max(1, Math.min(modelOpts.maxConc, sysConc, targetIndices.length)) : 1;
 
     wtState.running = true;
     wtState.cancelReq = false;
+    wtState.slotStatuses = {};
+    wtRenderSlotBar_();
+
     const runBtn = document.getElementById("wtRunAiBtn");
     const canBtn = document.getElementById("wtCancelAiBtn");
+    const retryBtn = document.getElementById("wtRetryFailedBtn");
     const hud = document.getElementById("wtAiHud");
+    const ttl = document.getElementById("wtAiHudTitle");
     const progBar = document.getElementById("wtAiProgBar");
     const pctEl = document.getElementById("wtAiHudPct");
     const logBox = document.getElementById("wtAiLogBox");
     if (runBtn) runBtn.disabled = true;
     if (canBtn) canBtn.style.display = "inline-flex";
+    if (retryBtn) retryBtn.style.display = "none";
     if (hud) hud.classList.add("active");
-    if (logBox) logBox.innerHTML = "";
-    if (progBar) progBar.style.width = "6%";
-    if (pctEl) pctEl.textContent = "6%";
+    if (!isRetryOnly && logBox) logBox.innerHTML = "";
+    if (progBar) progBar.classList.remove("warn");
+    if (ttl) ttl.textContent = "⚡ AI 브릿지 " + conc + "병렬 자동 변형 실행 중... (" + targetIndices.length + "문항)";
 
-    const route = (typeof tbiResolveEffectiveRoute_ === "function") ? tbiResolveEffectiveRoute_() : "manual";
-    const bridgeReady = (route === "remote") || (route === "local" && typeof tbiBridge !== "undefined" && tbiBridge && tbiBridge.connected);
-    wtLog_("🚀 [" + examTitle + " · " + examSub + "] " + total + "문항(테스트 " + testPtsTarget + "점) AI 브릿지 자동 변형 시작 (경로: " + (bridgeReady ? route.toUpperCase() : "반자동") + ")");
+    const updateProgress = function() {
+      let okCnt = 0;
+      for (let i = 0; i < total; i++) {
+        if (wtState.generatedArr[i] && !wtState.generatedArr[i]._failed) okCnt++;
+      }
+      const pct = Math.max(4, Math.min(100, Math.round((okCnt / Math.max(1, total)) * 100)));
+      if (progBar) progBar.style.width = pct + "%";
+      if (pctEl) pctEl.textContent = okCnt + "/" + total + " (" + pct + "%)";
+      return okCnt;
+    };
+    updateProgress();
 
-    const batchSize = bridgeReady ? 2 : 5;
-    const batches = [];
-    for (let i = 0; i < total; i += batchSize) batches.push({ startIdx: i, items: wtState.picked.slice(i, i + batchSize) });
-    const generated = new Array(total);
-    let doneCount = 0;
+    wtLog_("🚀 [" + meta.examTitle + " · " + meta.examSub + "] " + (isRetryOnly ? ("실패 " + targetIndices.length + "문항 이어서 재변형") : (total + "문항 고속 병렬 변형 시작")) + " (경로: " + (bridgeReady ? (route.toUpperCase() + " " + conc + "병렬 · " + modelOpts.modelTier + "/" + modelOpts.thinkingLevel) : "반자동") + ")");
 
     try {
-      for (let b = 0; b < batches.length; b++) {
-        if (wtState.cancelReq) { wtLog_("⏹ 사용자 요청으로 자동 변형을 중지했습니다."); break; }
-        const batch = batches[b];
-        const startNo = batch.startIdx + 1;
-        const endNo = batch.startIdx + batch.items.length;
-        const batchLabel = "배치 " + (b + 1) + "/" + batches.length + " (" + startNo + "~" + endNo + "번)";
-        wtLog_("⏳ " + batchLabel + " — 원천 기출 그림/내용 첨부 및 Gemini AI 변형 요청...");
-
-        const attachments = [];
-        if (bridgeReady) {
-          for (let k = 0; k < batch.items.length; k++) {
-            const it = batch.items[k];
-            const imgUrl = (typeof tbSanitizeImgSrc_ === "function") ? tbSanitizeImgSrc_(it.diagramImg) : "";
-            if (imgUrl) {
-              const att = await wtFetchImageAsAttachment_(imgUrl, "src_q" + (startNo + k) + "_" + it.id + ".png");
-              if (att) attachments.push(att);
-            }
-          }
+      const workerFn = async function(qIdx, _pos, slotIdx) {
+        if (wtState.cancelReq) return;
+        const res = await wtRunOneQuestionVariation_(qIdx, slotIdx, bridgeReady, modelOpts);
+        if (res && res.ok && res.problem) {
+          wtState.generatedArr[qIdx] = res.problem;
+          wtLog_("✅ " + (qIdx + 1) + "번 변형 완료! (도해: " + (wtIsQualitySvg_(res.problem.svg) ? "벡터 SVG ✓" : "없음") + ")");
+        } else if (!res || !res.canceled) {
+          wtState.generatedArr[qIdx] = wtBuildFailedPlaceholder_(wtState.lastRunItems[qIdx], qIdx + 1, wtState.lastRunPts[qIdx] || 10, res && res.error);
+          wtLog_("❌ " + (qIdx + 1) + "번 최종 실패 (자동 재시도 후) — 하단 [🔄 이어서 생성]으로 복구 가능");
         }
+        updateProgress();
+        wtSyncSheetFromGenerated_();
+      };
 
-        const promptText = wtBuildVariationPrompt_(batch.items, startNo, total, testPtsTarget, ptsArr);
-        let res;
-        if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
-          res = await tbiCallBridgeOnce_(promptText, attachments, batchLabel, false, {
-            slotKey: "wt_cat_" + b,
-            onStatus: function(st) {
-              const ttl = document.getElementById("wtAiHudTitle");
-              if (ttl) ttl.textContent = "🐱 " + batchLabel + " · " + (st.stage || "변형 중") + (st.chars ? (" (" + st.chars + "자)") : "");
-            }
-          });
-        } else {
-          res = await wtOpenManualPrompt_(promptText, batchLabel);
-        }
-
-        if (!res || !res.ok || !res.rawText) {
-          wtLog_("⚠️ " + batchLabel + " 실패: " + ((res && res.error) || "응답 없음"));
-          continue;
-        }
-        let probs = [];
-        try { probs = wtParseProblemsFromRaw_(res.rawText); }
-        catch (parseErr) { wtLog_("⚠️ " + batchLabel + " JSON 파싱 오류: " + parseErr.message); continue; }
-
-        for (let k = 0; k < batch.items.length; k++) {
-          const gIdx = batch.startIdx + k;
-          generated[gIdx] = wtNormalizeProblem_(probs[k] || {}, batch.items[k], gIdx + 1, ptsArr[gIdx], catReq);
-          doneCount++;
-        }
-
-        const pct = Math.min(100, Math.round((doneCount / total) * 100));
-        if (progBar) progBar.style.width = pct + "%";
-        if (pctEl) pctEl.textContent = pct + "%";
-        wtLog_("✅ " + batchLabel + " 완료! (" + doneCount + "/" + total + "문항)");
-
-        // 배치 완료마다 즉시 미리보기 반영
-        const partialValid = generated.filter(Boolean);
-        if (partialValid.length > 0) {
-          wtState.sheet = {
-            title: examTitle,
-            subtitle: examSub + (catReq ? " 🐱" : ""),
-            theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
-            testPoints: testPtsTarget,
-            totalPoints: 100,
-            avgEbsRate: 0,
-            isWeek2OfficialPreset: false,
-            problems: partialValid
-          };
-          wtRenderSheet_();
+      if (typeof tbiRunParallelPool_ === "function" && conc > 1) {
+        await tbiRunParallelPool_(targetIndices, conc, workerFn);
+      } else {
+        for (let i = 0; i < targetIndices.length; i++) {
+          if (wtState.cancelReq) break;
+          await workerFn(targetIndices[i], i, 0);
         }
       }
 
-      const validProblems = generated.filter(Boolean);
-      if (validProblems.length > 0) {
-        const rates = validProblems.map(function(p) { return Number(p.ebsRate); }).filter(function(v) { return isFinite(v) && v > 0; });
-        const avgEbs = rates.length ? Number((rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1)) : null;
-        wtState.sheet = {
-          title: examTitle,
-          subtitle: examSub + (catReq ? " 🐱" : ""),
-          theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
-          testPoints: testPtsTarget,
-          totalPoints: 100,
-          avgEbsRate: avgEbs,
-          isWeek2OfficialPreset: false,
-          problems: validProblems
-        };
-        wtRenderSheet_();
+      // 최종 실패 문항 집계 (절대 78%에서 "완료"로 숨기지 않음!)
+      const failed = [];
+      for (let i = 0; i < total; i++) {
+        if (!wtState.generatedArr[i] || wtState.generatedArr[i]._failed) failed.push(i);
+      }
+      wtState.failedIndices = failed;
+      const okCnt = updateProgress();
+      wtSyncSheetFromGenerated_();
+
+      if (failed.length === 0) {
+        if (ttl) ttl.textContent = "✅ " + okCnt + "/" + total + "문항 100% 자동 변형 완료! (HWP CMS 로고 + 아인슈타인 고양이 시험지)";
+        if (retryBtn) retryBtn.style.display = "none";
         if (typeof tbShowToast_ === "function") {
-          tbShowToast_("🐱 " + validProblems.length + "문항 자동 변형 완료! CMS 로고 + 아인슈타인 고양이 시험지가 완성되었습니다.");
+          tbShowToast_("🎉 전 " + okCnt + "문항 변형 완료! CMS 로고 + 아인슈타인 고양이 시험지를 확인하세요.");
         }
+      } else {
+        const failNums = failed.map(function(i) { return (i + 1) + "번"; }).join(", ");
+        if (progBar) progBar.classList.add("warn");
+        if (ttl) ttl.textContent = "⚠️ " + okCnt + "/" + total + "문항 완료 · " + failed.length + "문항 미완료 (" + failNums + ")";
+        if (retryBtn) {
+          retryBtn.style.display = "inline-flex";
+          retryBtn.textContent = "🔄 실패한 " + failed.length + "문항만 이어서 생성";
+        }
+        wtLog_("💡 미완료 문항(" + failNums + ")은 위 [🔄 실패한 " + failed.length + "문항만 이어서 생성] 버튼으로 바로 채울 수 있습니다.");
       }
     } finally {
       wtState.running = false;
       if (runBtn) runBtn.disabled = false;
       if (canBtn) canBtn.style.display = "none";
-      const ttl = document.getElementById("wtAiHudTitle");
-      if (ttl) ttl.textContent = "🐱 AI 브릿지 자동 변형 작업 완료";
+    }
+  }
+
+  function wtAutoRetryFailed_() {
+    if (!wtState.failedIndices || !wtState.failedIndices.length) return Promise.resolve();
+    return wtAutoRunAiVariation_(wtState.failedIndices.slice());
+  }
+
+  async function wtAutoRedrawOneSvg_(probIdx) {
+    if (wtState.running) { alert("현재 전체 변형 작업이 진행 중입니다. 잠시 후 시도해 주세요."); return; }
+    if (!wtState.sheet || !wtState.sheet.problems || !wtState.sheet.problems[probIdx]) return;
+    const p = wtState.sheet.problems[probIdx];
+    const hud = document.getElementById("wtAiHud");
+    const ttl = document.getElementById("wtAiHudTitle");
+    if (hud) hud.classList.add("active");
+    if (ttl) ttl.textContent = "🎨 " + p.no + "번 물리 도해 SVG만 다시 그리는 중...";
+    wtLog_("🎨 " + p.no + "번 [" + p.title + "] 물리 도해 재생성 요청...");
+    wtState.running = true;
+    try {
+      const modelOpts = wtGetAiModelOpts_();
+      const newSvg = await wtRedrawQuestionSvgInternal_(p, "wt_svg_one", modelOpts);
+      if (newSvg) {
+        p.svg = newSvg;
+        wtState.sheet.isWeek2OfficialPreset = false;
+        wtRenderSheet_();
+        wtLog_("✅ " + p.no + "번 물리 도해 교체 완료!");
+        if (ttl) ttl.textContent = "✅ " + p.no + "번 물리 도해 재생성 완료!";
+        if (typeof tbShowToast_ === "function") tbShowToast_("🎨 " + p.no + "번 물리 그림을 새로 그렸습니다!");
+      } else {
+        wtLog_("⚠️ " + p.no + "번 그림 생성에 실패했습니다. 다시 시도해 주세요.");
+        if (ttl) ttl.textContent = "⚠️ " + p.no + "번 그림 재생성 실패";
+      }
+    } finally {
+      wtState.running = false;
+    }
+  }
+
+  function wtAutoRegenOneProblem_(probIdx) {
+    if (wtState.running) { alert("현재 작업이 진행 중입니다."); return; }
+    if (wtState.lastRunItems && wtState.lastRunItems[probIdx]) {
+      wtAutoRunAiVariation_([probIdx]);
+    } else if (wtState.picked && wtState.picked[probIdx]) {
+      wtState.lastRunItems = wtState.picked.slice();
+      wtState.lastRunPts = wtState.picked.map(function(_, i) { return (wtState.sheet && wtState.sheet.problems[i] && wtState.sheet.problems[i].pts) || 10; });
+      wtState.lastRunMeta = {
+        examTitle: (wtState.sheet && wtState.sheet.title) || "STEP물리 WT",
+        examSub: (wtState.sheet && wtState.sheet.subtitle) || "",
+        catReq: Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked),
+        testPtsTarget: (wtState.sheet && wtState.sheet.testPoints) || 90
+      };
+      wtState.generatedArr = (wtState.sheet && wtState.sheet.problems) ? wtState.sheet.problems.slice() : [];
+      wtAutoRunAiVariation_([probIdx]);
+    } else {
+      alert("원천 문항 정보가 없어 먼저 [🎯 유형맞춤 자동 선택] 후 실행해 주세요.");
     }
   }
 
@@ -5063,8 +5409,18 @@
     '</div>';
   }
 
-  function wtRenderOneProblemHtml_(p) {
-    const safeSvg = (typeof tbSanitizeSvg_ === "function") ? tbSanitizeSvg_(p.svg || "") : String(p.svg || "");
+  function wtRenderOneProblemHtml_(p, probIdx) {
+    const idx = (typeof probIdx === "number") ? probIdx : Math.max(0, (Number(p.no) || 1) - 1);
+    if (p._failed) {
+      return '<article class="wt-q-blk wt-no-print">' +
+        '<div class="wt-q-hdr"><span class="wt-q-num">' + p.no + '.</span><span class="wt-q-pts" style="color:#dc2626;">생성 미완료</span></div>' +
+        '<div class="wt-q-failed-box">' +
+          '<div>⚠️ ' + p.no + '번 문항 AI 응답이 정체되어 아직 생성되지 않았습니다.<br><span style="font-size:10.4px;font-weight:600;color:#b91c1c;">(' + wtEsc_(p._failMsg || "") + ')</span></div>' +
+          '<button type="button" class="wt-q-act-btn" style="height:26px;padding:0 10px;background:#ffffff;color:#dc2626;border-color:#fca5a5;" onclick="wtAutoRegenOneProblem_(' + idx + ')">🔄 ' + p.no + '번만 다시 생성하기</button>' +
+        '</div>' +
+      '</article>';
+    }
+    const safeSvg = wtExtractAndCleanSvg_(p.svg || "", p.no, null);
     let body = "";
     if (p.kind === "ox") {
       const rows = (p.subItems || []).map(function(s) {
@@ -5081,10 +5437,23 @@
       body = '<div class="wt-q-ask">' + wtEsc_(p.question || "알맞은 값을 구하시오.") + '</div>' +
         '<div class="wt-ans-box">' + wtEsc_(p.answerBoxLabel || "정답: (             )") + '</div>';
     }
+    const figBlock = safeSvg
+      ? ('<div class="wt-q-fig">' + safeSvg + '</div>')
+      : ('<div class="wt-fig-empty-cta wt-no-print"><span>그림이 비어 있습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">🎨 AI로 물리 그림 그리기</button></div>');
+
     return '<article class="wt-q-blk">' +
-      '<div class="wt-q-hdr"><span class="wt-q-num">' + p.no + '.</span><span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span></div>' +
+      '<div class="wt-q-hdr">' +
+        '<div style="display:flex;align-items:center;">' +
+          '<span class="wt-q-num">' + p.no + '.</span>' +
+          '<span class="wt-q-act-btns wt-no-print">' +
+            '<button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')" title="이 문항의 물리 도해 SVG만 새로 그리기">🎨 그림</button>' +
+            '<button type="button" class="wt-q-act-btn" onclick="wtAutoRegenOneProblem_(' + idx + ')" title="이 문항 전체만 다시 변형하기">🔄 재변형</button>' +
+          '</span>' +
+        '</div>' +
+        '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
+      '</div>' +
       '<div class="wt-q-stem">' + wtEsc_(p.stem) + '</div>' +
-      (safeSvg ? ('<div class="wt-q-fig">' + safeSvg + '</div>') : '') +
+      figBlock +
       body +
     '</article>';
   }
@@ -5102,14 +5471,15 @@
     }
 
     const probs = sheet.problems;
+    const okProbs = probs.filter(function(p) { return p && !p._failed; });
+    const failCnt = probs.length - okProbs.length;
     const sheetTitle = sheet.title || sheet.examTitle || "STEP물리 WT";
     const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
-    const testPts = sheet.testPoints || probs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100;
+    const testPts = sheet.testPoints || okProbs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100;
     const totalPts = sheet.totalPoints || sheet.totalPts || 100;
     const avgEbsLabel = (typeof sheet.avgEbsRate === "number" && sheet.avgEbsRate > 0) ? (" · 평균 EBS " + sheet.avgEbsRate + "%") : "";
-    const catCnt = probs.filter(function(p) { return (p.stem + " " + p.title).indexOf("고양이") >= 0; }).length;
     if (metaEl) {
-      metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · " + probs.length + "문항(테스트 " + testPts + "점)" + avgEbsLabel + " · 🐱 " + catCnt + "/" + probs.length;
+      metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · " + okProbs.length + "/" + probs.length + "문항(테스트 " + testPts + "점)" + avgEbsLabel + (failCnt > 0 ? (" · ⚠️ 미완료 " + failCnt) : " · 🐱 HWP 고양이 양식");
     }
     if (pdfLink) {
       pdfLink.style.display = sheet.isWeek2OfficialPreset ? "inline-flex" : "none";
@@ -5146,12 +5516,14 @@
              '</header>')
           : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + '</span><span>이름 : ________________</span></div>');
 
+        const leftHtml = leftItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + j); }).join("");
+        const rightHtml = rightItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + half + j); }).join("");
         pagesHtml.push(
           '<section class="wt-a4-page">' +
             hdrHtml +
             '<div class="wt-a4-cols">' +
-              '<div class="wt-a4-col-l">' + leftItems.map(wtRenderOneProblemHtml_).join("") + '</div>' +
-              '<div class="wt-a4-col-r">' + rightItems.map(wtRenderOneProblemHtml_).join("") + catInRightCol + '</div>' +
+              '<div class="wt-a4-col-l">' + leftHtml + '</div>' +
+              '<div class="wt-a4-col-r">' + rightHtml + catInRightCol + '</div>' +
             '</div>' +
             catDocked +
             '<footer class="wt-a4-footer">' + (pg + 1) + '</footer>' +
@@ -5366,7 +5738,8 @@
     if (!sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) {
       throw new Error("변환할 시험지 문항이 없습니다.");
     }
-    const probs = sheet.problems;
+    const probs = sheet.problems.filter(function(p) { return p && !p._failed; });
+    if (!probs.length) throw new Error("완료된 시험지 문항이 없습니다.");
     const sheetTitle = sheet.title || sheet.examTitle || "STEP물리 WT";
     const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
     const totalPts = sheet.totalPoints || sheet.totalPts || 100;
@@ -5723,8 +6096,8 @@
     const dSel = document.getElementById("wtDiffSel");
     if (dSel && o.diff) dSel.value = o.diff;
     const eSel = document.getElementById("wtMinEbsSel");
-    if (eSel && o.ebs) {
-      const eVal = o.ebs === "60up" ? "60" : (o.ebs === "70up" ? "70" : "0");
+    if (eSel && o.ebs && o.ebs !== "ALL") {
+      const eVal = o.ebs === "60up" ? "60" : (o.ebs === "70up" ? "70" : (o.ebs === "40_59" ? "40" : "0"));
       eSel.value = eVal;
     }
     const rawTypes = Array.isArray(o.types) ? o.types.slice() : [];
@@ -5810,6 +6183,9 @@
   window.wtAutoSwapSource_ = wtAutoSwapSource_;
   window.wtAutoRemoveSource_ = wtAutoRemoveSource_;
   window.wtAutoRunAiVariation_ = wtAutoRunAiVariation_;
+  window.wtAutoRetryFailed_ = wtAutoRetryFailed_;
+  window.wtAutoRedrawOneSvg_ = wtAutoRedrawOneSvg_;
+  window.wtAutoRegenOneProblem_ = wtAutoRegenOneProblem_;
   window.wtAutoCancelAi_ = wtAutoCancelAi_;
   window.wtAutoCopyManualPrompt_ = wtAutoCopyManualPrompt_;
   window.wtAutoSubmitManualJson_ = wtAutoSubmitManualJson_;
