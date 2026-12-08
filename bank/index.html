@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261208164001"></script>
+    <script src="/sci-edge-shim.js?v=20261208164356"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -226,7 +226,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261208164001">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261208164356">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4210,10 +4210,15 @@
   }
 
   function wtGetItemTypeInfo_(it) {
-    if (typeof tbCanonicalTypeForItem_ === "function") return tbCanonicalTypeForItem_(it);
+    let rawName = (it && it.problemType) || "일반";
+    if (typeof tbCanonicalTypeForItem_ === "function") {
+      const ct = tbCanonicalTypeForItem_(it);
+      if (ct && ct.name) rawName = ct.name;
+    }
+    const cleanName = String(rawName).trim() || "일반";
     return {
-      code: (it && (it.typeCode || ("T_" + (it.problemType || "일반")))) || "GEN",
-      name: (it && it.problemType) || "일반"
+      code: cleanName,
+      name: cleanName
     };
   }
 
@@ -5722,7 +5727,19 @@
       const eVal = o.ebs === "60up" ? "60" : (o.ebs === "70up" ? "70" : "0");
       eSel.value = eVal;
     }
-    wtState.selectedTypes = Array.isArray(o.types) ? o.types.slice() : [];
+    const rawTypes = Array.isArray(o.types) ? o.types.slice() : [];
+    const mappedNames = [];
+    if (rawTypes.length && typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) {
+      rawTypes.forEach(function(tc) {
+        const hit = tbBankData.items.find(function(x) {
+          const canonicalCode = (typeof tbCanonicalTypeForItem_ === "function") ? tbCanonicalTypeForItem_(x).code : x.typeCode;
+          return canonicalCode === tc || x.typeCode === tc || x.problemType === tc;
+        });
+        const nm = hit ? wtGetItemTypeInfo_(hit).name : tc;
+        if (nm && mappedNames.indexOf(nm) < 0) mappedNames.push(nm);
+      });
+    }
+    wtState.selectedTypes = mappedNames.length ? mappedNames : rawTypes;
     wtRenderTypeChips_();
     wtAutoPickSources_();
     if (typeof tbShowToast_ === "function") {
