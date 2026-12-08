@@ -3,10 +3,13 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261208171501";
+  var BUILD_TAG = "20261208225736";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
+  var BANK_CUSTOM_IDB_TTL_MS = 6 * 60 * 60 * 1000;
+  var BANK_BUILTIN_IDB_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  var BANK_BUILTIN_DATA_VER = "20261209_1";
   var RAM_TTL_MS = 25000;
   var AUTH_LS_KEY = "sci_teacher_auth_v1";
   var AUTH_TTL_MS = 6 * 60 * 60 * 1000;
@@ -189,7 +192,19 @@
     if (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle" || method === "getScienceCustomBank") {
       if (clean.length > 1) clean[1] = false;
     }
+    if (method === "getScienceBuiltinBanks") {
+      return "sci|getScienceBuiltinBanks|" + BANK_BUILTIN_DATA_VER + "|" + JSON.stringify(clean);
+    }
+    if (method === "getScienceCustomBank") {
+      return "sci|getScienceCustomBank|v2|" + JSON.stringify(clean);
+    }
     return "sci|" + method + "|" + BUILD_TAG + "|" + JSON.stringify(clean);
+  }
+
+  function getIdbTtlForMethod(method) {
+    if (method === "getScienceBuiltinBanks") return BANK_BUILTIN_IDB_TTL_MS;
+    if (method === "getScienceCustomBank") return BANK_CUSTOM_IDB_TTL_MS;
+    return IDB_TTL_MS;
   }
 
   var DIRECT_GAS_METHODS = {
@@ -197,7 +212,6 @@
     sendSciTeamChatMessage: 1,
     updateSciTeamChatTask: 1,
     deleteSciTeamChatMessage: 1,
-    getScienceBuiltinBanks: 1,
     revokeScienceTeacherToken: 1,
     saveScienceAnnotatedGrading: 1,
     getScienceTeacherAnnotatedDetail: 1,
@@ -284,12 +298,14 @@
         succeed(rHit.val);
         return;
       }
+      var methodTtl = getIdbTtlForMethod(method);
+      var bgRevalMs = (method === "getScienceBuiltinBanks") ? (60 * 60 * 1000) : 15000;
       idbGet(swrKey).then(function (rec) {
-        if (rec && rec.val !== undefined && Date.now() - (rec.ts || 0) < IDB_TTL_MS) {
+        if (rec && rec.val !== undefined && Date.now() - (rec.ts || 0) < methodTtl) {
           ramCache[swrKey] = { ts: Date.now(), val: rec.val };
           try { updateEdgeBadge_("LOCAL-SWR", 4); } catch (_) {}
           succeed(rec.val);
-          if (Date.now() - (rec.ts || 0) > 15000) {
+          if (Date.now() - (rec.ts || 0) > bgRevalMs) {
             fetchEdgeSci(method, args, swrKey).catch(function () {});
           }
           return;
@@ -333,8 +349,9 @@
       } else if (p.indexOf("/manage") === 0) {
         jobs.push(["getScienceManageInit", [pw]]);
       } else if (p.indexOf("/bank") === 0) {
+        var canGzBoot = (typeof DecompressionStream !== "undefined");
+        jobs.push(["getScienceBuiltinBanks", [pw, canGzBoot]]);
         jobs.push(["getScienceCustomBank", [pw]]);
-        jobs.push(["getScienceTeacherBundle", [pw, false]]);
       }
       jobs.forEach(function (j) {
         var k = makeSwrKey(j[0], j[1]);
@@ -381,14 +398,21 @@
     if (rpcName) {
       var pw = readSavedTeacherPw();
       if (!pw) return;
-      var args = rpcName === "getScienceTeacherBundle" ? [pw, false] : [pw];
-      var k = makeSwrKey(rpcName, args);
-      if (ramCache[k] && Date.now() - ramCache[k].ts < RAM_TTL_MS) return;
-      idbGet(k).then(function (rec) {
-        if (!rec || !rec.val || (Date.now() - (rec.ts || 0)) > 20000) {
-          fetchEdgeSci(rpcName, args, k).catch(function () {});
-        }
-      }, function () {});
+      var warmList = [[rpcName, rpcName === "getScienceTeacherBundle" ? [pw, false] : [pw]]];
+      if (rpcName === "getScienceCustomBank") {
+        warmList.push(["getScienceBuiltinBanks", [pw, typeof DecompressionStream !== "undefined"]]);
+      }
+      warmList.forEach(function (pair) {
+        var rName = pair[0], rArgs = pair[1];
+        var k = makeSwrKey(rName, rArgs);
+        if (ramCache[k] && Date.now() - ramCache[k].ts < RAM_TTL_MS) return;
+        var revalMs = (rName === "getScienceBuiltinBanks") ? (60 * 60 * 1000) : 20000;
+        idbGet(k).then(function (rec) {
+          if (!rec || !rec.val || (Date.now() - (rec.ts || 0)) > revalMs) {
+            fetchEdgeSci(rName, rArgs, k).catch(function () {});
+          }
+        }, function () {});
+      });
     }
   }
 

@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261208171501"></script>
+    <script src="/sci-edge-shim.js?v=20261208225736"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -226,7 +226,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261208171501">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261208225736">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3768,6 +3768,50 @@
     display: flex; flex-direction: column; gap: 7px; align-items: flex-start;
   }
 
+  /* 16종 말랑 카와이 고양이 도감 팔레트 & 문항별 원클릭 팝오버 */
+  .wt-cat-palette-box {
+    display: none; margin-top: 8px; padding: 10px 11px; border-radius: 11px;
+    background: #fffdf7; border: 1.4px solid #fcd34d;
+  }
+  .wt-cat-palette-box.open { display: block; }
+  .wt-cat-palette-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: wrap; margin-bottom: 8px; font-size: 11.4px; font-weight: 800; color: #92400e;
+  }
+  .wt-cat-palette-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 5px;
+  }
+  .wt-cat-chip {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 5px 3px 4px; border-radius: 9px; border: 1.3px solid #e2e8f0; background: #ffffff;
+    cursor: pointer; font-family: inherit; transition: transform .12s, border-color .12s, background .12s;
+  }
+  .wt-cat-chip:hover { transform: translateY(-1px); border-color: #f59e0b; background: #fffbeb; }
+  .wt-cat-chip.active {
+    border-color: #f59e0b; background: #fef3c7;
+    box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.25);
+  }
+  .wt-cat-chip-name {
+    font-size: 9.4px; font-weight: 800; color: #334155; line-height: 1.15; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .wt-cat-popover {
+    position: fixed; z-index: 9999; width: 344px; max-width: calc(100vw - 20px);
+    background: #ffffff; border: 1.8px solid #f59e0b; border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24); padding: 10px 11px;
+  }
+  .wt-cat-pop-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 7px; font-size: 12px; font-weight: 900; color: #92400e;
+  }
+  .wt-cat-pop-opts {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    flex-wrap: wrap; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px dashed #fde68a;
+  }
+  .wt-cat-pop-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  }
+
   /* 수동 브릿지 반자동 카드 */
   .wt-manual-box {
     display: none; padding: 14px 16px; border-radius: 12px; margin-bottom: 14px;
@@ -3836,13 +3880,19 @@
   .wt-ox-blank { white-space: nowrap; font-weight: 800; color: #334155; }
   .wt-q-ask { font-size: 11.1px; font-weight: 800; color: #0f172a; margin-top: 2px; }
   .wt-ans-box {
-    margin-top: 3px; border: 1px dashed #94a3b8; border-radius: 6px;
-    padding: 7px 10px; font-size: 11px; font-weight: 800; color: #334155;
-    background: #f8fafc; text-align: right;
+    margin-top: 7px; border: 1.4px solid #64748b; border-radius: 7px;
+    padding: 9px 14px; min-height: 46px; font-size: 11.8px; font-weight: 800; color: #1e293b;
+    background: #ffffff; text-align: left;
+    display: flex; align-items: center; white-space: pre-wrap;
   }
-  .wt-sm-list { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
-  .wt-sm-row { display: flex; flex-direction: column; gap: 3px; font-size: 10.8px; line-height: 1.48; }
-  .wt-sm-blank { align-self: flex-end; font-weight: 800; color: #334155; }
+  .wt-sm-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .wt-sm-row { display: flex; flex-direction: column; gap: 5px; font-size: 10.9px; line-height: 1.48; }
+  .wt-sm-ans-box {
+    width: 100%; min-height: 38px; padding: 7px 12px;
+    border: 1.3px solid #64748b; border-radius: 6px; background: #ffffff;
+    font-size: 11.3px; font-weight: 800; color: #1e293b;
+    display: flex; align-items: center;
+  }
 
   /* HWP 원본 아인슈타인 고양이 채점표 (BIN000A) */
   .wt-cat-score-wrap {
@@ -4069,11 +4119,30 @@
       </div>
 
       <div class="wt-cat-toggle-bar">
-        <label for="wtCatRequiredChk">
-          <input type="checkbox" id="wtCatRequiredChk">
-          <span>🐱 개별 문항 상황·도해에도 고양이 캐릭터 등장시키기 (선택 · 미체크 시 순수 물리 도해)</span>
-        </label>
-        <span style="font-size:10.6px; font-weight:800; color:#b45309;">체크 해제 시 물리 그림 집중</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label for="wtCatDensitySel" style="font-size:11.8px;font-weight:800;color:#78350f;">🐱 문항 내 고양이 비중</label>
+          <select id="wtCatDensitySel" onchange="wtAutoOnCatToggleChange_()" style="height:28px;border:1.3px solid #f59e0b;border-radius:8px;padding:0 8px;font-size:11.6px;font-weight:800;color:#78350f;background:#ffffff;font-family:inherit;">
+            <option value="moderate" selected>🐾 적당히 포인트 배치 (3~4문항 · 권장)</option>
+            <option value="light">🌱 가볍게 포인트 (2문항)</option>
+            <option value="none">📐 순수 물리만 (문항 내 고양이 없음)</option>
+            <option value="all">🐱 전 문항에 넣기</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="wt-mini-btn" style="background:#ffffff;border-color:#f59e0b;color:#b45309;font-weight:800;" onclick="wtAutoToggleCatPalette_()">🐾 16종 고양이 도감 <span id="wtCatPoolBadge">(16종 순환)</span></button>
+        </div>
+      </div>
+
+      <div class="wt-cat-palette-box" id="wtCatPaletteBox">
+        <div class="wt-cat-palette-hdr">
+          <span>🐾 문항에 등장할 말랑 카와이 고양이 16종 (클릭해 원하는 품종만 고르거나 전체 자동 순환)</span>
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="wt-mini-btn" id="wtCatPoseSitBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatPose_('sitting')">전신 앉기</button>
+            <button type="button" class="wt-mini-btn" id="wtCatPoseChibiBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatPose_('chibi')">빼꼼 아이콘</button>
+            <button type="button" class="wt-mini-btn" style="height:22px;font-size:10.4px;" onclick="wtAutoResetCatBreeds_()">🎲 16종 자동 순환</button>
+          </div>
+        </div>
+        <div class="wt-cat-palette-grid" id="wtCatPaletteGrid"></div>
       </div>
 
       <div class="wt-action-row">
@@ -4164,6 +4233,7 @@
       </div>
     </div>
   </div>
+  <div class="wt-cat-popover wt-no-print" id="wtCatPopover" style="display:none;"></div>
 </div>
 
 <script>
@@ -4172,9 +4242,9 @@
   const WT_LOGO_URL_ = WT_ASSET_BASE_ + "/cms-logo.png";
   const WT_CAT_URL_ = WT_ASSET_BASE_ + "/cms-einstein-cat.png";
   const WT_CAT_SCOREBOX_URL_ = WT_ASSET_BASE_ + "/cms-cat-scorebox.png";
-  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json";
-  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx";
-  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf";
+  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_cats16";
+  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_cats16";
+  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_cats16";
 
   const WT_UNIT_LABELS_ = {
     K: "역학 (힘·운동·에너지)",
@@ -4244,8 +4314,445 @@
     lastRunMeta: null,
     generatedArr: [],
     failedIndices: [],
-    slotStatuses: {}
+    slotStatuses: {},
+    selectedCatBreeds: [], // empty => 16종 자동 순환
+    catStampPose: "sitting", // "sitting" | "chibi"
+    catPaletteOpen: false,
+    catPickerProbIdx: -1,
+    catPickerCorner: "tr",
+    catRunSeed: 0
   };
+
+  // ===== 16종 말랑 카와이 벡터 고양이 라이브러리 (흑백/컬러 모두 호감형 · AI 괴기 그림 원천 차단) =====
+  const WT_CAT_STROKE_ = "#4a3728";
+  const WT_CAT_BREEDS_ = [
+    { key: "cheese",     name: "치즈 태비",     charName: "나비",   body: "#ffd9a8", belly: "#fff7ed", ear: "#ffb4c4", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#36241c", tint: "",        dark: false, collar: "#ef4444", bell: "#fbbf24", acc: "bell" },
+    { key: "calico",     name: "삼색이",        charName: "루나",   body: "#fffdf7", belly: "#ffffff", ear: "#ffb8c8", nose: "#fb7185", blush: "#fda4af", eye: "wink",    pupil: "#36241c", tint: "",        dark: false, collar: "#fb7185", bell: "#fde047", acc: "bow_ear" },
+    { key: "tuxedo",     name: "턱시도",        charName: "까망",   body: "#434d5e", belly: "#ffffff", ear: "#e2a9b8", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#27272a", tint: "#fcd34d", dark: false, collar: "#ef4444", bell: "",        acc: "bowtie" },
+    { key: "mochi",      name: "하얀 모찌냥",   charName: "모찌",   body: "#ffffff", belly: "#fff5f7", ear: "#ffc2d1", nose: "#fb7185", blush: "#fda4af", eye: "happy",   pupil: "#36241c", tint: "",        dark: false, collar: "#f472b6", bell: "#fde68a", acc: "ribbon" },
+    { key: "fold",       name: "스코티시 폴드", charName: "보리",   body: "#fef0c7", belly: "#fffbeb", ear: "#fbb6ce", nose: "#f472b6", blush: "#fda4af", eye: "sparkle", pupil: "#36241c", tint: "",        dark: false, collar: "#34d399", bell: "#fde047", acc: "scarf", folded: true },
+    { key: "siamese",    name: "샴 고양이",     charName: "호두",   body: "#fef9e7", belly: "#fffdf5", ear: "#9c7a63", nose: "#5c4033", blush: "#fda4af", eye: "sparkle", pupil: "#1e3a5f", tint: "#7dd3fc", dark: false, collar: "#60a5fa", bell: "#fef08a", acc: "bell" },
+    { key: "russian",    name: "러시안 블루",   charName: "코코",   body: "#cfd8e4", belly: "#eef2f6", ear: "#e5b8c8", nose: "#f472b6", blush: "#fda4af", eye: "sparkle", pupil: "#1e3a34", tint: "#6ee7b7", dark: false, collar: "#a78bfa", bell: "#f8fafc", acc: "bell" },
+    { key: "ragdoll",    name: "랙돌",          charName: "미미",   body: "#ffffff", belly: "#ffffff", ear: "#d8c3c8", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#1e3a8a", tint: "#93c5fd", dark: false, collar: "#f472b6", bell: "#fda4af", acc: "heart" },
+    { key: "black",      name: "아기 깜냥이",   charName: "밤이",   body: "#3a3335", belly: "#4a4245", ear: "#d994a8", nose: "#fda4af", blush: "#fb7185", eye: "sparkle", pupil: "#1c1917", tint: "#fde047", dark: true,  collar: "#facc15", bell: "#fef08a", acc: "star" },
+    { key: "mackerel",   name: "고등어 태비",   charName: "대장이", body: "#e2e8f0", belly: "#ffffff", ear: "#f9b4c4", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#27303f", tint: "",        dark: false, collar: "#38bdf8", bell: "#fef08a", acc: "bandana" },
+    { key: "strawberry", name: "딸기우유 냥이", charName: "콩이",   body: "#fff0f3", belly: "#ffffff", ear: "#fda4af", nose: "#f43f5e", blush: "#fb7185", eye: "sparkle", pupil: "#4a2c2a", tint: "#fda4af", dark: false, collar: "#fb7185", bell: "#fde047", acc: "sprout" },
+    { key: "scholar",    name: "안경 박사냥",   charName: "레오",   body: "#fde6a8", belly: "#fffbeb", ear: "#ffb4c4", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#36241c", tint: "",        dark: false, collar: "#2563eb", bell: "",        acc: "glasses" },
+    { key: "mocha",      name: "코코아냥",      charName: "모카",   body: "#d6a985", belly: "#faebd7", ear: "#f4b8c4", nose: "#7c4a36", blush: "#f4978e", eye: "cozy",    pupil: "#36241c", tint: "",        dark: false, collar: "#f59e0b", bell: "#fef3c7", acc: "scarf_warm" },
+    { key: "persian",    name: "복슬 페르시안", charName: "구름",   body: "#fffaf2", belly: "#ffffff", ear: "#ffc8d6", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#36241c", tint: "#c4b5fd", dark: false, collar: "#38bdf8", bell: "#fef08a", acc: "tiara", fluffy: true },
+    { key: "latte",      name: "크림 먼치킨",   charName: "라떼",   body: "#f6dfc4", belly: "#fffaf2", ear: "#ffb8c6", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#36241c", tint: "",        dark: false, collar: "#fb923c", bell: "#fef08a", acc: "bell", openSmile: true },
+    { key: "beret",      name: "물리 베레모냥", charName: "뉴턴",   body: "#fef6e4", belly: "#ffffff", ear: "#ffb4c4", nose: "#fb7185", blush: "#fda4af", eye: "sparkle", pupil: "#292524", tint: "#93c5fd", dark: false, collar: "#3b82f6", bell: "",        acc: "beret" }
+  ];
+
+  function wtGetCatBreedCfg_(key) {
+    for (let i = 0; i < WT_CAT_BREEDS_.length; i++) {
+      if (WT_CAT_BREEDS_[i].key === key) return WT_CAT_BREEDS_[i];
+    }
+    return WT_CAT_BREEDS_[0];
+  }
+
+  function wtGetCatDensity_() {
+    const sel = document.getElementById("wtCatDensitySel");
+    return (sel && sel.value) || "moderate";
+  }
+
+  function wtGetCatIndicesForExam_(totalCount, density) {
+    const n = Math.max(1, Number(totalCount) || 1);
+    const d = density || wtGetCatDensity_();
+    if (d === "none") return [];
+    if (d === "all") {
+      const all = [];
+      for (let i = 0; i < n; i++) all.push(i);
+      return all;
+    }
+    if (d === "light") {
+      return n <= 2 ? [0] : [0, Math.max(1, n - 2)];
+    }
+    // moderate (기본 권장: 3~4문항 균형 포인트 배치!)
+    if (n <= 3) return [0];
+    if (n <= 6) return [0, Math.floor(n / 2)];
+    if (n <= 9) return [0, 3, 6];
+    if (n === 10) return [0, 2, 5, 9];
+    return [0, 3, 7, n - 1];
+  }
+
+  function wtShouldHaveCatForIndex_(qIdx, totalCount, density) {
+    const list = wtGetCatIndicesForExam_(totalCount, density);
+    return list.indexOf(Number(qIdx)) >= 0;
+  }
+
+  function wtPickCatBreedForIdx_(qIdx) {
+    const pool = (wtState.selectedCatBreeds && wtState.selectedCatBreeds.length)
+      ? wtState.selectedCatBreeds.map(wtGetCatBreedCfg_)
+      : WT_CAT_BREEDS_;
+    const seed = Number(wtState.catRunSeed) || 0;
+    const idx = Math.abs((Number(qIdx) || 0) + seed) % pool.length;
+    return pool[idx] || WT_CAT_BREEDS_[0];
+  }
+
+  function wtCatEyeSparkle_(cx, cy, pupil, tint) {
+    const r = 2.35;
+    let out = "<circle cx='" + cx + "' cy='" + cy + "' r='" + r + "' fill='" + pupil + "'/>";
+    if (tint) {
+      out += "<ellipse cx='" + cx + "' cy='" + (cy + 0.95).toFixed(2) + "' rx='1.46' ry='0.85' fill='" + tint + "' opacity='0.88'/>";
+    }
+    out += "<circle cx='" + (cx - 0.78).toFixed(2) + "' cy='" + (cy - 0.82).toFixed(2) + "' r='0.99' fill='#ffffff'/>";
+    out += "<circle cx='" + (cx + 0.82).toFixed(2) + "' cy='" + (cy + 0.68).toFixed(2) + "' r='0.49' fill='#ffffff' opacity='0.92'/>";
+    return out;
+  }
+
+  function wtBuildKawaiiCatInner_(breedKey, pose, badge) {
+    const c = wtGetCatBreedCfg_(breedKey);
+    const st = WT_CAT_STROKE_;
+    const isSit = (pose !== "chibi");
+    const mouthCol = c.dark ? "#fde6e8" : st;
+    const whiskCol = c.dark ? "#a8a29e" : "#8c7365";
+    const pawFill = c.key === "siamese" ? "#7c5c49" : ((c.key === "tuxedo" || c.key === "mackerel" || c.key === "cheese" || c.key === "latte" || c.key === "mocha") ? "#ffffff" : c.body);
+    let out = "";
+
+    if (badge) {
+      out += "<circle cx='0' cy='-2' r='20.6' fill='#fffaf5' stroke='#fde68a' stroke-width='1.3'/>";
+    }
+
+    if (isSit) {
+      const tailFill = c.key === "siamese" ? "#7c5c49" : (c.key === "tuxedo" ? "#434d5e" : (c.key === "cheese" ? "#f5b26b" : (c.key === "mocha" ? "#b07d5b" : c.body)));
+      out += "<path d='M 9.5,14.0 C 16.5,14.8 21.5,9.5 19.6,3.5 C 18.6,0.5 15.2,0.8 14.8,3.6 C 14.5,6.2 16.2,9.2 10.5,10.2 Z' fill='" + tailFill + "' stroke='" + st + "' stroke-width='1.45' stroke-linejoin='round'/>";
+      out += "<path d='M -9.2,3.2 C -12.6,6.8 -13.2,13.5 -10.2,16.0 C -7.2,17.4 7.2,17.4 10.2,16.0 C 13.2,13.5 12.6,6.8 9.2,3.2 Z' fill='" + c.body + "' stroke='" + st + "' stroke-width='1.5' stroke-linejoin='round'/>";
+      out += "<ellipse cx='0' cy='11.6' rx='6.2' ry='4.5' fill='" + c.belly + "'/>";
+      if (c.key === "ragdoll" || c.key === "persian") {
+        out += "<path d='M -8.0,6.2 Q -4.8,10.8 0,9.4 Q 4.8,10.8 8.0,6.2' fill='#ffffff' stroke='#d4c7c9' stroke-width='0.9'/>";
+      }
+      out += "<ellipse cx='-4.6' cy='15.3' rx='3.4' ry='2.2' fill='" + pawFill + "' stroke='" + st + "' stroke-width='1.35'/>";
+      out += "<ellipse cx='4.6' cy='15.3' rx='3.4' ry='2.2' fill='" + pawFill + "' stroke='" + st + "' stroke-width='1.35'/>";
+      out += "<path d='M -5.4,15.5 L -5.4,16.7 M -3.8,15.5 L -3.8,16.7 M 3.8,15.5 L 3.8,16.7 M 5.4,15.5 L 5.4,16.7' stroke='" + st + "' stroke-width='0.85' stroke-linecap='round'/>";
+    }
+
+    const headD = c.folded
+      ? "M 0,-15.6 C 9.4,-15.6 14.4,-10.2 14.4,-3.0 C 14.4,3.4 9.2,6.8 0,6.8 C -9.2,6.8 -14.4,3.4 -14.4,-3.0 C -14.4,-10.2 -9.4,-15.6 0,-15.6 Z"
+      : (c.fluffy
+        ? "M -4.2,-14.6 C -6.4,-19.2 -10.0,-20.2 -11.4,-18.0 C -12.3,-16.5 -11.8,-12.2 -11.6,-10.0 C -14.8,-8.4 -15.6,-4.4 -14.2,-1.6 C -15.6,0.4 -14.2,3.6 -11.2,4.6 C -8.0,6.6 -3.6,7.0 0,7.0 C 3.6,7.0 8.0,6.6 11.2,4.6 C 14.2,3.6 15.6,0.4 14.2,-1.6 C 15.6,-4.4 14.8,-8.4 11.6,-10.0 C 11.8,-12.2 12.3,-16.5 11.4,-18.0 C 10.0,-20.2 6.4,-19.2 4.2,-14.6 C 1.6,-15.4 -1.6,-15.4 -4.2,-14.6 Z"
+        : "M -4.2,-14.8 C -6.6,-19.8 -10.5,-21.2 -12.0,-18.8 C -13.1,-17.0 -12.4,-12.2 -12.0,-9.8 C -14.6,-6.8 -14.6,-0.5 -11.4,3.0 C -8.2,6.2 -3.6,6.8 0,6.8 C 3.6,6.8 8.2,6.2 11.4,3.0 C 14.6,-0.5 14.6,-6.8 12.0,-9.8 C 12.4,-12.2 13.1,-17.0 12.0,-18.8 C 10.5,-21.2 6.6,-19.8 4.2,-14.8 C 1.6,-15.5 -1.6,-15.5 -4.2,-14.8 Z");
+
+    out += "<path d='" + headD + "' fill='" + c.body + "'/>";
+
+    if (c.key === "cheese") {
+      out += "<ellipse cx='0' cy='-12.2' rx='1.15' ry='2.2' fill='#f59e0b' opacity='0.82'/><ellipse cx='-3.1' cy='-11.7' rx='0.95' ry='1.8' transform='rotate(-14 -3.1 -11.7)' fill='#f59e0b' opacity='0.78'/><ellipse cx='3.1' cy='-11.7' rx='0.95' ry='1.8' transform='rotate(14 3.1 -11.7)' fill='#f59e0b' opacity='0.78'/><ellipse cx='0' cy='1.8' rx='8.4' ry='4.2' fill='#fff7ed' opacity='0.88'/>";
+    } else if (c.key === "calico") {
+      out += "<path d='M -4.2,-14.6 C -6.6,-19.6 -10.5,-21.0 -12.0,-18.8 C -13.0,-17.0 -12.4,-12.2 -12.0,-9.8 C -8.6,-8.6 -5.0,-10.2 -3.4,-13.8 Z' fill='#fb923c' opacity='0.9'/><path d='M 4.2,-14.6 C 6.6,-19.6 10.5,-21.0 12.0,-18.8 C 13.0,-17.0 12.4,-12.2 12.0,-9.8 C 13.8,-7.4 14.0,-3.5 12.2,-0.8 C 8.6,-2.5 6.2,-8.0 4.2,-14.6 Z' fill='#6b4f3b' opacity='0.86'/>";
+    } else if (c.key === "tuxedo") {
+      out += "<path d='M 0,-4.4 C -4.2,-4.6 -10.6,-1.8 -11.2,2.2 C -8.4,5.4 -3.8,6.2 0,6.2 C 3.8,6.2 8.4,5.4 11.2,2.2 C 10.6,-1.8 4.2,-4.6 0,-4.4 Z' fill='#ffffff'/>";
+    } else if (c.key === "siamese") {
+      out += "<path d='M -4.2,-14.8 C -6.6,-19.8 -10.5,-21.2 -12.0,-18.8 C -13.0,-17.0 -12.4,-12.2 -12.0,-9.8 C -8.4,-10.0 -5.8,-12.0 -4.2,-14.8 Z' fill='#7c5c49'/><path d='M 4.2,-14.8 C 6.6,-19.8 10.5,-21.2 12.0,-18.8 C 13.0,-17.0 12.4,-12.2 12.0,-9.8 C 8.4,-10.0 5.8,-12.0 4.2,-14.8 Z' fill='#7c5c49'/><ellipse cx='0' cy='-2.2' rx='7.6' ry='5.2' fill='#9c7a63' opacity='0.44'/>";
+    } else if (c.key === "ragdoll") {
+      out += "<path d='M -4.2,-14.8 C -6.6,-19.8 -10.5,-21.2 -12.0,-18.8 C -13.0,-17.0 -12.4,-12.2 -12.0,-9.8 C -13.6,-7.2 -13.4,-4.2 -10.4,-4.0 C -6.4,-3.8 -3.2,-7.6 -1.5,-14.6 Z' fill='#b8a5b2' opacity='0.72'/><path d='M 4.2,-14.8 C 6.6,-19.8 10.5,-21.2 12.0,-18.8 C 13.0,-17.0 12.4,-12.2 12.0,-9.8 C 13.6,-7.2 13.4,-4.2 10.4,-4.0 C 6.4,-3.8 3.2,-7.6 1.5,-14.6 Z' fill='#b8a5b2' opacity='0.72'/>";
+    } else if (c.key === "mackerel") {
+      out += "<ellipse cx='0' cy='-12.2' rx='1.1' ry='2.2' fill='#64748b' opacity='0.75'/><ellipse cx='-3.0' cy='-11.7' rx='0.9' ry='1.8' transform='rotate(-14 -3.0 -11.7)' fill='#64748b' opacity='0.7'/><ellipse cx='3.0' cy='-11.7' rx='0.9' ry='1.8' transform='rotate(14 3.0 -11.7)' fill='#64748b' opacity='0.7'/><ellipse cx='0' cy='2.0' rx='8.6' ry='4.2' fill='#ffffff' opacity='0.9'/><path d='M -12.4,-4.5 L -9.6,-4.0 M -12.6,-2.2 L -9.8,-2.0 M 12.4,-4.5 L 9.6,-4.0 M 12.6,-2.2 L 9.8,-2.0' stroke='#64748b' stroke-width='1.15' stroke-linecap='round' opacity='0.7'/>";
+    } else if (c.key === "strawberry") {
+      out += "<ellipse cx='0' cy='1.8' rx='8.0' ry='3.8' fill='#ffffff' opacity='0.85'/><circle cx='-7.5' cy='-11.5' r='2.6' fill='#fecdd3' opacity='0.75'/>";
+    } else if (c.key === "scholar") {
+      out += "<ellipse cx='0' cy='2.0' rx='8.2' ry='4.0' fill='#fffbeb' opacity='0.9'/>";
+    } else if (c.key === "mocha") {
+      out += "<ellipse cx='0' cy='1.8' rx='8.2' ry='4.2' fill='#faebd7' opacity='0.92'/>";
+    } else if (c.key === "latte") {
+      out += "<path d='M -4.2,-14.8 C -6.6,-19.8 -10.5,-21.2 -12.0,-18.8 C -13.0,-17.0 -12.4,-12.2 -12.0,-9.8 C -8.6,-10.6 -6.0,-12.4 -4.2,-14.8 Z' fill='#e6b88a' opacity='0.85'/><path d='M 4.2,-14.8 C 6.6,-19.8 10.5,-21.2 12.0,-18.8 C 13.0,-17.0 12.4,-12.2 12.0,-9.8 C 8.6,-10.6 6.0,-12.4 4.2,-14.8 Z' fill='#e6b88a' opacity='0.85'/><ellipse cx='0' cy='2.0' rx='8.4' ry='4.2' fill='#fffaf2' opacity='0.9'/>";
+    }
+
+    if (!c.folded) {
+      out += "<path d='M -6.3,-14.2 C -7.8,-17.2 -10.1,-18.0 -10.7,-16.6 C -11.2,-15.5 -10.8,-12.8 -10.3,-11.4 Z' fill='" + c.ear + "' opacity='0.9'/>";
+      out += "<path d='M 6.3,-14.2 C 7.8,-17.2 10.1,-18.0 10.7,-16.6 C 11.2,-15.5 10.8,-12.8 10.3,-11.4 Z' fill='" + c.ear + "' opacity='0.9'/>";
+    }
+
+    out += "<path d='" + headD + "' fill='none' stroke='" + st + "' stroke-width='1.55' stroke-linejoin='round'/>";
+
+    if (c.folded) {
+      out += "<path d='M -13.4,-7.5 C -15.4,-12.5 -12.6,-16.8 -6.6,-14.4 C -8.6,-11.5 -10.8,-9.2 -13.4,-7.5 Z' fill='#f7dc94' stroke='" + st + "' stroke-width='1.45' stroke-linejoin='round'/>";
+      out += "<path d='M 13.4,-7.5 C 15.4,-12.5 12.6,-16.8 6.6,-14.4 C 8.6,-11.5 10.8,-9.2 13.4,-7.5 Z' fill='#f7dc94' stroke='" + st + "' stroke-width='1.45' stroke-linejoin='round'/>";
+    }
+
+    const blushOp = c.dark ? "0.55" : "0.72";
+    out += "<ellipse cx='-8.6' cy='-0.3' rx='2.7' ry='1.45' fill='" + c.blush + "' opacity='" + blushOp + "'/>";
+    out += "<ellipse cx='8.6' cy='-0.3' rx='2.7' ry='1.45' fill='" + c.blush + "' opacity='" + blushOp + "'/>";
+
+    const arcCol = c.dark ? "#fff7ed" : st;
+    if (c.eye === "happy") {
+      out += "<path d='M -7.8,-2.9 Q -5.4,-6.0 -3.0,-2.9' fill='none' stroke='" + arcCol + "' stroke-width='1.75' stroke-linecap='round'/><path d='M 3.0,-2.9 Q 5.4,-6.0 7.8,-2.9' fill='none' stroke='" + arcCol + "' stroke-width='1.75' stroke-linecap='round'/>";
+    } else if (c.eye === "cozy") {
+      out += "<path d='M -7.7,-3.8 Q -5.4,-1.6 -3.1,-3.8' fill='none' stroke='" + arcCol + "' stroke-width='1.65' stroke-linecap='round'/><path d='M 3.1,-3.8 Q 5.4,-1.6 7.7,-3.8' fill='none' stroke='" + arcCol + "' stroke-width='1.65' stroke-linecap='round'/>";
+    } else if (c.eye === "wink") {
+      out += wtCatEyeSparkle_(-5.4, -3.5, c.pupil, c.tint) + "<path d='M 3.1,-3.1 Q 5.4,-5.9 7.7,-3.1' fill='none' stroke='" + arcCol + "' stroke-width='1.7' stroke-linecap='round'/>";
+    } else {
+      out += wtCatEyeSparkle_(-5.4, -3.5, c.pupil, c.tint) + wtCatEyeSparkle_(5.4, -3.5, c.pupil, c.tint);
+    }
+
+    out += "<ellipse cx='0' cy='-1.9' rx='1.45' ry='1.0' fill='" + c.nose + "'/>";
+    if (c.openSmile) {
+      out += "<path d='M -2.8,-0.3 Q -1.4,1.6 0,-0.1 Q 1.4,1.6 2.8,-0.3' fill='none' stroke='" + mouthCol + "' stroke-width='1.2' stroke-linecap='round'/><path d='M -1.5,0.6 Q 0,3.0 1.5,0.6 Z' fill='#fb7185' stroke='" + mouthCol + "' stroke-width='0.75'/>";
+    } else {
+      out += "<path d='M -2.9,-0.2 Q -1.45,1.8 0,0.0 Q 1.45,1.8 2.9,-0.2' fill='none' stroke='" + mouthCol + "' stroke-width='1.25' stroke-linecap='round'/>";
+    }
+    out += "<path d='M -11.8,-2.1 L -14.1,-2.5 M -11.7,0.3 L -13.9,0.7 M 11.8,-2.1 L 14.1,-2.5 M 11.7,0.3 L 13.9,0.7' stroke='" + whiskCol + "' stroke-width='0.95' stroke-linecap='round'/>";
+
+    if (c.acc === "glasses") {
+      out += "<circle cx='-5.4' cy='-3.5' r='4.0' fill='#ffffff' fill-opacity='0.16' stroke='#b45309' stroke-width='1.25'/><circle cx='5.4' cy='-3.5' r='4.0' fill='#ffffff' fill-opacity='0.16' stroke='#b45309' stroke-width='1.25'/><line x1='-1.4' y1='-3.7' x2='1.4' y2='-3.7' stroke='#b45309' stroke-width='1.2'/><path d='M 0,6.8 L -3.5,5.1 L -3.5,8.5 Z M 0,6.8 L 3.5,5.1 L 3.5,8.5 Z' fill='" + c.collar + "' stroke='" + st + "' stroke-width='0.95' stroke-linejoin='round'/><circle cx='0' cy='6.8' r='1.15' fill='#93c5fd' stroke='" + st + "' stroke-width='0.8'/>";
+    } else if (c.acc === "bowtie") {
+      out += "<path d='M 0,6.8 L -3.6,5.0 L -3.6,8.6 Z M 0,6.8 L 3.6,5.0 L 3.6,8.6 Z' fill='" + c.collar + "' stroke='" + st + "' stroke-width='0.95' stroke-linejoin='round'/><circle cx='0' cy='6.8' r='1.2' fill='#fca5a5' stroke='" + st + "' stroke-width='0.8'/>";
+    } else if (c.acc === "bow_ear") {
+      out += "<g transform='translate(8.8,-14.6) rotate(22)'><path d='M 0,0 L -3.2,-1.8 L -3.2,1.8 Z M 0,0 L 3.2,-1.8 L 3.2,1.8 Z' fill='#fb7185' stroke='" + st + "' stroke-width='0.85' stroke-linejoin='round'/><circle cx='0' cy='0' r='1.05' fill='#fff1f2' stroke='" + st + "' stroke-width='0.7'/></g>";
+    } else if (c.acc === "ribbon") {
+      out += "<path d='M -6.5,5.8 Q 0,8.2 6.5,5.8' fill='none' stroke='" + c.collar + "' stroke-width='2.0' stroke-linecap='round'/><path d='M 0,7.1 L -3.0,5.6 L -3.0,8.6 Z M 0,7.1 L 3.0,5.6 L 3.0,8.6 Z' fill='#f472b6' stroke='" + st + "' stroke-width='0.85' stroke-linejoin='round'/>";
+    } else if (c.acc === "sprout") {
+      out += "<path d='M 0,-15.2 Q 0,-18.5 1.0,-19.8' fill='none' stroke='#16a34a' stroke-width='1.3' stroke-linecap='round'/><ellipse cx='-2.0' cy='-19.5' rx='2.5' ry='1.35' transform='rotate(-24 -2.0 -19.5)' fill='#4ade80' stroke='#15803d' stroke-width='0.85'/><ellipse cx='2.6' cy='-19.3' rx='2.3' ry='1.25' transform='rotate(20 2.6 -19.3)' fill='#86efac' stroke='#15803d' stroke-width='0.85'/>";
+    } else if (c.acc === "scarf" || c.acc === "scarf_warm") {
+      const scCol = c.acc === "scarf" ? "#34d399" : "#f59e0b";
+      out += "<path d='M -7.4,5.6 Q 0,8.6 7.4,5.6' fill='none' stroke='" + scCol + "' stroke-width='2.5' stroke-linecap='round'/>" + (isSit ? ("<path d='M 3.0,6.8 L 5.2,10.5 L 1.8,10.2 Z' fill='" + scCol + "' stroke='" + st + "' stroke-width='0.85' stroke-linejoin='round'/>") : "");
+    } else if (c.acc === "bandana") {
+      out += "<path d='M -6.8,5.6 Q 0,7.4 6.8,5.6 L 0,10.6 Z' fill='" + c.collar + "' stroke='" + st + "' stroke-width='0.95' stroke-linejoin='round'/>";
+    } else if (c.acc === "heart") {
+      out += "<path d='M -6.4,5.8 Q 0,8.0 6.4,5.8' fill='none' stroke='" + c.collar + "' stroke-width='1.9' stroke-linecap='round'/><path d='M 0,9.5 C -2.6,7.6 -2.4,5.9 -1.1,5.9 C -0.35,5.9 0,6.55 0,6.55 C 0,6.55 0.35,5.9 1.1,5.9 C 2.4,5.9 2.6,7.6 0,9.5 Z' fill='#fb7185' stroke='" + st + "' stroke-width='0.8'/>";
+    } else if (c.acc === "star") {
+      out += "<path d='M -6.4,5.8 Q 0,8.2 6.4,5.8' fill='none' stroke='" + c.collar + "' stroke-width='2.0' stroke-linecap='round'/><circle cx='0' cy='7.8' r='2.0' fill='#fde047' stroke='" + st + "' stroke-width='0.85'/>";
+    } else if (c.acc === "tiara") {
+      out += "<path d='M -4.2,-14.6 L -3.6,-18.8 L -1.2,-16.8 L 0,-19.6 L 1.2,-16.8 L 3.6,-18.8 L 4.2,-14.6 Z' fill='#fde047' stroke='#b45309' stroke-width='0.95' stroke-linejoin='round'/><circle cx='0' cy='-16.2' r='0.95' fill='#fb7185'/>";
+    } else if (c.acc === "beret") {
+      out += "<g transform='translate(2.5,-15.5) rotate(12)'><ellipse cx='0' cy='0' rx='8.0' ry='3.8' fill='#1d4ed8' stroke='" + st + "' stroke-width='1.1'/><path d='M 0,-3.6 L 0.8,-5.8' stroke='" + st + "' stroke-width='1.2' stroke-linecap='round'/><circle cx='3.2' cy='-0.4' r='1.3' fill='#fde047'/></g><path d='M -6.2,5.8 Q 0,8.0 6.2,5.8' fill='none' stroke='#3b82f6' stroke-width='1.9' stroke-linecap='round'/>";
+    } else {
+      out += "<path d='M -6.4,5.8 Q 0,8.2 6.4,5.8' fill='none' stroke='" + c.collar + "' stroke-width='2.0' stroke-linecap='round'/><circle cx='0' cy='7.8' r='2.0' fill='" + (c.bell || "#fbbf24") + "' stroke='" + st + "' stroke-width='0.85'/><line x1='-1.2' y1='8.1' x2='1.2' y2='8.1' stroke='" + st + "' stroke-width='0.7'/>";
+    }
+
+    if (!isSit) {
+      out += "<ellipse cx='-7.5' cy='7.0' rx='3.2' ry='2.0' fill='" + pawFill + "' stroke='" + st + "' stroke-width='1.3'/><ellipse cx='7.5' cy='7.0' rx='3.2' ry='2.0' fill='" + pawFill + "' stroke='" + st + "' stroke-width='1.3'/><path d='M -8.2,7.1 L -8.2,8.2 M -6.8,7.1 L -6.8,8.2 M 6.8,7.1 L 6.8,8.2 M 8.2,7.1 L 8.2,8.2' stroke='" + st + "' stroke-width='0.75' stroke-linecap='round'/>";
+    }
+    return out;
+  }
+
+  function wtBuildKawaiiCatStandaloneSvg_(breedKey, pose, sizePx, badge) {
+    const sz = sizePx || 36;
+    const vb = (pose === "chibi") ? "-25 -25 50 42" : "-25 -25 50 48";
+    return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + vb + "' width='" + sz + "' height='" + sz + "' style='display:block;'>" +
+      wtBuildKawaiiCatInner_(breedKey, pose || "sitting", Boolean(badge)) + "</svg>";
+  }
+
+  function wtSwapOrStampCatOnSvg_(svgStr, breedKey, pose, corner) {
+    const s = String(svgStr || "").trim();
+    if (!s || s.indexOf("<svg") < 0) return s;
+    try {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = s;
+      const svgEl = wrap.querySelector("svg");
+      if (!svgEl) return s;
+
+      const slots = svgEl.querySelectorAll("[data-wt-cat-slot]");
+      const stamps = svgEl.querySelectorAll("[data-wt-cat-stamp]");
+
+      if (breedKey === "none") {
+        stamps.forEach(function(el) { el.remove(); });
+        slots.forEach(function(el) { el.setAttribute("style", "display:none;"); });
+        return svgEl.outerHTML;
+      }
+
+      const usePose = pose || wtState.catStampPose || "sitting";
+      // Case 1: 2주차 공식 프리셋처럼 물리 장면에 직접 앉아 있는 고양이 슬롯이 있으면 해당 좌표 그대로 품종 즉시 교체!
+      if (slots.length > 0 && !corner) {
+        stamps.forEach(function(el) { el.remove(); });
+        slots.forEach(function(el) {
+          const parts = String(el.getAttribute("data-wt-cat-slot") || "").split(",");
+          const origPose = parts[2] || usePose;
+          const origBadge = parts[5] === "1";
+          el.removeAttribute("style");
+          el.setAttribute("data-wt-cat-breed", breedKey);
+          const tmp = document.createElement("div");
+          tmp.innerHTML = "<svg xmlns='http://www.w3.org/2000/svg'><g>" + wtBuildKawaiiCatInner_(breedKey, origPose, origBadge) + "</g></svg>";
+          const srcG = tmp.querySelector("g");
+          if (srcG) {
+            while (el.firstChild) el.removeChild(el.firstChild);
+            while (srcG.firstChild) el.appendChild(srcG.firstChild);
+          }
+        });
+        return svgEl.outerHTML;
+      }
+
+      // Case 2: 일반 물리 도해 SVG → 여백 모서리에 검증된 16종 카와이 고양이 스탬프 합성!
+      stamps.forEach(function(el) { el.remove(); });
+      let vb = [0, 0, 340, 165];
+      const vbAttr = svgEl.getAttribute("viewBox");
+      if (vbAttr) {
+        const nums = vbAttr.trim().split(/[\s,]+/).map(Number);
+        if (nums.length === 4 && nums.every(isFinite) && nums[2] > 0 && nums[3] > 0) vb = nums;
+      }
+      const posCorner = corner || wtState.catPickerCorner || "tr";
+      const sc = Math.max(0.62, Math.min(0.95, Math.min(vb[2], vb[3]) / 185));
+      const padX = 24 * sc;
+      const padY = 25 * sc;
+      let cx = vb[0] + vb[2] - padX;
+      let cy = vb[1] + padY;
+      if (posCorner === "br") {
+        cx = vb[0] + vb[2] - padX;
+        cy = vb[1] + vb[3] - (usePose === "chibi" ? 18 * sc : 22 * sc);
+      } else if (posCorner === "tl") {
+        cx = vb[0] + padX;
+        cy = vb[1] + padY;
+      }
+      const tmp2 = document.createElement("div");
+      tmp2.innerHTML = "<svg xmlns='http://www.w3.org/2000/svg'><g data-wt-cat-stamp='" + breedKey + "|" + usePose + "|" + posCorner + "' transform='translate(" + cx.toFixed(1) + "," + cy.toFixed(1) + ") scale(" + sc.toFixed(2) + ")'>" +
+        wtBuildKawaiiCatInner_(breedKey, usePose, usePose === "chibi") + "</g></svg>";
+      const newG = tmp2.querySelector("g");
+      if (newG) svgEl.appendChild(newG);
+      return svgEl.outerHTML;
+    } catch (_) {
+      return s;
+    }
+  }
+
+  function wtRenderCatPalette_() {
+    const grid = document.getElementById("wtCatPaletteGrid");
+    const badge = document.getElementById("wtCatPoolBadge");
+    const sitBtn = document.getElementById("wtCatPoseSitBtn");
+    const chibiBtn = document.getElementById("wtCatPoseChibiBtn");
+    const sel = wtState.selectedCatBreeds || [];
+    if (badge) {
+      badge.textContent = sel.length ? ("(" + sel.length + "종 선택)") : "(16종 순환)";
+    }
+    if (sitBtn) {
+      sitBtn.style.background = wtState.catStampPose === "sitting" ? "#fef3c7" : "#ffffff";
+      sitBtn.style.borderColor = wtState.catStampPose === "sitting" ? "#f59e0b" : "#cbd5e1";
+    }
+    if (chibiBtn) {
+      chibiBtn.style.background = wtState.catStampPose === "chibi" ? "#fef3c7" : "#ffffff";
+      chibiBtn.style.borderColor = wtState.catStampPose === "chibi" ? "#f59e0b" : "#cbd5e1";
+    }
+    if (!grid) return;
+    grid.innerHTML = WT_CAT_BREEDS_.map(function(b) {
+      const isAct = (sel.length === 0) || (sel.indexOf(b.key) >= 0);
+      return "<button type='button' class='wt-cat-chip" + (isAct ? " active" : "") + "' onclick=\"wtAutoToggleCatBreed_('" + b.key + "')\" title='" + wtEsc_(b.name + " (" + b.charName + ")") + "'>" +
+        wtBuildKawaiiCatStandaloneSvg_(b.key, wtState.catStampPose, 34, wtState.catStampPose === "chibi") +
+        "<span class='wt-cat-chip-name'>" + wtEsc_(b.name) + "</span>" +
+      "</button>";
+    }).join("");
+  }
+
+  function wtAutoToggleCatPalette_(forceOpen) {
+    wtState.catPaletteOpen = (typeof forceOpen === "boolean") ? forceOpen : !wtState.catPaletteOpen;
+    const box = document.getElementById("wtCatPaletteBox");
+    if (box) box.classList.toggle("open", wtState.catPaletteOpen);
+    if (wtState.catPaletteOpen) wtRenderCatPalette_();
+  }
+
+  function wtAutoOnCatToggleChange_() {
+    const d = wtGetCatDensity_();
+    if (d === "none") wtAutoToggleCatPalette_(false);
+  }
+
+  function wtAutoToggleCatBreed_(breedKey) {
+    const sel = wtState.selectedCatBreeds || [];
+    if (sel.length === 0) {
+      wtState.selectedCatBreeds = [breedKey];
+    } else {
+      const idx = sel.indexOf(breedKey);
+      if (idx >= 0) sel.splice(idx, 1);
+      else sel.push(breedKey);
+      wtState.selectedCatBreeds = sel;
+    }
+    wtRenderCatPalette_();
+  }
+
+  function wtAutoResetCatBreeds_() {
+    wtState.selectedCatBreeds = [];
+    wtRenderCatPalette_();
+  }
+
+  function wtAutoSetCatPose_(pose) {
+    wtState.catStampPose = (pose === "chibi") ? "chibi" : "sitting";
+    wtRenderCatPalette_();
+    if (wtState.catPickerProbIdx >= 0) wtRenderCatPopoverBody_();
+  }
+
+  function wtAutoSetCatCorner_(corner) {
+    wtState.catPickerCorner = corner || "tr";
+    if (wtState.catPickerProbIdx >= 0) wtRenderCatPopoverBody_();
+  }
+
+  function wtRenderCatPopoverBody_() {
+    const pop = document.getElementById("wtCatPopover");
+    const idx = wtState.catPickerProbIdx;
+    if (!pop || idx < 0 || !wtState.sheet || !wtState.sheet.problems || !wtState.sheet.problems[idx]) return;
+    const p = wtState.sheet.problems[idx];
+    const hasInlineSlot = String(p.svg || "").indexOf("data-wt-cat-slot") >= 0;
+    const pose = wtState.catStampPose || "sitting";
+    const corner = wtState.catPickerCorner || "tr";
+    const poseBtns = hasInlineSlot ? "" : (
+      "<div style='display:flex;gap:3px;'>" +
+        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;" + (pose === "sitting" ? "background:#fef3c7;border-color:#f59e0b;color:#92400e;" : "") + "' onclick=\"wtAutoSetCatPose_('sitting')\">앉기</button>" +
+        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;" + (pose === "chibi" ? "background:#fef3c7;border-color:#f59e0b;color:#92400e;" : "") + "' onclick=\"wtAutoSetCatPose_('chibi')\">빼꼼</button>" +
+      "</div>" +
+      "<div style='display:flex;gap:3px;'>" +
+        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;" + (corner === "tr" ? "background:#eff6ff;border-color:#3b82f6;color:#1d4ed8;" : "") + "' onclick=\"wtAutoSetCatCorner_('tr')\">우상단</button>" +
+        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;" + (corner === "br" ? "background:#eff6ff;border-color:#3b82f6;color:#1d4ed8;" : "") + "' onclick=\"wtAutoSetCatCorner_('br')\">우하단</button>" +
+        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;" + (corner === "tl" ? "background:#eff6ff;border-color:#3b82f6;color:#1d4ed8;" : "") + "' onclick=\"wtAutoSetCatCorner_('tl')\">좌상단</button>" +
+      "</div>"
+    );
+    const gridHtml = WT_CAT_BREEDS_.map(function(b) {
+      return "<button type='button' class='wt-cat-chip' onclick=\"wtAutoApplyCatToProb_(" + idx + ",'" + b.key + "')\" title='" + wtEsc_(b.name + " (" + b.charName + ")") + "'>" +
+        wtBuildKawaiiCatStandaloneSvg_(b.key, pose, 34, pose === "chibi") +
+        "<span class='wt-cat-chip-name'>" + wtEsc_(b.name) + "</span>" +
+      "</button>";
+    }).join("");
+    pop.innerHTML =
+      "<div class='wt-cat-pop-hdr'>" +
+        "<span>🐱 " + p.no + "번 고양이 고르기 (16종)</span>" +
+        "<button type='button' class='wt-mini-btn' style='height:21px;padding:0 7px;' onclick='wtAutoCloseCatPicker_()'>✕</button>" +
+      "</div>" +
+      "<div class='wt-cat-pop-opts'>" +
+        poseBtns +
+        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;color:#dc2626;border-color:#fca5a5;' onclick=\"wtAutoApplyCatToProb_(" + idx + ",'none')\">🚫 숨기기</button>" +
+      "</div>" +
+      "<div class='wt-cat-pop-grid'>" + gridHtml + "</div>";
+  }
+
+  function wtAutoOpenCatPicker_(probIdx, btnEl) {
+    const pop = document.getElementById("wtCatPopover");
+    if (!pop) return;
+    if (wtState.catPickerProbIdx === probIdx && pop.style.display === "block") {
+      wtAutoCloseCatPicker_();
+      return;
+    }
+    wtState.catPickerProbIdx = probIdx;
+    wtRenderCatPopoverBody_();
+    pop.style.display = "block";
+    if (btnEl && btnEl.getBoundingClientRect) {
+      const r = btnEl.getBoundingClientRect();
+      const pw = Math.min(344, window.innerWidth - 20);
+      const ph = pop.offsetHeight || 310;
+      let left = Math.max(10, Math.min(window.innerWidth - pw - 10, r.left));
+      let top = r.bottom + 6;
+      if (top + ph > window.innerHeight - 10) top = Math.max(10, r.top - ph - 6);
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+  }
+
+  function wtAutoCloseCatPicker_() {
+    const pop = document.getElementById("wtCatPopover");
+    if (pop) pop.style.display = "none";
+    wtState.catPickerProbIdx = -1;
+  }
+
+  function wtAutoApplyCatToProb_(probIdx, breedKey) {
+    if (!wtState.sheet || !wtState.sheet.problems || !wtState.sheet.problems[probIdx]) return;
+    const p = wtState.sheet.problems[probIdx];
+    if (!p.svg || String(p.svg).indexOf("<svg") < 0) {
+      alert("먼저 물리 도해 그림이 있어야 고양이를 배치할 수 있습니다.");
+      return;
+    }
+    const hasInlineSlot = String(p.svg).indexOf("data-wt-cat-slot") >= 0;
+    p.svg = wtSwapOrStampCatOnSvg_(p.svg, breedKey, wtState.catStampPose, hasInlineSlot ? "" : wtState.catPickerCorner);
+    wtState.sheet.isWeek2OfficialPreset = false;
+    wtAutoCloseCatPicker_();
+    wtRenderSheet_();
+    if (typeof tbShowToast_ === "function") {
+      if (breedKey === "none") tbShowToast_("🚫 " + p.no + "번 문항의 고양이 아이콘을 숨겼습니다.");
+      else tbShowToast_("🐱 " + p.no + "번 문항에 [" + wtGetCatBreedCfg_(breedKey).name + "] 고양이를 적용했습니다!");
+    }
+  }
 
   function wtEsc_(s) {
     return (typeof tbEsc_ === "function")
@@ -4803,7 +5310,8 @@
     const examTitle = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
     const examSub = (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트";
     const fmt = (document.getElementById("wtFormatSel") && document.getElementById("wtFormatSel").value) || "OX_SHORT";
-    const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
+    const catDensity = wtGetCatDensity_();
+    const catReq = wtShouldHaveCatForIndex_(startNo - 1, totalCount, catDensity);
     const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
 
     const kindHints = batchItems.map(function(_, i) {
@@ -4815,8 +5323,9 @@
       return no + "번=" + lbl;
     }).join(", ");
 
+    const assignedCat = wtPickCatBreedForIdx_(startNo - 1);
     const catRule = catReq
-      ? "문항 상황·등장인물에 귀여운 고양이(예: 나비·치즈·모찌)를 자연스럽게 넣고, 물리 도해 SVG 옆 여백에 작은 고양이 아이콘을 겹치지 않게 추가하라."
+      ? ("문항 상황·등장인물에 귀여운 " + assignedCat.name + " 고양이 '" + assignedCat.charName + "'을(를) 자연스럽게 등장시켜라. 단, 물리 도해 SVG 안에 고양이를 직접 손으로 그리지 마라(앱이 검증된 16종 카와이 벡터 고양이를 우측 상단 46×46 여백에 자동 합성함). SVG 우측 상단 구석(x=290~340, y=0~48)만 비워 두고 교과서급 깔끔한 물리 도해만 그려라!")
       : "문항 상황과 도해는 깔끔한 교과서·평가원 스타일의 순수 물리 실험 상황으로 작성하라. (고양이 얼굴을 물리 그림 안에 억지로 넣지 말 것!)";
 
     const srcBlock = batchItems.map(function(it, i) {
@@ -4850,7 +5359,8 @@
       "   - 모든 `<text>` 라벨은 선·도형과 절대 겹치지 않도록 10px 이상 여백을 두고 배치하라.",
       "   - JSON 깨짐 방지를 위해 SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄 문자열로 작성하라.",
       "5. " + catRule,
-      customNote ? ("6. 선생님 추가 요청: " + customNote) : "",
+      "6. [정답 칸 단위 비노출 필수]: 학생이 단위를 보고 답을 추측하지 못하도록 질문에서 '몇 N인지' 대신 '크기를 구하시오. (단위 포함)'처럼 쓰고, `answerBoxLabel`에는 절대 단위(N, m/s, m/s², J, Ω, N·m 등)나 빈 괄호를 넣지 말고 단위 없는 `\"정답 :\"` (복수 항목일 때만 `\"방향 :                  크기 :\"`)만 작성하라.",
+      customNote ? ("7. 선생님 추가 요청: " + customNote) : "",
       "",
       "## 원천 문항 자료 (첨부 이미지가 있으면 핵심 물리 개념을 참고하되 단순화하여 새 도해로 재구성하세요)",
       srcBlock,
@@ -4872,7 +5382,7 @@
       '      "instruction": "kind=ox일 때: 이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",',
       '      "subItems": [{"no":"(1)","text":"진술문","ans":"○"}],',
       '      "question": "kind=short일 때 핵심 질문 1문장",',
-      '      "answerBoxLabel": "정답: (             ) N",',
+      '      "answerBoxLabel": "정답 :",',
       '      "subQuestions": [{"no":"(1)","text":"소질문","ans":"10 N"}],',
       '      "answerSummary": "강사용 정답 요약",',
       '      "solution": "줄바꿈(\\n)으로 구분된 명쾌한 풀이",',
@@ -4885,7 +5395,9 @@
   }
 
   function wtBuildSvgRedrawPrompt_(probObj) {
-    const catReq = Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked);
+    const total = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || 9;
+    const hasCatNow = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || String(probObj.svg || "").indexOf("data-wt-cat-") >= 0));
+    const catReq = hasCatNow || wtShouldHaveCatForIndex_(((probObj && probObj.no) || 1) - 1, total, wtGetCatDensity_());
     return [
       "당신은 한국 물리 교과서·평가원 전문 과학 일러스트레이터(SVG 벡터 디자이너)입니다.",
       "아래 물리 문항의 상황을 정확하고 깔끔하게 시각화하는 **단 하나의 벡터 `<svg>` 도해**를 JSON으로 출력하세요.",
@@ -4900,7 +5412,7 @@
       "1. `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 그리세요.",
       "2. 제시문에 나온 모든 물리 요소(지면·천장·받침점·막대·물체·질량·길이 치수선·힘 화살표·방향·기호)를 정확한 기하학적 비례로 그리세요.",
       "3. 화살표 머리는 `<polygon>` 삼각형으로 직접 그려 호환성을 100% 보장하고, 텍스트(`<text>`)는 어떤 선이나 도형과도 절대 겹치지 않게 충분한 여백을 두세요.",
-      catReq ? "4. 여백 한쪽에 작은 귀여운 고양이 아이콘을 물리 도식과 겹치지 않게 배치하세요." : "4. 교과서 스타일의 군더더기 없는 깔끔한 순수 물리 도해로 그리세요.",
+      catReq ? "4. 고양이는 직접 그리지 말고(앱이 검증된 16종 카와이 벡터 고양이를 우측 상단에 자동 배치함), 우측 상단(x=290~340, y=0~48) 여백만 비워 둔 깔끔한 순수 물리 도해로 그리세요." : "4. 교과서 스타일의 군더더기 없는 깔끔한 순수 물리 도해로 그리세요.",
       "5. SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄로 작성하세요.",
       "",
       "## 출력 형식 (오직 JSON 하나만 출력)",
@@ -4977,10 +5489,14 @@
       : (fallbackSrc && typeof fallbackSrc.correctRate === "number" ? fallbackSrc.correctRate : null);
     p.title = String(p.title || (fallbackSrc && fallbackSrc.title) || ("문항 " + no));
     p.stem = String(p.stem || (fallbackSrc && fallbackSrc.context) || "");
+    const assignedCat = wtPickCatBreedForIdx_(no - 1);
     if (catReq && p.stem.indexOf("고양이") < 0 && p.title.indexOf("고양이") < 0) {
-      p.stem = "고양이 나비가 관찰한 물리 상황이다. " + p.stem;
+      p.stem = assignedCat.name + " 고양이 " + assignedCat.charName + "가 관찰한 물리 상황이다. " + p.stem;
     }
     p.svg = wtExtractAndCleanSvg_(p, no, fallbackSrc);
+    if (catReq && p.svg && p.svg.indexOf("data-wt-cat-slot") < 0 && p.svg.indexOf("data-wt-cat-stamp") < 0) {
+      p.svg = wtSwapOrStampCatOnSvg_(p.svg, assignedCat.key, wtState.catStampPose, "tr");
+    }
     p.answerSummary = String(p.answerSummary || "");
     p.solution = String(p.solution || "");
     if (kind === "ox") {
@@ -4989,8 +5505,8 @@
     } else if (kind === "short_multi") {
       p.subQuestions = Array.isArray(p.subQuestions) ? p.subQuestions : [];
     } else {
-      p.question = p.question || "알맞은 값을 구하시오.";
-      p.answerBoxLabel = p.answerBoxLabel || "정답: (             )";
+      p.question = p.question || "알맞은 값을 구하시오. (단위 포함)";
+      p.answerBoxLabel = wtSanitizeAnswerBoxLabel_(p.answerBoxLabel);
     }
     return p;
   }
@@ -5082,10 +5598,17 @@
     try {
       const parsed = (typeof tbiParseJsonFromRaw_ === "function") ? tbiParseJsonFromRaw_(res.rawText) : JSON.parse(res.rawText);
       const svg1 = wtExtractAndCleanSvg_(parsed, probObj.no, null);
-      if (wtIsQualitySvg_(svg1)) return svg1;
+      if (wtIsQualitySvg_(svg1)) {
+        const tot1 = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || (wtState.lastRunItems && wtState.lastRunItems.length) || 9;
+        const catOn = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot1, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
+        return catOn ? wtSwapOrStampCatOnSvg_(svg1, wtPickCatBreedForIdx_((probObj.no || 1) - 1).key, wtState.catStampPose, "tr") : svg1;
+      }
     } catch (_) {}
     const svg2 = wtExtractAndCleanSvg_(res.rawText, probObj.no, null);
-    return wtIsQualitySvg_(svg2) ? svg2 : "";
+    if (!wtIsQualitySvg_(svg2)) return "";
+    const tot2 = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || (wtState.lastRunItems && wtState.lastRunItems.length) || 9;
+    const catOn2 = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot2, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
+    return catOn2 ? wtSwapOrStampCatOnSvg_(svg2, wtPickCatBreedForIdx_((probObj.no || 1) - 1).key, wtState.catStampPose, "tr") : svg2;
   }
 
   async function wtRunOneQuestionVariation_(qIdx, slotIdx, bridgeReady, modelOpts) {
@@ -5159,7 +5682,8 @@
         continue;
       }
 
-      const norm = wtNormalizeProblem_(rawP, srcItem, no, ptsEach, Boolean(meta.catReq));
+      const wantCatHere = wtShouldHaveCatForIndex_(qIdx, total, meta.catDensity || wtGetCatDensity_());
+      const norm = wtNormalizeProblem_(rawP, srcItem, no, ptsEach, wantCatHere);
       // SVG가 누락되었거나 너무 부실하면 자동으로 1회 그림 전용 보강!
       if (bridgeReady && !wtIsQualitySvg_(norm.svg) && !wtState.cancelReq) {
         setSlot("물리 그림 보강 중...", "run");
@@ -5194,12 +5718,15 @@
       const ptsArr = [];
       for (let i = 0; i < total; i++) ptsArr.push(basePts + (i >= total - remPts ? 1 : 0));
 
+      wtState.catRunSeed = Math.floor(Math.random() * WT_CAT_BREEDS_.length);
+      const catDensity = wtGetCatDensity_();
       wtState.lastRunItems = wtState.picked.slice();
       wtState.lastRunPts = ptsArr;
       wtState.lastRunMeta = {
         examTitle: (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT",
         examSub: (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트",
-        catReq: Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked),
+        catDensity: catDensity,
+        catReq: catDensity !== "none",
         testPtsTarget: testPtsTarget
       };
       wtState.generatedArr = new Array(total);
@@ -5354,7 +5881,8 @@
       wtState.lastRunMeta = {
         examTitle: (wtState.sheet && wtState.sheet.title) || "STEP물리 WT",
         examSub: (wtState.sheet && wtState.sheet.subtitle) || "",
-        catReq: Boolean(document.getElementById("wtCatRequiredChk") && document.getElementById("wtCatRequiredChk").checked),
+        catDensity: wtGetCatDensity_(),
+        catReq: wtGetCatDensity_() !== "none",
         testPtsTarget: (wtState.sheet && wtState.sheet.testPoints) || 90
       };
       wtState.generatedArr = (wtState.sheet && wtState.sheet.problems) ? wtState.sheet.problems.slice() : [];
@@ -5397,6 +5925,19 @@
     if (box) box.classList.remove("active");
   }
 
+  // ===== 정답 칸 단위 자동 제거 (학생이 단위를 보고 추측하지 못하도록 원천 차단) =====
+  function wtSanitizeAnswerBoxLabel_(raw) {
+    let s = String(raw || "").replace(/&nbsp;/gi, " ").trim();
+    if (!s) return "정답 :";
+    // 괄호 뒤나 끝에 붙은 물리 단위 패턴 제거 (예: (   ) N, (   ) m/s², (   ) N·m, (   ) Ω 등)
+    s = s.replace(/\(\s*[_.\-\s]*\)\s*(?:m\/s[²2]?|km\/h|N[·•*]m|kJ|mA|mV|kΩ|MΩ|Hz|kHz|Pa|kPa|℃|°C|°|%|kg|mg|cm|mm|km|N|m|s|g|J|W|V|A|Ω|K|T|C|L|배|개|번|회|초|분|시)?/gi, "                    ");
+    s = s.replace(/\s+(?:m\/s[²2]?|km\/h|N[·•*]m|kJ|mA|mV|kΩ|MΩ|Hz|kHz|Pa|kPa|℃|°C|°|%|kg|mg|cm|mm|km|N|m|s|g|J|W|V|A|Ω|K|T|C)\s*(?=,|$)/g, "");
+    s = s.replace(/[,，]\s*/g, "                    ").replace(/\s+$/g, "");
+    // 단순 "정답:" / "정답 :" 계열이면 깔끔하게 "정답 :" 통일
+    if (/^정답\s*[:：]?$/.test(s)) return "정답 :";
+    return s || "정답 :";
+  }
+
   // ===== HWP 원본 아인슈타인 고양이 채점표 렌더링 =====
   function wtRenderCatScoreBoxHtml_(testPts, dockedBottom) {
     return '<div class="wt-cat-score-wrap' + (dockedBottom ? ' docked-bottom' : '') + '">' +
@@ -5430,12 +5971,12 @@
         '<div class="wt-ox-list">' + rows + '</div>';
     } else if (p.kind === "short_multi") {
       const rows = (p.subQuestions || []).map(function(s) {
-        return '<div class="wt-sm-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(s.text) + '</span><span class="wt-sm-blank">정답: ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</span></div>';
+        return '<div class="wt-sm-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(s.text) + '</span><div class="wt-sm-ans-box">정답 :</div></div>';
       }).join("");
       body = '<div class="wt-sm-list">' + rows + '</div>';
     } else {
-      body = '<div class="wt-q-ask">' + wtEsc_(p.question || "알맞은 값을 구하시오.") + '</div>' +
-        '<div class="wt-ans-box">' + wtEsc_(p.answerBoxLabel || "정답: (             )") + '</div>';
+      body = '<div class="wt-q-ask">' + wtEsc_(p.question || "알맞은 값을 구하시오. (단위 포함)") + '</div>' +
+        '<div class="wt-ans-box">' + wtEsc_(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel)) + '</div>';
     }
     const figBlock = safeSvg
       ? ('<div class="wt-q-fig">' + safeSvg + '</div>')
@@ -5446,6 +5987,7 @@
         '<div style="display:flex;align-items:center;">' +
           '<span class="wt-q-num">' + p.no + '.</span>' +
           '<span class="wt-q-act-btns wt-no-print">' +
+            '<button type="button" class="wt-q-act-btn" onclick="wtAutoOpenCatPicker_(' + idx + ', this)" title="이 문항의 귀여운 고양이 품종(16종) 변경 · 추가 · 숨기기">🐱 냥이</button>' +
             '<button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')" title="이 문항의 물리 도해 SVG만 새로 그리기">🎨 그림</button>' +
             '<button type="button" class="wt-q-act-btn" onclick="wtAutoRegenOneProblem_(' + idx + ')" title="이 문항 전체만 다시 변형하기">🔄 재변형</button>' +
           '</span>' +
@@ -5844,6 +6386,17 @@
       '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' + col2 + '</hp:run></hp:p>'
     ];
 
+    const hpAnsBox = function(labelTxt, hMm) {
+      const bw = Math.round(86 * MM), bh = Math.round((hMm || 13.5) * MM);
+      return '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
+        '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="1" cellSpacing="0" borderFillIDRef="2" noAdjust="0">' +
+        '<hp:sz width="' + bw + '" widthRelTo="ABSOLUTE" height="' + bh + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+        '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
+        '<hp:outMargin left="0" right="0" top="120" bottom="140"/><hp:inMargin left="140" right="140" top="90" bottom="90"/>' +
+        '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP(labelTxt, 1, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + bh + '"/><hp:cellMargin left="180" right="180" top="100" bottom="100"/></hp:tc></hp:tr>' +
+        '</hp:tbl></hp:run></hp:p>';
+    };
+
     probs.forEach(function(p, idx) {
       const isPgBrk = (idx > 0 && idx % 4 === 0) ? 1 : 0;
       const isColBrk = (idx % 4 === 2) ? 1 : 0;
@@ -5857,16 +6410,16 @@
         parts.push(hpP(p.instruction || "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.", 1, 0));
         (p.subItems || []).forEach(function(si) {
           parts.push(hpP((si.no || "") + " " + (si.text || ""), 0, 0));
-          parts.push(hpP("(      )", 0, 2));
+          parts.push(hpP("(        )", 0, 2));
         });
       } else if (p.kind === "short_multi") {
         (p.subQuestions || []).forEach(function(sq) {
           parts.push(hpP((sq.no || "") + " " + (sq.text || ""), 0, 0));
-          parts.push(hpP("정답: (            )", 1, 2));
+          parts.push(hpAnsBox("정답 :", 11.5));
         });
       } else {
-        parts.push(hpP(p.question || "알맞은 값을 구하시오.", 1, 0));
-        parts.push(hpP(String(p.answerBoxLabel || "정답: (            )").replace(/&nbsp;/g, " "), 1, 2));
+        parts.push(hpP(p.question || "알맞은 값을 구하시오. (단위 포함)", 1, 0));
+        parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), 14.0));
       }
       parts.push(hpP("", 0, 0));
     });
@@ -6149,8 +6702,16 @@
       wtPopulateUnitSel_("K");
       wtRenderTypeChips_();
       wtPopulateWeeks_("w2");
+      wtRenderCatPalette_();
       wtSyncBridgePill_();
       setInterval(wtSyncBridgePill_, 4000);
+      document.addEventListener("click", function(ev) {
+        const pop = document.getElementById("wtCatPopover");
+        if (!pop || pop.style.display !== "block") return;
+        if (pop.contains(ev.target)) return;
+        if (ev.target && ev.target.closest && ev.target.closest(".wt-q-act-btn")) return;
+        wtAutoCloseCatPicker_();
+      });
     }
     wtAutoPickSources_();
     if (!wtState.presetLoadedOnce && !wtState.sheet) {
@@ -6186,6 +6747,15 @@
   window.wtAutoRetryFailed_ = wtAutoRetryFailed_;
   window.wtAutoRedrawOneSvg_ = wtAutoRedrawOneSvg_;
   window.wtAutoRegenOneProblem_ = wtAutoRegenOneProblem_;
+  window.wtAutoToggleCatPalette_ = wtAutoToggleCatPalette_;
+  window.wtAutoOnCatToggleChange_ = wtAutoOnCatToggleChange_;
+  window.wtAutoToggleCatBreed_ = wtAutoToggleCatBreed_;
+  window.wtAutoResetCatBreeds_ = wtAutoResetCatBreeds_;
+  window.wtAutoSetCatPose_ = wtAutoSetCatPose_;
+  window.wtAutoSetCatCorner_ = wtAutoSetCatCorner_;
+  window.wtAutoOpenCatPicker_ = wtAutoOpenCatPicker_;
+  window.wtAutoCloseCatPicker_ = wtAutoCloseCatPicker_;
+  window.wtAutoApplyCatToProb_ = wtAutoApplyCatToProb_;
   window.wtAutoCancelAi_ = wtAutoCancelAi_;
   window.wtAutoCopyManualPrompt_ = wtAutoCopyManualPrompt_;
   window.wtAutoSubmitManualJson_ = wtAutoSubmitManualJson_;
@@ -10255,13 +10825,13 @@
         return await new Response(stream).text();
       }
 
-      function ensureBuiltinBanksLoaded_(onReady) {
+      function ensureBuiltinBanksLoaded_(onReady, optSilentHud) {
         if (document.getElementById("tbBankDataSeed")) {
           if (typeof onReady === "function") onReady(true);
           return;
         }
         const canGz = (typeof DecompressionStream !== "undefined");
-        showHud("보안 인증 완료 · 내장 문제은행을 안전하게 불러오는 중입니다...");
+        if (!optSilentHud) showHud("보안 인증 완료 · 내장 문제은행을 안전하게 불러오는 중입니다...");
         google.script.run
           .withSuccessHandler(async function(bres) {
             if (!bres || !bres.success || !bres.packs) {
@@ -10273,37 +10843,41 @@
                 if (typeof onReady === "function") onReady(false);
                 return;
               }
-              alert((bres && bres.msg) || "내장 문제은행을 불러오지 못했습니다.");
+              if (!optSilentHud) alert((bres && bres.msg) || "내장 문제은행을 불러오지 못했습니다.");
               if (typeof onReady === "function") onReady(false);
               return;
             }
             try {
               const ids = ["tbBankDataSeed", "tbBankConceptSeed", "tbBankDrillSeed", "tbBankSshsSeed", "tbBankKiceSeed", "tbBankHakpyeongSeed"];
-              for (let i = 0; i < ids.length; i++) {
-                const id = ids[i];
+              // 6개 팩을 직렬이 아닌 병렬로 초고속 gzip 복원
+              const decoded = await Promise.all(ids.map(async function(id) {
                 const rawVal = bres.packs[id] || "";
-                if (!rawVal) continue;
+                if (!rawVal) return { id: id, text: "" };
                 const jsonText = bres.compressed ? (await decompressSciBankGzipB64_(rawVal)) : String(rawVal);
-                let el = document.getElementById(id);
+                return { id: id, text: jsonText };
+              }));
+              decoded.forEach(function(item) {
+                if (!item.text) return;
+                let el = document.getElementById(item.id);
                 if (!el) {
                   el = document.createElement("script");
                   el.type = "application/json";
-                  el.id = id;
+                  el.id = item.id;
                   document.body.appendChild(el);
                 }
-                el.textContent = jsonText;
-              }
-              hideHud(true);
+                el.textContent = item.text;
+              });
+              if (!optSilentHud) hideHud(true);
               if (typeof onReady === "function") onReady(true);
             } catch (err) {
               hideHud(false);
-              alert("문제은행 데이터 복원 오류: " + (err && err.message ? err.message : String(err)));
+              if (!optSilentHud) alert("문제은행 데이터 복원 오류: " + (err && err.message ? err.message : String(err)));
               if (typeof onReady === "function") onReady(false);
             }
           })
           .withFailureHandler(function(err) {
             hideHud(false);
-            alert("내장 문제은행 로드 오류: " + (err && err.message ? err.message : String(err)));
+            if (!optSilentHud) alert("내장 문제은행 로드 오류: " + (err && err.message ? err.message : String(err)));
             if (typeof onReady === "function") onReady(false);
           })
           .getScienceBuiltinBanks(teacherPwSession, canGz);
@@ -10322,13 +10896,51 @@
       }
 
       function verifyAndOpenStudio_(fromSavedSession) {
-        if (!fromSavedSession) showHud("선생님 인증 및 문제은행을 불러오는 중입니다...");
+        if (!fromSavedSession) showHud("선생님 인증 및 문제은행을 고속 병렬로 불러오는 중입니다...");
+        let studioOpened = false;
+        let builtinReady = false;
+        let customRes = null;
+        let authFailed = false;
+
+        function openDashboardChrome_() {
+          if (studioOpened || authFailed) return;
+          studioOpened = true;
+          document.getElementById("bootCard").style.display = "none";
+          document.getElementById("loginBox").style.display = "none";
+          document.getElementById("dashboard").style.display = "block";
+        }
+
+        function syncWhenReady_() {
+          if (authFailed) return;
+          if (builtinReady) {
+            openDashboardChrome_();
+            if (typeof tbEnsureInit_ === "function") tbEnsureInit_();
+            if (customRes && typeof tbApplyCustomBankItems_ === "function") {
+              tbApplyCustomBankItems_(customRes.items || [], "");
+            }
+            if (customRes && typeof tbRefreshQrRoster_ === "function") tbRefreshQrRoster_();
+            switchBankStudioTab(activeBankStudioTab);
+            syncLibBridgePill_();
+            if (customRes) hideHud(true);
+          } else if (customRes) {
+            openDashboardChrome_();
+          }
+        }
+
+        // ★ 1) 내장 문제은행과 2) 등록 교재 DB를 직렬이 아닌 100% 동시 병렬로 발사!
+        ensureBuiltinBanksLoaded_(function(ok) {
+          if (!ok) return;
+          builtinReady = true;
+          syncWhenReady_();
+        }, true);
+
         google.script.run
           .withSuccessHandler(function(res) {
-            document.getElementById("bootCard").style.display = "none";
             if (!res || !res.success) {
               hideHud(false);
+              document.getElementById("bootCard").style.display = "none";
               if (res && res.authError) {
+                authFailed = true;
                 clearTeacherAuth_();
                 clearMountedBuiltinBankSeeds_();
                 document.getElementById("dashboard").style.display = "none";
@@ -10338,7 +10950,7 @@
                 errEl.style.display = "block";
                 return;
               }
-              alert((res && res.msg) || "문제은행을 불러오지 못했습니다.");
+              if (!fromSavedSession) alert((res && res.msg) || "문제은행을 불러오지 못했습니다.");
               return;
             }
             const authCred = (res && res.sessionToken) ? res.sessionToken : teacherPwSession;
@@ -10346,32 +10958,24 @@
             saveTeacherAuth_(authCred, teacherNameSession);
             const tPwEl = document.getElementById("tPw");
             if (tPwEl) tPwEl.value = "";
-            document.getElementById("loginBox").style.display = "none";
-            document.getElementById("dashboard").style.display = "block";
             if (res.relayConfig && typeof tbiSetRelayConfig_ === "function") {
               tbiSetRelayConfig_(res.relayConfig);
             }
             window.allRosterClasses = Array.isArray(res.rosterClasses) ? res.rosterClasses : [];
             window.allExamNamesForBank = Array.isArray(res.examNames) ? res.examNames : [];
-            ensureBuiltinBanksLoaded_(function(ok) {
-              hideHud(!!ok);
-              if (!ok) return;
-              if (typeof tbEnsureInit_ === "function") tbEnsureInit_();
-              if (typeof tbApplyCustomBankItems_ === "function") {
-                tbApplyCustomBankItems_(res.items || [], "");
-              }
-              if (typeof tbRefreshQrRoster_ === "function") tbRefreshQrRoster_();
-              switchBankStudioTab(activeBankStudioTab);
-              syncLibBridgePill_();
-            });
+            customRes = res;
+            syncWhenReady_();
+            if (builtinReady) hideHud(true);
           })
           .withFailureHandler(function(e) {
             hideHud(false);
             document.getElementById("bootCard").style.display = "none";
-            if (fromSavedSession) {
-              document.getElementById("loginBox").style.display = "block";
-            } else {
-              alert("서버 통신 오류: " + (e && e.message ? e.message : String(e)));
+            if (!studioOpened) {
+              if (fromSavedSession) {
+                document.getElementById("loginBox").style.display = "block";
+              } else {
+                alert("서버 통신 오류: " + (e && e.message ? e.message : String(e)));
+              }
             }
           })
           .getScienceCustomBank(teacherPwSession);
