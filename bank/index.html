@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209135836"></script>
+    <script src="/sci-edge-shim.js?v=20261209145458"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209135836">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209145458">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3849,6 +3849,13 @@
   .wt-box.is-upload-mode .wt-box-head { order: 1; }
   .wt-box.is-upload-mode #wtUploadModePane { order: 2; }
   .wt-box.is-upload-mode .wt-level-banner { order: 3; }
+  /* 3번 탭(기존 시험지 올리기): 문제은행 자동선별 전용 옵션은 숨기고, "그대로 시험지화"일 때는 난이도·목차 필터까지 완전 비활성화! */
+  .wt-box.is-upload-mode .wt-bank-only { display: none !important; }
+  .wt-box.is-upload-mode.is-upload-clean .wt-remix-filter-only { display: none !important; }
+  .wt-upload-clean-note {
+    background: #ecfdf5; border: 1.2px solid #86efac; border-radius: 9px;
+    padding: 8px 11px; font-size: 11.4px; font-weight: 700; color: #065f46; line-height: 1.5;
+  }
   .wt-box-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
@@ -4151,9 +4158,9 @@
   .wt-a4-col-l { padding-right: 11px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .wt-a4-col-r { padding-left: 11px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .wt-q-blk { display: flex; flex-direction: column; gap: 4.5px; break-inside: avoid; }
-  .wt-q-blk.is-short { flex: 1 1 auto; min-height: 0; }
-  .wt-q-blk.is-solo { flex: 1 1 auto; min-height: 0; }
-  .wt-q-blk.is-ox.is-solo { flex: 1 1 auto; min-height: 0; }
+  .wt-q-blk.is-short { flex: 0 1 auto; min-height: 0; }
+  .wt-q-blk.is-solo.is-lvl3,
+  .wt-q-blk.is-solo.is-ultra { flex: 1 1 auto; min-height: 0; }
   .wt-q-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
   .wt-q-num { font-size: 14.5px; font-weight: 900; color: #0f172a; }
   .wt-q-pts { font-size: 10.6px; font-weight: 800; color: #334155; }
@@ -4161,8 +4168,12 @@
     font-size: 11.1px; line-height: 1.58; color: #111827;
     word-break: keep-all; overflow-wrap: break-word; text-align: left;
   }
-  .wt-q-fig { text-align: center; margin: 1px 0; }
+  .wt-q-fig { text-align: center; margin: 2px 0; }
   .wt-q-fig svg { max-width: 100%; height: auto; display: inline-block; }
+  .wt-q-orig-img {
+    max-width: 318px; max-height: 178px; width: auto; height: auto;
+    display: block; margin: 3px auto; border-radius: 4px; background: #ffffff;
+  }
   .wt-q-inst {
     font-size: 10.8px; font-weight: 800; color: #0f172a;
     margin: 4px 0 3px; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word;
@@ -4185,27 +4196,33 @@
     white-space: nowrap; user-select: none; padding: 0 1px;
   }
   .wt-ox-scratch-box {
-    margin-top: 7px; flex: 1 1 88px; min-height: 78px; max-height: 245px;
-    border: 1.1px dashed #94a3b8; border-radius: 6px; padding: 4px 9px; background: #ffffff;
+    display: none;
   }
   .wt-q-ask {
     font-size: 11.1px; font-weight: 800; color: #0f172a; margin-top: 3px;
     line-height: 1.54; word-break: keep-all; overflow-wrap: break-word; text-align: left;
   }
-  /* 문제 바로 아래 일체형 풀이 + 정답 카드 (난이도 맞춤 넉넉한 공간) */
+  /* 문제 바로 아래 일체형 풀이 + 정답 카드 (난이도 맞춤 적정 공간: 쉬운 문제는 과대 팽창 금지) */
   .wt-solve-card {
-    margin-top: 5px; flex: 1 1 175px; min-height: 155px; max-height: 540px;
+    margin-top: 5px; flex: 0 1 auto; min-height: 92px; max-height: 215px;
     border: 1.3px solid #475569; border-radius: 6px; background: #ffffff;
     display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
   }
-  .wt-q-blk.is-solo .wt-solve-card {
-    flex: 1 1 280px; min-height: 220px; max-height: 580px;
+  .wt-q-blk.is-lvl1 .wt-solve-card {
+    flex: 0 0 auto; min-height: 78px; max-height: 122px;
+  }
+  .wt-q-blk.is-lvl2 .wt-solve-card {
+    flex: 0 1 148px; min-height: 116px; max-height: 200px;
+  }
+  .wt-q-blk.is-solo.is-lvl3 .wt-solve-card,
+  .wt-q-blk.is-solo.is-ultra .wt-solve-card {
+    flex: 1 1 240px; min-height: 195px; max-height: 480px;
   }
   .wt-a4-page.is-compact-page .wt-solve-card {
-    flex: 1 1 92px; min-height: 88px; max-height: 210px;
+    flex: 0 0 auto; min-height: 74px; max-height: 138px;
   }
   .wt-solve-area {
-    flex: 1; min-height: 60px; padding: 5px 9px; background: #ffffff;
+    flex: 1; min-height: 44px; padding: 5px 9px; background: #ffffff;
   }
   .wt-solve-lbl {
     display: inline-block; font-size: 9.4px; font-weight: 800; color: #64748b; letter-spacing: 0.04em;
@@ -4449,8 +4466,8 @@
         </div>
       </div>
 
-      <!-- 교육과정 목차 & AI 변형 목표 난이도 핵심 설정 (항상 표시) -->
-      <div class="wt-level-banner">
+      <!-- 교육과정 목차 & AI 변형 목표 난이도 핵심 설정 (그대로 시험지화 시 숨김, 변형 시에만 표시) -->
+      <div class="wt-level-banner wt-remix-filter-only">
         <div class="wt-field">
           <label for="wtCurriculumScopeSel" style="color:#1e3a8a;">🎓 교육과정 목차 범위</label>
           <select id="wtCurriculumScopeSel" onchange="wtAutoOnCurrScopeChange_()" style="border-color:#93c5fd; font-weight:800;">
@@ -4556,23 +4573,27 @@
         <div id="wtUploadStagedBox" style="display:none;"></div>
 
         <div class="wt-form-grid">
-          <div class="wt-field">
-            <label for="wtUploadRemixStyleSel">올린 시험지 변형 방식</label>
-            <select id="wtUploadRemixStyleSel">
-              <option value="twin" selected>👯 쌍둥이 변형 (구조·난이도 유지 · 수치/상황 교체)</option>
-              <option value="easier">🌱 초급·입문 하향 (공식 1개 · 단일 물체 · 아주 쉬움)</option>
-              <option value="step_basic">📘 STEP 기본 다듬기 (친절한 1~2단계 정수)</option>
-              <option value="harder">📙 심화 상향 (고등 물리학 목차 내 응용 강화)</option>
-              <option value="format_flip">🔁 OX ↔ 단답 전환 (문항 형식 전환)</option>
-              <option value="keep_clean">📐 원 시험지 내용 그대로 CMS WT 양식으로 정리</option>
+          <div class="wt-field" style="grid-column:1 / -1;">
+            <label for="wtUploadRemixStyleSel">올린 시험지 처리 방식</label>
+            <select id="wtUploadRemixStyleSel" onchange="wtAutoSyncUploadFilterUi_()">
+              <option value="keep_clean" selected>📐 내 시험지 그대로 CMS WT 시험지화 (원본 그림·문항·형식 보존 · 필터 없음 · 권장)</option>
+              <option value="twin">👯 바로 쌍둥이 변형 (구조·난이도 유지 · 수치/상황 교체)</option>
+              <option value="easier">🌱 바로 초급·입문 하향 (공식 1개 · 단일 물체 · 아주 쉬움)</option>
+              <option value="step_basic">📘 바로 STEP 기본 다듬기 (친절한 1~2단계 정수)</option>
+              <option value="harder">📙 바로 심화 상향 (응용 강화)</option>
+              <option value="format_flip">🔁 바로 OX ↔ 단답 전환 (문항 형식 전환)</option>
             </select>
           </div>
-          <div class="wt-field">
-            <label for="wtUploadRunStageSel">실행 단계</label>
-            <select id="wtUploadRunStageSel">
+          <div class="wt-field wt-remix-filter-only" style="grid-column:1 / -1;">
+            <label for="wtUploadRunStageSel">변형 실행 단계</label>
+            <select id="wtUploadRunStageSel" onchange="wtAutoSyncUploadFilterUi_()">
               <option value="extract_and_remix" selected>✨ 추출 + 바로 AI 변형 시험지 완성 (원스톱)</option>
-              <option value="extract_only">📋 먼저 문항만 추출해 대기열에 담기 (검토 후 변형)</option>
+              <option value="extract_only">📋 먼저 원문만 추출해 검토한 뒤 변형</option>
             </select>
+          </div>
+          <div class="wt-upload-clean-note" id="wtUploadCleanNote" style="grid-column:1 / -1;">
+            ✅ <strong>필터·재변형 없이</strong> 올린 시험지의 원문·원본 그림·배점을 그대로 CMS WT 양식(CMS 로고·QR 자동채점·HWPX)으로 깔끔하게 옮깁니다.<br>
+            옮긴 뒤 아래 <strong>[✨ 이 시험지 변형]</strong> 버튼을 눌러 필요할 때만 난이도·목차 필터를 적용해 재구성할 수 있습니다.
           </div>
           <div class="wt-field" style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:11.6px; font-weight:800; color:#0f172a; cursor:pointer; margin:0;">
@@ -4584,7 +4605,7 @@
         </div>
 
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
-          <button type="button" class="wt-btn wt-btn-cat" id="wtUploadRunBtn" style="flex:1;" onclick="wtAutoRunUploadExamPipeline_()" disabled>📤 올린 시험지 분석 · AI 변형 WT 생성</button>
+          <button type="button" class="wt-btn wt-btn-cat" id="wtUploadRunBtn" style="flex:1;" onclick="wtAutoRunUploadExamPipeline_()" disabled>📤 내 시험지 그대로 CMS WT 만들기</button>
           <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoClearUploadExam_()">초기화</button>
         </div>
       </div>
@@ -4638,7 +4659,7 @@
           <label for="wtExamSubInp">주차 · 단원 부제목</label>
           <input type="text" id="wtExamSubInp" value="2주차 · 힘과 평형" oninput="wtAutoSyncHeaderMeta_()">
         </div>
-        <div class="wt-field">
+        <div class="wt-field wt-bank-only">
           <label for="wtCountSel">문항 수 · 배점 구조 (총 100점)</label>
           <select id="wtCountSel" onchange="wtAutoPickSources_()">
             <option value="9_90" selected>9문항 (테스트 90점 + 숙제 10점 · HWP 원본)</option>
@@ -4649,7 +4670,7 @@
             <option value="12_100">12문항 (테스트 100점)</option>
           </select>
         </div>
-        <div class="wt-field">
+        <div class="wt-field wt-bank-only">
           <label for="wtFormatSel">변형 문항 형식 · 눈높이</label>
           <select id="wtFormatSel">
             <option value="OX_SHORT" selected>단답형 + OX 혼합 (STEP물리 WT 표준)</option>
@@ -4666,7 +4687,7 @@
             <option value="pro">🌟 최고 정밀 (2병렬 · 심화 도해)</option>
           </select>
         </div>
-        <div class="wt-field">
+        <div class="wt-field wt-remix-filter-only">
           <label for="wtCustomNoteInp">추가 요청사항 (선택)</label>
           <input type="text" id="wtCustomNoteInp" placeholder="예: 중등~STEP 정수 계산 위주로 단순화" value="복잡한 각도·2단 막대는 수직·수평 1단 구조와 깔끔한 정수 계산으로 단순화해 주세요.">
         </div>
@@ -4677,7 +4698,7 @@
         <span style="font-size:10.6px; color:#2563eb;">HTML · A4 PDF · 네이티브 HWPX 일괄 탑재</span>
       </div>
 
-      <div class="wt-cat-toggle-bar">
+      <div class="wt-cat-toggle-bar wt-bank-only">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <label for="wtCatDensitySel" style="font-size:11.8px;font-weight:800;color:#78350f;">🐱 문항 내 고양이 비중</label>
           <select id="wtCatDensitySel" onchange="wtAutoOnCatToggleChange_()" style="height:28px;border:1.3px solid #f59e0b;border-radius:8px;padding:0 8px;font-size:11.6px;font-weight:800;color:#78350f;background:#ffffff;font-family:inherit;">
@@ -4692,7 +4713,7 @@
         </div>
       </div>
 
-      <div class="wt-cat-palette-box" id="wtCatPaletteBox">
+      <div class="wt-cat-palette-box wt-bank-only" id="wtCatPaletteBox">
         <div class="wt-cat-palette-hdr">
           <span>🐾 문항에 등장할 말랑 카와이 고양이 16종 (수능 모노톤 선화 기본 · 클릭해 품종 선택)</span>
           <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
@@ -4706,7 +4727,7 @@
         <div class="wt-cat-palette-grid" id="wtCatPaletteGrid"></div>
       </div>
 
-      <div class="wt-action-row">
+      <div class="wt-action-row wt-bank-only">
         <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoPickSources_()">🎯 유형맞춤 자동 선택</button>
         <button type="button" class="wt-btn wt-btn-cat" id="wtRunAiBtn" onclick="wtAutoRunAiVariation_()">⚡ AI 브릿지 고속 병렬 변형 · 시험지 생성</button>
         <button type="button" class="wt-btn" id="wtCancelAiBtn" style="display:none; color:#dc2626; border-color:#fca5a5;" onclick="wtAutoCancelAi_()">⏹ 중지</button>
@@ -6148,11 +6169,28 @@
     if (typeof window.syncWtStudioTopTab_ === "function") {
       window.syncWtStudioTopTab_(wtState.pickMode);
     }
+    wtAutoSyncUploadFilterUi_();
     if (!isUp) {
       wtAutoPickSources_();
     } else {
       wtRenderUploadStagedUi_();
       wtRenderPickedList_();
+    }
+  }
+
+  function wtAutoSyncUploadFilterUi_() {
+    const leftBox = document.getElementById("wtLeftSetupBox");
+    const styleSel = document.getElementById("wtUploadRemixStyleSel");
+    const styleVal = (styleSel && styleSel.value) || "keep_clean";
+    const isClean = (wtState.pickMode === "upload" && styleVal === "keep_clean");
+    if (leftBox) leftBox.classList.toggle("is-upload-clean", isClean);
+    const noteEl = document.getElementById("wtUploadCleanNote");
+    if (noteEl) noteEl.style.display = isClean ? "block" : "none";
+    const runBtn = document.getElementById("wtUploadRunBtn");
+    if (runBtn) {
+      runBtn.textContent = isClean
+        ? "📤 내 시험지 그대로 CMS WT 만들기"
+        : "✨ 올린 시험지 분석 · AI 변형 WT 생성";
     }
   }
 
@@ -6317,21 +6355,24 @@
     }
   }
 
-  function wtBuildUploadExtractPrompt_(meta, chunkText, figKeys) {
+  function wtBuildUploadExtractPrompt_(meta, chunkText, figKeys, isRawImport) {
     const currScope = wtGetCurrScope_();
+    const isVisualPages = !(figKeys && figKeys.length);
     return [
       "당신은 CMS 평촌 영재관 물리학 시험지 정밀 디지털화·구조 추출 AI입니다.",
       "첨부된 시험지(" + (meta.fileName || "업로드 시험지") + ", " + (meta.batchLabel || "전체") + ")에서 **모든 물리 문항을 빠짐없이 구조화된 JSON**으로 추출하세요.",
       "",
       "## 절대 준수 규칙",
-      "1. [문항 누락 금지 · 원문 충실 추출]: 시험지에 있는 모든 문항(O/X형 `kind='ox'`, 단일 단답·서술형 `kind='short'`, (1)(2) 복수 소문항 `kind='short_multi'`)을 번호 순서대로 정확히 추출하라. 객관식 5지선다가 있으면 핵심 판단 진술을 `ox` 또는 핵심 물리량을 구하는 `short`로 정리하라.",
+      "1. [원문 100% 충실 추출 · 임의 변형/삭제 금지]: 시험지에 있는 모든 문항(O/X형 `kind='ox'`, 단일 단답·서술형 `kind='short'`, (1)(2) 복수 소문항 `kind='short_multi'`)을 원본 문항 수·번호·수치·조건·형식 그대로 빠짐없이 추출하라. " + (isRawImport ? "**난이도 조절·교육과정 필터링·고양이 캐릭터 추가·형식 변경을 절대 하지 말고 원 시험지 내용 그대로 충실하게 옮겨라!**" : "객관식 5지선다가 있으면 핵심 판단 진술을 `ox` 또는 핵심 물리량을 구하는 `short`로 정리하라."),
       "2. [정확한 물리 검산 & 해설 생성]: 원본에 정답/해설이 없더라도 물리 법칙으로 끝까지 독립 검산하여 `answerSummary`(단위 포함)와 명쾌한 `solution`을 채워라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
-      "3. [문항별 '(단위 포함)' 반복 금지 & 단위 없는 정답칸]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 -1점'이 일괄 인쇄되므로 `question`/`subQuestions[].text` 끝에 '(단위 포함)'을 넣지 말고, `answerBoxLabel`도 단위 없는 `\"정답 :\"`으로 작성하라.",
-      "4. [그림 매핑 & 평가원 흑백 SVG]:",
+      "3. [정답 단위 힌트 전면 비노출 필수]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 -1점'이 일괄 인쇄되므로, 학생이 단위를 보고 추측하지 못하도록 질문(`question`, `subQuestions[].text`, `stem` 질문부)에 `(단위 포함)`, `(N)`, `(m/s)`, `(N·m)`, `(J)`, `(초)`, `'몇 N인가'`, `'N 단위로 구하시오'` 등 **구할 답의 단위 힌트를 절대 쓰지 마라!** (단, 문제 조건으로 주어지는 수치 `2 kg`, `10 m/s`는 그대로 표기.) `answerBoxLabel`도 단위 없는 `\"정답 :\"`만 작성하라.",
+      "4. [원본 그림 정확 매핑 · 크롭 좌표 & 화살촉 필수 SVG]:",
       (figKeys && figKeys.length)
-        ? ("   - 본문에 `[FIG_1]`~`[FIG_" + figKeys.length + "]` 그림 태그가 있으면 해당 문항의 `figRef`에 그 태그명(예: `\"FIG_2\"`)을 적고, 동시에 평가원 수능 스타일 흑백·회색 `<svg viewBox='0 0 340 165'>` 도해도 함께 그려라(작은따옴표 속성, 한 줄 문자열).")
-        : "   - 시험지 이미지에 물리 그림·그래프·장치가 있는 문항은 실제 평가원 수능 스타일 흑백·그레이스케일 `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 165'>` 벡터 도해로 정밀하게 재작도하라(작은따옴표 속성, 한 줄 문자열).",
-      "5. [단원·난이도 분류]: 각 문항에 고등 물리학 목차 코드 `unitCode`(`K` 역학 / `T` 열 / `E` 전기 / `C` 회로·반도체 / `M` 자기·유도 / `W` 파동 / `S` 소리·도플러 / `O` 광학·렌즈 / `P` 현대물리), `majorCat`, `problemType`, `difficulty`(1~3)를 지정하라. " + wtBuildCurrScopePromptRule_(currScope),
+        ? ("   - 본문에 `[FIG_1]`~`[FIG_" + figKeys.length + "]` 태그가 있는 문항은 반드시 `\"needsDiagram\": true`와 정확한 `\"figRef\": \"FIG_N\"`을 기입하고, 첨부된 해당 원본 그림의 **힘 화살표 방향(위/아래/좌/우)·회전축·수치·라벨을 100% 동일하게** 평가원 흑백 `<svg viewBox='0 0 340 165'>`로도 재작도하라.")
+        : ("   - 시험지 이미지에 그림·그래프·장치가 있는 문항은 반드시 `\"needsDiagram\": true`, 해당 그림이 있는 첨부 페이지 순번 `\"pageIdx\"`(첫 번째 이미지=0, 두 번째 이미지=1), 그리고 원본 그림 영역의 정규화 좌표 `\"diagramBox\": [ymin, xmin, ymax, xmax]`(0~1000 정수, 글자 본문 제외하고 그림+그림라벨만 타이트하게 감싸기)를 기입하라! 동시에 그림의 힘 화살표 방향·회전축·장치를 100% 동일하게 `<svg viewBox='0 0 340 165'>`로도 작성하라."),
+      "   - **원래 그림이 없는 순수 텍스트·개념 문항(예: 힘·돌림힘 평형 개념 OX)**은 억지로 그림을 만들지 말고 반드시 `\"needsDiagram\": false, \"figRef\": \"\", \"diagramBox\": null, \"svg\": \"\"`로 출력하라!",
+      "   - **SVG 화살촉 절대 규칙**: `<marker>` / `marker-end` / `marker-start` 사용 금지! 모든 힘(`F₁, F₂, T, N, mg`)·속도·광선 화살표는 반드시 `<line>` 끝점에 채워진 검정 삼각형 `<polygon points='...' fill='#111827'/>` 화살촉을 직접 그려 방향이 100% 뚜렷하게 보이게 하라.",
+      "5. [단원·난이도 분류]: 각 문항에 `unitCode`(`K` 역학 / `T` 열 / `E` 전기 / `C` 회로 / `M` 자기 / `W` 파동 / `S` 소리 / `O` 광학 / `P` 현대물리), `majorCat`, `problemType`, `difficulty`(1=1줄 간단계산·개념OX / 2=2단계 표준계산 / 3=복합 심화)를 메타데이터로만 지정하라." + (isRawImport ? " (원문 문항은 교육과정 범위와 무관하게 절대 제외하거나 바꾸지 말 것!)" : (" " + wtBuildCurrScopePromptRule_(currScope))),
       "6. 표지·학생 이름칸·채점표·강사용 해설 페이지만 있는 구간이면 `problems: []`로 반환하라.",
       chunkText ? ("\n## 추출된 시험지 텍스트\n" + chunkText.slice(0, 14500)) : "",
       "",
@@ -6349,18 +6390,21 @@
       '      "unitCode": "K",',
       '      "majorCat": "힘과 운동",',
       '      "problemType": "힘의 평형·돌림힘",',
-      '      "difficulty": 2,',
-      '      "figRef": "FIG_1 또는 빈문자열",',
+      '      "difficulty": 1,',
+      '      "needsDiagram": true,',
+      '      "figRef": "' + (isVisualPages ? '' : 'FIG_1 또는 빈문자열') + '",',
+      '      "pageIdx": 0,',
+      '      "diagramBox": ' + (isVisualPages ? '[180, 60, 420, 470]' : 'null') + ',',
       '      "title": "짧은 문항 제목",',
       '      "stem": "상황 설명 발문",',
       '      "instruction": "kind=ox일 때: 이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",',
       '      "subItems": [{"no":"(1)","text":"진술문","ans":"○"}],',
-      '      "question": "kind=short일 때 질문 ((단위 포함) 금지)",',
+      '      "question": "kind=short일 때 질문 (구할 답의 단위 힌트 및 (단위 포함) 절대 금지)",',
       '      "answerBoxLabel": "정답 :",',
-      '      "subQuestions": [{"no":"(1)","text":"소질문","ans":"10 N"}],',
+      '      "subQuestions": [{"no":"(1)","text":"소질문 (단위 힌트 금지)","ans":"10 N"}],',
       '      "answerSummary": "정답 요약 (단위 포함)",',
       '      "solution": "줄바꿈(\\n)으로 구분된 명쾌한 풀이",',
-      '      "svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'><rect width=\'340\' height=\'165\' fill=\'#ffffff\'/>...</svg>"',
+      '      "svg": "needsDiagram=true일 때만 <svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'>...</svg>, 그림 없는 문항은 빈 문자열 \"\""',
       '    }',
       '  ]',
       '}',
@@ -6401,7 +6445,7 @@
         solution: (prob.answerSummary ? ("정답: " + prob.answerSummary + "\n") : "") + (prob.solution || "")
       });
     }
-    const figDataUrl = (prob.figRef && figMap && figMap[prob.figRef]) ? figMap[prob.figRef] : "";
+    const figDataUrl = prob.origFigImg || ((prob.figRef && figMap && figMap[prob.figRef]) ? figMap[prob.figRef] : "");
     return {
       id: id,
       isCustom: true,
@@ -6435,8 +6479,9 @@
       return;
     }
 
-    const remixStyle = (document.getElementById("wtUploadRemixStyleSel") && document.getElementById("wtUploadRemixStyleSel").value) || "twin";
+    const remixStyle = (document.getElementById("wtUploadRemixStyleSel") && document.getElementById("wtUploadRemixStyleSel").value) || "keep_clean";
     const runStage = (document.getElementById("wtUploadRunStageSel") && document.getElementById("wtUploadRunStageSel").value) || "extract_and_remix";
+    const isRawImport = (remixStyle === "keep_clean" || runStage === "extract_only");
     const saveToBank = Boolean(document.getElementById("wtUploadSaveBankChk") && document.getElementById("wtUploadSaveBankChk").checked);
     const sourceBook = ((document.getElementById("wtUploadSourceBookInp") && document.getElementById("wtUploadSourceBookInp").value) || st.baseName || "업로드 시험지").trim();
     const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
@@ -6474,18 +6519,19 @@
     const figMap = (st.kind === "hwpx" && st.hwpxData && st.hwpxData.figures) ? st.hwpxData.figures : {};
 
     try {
-      // 1) 배치 구성 (HWPX 본문+그림 / PDF 2쪽씩 / 이미지 2장씩)
+      // 1) 배치 구성 (HWPX 본문+그림 / PDF 2쪽씩 + 고해상도 크롭용 캔버스 보관 / 이미지 2장씩)
       const batches = [];
+      const pageCanvasMap = {};
       if (st.kind === "hwpx") {
         const paras = (st.hwpxData && st.hwpxData.paras) || [];
         const allFigKeys = Object.keys(figMap);
         const fullTxt = paras.join("\n");
         const CHUNK_CHARS = 18000;
         if (fullTxt.length <= CHUNK_CHARS) {
-          const atts = allFigKeys.slice(0, 10).map(function(k) {
+          const atts = allFigKeys.slice(0, 14).map(function(k) {
             return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] };
           });
-          batches.push({ label: "HWPX 전체", text: fullTxt, attachments: atts, figKeys: allFigKeys });
+          batches.push({ label: "HWPX 전체", text: fullTxt, attachments: atts, figKeys: allFigKeys, pageNos: [] });
         } else {
           let buf = "", partNo = 1;
           paras.forEach(function(ln) {
@@ -6494,8 +6540,9 @@
               batches.push({
                 label: "HWPX 구간 " + partNo++,
                 text: buf,
-                attachments: fk.slice(0, 8).map(function(k) { return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] }; }).filter(function(x) { return x.dataUrl; }),
-                figKeys: fk
+                attachments: fk.slice(0, 12).map(function(k) { return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] }; }).filter(function(x) { return x.dataUrl; }),
+                figKeys: fk,
+                pageNos: []
               });
               buf = ln;
             } else {
@@ -6507,8 +6554,9 @@
             batches.push({
               label: "HWPX 구간 " + partNo,
               text: buf,
-              attachments: fk.slice(0, 8).map(function(k) { return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] }; }).filter(function(x) { return x.dataUrl; }),
-              figKeys: fk
+              attachments: fk.slice(0, 12).map(function(k) { return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] }; }).filter(function(x) { return x.dataUrl; }),
+              figKeys: fk,
+              pageNos: []
             });
           }
         }
@@ -6519,7 +6567,7 @@
           if (wtState.cancelReq) break;
           wtLog_("📄 PDF " + pno + "/" + st.endPage + "쪽 렌더링 중...");
           const page = await st.pdfDoc.getPage(pno);
-          const vp = page.getViewport({ scale: 1.55 });
+          const vp = page.getViewport({ scale: 1.8 });
           const canvas = document.createElement("canvas");
           canvas.width = Math.round(vp.width);
           canvas.height = Math.round(vp.height);
@@ -6527,7 +6575,8 @@
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           await page.render({ canvasContext: ctx, viewport: vp }).promise;
-          const dUrl = canvas.toDataURL("image/jpeg", 0.85);
+          pageCanvasMap[pno] = canvas;
+          const dUrl = canvas.toDataURL("image/jpeg", 0.88);
           let txt = "";
           try {
             const tc = await page.getTextContent();
@@ -6543,18 +6592,40 @@
             label: "PDF " + lbl,
             text: sl.map(function(p) { return "=== [" + p.pageNo + "쪽 텍스트] ===\n" + (p.text || ""); }).join("\n\n"),
             attachments: sl.map(function(p) { return { name: "exam_p" + p.pageNo + ".jpg", mimeType: "image/jpeg", dataUrl: p.dataUrl }; }),
-            figKeys: []
+            figKeys: [],
+            pageNos: sl.map(function(p) { return p.pageNo; })
           });
         }
       } else if (st.kind === "images") {
         const imgs = st.imagePages || [];
+        for (let i = 0; i < imgs.length; i++) {
+          const imItem = imgs[i];
+          if (imItem && imItem.dataUrl) {
+            try {
+              const cv = await new Promise(function(resolve) {
+                const img = new Image();
+                img.onload = function() {
+                  const c = document.createElement("canvas");
+                  c.width = img.naturalWidth || 800; c.height = img.naturalHeight || 1000;
+                  const g = c.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+                  g.drawImage(img, 0, 0, c.width, c.height);
+                  resolve(c);
+                };
+                img.onerror = function() { resolve(null); };
+                img.src = imItem.dataUrl;
+              });
+              if (cv) pageCanvasMap[imItem.pageNo] = cv;
+            } catch (_) {}
+          }
+        }
         for (let i = 0; i < imgs.length; i += 2) {
           const sl = imgs.slice(i, i + 2);
           batches.push({
             label: "이미지 " + sl.map(function(x) { return x.pageNo + "장"; }).join("+"),
             text: "",
             attachments: sl.map(function(p) { return { name: p.name || ("page_" + p.pageNo + ".jpg"), mimeType: "image/jpeg", dataUrl: p.dataUrl }; }),
-            figKeys: []
+            figKeys: [],
+            pageNos: sl.map(function(p) { return p.pageNo; })
           });
         }
       }
@@ -6575,7 +6646,7 @@
           wtState.slotStatuses[slotName] = { text: b.label + " " + txt, kind: kind || "run" };
           wtRenderSlotBar_();
         };
-        const promptText = wtBuildUploadExtractPrompt_({ fileName: st.fileName, batchLabel: b.label }, b.text, b.figKeys);
+        const promptText = wtBuildUploadExtractPrompt_({ fileName: st.fileName, batchLabel: b.label }, b.text, b.figKeys, isRawImport);
         for (let attempt = 1; attempt <= 2; attempt++) {
           if (wtState.cancelReq) return;
           setSlot(attempt === 1 ? "분석 중..." : "재시도 중...", "run");
@@ -6624,25 +6695,69 @@
         }
       }
 
-      // 3) 병합 & 정규화
+      // 3) 병합 · 원본 그림 자동 매핑/크롭 & 정규화
       const rawAll = [];
-      batchResults.forEach(function(arr) {
-        if (Array.isArray(arr)) arr.forEach(function(p) { if (p && (p.stem || p.title || p.question)) rawAll.push(p); });
+      batchResults.forEach(function(arr, bIdx) {
+        const bMeta = batches[bIdx] || {};
+        if (Array.isArray(arr)) {
+          arr.forEach(function(p) {
+            if (p && (p.stem || p.title || p.question)) {
+              p._batchPageNos = bMeta.pageNos || [];
+              rawAll.push(p);
+            }
+          });
+        }
       });
       if (!rawAll.length) {
         throw new Error("시험지에서 물리 문항을 추출하지 못했습니다. 페이지 범위나 브릿지 연결 상태를 확인해 주세요.");
       }
 
+      const hwpxTextAll = (st.kind === "hwpx" && st.hwpxData && Array.isArray(st.hwpxData.paras)) ? st.hwpxData.paras.join("\n") : "";
+      const preferOrigFig = (runStage === "extract_only" || remixStyle === "keep_clean");
       const catDensity = wtGetCatDensity_();
       const totalPtsSum = rawAll.reduce(function(acc, p) { return acc + (Number(p.pts) || 10); }, 0) || 100;
       extractedProblems = rawAll.map(function(rp, i) {
-        const wantCat = wtShouldHaveCatForIndex_(i, rawAll.length, catDensity);
-        const norm = wtNormalizeProblem_(rp, { id: "UP_" + (i + 1), title: rp.title, difficulty: rp.difficulty || 2 }, i + 1, Number(rp.pts) || 10, wantCat);
-        norm.sourceLabel = sourceBook + " " + (i + 1) + "번";
+        const qNum = i + 1;
+        // 원본 그림 확보: ① HWPX [FIG_N] 직접 매핑(+텍스트 폴백), ② PDF/이미지 diagramBox 정밀 크롭
+        let origFigImg = "";
+        let refKey = String(rp.figRef || "").replace(/[\[\]\s]/g, "").trim();
+        if (refKey && figMap[refKey]) {
+          origFigImg = figMap[refKey];
+        } else if (st.kind === "hwpx" && hwpxTextAll && rp.needsDiagram !== false) {
+          const qRe = new RegExp("(?:^|\\n)\\s*" + qNum + "\\.[\\s\\S]{0,650}?(?=(?:\\n\\s*" + (qNum + 1) + "\\.)|$)");
+          const qm = hwpxTextAll.match(qRe);
+          if (qm) {
+            const fm = qm[0].match(/FIG_\d+/);
+            if (fm && figMap[fm[0]]) { refKey = fm[0]; origFigImg = figMap[fm[0]]; }
+          }
+        }
+        if (!origFigImg && Array.isArray(rp.diagramBox) && rp.diagramBox.length === 4 && typeof tbiCropCanvasBox_ === "function") {
+          const pNos = rp._batchPageNos || [];
+          const pIdx = (typeof rp.pageIdx === "number" && rp.pageIdx >= 0 && rp.pageIdx < pNos.length) ? rp.pageIdx : 0;
+          const targetPageNo = pNos[pIdx] || pNos[0];
+          const cv = targetPageNo ? pageCanvasMap[targetPageNo] : null;
+          if (cv) origFigImg = tbiCropCanvasBox_(cv, rp.diagramBox) || "";
+        }
+
+        // 내 시험지 그대로 옮기기(keep_clean)일 때는 고양이 문구·스티커를 임의 주입하지 않음!
+        const wantCat = isRawImport ? false : wtShouldHaveCatForIndex_(i, rawAll.length, catDensity);
+        const norm = wtNormalizeProblem_(rp, { id: "UP_" + qNum, title: rp.title, difficulty: rp.difficulty || 1 }, qNum, Number(rp.pts) || 10, wantCat);
+        norm.sourceLabel = sourceBook + " " + qNum + "번";
         norm.unitCode = rp.unitCode || "K";
         norm.majorCat = rp.majorCat || "";
         norm.problemType = rp.problemType || "";
-        norm.figRef = rp.figRef || "";
+        norm.figRef = refKey;
+        norm.origFigImg = origFigImg;
+        if (rp.needsDiagram === false && !origFigImg) {
+          norm.needsDiagram = false;
+          norm.svg = "";
+        } else if (rp.needsDiagram === true || origFigImg || wtIsQualitySvg_(norm.svg, norm)) {
+          norm.needsDiagram = true;
+        } else {
+          norm.needsDiagram = wtProbNeedsDiagram_(norm);
+        }
+        // 원 시험지 그대로 정리(keep_clean) 또는 추출만(extract_only)일 때 원본 그림이 있으면 100% 원본 우선 표시!
+        norm.figDisplayMode = (origFigImg && (preferOrigFig || !wtIsQualitySvg_(norm.svg, norm))) ? "orig" : "svg";
         return norm;
       });
 
@@ -6855,7 +6970,74 @@
     wtAutoPickSources_(true);
   }
 
-  // ===== 고품질 물리 SVG 추출 · 고유 ID 네임스페이스화 · 품질 검증 =====
+  // ===== SVG <marker>/marker-end 누락 화살촉을 명시적 <polygon> 삼각형 화살촉으로 결정론적 자동 보정 =====
+  function wtBuildArrowPoly_(xFrom, yFrom, xTip, yTip, color) {
+    const dx = xTip - xFrom, dy = yTip - yFrom;
+    const len = Math.hypot(dx, dy);
+    if (!isFinite(len) || len < 4) return "";
+    const ux = dx / len, uy = dy / len;
+    const headLen = Math.min(9.5, Math.max(6.5, len * 0.28));
+    const halfW = headLen * 0.42;
+    const bx = xTip - ux * headLen, by = yTip - uy * headLen;
+    const lx = bx - uy * halfW, ly = by + ux * halfW;
+    const rx = bx + uy * halfW, ry = by - ux * halfW;
+    const fmt = function(n) { return (Math.round(n * 10) / 10).toString(); };
+    return "<polygon points='" + fmt(xTip) + "," + fmt(yTip) + " " + fmt(lx) + "," + fmt(ly) + " " + fmt(rx) + "," + fmt(ry) + "' fill='" + (color || "#111827") + "'/>";
+  }
+
+  function wtRepairSvgArrows_(svgStr) {
+    let s = String(svgStr || "");
+    if (!s || (s.indexOf("marker-end") < 0 && s.indexOf("marker-start") < 0)) return s;
+    s = s.replace(/<line\b([^>]*?)\/?>(?:\s*<\/line>)?/gi, function(full, attrs) {
+      const hasEnd = /\bmarker-end\s*=/i.test(attrs);
+      const hasStart = /\bmarker-start\s*=/i.test(attrs);
+      if (!hasEnd && !hasStart) return full;
+      const getNum = function(k) {
+        const m = attrs.match(new RegExp("\\b" + k + "\\s*=\\s*['\"]([^'\"]+)['\"]", "i"));
+        return m ? parseFloat(m[1]) : NaN;
+      };
+      const x1 = getNum("x1"), y1 = getNum("y1"), x2 = getNum("x2"), y2 = getNum("y2");
+      if (!isFinite(x1) || !isFinite(y1) || !isFinite(x2) || !isFinite(y2)) return full;
+      const colM = attrs.match(/\bstroke\s*=\s*['"]([^'"]+)['"]/i);
+      const col = (colM && colM[1] && colM[1] !== "none") ? colM[1] : "#111827";
+      const cleanAttrs = attrs
+        .replace(/\s+marker-end\s*=\s*(?:"[^"]*"|'[^']*')/gi, "")
+        .replace(/\s+marker-start\s*=\s*(?:"[^"]*"|'[^']*')/gi, "");
+      let extra = "";
+      if (hasEnd) extra += wtBuildArrowPoly_(x1, y1, x2, y2, col);
+      if (hasStart) extra += wtBuildArrowPoly_(x2, y2, x1, y1, col);
+      return "<line" + cleanAttrs + "/>" + extra;
+    });
+    s = s.replace(/<path\b([^>]*?)\/?>(?:\s*<\/path>)?/gi, function(full, attrs) {
+      const hasEnd = /\bmarker-end\s*=/i.test(attrs);
+      if (!hasEnd) return full;
+      const dm = attrs.match(/\bd\s*=\s*['"]([^'"]+)['"]/i);
+      if (!dm) return full;
+      const pts = dm[1].match(/-?\d+(?:\.\d+)?/g);
+      if (!pts || pts.length < 4) return full;
+      const n = pts.length;
+      const x1 = parseFloat(pts[n - 4]), y1 = parseFloat(pts[n - 3]);
+      const x2 = parseFloat(pts[n - 2]), y2 = parseFloat(pts[n - 1]);
+      if (!isFinite(x1) || !isFinite(y1) || !isFinite(x2) || !isFinite(y2)) return full;
+      const colM = attrs.match(/\bstroke\s*=\s*['"]([^'"]+)['"]/i);
+      const col = (colM && colM[1] && colM[1] !== "none") ? colM[1] : "#111827";
+      const cleanAttrs = attrs.replace(/\s+marker-end\s*=\s*(?:"[^"]*"|'[^']*')/gi, "");
+      return "<path" + cleanAttrs + "/>" + wtBuildArrowPoly_(x1, y1, x2, y2, col);
+    });
+    return s;
+  }
+
+  function wtProbNeedsDiagram_(p) {
+    if (!p) return false;
+    if (p.needsDiagram === false) return false;
+    if (p.origFigImg && String(p.origFigImg).trim()) return true;
+    if (p.svg && String(p.svg).indexOf("<svg") >= 0) return true;
+    if (p.needsDiagram === true) return true;
+    const txt = [p.stem, p.question, p.title].join(" ");
+    return /(그림과\s*같이|그림은|그림에서|그림\s*[\(가-힣]|도표|그래프|모눈|오른쪽\s*그림|아래\s*그림|다음\s*그림|회로도|장치와\s*같이)/.test(txt);
+  }
+
+  // ===== 고품질 물리 SVG 추출 · 고유 ID 네임스페이스화 · 화살촉 자동 보정 · 품질 검증 =====
   function wtExtractAndCleanSvg_(rawObj, qNo, fallbackSrc) {
     let raw = "";
     if (typeof rawObj === "string") {
@@ -6872,7 +7054,7 @@
     if (svg && typeof tbSanitizeSvg_ === "function") svg = tbSanitizeSvg_(svg);
 
     if (svg && svg.indexOf("<svg") >= 0) {
-      // viewBox 누락 시 안전 보정 및 반응형 스타일 통일
+      svg = wtRepairSvgArrows_(svg);
       if (!/viewBox\s*=/i.test(svg)) {
         svg = svg.replace(/<svg\b/i, "<svg viewBox='0 0 340 165'");
       }
@@ -6882,9 +7064,8 @@
           .replace(/\s+height\s*=\s*(?:"[^"]*"|'[^']*')/gi, "")
           .replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*')/gi, "");
         if (!/xmlns\s*=/i.test(a)) a += " xmlns='http://www.w3.org/2000/svg'";
-        return "<svg" + a + " style='width:100%;max-width:325px;height:auto;display:block;margin:4px auto;'>";
+        return "<svg" + a + " style='width:100%;max-width:325px;height:auto;display:block;margin:4px auto;overflow:visible;'>";
       });
-      // 문항별 고유 SVG id/url(#...) 네임스페이스 적용 (한 페이지 내 여러 SVG 마커 충돌 방지!)
       const pfx = "wtq" + String(qNo || 0) + "_";
       const ids = [];
       svg.replace(/\bid\s*=\s*['"]([^'"]+)['"]/gi, function(_, idVal) {
@@ -6901,18 +7082,24 @@
       return svg;
     }
 
-    // AI SVG가 완전히 누락되었을 때 원천 문항에 기존 벡터 SVG가 있으면 차선 보존 (엉터리 가짜 그림 금지!)
     if (fallbackSrc && fallbackSrc.diagramSvg && String(fallbackSrc.diagramSvg).indexOf("<svg") >= 0) {
       return wtExtractAndCleanSvg_(String(fallbackSrc.diagramSvg), qNo, null);
     }
     return "";
   }
 
-  function wtIsQualitySvg_(svgStr) {
+  function wtIsQualitySvg_(svgStr, probObj) {
     const s = String(svgStr || "");
     if (!s || s.indexOf("<svg") < 0 || s.length < 180) return false;
     const shapes = s.match(/<(line|rect|circle|ellipse|path|polygon|polyline)\b/gi);
-    return Boolean(shapes && shapes.length >= 3);
+    if (!shapes || shapes.length < 3) return false;
+    const hasForceLabel = /<text[^>]*>\s*(?:F[₁₂₃123]?|T[₁₂12]?|N|mg|f|v[₀₁₂012]?|a)\s*<\/text>/i.test(s)
+      || (probObj && /(?:힘\s*F|F₁|F₂|돌림힘|장력|화살표)/.test(String(probObj.stem || "") + " " + String(probObj.question || "")));
+    if (hasForceLabel) {
+      const hasArrowHead = /<polygon\b/i.test(s) || /<marker\b/i.test(s) || /<path\b[^>]*\bd=['"][^'"]*[zZ]\s*['"]/i.test(s);
+      if (!hasArrowHead) return false;
+    }
+    return true;
   }
 
   function wtGetAiModelOpts_() {
@@ -6932,11 +7119,25 @@
     return "short";
   }
 
-  function wtStripInlineUnitNotice_(txt) {
+  function wtStripInlineUnitNotice_(txt, isAskField) {
     let s = String(txt == null ? "" : txt);
     if (!s) return "";
-    s = s.replace(/\s*[\(\[（]\s*(?:단위\s*(?:포함|표기|필수|생략\s*불가|반드시\s*표기|함께\s*표기)|정답에\s*단위\s*포함)\s*[\)\]）]\s*/g, " ");
-    return s.replace(/\s+\./g, ".").replace(/\s{2,}/g, " ").trim();
+    // 1) (단위 포함), (단위: N), [단위: m/s] 등 괄호형 단위 안내 전면 제거
+    s = s.replace(/\s*[\(\[（]\s*(?:단위\s*(?:포함|표기|필수|생략\s*불가|반드시\s*표기|함께\s*표기|[:：][^)\]）]{1,18})|정답에\s*단위\s*포함)\s*[\)\]）]\s*/g, " ");
+    // 2) "~ 단위로 구하시오 / 쓰시오 / 답하시오" 에서 단위 힌트 제거
+    const UNIT_PAT = "(?:N[·•*\\s]?m|kg[·•*]m\\/s[²2]?|m\\/s[²2]?|cm\\/s[²2]?|km\\/h|kW[·•*]h|kWh|kJ|MJ|kW|MW|mA|mV|kV|kΩ|MΩ|kHz|MHz|kPa|hPa|atm|kg|mg|cm|mm|km|Hz|Pa|℃|°C|rad\\/s|rad|N|m|s|g|J|W|V|A|Ω|K|T|C|L|초|분|시간)";
+    s = s.replace(new RegExp("\\s*" + UNIT_PAT + "\\s*단위로\\s*(구하|쓰|답하|나타내|계산하|적으)", "g"), " $1");
+    s = s.replace(/단위를\s*(?:반드시\s*)?(?:포함|표기)(?:하여|해서|해)\s*/g, "");
+    // 3) 물리량 명사 바로 뒤에 붙은 괄호 단위 힌트 제거 (예: 힘의 크기(N) -> 힘의 크기, 속력(m/s) -> 속력)
+    s = s.replace(new RegExp("(크기|속력|속도|가속도|힘|장력|수직항력|마찰력|중력|부력|돌림힘|토크|일|에너지|일률|전력|질량|무게|거리|길이|높이|변위|시간|주기|진동수|파장|저항|전압|전류|전하량|전기용량|압력|밀도|온도|열량|충격량|운동량)\\s*\\(\\s*" + UNIT_PAT + "\\s*\\)", "g"), "$1");
+    // 4) 질문 문장 내 "몇 N인가?", "몇 m/s인지", "몇 초인가?" 등 정답 단위 노출형 의문문 치환
+    s = s.replace(new RegExp("몇\\s*" + UNIT_PAT + "\\s*(인가|인지|일까|입니까|이겠는가|인지를|인가요|냐)", "g"), "얼마$1");
+    s = s.replace(new RegExp("몇\\s*" + UNIT_PAT + "(?=\\s*[?？.,]|$)", "g"), "얼마");
+    // 5) 질문 필드(question / subQuestions) 자체에 독립적으로 남은 (N), (m/s), (N·m) 등 괄호 단위 힌트 제거
+    if (isAskField) {
+      s = s.replace(new RegExp("\\s*\\(\\s*" + UNIT_PAT + "\\s*\\)(?=[은는이가을를로\\s?？.,]|$)", "g"), "");
+    }
+    return s.replace(/\s+([.?？,])/g, "$1").replace(/\s{2,}/g, " ").trim();
   }
 
   function wtBuildCurrScopePromptRule_(currScope) {
@@ -7027,11 +7228,11 @@
       "4. [정확한 물리 검산]: 정답과 풀이 식을 반드시 끝까지 검산해 모순·오답이 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
       "5. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 필수]: `svg` 필드를 절대 비워두지 마라! 장난스럽거나 알록달록한 만화풍을 절대 금지하고, 실제 한국교육과정평가원(KICE) 수능·모평 물리학 시험지와 동일한 진지한 과학 기술 도해로 그려라!",
       "   - [엄격한 무채색 팔레트]: `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 오직 검정 잉크(`#111827`)와 차분한 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만 사용하라! 빨강·파랑·노랑·초록 같은 장난스러운 원색 사용을 절대 금지한다.",
-      "   - [수능 필수 45° 해칭 & 정밀 기구]: 지면·천장·벽면에는 반드시 45° 대각 해칭 선(간격 7px, `stroke='#4b5563' stroke-width='0.85'`)을 그려 넣어라. 물체 상자는 직각 모서리(`rx='0'`), 도르래는 천장 브래킷+이중 원+중심축, 저울은 접시+본체+디지털 표시창, 화살촉은 날카로운 검정 `<polygon>` 삼각형, 거리 치수선은 수직 연장선+양방향 화살표로 정교하게 작도하라.",
+      "   - [수능 필수 45° 해칭 & 화살촉 절대 규칙]: 지면·천장·벽면에는 45° 대각 해칭 선(간격 7px, `stroke='#4b5563' stroke-width='0.85'`)을 넣어라. **절대 `<marker>` / `marker-end`를 쓰지 말고**, 모든 힘(`F, F₁, F₂, T, N, mg`)·속도·광선 화살표는 `<line>` 끝점에 반드시 채워진 검정 삼각형 `<polygon points='...' fill='#111827'/>` 화살촉을 직접 그려 방향(위/아래/좌/우)이 100% 명확히 보이게 하라. (원래 그림이 없는 순수 텍스트 개념 문항은 `needsDiagram: false, svg: ''`로 출력.)",
       "   - [수능 공식 타이포그래피]: 물리 변수(`F₁, F₂, T, m, L, θ, x, y, p, q, A, B`)는 세리프 이탤릭(`font-family='Georgia,Times New Roman,serif' font-style='italic'`), 한글 라벨(`수평면, 천장, 무게중심, 실`)은 단정한 고딕체로 선·도형과 절대 겹치지 않게 10px 이상 여백을 두어 배치하라.",
       "   - JSON 깨짐 방지를 위해 SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄 문자열로 작성하라.",
       "6. " + catRule,
-      "7. [문항별 '(단위 포함)' 반복 금지 & 정답 칸 단위 비노출 필수]: 시험지 1쪽 앞머리 유의사항에 '모든 서술·단답형 문항은 단위 누락·오표기 시 문항당 -1점 감점'이 일괄 인쇄되므로, 개별 문항 질문 끝에 '(단위 포함)'·'(단위 표기)'를 일일이 쓰지 마라! 또한 학생이 단위를 보고 답을 추측하지 못하도록 질문에서 '몇 N인지' 대신 '크기를 구하시오.'처럼 쓰고, `answerBoxLabel`에는 절대 단위(N, m/s, m/s², J, Ω, N·m 등)나 빈 괄호를 넣지 말고 단위 없는 `\"정답 :\"` (복수 항목일 때만 `\"방향 :                  크기 :\"`)만 작성하라.",
+      "7. [정답 단위 힌트 전면 비노출 절대 규칙 (매우 중요!)]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 문항당 -1점 감점'이 일괄 인쇄된다. 학생이 단위를 보고 답을 추측하지 못하도록 **문제 본문(`stem`)·질문(`question`/`subQuestions[].text`)·정답칸(`answerBoxLabel`) 어디에도 구할 답의 단위를 절대 알려주지 마라!**\n   - 금지 예시: `'몇 N인가?'`, `'몇 m/s인가?'`, `'몇 초인가?'`, `'힘의 크기(N)를 구하시오'`, `'돌림힘(N·m)은?'`, `'N 단위로 구하시오'`, `'(단위 포함)'`, `'정답 : (   ) N'`\n   - 올바른 예시: `'힘의 크기를 구하시오.'`, `'속력은 얼마인가?'`, `'걸린 시간은 얼마인가?'`, `'시계 방향 돌림힘의 크기를 구하시오.'`, `'정답 :'`\n   - (단, 문제 조건으로 주어지는 입력 수치 `2 kg`, `10 m/s`, `4 m`에는 단위를 정상 표기한다.)",
       customNote ? ("8. 선생님 추가 요청: " + customNote) : "",
       "",
       "## 원천 문항 자료 (첨부 이미지가 있으면 핵심 물리 개념을 참고하되 목표 난이도에 맞춰 단순화한 새 도해로 재구성하세요)",
@@ -7154,9 +7355,9 @@
       "2. " + modeRuleText,
       "3. [형식·배점]: `no`: " + no + ", `kind`: `" + targetKind + "`, `pts`: " + ptsVal + ", `ptsBadge`: `" + targetPtsBadge + "`, `sourceId`: `" + ((probObj && probObj.sourceId) || "") + "`, `sourceLabel`: `" + ((probObj && probObj.sourceLabel) || "") + "`로 출력하라. 객관식 5지선다 절대 금지!",
       "4. [정확한 물리 검산]: 변경된 수치·조건에 맞춰 정답과 풀이를 처음부터 끝까지 독립 검산해 모순·오답이 0건이 되게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
-      "5. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 재작도]: 변경된 수치·라벨·상황에 맞춰 `viewBox='0 0 340 165'` 흰 배경 위에 오직 검정(`#111827`)과 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만으로 진지한 과학 기술 도해 `<svg>`를 한 줄(작은따옴표 속성)로 새로 그려라. 45° 해칭, 직각 물체, 날카로운 삼각형 화살촉, 세리프 이탤릭 변수 라벨을 준수하라.",
+      "5. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 재작도]: " + ((probObj && probObj.origFigImg) ? "첨부된 원본 그림의 **힘 화살표 방향(위/아래/좌/우)·회전축·장치 배치를 정확히 반영**하여 " : "") + "변경된 수치·라벨에 맞춰 `viewBox='0 0 340 165'` 흰 배경 위에 오직 검정(`#111827`)과 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만으로 진지한 과학 기술 도해 `<svg>`를 한 줄(작은따옴표 속성)로 그려라. **절대 `<marker>` / `marker-end`를 쓰지 말고 모든 힘(`F₁, F₂, T, N, mg`)·속도·광선 화살표 끝점에 채워진 검정 `<polygon points='...' fill='#111827'/>` 화살촉을 직접 그려 방향을 100% 명확히 표시하라!** 원래 그림이 없는 순수 개념 텍스트 문항이면 `\"needsDiagram\": false, \"svg\": \"\"`로 출력하라.",
       "6. " + catRule,
-      "7. [문항별 '(단위 포함)' 반복 금지 & 정답 칸 단위 비노출]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 문항당 -1점 감점'이 일괄 인쇄되므로 질문 끝에 '(단위 포함)'을 절대 쓰지 말고, `answerBoxLabel`도 단위 없는 `\"정답 :\"` (복수 항목일 때만 `\"방향 :                  크기 :\"`)만 작성하라.",
+      "7. [정답 단위 힌트 전면 비노출 절대 규칙]: 학생이 단위를 보고 추측하지 못하도록 질문(`question`/`subQuestions[].text`)과 정답칸(`answerBoxLabel`)에 구할 답의 단위(`몇 N`, `몇 m/s`, `몇 초`, `(N)`, `(m/s)`, `(N·m)`, `N 단위로`, `(단위 포함)`)를 **절대 쓰지 마라!** `answerBoxLabel`은 단위 없는 `\"정답 :\"` (복수 항목일 때만 `\"방향 :                  크기 :\"`)만 작성하라.",
       customNote ? ("8. [선생님 추가 요청사항 (최우선 반영)]: " + customNote) : "",
       "",
       "## 변형할 기존 시험지 문항 (#" + no + ")",
@@ -7196,7 +7397,7 @@
       "## 수능 평가원 정통 SVG 필수 제작 규칙 (장난스러운 만화풍 절대 금지)",
       "1. `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 오직 검정 잉크(`#111827`)와 절제된 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만 사용하세요. 빨강·파랑·노랑·초록 등 원색을 쓰지 마세요.",
       "2. 모든 지면·천장·벽면에는 45° 대각 해칭 선(간격 7px)을 넣고, 물체는 직각 모서리, 도르래는 천장 브래킷+이중 원, 저울은 접시+본체+표시창, 치수선은 수직 보조눈금+양방향 화살표로 정밀하게 그리세요.",
-      "3. 화살촉은 날카로운 검정 `<polygon>` 삼각형으로 직접 그리고, 물리 변수(`F₁, F₂, T, θ, x, y, A, B`)는 세리프 이탤릭(`font-family='Georgia,Times New Roman,serif' font-style='italic'`)으로 선·도형과 겹침 없이 배치하세요.",
+      "3. **화살촉 절대 규칙**: `<marker>` / `marker-end` / `marker-start` 사용 금지! 모든 힘(`F, F₁, F₂, T, N, mg, f`)·속도(`v`)·가속도(`a`)·광선 화살표는 반드시 `<line>` 끝점에 채워진 검정 삼각형 `<polygon points='...' fill='#111827'/>` 화살촉을 직접 그려 방향(위/아래/좌/우)이 100% 명확하게 보이게 하세요." + ((probObj && probObj.origFigImg) ? " (첨부된 원본 그림의 화살표 방향과 장치 배치를 반드시 일치시키세요!)" : "") + " 물리 변수(`F₁, F₂, T, θ, x, y, A, B`)는 세리프 이탤릭(`font-family='Georgia,Times New Roman,serif' font-style='italic'`)으로 선·도형과 겹침 없이 배치하세요.",
       catReq ? "4. 고양이는 직접 그리지 말고(앱이 검증된 수능 흑백선화 벡터 고양이를 우측 상단에 자동 배치함), 우측 상단(x=290~340, y=0~48) 여백만 비워 둔 진지한 순수 물리 도해로 그리세요." : "4. 군더더기 없는 진지한 평가원 수능 스타일의 순수 물리 도해로 그리세요.",
       "5. SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄로 작성하세요.",
       "",
@@ -7276,12 +7477,16 @@
     p.targetLevel = p.targetLevel || wtGetTargetDiff_();
     if (p.targetLevel === "beginner") p.difficulty = 1;
     p.title = String(p.title || (fallbackSrc && fallbackSrc.title) || ("문항 " + no));
-    p.stem = wtStripInlineUnitNotice_(p.stem || (fallbackSrc && fallbackSrc.context) || "");
+    p.stem = wtStripInlineUnitNotice_(p.stem || (fallbackSrc && fallbackSrc.context) || "", false);
     const assignedCat = wtPickCatBreedForIdx_(no - 1);
     if (catReq && p.stem.indexOf("고양이") < 0 && p.title.indexOf("고양이") < 0) {
       p.stem = assignedCat.name + " 고양이 " + assignedCat.charName + "가 관찰한 물리 상황이다. " + p.stem;
     }
+    p.origFigImg = p.origFigImg || (fallbackSrc && fallbackSrc.diagramImg) || "";
     p.svg = wtExtractAndCleanSvg_(p, no, fallbackSrc);
+    if (p.needsDiagram === false && !p.origFigImg) {
+      p.svg = "";
+    }
     if (catReq && p.svg && p.svg.indexOf("data-wt-cat-slot") < 0 && p.svg.indexOf("data-wt-cat-stamp") < 0) {
       p.svg = wtSwapOrStampCatOnSvg_(p.svg, assignedCat.key, wtState.catStampPose, "tr");
     }
@@ -7292,10 +7497,10 @@
       p.subItems = Array.isArray(p.subItems) ? p.subItems : [];
     } else if (kind === "short_multi") {
       p.subQuestions = (Array.isArray(p.subQuestions) ? p.subQuestions : []).map(function(sq) {
-        return Object.assign({}, sq, { text: wtStripInlineUnitNotice_(sq && sq.text) });
+        return Object.assign({}, sq, { text: wtStripInlineUnitNotice_(sq && sq.text, true) });
       });
     } else {
-      p.question = wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.");
+      p.question = wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.", true);
       p.answerBoxLabel = wtSanitizeAnswerBoxLabel_(p.answerBoxLabel);
     }
     return p;
@@ -7378,7 +7583,10 @@
   async function wtRedrawQuestionSvgInternal_(probObj, slotKey, modelOpts) {
     if (typeof tbiCallBridgeOnce_ !== "function") return "";
     const prompt = wtBuildSvgRedrawPrompt_(probObj);
-    const res = await tbiCallBridgeOnce_(prompt, [], probObj.no + "번 물리 그림 생성", false, {
+    const atts = (probObj && probObj.origFigImg && String(probObj.origFigImg).indexOf("data:image/") === 0)
+      ? [{ name: "orig_q" + (probObj.no || 1) + ".jpg", mimeType: "image/jpeg", dataUrl: probObj.origFigImg }]
+      : [];
+    const res = await tbiCallBridgeOnce_(prompt, atts, probObj.no + "번 물리 그림 생성", false, {
       slotKey: slotKey || ("wt_svg_" + probObj.no),
       modelTier: modelOpts.modelTier,
       thinkingLevel: "low"
@@ -7388,14 +7596,14 @@
     try {
       const parsed = (typeof tbiParseJsonFromRaw_ === "function") ? tbiParseJsonFromRaw_(res.rawText) : JSON.parse(res.rawText);
       const svg1 = wtExtractAndCleanSvg_(parsed, probObj.no, null);
-      if (wtIsQualitySvg_(svg1)) {
+      if (wtIsQualitySvg_(svg1, probObj)) {
         const tot1 = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || (wtState.lastRunItems && wtState.lastRunItems.length) || 9;
         const catOn = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot1, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
         return catOn ? wtSwapOrStampCatOnSvg_(svg1, wtPickCatBreedForIdx_((probObj.no || 1) - 1).key, wtState.catStampPose, "tr") : svg1;
       }
     } catch (_) {}
     const svg2 = wtExtractAndCleanSvg_(res.rawText, probObj.no, null);
-    if (!wtIsQualitySvg_(svg2)) return "";
+    if (!wtIsQualitySvg_(svg2, probObj)) return "";
     const tot2 = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || (wtState.lastRunItems && wtState.lastRunItems.length) || 9;
     const catOn2 = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot2, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
     return catOn2 ? wtSwapOrStampCatOnSvg_(svg2, wtPickCatBreedForIdx_((probObj.no || 1) - 1).key, wtState.catStampPose, "tr") : svg2;
@@ -7478,7 +7686,7 @@
       const wantCatHere = wtShouldHaveCatForIndex_(qIdx, total, meta.catDensity || wtGetCatDensity_());
       const norm = wtNormalizeProblem_(rawP, srcItem, no, ptsEach, wantCatHere);
       // SVG가 누락되었거나 너무 부실하면 자동으로 1회 그림 전용 보강!
-      if (bridgeReady && !wtIsQualitySvg_(norm.svg) && !wtState.cancelReq) {
+      if (bridgeReady && wtProbNeedsDiagram_(norm) && !wtIsQualitySvg_(norm.svg, norm) && !wtState.cancelReq) {
         setSlot("물리 그림 보강 중...", "run");
         wtLog_("🎨 " + no + "번 물리 도해 자동 보강 생성 중...");
         const fixedSvg = await wtRedrawQuestionSvgInternal_(norm, slotKey, modelOpts);
@@ -7658,8 +7866,11 @@
       const newSvg = await wtRedrawQuestionSvgInternal_(p, "wt_svg_one", modelOpts);
       if (newSvg) {
         p.svg = newSvg;
+        p.needsDiagram = true;
+        p.figDisplayMode = "svg";
         wtState.sheet.isWeek2OfficialPreset = false;
         wtRenderSheet_();
+        if (wtState.editorOpen) wtRenderEditor_();
         wtLog_("✅ " + p.no + "번 물리 도해 교체 완료!");
         if (ttl) ttl.textContent = "✅ " + p.no + "번 물리 도해 재생성 완료!";
         if (typeof tbShowToast_ === "function") tbShowToast_("🎨 " + p.no + "번 물리 그림을 새로 그렸습니다!");
@@ -7870,6 +8081,9 @@
           wtRenderSlotBar_();
         };
         const promptText = wtBuildRemixPrompt_(curP, no, probs.length, opts);
+        const remixAtts = (curP && curP.origFigImg && String(curP.origFigImg).indexOf("data:image/") === 0)
+          ? [{ name: "orig_q" + no + ".jpg", mimeType: "image/jpeg", dataUrl: curP.origFigImg }]
+          : [];
         let okThis = false;
         let lastErr = "";
 
@@ -7878,7 +8092,7 @@
           setSlot(attempt === 1 ? (modeCfg.label + " 중...") : "자동 재시도 중...", "run");
           let res = null;
           if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
-            res = await tbiCallBridgeOnce_(promptText, [], no + "번 " + modeCfg.label, attempt > 1, {
+            res = await tbiCallBridgeOnce_(promptText, remixAtts, no + "번 " + modeCfg.label, attempt > 1, {
               slotKey: slotKey,
               modelTier: modelOpts.modelTier,
               thinkingLevel: modelOpts.thinkingLevel
@@ -7899,13 +8113,24 @@
               if (modeKey === "easier") rawP.difficulty = 1;
               else if (modeKey === "harder") rawP.difficulty = 3;
               const wantCat = Boolean(String(curP.stem || "").indexOf("고양이") >= 0 || String(curP.svg || "").indexOf("data-wt-cat-") >= 0);
-              const norm = wtNormalizeProblem_(rawP, { id: curP.sourceId, title: curP.title, correctRate: curP.ebsRate, difficulty: rawP.difficulty || curP.difficulty || 2 }, no, Number(curP.pts || 10), wantCat);
+              const norm = wtNormalizeProblem_(rawP, { id: curP.sourceId, title: curP.title, correctRate: curP.ebsRate, difficulty: rawP.difficulty || curP.difficulty || 1, diagramImg: curP.origFigImg || "" }, no, Number(curP.pts || 10), wantCat);
+              if (curP.origFigImg) norm.origFigImg = curP.origFigImg;
+              if (rawP.needsDiagram === false && !curP.origFigImg) {
+                norm.needsDiagram = false;
+                norm.svg = "";
+              } else if (curP.needsDiagram === false && !curP.origFigImg && !wtProbNeedsDiagram_(norm)) {
+                norm.needsDiagram = false;
+                norm.svg = "";
+              } else {
+                norm.needsDiagram = wtProbNeedsDiagram_(norm);
+              }
               if (modeCfg.targetDiff) norm.targetLevel = modeCfg.targetDiff;
               if (modeKey === "easier") norm.difficulty = 1;
-              if (bridgeReady && !wtIsQualitySvg_(norm.svg) && !wtState.cancelReq) {
+              if (bridgeReady && norm.needsDiagram && !wtIsQualitySvg_(norm.svg, norm) && !wtState.cancelReq) {
                 const fixedSvg = await wtRedrawQuestionSvgInternal_(norm, slotKey, modelOpts);
                 if (fixedSvg) norm.svg = fixedSvg;
               }
+              norm.figDisplayMode = (norm.origFigImg && !wtIsQualitySvg_(norm.svg, norm)) ? "orig" : "svg";
               probs[qIdx] = norm;
               wtState.sheet.isWeek2OfficialPreset = false;
               okThis = true;
@@ -8096,13 +8321,18 @@
     const sol = String(p.solution || "");
     const joined = stem + " " + ask + " " + String(p.title || "");
 
-    const hardKw = /(돌림힘|토크|받침대|모서리|이동\s*구간|기울어지지|연립|마찰|경사면|빗면|탄성\s*충돌|운동량\s*보존|역학적\s*에너지|전자기\s*유도|키르히호프|렌즈|간섭|도플러|상대성|축전기|회로)/.test(joined);
-    const midKw = /(수직항력|도르래|전자저울|저울|장력|자석|자기력|가속도|등가속|부력|압력|포물선|용수철|열기관|전기력|자기장)/.test(joined);
+    const hardKw = /(받침대|모서리|이동\s*구간|기울어지지|연립|마찰|경사면|빗면|탄성\s*충돌|운동량\s*보존|역학적\s*에너지|전자기\s*유도|키르히호프|렌즈|간섭|도플러|상대성|축전기|회로)/.test(joined);
+    const midKw = /(돌림힘|토크|수직항력|도르래|전자저울|저울|장력|자석|자기력|가속도|등가속|부력|압력|포물선|용수철|열기관|전기력|자기장)/.test(joined);
     const multiStepAsk = /(구간|최대|최소|모두\s*구|비교|증명|서술|단계|비율)/.test(ask);
 
     if (p.kind === "short_multi") {
-      lvl = Math.max(lvl || 2, (ebs !== null && ebs < 65) || sol.length >= 180 ? 3 : 2);
+      lvl = Math.max(lvl || 2, (ebs !== null && ebs < 65) || sol.length >= 190 ? 3 : 2);
       return Math.min(3, Math.max(2, lvl));
+    }
+
+    // 짧은 1단계 계산 문항(예: 막대 돌림힘 τ=F₂r₂ 한 줄 계산 등)은 키워드와 무관하게 Lv.1(간결 풀이칸) 유지!
+    if (p.kind === "short" && stem.length <= 82 && sol.length <= 115 && !multiStepAsk && (ebs === null || ebs >= 65)) {
+      return 1;
     }
 
     if (ebs !== null && ebs >= 85 && stem.length <= 108 && !hardKw && p.kind === "short") {
@@ -8110,28 +8340,30 @@
     }
 
     if (lvl === 0) {
-      if (hardKw && (stem.length >= 105 || sol.length >= 165 || multiStepAsk)) lvl = 3;
-      else if (hardKw || stem.length >= 135 || sol.length >= 185 || (midKw && stem.length >= 78)) lvl = 2;
+      if (hardKw && (stem.length >= 115 || sol.length >= 185 || multiStepAsk)) lvl = 3;
+      else if (hardKw || stem.length >= 135 || sol.length >= 165 || (midKw && stem.length >= 88)) lvl = 2;
       else lvl = 1;
     } else {
-      if (hardKw && (stem.length >= 115 || sol.length >= 175 || multiStepAsk)) lvl = Math.min(3, Math.max(lvl, 3));
-      else if ((stem.length >= 145 || sol.length >= 200 || multiStepAsk) && lvl < 3) lvl = Math.min(3, lvl + 1);
-      else if (midKw && stem.length >= 88 && lvl === 1 && (ebs === null || ebs < 86)) lvl = 2;
+      if (hardKw && (stem.length >= 125 || sol.length >= 195 || multiStepAsk)) lvl = Math.min(3, Math.max(lvl, 3));
+      else if ((stem.length >= 155 || sol.length >= 210 || multiStepAsk) && lvl < 3) lvl = Math.min(3, lvl + 1);
+      else if (midKw && stem.length >= 96 && sol.length >= 130 && lvl === 1 && (ebs === null || ebs < 82)) lvl = 2;
     }
     return Math.min(3, Math.max(1, lvl));
   }
 
-  function wtEstimateSvgHeightPx_(svgStr) {
+  function wtEstimateSvgHeightPx_(svgStr, origFigImg, figDisplayMode) {
+    const useOrig = Boolean(origFigImg && (figDisplayMode === "orig" || !svgStr || String(svgStr).indexOf("<svg") < 0));
+    if (useOrig) return 148;
     const s = String(svgStr || "");
     if (!s || s.indexOf("<svg") < 0) return 0;
     const m = s.match(/viewBox=['"]\s*[\d.\-]+\s+[\d.\-]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*['"]/i);
-    if (!m) return 145;
+    if (!m) return 140;
     const vw = Math.max(80, Number(m[1]) || 320);
     const vh = Math.max(50, Number(m[2]) || 150);
     const mwM = s.match(/max-width\s*:\s*(\d+(?:\.\d+)?)px/i);
     const maxW = mwM ? Math.min(324, Number(mwM[1]) || 324) : 324;
     const rw = Math.min(maxW, vw);
-    return Math.min(200, Math.round(vh * (rw / vw))) + 8;
+    return Math.min(188, Math.round(vh * (rw / vw))) + 8;
   }
 
   function wtEstimateProbLayout_(p, spaceMode) {
@@ -8140,7 +8372,7 @@
     const stem = String((p && p.stem) || "");
     const stemLines = Math.max(1, Math.ceil(stem.length / 33));
     const stemH = stemLines * 17.2 + 6;
-    const figH = wtEstimateSvgHeightPx_(p && p.svg);
+    const figH = wtEstimateSvgHeightPx_(p && p.svg, p && p.origFigImg, p && p.figDisplayMode);
     const hdrH = 25;
 
     let bodyContentH = 0;
@@ -8148,20 +8380,15 @@
     let forceSoloCol = (mode === "ultra_2per");
 
     if (p && p.kind === "ox") {
+      // O/X 문제는 별도 풀이 여백 박스 없이 깔끔하게 배치하여 1단 2~3문항 자연스럽게 수용!
       const items = Array.isArray(p.subItems) ? p.subItems : [];
       const rowsH = items.reduce(function(acc, s) {
         const ln = Math.max(1, Math.ceil(String((s && s.text) || "").length / 23));
         return acc + Math.max(22, ln * 17.0) + 7.5;
       }, 0);
-      bodyContentH = 26 + rowsH;
-      if (mode === "compact_4per") {
-        targetSolveH = 0;
-      } else {
-        targetSolveH = 110; // 계산·그림용 풀이 여백 박스
-        if (items.length >= 4 || (hdrH + stemH + figH + bodyContentH) >= 370) {
-          forceSoloCol = true;
-        }
-      }
+      bodyContentH = 24 + rowsH;
+      targetSolveH = 0;
+      if (mode !== "ultra_2per") forceSoloCol = false;
     } else if (p && p.kind === "short_multi") {
       const sqs = Array.isArray(p.subQuestions) ? p.subQuestions : [];
       const sqCnt = Math.max(2, sqs.length);
@@ -8171,30 +8398,33 @@
       }, 0);
       bodyContentH = qTxtH + 10;
       if (mode === "compact_4per") {
-        targetSolveH = sqCnt * 92;
+        targetSolveH = sqCnt * 84;
       } else {
-        targetSolveH = sqCnt * (lvl >= 3 ? 175 : 155);
-        forceSoloCol = true; // 복수 소문항은 (1),(2) 모두 넉넉히 쓸 수 있게 1단 통배치
+        targetSolveH = sqCnt * (lvl >= 3 ? 132 : 108);
+        if (sqCnt >= 3 || (hdrH + stemH + figH + bodyContentH + targetSolveH) > 540) {
+          forceSoloCol = true;
+        }
       }
     } else {
-      const ask = wtStripInlineUnitNotice_((p && p.question) || "알맞은 값을 구하시오.");
+      const ask = wtStripInlineUnitNotice_((p && p.question) || "알맞은 값을 구하시오.", true);
       const askLines = Math.max(1, Math.ceil(ask.length / 31));
       bodyContentH = askLines * 17.2 + 6;
       if (mode === "compact_4per") {
-        targetSolveH = lvl >= 3 ? 155 : (lvl === 2 ? 128 : 110);
+        targetSolveH = lvl >= 3 ? 128 : (lvl === 2 ? 104 : 84);
       } else if (mode === "ultra_2per") {
-        targetSolveH = 380;
+        targetSolveH = 340;
         forceSoloCol = true;
       } else {
-        // spacious_auto: Lv.1(기본 ~5.2cm+ · 2문항 페어 가능), Lv.2(실전 ~8.5cm+ · 1단 단독), Lv.3(심화 ~11cm+ · 무조건 1단 통풀이)
+        // spacious_auto: 쉬운 Lv.1은 간결(98px·한 칼럼 2~3문항), 표준 Lv.2는 적정(158px·한 칼럼 2문항), 진짜 심화 Lv.3만 1단 통풀이!
         if (lvl >= 3) {
-          targetSolveH = 420;
+          targetSolveH = 310;
           forceSoloCol = true;
         } else if (lvl === 2) {
-          targetSolveH = 325;
-          forceSoloCol = true;
+          targetSolveH = 158;
+          forceSoloCol = false;
         } else {
-          targetSolveH = 182;
+          targetSolveH = 98;
+          forceSoloCol = false;
         }
       }
     }
@@ -8270,22 +8500,22 @@
       const lay = wtEstimateProbLayout_(p, mode);
       const budget = colBudgetFor_(pgIdx);
       const curHasSolo = curCol.some(function(it) { return it.lay.forceSoloCol; });
-      const canShare = (curCol.length === 1) && !curHasSolo && !lay.forceSoloCol && ((curUsed + COL_GAP + lay.totalPx) <= budget);
+      // 한 칼럼에 2~3문항까지 자연스럽게 배치 (심화 Lv.3만 단독 1단 통풀이)
+      const canShare = (curCol.length >= 1 && curCol.length < 3) && !curHasSolo && !lay.forceSoloCol && ((curUsed + COL_GAP + lay.totalPx) <= budget);
 
       if (curCol.length === 0) {
         curCol.push({ p: p, idx: i, lay: lay });
         curUsed = lay.totalPx;
+        if (lay.forceSoloCol) advanceCol_();
       } else if (canShare) {
         curCol.push({ p: p, idx: i, lay: lay });
         curUsed += COL_GAP + lay.totalPx;
-        advanceCol_();
+        if (curCol.length >= 3) advanceCol_();
       } else {
         advanceCol_();
         curCol.push({ p: p, idx: i, lay: lay });
         curUsed = lay.totalPx;
-        if (lay.forceSoloCol) {
-          advanceCol_();
-        }
+        if (lay.forceSoloCol) advanceCol_();
       }
     }
 
@@ -8294,27 +8524,18 @@
       pages.pop();
     }
 
-    // 마지막 페이지 우측 하단 아인슈타인 고양이 채점표 배치 (마지막 문항 풀이칸 압박 방지!)
+    // 마지막 페이지 우측 하단 아인슈타인 고양이 채점표 배치 (여유 공간 있으면 같은 칼럼 하단 안착!)
     const lastPg = pages[pages.length - 1];
     const lastBudget = colBudgetFor_(pages.length - 1);
     const CAT_BOX_H = 212;
+    const rightUsedPx = lastPg.right.reduce(function(acc, rIt, j) {
+      return acc + (j > 0 ? COL_GAP : 0) + (rIt.lay ? rIt.lay.totalPx : 260);
+    }, 0);
     if (lastPg.right.length === 0) {
       lastPg.catMode = "rightCol";
-    } else if (lastPg.right.length === 1) {
-      const rIt = lastPg.right[0];
-      // 단독 문항 아래에 채점표를 두어도 충분한 풀이칸(short ≥230px, short_multi ≥2×125px) 확보 가능한지 검사
-      const minNeeded = (rIt.p && rIt.p.kind === "short_multi")
-        ? (rIt.lay.contentPx + 245)
-        : (rIt.p && rIt.p.kind === "ox" ? (rIt.lay.contentPx + 75) : (rIt.lay.contentPx + 225));
-      if ((minNeeded + CAT_BOX_H) <= lastBudget) {
-        lastPg.catMode = "rightCol";
-      } else {
-        // 빈 페이지를 만들지 않고 마지막 1문항을 다음 페이지 좌측(통풀이)으로 옮겨 우측에 채점표 안착!
-        const moved = lastPg.right.pop();
-        pages.push({ left: [moved], right: [], catMode: "rightCol" });
-      }
+    } else if ((rightUsedPx + CAT_BOX_H) <= lastBudget) {
+      lastPg.catMode = "rightCol";
     } else {
-      // 우측 칼럼에 Lv.1 2문항이 들어있으면 마지막 문항 1개를 새 페이지 좌측으로 넘기고 우측에 채점표 안착 (빈 페이지 방지 + 넉넉한 풀이칸)
       const moved = lastPg.right.pop();
       pages.push({ left: [moved], right: [], catMode: "rightCol" });
     }
@@ -8349,6 +8570,10 @@
       '</article>';
     }
     const safeSvg = wtExtractAndCleanSvg_(p.svg || "", p.no, null);
+    const safeOrigImg = (p.origFigImg && typeof tbSanitizeImgSrc_ === "function")
+      ? tbSanitizeImgSrc_(p.origFigImg)
+      : ((p.origFigImg && /^data:image\/|^https?:\/\//i.test(String(p.origFigImg))) ? String(p.origFigImg) : "");
+    const useOrigImg = Boolean(safeOrigImg && (p.figDisplayMode === "orig" || !safeSvg));
     let body = "";
     if (p.kind === "ox") {
       const rows = (p.subItems || []).map(function(s, siIdx) {
@@ -8359,41 +8584,48 @@
           '<span class="wt-ox-blank" aria-label="O 또는 X 기입란"><span>(</span><span>)</span></span>' +
         '</div>';
       }).join("");
-      const scratchHtml = !isCompact
-        ? '<div class="wt-ox-scratch-box"><span class="wt-solve-lbl">풀이 여백</span></div>'
-        : '';
+      // O/X 문제는 불필요한 풀이 여백 칸을 제거하여 한 쪽에 2~3문항이 깔끔하게 들어가도록 구성
       body = '<div class="wt-q-inst">' + wtEsc_(p.instruction || "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.") + '</div>' +
-        '<div class="wt-ox-list">' + rows + '</div>' + scratchHtml;
+        '<div class="wt-ox-list">' + rows + '</div>';
     } else if (p.kind === "short_multi") {
+      const smMin = isCompact ? 62 : (lay.lvl >= 3 ? 112 : 84);
       const rows = (p.subQuestions || []).map(function(s, sqIdx) {
         const noLbl = (s && s.no) ? String(s.no).trim() : ("(" + (sqIdx + 1) + ")");
         return '<div class="wt-sm-row">' +
-          '<div class="wt-sm-q"><span class="wt-sm-no">' + wtEsc_(noLbl) + '</span><span class="wt-sm-txt">' + wtEsc_(wtStripInlineUnitNotice_(s && s.text)) + '</span></div>' +
-          '<div class="wt-sm-solve-card"><div class="wt-sm-solve-area"><span class="wt-solve-lbl">풀이</span></div><div class="wt-sm-ans-strip">정답 :</div></div></div>';
+          '<div class="wt-sm-q"><span class="wt-sm-no">' + wtEsc_(noLbl) + '</span><span class="wt-sm-txt">' + wtEsc_(wtStripInlineUnitNotice_(s && s.text, true)) + '</span></div>' +
+          '<div class="wt-sm-solve-card" style="min-height:' + smMin + 'px;"><div class="wt-sm-solve-area"><span class="wt-solve-lbl">풀이</span></div><div class="wt-sm-ans-strip">정답 :</div></div></div>';
       }).join("");
       body = '<div class="wt-sm-list">' + rows + '</div>';
     } else {
-      const cardMin = isCompact ? 88 : (isSolo ? (lay.lvl >= 3 ? 250 : 210) : 162);
-      body = '<div class="wt-q-ask">' + wtEsc_(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.")) + '</div>' +
+      const cardMin = isCompact
+        ? 74
+        : (spaceMode === "ultra_2per" ? 230 : (lay.lvl >= 3 ? 205 : (lay.lvl === 2 ? 118 : 78)));
+      body = '<div class="wt-q-ask">' + wtEsc_(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.", true)) + '</div>' +
         '<div class="wt-solve-card" style="min-height:' + cardMin + 'px;"><div class="wt-solve-area"><span class="wt-solve-lbl">풀이</span></div>' +
         '<div class="wt-ans-strip">' + wtEsc_(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel)) + '</div></div>';
     }
-    const figBlock = safeSvg
-      ? ('<div class="wt-q-fig">' + safeSvg + '</div>')
-      : ('<div class="wt-fig-empty-cta wt-no-print"><span>그림이 비어 있습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">🎨 AI로 물리 그림 그리기</button></div>');
+    const needFig = wtProbNeedsDiagram_(p);
+    const figBlock = useOrigImg
+      ? ('<div class="wt-q-fig"><img class="wt-q-orig-img" src="' + safeOrigImg + '" alt="문항 그림"></div>')
+      : (safeSvg
+        ? ('<div class="wt-q-fig">' + safeSvg + '</div>')
+        : (needFig
+          ? ('<div class="wt-fig-empty-cta wt-no-print"><span>⚠️ 그림이 누락되었습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">🎨 AI로 물리 그림 그리기</button></div>')
+          : ''));
 
     const clsList = ["wt-q-blk"];
     if (p.kind === "ox") clsList.push("is-ox");
     else if (p.kind === "short_multi") clsList.push("is-sm");
     else clsList.push("is-short");
+    clsList.push("is-lvl" + (lay.lvl || 1));
+    if (spaceMode === "ultra_2per") clsList.push("is-ultra");
     if (isSolo) clsList.push("is-solo");
-    const growStyle = (!isSolo && p.kind === "short") ? (' style="flex-grow:' + (lay.lvl >= 3 ? 1.8 : (lay.lvl === 2 ? 1.4 : 1)) + ';"') : "";
-    return '<article class="' + clsList.join(" ") + '"' + growStyle + '>' +
+    return '<article class="' + clsList.join(" ") + '">' +
       '<div class="wt-q-hdr">' +
         '<span class="wt-q-num">' + p.no + '.</span>' +
         '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
       '</div>' +
-      '<div class="wt-q-stem">' + wtEsc_(p.stem) + '</div>' +
+      '<div class="wt-q-stem">' + wtEsc_(wtStripInlineUnitNotice_(p.stem, false)) + '</div>' +
       figBlock +
       body +
     '</article>';
@@ -9139,6 +9371,36 @@
     }
   }
 
+  async function wtDataUrlToPngAsset_(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== "string") return null;
+    try {
+      return await new Promise(function(resolve) {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = function() {
+          const maxW = 720;
+          const sc = img.naturalWidth > maxW ? (maxW / img.naturalWidth) : 1;
+          const w = Math.max(40, Math.round((img.naturalWidth || 400) * sc));
+          const h = Math.max(30, Math.round((img.naturalHeight || 200) * sc));
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cv.toBlob(function(b) {
+            if (!b) { resolve(null); return; }
+            b.arrayBuffer().then(function(ab) { resolve({ bytes: new Uint8Array(ab), w: w, h: h }); }).catch(function() { resolve(null); });
+          }, "image/png");
+        };
+        img.onerror = function() { resolve(null); };
+        img.src = dataUrl;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function wtBuildClientHwpxBytes_(sheetOverride) {
     const sheet = sheetOverride || wtState.sheet;
     if (!sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) {
@@ -9155,8 +9417,18 @@
     const catBoxAsset = await wtFetchPngAsset_(WT_CAT_SCOREBOX_URL_);
     const figAssets = {};
     for (let i = 0; i < probs.length; i++) {
-      const fig = await wtSvgToPngAsset_(probs[i].svg || "");
-      if (fig) figAssets[probs[i].no] = fig;
+      const pr = probs[i];
+      let fig = null;
+      if (pr.origFigImg && (pr.figDisplayMode === "orig" || !pr.svg)) {
+        fig = await wtDataUrlToPngAsset_(pr.origFigImg);
+      }
+      if (!fig && pr.svg) {
+        fig = await wtSvgToPngAsset_(wtExtractAndCleanSvg_(pr.svg, pr.no, null));
+      }
+      if (!fig && pr.origFigImg) {
+        fig = await wtDataUrlToPngAsset_(pr.origFigImg);
+      }
+      if (fig) figAssets[pr.no] = fig;
     }
 
     const bins = [];
@@ -9314,7 +9586,7 @@
       const p = entry.p;
       const lvl = (entry.lay && entry.lay.lvl) || wtComputeProbDifficultyLevel_(p);
       parts.push(hpProbHdr(p.no + ".", p.ptsBadge || ("[" + p.pts + "점]")));
-      parts.push(hpP(p.stem || "", 0, 0));
+      parts.push(hpP(wtStripInlineUnitNotice_(p.stem || "", false), 0, 0));
       if (figAssets[p.no]) {
         parts.push(hpPicP("BIN_FIG_" + p.no, figAssets[p.no].w, figAssets[p.no].h, Math.round(78 * MM), 1));
       }
@@ -9323,18 +9595,15 @@
         (p.subItems || []).forEach(function(si, siIdx) {
           parts.push(hpOxRowTable((si && si.no) || ("(" + (siIdx + 1) + ")"), (si && si.text) || ""));
         });
-        if (!isCompactHwpx) {
-          parts.push(hpScratchBox(isSoloCol ? 30.0 : 20.0));
-        }
       } else if (p.kind === "short_multi") {
-        const smMm = isCompactHwpx ? 14.0 : (isSoloCol ? (lvl >= 3 ? 38.0 : 34.0) : 22.0);
+        const smMm = isCompactHwpx ? 14.0 : (lvl >= 3 ? 28.0 : 20.0);
         (p.subQuestions || []).forEach(function(sq, sqIdx) {
-          parts.push(hpSubQRowTable((sq && sq.no) || ("(" + (sqIdx + 1) + ")"), wtStripInlineUnitNotice_((sq && sq.text) || "")));
+          parts.push(hpSubQRowTable((sq && sq.no) || ("(" + (sqIdx + 1) + ")"), wtStripInlineUnitNotice_((sq && sq.text) || "", true)));
           parts.push(hpAnsBox("정답 :", smMm, 9.5));
         });
       } else {
-        const sMm = isCompactHwpx ? 24.0 : (isSoloCol ? (lvl >= 3 ? 92.0 : (lvl === 2 ? 78.0 : 66.0)) : 40.0);
-        parts.push(hpP(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오."), 1, 0));
+        const sMm = isCompactHwpx ? 18.0 : (lvl >= 3 ? (isSoloCol ? 68.0 : 48.0) : (lvl === 2 ? 32.0 : 20.0));
+        parts.push(hpP(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.", true), 1, 0));
         parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), sMm, 10.5));
       }
       parts.push(hpP("", 0, 0));
@@ -9511,6 +9780,7 @@
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#fffbeb;color:#b45309;border-color:#fcd34d;" onclick="wtAutoTwinOneProblem_(' + idx + ')" title="같은 원리·난이도로 숫자와 상황만 바꾼 쌍둥이 문항으로 즉시 교체">👯 쌍둥이</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#ecfdf5;color:#166534;border-color:#86efac;" onclick="wtAutoDowngradeOneProblem_(' + idx + ')" title="이 문항의 핵심 개념만 남기고 초급·입문 난이도(공식 1개·1단계 정수)로 쉽게 재구성">🌱 더 쉽게</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="wtAutoOpenRemixModal_([' + idx + '])" title="이 문항만 자유 지시·형식전환·심화 등으로 맞춤 변형">✨ 맞춤 변형</button>' +
+              (p.origFigImg ? ('<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:' + (p.figDisplayMode === "orig" ? '#dbeafe;color:#1d4ed8;border-color:#93c5fd;' : '#f8fafc;color:#475569;') + '" onclick="wtAutoToggleFigMode_(' + idx + ')" title="업로드한 원본 그림과 AI 벡터 그림 사이를 즉시 전환합니다">' + (p.figDisplayMode === "orig" ? '🖼️ 원본그림 사용중' : '🖼️ 원본그림으로') + '</button>') : '') +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoOpenCatPicker_(' + idx + ', this)">고양이 변경</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRedrawOneSvg_(' + idx + ')">그림 다시 그리기</button>' +
             '</span>' +
@@ -9534,6 +9804,15 @@
     wtState.sheet.problems[idx][key] = val;
     wtState.sheet.isWeek2OfficialPreset = false;
     wtRenderSheet_();
+  }
+  function wtAutoToggleFigMode_(idx) {
+    if (!wtState.sheet || !wtState.sheet.problems[idx]) return;
+    const p = wtState.sheet.problems[idx];
+    if (!p.origFigImg) return;
+    p.figDisplayMode = (p.figDisplayMode === "orig") ? "svg" : "orig";
+    wtState.sheet.isWeek2OfficialPreset = false;
+    wtRenderSheet_();
+    if (wtState.editorOpen) wtRenderEditor_();
   }
 
   async function wtAutoLoadPresetWeek2_() {
@@ -9920,6 +10199,7 @@
   window.wtAutoOnBankUpdated_ = wtAutoOnBankUpdated_;
   window.wtAutoSetPickMode_ = wtAutoSetPickMode_;
   window.wtAutoOpenUploadExamMode_ = wtAutoOpenUploadExamMode_;
+  window.wtAutoSyncUploadFilterUi_ = wtAutoSyncUploadFilterUi_;
   window.wtAutoOnUploadDrop_ = wtAutoOnUploadDrop_;
   window.wtAutoOnUploadFileSelect_ = wtAutoOnUploadFileSelect_;
   window.wtAutoClearUploadExam_ = wtAutoClearUploadExam_;
@@ -9966,6 +10246,7 @@
   window.wtAutoRunAiVariation_ = wtAutoRunAiVariation_;
   window.wtAutoRetryFailed_ = wtAutoRetryFailed_;
   window.wtAutoRedrawOneSvg_ = wtAutoRedrawOneSvg_;
+  window.wtAutoToggleFigMode_ = wtAutoToggleFigMode_;
   window.wtAutoRegenOneProblem_ = wtAutoRegenOneProblem_;
   window.wtAutoToggleCatPalette_ = wtAutoToggleCatPalette_;
   window.wtAutoOnCatToggleChange_ = wtAutoOnCatToggleChange_;
