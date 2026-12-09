@@ -22,13 +22,38 @@
       "label": "서울과고 물리 내신 (2011~2026 전량)",
       "url": "https://cholonglim.github.io/bank-data/sshs-full.json",
       "count": 1451
+    },
+    {
+      "id": "openstax_v1",
+      "sourceGroup": "OPENSTAX",
+      "label": "일반물리 OpenStax Vol.1 (역학·파동·소리, CC BY 4.0)",
+      "url": "https://cholonglim.github.io/bank-data/openstax-vol1.json",
+      "count": 2218,
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "openstax_v2",
+      "sourceGroup": "OPENSTAX",
+      "label": "일반물리 OpenStax Vol.2 (열역학·전자기학, CC BY 4.0)",
+      "url": "https://cholonglim.github.io/bank-data/openstax-vol2.json",
+      "count": 1868,
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "openstax_v3",
+      "sourceGroup": "OPENSTAX",
+      "label": "일반물리 OpenStax Vol.3 (광학·현대물리, CC BY 4.0)",
+      "url": "https://cholonglim.github.io/bank-data/openstax-vol3.json",
+      "count": 1402,
+      "license": "CC BY 4.0"
     }
   ],
   "totals": {
     "kice_extra": 1404,
     "hak_extra": 1843,
     "sshs_extra": 1451,
-    "grand_extra": 4698
+    "grand_extra": 4698,
+    "openstax_total": 5488
   },
   "ebsEnrichedAt": "2026-12-09 00:33:25",
   "ebsMatched": {
@@ -36,5 +61,6 @@
     "hak": 1823,
     "curatedKice": 36,
     "total": 3263
-  }
+  },
+  "openstaxBuiltAt": "2026-12-09 22:46:34"
 }
