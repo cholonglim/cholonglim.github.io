@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209045333"></script>
+    <script src="/sci-edge-shim.js?v=20261209050510"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1694,7 +1694,7 @@
       .tr-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
       .tr-sms-actions { display: inline-flex; gap: 6px; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209045333">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209050510">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4518,6 +4518,8 @@
       function renderTrAnnotatedDetailHtml_(detail) {
         const meta = (detail && detail.meta) ? detail.meta : {};
         const qs = Array.isArray(meta.questions) ? meta.questions : [];
+        const pageImgs = (detail && Array.isArray(detail.pageImages)) ? detail.pageImages : [];
+        const hasVecPages = pageImgs.length > 0 && typeof window.sciRenderVectorAnnotHtml_ === "function";
         const imgUrl = (detail && detail.annotatedImgDataUrl) ? detail.annotatedImgDataUrl : "";
         const mKey = String((detail && detail.matchKey) || "");
         const mKeyJs = escHtml_(mKey);
@@ -4525,7 +4527,25 @@
         const erpEsc = escHtml_((detail && detail.erp) || "");
 
         let html = "";
-        if (imgUrl) {
+        if (hasVecPages) {
+          const vecHtml = window.sciRenderVectorAnnotHtml_(detail, {
+            compact: true,
+            showRail: true,
+            interactiveId: "trInline_" + mKey.replace(/[^a-zA-Z0-9_-]/g, "_")
+          });
+          html += "<div class=\"tr-annot-img-stage\">" +
+            "<div class=\"tr-annot-img-bar\">" +
+              "<span>✨ 고선명 벡터 SVG · 원본 시험지 첨삭 (" + pageImgs.length + "쪽 · 확대해도 글씨 깨짐 없음)</span>" +
+              "<div style=\"display:flex; gap:6px; flex-wrap:wrap;\">" +
+                "<button type=\"button\" class=\"tr-annot-btn dark\" onclick=\"openCurrentStudentWrongNote_()\">📝 학생용 오답노트</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">🔍 고배율 벡터 확대</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">🖨 벡터 첨삭지·해설 인쇄</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn danger\" data-ex=\"" + exEsc + "\" data-erp=\"" + erpEsc + "\" data-key=\"" + mKeyJs + "\" onclick=\"deleteTrAnnotatedSheet_(this)\">삭제</button>" +
+              "</div>" +
+            "</div>" +
+            "<div style=\"padding:8px;\">" + vecHtml + "</div>" +
+          "</div>";
+        } else if (imgUrl) {
           html += "<div class=\"tr-annot-img-stage\">" +
             "<div class=\"tr-annot-img-bar\">" +
               "<span>🖍 상세 첨삭 채점지 (클릭하여 크게 확대)</span>" +
@@ -4633,12 +4653,20 @@
 
       function openTrAnnotLightbox_(mKey) {
         const detail = trAnnotDetailCache_[mKey];
-        if (!detail || !detail.annotatedImgDataUrl) return;
+        if (!detail) return;
+        const hasVec = Array.isArray(detail.pageImages) && detail.pageImages.length > 0;
+        if (!hasVec && !detail.annotatedImgDataUrl) return;
+        if (typeof window.sciOpenVectorAnnotLightbox_ === "function") {
+          window.sciOpenVectorAnnotLightbox_(detail, {
+            onPrint: function() { printTrAnnotatedSheet_(mKey); }
+          });
+          return;
+        }
         const m = document.getElementById("trAnnotLightbox");
         const img = document.getElementById("trAnnotLbImg");
         const ttl = document.getElementById("trAnnotLbTitle");
         const prn = document.getElementById("trAnnotLbPrintBtn");
-        if (img) img.src = detail.annotatedImgDataUrl;
+        if (img) img.src = detail.annotatedImgDataUrl || "";
         if (ttl) ttl.textContent = (detail.name || "") + " · " + (detail.examName || "") + " (" + detail.totalScore + " / " + detail.maxTotalScore + "점)";
         if (prn) prn.onclick = function() { printTrAnnotatedSheet_(mKey); };
         if (m) m.classList.add("open");
@@ -4675,6 +4703,10 @@
           "</div>";
         }).join("");
 
+        const vecPrintBlock = (Array.isArray(detail.pageImages) && detail.pageImages.length > 0 && typeof window.sciBuildVectorPrintHtml_ === "function")
+          ? window.sciBuildVectorPrintHtml_(detail)
+          : (detail.annotatedImgDataUrl ? ("<div class=\"img-box\"><img src=\"" + detail.annotatedImgDataUrl + "\" alt=\"첨삭 채점지\"><\/div>") : "");
+
         const w = window.open("", "_blank", "width=960,height=780");
         if (!w) { alert("팝업 차단을 해제해 주세요."); return; }
         w.document.open();
@@ -4685,7 +4717,7 @@
           "@media print{.no-print{display:none !important;}}<\/style><\/head><body>" +
           "<div class=\"hdr\"><strong style=\"font-size:15.5px;\">" + escHtml_(title) + " (" + escHtml_(detail.totalScore) + " / " + escHtml_(detail.maxTotalScore) + "점)<\/strong>" +
           "<button class=\"no-print\" onclick=\"window.print()\" style=\"padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:800;cursor:pointer;\">🖨 인쇄 / PDF<\/button><\/div>" +
-          (detail.annotatedImgDataUrl ? ("<div class=\"img-box\"><img src=\"" + detail.annotatedImgDataUrl + "\" alt=\"첨삭 채점지\"><\/div>") : "") +
+          vecPrintBlock +
           (meta.teacherFullNote ? ("<div style=\"padding:10px 13px;border:1px solid #d4d4d8;border-radius:7px;margin-bottom:10px;font-size:13.5px;line-height:1.6;\"><strong>선생님 종합 총평:<\/strong> " + escHtml_(meta.teacherFullNote) + "<\/div>") : "") +
           qsHtml + "<\/body><\/html>");
         w.document.close();
@@ -4747,6 +4779,7 @@
           maxTotalScore: maxTotalScore,
           score100: (stu && stu.score100 !== undefined) ? Number(stu.score100) : undefined,
           teacherFullNote: String(meta.teacherFullNote || (stu && stu.teacherComment) || "").trim(),
+          pageImages: (optDetail && Array.isArray(optDetail.pageImages)) ? optDetail.pageImages : [],
           annotatedImgDataUrl: (optDetail && optDetail.annotatedImgDataUrl) ? optDetail.annotatedImgDataUrl : "",
           hasAiDetail: aiQs.length > 0,
           questions: questions
@@ -5471,6 +5504,805 @@
       }
     </script>
     <!-- =========================================================================
+     ★ 교사 전용 고선명 벡터 SVG · HTML 분리 첨삭 채점지 공용 모듈 (SciAnnotVectorPartial.html)
+     - 스캔 원본(고해상도 WebP) + 무한 확대 가능한 순수 SVG 빨간펜/파란펜 오버레이 + 네이티브 HTML 해설 레일
+     - ScoreInput.html(AI 자동채점함) · TeacherReport.html(선생님 성적표) 전용 (학부모 페이지 미포함)
+     ========================================================================= -->
+<style>
+  .sci-va-root { display: flex; flex-direction: column; gap: 10px; font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
+  .sci-va-split { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(270px, 0.92fr); gap: 12px; align-items: start; }
+  .sci-va-split.no-rail { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 960px) { .sci-va-split { grid-template-columns: minmax(0, 1fr); } }
+
+  .sci-va-paper-pane {
+    background: #f4f4f5; border: 1px solid #d4d4d8; border-radius: 10px;
+    padding: 10px; overflow: auto; position: relative;
+  }
+  .sci-va-paper-pane.is-compact { max-height: 580px; }
+  .sci-va-paper-pane.is-panning { cursor: grabbing; user-select: none; }
+  .sci-va-paper-zoom { margin: 0 auto; transition: width 0.12s ease; }
+
+  .sci-va-page-frame {
+    position: relative; width: 100%; background: #ffffff;
+    border: 1px solid #d4d4d8; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .sci-va-page-frame + .sci-va-page-frame { margin-top: 12px; }
+  .sci-va-page-frame img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  .sci-va-page-tag {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72); color: #ffffff; pointer-events: none;
+  }
+  .sci-va-overlay-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; overflow: visible; transition: opacity 0.15s ease;
+  }
+  .sci-va-root.hide-overlay .sci-va-overlay-svg { opacity: 0; }
+  .sci-va-svg-pin.is-active circle.sci-va-pin-halo {
+    stroke: #f59e0b; stroke-width: 5; fill: rgba(245, 158, 11, 0.24); opacity: 1 !important;
+  }
+
+  .sci-va-rail-pane {
+    display: flex; flex-direction: column; gap: 8px;
+    background: #fafafa; border: 1px solid #e4e4e7; border-radius: 10px;
+    padding: 10px; overflow-y: auto;
+  }
+  .sci-va-rail-pane.is-compact { max-height: 580px; }
+
+  .sci-va-stamp {
+    background: #ffffff; border: 2.2px solid rgba(220, 38, 38, 0.88); border-radius: 10px;
+    padding: 8px 12px 7px; text-align: center;
+  }
+  .sci-va-stamp-score { font-size: 25px; font-weight: 900; color: #dc2626; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .sci-va-stamp-sub { font-size: 11px; font-weight: 800; color: #7f1d1d; margin-top: 2px; }
+
+  .sci-va-sec-hdr { font-size: 12px; font-weight: 900; color: #18181b; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
+  .sci-va-guide-card {
+    background: #ffffff; border: 1px solid #d4d4d8; border-radius: 8px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .sci-va-guide-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; }
+  .sci-va-guide-title { color: #09090b; }
+  .sci-va-guide-sc { color: #dc2626; font-variant-numeric: tabular-nums; }
+  .sci-va-guide-sc.full { color: #1d4ed8; }
+  .sci-va-guide-fb { font-size: 11.8px; font-weight: 700; color: #27272a; line-height: 1.48; word-break: keep-all; }
+  .sci-va-guide-ans { font-size: 11.6px; font-weight: 800; color: #1d4ed8; line-height: 1.42; }
+  .sci-va-guide-sol { font-size: 11.4px; font-weight: 600; color: #3f3f46; line-height: 1.45; background: #f8fafc; padding: 5px 7px; border-radius: 5px; }
+
+  .sci-va-ded-card {
+    background: #fef2f2; border: 1.4px solid #dc2626; border-radius: 8px;
+    padding: 7px 9px; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.12s ease;
+    display: flex; flex-direction: column; gap: 3px; text-align: left;
+  }
+  .sci-va-ded-card.is-pos { background: #eff6ff; border-color: #1d4ed8; }
+  .sci-va-ded-card.is-tip { background: #f0fdfa; border-color: #0f766e; }
+  .sci-va-ded-card:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08); }
+  .sci-va-ded-card.is-active { box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.72); }
+  .sci-va-ded-hd { display: flex; align-items: center; gap: 6px; font-size: 11.8px; font-weight: 900; }
+  .sci-va-pin-pill {
+    width: 18px; height: 18px; border-radius: 999px; display: inline-flex;
+    align-items: center; justify-content: center; color: #ffffff; font-size: 10.5px; font-weight: 900; flex-shrink: 0;
+  }
+  .sci-va-ded-txt { font-size: 11.8px; font-weight: 700; color: #18181b; line-height: 1.45; }
+
+  .sci-va-note-banner {
+    background: #fff5f5; border: 1.6px solid rgba(220, 38, 38, 0.85); border-radius: 8px;
+    padding: 9px 12px; font-size: 12.2px; font-weight: 800; color: #991b1b; line-height: 1.5;
+  }
+
+  /* 통합 고배율 벡터 라이트박스 */
+  .sci-va-lb-bg {
+    display: none; position: fixed; inset: 0; z-index: 10060;
+    background: rgba(9, 9, 11, 0.78); backdrop-filter: blur(3px);
+    padding: 14px; align-items: center; justify-content: center;
+  }
+  .sci-va-lb-bg.open { display: flex; }
+  .sci-va-lb-card {
+    background: #ffffff; border: 1px solid #d4d4d8; border-radius: 12px;
+    width: min(1360px, 98vw); height: min(92vh, 960px);
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .sci-va-lb-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 9px 13px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
+  }
+  .sci-va-lb-title { font-size: 13.5px; font-weight: 900; color: #09090b; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sci-va-lb-badge {
+    font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  }
+  .sci-va-lb-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .sci-va-tbtn {
+    height: 28px; padding: 0 9px; border-radius: 7px; border: 1px solid #cbd5e1;
+    background: #ffffff; color: #1e293b; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .sci-va-tbtn:hover { background: #f1f5f9; }
+  .sci-va-tbtn.active { background: #18181b; color: #ffffff; border-color: #18181b; }
+  .sci-va-tbtn.red-on { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }
+  .sci-va-tsep { width: 1px; height: 18px; background: #cbd5e1; margin: 0 2px; }
+  .sci-va-lb-body { flex: 1; min-height: 0; padding: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .sci-va-lb-body .sci-va-root { flex: 1; min-height: 0; }
+  .sci-va-lb-body .sci-va-split { flex: 1; min-height: 0; height: 100%; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.9fr); }
+  .sci-va-lb-body .sci-va-split.no-rail { grid-template-columns: minmax(0, 1fr); }
+  .sci-va-lb-body .sci-va-paper-pane { height: 100%; max-height: none; cursor: grab; }
+  .sci-va-lb-body .sci-va-rail-pane { height: 100%; max-height: none; }
+</style>
+
+<script>
+(function() {
+  if (window.__SCI_VECTOR_ANNOT_READY__) return;
+  window.__SCI_VECTOR_ANNOT_READY__ = true;
+
+  function vaEsc_(s) {
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function vaSafeImgUrl_(url) {
+    const s = String(url || "").trim();
+    if (!/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return "";
+    return s;
+  }
+
+  function vaStripDupPts_(reason, dv) {
+    let s = String(reason || "").replace(/\s+/g, " ").trim();
+    if (dv !== 0) {
+      s = s.replace(/\s*\(\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*\)\s*$/g, "").trim();
+      s = s.replace(/^\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*[:\-·]?\s*/g, "").trim();
+    }
+    return s;
+  }
+
+  function vaHandOvalPath_(cx, cy, rx, ry) {
+    const steps = 24;
+    let d = "";
+    const cosR = Math.cos(-0.07);
+    const sinR = Math.sin(-0.07);
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const a = -0.75 + (Math.PI * 2 + 0.4) * t;
+      const wob = 1 + 0.04 * Math.sin(a * 2.4 + 0.5) - 0.025 * t;
+      const lx = Math.cos(a) * rx * wob;
+      const ly = Math.sin(a) * ry * wob;
+      const px = cx + lx * cosR - ly * sinR;
+      const py = cy + lx * sinR + ly * cosR;
+      d += (s === 0 ? "M " : " L ") + px.toFixed(1) + " " + py.toFixed(1);
+    }
+    return d;
+  }
+
+  function vaHandWavyPath_(x1, x2, yBase, amp) {
+    const n = 5;
+    const step = (x2 - x1) / n;
+    let d = "M " + x1.toFixed(1) + " " + yBase.toFixed(1);
+    for (let i = 0; i < n; i++) {
+      const sx = x1 + i * step;
+      const ex = sx + step;
+      const mx = (sx + ex) * 0.5;
+      const dir = (i % 2 === 0) ? -1 : 1;
+      d += " Q " + mx.toFixed(1) + " " + (yBase + dir * amp).toFixed(1) + " " + ex.toFixed(1) + " " + yBase.toFixed(1);
+    }
+    return d;
+  }
+
+  function vaNormalizePages_(detail) {
+    const list = (detail && Array.isArray(detail.pageImages)) ? detail.pageImages : [];
+    const valid = list.map(function(pg, idx) {
+      if (!pg) return null;
+      const safeUrl = vaSafeImgUrl_(pg.dataUrl);
+      if (!safeUrl) return null;
+      const rawW = Math.max(100, Number(pg.w) || 1200);
+      const rawH = Math.max(100, Number(pg.h) || 1600);
+      const vW = 1000;
+      const vH = Math.max(400, Math.round(vW * (rawH / rawW)));
+      return {
+        idx: idx,
+        pageNo: Math.max(1, Number(pg.pageNo) || (idx + 1)),
+        rawW: rawW,
+        rawH: rawH,
+        viewW: vW,
+        viewH: vH,
+        dataUrl: safeUrl
+      };
+    }).filter(Boolean);
+    valid.sort(function(a, b) { return a.pageNo - b.pageNo; });
+    valid.forEach(function(p, i) { p.idx = i; });
+    return valid;
+  }
+
+  window.sciComputeVectorAnnotModel_ = function(detail) {
+    const pages = vaNormalizePages_(detail);
+    if (!pages.length) return null;
+
+    const meta = (detail && detail.meta && typeof detail.meta === "object") ? detail.meta : {};
+    const rawQs = Array.isArray(detail && detail.questions) ? detail.questions
+      : (Array.isArray(meta.questions) ? meta.questions : []);
+    const qs = rawQs.slice().sort(function(a, b) {
+      return (Number(a && a.qNum) || 0) - (Number(b && b.qNum) || 0);
+    });
+
+    const totalScore = isFinite(Number(detail && detail.totalScore))
+      ? Number(detail.totalScore)
+      : (isFinite(Number(meta.totalScore)) ? Number(meta.totalScore) : qs.reduce(function(a, q) { return a + (Number(q && q.score) || 0); }, 0));
+    const maxTotalScore = (isFinite(Number(detail && detail.maxTotalScore)) && Number(detail.maxTotalScore) > 0)
+      ? Number(detail.maxTotalScore)
+      : ((isFinite(Number(meta.maxTotalScore)) && Number(meta.maxTotalScore) > 0)
+          ? Number(meta.maxTotalScore)
+          : (qs.reduce(function(a, q) { return a + (Number(q && q.maxPts) || 0); }, 0) || 100));
+    const teacherFullNote = String((detail && detail.teacherFullNote) || meta.teacherFullNote || "").trim();
+    const isMultiPage = pages.length > 1;
+    const isDenseSet = qs.length >= 7;
+    const pageByNo = {};
+    pages.forEach(function(pg) { pageByNo[pg.pageNo] = pg; });
+
+    const perPageEst = Math.max(1, Math.ceil(Math.max(1, qs.length) / Math.max(1, pages.length)));
+    const resolvePage_ = function(optPg, qNum, qIdx) {
+      const pn = Number(optPg || 0);
+      if (pn > 0 && pageByNo[pn]) return pageByNo[pn];
+      if (pn >= 1 && pn <= pages.length) return pages[pn - 1];
+      if (!isMultiPage) return pages[0];
+      const ord = (Number(qNum || 0) >= 1) ? (Number(qNum) - 1) : qIdx;
+      const pIdx = Math.min(pages.length - 1, Math.max(0, Math.floor(ord / perPageEst)));
+      return pages[pIdx];
+    };
+
+    const pageStampsByIdx = pages.map(function() { return []; });
+    const pageMarksByIdx = pages.map(function() { return []; });
+    const guideBlocks = [];
+    const allCards = [];
+
+    const prevStampBottomBySlot = {};
+    const maxDedsPerQ = isDenseSet ? 4 : 6;
+
+    qs.forEach(function(q, qi) {
+      if (!q) return;
+      const qNo = Number(q.qNum || (qi + 1));
+      const maxP = Number(q.maxPts || 10);
+      const hasSc = q.score !== null && q.score !== undefined && q.score !== "" && isFinite(Number(q.score));
+      const sc = hasSc ? Number(q.score) : 0;
+      const isFull = hasSc && sc >= maxP;
+      const isZero = hasSc && sc <= 0;
+      const dArr = Array.isArray(q.deductions) ? q.deductions.slice(0, maxDedsPerQ) : [];
+      const firstDedPg = (dArr[0] && dArr[0].pageNo) ? dArr[0].pageNo : 0;
+      const qPg = resolvePage_(q.pageNo || firstDedPg, qNo, qi);
+      const qLabel = qNo + "번" + (isMultiPage ? ("(" + qPg.pageNo + "쪽)") : "");
+
+      const fbStr = String(q.feedback || "").trim();
+      const ansStr = String(q.answer || "").trim();
+      const solStr = String(q.solution || "").trim();
+      if (fbStr || ansStr || solStr) {
+        guideBlocks.push({
+          qNum: qNo,
+          qTitle: qNo + "번" + (q.sub || q.major ? (" · " + String(q.sub || q.major).trim()) : ""),
+          scoreTxt: sc + " / " + maxP + "점",
+          isFull: isFull,
+          feedback: fbStr,
+          answer: ansStr,
+          solution: solStr
+        });
+      }
+
+      const localSlotIdx = (qNo - 1) % perPageEst;
+      const baseYRatio = (typeof q.boxY === "number" && q.boxY > 0.06 && q.boxY < 0.94)
+        ? q.boxY
+        : (0.14 + (localSlotIdx * 0.72) / Math.max(1, perPageEst));
+
+      const xs = dArr.map(function(d) { return (d && typeof d.x === "number") ? d.x : NaN; }).filter(isFinite);
+      const avgX = xs.length ? (xs.reduce(function(a, b) { return a + b; }, 0) / xs.length) : 0.25;
+      const colSide = (isMultiPage && avgX >= 0.52) ? "R" : "L";
+      const slotKey = qPg.idx + ":" + colSide;
+
+      const mr = isDenseSet ? 21 : 25;
+      const pFont = isDenseSet ? 15 : 17;
+      const ph = Math.round(pFont * 1.48);
+      const mx = Math.round(qPg.viewW * (colSide === "R" ? 0.535 : 0.064));
+      const prevBot = (prevStampBottomBySlot[slotKey] !== undefined) ? prevStampBottomBySlot[slotKey] : 14;
+      const desiredMy = Math.round(qPg.viewH * baseYRatio);
+      const my = Math.max(prevBot + mr + 8, Math.min(qPg.viewH - mr - ph - 12, desiredMy));
+      prevStampBottomBySlot[slotKey] = my + mr + ph + 10;
+
+      if (hasSc) {
+        pageStampsByIdx[qPg.idx].push({
+          qNum: qNo,
+          sc: sc,
+          maxP: maxP,
+          isFull: isFull,
+          isZero: isZero,
+          mx: mx,
+          my: my,
+          mr: mr,
+          pFont: pFont,
+          ph: ph,
+          label: qNo + "번 " + sc + "/" + maxP
+        });
+      }
+
+      dArr.forEach(function(d, di) {
+        if (!d || !d.reason) return;
+        const dv = Number(d.delta || 0);
+        const mk = String(d.mark || (dv > 0 ? "good" : "circle")).toLowerCase();
+        const isTip = mk === "tip" && dv === 0;
+        const isPos = !isTip && (dv > 0 || mk === "good" || mk === "plus");
+        const penCol = isTip ? "#0f766e" : (isPos ? "#1d4ed8" : "#dc2626");
+        const dPg = resolvePage_(d.pageNo || q.pageNo, qNo, qi);
+        const nx = (typeof d.x === "number" && d.x > 0.06 && d.x < 0.94) ? d.x : (0.34 + (di % 2) * 0.28);
+        const ny = (typeof d.y === "number" && d.y > 0.06 && d.y < 0.94) ? d.y : Math.min(0.88, baseYRatio + 0.02 + di * 0.065);
+        const cx = Math.round(nx * dPg.viewW);
+        const cy = Math.round(ny * dPg.viewH);
+        const cleanReason = vaStripDupPts_(d.reason, dv);
+        const ptsBadge = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : (isTip ? "풀이 팁" : (isPos ? "핵심 정확" : "체크")));
+
+        allCards.push({
+          pageIdx: dPg.idx,
+          pageNo: dPg.pageNo,
+          qLabel: qLabel,
+          dv: dv,
+          mk: mk,
+          isTip: isTip,
+          isPos: isPos,
+          penCol: penCol,
+          ptsBadge: ptsBadge,
+          reason: cleanReason,
+          cx: cx,
+          cy: cy,
+          pinNum: 0
+        });
+      });
+    });
+
+    allCards.sort(function(a, b) {
+      return a.pageIdx - b.pageIdx || a.cy - b.cy || a.cx - b.cx;
+    });
+    allCards.forEach(function(c, idx) { c.pinNum = idx + 1; });
+
+    for (let i = 1; i < allCards.length; i++) {
+      for (let j = 0; j < i; j++) {
+        if (allCards[i].pageIdx !== allCards[j].pageIdx) continue;
+        const dx = allCards[i].cx - allCards[j].cx;
+        const dy = allCards[i].cy - allCards[j].cy;
+        if (Math.hypot(dx, dy) < 30) {
+          const maxY = pages[allCards[i].pageIdx].viewH - 24;
+          allCards[i].cy = Math.min(maxY, allCards[i].cy + 28);
+        }
+      }
+    }
+
+    allCards.forEach(function(c) {
+      pageMarksByIdx[c.pageIdx].push(c);
+    });
+
+    const centerBrand = (typeof appConfig !== "undefined" && appConfig && appConfig.centerName)
+      ? (String(appConfig.centerName).trim() + " · 상세 첨삭")
+      : "물리 상세 첨삭";
+
+    return {
+      pages: pages,
+      pageStampsByIdx: pageStampsByIdx,
+      pageMarksByIdx: pageMarksByIdx,
+      guideBlocks: guideBlocks,
+      allCards: allCards,
+      totalScore: totalScore,
+      maxTotalScore: maxTotalScore,
+      teacherFullNote: teacherFullNote,
+      centerBrand: centerBrand
+    };
+  };
+
+  function vaBuildPageOverlaySvg_(page, stamps, marks, interactiveId, forPrint) {
+    const W = page.viewW;
+    const H = page.viewH;
+    const fontFamily = "'Pretendard Variable','Pretendard','Malgun Gothic',sans-serif";
+    const parts = [];
+
+    stamps.forEach(function(st) {
+      const col = st.isFull ? "rgba(220,38,38,0.93)" : (st.isZero ? "rgba(220,38,38,0.96)" : "rgba(234,88,12,0.93)");
+      if (st.isFull) {
+        parts.push('<path d="' + vaHandOvalPath_(st.mx, st.my, st.mr, st.mr * 0.92) + '" fill="none" stroke="' + col + '" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>');
+      } else if (st.isZero) {
+        const d = st.mr * 0.72;
+        parts.push(
+          '<path d="M ' + (st.mx - d).toFixed(1) + ' ' + (st.my - d).toFixed(1) +
+          ' L ' + (st.mx + d).toFixed(1) + ' ' + (st.my + d).toFixed(1) +
+          ' M ' + (st.mx + d).toFixed(1) + ' ' + (st.my - d).toFixed(1) +
+          ' L ' + (st.mx - d).toFixed(1) + ' ' + (st.my + d).toFixed(1) +
+          '" fill="none" stroke="' + col + '" stroke-width="4.4" stroke-linecap="round"/>'
+        );
+      } else {
+        const topY = st.my - st.mr * 0.85;
+        const botY = st.my + st.mr * 0.72;
+        const dx = st.mr * 0.88;
+        parts.push(
+          '<polygon points="' + st.mx.toFixed(1) + ',' + topY.toFixed(1) + ' ' + (st.mx + dx).toFixed(1) + ',' + botY.toFixed(1) + ' ' + (st.mx - dx).toFixed(1) + ',' + botY.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="4.2" stroke-linejoin="round"/>'
+        );
+      }
+      const lblW = Math.max(58, st.label.length * st.pFont * 0.68 + 16);
+      const boxX = Math.max(4, st.mx - lblW * 0.5);
+      const boxY = st.my + st.mr + 6;
+      const boxBg = st.isFull ? "rgba(254,242,242,0.95)" : "rgba(255,247,237,0.96)";
+      parts.push(
+        '<rect x="' + boxX.toFixed(1) + '" y="' + boxY.toFixed(1) + '" width="' + lblW.toFixed(1) + '" height="' + st.ph + '" rx="4" fill="' + boxBg + '" stroke="#dc2626" stroke-width="1.6"/>' +
+        '<text x="' + (boxX + lblW * 0.5).toFixed(1) + '" y="' + (boxY + st.ph * 0.54).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="' + st.pFont + '" font-weight="900" fill="#b91c1c">' + vaEsc_(st.label) + '</text>'
+      );
+    });
+
+    marks.forEach(function(c) {
+      const rx = 26;
+      const ry = 13;
+      const pinR = 13.5;
+      const pinX = Math.min(W - pinR - 5, c.cx + rx + pinR + 4);
+      const pinY = c.cy;
+
+      let shapeSvg = "";
+      if (c.isTip || c.mk === "underline") {
+        shapeSvg = '<path d="' + vaHandWavyPath_(c.cx - rx, c.cx + rx, c.cy + ry * 0.55, 3.4) + '" fill="none" stroke="' + c.penCol + '" stroke-width="3.0" stroke-linecap="round"/>';
+      } else if (c.isPos || c.mk === "check") {
+        shapeSvg = '<path d="M ' + (c.cx - rx * 0.42).toFixed(1) + ' ' + c.cy.toFixed(1) +
+          ' L ' + (c.cx - rx * 0.08).toFixed(1) + ' ' + (c.cy + ry * 0.68).toFixed(1) +
+          ' L ' + (c.cx + rx * 0.56).toFixed(1) + ' ' + (c.cy - ry * 0.68).toFixed(1) +
+          '" fill="none" stroke="' + c.penCol + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+      } else {
+        shapeSvg = '<path d="' + vaHandOvalPath_(c.cx, c.cy, rx, ry) + '" fill="none" stroke="' + c.penCol + '" stroke-width="2.8" stroke-linecap="round"/>';
+      }
+
+      const gId = (!forPrint && interactiveId) ? (' id="' + vaEsc_(interactiveId) + '_pin_' + c.pinNum + '"') : '';
+      parts.push(
+        '<g class="sci-va-svg-pin"' + gId + ' data-pin="' + c.pinNum + '">' +
+          shapeSvg +
+          '<circle class="sci-va-pin-halo" cx="' + pinX.toFixed(1) + '" cy="' + pinY.toFixed(1) + '" r="' + (pinR + 6) + '" fill="none" opacity="0"/>' +
+          '<circle cx="' + pinX.toFixed(1) + '" cy="' + pinY.toFixed(1) + '" r="' + pinR + '" fill="' + c.penCol + '" stroke="#ffffff" stroke-width="2.2"/>' +
+          '<text x="' + pinX.toFixed(1) + '" y="' + (pinY + 0.6).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="14" font-weight="900" fill="#ffffff">' + c.pinNum + '</text>' +
+        '</g>'
+      );
+    });
+
+    return '<svg class="sci-va-overlay-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + parts.join("") + '</svg>';
+  }
+
+  window.sciFocusVectorPin_ = function(interactiveId, pinNum) {
+    if (!interactiveId || !pinNum) return;
+    const root = document.querySelector('[data-va-id="' + interactiveId + '"]');
+    if (!root) return;
+    root.querySelectorAll(".sci-va-ded-card.is-active, .sci-va-svg-pin.is-active").forEach(function(el) {
+      el.classList.remove("is-active");
+    });
+    const card = root.querySelector('.sci-va-ded-card[data-pin="' + pinNum + '"]');
+    if (card) card.classList.add("is-active");
+    const pinEl = document.getElementById(interactiveId + "_pin_" + pinNum);
+    const pane = root.querySelector(".sci-va-paper-pane");
+    if (pinEl) {
+      pinEl.classList.add("is-active");
+      const frame = pinEl.closest(".sci-va-page-frame");
+      if (pane && frame) {
+        const frameRect = frame.getBoundingClientRect();
+        const paneRect = pane.getBoundingClientRect();
+        const svg = frame.querySelector(".sci-va-overlay-svg");
+        const vbH = svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height ? svg.viewBox.baseVal.height : 1400;
+        const cEl = pinEl.querySelector('circle[r="13.5"]');
+        const cy = cEl ? Number(cEl.getAttribute("cy") || 0) : 0;
+        const targetTop = (frame.offsetTop - pane.offsetTop) + (frame.clientHeight * (cy / Math.max(1, vbH))) - (paneRect.height * 0.35);
+        pane.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      }
+    }
+  };
+
+  window.sciRenderVectorAnnotHtml_ = function(detail, opts) {
+    const o = opts || {};
+    const model = window.sciComputeVectorAnnotModel_(detail);
+    if (!model) {
+      const legacyUrl = vaSafeImgUrl_(detail && detail.annotatedImgDataUrl);
+      if (!legacyUrl) return "";
+      return '<div style="text-align:center;"><img src="' + legacyUrl + '" alt="첨삭 채점지" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #d4d4d8;"></div>';
+    }
+
+    const interactiveId = o.interactiveId || ("sciVa_" + Math.random().toString(36).slice(2, 7));
+    const showRail = o.showRail !== false;
+    const showOverlay = o.showOverlay !== false;
+    const isCompact = Boolean(o.compact);
+    const zoomPct = Math.max(50, Math.min(350, Number(o.zoomPct) || 100));
+
+    const pagesHtml = model.pages.map(function(pg, idx) {
+      const svg = vaBuildPageOverlaySvg_(pg, model.pageStampsByIdx[idx] || [], model.pageMarksByIdx[idx] || [], interactiveId, Boolean(o.forPrint));
+      const tagHtml = model.pages.length > 1
+        ? ('<span class="sci-va-page-tag">' + pg.pageNo + ' / ' + model.pages.length + '쪽</span>')
+        : "";
+      return '<div class="sci-va-page-frame">' + tagHtml + '<img src="' + pg.dataUrl + '" alt="' + pg.pageNo + '쪽 시험지">' + svg + '</div>';
+    }).join("");
+
+    let railHtml = "";
+    if (showRail) {
+      const guidesHtml = model.guideBlocks.map(function(gb) {
+        return '<div class="sci-va-guide-card">' +
+          '<div class="sci-va-guide-top">' +
+            '<span class="sci-va-guide-title">' + vaEsc_(gb.qTitle) + '</span>' +
+            '<span class="sci-va-guide-sc' + (gb.isFull ? " full" : "") + '">' + vaEsc_(gb.scoreTxt) + '</span>' +
+          '</div>' +
+          (gb.feedback ? ('<div class="sci-va-guide-fb">' + vaEsc_(gb.feedback) + '</div>') : "") +
+          (gb.answer ? ('<div class="sci-va-guide-ans">✓ 모범 정답: ' + vaEsc_(gb.answer) + '</div>') : "") +
+          (gb.solution ? ('<div class="sci-va-guide-sol">📖 핵심 풀이: ' + vaEsc_(gb.solution) + '</div>') : "") +
+        '</div>';
+      }).join("");
+
+      const dedsHtml = model.allCards.map(function(c) {
+        const cls = c.isTip ? " is-tip" : (c.isPos ? " is-pos" : "");
+        const clickAttr = (!o.forPrint && interactiveId)
+          ? (' onclick="sciFocusVectorPin_(\'' + vaEsc_(interactiveId) + '\',' + c.pinNum + ')"')
+          : "";
+        return '<div class="sci-va-ded-card' + cls + '" data-pin="' + c.pinNum + '"' + clickAttr + '>' +
+          '<div class="sci-va-ded-hd" style="color:' + c.penCol + ';">' +
+            '<span class="sci-va-pin-pill" style="background:' + c.penCol + ';">' + c.pinNum + '</span>' +
+            '<span>' + vaEsc_(c.qLabel) + ' · ' + vaEsc_(c.ptsBadge) + '</span>' +
+          '</div>' +
+          '<div class="sci-va-ded-txt">' + vaEsc_(c.reason) + '</div>' +
+        '</div>';
+      }).join("");
+
+      railHtml = '<aside class="sci-va-rail-pane' + (isCompact ? " is-compact" : "") + '">' +
+        '<div class="sci-va-stamp">' +
+          '<div class="sci-va-stamp-score">' + vaEsc_(model.totalScore) + ' / ' + vaEsc_(model.maxTotalScore) + '</div>' +
+          '<svg viewBox="0 0 180 12" style="width:120px;height:8px;display:block;margin:2px auto 1px;" aria-hidden="true">' +
+            '<path d="M 6 4 Q 90 9 174 3 M 14 9 Q 96 13 166 8" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>' +
+          '</svg>' +
+          '<div class="sci-va-stamp-sub">' + vaEsc_(model.centerBrand) + '</div>' +
+        '</div>' +
+        (guidesHtml ? ('<div class="sci-va-sec-hdr"><span>📌 문항별 심층 해설 · 핵심 가이드</span></div>' + guidesHtml) : "") +
+        (dedsHtml ? ('<div class="sci-va-sec-hdr"><span>🖍 세부 첨삭 (' + model.allCards.length + '건 · 클릭 시 위치 이동)</span></div>' + dedsHtml) : "") +
+      '</aside>';
+    }
+
+    const noteHtml = model.teacherFullNote
+      ? ('<div class="sci-va-note-banner"><strong>🖍 선생님 종합 총평:</strong> ' + vaEsc_(model.teacherFullNote) + '</div>')
+      : "";
+
+    return '<div class="sci-va-root' + (showOverlay ? "" : " hide-overlay") + '" data-va-id="' + vaEsc_(interactiveId) + '">' +
+      '<div class="sci-va-split' + (showRail ? "" : " no-rail") + '">' +
+        '<div class="sci-va-paper-pane' + (isCompact ? " is-compact" : "") + '">' +
+          '<div class="sci-va-paper-zoom" style="width:' + zoomPct + '%;">' + pagesHtml + '</div>' +
+        '</div>' +
+        railHtml +
+      '</div>' +
+      noteHtml +
+    '</div>';
+  };
+
+  window.sciBuildVectorPrintHtml_ = function(detail, opts) {
+    const model = window.sciComputeVectorAnnotModel_(detail);
+    if (!model) return "";
+    const pagesHtml = model.pages.map(function(pg, idx) {
+      const svg = vaBuildPageOverlaySvg_(pg, model.pageStampsByIdx[idx] || [], model.pageMarksByIdx[idx] || [], "", true);
+      return '<div style="position:relative;width:100%;border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;margin-bottom:12px;page-break-inside:avoid;background:#fff;">' +
+        '<img src="' + pg.dataUrl + '" style="display:block;width:100%;height:auto;" alt="' + pg.pageNo + '쪽">' +
+        '<div style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">' + svg + '</div>' +
+      '</div>';
+    }).join("");
+
+    const dedsHtml = model.allCards.length > 0
+      ? ('<div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;page-break-inside:avoid;">' +
+          model.allCards.map(function(c) {
+            return '<div style="border:1.2px solid ' + c.penCol + ';border-radius:7px;padding:6px 9px;background:#fff;font-size:12px;line-height:1.45;">' +
+              '<div style="font-weight:900;color:' + c.penCol + ';margin-bottom:2px;">[' + c.pinNum + '] ' + vaEsc_(c.qLabel) + ' · ' + vaEsc_(c.ptsBadge) + '</div>' +
+              '<div style="color:#18181b;font-weight:700;">' + vaEsc_(c.reason) + '</div>' +
+            '</div>';
+          }).join("") +
+        '</div>')
+      : "";
+
+    return '<div style="margin-bottom:14px;">' + pagesHtml + dedsHtml + '</div>';
+  };
+
+  const VA_LB_STATE = { detail: null, opts: {}, zoom: 100, showOverlay: true, showRail: true };
+
+  function ensureVaLightboxDom_() {
+    let bg = document.getElementById("sciVaLightbox");
+    if (bg) return bg;
+    bg = document.createElement("div");
+    bg.id = "sciVaLightbox";
+    bg.className = "sci-va-lb-bg no-print";
+    bg.onclick = function(ev) { if (ev.target === bg) window.sciCloseVectorAnnotLightbox_(); };
+    bg.innerHTML =
+      '<div class="sci-va-lb-card" onclick="event.stopPropagation()">' +
+        '<div class="sci-va-lb-bar">' +
+          '<div class="sci-va-lb-title" id="sciVaLbTitle">빨간펜 자동 첨삭 채점지</div>' +
+          '<div class="sci-va-lb-tools">' +
+            '<button type="button" class="sci-va-tbtn" data-zoom="fit" onclick="sciSetVaZoom_(\'fit\')">폭 맞춤</button>' +
+            '<button type="button" class="sci-va-tbtn" data-zoom="100" onclick="sciSetVaZoom_(100)">100%</button>' +
+            '<button type="button" class="sci-va-tbtn" data-zoom="150" onclick="sciSetVaZoom_(150)">150%</button>' +
+            '<button type="button" class="sci-va-tbtn" data-zoom="200" onclick="sciSetVaZoom_(200)">200%</button>' +
+            '<button type="button" class="sci-va-tbtn" data-zoom="300" onclick="sciSetVaZoom_(300)">300%</button>' +
+            '<button type="button" class="sci-va-tbtn" onclick="sciStepVaZoom_(-25)" title="축소">−</button>' +
+            '<span id="sciVaZoomLbl" style="font-size:11.5px;font-weight:900;color:#1e293b;min-width:42px;text-align:center;">100%</span>' +
+            '<button type="button" class="sci-va-tbtn" onclick="sciStepVaZoom_(25)" title="확대">＋</button>' +
+            '<span class="sci-va-tsep"></span>' +
+            '<button type="button" class="sci-va-tbtn red-on" id="sciVaOverlayBtn" onclick="sciToggleVaOverlay_()">🖍 빨간펜 ON</button>' +
+            '<button type="button" class="sci-va-tbtn active" id="sciVaRailBtn" onclick="sciToggleVaRail_()">📋 해설 ON</button>' +
+            '<button type="button" class="sci-va-tbtn" id="sciVaPrintBtn">🖨 벡터 인쇄</button>' +
+            '<button type="button" class="sci-va-tbtn active" onclick="sciCloseVectorAnnotLightbox_()">닫기 ✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sci-va-lb-body" id="sciVaLbBody"></div>' +
+      '</div>';
+    document.body.appendChild(bg);
+
+    document.addEventListener("keydown", function(ev) {
+      if (ev.key === "Escape") {
+        const m = document.getElementById("sciVaLightbox");
+        if (m && m.classList.contains("open")) window.sciCloseVectorAnnotLightbox_();
+      }
+    });
+    return bg;
+  }
+
+  function bindVaViewportInteractions_() {
+    const body = document.getElementById("sciVaLbBody");
+    const pane = body ? body.querySelector(".sci-va-paper-pane") : null;
+    if (!pane || pane.__vaBound) return;
+    pane.__vaBound = true;
+
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    pane.addEventListener("mousedown", function(ev) {
+      if (ev.button !== 0) return;
+      dragging = true; sx = ev.clientX; sy = ev.clientY; sl = pane.scrollLeft; st = pane.scrollTop;
+      pane.classList.add("is-panning");
+    });
+    window.addEventListener("mousemove", function(ev) {
+      if (!dragging) return;
+      pane.scrollLeft = sl - (ev.clientX - sx);
+      pane.scrollTop = st - (ev.clientY - sy);
+    });
+    window.addEventListener("mouseup", function() {
+      if (!dragging) return;
+      dragging = false;
+      pane.classList.remove("is-panning");
+    });
+    pane.addEventListener("wheel", function(ev) {
+      if (ev.ctrlKey || ev.metaKey) {
+        ev.preventDefault();
+        window.sciStepVaZoom_(ev.deltaY < 0 ? 25 : -25);
+      }
+    }, { passive: false });
+  }
+
+  function renderVaLightboxBody_() {
+    const body = document.getElementById("sciVaLbBody");
+    if (!body || !VA_LB_STATE.detail) return;
+    const isVec = Boolean(VA_LB_STATE.detail.pageImages && VA_LB_STATE.detail.pageImages.length > 0);
+    if (isVec) {
+      body.innerHTML = window.sciRenderVectorAnnotHtml_(VA_LB_STATE.detail, {
+        compact: false,
+        showRail: VA_LB_STATE.showRail,
+        showOverlay: VA_LB_STATE.showOverlay,
+        zoomPct: VA_LB_STATE.zoom,
+        interactiveId: "vaLbMain"
+      });
+    } else {
+      const legacyUrl = vaSafeImgUrl_(VA_LB_STATE.detail.annotatedImgDataUrl);
+      body.innerHTML = legacyUrl
+        ? ('<div class="sci-va-paper-pane" style="height:100%;"><div class="sci-va-paper-zoom" style="width:' + VA_LB_STATE.zoom + '%;"><img src="' + legacyUrl + '" style="display:block;width:100%;height:auto;border-radius:6px;" alt="첨삭 채점지"></div></div>')
+        : '<div style="padding:30px;text-align:center;color:#71717a;">표시할 이미지가 없습니다.</div>';
+    }
+    const lbl = document.getElementById("sciVaZoomLbl");
+    if (lbl) lbl.textContent = VA_LB_STATE.zoom + "%";
+    document.querySelectorAll("#sciVaLightbox .sci-va-tbtn[data-zoom]").forEach(function(b) {
+      const z = b.getAttribute("data-zoom");
+      b.classList.toggle("active", (z === "fit" && VA_LB_STATE.zoom === 100) || Number(z) === VA_LB_STATE.zoom);
+    });
+    const ovBtn = document.getElementById("sciVaOverlayBtn");
+    if (ovBtn) {
+      ovBtn.textContent = VA_LB_STATE.showOverlay ? "🖍 빨간펜 ON" : "🖍 빨간펜 OFF";
+      ovBtn.classList.toggle("red-on", VA_LB_STATE.showOverlay);
+      ovBtn.style.display = isVec ? "inline-flex" : "none";
+    }
+    const rBtn = document.getElementById("sciVaRailBtn");
+    if (rBtn) {
+      rBtn.textContent = VA_LB_STATE.showRail ? "📋 해설 ON" : "📋 해설 OFF";
+      rBtn.classList.toggle("active", VA_LB_STATE.showRail);
+      rBtn.style.display = isVec ? "inline-flex" : "none";
+    }
+    bindVaViewportInteractions_();
+  }
+
+  window.sciSetVaZoom_ = function(z) {
+    VA_LB_STATE.zoom = (z === "fit") ? 100 : Math.max(50, Math.min(350, Number(z) || 100));
+    const zoomWrap = document.querySelector("#sciVaLbBody .sci-va-paper-zoom");
+    if (zoomWrap) {
+      zoomWrap.style.width = VA_LB_STATE.zoom + "%";
+      const lbl = document.getElementById("sciVaZoomLbl");
+      if (lbl) lbl.textContent = VA_LB_STATE.zoom + "%";
+      document.querySelectorAll("#sciVaLightbox .sci-va-tbtn[data-zoom]").forEach(function(b) {
+        const dz = b.getAttribute("data-zoom");
+        b.classList.toggle("active", (dz === "fit" && VA_LB_STATE.zoom === 100) || Number(dz) === VA_LB_STATE.zoom);
+      });
+    } else {
+      renderVaLightboxBody_();
+    }
+  };
+
+  window.sciStepVaZoom_ = function(delta) {
+    window.sciSetVaZoom_(Math.max(50, Math.min(350, VA_LB_STATE.zoom + Number(delta || 0))));
+  };
+
+  window.sciToggleVaOverlay_ = function() {
+    VA_LB_STATE.showOverlay = !VA_LB_STATE.showOverlay;
+    const root = document.querySelector("#sciVaLbBody .sci-va-root");
+    if (root) root.classList.toggle("hide-overlay", !VA_LB_STATE.showOverlay);
+    const ovBtn = document.getElementById("sciVaOverlayBtn");
+    if (ovBtn) {
+      ovBtn.textContent = VA_LB_STATE.showOverlay ? "🖍 빨간펜 ON" : "🖍 빨간펜 OFF";
+      ovBtn.classList.toggle("red-on", VA_LB_STATE.showOverlay);
+    }
+  };
+
+  window.sciToggleVaRail_ = function() {
+    VA_LB_STATE.showRail = !VA_LB_STATE.showRail;
+    renderVaLightboxBody_();
+  };
+
+  window.sciOpenVectorAnnotLightbox_ = function(detail, opts) {
+    if (!detail) return;
+    const bg = ensureVaLightboxDom_();
+    VA_LB_STATE.detail = detail;
+    VA_LB_STATE.opts = opts || {};
+    VA_LB_STATE.zoom = 100;
+    VA_LB_STATE.showOverlay = true;
+    VA_LB_STATE.showRail = true;
+
+    const isVec = Boolean(detail.pageImages && detail.pageImages.length > 0);
+    const ttl = document.getElementById("sciVaLbTitle");
+    if (ttl) {
+      const nm = vaEsc_(detail.name || "학생");
+      const ex = vaEsc_(detail.examName || "");
+      const sc = vaEsc_(detail.totalScore !== undefined ? detail.totalScore : ((detail.meta && detail.meta.totalScore) || 0));
+      const mx = vaEsc_(detail.maxTotalScore !== undefined ? detail.maxTotalScore : ((detail.meta && detail.meta.maxTotalScore) || 100));
+      ttl.innerHTML = nm + (ex ? (" · " + ex) : "") + " (" + sc + " / " + mx + "점)" +
+        '<span class="sci-va-lb-badge">' + (isVec ? ("✨ 벡터 SVG 고해상도 (" + detail.pageImages.length + "쪽)") : "기존 첨삭 이미지") + "</span>";
+    }
+    const prn = document.getElementById("sciVaPrintBtn");
+    if (prn) {
+      if (opts && typeof opts.onPrint === "function") {
+        prn.style.display = "inline-flex";
+        prn.onclick = function() { opts.onPrint(); };
+      } else if (isVec) {
+        prn.style.display = "inline-flex";
+        prn.onclick = function() {
+          const w = window.open("", "_blank", "width=980,height=800");
+          if (!w) { alert("팝업 차단을 해제해 주세요."); return; }
+          const title = (detail.name || "학생") + " · " + (detail.examName || "첨삭 채점지");
+          w.document.open();
+          w.document.write(
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + vaEsc_(title) + '<\/title>' +
+            '<style>body{font-family:"Pretendard","Malgun Gothic",sans-serif;margin:16px;color:#09090b;}@media print{.no-print{display:none!important;}}<\/style></head><body>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #09090b;padding-bottom:8px;margin-bottom:12px;">' +
+              '<strong>' + vaEsc_(title) + '<\/strong>' +
+              '<button class="no-print" onclick="window.print()" style="padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:800;cursor:pointer;">🖨 인쇄 / PDF<\/button>' +
+            '<\/div>' +
+            window.sciBuildVectorPrintHtml_(detail) +
+            '<\/body><\/html>'
+          );
+          w.document.close();
+        };
+      } else {
+        prn.style.display = "none";
+      }
+    }
+
+    renderVaLightboxBody_();
+    bg.classList.add("open");
+  };
+
+  window.sciCloseVectorAnnotLightbox_ = function() {
+    const bg = document.getElementById("sciVaLightbox");
+    if (bg) bg.classList.remove("open");
+  };
+})();
+</script>
+
+    <!-- =========================================================================
      ★ 교사 전용 학생용 물리 오답 클리닉 노트 생성기 (단건 · 일괄 A4 인쇄)
      - 3단계 능동 오답 구조:
        1) 앞면 워크시트: 문제 핵심 확인 → 나의 오답 진단 & 실수 유형 자가 체크
@@ -5590,7 +6422,10 @@
         return {
           reason: wnCleanDeductionReason_(d && d.reason),
           delta: Number(d && d.delta || 0),
-          mark: String((d && d.mark) || "").toLowerCase()
+          mark: String((d && d.mark) || "").toLowerCase(),
+          pageNo: Number((d && d.pageNo) || 0) || undefined,
+          x: (d && typeof d.x === "number" && isFinite(d.x)) ? d.x : undefined,
+          y: (d && typeof d.y === "number" && isFinite(d.y)) ? d.y : undefined
         };
       }).filter(function(d) { return Boolean(d.reason); }) : [];
 
@@ -5608,6 +6443,8 @@
 
       const norm = {
         qNum: item.qNum || item.num || (qi + 1),
+        pageNo: Number(item.pageNo || 0) || undefined,
+        boxY: (typeof item.boxY === "number" && isFinite(item.boxY)) ? item.boxY : undefined,
         major: String(item.major || "").trim(),
         sub: String(item.sub || "").trim(),
         maxPts: isFinite(maxPts) && maxPts > 0 ? maxPts : 10,
@@ -5655,6 +6492,16 @@
         ? Number(r.score100)
         : (maxTotalScore > 0 ? Math.round((totalScore / maxTotalScore) * 1000) / 10 : 0),
       teacherFullNote: wnSanitizeStudentCopy_(r.teacherFullNote || ""),
+      pageImages: Array.isArray(r.pageImages) ? r.pageImages : [],
+      annotPrintHtml: (Array.isArray(r.pageImages) && r.pageImages.length > 0 && typeof window.sciBuildVectorPrintHtml_ === "function")
+        ? window.sciBuildVectorPrintHtml_({
+            totalScore: totalScore,
+            maxTotalScore: maxTotalScore,
+            teacherFullNote: wnSanitizeStudentCopy_(r.teacherFullNote || ""),
+            pageImages: r.pageImages,
+            questions: normQs
+          })
+        : "",
       annotatedImgDataUrl: String(r.annotatedImgDataUrl || ""),
       hasAiDetail: Boolean(r.hasAiDetail !== undefined ? r.hasAiDetail : normQs.some(function(q) { return q.stem || q.feedback || q.solution || q.studentWork || q.deductions.length; })),
       questions: normQs,
@@ -5902,10 +6749,10 @@
       "          });",
       "          h += '</div>';",
       "        }",
-      "        if(o.includeAnnotatedImg && r.annotatedImgDataUrl){",
+      "        if(o.includeAnnotatedImg && (r.annotPrintHtml || r.annotatedImgDataUrl)){",
       "          h += '<div class=\"wn-annot-page\">';",
       "          h += '<div class=\"wn-cut-banner\"><div><div class=\"wn-cut-title\">🖍 참고 첨부 · 빨간펜 첨삭 채점지 원본</div><div class=\"wn-cut-sub\">' + esc(r.name) + ' · ' + esc(r.examName) + ' (' + fmtN(r.totalScore) + ' / ' + fmtN(r.maxTotalScore) + '점)</div></div></div>';",
-      "          h += '<img class=\"wn-annot-img\" src=\"' + r.annotatedImgDataUrl + '\" alt=\"빨간펜 첨삭 채점지\">';",
+      "          h += r.annotPrintHtml ? r.annotPrintHtml : ('<img class=\"wn-annot-img\" src=\"' + r.annotatedImgDataUrl + '\" alt=\"빨간펜 첨삭 채점지\">');",
       "          h += '</div>';",
       "        }",
       "        h += '</section>';",
@@ -5920,7 +6767,7 @@
       "  function bindControls(){",
       "    var recs = state.records || [];",
       "    var multi = recs.length > 1;",
-      "    var anyImg = recs.some(function(r){ return Boolean(r.annotatedImgDataUrl); });",
+      "    var anyImg = recs.some(function(r){ return Boolean(r.annotPrintHtml || r.annotatedImgDataUrl); });",
       "    var skipWrap = document.getElementById('wnSkipPerfectWrap');",
       "    var imgWrap = document.getElementById('wnIncludeImgWrap');",
       "    if(skipWrap) skipWrap.style.display = multi ? 'inline-flex' : 'none';",
