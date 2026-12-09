@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209050510"></script>
+    <script src="/sci-edge-shim.js?v=20261209064728"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1044,8 +1044,126 @@
         background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd;
         font-size: 10px; font-weight: 800; vertical-align: middle; margin-left: 4px;
       }
+
+      /* 출석 날짜 변경(이동) 버튼 · 클릭형 날짜 헤더 · 모달 */
+      .btn-date-move {
+        height: 36px; padding: 0 12px; border-radius: 10px;
+        border: 1px solid var(--border-strong); background: #ffffff; color: var(--slate-600);
+        font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+        transition: all 0.14s var(--ease);
+      }
+      .btn-date-move:hover { border-color: var(--accent); color: var(--accent); background: #f0f7ff; }
+      .btn-date-move.has-records {
+        border-color: rgba(0, 113, 227, 0.32); background: #eff6ff; color: #1d4ed8;
+      }
+      .btn-date-move.has-records:hover { background: #dbeafe; border-color: #0071e3; }
+      .mat-date-edit-btn {
+        appearance: none; -webkit-appearance: none; border: 1px solid transparent; background: transparent;
+        color: var(--slate-600); font-family: inherit; font-size: 11.5px; font-weight: 700;
+        padding: 3px 6px; border-radius: 7px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 3px; transition: all 0.13s ease;
+      }
+      .mat-date-edit-btn .mat-edit-ico { font-size: 10px; color: var(--slate-400); }
+      .mat-date-edit-btn:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+      .mat-date-edit-btn:hover .mat-edit-ico { color: #1d4ed8; }
+      .abs-date-btn {
+        appearance: none; -webkit-appearance: none; border: 1px solid transparent; background: transparent;
+        font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--navy-950);
+        padding: 3px 7px; border-radius: 7px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 4px; transition: all 0.13s ease;
+      }
+      .abs-date-btn span { font-size: 10.5px; color: var(--slate-400); }
+      .abs-date-btn:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+      .abs-date-btn:hover span { color: #1d4ed8; }
+
+      .dm-modal-bg {
+        display: none; position: fixed; inset: 0; z-index: 1260;
+        background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+        align-items: center; justify-content: center; padding: 16px;
+      }
+      .dm-modal-bg.open { display: flex; }
+      .dm-modal-box {
+        width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+        background: #ffffff; border-radius: 18px; border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.32);
+        padding: 18px 20px 18px; display: flex; flex-direction: column; gap: 13px;
+      }
+      .dm-modal-hd {
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      }
+      .dm-modal-title { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.025em; }
+      .dm-modal-sub { font-size: 12px; color: var(--slate-500); margin-top: 3px; line-height: 1.45; }
+      .dm-scope-seg {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+        background: #f2f2f7; padding: 4px; border-radius: 11px;
+      }
+      .dm-scope-btn {
+        border: none; background: transparent; color: var(--slate-600);
+        height: 33px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 700;
+        font-family: inherit; cursor: pointer; transition: all 0.14s var(--ease); white-space: nowrap;
+      }
+      .dm-scope-btn:hover { color: var(--navy-950); }
+      .dm-scope-btn.active {
+        background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 7px -2px rgba(0, 0, 0, 0.14);
+      }
+      .dm-row-inline { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .dm-field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--slate-500); margin-bottom: 5px; }
+      .dm-field select, .dm-field input[type="date"] {
+        width: 100%; height: 38px; padding: 0 11px; border-radius: 10px;
+        border: 1px solid var(--border-strong); background: #fbfbfd;
+        font-size: 13px; font-weight: 700; color: var(--navy-950); font-family: inherit;
+      }
+      .dm-field select:focus, .dm-field input[type="date"]:focus {
+        outline: none; background: #ffffff; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.13);
+      }
+      .dm-flow-card {
+        display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 10px;
+        padding: 13px 14px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0;
+      }
+      .dm-arrow {
+        align-self: center; font-size: 18px; font-weight: 900; color: #0071e3; padding-top: 16px;
+      }
+      .dm-quick-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+      .dm-qchip {
+        border: 1px solid #cbd5e1; background: #ffffff; color: #334155;
+        height: 25px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+        font-family: inherit; cursor: pointer; transition: all 0.12s ease;
+      }
+      .dm-qchip:hover { border-color: #0071e3; color: #1d4ed8; background: #eff6ff; }
+      .dm-dow-hint { font-size: 11.5px; font-weight: 700; color: #1d4ed8; margin-top: 5px; }
+      .dm-preview-box {
+        padding: 11px 13px; border-radius: 12px; font-size: 12.2px; line-height: 1.55;
+        border: 1px solid #bfdbfe; background: #eff6ff; color: #1e3a8a;
+      }
+      .dm-preview-box.is-empty {
+        border-color: #fecaca; background: #fef2f2; color: #b91c1c;
+      }
+      .dm-preview-box.is-ok {
+        border-color: #a7f3d0; background: #ecfdf5; color: #065f46;
+      }
+      .dm-conflict-box {
+        display: none; padding: 11px 13px; border-radius: 12px;
+        border: 1px solid #fde68a; background: #fffbeb; color: #92400e;
+        font-size: 12px; line-height: 1.5;
+      }
+      .dm-conflict-box.show { display: flex; flex-direction: column; gap: 7px; }
+      .dm-radio-opt {
+        display: flex; align-items: flex-start; gap: 7px; cursor: pointer;
+        padding: 7px 9px; border-radius: 9px; background: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(217, 119, 6, 0.24); font-size: 11.8px; color: #78350f;
+      }
+      .dm-radio-opt input { margin-top: 2px; accent-color: #d97706; flex-shrink: 0; }
+      .dm-modal-ft {
+        display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-top: 2px;
+      }
+      @media screen and (max-width: 600px) {
+        .dm-flow-card { grid-template-columns: 1fr; }
+        .dm-arrow { padding-top: 0; text-align: center; transform: rotate(90deg); }
+        .dm-row-inline { grid-template-columns: 1fr; }
+      }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209050510">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209064728">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1164,6 +1282,10 @@
                 <button type="button" id="bdModeWeek" class="bd-seg-btn" data-bd-act="set-range" data-val="week">최근 7일</button>
               </div>
 
+              <button type="button" class="bd-btn" data-bd-act="open-date-move" title="잘못 입력한 출석 날짜를 다른 날짜로 일괄 이동">
+                <span>📅 날짜 변경</span>
+              </button>
+
               <button type="button" class="bd-btn" data-bd-act="open-absent-sms" title="결석 · 보강 대상 학생 전용 학부모 문자(ERP ID · 앱 주소 · 영상 링크 포함) 확인 및 복사">
                 <svg class="bd-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <span>결석자 문자</span>
@@ -1253,6 +1375,7 @@
         <div class="toolbar">
           <select id="selClass" onchange="onClassOrDateChange()" title="반 선택"></select>
           <input type="date" id="inpDate" onchange="onClassOrDateChange()" title="수업 날짜">
+          <button type="button" id="btnMoveAttDate" class="btn-date-move" onclick="openDateMoveModal_()" title="잘못 기록한 출석 날짜를 올바른 날짜로 한 번에 이동합니다 (출결·수업진도·보강영상·교안 함께 이동)">📅 날짜 변경</button>
           <button type="button" class="btn-soft" onclick="markAllStatus('출석')">✓ 전원 출석</button>
           <button type="button" class="btn-top" onclick="markAllStatus('')">초기화</button>
           <span class="autosave-pill is-saved" id="autoSaveBadge" onclick="onAutoSaveBadgeClick()" title="출결 클릭 · 영상 입력 시 저장 버튼 없이 자동 저장됩니다">
@@ -1333,7 +1456,7 @@
       <div class="card" id="panelMatrix" style="display:none;">
         <div class="toolbar">
           <select id="selMatClass" onchange="renderMatrixTable()"></select>
-          <span style="font-size:12px; font-weight:500; color:var(--slate-500);">범례: 출(출석) · 지(지각) · 조(조퇴) · 결(결석) · 영(영상보강) · 완(보강완료)</span>
+          <span style="font-size:12px; font-weight:500; color:var(--slate-500);">범례: 출(출석) · 지(지각) · 조(조퇴) · 결(결석) · 영(영상보강) · 완(보강완료) · <strong style="color:#1d4ed8;">표 상단 날짜 클릭 시 날짜 변경 가능</strong></span>
         </div>
         <div class="mat-kpi-row" id="matrixKpiRow"></div>
         <div class="table-scroll" id="matrixTableWrap"></div>
@@ -1376,6 +1499,74 @@
             <button type="button" id="attSmsCopyAllBtn" class="btn-top" style="display:none; height:32px; padding:0 11px; font-size:12px; color:#1d4ed8; border-color:#93c5fd; background:#eff6ff;" onclick="copyAllAttSmsQueue_()">전체 복사</button>
             <button type="button" class="btn-soft" style="height:32px; padding:0 14px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="copyAttSmsTextarea_()">문자 복사</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 잘못 입력한 출석 날짜 수정(이동) 모달 -->
+    <div class="dm-modal-bg" id="attDateMoveModal" onclick="if(event.target===this) closeDateMoveModal_()">
+      <div class="dm-modal-box">
+        <div class="dm-modal-hd">
+          <div>
+            <h3 class="dm-modal-title">📅 출석 날짜 수정 (잘못 입력한 날짜 이동)</h3>
+            <div class="dm-modal-sub">출결 기록과 당일 수업 진도 · 보강 영상 · 업로드 교안을 올바른 날짜로 한 번에 옮깁니다.</div>
+          </div>
+          <button type="button" class="btn-top" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="closeDateMoveModal_()">닫기</button>
+        </div>
+
+        <div class="dm-scope-seg" role="tablist" aria-label="날짜 변경 범위">
+          <button type="button" id="dmScopeClass" class="dm-scope-btn active" onclick="setDateMoveScope_('class')">이 반 전체 (권장)</button>
+          <button type="button" id="dmScopeAll" class="dm-scope-btn" onclick="setDateMoveScope_('all_classes')">그 날짜 전체 반</button>
+          <button type="button" id="dmScopeStudent" class="dm-scope-btn" onclick="setDateMoveScope_('student')">특정 학생 1명만</button>
+        </div>
+
+        <div class="dm-row-inline" id="dmTargetSelectorsRow">
+          <div class="dm-field" id="dmClassField">
+            <label for="dmClassSel">대상 반/과목</label>
+            <select id="dmClassSel" onchange="onDateMoveClassChange_()"></select>
+          </div>
+          <div class="dm-field" id="dmStudentField" style="display:none;">
+            <label for="dmStudentSel">대상 학생</label>
+            <select id="dmStudentSel" onchange="renderDateMovePreview_()"></select>
+          </div>
+        </div>
+
+        <div class="dm-flow-card">
+          <div class="dm-field">
+            <label for="dmFromDateSel">잘못 기록된 날짜 (기존)</label>
+            <select id="dmFromDateSel" onchange="onDateMoveFromDateChange_()"></select>
+            <div class="dm-dow-hint" id="dmFromHint"></div>
+          </div>
+          <div class="dm-arrow" aria-hidden="true">➔</div>
+          <div class="dm-field">
+            <label for="dmToDateInp">올바른 날짜 (변경 후)</label>
+            <input type="date" id="dmToDateInp" onchange="renderDateMovePreview_()">
+            <div class="dm-quick-row">
+              <button type="button" class="dm-qchip" onclick="shiftDateMoveTo_(-1)">-1일 (전날)</button>
+              <button type="button" class="dm-qchip" onclick="shiftDateMoveTo_(1)">+1일 (다음날)</button>
+              <button type="button" class="dm-qchip" onclick="setDateMoveToToday_()">오늘</button>
+            </div>
+            <div class="dm-dow-hint" id="dmToHint"></div>
+          </div>
+        </div>
+
+        <div class="dm-preview-box" id="dmPreviewBox">변경할 날짜를 선택해 주세요.</div>
+
+        <div class="dm-conflict-box" id="dmConflictBox">
+          <div id="dmConflictMsg" style="font-weight:800;"></div>
+          <label class="dm-radio-opt">
+            <input type="radio" name="dmConflictMode" value="merge_prefer_source" checked onchange="renderDateMovePreview_()">
+            <span><strong>이동한 기록 우선 병합 (권장)</strong> — 겹치는 학생은 옮겨온 기록으로 갱신하고, 안 겹치는 기록·보강영상·교안은 모두 보존합니다.</span>
+          </label>
+          <label class="dm-radio-opt">
+            <input type="radio" name="dmConflictMode" value="merge_keep_target" onchange="renderDateMovePreview_()">
+            <span><strong>새 날짜 기존 기록 유지 병합</strong> — 새 날짜에 이미 체크된 학생은 그대로 두고, 비어 있는 학생만 채웁니다.</span>
+          </label>
+        </div>
+
+        <div class="dm-modal-ft">
+          <button type="button" class="btn-top" style="height:36px; padding:0 14px;" onclick="closeDateMoveModal_()">취소</button>
+          <button type="button" id="dmSubmitBtn" class="btn-soft" style="height:36px; padding:0 18px;" onclick="submitDateMove_()">📅 날짜 변경 적용</button>
         </div>
       </div>
     </div>
@@ -2279,6 +2470,7 @@
           });
         });
         renderDailyTable_();
+        updateDateMoveBtnState_();
       }
 
       function setStudentStatus(idx, stVal) {
@@ -2500,6 +2692,7 @@
         updateHeaderStats_();
         renderParentPreAbsBanner_();
         renderRecentDateChips_(activeClassName || snap.className, activeDateStr || snap.date);
+        updateDateMoveBtnState_();
         if (currentSubTab === "board") renderAttendanceBoard_();
       }
 
@@ -3138,8 +3331,11 @@
             videoUrls: mergedUrls, hasVideo: mergedCnt > 0, hasHandout: hoCnt > 0
           });
 
+          const safeClsAbs = String(r.className || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+          const safeDtAbs = String(r.date || "").replace(/'/g, "\\'");
+          const safeErpAbs = String(r.erp || "").replace(/'/g, "\\'");
           html += "<tr>" +
-            "<td style=\"font-weight:600;\">" + escHtml_(r.date) + "</td>" +
+            "<td><button type=\"button\" class=\"abs-date-btn\" onclick=\"openDateMoveModal_({className:'" + safeClsAbs + "',fromDate:'" + safeDtAbs + "',erp:'" + safeErpAbs + "'})\" title=\"클릭하여 " + escHtml_(r.date) + " 출석 날짜 수정\">" + escHtml_(r.date) + " <span>✎</span></button></td>" +
             "<td style=\"font-weight:600;\">" + escHtml_(r.className) + "</td>" +
             "<td><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\">📱 사전신청</span>" : "") + " <span style=\"color:var(--slate-400); font-size:11px;\">" + escHtml_(r.erp) + "</span></td>" +
             "<td><span class=\"status-pill sp-" + escHtml_(r.status) + "\">" + escHtml_(r.status) + "</span></td>" +
@@ -3193,8 +3389,12 @@
         }
 
         const shortLabel = { "출석": "출", "지각": "지", "조퇴": "조", "결석": "결", "영상보강": "영", "보강완료": "완" };
+        const safeMatCls = String(clsName || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         let html = "<table><thead><tr><th class=\"sticky-col\">학생</th><th>출석률</th><th>결석·보강</th>";
-        dates.forEach(function(d) { html += "<th>" + escHtml_(d.slice(5)) + "</th>"; });
+        dates.forEach(function(d) {
+          const safeDt = String(d || "").replace(/'/g, "\\'");
+          html += "<th><button type=\"button\" class=\"mat-date-edit-btn\" onclick=\"openDateMoveModal_({className:'" + safeMatCls + "',fromDate:'" + safeDt + "'})\" title=\"클릭하여 " + escHtml_(d) + " 출결·영상 날짜 변경\">" + escHtml_(d.slice(5)) + "<span class=\"mat-edit-ico\">✎</span></button></th>";
+        });
         html += "</tr></thead><tbody>";
 
         students.forEach(function(st) {
@@ -4179,6 +4379,13 @@
             boardState.rangeMode = btn.getAttribute("data-val") === "week" ? "week" : "day";
             boardState.page = 0;
             renderAttendanceBoard_();
+          } else if (act === "open-date-move") {
+            if (boardState.wallboard) setBoardWallboard_(false);
+            openDateMoveModal_({
+              className: boardState.selectedClass || "",
+              fromDate: boardState.date || todayDateStr,
+              scope: boardState.selectedClass ? "class" : "all_classes"
+            });
           } else if (act === "open-absent-sms") {
             openBoardAbsentSmsQueue_();
           } else if (act === "copy-summary") {
@@ -4258,12 +4465,383 @@
         }
 
         document.addEventListener("keydown", function(ev) {
-          if (ev.key === "Escape" && boardState.wallboard) {
-            ev.preventDefault();
-            setBoardWallboard_(false);
+          if (ev.key === "Escape") {
+            const dm = document.getElementById("attDateMoveModal");
+            if (dm && dm.classList.contains("open")) {
+              ev.preventDefault();
+              closeDateMoveModal_();
+              return;
+            }
+            if (boardState.wallboard) {
+              ev.preventDefault();
+              setBoardWallboard_(false);
+            }
           }
         });
       })();
+
+      // =========================================================================
+      // ★ 잘못 입력한 출석 날짜 수정(이동) 모달 클라이언트 컨트롤러
+      // =========================================================================
+      const dateMoveState_ = {
+        scope: "class",       // "class" | "all_classes" | "student"
+        className: "",
+        fromDate: "",
+        preferredErp: "",
+        submitting: false
+      };
+
+      function updateDateMoveBtnState_() {
+        const btn = document.getElementById("btnMoveAttDate");
+        if (!btn) return;
+        const clsName = activeClassName || (document.getElementById("selClass") && document.getElementById("selClass").value) || "";
+        const dateStr = activeDateStr || (document.getElementById("inpDate") && document.getElementById("inpDate").value) || "";
+        const cKey = normKey_(clsName);
+        const attCnt = allAttendance.filter(function(r) { return r.date === dateStr && normKey_(r.className) === cKey; }).length;
+        const vidCnt = allVideos.filter(function(v) { return v.date === dateStr && normKey_(v.className) === cKey; }).length;
+        const hasRec = (attCnt + vidCnt) > 0;
+        btn.classList.toggle("has-records", hasRec);
+        btn.textContent = hasRec ? ("📅 날짜 변경 (" + (attCnt > 0 ? (attCnt + "명") : "영상") + ")") : "📅 날짜 변경";
+      }
+
+      function collectRecordedDatesForDateMove_(scope, clsName) {
+        const cKey = normKey_(clsName);
+        const map = {};
+        allAttendance.forEach(function(r) {
+          if (!r || !r.date) return;
+          if (scope !== "all_classes" && normKey_(r.className) !== cKey) return;
+          if (!map[r.date]) map[r.date] = { date: r.date, attCnt: 0, vidCnt: 0, classes: {} };
+          map[r.date].attCnt++;
+          if (r.className) map[r.date].classes[r.className] = true;
+        });
+        if (scope !== "student") {
+          allVideos.forEach(function(v) {
+            if (!v || !v.date) return;
+            if (scope !== "all_classes" && normKey_(v.className) !== cKey) return;
+            if (!map[v.date]) map[v.date] = { date: v.date, attCnt: 0, vidCnt: 0, classes: {} };
+            map[v.date].vidCnt++;
+            if (v.className) map[v.date].classes[v.className] = true;
+          });
+        }
+        return Object.keys(map).sort().reverse().map(function(k) {
+          const it = map[k];
+          it.classList = Object.keys(it.classes);
+          return it;
+        });
+      }
+
+      function openDateMoveModal_(opts) {
+        if (hasUnsavedChanges) flushDirtyNow_();
+        if (saveInFlight || saveQueue.length > 0) {
+          showBoardToast_("방금 체크한 출결을 저장 중입니다. 1초 후 다시 눌러 주세요.");
+          return;
+        }
+        const o = opts || {};
+        const fallbackCls = o.className || activeClassName || (document.getElementById("selClass") && document.getElementById("selClass").value) || (attClasses[0] && attClasses[0].className) || "";
+        dateMoveState_.className = fallbackCls;
+        dateMoveState_.fromDate = o.fromDate || activeDateStr || (document.getElementById("inpDate") && document.getElementById("inpDate").value) || todayDateStr;
+        dateMoveState_.preferredErp = o.erp || "";
+        dateMoveState_.scope = (o.scope === "all_classes" || o.scope === "student") ? o.scope : "class";
+        dateMoveState_.submitting = false;
+
+        const clsSel = document.getElementById("dmClassSel");
+        if (clsSel) {
+          clsSel.innerHTML = attClasses.map(function(c) {
+            return "<option value=\"" + escHtml_(c.className) + "\">" + escHtml_(c.className) + " (" + (c.students ? c.students.length : 0) + "명)</option>";
+          }).join("");
+          if (fallbackCls && attClasses.some(function(c) { return c.className === fallbackCls; })) {
+            clsSel.value = fallbackCls;
+          } else if (attClasses.length > 0) {
+            clsSel.value = attClasses[0].className;
+            dateMoveState_.className = attClasses[0].className;
+          }
+        }
+
+        const preferRadio = document.querySelector("input[name='dmConflictMode'][value='merge_prefer_source']");
+        if (preferRadio) preferRadio.checked = true;
+
+        setDateMoveScope_(dateMoveState_.scope, true);
+        const modal = document.getElementById("attDateMoveModal");
+        if (modal) modal.classList.add("open");
+      }
+
+      function closeDateMoveModal_() {
+        if (dateMoveState_.submitting) return;
+        const modal = document.getElementById("attDateMoveModal");
+        if (modal) modal.classList.remove("open");
+      }
+
+      function setDateMoveScope_(scope, isInit) {
+        dateMoveState_.scope = (scope === "all_classes" || scope === "student") ? scope : "class";
+        const bCls = document.getElementById("dmScopeClass");
+        const bAll = document.getElementById("dmScopeAll");
+        const bStu = document.getElementById("dmScopeStudent");
+        if (bCls) bCls.classList.toggle("active", dateMoveState_.scope === "class");
+        if (bAll) bAll.classList.toggle("active", dateMoveState_.scope === "all_classes");
+        if (bStu) bStu.classList.toggle("active", dateMoveState_.scope === "student");
+
+        const rowEl = document.getElementById("dmTargetSelectorsRow");
+        const clsField = document.getElementById("dmClassField");
+        const stuField = document.getElementById("dmStudentField");
+        if (rowEl) rowEl.style.display = (dateMoveState_.scope === "all_classes") ? "none" : "grid";
+        if (clsField) clsField.style.display = (dateMoveState_.scope === "all_classes") ? "none" : "block";
+        if (stuField) stuField.style.display = (dateMoveState_.scope === "student") ? "block" : "none";
+        if (rowEl && dateMoveState_.scope === "class") rowEl.style.gridTemplateColumns = "1fr";
+        if (rowEl && dateMoveState_.scope === "student") rowEl.style.gridTemplateColumns = "1fr 1fr";
+
+        populateDateMoveFromDates_(isInit);
+      }
+
+      function onDateMoveClassChange_() {
+        const clsSel = document.getElementById("dmClassSel");
+        dateMoveState_.className = clsSel ? clsSel.value : "";
+        populateDateMoveFromDates_(false);
+      }
+
+      function populateDateMoveFromDates_(preferInitialFrom) {
+        const fromSel = document.getElementById("dmFromDateSel");
+        if (!fromSel) return;
+        const prevVal = preferInitialFrom ? dateMoveState_.fromDate : (fromSel.value || dateMoveState_.fromDate);
+        const list = collectRecordedDatesForDateMove_(dateMoveState_.scope, dateMoveState_.className);
+
+        if (!list.length) {
+          fromSel.innerHTML = "<option value=\"\">기록된 날짜 없음</option>";
+          dateMoveState_.fromDate = "";
+          populateDateMoveStudents_();
+          renderDateMovePreview_();
+          return;
+        }
+
+        fromSel.innerHTML = list.map(function(it) {
+          const dtObj = (function(s) {
+            const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+          })(it.date);
+          const dow = (dtObj && !isNaN(dtObj.getTime())) ? ["일","월","화","수","목","금","토"][dtObj.getDay()] : "";
+          const extra = dateMoveState_.scope === "all_classes"
+            ? (it.classList.length + "반·" + it.attCnt + "명")
+            : (it.attCnt + "명" + (it.vidCnt > 0 ? "·영상" : ""));
+          return "<option value=\"" + escHtml_(it.date) + "\">" + escHtml_(it.date + (dow ? ("(" + dow + ")") : "") + " · " + extra) + "</option>";
+        }).join("");
+
+        const hasPrev = prevVal && list.some(function(it) { return it.date === prevVal; });
+        fromSel.value = hasPrev ? prevVal : list[0].date;
+        dateMoveState_.fromDate = fromSel.value;
+
+        const toInp = document.getElementById("dmToDateInp");
+        if (toInp && (!toInp.value || toInp.value === dateMoveState_.fromDate || preferInitialFrom)) {
+          toInp.value = shiftIsoDate_(dateMoveState_.fromDate, 1);
+        }
+        populateDateMoveStudents_();
+        renderDateMovePreview_();
+      }
+
+      function onDateMoveFromDateChange_() {
+        const fromSel = document.getElementById("dmFromDateSel");
+        dateMoveState_.fromDate = fromSel ? fromSel.value : "";
+        const toInp = document.getElementById("dmToDateInp");
+        if (toInp && dateMoveState_.fromDate && (!toInp.value || toInp.value === dateMoveState_.fromDate)) {
+          toInp.value = shiftIsoDate_(dateMoveState_.fromDate, 1);
+        }
+        populateDateMoveStudents_();
+        renderDateMovePreview_();
+      }
+
+      function populateDateMoveStudents_() {
+        const stuSel = document.getElementById("dmStudentSel");
+        if (!stuSel) return;
+        const cKey = normKey_(dateMoveState_.className);
+        const fromDt = dateMoveState_.fromDate;
+        const rows = allAttendance.filter(function(r) {
+          return r.date === fromDt && normKey_(r.className) === cKey;
+        }).sort(function(a, b) {
+          return String(a.name || "").localeCompare(String(b.name || ""), "ko");
+        });
+        if (!rows.length) {
+          stuSel.innerHTML = "<option value=\"\">해당 날짜 출결 학생 없음</option>";
+          return;
+        }
+        const prevErp = dateMoveState_.preferredErp || stuSel.value;
+        stuSel.innerHTML = rows.map(function(r) {
+          return "<option value=\"" + escHtml_(r.erp) + "\">" + escHtml_(r.name + " (" + r.status + ")") + "</option>";
+        }).join("");
+        if (prevErp && rows.some(function(r) { return r.erp === prevErp; })) {
+          stuSel.value = prevErp;
+        }
+      }
+
+      function shiftDateMoveTo_(deltaDays) {
+        const fromDt = dateMoveState_.fromDate || (document.getElementById("dmFromDateSel") && document.getElementById("dmFromDateSel").value) || todayDateStr;
+        const toInp = document.getElementById("dmToDateInp");
+        if (!toInp || !fromDt) return;
+        toInp.value = shiftIsoDate_(fromDt, deltaDays);
+        renderDateMovePreview_();
+      }
+
+      function setDateMoveToToday_() {
+        const toInp = document.getElementById("dmToDateInp");
+        if (!toInp) return;
+        toInp.value = todayDateStr || new Date().toISOString().slice(0, 10);
+        renderDateMovePreview_();
+      }
+
+      function renderDateMovePreview_() {
+        const fromDt = (document.getElementById("dmFromDateSel") && document.getElementById("dmFromDateSel").value) || "";
+        const toDt = (document.getElementById("dmToDateInp") && document.getElementById("dmToDateInp").value) || "";
+        const fromHint = document.getElementById("dmFromHint");
+        const toHint = document.getElementById("dmToHint");
+        const box = document.getElementById("dmPreviewBox");
+        const confBox = document.getElementById("dmConflictBox");
+        const confMsg = document.getElementById("dmConflictMsg");
+        const submitBtn = document.getElementById("dmSubmitBtn");
+
+        if (fromHint) fromHint.textContent = fromDt ? ("기존: " + formatKoreanDateLabel_(fromDt)) : "";
+        if (toHint) toHint.textContent = toDt ? ("변경 후: " + formatKoreanDateLabel_(toDt)) : "";
+
+        if (!fromDt) {
+          if (box) { box.className = "dm-preview-box is-empty"; box.textContent = "선택한 조건에 저장된 출결·영상 기록이 없습니다."; }
+          if (confBox) confBox.classList.remove("show");
+          if (submitBtn) submitBtn.disabled = true;
+          return;
+        }
+        if (!toDt || fromDt === toDt) {
+          if (box) { box.className = "dm-preview-box is-empty"; box.textContent = "기존 날짜(" + fromDt + ")와 다른 올바른 새 날짜를 선택해 주세요."; }
+          if (confBox) confBox.classList.remove("show");
+          if (submitBtn) submitBtn.disabled = true;
+          return;
+        }
+
+        const scope = dateMoveState_.scope;
+        const clsName = dateMoveState_.className;
+        const cKey = normKey_(clsName);
+        const stuErp = (document.getElementById("dmStudentSel") && document.getElementById("dmStudentSel").value) || "";
+
+        const srcAtt = allAttendance.filter(function(r) {
+          if (r.date !== fromDt) return false;
+          if (scope !== "all_classes" && normKey_(r.className) !== cKey) return false;
+          if (scope === "student" && r.erp !== stuErp) return false;
+          return true;
+        });
+        const srcVid = (scope === "student") ? [] : allVideos.filter(function(v) {
+          if (v.date !== fromDt) return false;
+          if (scope !== "all_classes" && normKey_(v.className) !== cKey) return false;
+          return true;
+        });
+
+        if (srcAtt.length === 0 && srcVid.length === 0) {
+          if (box) { box.className = "dm-preview-box is-empty"; box.textContent = fromDt + "에 이동할 출결 또는 영상 기록이 없습니다."; }
+          if (confBox) confBox.classList.remove("show");
+          if (submitBtn) submitBtn.disabled = true;
+          return;
+        }
+
+        // 대상 날짜 충돌 체크
+        const dstAtt = allAttendance.filter(function(r) {
+          if (r.date !== toDt) return false;
+          if (scope !== "all_classes" && normKey_(r.className) !== cKey) return false;
+          if (scope === "student" && r.erp !== stuErp) return false;
+          return true;
+        });
+        const dstVid = (scope === "student") ? [] : allVideos.filter(function(v) {
+          if (v.date !== toDt) return false;
+          if (scope !== "all_classes" && normKey_(v.className) !== cKey) return false;
+          return true;
+        });
+
+        const srcClassSet = [...new Set(srcAtt.map(function(r) { return r.className; }).concat(srcVid.map(function(v) { return v.className; })))].filter(Boolean);
+        const scopeLabel = scope === "all_classes"
+          ? ("전체 " + srcClassSet.length + "개 반 (" + srcClassSet.join(", ") + ")")
+          : (scope === "student" ? (clsName + " · " + (srcAtt[0] ? srcAtt[0].name : stuErp)) : clsName);
+
+        const moveParts = [];
+        if (srcAtt.length > 0) moveParts.push("출결 " + srcAtt.length + "명");
+        if (srcVid.length > 0) moveParts.push("수업 진도 · 보강영상/교안 " + srcVid.length + "건");
+
+        const hasConflict = (dstAtt.length > 0 || dstVid.length > 0);
+        if (box) {
+          box.className = hasConflict ? "dm-preview-box" : "dm-preview-box is-ok";
+          box.innerHTML =
+            "<strong>" + escHtml_(formatKoreanDateLabel_(fromDt)) + " ➔ " + escHtml_(formatKoreanDateLabel_(toDt)) + "</strong><br>" +
+            "대상: <strong>" + escHtml_(scopeLabel) + "</strong> · " + escHtml_(moveParts.join(" + ")) +
+            (hasConflict ? "" : "<br><span style=\"font-size:11.5px;\">✅ 새 날짜에 기존 기록이 없어 안전하게 그대로 이동됩니다. (보강영상 2주 시청기한도 새 날짜 기준으로 자동 재계산됩니다.)</span>");
+        }
+
+        if (confBox && confMsg) {
+          if (hasConflict) {
+            const cParts = [];
+            if (dstAtt.length > 0) cParts.push("출결 " + dstAtt.length + "명");
+            if (dstVid.length > 0) cParts.push("영상·진도 " + dstVid.length + "건");
+            confMsg.textContent = "⚠️ " + formatKoreanDateLabel_(toDt) + "에 이미 " + cParts.join(" · ") + " 기록이 있습니다. 병합 방식을 선택해 주세요.";
+            confBox.classList.add("show");
+          } else {
+            confBox.classList.remove("show");
+          }
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "📅 " + fromDt.slice(5) + " → " + toDt.slice(5) + " 날짜 변경 적용";
+        }
+      }
+
+      function submitDateMove_() {
+        if (dateMoveState_.submitting) return;
+        const fromDt = (document.getElementById("dmFromDateSel") && document.getElementById("dmFromDateSel").value) || "";
+        const toDt = (document.getElementById("dmToDateInp") && document.getElementById("dmToDateInp").value) || "";
+        if (!fromDt || !toDt || fromDt === toDt) return;
+
+        const scope = dateMoveState_.scope;
+        const clsName = dateMoveState_.className;
+        const stuErp = (scope === "student" && document.getElementById("dmStudentSel")) ? document.getElementById("dmStudentSel").value : "";
+        const checkedRadio = document.querySelector("input[name='dmConflictMode']:checked");
+        const conflictMode = checkedRadio ? checkedRadio.value : "merge_prefer_source";
+
+        const submitBtn = document.getElementById("dmSubmitBtn");
+        dateMoveState_.submitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "구글 시트 반영 중...";
+        }
+        showHud(fromDt + " → " + toDt + " 출석 날짜를 변경하는 중입니다...");
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            dateMoveState_.submitting = false;
+            if (!res || !res.success) {
+              hideHud(false);
+              if (res && res.authError) { closeDateMoveModal_(); doTeacherLogout(); return; }
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "📅 날짜 변경 적용"; }
+              alert((res && res.msg) || "출석 날짜 변경에 실패했습니다.");
+              return;
+            }
+            closeDateMoveModal_();
+            // 즉시 새 날짜로 시점 이동 후 구글 시트 최신 데이터 재동기화
+            const inpDate = document.getElementById("inpDate");
+            if (inpDate) inpDate.value = toDt;
+            if (scope !== "all_classes" && clsName) {
+              const selCls = document.getElementById("selClass");
+              if (selCls && attClasses.some(function(c) { return c.className === clsName; })) selCls.value = clsName;
+            }
+            boardState.date = toDt;
+            const bdInp = document.getElementById("bdDateInput");
+            if (bdInp) bdInp.value = toDt;
+            showBoardToast_("✅ " + (res.msg || (fromDt + " → " + toDt + " 날짜가 변경되었습니다.")));
+            loadAttendanceData(true);
+          })
+          .withFailureHandler(function(err) {
+            dateMoveState_.submitting = false;
+            hideHud(false);
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "📅 날짜 변경 적용"; }
+            alert("출석 날짜 변경 통신 오류: " + (err && err.message ? err.message : String(err)));
+          })
+          .moveScienceAttendanceDate(teacherPwSession, {
+            fromDate: fromDt,
+            toDate: toDt,
+            scope: scope,
+            className: clsName,
+            erp: stuErp,
+            conflictMode: conflictMode
+          }, teacherNameSession);
+      }
     </script>
     <!-- =========================================================================
      임초롱Tr. 물리 · Apple.co.kr 통합 디자인 최적화 + AI 팀채팅 (Antigravity 실시간 연동)
