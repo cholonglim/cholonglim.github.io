@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209134649"></script>
+    <script src="/sci-edge-shim.js?v=20261209135836"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -132,6 +132,17 @@
       }
       .vtab-btn:hover { border-color: #93c5fd; color: var(--accent-dark); background: #eff6ff; }
       .vtab-btn.active { background: var(--accent-soft); border-color: #93c5fd; color: var(--accent-dark); box-shadow: 0 1px 3px rgba(37, 99, 235, 0.12); }
+      .vtab-btn.vtab-upload {
+        border-color: #fcd34d; background: #fffbeb; color: #b45309;
+      }
+      .vtab-btn.vtab-upload:hover {
+        border-color: #f59e0b; background: #fef3c7; color: #92400e;
+      }
+      .vtab-btn.vtab-upload.active {
+        background: linear-gradient(135deg, #f59e0b, #ea580c);
+        border-color: #d97706; color: #ffffff;
+        box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+      }
       .vtab-cnt {
         font-size: 10.6px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
         background: rgba(15, 23, 42, 0.08); color: #334155;
@@ -235,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209134649">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209135836">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -299,9 +310,10 @@
         <div class="sub-tabs-row">
           <div class="view-tabs">
             <button type="button" class="vtab-btn active" id="tabAuthor" onclick="switchBankStudioTab('author')">📝 1. 탐구형 시험지 만들기</button>
-            <button type="button" class="vtab-btn" id="tabWtAuto" onclick="switchBankStudioTab('wtauto')">🐱 2. AI 변형 WT 만들기</button>
-            <button type="button" class="vtab-btn" id="tabPapers" onclick="switchBankStudioTab('papers')">📁 3. 만든 시험지 보관함 <span class="vtab-cnt" id="tabPapersCntBadge">0</span></button>
-            <button type="button" class="vtab-btn" id="tabLibrary" onclick="switchBankStudioTab('library')">📚 4. 문제은행 · 교재 관리</button>
+            <button type="button" class="vtab-btn" id="tabWtAuto" onclick="switchBankStudioTab('wtauto')">🐱 2. 문제은행 ➔ AI 변형 WT</button>
+            <button type="button" class="vtab-btn vtab-upload" id="tabWtUpload" onclick="switchBankStudioTab('wtupload')" title="만들어 둔 시험지(PDF · 한글 .hwpx · 스캔)를 올려 CMS WT 양식으로 맞춤 AI 변형합니다">📤 3. PDF·HWPX 시험지 올려서 변형</button>
+            <button type="button" class="vtab-btn" id="tabPapers" onclick="switchBankStudioTab('papers')">📁 4. 만든 시험지 보관함 <span class="vtab-cnt" id="tabPapersCntBadge">0</span></button>
+            <button type="button" class="vtab-btn" id="tabLibrary" onclick="switchBankStudioTab('library')">📚 5. 문제은행 · 교재 관리</button>
           </div>
           <span id="tbHeaderMeta" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
         </div>
@@ -3830,6 +3842,13 @@
     background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px;
     padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
   }
+  .wt-box.is-upload-mode {
+    border-color: #f59e0b; box-shadow: 0 2px 10px rgba(245, 158, 11, 0.12);
+  }
+  .wt-box.is-upload-mode > * { order: 4; }
+  .wt-box.is-upload-mode .wt-box-head { order: 1; }
+  .wt-box.is-upload-mode #wtUploadModePane { order: 2; }
+  .wt-box.is-upload-mode .wt-level-banner { order: 3; }
   .wt-box-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;
@@ -4399,12 +4418,12 @@
   <div class="wt-hero">
     <div>
       <h2 class="wt-hero-title">
-        🐱 문제은행 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오
+        <span id="wtHeroTitleText">🐱 문제은행 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오</span>
         <span class="wt-cat-badge">🐾 HWP 원본 CMS 로고 + 아인슈타인 고양이 채점표</span>
         <span class="tb-ebs-badge hi" id="wtBankEbsStatBadge">📊 문제은행 연동 준비 중...</span>
       </h2>
-      <div class="wt-hero-sub">
-        <strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 등록 시중교재</strong>까지 문제은행의 단원·세부유형에 맞춰 문제를 자동 선택(또는 직접 고르기)하고,
+      <div class="wt-hero-sub" id="wtHeroSubText">
+        <strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 일반물리 OpenStax · 등록 시중교재</strong>까지 문제은행의 단원·세부유형에 맞춰 문제를 자동 선택(또는 직접 고르기)하고,
         <strong>Gemini AI 브릿지</strong>로 자동 변형해 <strong>HWP 원본 CMS 로고 + 아인슈타인 고양이(E=mc²) 채점표</strong> 시험지(A4 PDF · 네이티브 <code>.hwpx</code>)로 즉시 완성합니다.
       </div>
     </div>
@@ -4412,7 +4431,7 @@
       <button type="button" class="tb-bridge-pill" id="wtBridgePill" onclick="wtAutoPingBridge_()">
         <span class="b-dot"></span><span id="wtBridgeTxt">브릿지 확인</span>
       </button>
-      <button type="button" class="wt-btn wt-btn-cat" onclick="wtAutoOpenUploadExamMode_()" title="갖고 계신 PDF·HWPX 시험지 파일을 올리면 문항을 추출해 CMS WT 양식으로 맞춤 AI 변형합니다">📤 PDF·HWPX 시험지 올려서 변형</button>
+      <button type="button" class="wt-btn wt-btn-cat" id="wtHeroUploadBtn" onclick="wtAutoOpenUploadExamMode_()" title="갖고 계신 PDF·HWPX 시험지 파일을 올리면 문항을 추출해 CMS WT 양식으로 맞춤 AI 변형합니다">📤 PDF·HWPX 시험지 올려서 변형</button>
       <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoLoadPresetWeek2_()">✨ STEP물리 2주차 완성본 (힘과 평형 🐱)</button>
     </div>
   </div>
@@ -4420,9 +4439,9 @@
   <!-- 2단 설정 + 자동 선별 패널 -->
   <div class="wt-grid-top">
     <!-- 좌측: 유형별 선택 / 진도 선택 + 변형 옵션 -->
-    <div class="wt-box">
+    <div class="wt-box" id="wtLeftSetupBox">
       <div class="wt-box-head">
-        <div class="wt-box-title">① 문제은행 유형 · 조건 자동선택 설정</div>
+        <div class="wt-box-title" id="wtBox1Title">① 문제은행 유형 · 조건 자동선택 설정</div>
         <div class="wt-mode-seg">
           <button type="button" class="wt-mode-btn active" id="wtPickModeTypeBtn" onclick="wtAutoSetPickMode_('type')">🎯 유형별 자동선택</button>
           <button type="button" class="wt-mode-btn" id="wtPickModeCurrBtn" onclick="wtAutoSetPickMode_('curr')">📅 과정·주차 진도</button>
@@ -4698,11 +4717,11 @@
     <div class="wt-box">
       <div class="wt-box-head">
         <div class="wt-box-title">
-          ② 유형맞춤 자동 선별 원천 문항 <span id="wtPickedSummary" style="font-size:12px; color:#1d4ed8; font-weight:900;">(0문항)</span>
+          <span id="wtBox2TitleText">② 유형맞춤 자동 선별 원천 문항</span> <span id="wtPickedSummary" style="font-size:12px; color:#1d4ed8; font-weight:900;">(0문항)</span>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <span id="wtPoolInfoBadge" style="font-size:11px; font-weight:700; color:#64748b;">후보 풀 집계 중...</span>
-          <button type="button" class="wt-mini-btn" onclick="wtAutoShuffleSources_()">🔀 다른 문제 뽑기</button>
+          <button type="button" class="wt-mini-btn" id="wtShuffleBtn" onclick="wtAutoShuffleSources_()">🔀 다른 문제 뽑기</button>
         </div>
       </div>
       <div class="wt-src-list" id="wtPickedList">
@@ -6044,7 +6063,9 @@
     const listEl = document.getElementById("wtPickedList");
     if (!listEl) return;
     if (!wtState.picked.length) {
-      listEl.innerHTML = '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#64748b; font-size:12.2px;">선택한 출처·대단원·유형 조건에 맞는 문항이 없습니다. 난이도 또는 EBS 필터를 완화해 주세요.</div>';
+      listEl.innerHTML = wtState.pickMode === "upload"
+        ? '<div style="grid-column:1/-1; padding:34px 16px; text-align:center; color:#475569; font-size:12.4px; line-height:1.7;">📤 왼쪽 점선 영역에 <strong>만들어 둔 시험지(PDF · .hwpx · 스캔 이미지)</strong>를 끌어다 놓은 뒤<br><strong>[📤 올린 시험지 분석 · AI 변형 WT 생성]</strong> 버튼을 누르면 추출된 원 문항이 여기에 정리되고<br>아래에 CMS WT 맞춤 변형 시험지가 자동으로 완성됩니다.</div>'
+        : '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#64748b; font-size:12.2px;">선택한 출처·대단원·유형 조건에 맞는 문항이 없습니다. 난이도 또는 EBS 필터를 완화해 주세요.</div>';
       return;
     }
     listEl.innerHTML = wtState.picked.map(function(it, idx) {
@@ -6092,19 +6113,59 @@
     if (p1) p1.style.display = wtState.pickMode === "type" ? "flex" : "none";
     if (p2) p2.style.display = wtState.pickMode === "curr" ? "flex" : "none";
     if (p3) p3.style.display = wtState.pickMode === "upload" ? "flex" : "none";
-    if (wtState.pickMode !== "upload") {
+    const isUp = wtState.pickMode === "upload";
+    window.__wtCurrentPickMode_ = wtState.pickMode;
+    const leftBox = document.getElementById("wtLeftSetupBox");
+    if (leftBox) leftBox.classList.toggle("is-upload-mode", isUp);
+    const heroUpBtn = document.getElementById("wtHeroUploadBtn");
+    if (heroUpBtn) heroUpBtn.style.display = isUp ? "none" : "";
+    const heroTtl = document.getElementById("wtHeroTitleText");
+    if (heroTtl) {
+      heroTtl.textContent = isUp
+        ? "📤 기존 시험지(PDF · HWPX) 올려서 맞춤 AI 변형 스튜디오"
+        : "🐱 문제은행 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오";
+    }
+    const heroSub = document.getElementById("wtHeroSubText");
+    if (heroSub) {
+      heroSub.innerHTML = isUp
+        ? '갖고 계신 <strong>PDF · 한글(.hwpx) · 스캔 시험지</strong>를 끌어다 놓으면 문항·그림·배점을 자동 추출해 <strong>문제은행에도 저장</strong>하고, <strong>CMS WT 양식(CMS 로고 · 아인슈타인 고양이 · 단위 -1점 · 큰 O/X 괄호)</strong>에 맞춰 즉시 AI 변형 시험지로 완성합니다.'
+        : '<strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 일반물리 OpenStax · 등록 시중교재</strong>까지 문제은행의 단원·세부유형에 맞춰 문제를 자동 선택(또는 직접 고르기)하고, <strong>Gemini AI 브릿지</strong>로 자동 변형해 <strong>HWP 원본 CMS 로고 + 아인슈타인 고양이(E=mc²) 채점표</strong> 시험지(A4 PDF · 네이티브 <code>.hwpx</code>)로 즉시 완성합니다.';
+    }
+    const box1Ttl = document.getElementById("wtBox1Title");
+    if (box1Ttl) {
+      box1Ttl.textContent = isUp
+        ? "① 기존 시험지(PDF · HWPX) 올리기 · 변형 설정"
+        : "① 문제은행 유형 · 조건 자동선택 설정";
+    }
+    const box2Ttl = document.getElementById("wtBox2TitleText");
+    if (box2Ttl) {
+      box2Ttl.textContent = isUp
+        ? "② 올린 시험지 추출 문항 (변형 대기열)"
+        : "② 유형맞춤 자동 선별 원천 문항";
+    }
+    const shufBtn = document.getElementById("wtShuffleBtn");
+    if (shufBtn) shufBtn.style.display = isUp ? "none" : "";
+    if (typeof window.syncWtStudioTopTab_ === "function") {
+      window.syncWtStudioTopTab_(wtState.pickMode);
+    }
+    if (!isUp) {
       wtAutoPickSources_();
     } else {
       wtRenderUploadStagedUi_();
+      wtRenderPickedList_();
     }
   }
 
   function wtAutoOpenUploadExamMode_() {
-    wtAutoEnsureInit_();
-    wtAutoSetPickMode_("upload");
+    if (typeof switchBankStudioTab === "function") {
+      switchBankStudioTab("wtupload");
+    } else {
+      wtAutoEnsureInit_();
+      wtAutoSetPickMode_("upload");
+    }
     const pane = document.getElementById("wtUploadModePane");
     if (pane && typeof pane.scrollIntoView === "function") {
-      pane.scrollIntoView({ behavior: "smooth", block: "center" });
+      pane.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }
 
@@ -10134,7 +10195,7 @@
     </div>
     <div class="ep-hero-actions">
       <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('author'); if (typeof tbOpenNewExamModal === 'function') tbOpenNewExamModal();">📝 새 탐구형 시험지</button>
-      <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border-color:#d97706;" onclick="switchBankStudioTab('wtauto'); if (typeof wtAutoOpenUploadExamMode_ === 'function') wtAutoOpenUploadExamMode_();">📤 PDF·HWPX 올려서 변형</button>
+      <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border-color:#d97706;" onclick="switchBankStudioTab('wtupload')">📤 PDF·HWPX 올려서 변형</button>
       <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('wtauto')">🐱 새 AI 변형 WT</button>
       <button type="button" class="tb-btn tb-btn-primary" onclick="epLoadPapers_(true)">🔄 보관함 새로고침</button>
     </div>
@@ -15355,11 +15416,17 @@
       }
 
       function switchBankStudioTab(tab) {
-        activeBankStudioTab = (tab === "library") ? "library" : (tab === "wtauto" ? "wtauto" : (tab === "papers" ? "papers" : "author"));
+        activeBankStudioTab = (tab === "library") ? "library"
+          : (tab === "wtupload" ? "wtupload"
+          : (tab === "wtauto" ? "wtauto"
+          : (tab === "papers" ? "papers" : "author")));
+        const isWtPanel = (activeBankStudioTab === "wtauto" || activeBankStudioTab === "wtupload");
         document.getElementById("tabAuthor").classList.toggle("active", activeBankStudioTab === "author");
         document.getElementById("tabLibrary").classList.toggle("active", activeBankStudioTab === "library");
         const tabWt = document.getElementById("tabWtAuto");
         if (tabWt) tabWt.classList.toggle("active", activeBankStudioTab === "wtauto");
+        const tabUp = document.getElementById("tabWtUpload");
+        if (tabUp) tabUp.classList.toggle("active", activeBankStudioTab === "wtupload");
         const tabPapers = document.getElementById("tabPapers");
         if (tabPapers) tabPapers.classList.toggle("active", activeBankStudioTab === "papers");
         const pAuthor = document.getElementById("panelTestbank");
@@ -15368,19 +15435,32 @@
         const pPapers = document.getElementById("panelExamPapers");
         if (pAuthor) pAuthor.style.display = (activeBankStudioTab === "author") ? "block" : "none";
         if (pLib) pLib.style.display = (activeBankStudioTab === "library") ? "block" : "none";
-        if (pWt) pWt.style.display = (activeBankStudioTab === "wtauto") ? "block" : "none";
+        if (pWt) pWt.style.display = isWtPanel ? "block" : "none";
         if (pPapers) pPapers.style.display = (activeBankStudioTab === "papers") ? "block" : "none";
         if (activeBankStudioTab === "author" && typeof tbEnsureInit_ === "function") {
           tbEnsureInit_();
         } else if (activeBankStudioTab === "library") {
           tbRenderLibraryTab_();
-        } else if (activeBankStudioTab === "wtauto" && typeof wtAutoEnsureInit_ === "function") {
-          wtAutoEnsureInit_();
+        } else if (activeBankStudioTab === "wtupload") {
+          if (typeof wtAutoEnsureInit_ === "function") wtAutoEnsureInit_();
+          if (typeof wtAutoSetPickMode_ === "function") wtAutoSetPickMode_("upload");
+        } else if (activeBankStudioTab === "wtauto") {
+          if (typeof wtAutoEnsureInit_ === "function") wtAutoEnsureInit_();
+          if (typeof wtAutoSetPickMode_ === "function" && window.__wtCurrentPickMode_ === "upload") wtAutoSetPickMode_("type");
         } else if (activeBankStudioTab === "papers" && typeof epEnsureInit_ === "function") {
           epEnsureInit_();
         }
         tbUpdateHeaderMeta_();
       }
+
+      window.syncWtStudioTopTab_ = function(mode) {
+        if (activeBankStudioTab !== "wtauto" && activeBankStudioTab !== "wtupload") return;
+        activeBankStudioTab = (mode === "upload") ? "wtupload" : "wtauto";
+        const tabWt = document.getElementById("tabWtAuto");
+        if (tabWt) tabWt.classList.toggle("active", activeBankStudioTab === "wtauto");
+        const tabUp = document.getElementById("tabWtUpload");
+        if (tabUp) tabUp.classList.toggle("active", activeBankStudioTab === "wtupload");
+      };
 
       function tbUpdateHeaderMeta_() {
         const el = document.getElementById("tbHeaderMeta");
