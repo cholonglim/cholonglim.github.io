@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209124859"></script>
+    <script src="/sci-edge-shim.js?v=20261209125949"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -232,7 +232,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209124859">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209125949">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3714,6 +3714,7 @@
               <span class="b-dot"></span><span id="libBridgeTxt">브릿지 확인</span>
             </button>
             <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.4px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="tbStartFilteredBulkReview()" title="현재 필터된 미검수/교재 문항을 최대 4병렬로 초고속 일괄 AI 검수합니다">⚡ 일괄 AI 검수 (4병렬)</button>
+            <button type="button" class="tb-btn" style="height:36px; padding:0 12px; font-size:12.4px; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbSendLibFilteredToWtAuto_()" title="현재 선택한 교재·필터의 문항을 바로 AI 변형 WT 스튜디오로 넘겨 시험지를 만듭니다">✨ 필터 문항 → AI 변형 WT</button>
             <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.4px;" onclick="openTbAddMissingModal()" title="현재 교재에 누락된 문항을 AI 생성·이미지 붙여넣기(Ctrl+V)로 바로 보충 추가">➕ 빠진 문항 보충</button>
             <button type="button" class="tb-btn tb-btn-indigo" style="height:36px; padding:0 14px; font-size:12.8px;" onclick="openTbIngestModal()">📥 시중교재 PDF · HWPX 등록</button>
           </div>
@@ -4269,6 +4270,26 @@
   }
   .wt-remix-quick-chip:hover { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
 
+  /* PDF · HWPX 외부 시험지 업로드 변형 패널 */
+  .wt-upload-dropzone {
+    border: 2px dashed #f59e0b; border-radius: 11px; padding: 15px 12px; text-align: center;
+    background: linear-gradient(135deg, #fffbeb 0%, #f8fafc 100%); cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .wt-upload-dropzone:hover, .wt-upload-dropzone.dragover {
+    border-color: #ea580c; background: #fef3c7;
+  }
+  .wt-upload-drop-ttl { font-size: 12.8px; font-weight: 900; color: #78350f; }
+  .wt-upload-drop-sub { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 3px; line-height: 1.45; }
+  .wt-upload-staged {
+    padding: 9px 11px; border-radius: 9px; background: #f0fdf4; border: 1.3px solid #86efac;
+    display: flex; flex-direction: column; gap: 7px; font-size: 11.6px; color: #166534;
+  }
+  .wt-upload-staged-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-weight: 900;
+  }
+
   /* 인쇄 전용 완벽 격리 */
   @media print {
     body.wt-cat-printing .header-box,
@@ -4354,6 +4375,7 @@
       <button type="button" class="tb-bridge-pill" id="wtBridgePill" onclick="wtAutoPingBridge_()">
         <span class="b-dot"></span><span id="wtBridgeTxt">브릿지 확인</span>
       </button>
+      <button type="button" class="wt-btn wt-btn-cat" onclick="wtAutoOpenUploadExamMode_()" title="갖고 계신 PDF·HWPX 시험지 파일을 올리면 문항을 추출해 CMS WT 양식으로 맞춤 AI 변형합니다">📤 PDF·HWPX 시험지 올려서 변형</button>
       <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoLoadPresetWeek2_()">✨ STEP물리 2주차 완성본 (힘과 평형 🐱)</button>
     </div>
   </div>
@@ -4367,6 +4389,7 @@
         <div class="wt-mode-seg">
           <button type="button" class="wt-mode-btn active" id="wtPickModeTypeBtn" onclick="wtAutoSetPickMode_('type')">🎯 유형별 자동선택</button>
           <button type="button" class="wt-mode-btn" id="wtPickModeCurrBtn" onclick="wtAutoSetPickMode_('curr')">📅 과정·주차 진도</button>
+          <button type="button" class="wt-mode-btn" id="wtPickModeUploadBtn" onclick="wtAutoSetPickMode_('upload')">📄 PDF·HWPX 올리기</button>
         </div>
       </div>
 
@@ -4456,6 +4479,57 @@
             <label for="wtWeekSel">주차 · 진도 주제</label>
             <select id="wtWeekSel" onchange="wtAutoOnWeekChange_()"></select>
           </div>
+        </div>
+      </div>
+
+      <!-- 모드 C: 기존 시험지 PDF · HWPX · 이미지 직접 올려서 추출·맞춤 변형 -->
+      <div id="wtUploadModePane" style="display:none; flex-direction:column; gap:8px;">
+        <div class="wt-upload-dropzone" id="wtUploadDropzone"
+             onclick="document.getElementById('wtUploadFileInput').click()"
+             ondragover="event.preventDefault(); this.classList.add('dragover');"
+             ondragleave="this.classList.remove('dragover');"
+             ondrop="wtAutoOnUploadDrop_(event)">
+          <div class="wt-upload-drop-ttl">📤 만들어진 시험지 PDF · 한글(.hwpx) · 스캔 이미지를 드래그하거나 클릭하세요</div>
+          <div class="wt-upload-drop-sub">
+            기존 시험지의 문항 구조·그림·배점을 자동 분석해 <strong>CMS WT 양식(CMS 로고 · 아인슈타인 고양이 · 단위 -1점 · 큰 O/X 괄호)</strong>에 맞춰 즉시 AI 변형합니다.<br>
+            <span style="color:#b45309;">※ 구버전 <code>.hwp</code>는 한컴오피스에서 <code>.hwpx</code> 또는 <code>.pdf</code>로 저장해 올려 주세요.</span>
+          </div>
+          <input type="file" id="wtUploadFileInput" multiple accept=".pdf,.hwpx,.hwp,.png,.jpg,.jpeg,.webp" style="display:none;" onchange="wtAutoOnUploadFileSelect_(event)">
+        </div>
+
+        <div id="wtUploadStagedBox" style="display:none;"></div>
+
+        <div class="wt-form-grid">
+          <div class="wt-field">
+            <label for="wtUploadRemixStyleSel">올린 시험지 변형 방식</label>
+            <select id="wtUploadRemixStyleSel">
+              <option value="twin" selected>👯 쌍둥이 변형 (구조·난이도 유지 · 수치/상황 교체)</option>
+              <option value="easier">🌱 초급·입문 하향 (공식 1개 · 단일 물체 · 아주 쉬움)</option>
+              <option value="step_basic">📘 STEP 기본 다듬기 (친절한 1~2단계 정수)</option>
+              <option value="harder">📙 심화 상향 (고등 물리학 목차 내 응용 강화)</option>
+              <option value="format_flip">🔁 OX ↔ 단답 전환 (문항 형식 전환)</option>
+              <option value="keep_clean">📐 원 시험지 내용 그대로 CMS WT 양식으로 정리</option>
+            </select>
+          </div>
+          <div class="wt-field">
+            <label for="wtUploadRunStageSel">실행 단계</label>
+            <select id="wtUploadRunStageSel">
+              <option value="extract_and_remix" selected>✨ 추출 + 바로 AI 변형 시험지 완성 (원스톱)</option>
+              <option value="extract_only">📋 먼저 문항만 추출해 대기열에 담기 (검토 후 변형)</option>
+            </select>
+          </div>
+          <div class="wt-field" style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:11.6px; font-weight:800; color:#0f172a; cursor:pointer; margin:0;">
+              <input type="checkbox" id="wtUploadSaveBankChk" checked style="width:14px; height:14px; accent-color:#2563eb;">
+              <span>📚 추출된 원 문항을 <strong>문제은행(시중교재/기출)</strong>에도 함께 저장</span>
+            </label>
+            <input type="text" id="wtUploadSourceBookInp" style="height:27px; width:210px; max-width:100%; font-size:11.4px; border:1px solid #cbd5e1; border-radius:6px; padding:0 8px;" placeholder="문제은행 출처명 (파일명 자동입력)">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button type="button" class="wt-btn wt-btn-cat" id="wtUploadRunBtn" style="flex:1;" onclick="wtAutoRunUploadExamPipeline_()" disabled>📤 올린 시험지 분석 · AI 변형 WT 생성</button>
+          <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoClearUploadExam_()">초기화</button>
         </div>
       </div>
 
@@ -4958,7 +5032,8 @@
     catRunSeed: 0,
     activePaperId: "",
     activePaperMeta: null,
-    remixMode: "twin"
+    remixMode: "twin",
+    uploadStaged: null // { kind: "hwpx"|"pdf"|"images", fileName, baseName, hwpxData, pdfDoc, totalPages, startPage, endPage, imagePages }
   };
 
   // ===== 16종 말랑 카와이 벡터 고양이 라이브러리 (흑백/컬러 모두 호감형 · AI 괴기 그림 원천 차단) =====
@@ -5758,6 +5833,7 @@
 
   function wtAutoPickSources_(keepOffset, skipSubSync) {
     wtUpdateBankEbsBadge_();
+    if (wtState.pickMode === "upload") return;
     if (!keepOffset) wtState.shuffleOffset = 0;
     const listEl = document.getElementById("wtPickedList");
     const sumEl = document.getElementById("wtPickedSummary");
@@ -5964,16 +6040,605 @@
   }
 
   function wtAutoSetPickMode_(mode) {
-    wtState.pickMode = (mode === "curr") ? "curr" : "type";
+    wtState.pickMode = (mode === "curr" || mode === "upload") ? mode : "type";
     const b1 = document.getElementById("wtPickModeTypeBtn");
     const b2 = document.getElementById("wtPickModeCurrBtn");
+    const b3 = document.getElementById("wtPickModeUploadBtn");
     const p1 = document.getElementById("wtTypeModePane");
     const p2 = document.getElementById("wtCurrModePane");
+    const p3 = document.getElementById("wtUploadModePane");
     if (b1) b1.classList.toggle("active", wtState.pickMode === "type");
     if (b2) b2.classList.toggle("active", wtState.pickMode === "curr");
+    if (b3) b3.classList.toggle("active", wtState.pickMode === "upload");
     if (p1) p1.style.display = wtState.pickMode === "type" ? "flex" : "none";
     if (p2) p2.style.display = wtState.pickMode === "curr" ? "flex" : "none";
-    wtAutoPickSources_();
+    if (p3) p3.style.display = wtState.pickMode === "upload" ? "flex" : "none";
+    if (wtState.pickMode !== "upload") {
+      wtAutoPickSources_();
+    } else {
+      wtRenderUploadStagedUi_();
+    }
+  }
+
+  function wtAutoOpenUploadExamMode_() {
+    wtAutoEnsureInit_();
+    wtAutoSetPickMode_("upload");
+    const pane = document.getElementById("wtUploadModePane");
+    if (pane && typeof pane.scrollIntoView === "function") {
+      pane.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function wtAutoOnUploadDrop_(ev) {
+    ev.preventDefault();
+    const dz = document.getElementById("wtUploadDropzone");
+    if (dz) dz.classList.remove("dragover");
+    const files = ev.dataTransfer && ev.dataTransfer.files ? Array.from(ev.dataTransfer.files) : [];
+    if (files.length) wtStageUploadedExamFiles_(files);
+  }
+
+  function wtAutoOnUploadFileSelect_(ev) {
+    const files = ev.target && ev.target.files ? Array.from(ev.target.files) : [];
+    if (ev.target) ev.target.value = "";
+    if (files.length) wtStageUploadedExamFiles_(files);
+  }
+
+  function wtAutoClearUploadExam_() {
+    wtState.uploadStaged = null;
+    wtRenderUploadStagedUi_();
+  }
+
+  function wtRenderUploadStagedUi_() {
+    const box = document.getElementById("wtUploadStagedBox");
+    const runBtn = document.getElementById("wtUploadRunBtn");
+    const st = wtState.uploadStaged;
+    if (!box) return;
+    if (!st) {
+      box.style.display = "none";
+      box.innerHTML = "";
+      if (runBtn) runBtn.disabled = true;
+      return;
+    }
+    if (runBtn) runBtn.disabled = wtState.running;
+    box.style.display = "block";
+    let detailHtml = "";
+    if (st.kind === "hwpx") {
+      detailHtml = '<span>문단 <strong>' + (st.hwpxData.paras ? st.hwpxData.paras.length : 0) + '줄</strong> · 수식 <strong>' + (st.hwpxData.eqCount || 0) + '개</strong> · 내장 그림 <strong>' + (st.hwpxData.figCount || 0) + '개</strong> 즉시 파싱 완료</span>';
+    } else if (st.kind === "pdf") {
+      detailHtml = '<div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">' +
+        '<span>총 <strong>' + st.totalPages + '쪽</strong> · 추출 범위:</span>' +
+        '<input type="number" id="wtUploadPdfStart" min="1" max="' + st.totalPages + '" value="' + st.startPage + '" style="width:52px; height:25px; text-align:center; border:1px solid #16a34a; border-radius:6px; font-weight:800;" onchange="wtAutoSyncUploadPdfRange_()">' +
+        '<span>~</span>' +
+        '<input type="number" id="wtUploadPdfEnd" min="1" max="' + st.totalPages + '" value="' + st.endPage + '" style="width:52px; height:25px; text-align:center; border:1px solid #16a34a; border-radius:6px; font-weight:800;" onchange="wtAutoSyncUploadPdfRange_()">' +
+        '<span>쪽</span>' +
+        (st.totalPages >= 2 ? ('<button type="button" class="wt-mini-btn" onclick="wtAutoSetUploadPdfRange_(1,' + Math.max(1, st.totalPages - 1) + ')">해설(마지막쪽) 제외</button>') : '') +
+        '<button type="button" class="wt-mini-btn" onclick="wtAutoSetUploadPdfRange_(1,' + st.totalPages + ')">전체</button>' +
+      '</div>';
+    } else {
+      detailHtml = '<span>스캔 이미지 <strong>' + (st.imagePages ? st.imagePages.length : 0) + '장</strong> 준비 완료</span>';
+    }
+    const kindIcon = st.kind === "hwpx" ? "📘 HWPX" : (st.kind === "pdf" ? "📕 PDF" : "🖼️ 이미지");
+    box.innerHTML =
+      '<div class="wt-upload-staged">' +
+        '<div class="wt-upload-staged-hd">' +
+          '<span>✅ ' + kindIcon + ' · ' + wtEsc_(st.fileName) + '</span>' +
+          '<button type="button" class="wt-mini-btn" style="color:#dc2626;" onclick="wtAutoClearUploadExam_()">✕ 제거</button>' +
+        '</div>' +
+        '<div>' + detailHtml + '</div>' +
+      '</div>';
+  }
+
+  function wtAutoSyncUploadPdfRange_() {
+    const st = wtState.uploadStaged;
+    if (!st || st.kind !== "pdf") return;
+    const sEl = document.getElementById("wtUploadPdfStart");
+    const eEl = document.getElementById("wtUploadPdfEnd");
+    let s = Math.max(1, Math.min(st.totalPages, parseInt(sEl && sEl.value, 10) || 1));
+    let e = Math.max(s, Math.min(st.totalPages, parseInt(eEl && eEl.value, 10) || st.totalPages));
+    st.startPage = s;
+    st.endPage = e;
+    if (sEl) sEl.value = s;
+    if (eEl) eEl.value = e;
+  }
+
+  function wtAutoSetUploadPdfRange_(s, e) {
+    const st = wtState.uploadStaged;
+    if (!st || st.kind !== "pdf") return;
+    st.startPage = Math.max(1, Math.min(st.totalPages, s));
+    st.endPage = Math.max(st.startPage, Math.min(st.totalPages, e));
+    wtRenderUploadStagedUi_();
+  }
+
+  async function wtStageUploadedExamFiles_(files) {
+    const first = files[0];
+    if (!first) return;
+    const name = String(first.name || "시험지");
+    const lower = name.toLowerCase();
+    const baseName = name.replace(/\.[^.]+$/, "").trim() || "업로드 시험지";
+
+    if (lower.endsWith(".hwp") && !lower.endsWith(".hwpx")) {
+      alert("구버전 바이너리 .hwp 파일은 브라우저에서 직접 해석할 수 없습니다.\n\n한컴오피스(한글)에서 [다른 이름으로 저장 → .hwpx 또는 .pdf]로 저장한 뒤 올려 주시면 수식·그림까지 100% 정밀 추출·변형됩니다!");
+      return;
+    }
+
+    const box = document.getElementById("wtUploadStagedBox");
+    if (box) {
+      box.style.display = "block";
+      box.innerHTML = '<div class="wt-upload-staged">⏳ <strong>' + wtEsc_(name) + '</strong> 파일을 분석하는 중입니다...</div>';
+    }
+
+    try {
+      if (lower.endsWith(".hwpx")) {
+        if (typeof tbiParseHwpxFile_ !== "function") throw new Error("HWPX 파서를 찾을 수 없습니다.");
+        const ab = await first.arrayBuffer();
+        const hwpxData = await tbiParseHwpxFile_(ab);
+        wtState.uploadStaged = { kind: "hwpx", fileName: name, baseName: baseName, hwpxData: hwpxData };
+      } else if (lower.endsWith(".pdf")) {
+        if (typeof ensureTbPdfJsReady_ !== "function" || !(await ensureTbPdfJsReady_())) {
+          throw new Error("PDF.js 라이브러리를 불러오지 못했습니다. 네트워크를 확인해 주세요.");
+        }
+        const ab = await first.arrayBuffer();
+        const pdfDoc = await window.pdfjsLib.getDocument({ data: new Uint8Array(ab) }).promise;
+        const tot = pdfDoc.numPages || 1;
+        wtState.uploadStaged = {
+          kind: "pdf", fileName: name, baseName: baseName,
+          pdfDoc: pdfDoc, totalPages: tot, startPage: 1, endPage: Math.min(tot, 10)
+        };
+      } else {
+        const imgs = files.filter(function(f) { return /\.(png|jpe?g|webp)$/i.test(f.name || ""); });
+        if (!imgs.length) throw new Error("지원 형식(.pdf, .hwpx, .png, .jpg)의 파일을 선택해 주세요.");
+        const pages = [];
+        for (let i = 0; i < imgs.length && i < 12; i++) {
+          const dUrl = (typeof tbiBlobToCompressedDataUrl_ === "function")
+            ? await tbiBlobToCompressedDataUrl_(imgs[i], 1100, 0.86)
+            : await new Promise(function(res) { const r = new FileReader(); r.onloadend = function() { res(r.result || ""); }; r.readAsDataURL(imgs[i]); });
+          if (dUrl) pages.push({ pageNo: i + 1, name: imgs[i].name, dataUrl: dUrl, text: "" });
+        }
+        wtState.uploadStaged = {
+          kind: "images",
+          fileName: imgs.length > 1 ? (baseName + " 외 " + (imgs.length - 1) + "장") : name,
+          baseName: baseName,
+          imagePages: pages
+        };
+      }
+
+      const srcBookInp = document.getElementById("wtUploadSourceBookInp");
+      if (srcBookInp) srcBookInp.value = baseName;
+      const subInp = document.getElementById("wtExamSubInp");
+      if (subInp) subInp.value = baseName.slice(0, 32);
+      wtRenderUploadStagedUi_();
+      if (typeof tbShowToast_ === "function") {
+        tbShowToast_("📤 [" + name + "] 준비 완료! [📤 올린 시험지 분석 · AI 변형 WT 생성]을 눌러 주세요.");
+      }
+    } catch (e) {
+      wtState.uploadStaged = null;
+      wtRenderUploadStagedUi_();
+      alert("파일 분석 오류: " + (e && e.message ? e.message : String(e)));
+    }
+  }
+
+  function wtBuildUploadExtractPrompt_(meta, chunkText, figKeys) {
+    const currScope = wtGetCurrScope_();
+    return [
+      "당신은 CMS 평촌 영재관 물리학 시험지 정밀 디지털화·구조 추출 AI입니다.",
+      "첨부된 시험지(" + (meta.fileName || "업로드 시험지") + ", " + (meta.batchLabel || "전체") + ")에서 **모든 물리 문항을 빠짐없이 구조화된 JSON**으로 추출하세요.",
+      "",
+      "## 절대 준수 규칙",
+      "1. [문항 누락 금지 · 원문 충실 추출]: 시험지에 있는 모든 문항(O/X형 `kind='ox'`, 단일 단답·서술형 `kind='short'`, (1)(2) 복수 소문항 `kind='short_multi'`)을 번호 순서대로 정확히 추출하라. 객관식 5지선다가 있으면 핵심 판단 진술을 `ox` 또는 핵심 물리량을 구하는 `short`로 정리하라.",
+      "2. [정확한 물리 검산 & 해설 생성]: 원본에 정답/해설이 없더라도 물리 법칙으로 끝까지 독립 검산하여 `answerSummary`(단위 포함)와 명쾌한 `solution`을 채워라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
+      "3. [문항별 '(단위 포함)' 반복 금지 & 단위 없는 정답칸]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 -1점'이 일괄 인쇄되므로 `question`/`subQuestions[].text` 끝에 '(단위 포함)'을 넣지 말고, `answerBoxLabel`도 단위 없는 `\"정답 :\"`으로 작성하라.",
+      "4. [그림 매핑 & 평가원 흑백 SVG]:",
+      (figKeys && figKeys.length)
+        ? ("   - 본문에 `[FIG_1]`~`[FIG_" + figKeys.length + "]` 그림 태그가 있으면 해당 문항의 `figRef`에 그 태그명(예: `\"FIG_2\"`)을 적고, 동시에 평가원 수능 스타일 흑백·회색 `<svg viewBox='0 0 340 165'>` 도해도 함께 그려라(작은따옴표 속성, 한 줄 문자열).")
+        : "   - 시험지 이미지에 물리 그림·그래프·장치가 있는 문항은 실제 평가원 수능 스타일 흑백·그레이스케일 `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 165'>` 벡터 도해로 정밀하게 재작도하라(작은따옴표 속성, 한 줄 문자열).",
+      "5. [단원·난이도 분류]: 각 문항에 고등 물리학 목차 코드 `unitCode`(`K` 역학 / `T` 열 / `E` 전기 / `C` 회로·반도체 / `M` 자기·유도 / `W` 파동 / `S` 소리·도플러 / `O` 광학·렌즈 / `P` 현대물리), `majorCat`, `problemType`, `difficulty`(1~3)를 지정하라. " + wtBuildCurrScopePromptRule_(currScope),
+      "6. 표지·학생 이름칸·채점표·강사용 해설 페이지만 있는 구간이면 `problems: []`로 반환하라.",
+      chunkText ? ("\n## 추출된 시험지 텍스트\n" + chunkText.slice(0, 14500)) : "",
+      "",
+      "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 문장 절대 금지)",
+      "```json",
+      '{',
+      '  "examTitle": "시험지 대제목 (예: STEP물리 WT)",',
+      '  "examSubtitle": "부제목/단원 (예: 2주차 · 힘과 평형)",',
+      '  "problems": [',
+      '    {',
+      '      "no": 1,',
+      '      "kind": "ox" | "short" | "short_multi",',
+      '      "pts": 10,',
+      '      "ptsBadge": "[10점]" 또는 "[각 2점 / 10점]",',
+      '      "unitCode": "K",',
+      '      "majorCat": "힘과 운동",',
+      '      "problemType": "힘의 평형·돌림힘",',
+      '      "difficulty": 2,',
+      '      "figRef": "FIG_1 또는 빈문자열",',
+      '      "title": "짧은 문항 제목",',
+      '      "stem": "상황 설명 발문",',
+      '      "instruction": "kind=ox일 때: 이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",',
+      '      "subItems": [{"no":"(1)","text":"진술문","ans":"○"}],',
+      '      "question": "kind=short일 때 질문 ((단위 포함) 금지)",',
+      '      "answerBoxLabel": "정답 :",',
+      '      "subQuestions": [{"no":"(1)","text":"소질문","ans":"10 N"}],',
+      '      "answerSummary": "정답 요약 (단위 포함)",',
+      '      "solution": "줄바꿈(\\n)으로 구분된 명쾌한 풀이",',
+      '      "svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'><rect width=\'340\' height=\'165\' fill=\'#ffffff\'/>...</svg>"',
+      '    }',
+      '  ]',
+      '}',
+      "```"
+    ].filter(Boolean).join("\n");
+  }
+
+  function wtConvertExtractedProbToBankItem_(prob, sourceBook, idx, figMap) {
+    const uMap = { K: "역학", T: "열·에너지", E: "전기", C: "직류회로", M: "자기", W: "파동", S: "소리·빛", O: "기하광학", P: "현대물리" };
+    const uCode = uMap[prob.unitCode] ? prob.unitCode : "K";
+    const stamp = Date.now().toString(36).toUpperCase();
+    const id = "UP_" + stamp + "_" + String(idx + 1).padStart(2, "0");
+    const pts = Number(prob.pts || 10);
+    const subQuestions = [];
+    if (prob.kind === "ox") {
+      const promptLines = (prob.subItems || []).map(function(s) { return (s.no || "") + " " + (s.text || ""); }).join("\n");
+      subQuestions.push({
+        label: "(1)",
+        pts: pts,
+        prompt: (prob.instruction || "옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.") + "\n" + promptLines,
+        solution: (prob.answerSummary ? ("정답: " + prob.answerSummary + "\n") : "") + (prob.solution || "")
+      });
+    } else if (prob.kind === "short_multi" && Array.isArray(prob.subQuestions) && prob.subQuestions.length) {
+      const each = Math.max(1, Math.round(pts / prob.subQuestions.length));
+      prob.subQuestions.forEach(function(sq, j) {
+        subQuestions.push({
+          label: sq.no || ("(" + (j + 1) + ")"),
+          pts: each,
+          prompt: wtStripInlineUnitNotice_(sq.text || ""),
+          solution: (sq.ans ? ("정답: " + sq.ans + "\n") : "") + (j === 0 ? (prob.solution || "") : "")
+        });
+      });
+    } else {
+      subQuestions.push({
+        label: "(1)",
+        pts: pts,
+        prompt: wtStripInlineUnitNotice_(prob.question || "알맞은 값을 구하시오."),
+        solution: (prob.answerSummary ? ("정답: " + prob.answerSummary + "\n") : "") + (prob.solution || "")
+      });
+    }
+    const figDataUrl = (prob.figRef && figMap && figMap[prob.figRef]) ? figMap[prob.figRef] : "";
+    return {
+      id: id,
+      isCustom: true,
+      sourceGroup: "CUSTOM",
+      sourceBook: sourceBook || "업로드 시험지",
+      course: "고등 물리학",
+      unitCode: uCode,
+      majorCat: prob.majorCat || uMap[uCode] || "역학",
+      problemType: prob.problemType || "업로드 시험지 문항",
+      inquiryType: "시험지 추출",
+      difficulty: Math.max(1, Math.min(3, Number(prob.difficulty) || 2)),
+      defaultPts: pts,
+      estMinutes: 5,
+      eraYear: sourceBook || "업로드 시험지",
+      title: String(prob.title || ("문항 " + (idx + 1))).slice(0, 80),
+      context: String(prob.stem || ""),
+      subQuestions: subQuestions,
+      diagramImg: figDataUrl,
+      diagramSvg: prob.svg || "",
+      aiReviewStatus: "pass",
+      searchText: [sourceBook, prob.title, prob.stem, prob.question, prob.problemType].join(" "),
+      wtOrigProblem: prob
+    };
+  }
+
+  async function wtAutoRunUploadExamPipeline_() {
+    if (wtState.running) { alert("현재 AI 작업이 진행 중입니다. 잠시 후 시도해 주세요."); return; }
+    const st = wtState.uploadStaged;
+    if (!st) {
+      alert("먼저 변형할 시험지 파일(.pdf, .hwpx 또는 스캔 이미지)을 올려 주세요.");
+      return;
+    }
+
+    const remixStyle = (document.getElementById("wtUploadRemixStyleSel") && document.getElementById("wtUploadRemixStyleSel").value) || "twin";
+    const runStage = (document.getElementById("wtUploadRunStageSel") && document.getElementById("wtUploadRunStageSel").value) || "extract_and_remix";
+    const saveToBank = Boolean(document.getElementById("wtUploadSaveBankChk") && document.getElementById("wtUploadSaveBankChk").checked);
+    const sourceBook = ((document.getElementById("wtUploadSourceBookInp") && document.getElementById("wtUploadSourceBookInp").value) || st.baseName || "업로드 시험지").trim();
+    const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
+
+    const modelOpts = wtGetAiModelOpts_();
+    const route = (typeof tbiResolveEffectiveRoute_ === "function") ? tbiResolveEffectiveRoute_() : "manual";
+    const bridgeReady = (route === "remote") || (route === "local" && typeof tbiBridge !== "undefined" && tbiBridge && tbiBridge.connected);
+    const sysConc = (typeof tbiResolveConcurrency_ === "function") ? tbiResolveConcurrency_(route) : 1;
+
+    wtState.running = true;
+    wtState.cancelReq = false;
+    wtState.slotStatuses = {};
+    wtRenderSlotBar_();
+
+    const upRunBtn = document.getElementById("wtUploadRunBtn");
+    const runBtn = document.getElementById("wtRunAiBtn");
+    const canBtn = document.getElementById("wtCancelAiBtn");
+    const hud = document.getElementById("wtAiHud");
+    const ttl = document.getElementById("wtAiHudTitle");
+    const progBar = document.getElementById("wtAiProgBar");
+    const pctEl = document.getElementById("wtAiHudPct");
+    const logBox = document.getElementById("wtAiLogBox");
+    if (upRunBtn) upRunBtn.disabled = true;
+    if (runBtn) runBtn.disabled = true;
+    if (canBtn) canBtn.style.display = "inline-flex";
+    if (hud) hud.classList.add("active");
+    if (logBox) logBox.innerHTML = "";
+    if (progBar) { progBar.classList.remove("warn"); progBar.style.width = "6%"; }
+    if (ttl) ttl.textContent = "📤 업로드 시험지 [" + st.fileName + "] 문항 분석·추출 중...";
+    wtLog_("📤 [" + st.fileName + "] 1단계: 시험지 문항·그림·배점 AI 추출 시작...");
+
+    let extractedProblems = [];
+    let extractedTitle = "";
+    let extractedSub = "";
+    const figMap = (st.kind === "hwpx" && st.hwpxData && st.hwpxData.figures) ? st.hwpxData.figures : {};
+
+    try {
+      // 1) 배치 구성 (HWPX 본문+그림 / PDF 2쪽씩 / 이미지 2장씩)
+      const batches = [];
+      if (st.kind === "hwpx") {
+        const paras = (st.hwpxData && st.hwpxData.paras) || [];
+        const allFigKeys = Object.keys(figMap);
+        const fullTxt = paras.join("\n");
+        const CHUNK_CHARS = 18000;
+        if (fullTxt.length <= CHUNK_CHARS) {
+          const atts = allFigKeys.slice(0, 10).map(function(k) {
+            return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] };
+          });
+          batches.push({ label: "HWPX 전체", text: fullTxt, attachments: atts, figKeys: allFigKeys });
+        } else {
+          let buf = "", partNo = 1;
+          paras.forEach(function(ln) {
+            if ((buf.length + ln.length) > CHUNK_CHARS && buf) {
+              const fk = (buf.match(/FIG_\d+/g) || []).filter(function(v, i, a) { return a.indexOf(v) === i; });
+              batches.push({
+                label: "HWPX 구간 " + partNo++,
+                text: buf,
+                attachments: fk.slice(0, 8).map(function(k) { return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] }; }).filter(function(x) { return x.dataUrl; }),
+                figKeys: fk
+              });
+              buf = ln;
+            } else {
+              buf += (buf ? "\n" : "") + ln;
+            }
+          });
+          if (buf) {
+            const fk = (buf.match(/FIG_\d+/g) || []).filter(function(v, i, a) { return a.indexOf(v) === i; });
+            batches.push({
+              label: "HWPX 구간 " + partNo,
+              text: buf,
+              attachments: fk.slice(0, 8).map(function(k) { return { name: k + ".jpg", mimeType: "image/jpeg", dataUrl: figMap[k] }; }).filter(function(x) { return x.dataUrl; }),
+              figKeys: fk
+            });
+          }
+        }
+      } else if (st.kind === "pdf") {
+        wtAutoSyncUploadPdfRange_();
+        const rendered = [];
+        for (let pno = st.startPage; pno <= st.endPage; pno++) {
+          if (wtState.cancelReq) break;
+          wtLog_("📄 PDF " + pno + "/" + st.endPage + "쪽 렌더링 중...");
+          const page = await st.pdfDoc.getPage(pno);
+          const vp = page.getViewport({ scale: 1.55 });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          const dUrl = canvas.toDataURL("image/jpeg", 0.85);
+          let txt = "";
+          try {
+            const tc = await page.getTextContent();
+            const rawStr = (tc.items || []).map(function(it) { return it.str || ""; }).join(" ");
+            txt = (typeof tbiDecodeHwpPdfPua_ === "function") ? tbiDecodeHwpPdfPua_(rawStr) : rawStr;
+          } catch (_) {}
+          rendered.push({ pageNo: pno, dataUrl: dUrl, text: txt });
+        }
+        for (let i = 0; i < rendered.length; i += 2) {
+          const sl = rendered.slice(i, i + 2);
+          const lbl = sl.length === 1 ? (sl[0].pageNo + "쪽") : (sl[0].pageNo + "~" + sl[sl.length - 1].pageNo + "쪽");
+          batches.push({
+            label: "PDF " + lbl,
+            text: sl.map(function(p) { return "=== [" + p.pageNo + "쪽 텍스트] ===\n" + (p.text || ""); }).join("\n\n"),
+            attachments: sl.map(function(p) { return { name: "exam_p" + p.pageNo + ".jpg", mimeType: "image/jpeg", dataUrl: p.dataUrl }; }),
+            figKeys: []
+          });
+        }
+      } else if (st.kind === "images") {
+        const imgs = st.imagePages || [];
+        for (let i = 0; i < imgs.length; i += 2) {
+          const sl = imgs.slice(i, i + 2);
+          batches.push({
+            label: "이미지 " + sl.map(function(x) { return x.pageNo + "장"; }).join("+"),
+            text: "",
+            attachments: sl.map(function(p) { return { name: p.name || ("page_" + p.pageNo + ".jpg"), mimeType: "image/jpeg", dataUrl: p.dataUrl }; }),
+            figKeys: []
+          });
+        }
+      }
+
+      if (!batches.length) throw new Error("추출할 페이지 또는 본문이 비어 있습니다.");
+
+      // 2) 병렬 추출 실행
+      const conc = bridgeReady ? Math.max(1, Math.min(modelOpts.maxConc, sysConc, batches.length)) : 1;
+      const batchResults = new Array(batches.length);
+      let doneBatch = 0;
+
+      const runExtractBatch_ = async function(bIdx, _pos, slotIdx) {
+        if (wtState.cancelReq) return;
+        const b = batches[bIdx];
+        const slotName = "추출" + (slotIdx + 1);
+        const slotKey = "wt_up_" + slotIdx;
+        const setSlot = function(txt, kind) {
+          wtState.slotStatuses[slotName] = { text: b.label + " " + txt, kind: kind || "run" };
+          wtRenderSlotBar_();
+        };
+        const promptText = wtBuildUploadExtractPrompt_({ fileName: st.fileName, batchLabel: b.label }, b.text, b.figKeys);
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          if (wtState.cancelReq) return;
+          setSlot(attempt === 1 ? "분석 중..." : "재시도 중...", "run");
+          let res = null;
+          if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
+            res = await tbiCallBridgeOnce_(promptText, b.attachments, b.label + " 추출", attempt > 1, {
+              slotKey: slotKey,
+              modelTier: modelOpts.modelTier,
+              thinkingLevel: modelOpts.thinkingLevel
+            });
+          } else {
+            res = await wtOpenManualPrompt_(promptText, b.label + " 시험지 추출");
+          }
+          if (!res || !res.ok || !res.rawText) {
+            if (!bridgeReady) break;
+            continue;
+          }
+          try {
+            const parsed = (typeof tbiParseJsonFromRaw_ === "function") ? tbiParseJsonFromRaw_(res.rawText) : JSON.parse(res.rawText);
+            const arr = Array.isArray(parsed) ? parsed : ((parsed && Array.isArray(parsed.problems)) ? parsed.problems : wtParseProblemsFromRaw_(res.rawText));
+            if (parsed && !Array.isArray(parsed)) {
+              if (!extractedTitle && parsed.examTitle) extractedTitle = String(parsed.examTitle).trim();
+              if (!extractedSub && parsed.examSubtitle) extractedSub = String(parsed.examSubtitle).trim();
+            }
+            batchResults[bIdx] = Array.isArray(arr) ? arr : [];
+            setSlot(batchResults[bIdx].length + "문항 ✓", "done");
+            wtLog_("✅ [" + b.label + "] " + batchResults[bIdx].length + "문항 추출 완료!");
+            break;
+          } catch (pe) {
+            wtLog_("⚠️ [" + b.label + "] JSON 파싱 재시도: " + pe.message);
+          }
+        }
+        doneBatch++;
+        const pct = Math.max(10, Math.min(95, Math.round((doneBatch / Math.max(1, batches.length)) * 90)));
+        if (progBar) progBar.style.width = pct + "%";
+        if (pctEl) pctEl.textContent = "추출 " + doneBatch + "/" + batches.length + " (" + pct + "%)";
+      };
+
+      const batchIdxs = batches.map(function(_, i) { return i; });
+      if (typeof tbiRunParallelPool_ === "function" && conc > 1) {
+        await tbiRunParallelPool_(batchIdxs, conc, runExtractBatch_);
+      } else {
+        for (let i = 0; i < batchIdxs.length; i++) {
+          if (wtState.cancelReq) break;
+          await runExtractBatch_(batchIdxs[i], i, 0);
+        }
+      }
+
+      // 3) 병합 & 정규화
+      const rawAll = [];
+      batchResults.forEach(function(arr) {
+        if (Array.isArray(arr)) arr.forEach(function(p) { if (p && (p.stem || p.title || p.question)) rawAll.push(p); });
+      });
+      if (!rawAll.length) {
+        throw new Error("시험지에서 물리 문항을 추출하지 못했습니다. 페이지 범위나 브릿지 연결 상태를 확인해 주세요.");
+      }
+
+      const catDensity = wtGetCatDensity_();
+      const totalPtsSum = rawAll.reduce(function(acc, p) { return acc + (Number(p.pts) || 10); }, 0) || 100;
+      extractedProblems = rawAll.map(function(rp, i) {
+        const wantCat = wtShouldHaveCatForIndex_(i, rawAll.length, catDensity);
+        const norm = wtNormalizeProblem_(rp, { id: "UP_" + (i + 1), title: rp.title, difficulty: rp.difficulty || 2 }, i + 1, Number(rp.pts) || 10, wantCat);
+        norm.sourceLabel = sourceBook + " " + (i + 1) + "번";
+        norm.unitCode = rp.unitCode || "K";
+        norm.majorCat = rp.majorCat || "";
+        norm.problemType = rp.problemType || "";
+        norm.figRef = rp.figRef || "";
+        return norm;
+      });
+
+      // 4) 문제은행 포맷 변환 & 우측 대기열(wtState.picked) 탑재 + (선택) 문제은행 영구 저장
+      const bankItems = extractedProblems.map(function(p, i) {
+        return wtConvertExtractedProbToBankItem_(p, sourceBook, i, figMap);
+      });
+      wtState.picked = bankItems.slice();
+      wtState.pool = bankItems.slice();
+      wtRenderPickedList_();
+      const poolEl = document.getElementById("wtPoolInfoBadge");
+      const sumEl = document.getElementById("wtPickedSummary");
+      if (poolEl) poolEl.textContent = "📤 올린 시험지 [" + sourceBook + "]에서 " + bankItems.length + "문항 추출 완료";
+      if (sumEl) sumEl.textContent = "(" + bankItems.length + "문항 · 총 " + totalPtsSum + "점)";
+
+      if (saveToBank && typeof google !== "undefined" && google.script && google.script.run && typeof teacherPwSession !== "undefined" && teacherPwSession) {
+        wtLog_("📚 추출된 " + bankItems.length + "문항을 문제은행([" + sourceBook + "])에 자동 저장 중...");
+        const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
+        const cleanPayload = bankItems.map(function(b) {
+          const c = Object.assign({}, b);
+          delete c.wtOrigProblem;
+          return c;
+        });
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success && Array.isArray(res.items) && typeof tbApplyCustomBankItems_ === "function") {
+              tbApplyCustomBankItems_(res.items, sourceBook);
+              wtLog_("✅ 문제은행([" + sourceBook + "])에 " + cleanPayload.length + "문항 영구 등록 완료!");
+            }
+          })
+          .withFailureHandler(function() {})
+          .saveScienceCustomBankItems(teacherPwSession, cleanPayload, tr, false);
+      }
+
+      // 5) 추출된 시험지를 현재 시트로 즉시 렌더링
+      const finalTitle = extractedTitle || (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
+      const finalSub = extractedSub || sourceBook;
+      const tInp = document.getElementById("wtExamTitleInp");
+      const sInp = document.getElementById("wtExamSubInp");
+      if (tInp) tInp.value = finalTitle;
+      if (sInp) sInp.value = finalSub;
+
+      wtState.activePaperId = "";
+      wtState.activePaperMeta = null;
+      wtState.sheet = {
+        title: finalTitle,
+        subtitle: finalSub,
+        theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
+        testPoints: totalPtsSum,
+        totalPoints: totalPtsSum >= 90 ? 100 : totalPtsSum,
+        isWeek2OfficialPreset: false,
+        problems: extractedProblems
+      };
+      wtRenderSheet_();
+      wtUpdateActivePaperBar_();
+      if (typeof window.epAutoSavePaperSilently_ === "function") {
+        window.epAutoSavePaperSilently_("wt", wtCollectCurrentPaperDraft_());
+      }
+
+      wtLog_("✅ 1단계 추출 완료! (" + extractedProblems.length + "문항 · 총 " + totalPtsSum + "점)");
+      if (progBar) progBar.style.width = "100%";
+      if (pctEl) pctEl.textContent = "추출 완료 (" + extractedProblems.length + "문항)";
+
+      // 6) 원스톱 자동 변형까지 이어서 실행!
+      const needRemix = (runStage === "extract_and_remix" && remixStyle !== "keep_clean" && !wtState.cancelReq);
+      wtState.running = false;
+      if (upRunBtn) upRunBtn.disabled = false;
+      if (runBtn) runBtn.disabled = false;
+      if (canBtn) canBtn.style.display = "none";
+
+      if (needRemix) {
+        const allIdx = extractedProblems.map(function(_, i) { return i; });
+        const remixedTitle = wtSuggestRemixedTitle_(finalTitle, remixStyle);
+        wtLog_("✨ 2단계: 추출된 " + allIdx.length + "문항을 [" + ((WT_REMIX_MODES_[remixStyle] && WT_REMIX_MODES_[remixStyle].label) || remixStyle) + "] 방식으로 즉시 AI 변형 시작...");
+        await wtRunRemixOnIndices_(allIdx, {
+          mode: remixStyle,
+          customNote: customNote,
+          keepOriginalCopy: true,
+          newTitle: remixedTitle,
+          newSub: finalSub
+        });
+      } else {
+        if (ttl) ttl.textContent = "✅ [" + st.fileName + "] " + extractedProblems.length + "문항 추출 및 CMS WT 양식 정리 완료!";
+        if (typeof tbShowToast_ === "function") {
+          tbShowToast_("📤 [" + st.fileName + "] " + extractedProblems.length + "문항 추출 완료! [✨ 이 시험지 변형]으로 언제든 맞춤 변형할 수 있습니다.");
+        }
+      }
+    } catch (err) {
+      wtState.running = false;
+      if (upRunBtn) upRunBtn.disabled = false;
+      if (runBtn) runBtn.disabled = false;
+      if (canBtn) canBtn.style.display = "none";
+      if (progBar) progBar.classList.add("warn");
+      if (ttl) ttl.textContent = "⚠️ 시험지 추출 오류: " + (err && err.message ? err.message : String(err));
+      wtLog_("❌ 오류: " + (err && err.message ? err.message : String(err)));
+    }
   }
 
   function wtAutoOnCurrScopeChange_() {
@@ -6732,6 +7397,9 @@
   async function wtAutoRunAiVariation_(onlyIndices) {
     if (wtState.running) return;
     const isRetryOnly = Array.isArray(onlyIndices) && onlyIndices.length > 0;
+    if (!isRetryOnly && wtState.pickMode === "upload" && wtState.uploadStaged && (!wtState.picked.length || !wtState.picked[0] || !wtState.picked[0].wtOrigProblem)) {
+      return wtAutoRunUploadExamPipeline_();
+    }
     if (!isRetryOnly) {
       if (!wtState.picked.length) {
         alert("먼저 유형에 맞춰 1문항 이상 자동 선별해 주세요.");
@@ -9150,6 +9818,16 @@
   window.wtAutoEnsureInit_ = wtAutoEnsureInit_;
   window.wtAutoOnBankUpdated_ = wtAutoOnBankUpdated_;
   window.wtAutoSetPickMode_ = wtAutoSetPickMode_;
+  window.wtAutoOpenUploadExamMode_ = wtAutoOpenUploadExamMode_;
+  window.wtAutoOnUploadDrop_ = wtAutoOnUploadDrop_;
+  window.wtAutoOnUploadFileSelect_ = wtAutoOnUploadFileSelect_;
+  window.wtAutoClearUploadExam_ = wtAutoClearUploadExam_;
+  window.wtAutoSyncUploadPdfRange_ = wtAutoSyncUploadPdfRange_;
+  window.wtAutoSetUploadPdfRange_ = wtAutoSetUploadPdfRange_;
+  window.wtAutoRunUploadExamPipeline_ = wtAutoRunUploadExamPipeline_;
+  window.wtStageUploadedExamFiles_ = wtStageUploadedExamFiles_;
+  window.wtBuildUploadExtractPrompt_ = wtBuildUploadExtractPrompt_;
+  window.wtConvertExtractedProbToBankItem_ = wtConvertExtractedProbToBankItem_;
   window.wtAutoOnSourceChange_ = wtAutoOnSourceChange_;
   window.wtAutoOnCurrScopeChange_ = wtAutoOnCurrScopeChange_;
   window.wtAutoOnTargetDiffChange_ = wtAutoOnTargetDiffChange_;
@@ -9416,7 +10094,8 @@
     </div>
     <div class="ep-hero-actions">
       <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('author'); if (typeof tbOpenNewExamModal === 'function') tbOpenNewExamModal();">📝 새 탐구형 시험지</button>
-      <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border-color:#d97706;" onclick="switchBankStudioTab('wtauto')">🐱 새 AI 변형 WT</button>
+      <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border-color:#d97706;" onclick="switchBankStudioTab('wtauto'); if (typeof wtAutoOpenUploadExamMode_ === 'function') wtAutoOpenUploadExamMode_();">📤 PDF·HWPX 올려서 변형</button>
+      <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('wtauto')">🐱 새 AI 변형 WT</button>
       <button type="button" class="tb-btn tb-btn-primary" onclick="epLoadPapers_(true)">🔄 보관함 새로고침</button>
     </div>
   </div>
@@ -10887,7 +11566,8 @@
         <button type="button" class="tb-btn" id="tbiBtnBack" style="display:none;" onclick="tbiGoStepUpload()">◀ 파일 다시 선택</button>
         <button type="button" class="tb-btn" id="tbiBtnCancelRun" style="display:none; color:#dc2626; border-color:#fca5a5;" onclick="tbiCancelPipeline()">⏹ 작업 중지</button>
         <button type="button" class="tb-btn tb-btn-indigo" id="tbiBtnStart" onclick="tbiStartPipeline()" disabled>🚀 브릿지로 문제은행 추출 시작</button>
-        <button type="button" class="tb-btn tb-btn-emerald" id="tbiBtnSaveBank" style="display:none;" onclick="tbiSaveSelectedToBank()">💾 선택한 문항 문제은행에 영구 저장</button>
+        <button type="button" class="tb-btn tb-btn-emerald" id="tbiBtnSaveBank" style="display:none;" onclick="tbiSaveSelectedToBank(false)">💾 선택한 문항 문제은행에 영구 저장</button>
+        <button type="button" class="tb-btn" id="tbiBtnSaveAndVary" style="display:none; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbiSaveSelectedToBank(true)" title="선택한 문항을 문제은행에 저장한 뒤 바로 AI 변형 WT 스튜디오로 넘깁니다">✨ 저장 + 바로 AI 변형 WT</button>
       </div>
     </div>
   </div>
@@ -11255,6 +11935,8 @@
     document.getElementById("tbiBtnCancelRun").style.display = (st === "progress" && tbiState.busy) ? "inline-flex" : "none";
     document.getElementById("tbiBtnBack").style.display = (st !== "upload" && !tbiState.busy) ? "inline-flex" : "none";
     document.getElementById("tbiBtnSaveBank").style.display = (st === "review" && tbiState.extractedItems.length > 0) ? "inline-flex" : "none";
+    const savVaryBtn = document.getElementById("tbiBtnSaveAndVary");
+    if (savVaryBtn) savVaryBtn.style.display = (st === "review" && tbiState.extractedItems.length > 0) ? "inline-flex" : "none";
 
     const footLeft = document.getElementById("tbiFootLeft");
     if (footLeft && st === "upload") {
@@ -11420,6 +12102,7 @@
     const cdOffset = dv.getUint32(eocdPos + 16, true);
     const sectionEntries = [];
     const binById = {};
+    let hpfEntry = null;
     let ptr = cdOffset;
 
     for (let e = 0; e < cdCount && ptr + 46 <= u8.length; e++) {
@@ -11433,9 +12116,15 @@
       const name = dec.decode(u8.subarray(ptr + 46, ptr + 46 + fnLen));
       if (/section\d*\.xml$/i.test(name)) {
         sectionEntries.push({ name: name, method: method, compSize: compSize, localOff: localOff });
+      } else if (/content\.hpf$/i.test(name)) {
+        hpfEntry = { name: name, method: method, compSize: compSize, localOff: localOff };
       } else if (/^bindata\/([^\/]+)\.(png|jpe?g|gif|bmp|webp)$/i.test(name)) {
         const mb = name.match(/^bindata\/([^\/]+)\.(png|jpe?g|gif|bmp|webp)$/i);
-        if (mb) binById[mb[1]] = { name: name, ext: mb[2].toLowerCase(), method: method, compSize: compSize, localOff: localOff };
+        if (mb) {
+          const entObj = { name: name, ext: mb[2].toLowerCase(), method: method, compSize: compSize, localOff: localOff };
+          binById[mb[1]] = entObj;
+          binById[name.toLowerCase()] = entObj;
+        }
       }
       ptr += 46 + fnLen + exLen + cmLen;
     }
@@ -11448,6 +12137,26 @@
       const start = ent.localOff + 30 + lFn + lEx;
       const raw = u8.subarray(start, start + ent.compSize);
       return ent.method === 8 ? (await tbiInflateRaw_(raw)) : raw;
+    }
+
+    // content.hpf 매니페스트의 opf:item id → BinData 파일명 매핑 (한컴 HWPX 정식 규격 지원)
+    if (hpfEntry) {
+      try {
+        const hpfXml = dec.decode(await readEntry(hpfEntry));
+        const itemRe = /<[^>]*item\b([^>]+?)\/?\s*>/gi;
+        let hm;
+        while ((hm = itemRe.exec(hpfXml)) !== null) {
+          const attrs = hm[1] || "";
+          const idM = attrs.match(/\bid\s*=\s*["']([^"']+)["']/i);
+          const hrefM = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i);
+          if (idM && hrefM) {
+            const hLow = hrefM[1].toLowerCase();
+            const baseM = hrefM[1].match(/bindata\/([^\/]+)\.(png|jpe?g|gif|bmp|webp)$/i);
+            const targetEnt = binById[hLow] || (baseM ? binById[baseM[1]] : null);
+            if (targetEnt) binById[idM[1]] = targetEnt;
+          }
+        }
+      } catch (_) {}
     }
 
     let eqCount = 0;
@@ -13517,7 +14226,7 @@
     }
   }
 
-  async function tbiSaveSelectedToBank() {
+  async function tbiSaveSelectedToBank(openWtAutoAfter) {
     const selected = tbiState.extractedItems.filter(function(it) { return it._checked !== false; });
     if (!selected.length) { alert("저장할 문항을 1개 이상 선택해 주세요."); return; }
 
@@ -13527,9 +14236,11 @@
       return copy;
     });
 
-    const btn = document.getElementById("tbiBtnSaveBank");
-    const origTxt = btn.textContent;
-    btn.disabled = true;
+    const btn = document.getElementById(openWtAutoAfter ? "tbiBtnSaveAndVary" : "tbiBtnSaveBank");
+    const otherBtn = document.getElementById(openWtAutoAfter ? "tbiBtnSaveBank" : "tbiBtnSaveAndVary");
+    const origTxt = btn ? btn.textContent : "";
+    if (btn) btn.disabled = true;
+    if (otherBtn) otherBtn.disabled = true;
 
     const saveChunkSize = 25;
     const totalChunks = Math.ceil(payload.length / saveChunkSize);
@@ -13549,9 +14260,11 @@
       for (let i = 0; i < totalChunks; i++) {
         const chunk = payload.slice(i * saveChunkSize, (i + 1) * saveChunkSize);
         const isLast = (i === totalChunks - 1);
-        btn.textContent = totalChunks > 1
-          ? ("⏳ 분할 저장 중 (" + savedTotal + "/" + payload.length + "문항 · " + (i + 1) + "/" + totalChunks + ")...")
-          : "⏳ 시트(문제은행_DB) 저장 중...";
+        if (btn) {
+          btn.textContent = totalChunks > 1
+            ? ("⏳ 분할 저장 중 (" + savedTotal + "/" + payload.length + "문항 · " + (i + 1) + "/" + totalChunks + ")...")
+            : "⏳ 시트(문제은행_DB) 저장 중...";
+        }
         const res = await callSaveChunk(chunk, !isLast);
         if (!res || !res.success) {
           throw new Error((res && res.msg) || ("저장 실패 (" + (i + 1) + "/" + totalChunks + " 묶음)"));
@@ -13560,18 +14273,30 @@
         if (Array.isArray(res.items)) lastItems = res.items;
       }
 
-      btn.disabled = false;
-      btn.textContent = origTxt;
+      if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      if (otherBtn) otherBtn.disabled = false;
+      const srcBookName = payload[0] ? String(payload[0].sourceBook || "").trim() : "";
       if (typeof tbApplyCustomBankItems_ === "function" && Array.isArray(lastItems)) {
-        tbApplyCustomBankItems_(lastItems, payload[0] ? payload[0].sourceBook : "");
+        tbApplyCustomBankItems_(lastItems, srcBookName);
       }
       closeTbIngestModal();
-      if (typeof tbShowToast_ === "function") {
+      if (openWtAutoAfter && typeof window.wtAutoOpenFromSelection_ === "function") {
+        if (typeof switchBankStudioTab === "function") switchBankStudioTab("wtauto");
+        const maxSend = Math.min(payload.length, 12);
+        window.wtAutoOpenFromSelection_(payload.slice(0, maxSend), {
+          fromArchive: true,
+          title: srcBookName ? (srcBookName.slice(0, 24) + " 변형 WT") : "STEP물리 WT",
+          subtitle: srcBookName || "신규 추가 문항 변형"
+        });
+        if (typeof tbShowToast_ === "function") {
+          tbShowToast_("✨ " + savedTotal.toLocaleString() + "문항 저장 완료! 선두 " + maxSend + "문항을 AI 변형 대기열로 넘겼습니다. [⚡ AI 브릿지 고속 병렬 변형]을 눌러 주세요!");
+        }
+      } else if (typeof tbShowToast_ === "function") {
         tbShowToast_("✅ 교재 문항 " + savedTotal.toLocaleString() + "개를 문제은행에 영구 저장했습니다!");
       }
     } catch (err) {
-      btn.disabled = false;
-      btn.textContent = origTxt;
+      if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      if (otherBtn) otherBtn.disabled = false;
       alert("저장 중 오류 (" + savedTotal + "/" + payload.length + "문항 저장됨): " + (err && err.message ? err.message : String(err)) + "\n\n[💾 JSON 임시 백업]을 먼저 눌러 보관하신 뒤 다시 시도하실 수 있습니다.");
     }
   }
@@ -13725,7 +14450,8 @@
           '<span id="tbAiFixFootHint" style="font-size:11.5px; color:#475569; font-weight:700;">수정 전/후를 비교한 뒤 [💾 문제은행에 저장]을 눌러 반영하세요.</span>' +
           '<div style="display:flex; gap:8px;">' +
             '<button type="button" class="tb-btn" onclick="closeTbAiReviewModal()">닫기</button>' +
-            '<button type="button" class="tb-btn tb-btn-emerald" id="tbAiFixSaveBtn" style="display:none; padding:0 16px;" onclick="tbAiFixSaveToBank()">💾 문제은행에 저장 적용</button>' +
+            '<button type="button" class="tb-btn tb-btn-emerald" id="tbAiFixSaveBtn" style="display:none; padding:0 16px;" onclick="tbAiFixSaveToBank(false)">💾 문제은행에 저장 적용</button>' +
+            '<button type="button" class="tb-btn" id="tbAiFixSaveVaryBtn" style="display:none; padding:0 14px; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbAiFixSaveToBank(true)">✨ 저장 + 바로 AI 변형 WT</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -13839,6 +14565,7 @@
     document.getElementById("tbAiFixResultBox").style.display = "none";
     document.getElementById("tbAiFixStreamWrap").style.display = "none";
     document.getElementById("tbAiFixSaveBtn").style.display = "none";
+    const _sv1 = document.getElementById("tbAiFixSaveVaryBtn"); if (_sv1) _sv1.style.display = "none";
     document.getElementById("tbAiFixRunStatus").textContent = "준비됨 — 수정 지시 또는 체크박스 선택 후 실행하세요.";
 
     const rSum = tbiGetBridgeUiSummary_();
@@ -13885,6 +14612,7 @@
     document.getElementById("tbAiFixResultBox").style.display = "none";
     document.getElementById("tbAiFixStreamWrap").style.display = "none";
     document.getElementById("tbAiFixSaveBtn").style.display = "none";
+    const _sv1 = document.getElementById("tbAiFixSaveVaryBtn"); if (_sv1) _sv1.style.display = "none";
     document.getElementById("tbAiFixRunStatus").textContent = "캡처 붙여넣기(Ctrl+V) 또는 지시 입력 후 실행하세요.";
 
     const rSum = tbiGetBridgeUiSummary_();
@@ -14116,6 +14844,7 @@
 
       document.getElementById("tbAiFixResultBox").style.display = "flex";
       document.getElementById("tbAiFixSaveBtn").style.display = "inline-flex";
+      const _sv3 = document.getElementById("tbAiFixSaveVaryBtn"); if (_sv3) _sv3.style.display = "inline-flex";
       document.getElementById("tbAiFixRunStatus").textContent = "✅ AI 검수·수정 완료! 아래 결과를 확인하고 저장하세요.";
       tbAiFixRefreshAfterPreview_();
     } catch (err) {
@@ -14155,7 +14884,7 @@
     if (typeof tbRenderMathInContainer_ === "function") tbRenderMathInContainer_(box, 0);
   }
 
-  function tbAiFixSaveToBank() {
+  function tbAiFixSaveToBank(openWtAutoAfter) {
     const d = tbAiFixState.draftItem;
     if (!d) return;
     const copy = JSON.parse(JSON.stringify(d));
@@ -14176,15 +14905,16 @@
       delete copy.diagramFigId;
     }
 
-    const btn = document.getElementById("tbAiFixSaveBtn");
-    const origTxt = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = "⏳ 저장 중...";
+    const btn = document.getElementById(openWtAutoAfter ? "tbAiFixSaveVaryBtn" : "tbAiFixSaveBtn");
+    const otherBtn = document.getElementById(openWtAutoAfter ? "tbAiFixSaveBtn" : "tbAiFixSaveVaryBtn");
+    const origTxt = btn ? btn.textContent : "";
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 저장 중..."; }
+    if (otherBtn) otherBtn.disabled = true;
 
     google.script.run
       .withSuccessHandler(function(res) {
-        btn.disabled = false;
-        btn.textContent = origTxt;
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+        if (otherBtn) otherBtn.disabled = false;
         if (!res || !res.success) { alert((res && res.msg) || "저장 실패"); return; }
         // 공식 내장 기출을 수정 사본으로 저장했을 때 현재 시험지 슬롯에 있었으면 사본으로 자동 교체
         if (tbAiFixState.mode === "fix" && tbAiFixState.origItem && !tbAiFixState.origItem.isCustom && typeof tbSelection !== "undefined") {
@@ -14196,13 +14926,20 @@
           tbApplyCustomBankItems_(res.items || [], tbAiFixState.mode === "add" ? copy.sourceBook : "");
         }
         closeTbAiReviewModal();
-        if (typeof tbShowToast_ === "function") {
+        if (openWtAutoAfter && typeof window.wtAutoOpenFromSelection_ === "function") {
+          if (typeof switchBankStudioTab === "function") switchBankStudioTab("wtauto");
+          window.wtAutoOpenFromSelection_([copy], {
+            fromArchive: true,
+            title: String(copy.sourceBook || "STEP물리").slice(0, 22) + " 변형 WT",
+            subtitle: String(copy.title || "").slice(0, 28)
+          });
+        } else if (typeof tbShowToast_ === "function") {
           tbShowToast_(tbAiFixState.mode === "add" ? ("✅ 빠진 문항을 [" + copy.sourceBook + "]에 추가했습니다!") : "✅ AI 검수·수정 결과를 문제은행에 반영했습니다!");
         }
       })
       .withFailureHandler(function(err) {
-        btn.disabled = false;
-        btn.textContent = origTxt;
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+        if (otherBtn) otherBtn.disabled = false;
         alert("저장 오류: " + (err && err.message ? err.message : String(err)));
       })
       .saveScienceCustomBankItems(teacherPwSession, [copy], teacherNameSession);
@@ -14922,6 +15659,7 @@
               '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
                 '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibDetail(\'' + it.id + '\')">' + (isExp ? '▲ 전문 접기' : '👁 전문·풀이') + '</button>' +
                 '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="브릿지 AI로 수식·정답 검수 및 그림(SVG) 새로 그리기">🛡️ AI 검수·그림수정</button>' +
+                '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#b45309; border-color:#fcd34d; background:#fffbeb;" onclick="tbSendSingleItemToWtAuto_(\'' + it.id + '\')" title="이 문항을 AI 변형 WT 대기열로 보내 바로 변형 출제">✨ AI 변형</button>' +
                 (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibEdit(\'' + it.id + '\')">' + (isEd ? '닫기' : '✏ 수정') + '</button>') : '') +
                 (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbDeleteCustomItem(event, \'' + it.id + '\')">🗑</button>') : '') +
               '</div>' +
@@ -14940,6 +15678,37 @@
         if (typeof tbAutoFitSvgTexts_ === "function") {
           if (typeof requestAnimationFrame === "function") requestAnimationFrame(function() { tbAutoFitSvgTexts_(grid); });
           else tbAutoFitSvgTexts_(grid);
+        }
+      }
+
+      function tbSendLibFilteredToWtAuto_() {
+        const list = Array.isArray(window.__tbLastLibFiltered) ? window.__tbLastLibFiltered : [];
+        if (!list.length) {
+          alert("현재 필터에 표시된 문항이 없습니다. 먼저 교재나 단원을 선택해 주세요.");
+          return;
+        }
+        const targets = list.slice(0, 10);
+        const scopeName = (libBookFilter && libBookFilter !== "ALL") ? libBookFilter : "문제은행 선택 문항";
+        if (typeof switchBankStudioTab === "function") switchBankStudioTab("wtauto");
+        if (typeof window.wtAutoOpenFromSelection_ === "function") {
+          window.wtAutoOpenFromSelection_(targets, {
+            fromArchive: true,
+            title: scopeName.slice(0, 24) + " 변형 WT",
+            subtitle: scopeName + " (" + targets.length + "문항)"
+          });
+        }
+      }
+
+      function tbSendSingleItemToWtAuto_(itemId) {
+        const it = (typeof tbGetItem_ === "function") ? tbGetItem_(itemId) : null;
+        if (!it) return;
+        if (typeof switchBankStudioTab === "function") switchBankStudioTab("wtauto");
+        if (typeof window.wtAutoOpenFromSelection_ === "function") {
+          window.wtAutoOpenFromSelection_([it], {
+            fromArchive: true,
+            title: String(it.sourceBook || "STEP물리").slice(0, 22) + " 변형 WT",
+            subtitle: String(it.title || "").slice(0, 28)
+          });
         }
       }
 
