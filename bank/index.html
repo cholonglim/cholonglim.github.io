@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209065417"></script>
+    <script src="/sci-edge-shim.js?v=20261209075042"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -232,7 +232,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209065417">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209075042">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1072,7 +1072,8 @@
         <div class="tb-preset-strip">
           <div id="tbPresetBtnWrap" style="display:contents;"></div>
           <button type="button" class="tb-preset-pill rand" onclick="tbPickRandomThree()">🎲 랜덤 3</button>
-          <button type="button" class="tb-preset-pill" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbOpenWtAutoFromCurrentFilter_()">🎯 현재 유형 자동선별 → AI 변형</button>
+          <button type="button" class="tb-preset-pill" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbOpenWtAutoFromCurrentFilter_(false)">🎯 현재 유형 자동선별 → AI 변형</button>
+          <button type="button" class="tb-preset-pill" style="background:#ecfdf5; color:#166534; border-color:#86efac;" onclick="tbOpenWtAutoFromCurrentFilter_(true)">🌱 초급(입문) → AI 변형</button>
         </div>
 
         <!-- 검색 + 난이도 세그먼트 -->
@@ -2930,8 +2931,8 @@
     });
     const sheetKickerSuffix = isPureDrillSheet ? "개념 확인 · 기초 연습" : "영재학교 2단계 탐구형";
     const sheetNoticeHtml = isPureDrillSheet
-      ? '<div class="tb-notice"><strong>[응시 안내]</strong> 개념 설명 없이 핵심 개념을 빠르게 확인하는 연습 문제입니다. 각 소문항의 정답(단위 포함)과 간단한 풀이 과정을 적어 보시오.</div>'
-      : '<div class="tb-notice"><strong>[응시 안내]</strong> 주어진 글과 그림을 차근차근 읽고, 답을 구한 이유·방향·단위를 알기 쉽게 적어 보시오. 따로 말이 없으면 공기의 방해나 바깥으로 새어 나가는 손실은 생각하지 않습니다.</div>';
+      ? '<div class="tb-notice"><strong>[응시 안내]</strong> 개념 설명 없이 핵심 개념을 빠르게 확인하는 연습 문제입니다. <strong>모든 서술·단답형 문항은 물리량에 알맞은 단위를 반드시 표기하시오. (단위 누락·오표기 시 문항당 -1점 감점)</strong></div>'
+      : '<div class="tb-notice"><strong>[응시 안내]</strong> 주어진 글과 그림을 차근차근 읽고, 답을 구한 이유·방향·단위를 알기 쉽게 적어 보시오. <strong>모든 서술·단답형 문항은 단위 누락·오표기 시 문항당 -1점 감점</strong>되며, 따로 말이 없으면 공기의 방해나 바깥으로 새어 나가는 손실은 생각하지 않습니다.</div>';
 
     const qrExam = optQrExamName || title;
     const qrPayload = tbBuildQrPayload_(qrExam, stuObj);
@@ -3526,7 +3527,7 @@
     ev.target.value = "";
   }
 
-  function tbOpenWtAutoFromCurrentFilter_() {
+  function tbOpenWtAutoFromCurrentFilter_(beginnerMode) {
     tbCloseSettingsPop();
     const selTypes = (tbTypeFilter && tbTypeFilter !== "ALL") ? [tbTypeFilter] : [];
     const filterOpts = {
@@ -3534,7 +3535,8 @@
       unit: tbUnitFilter || "K",
       types: selTypes,
       diff: tbDiffFilterVal || "all",
-      ebs: tbEbsRateFilter || "ALL"
+      ebs: tbEbsRateFilter || "ALL",
+      beginnerMode: Boolean(beginnerMode)
     };
     if (typeof switchBankStudioTab === "function") {
       switchBankStudioTab("wtauto");
@@ -4008,8 +4010,31 @@
   .wt-a4-top-rule { border-top: 2px solid #0f172a; margin-bottom: 7px; }
   .wt-a4-header {
     display: grid; grid-template-columns: 118px 1fr 142px; align-items: center; gap: 10px;
-    padding-bottom: 7px; border-bottom: 1.5px solid #0f172a; margin-bottom: 8px;
+    padding-bottom: 7px; border-bottom: 1.5px solid #0f172a; margin-bottom: 6px;
   }
+  .wt-a4-unit-notice {
+    font-size: 9.7px; font-weight: 800; color: #0f172a; background: #f8fafc;
+    border: 1px solid #94a3b8; border-radius: 4px; padding: 3.5px 9px; margin: 0 0 6px 0;
+    line-height: 1.32; letter-spacing: -0.01em;
+  }
+  .wt-level-banner {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 8px; align-items: end;
+    padding: 9px 11px; border-radius: 10px; margin-bottom: 9px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+    border: 1.4px solid #86efac;
+  }
+  @media (max-width: 780px) { .wt-level-banner { grid-template-columns: 1fr; } }
+  .wt-level-banner-foot {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; padding-top: 2px;
+  }
+  .wt-beginner-pill-btn {
+    height: 29px; padding: 0 11px; border-radius: 8px; border: 1.4px solid #16a34a;
+    background: #16a34a; color: #ffffff; font-size: 11.4px; font-weight: 900;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
+  }
+  .wt-beginner-pill-btn:hover { background: #15803d; }
   .wt-a4-logo img { width: 94px; height: auto; display: block; }
   .wt-a4-logo-fallback { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; color: #475569; }
   .wt-a4-title-wrap { text-align: center; }
@@ -4176,6 +4201,8 @@
     body.wt-cat-printing .wt-preview-toolbar,
     body.wt-cat-printing .wt-edit-drawer,
     body.wt-cat-printing .wt-no-print,
+    body.wt-cat-printing .tb-toast,
+    body.wt-cat-printing #tbToast,
     body.wt-cat-printing #sciTeamChatFab,
     body.wt-cat-printing #sciTeamChatDrawer { display: none !important; }
     body.wt-cat-printing,
@@ -4261,6 +4288,32 @@
         </div>
       </div>
 
+      <!-- 교육과정 목차 & AI 변형 목표 난이도 핵심 설정 (항상 표시) -->
+      <div class="wt-level-banner">
+        <div class="wt-field">
+          <label for="wtCurriculumScopeSel" style="color:#1e3a8a;">🎓 교육과정 목차 범위</label>
+          <select id="wtCurriculumScopeSel" onchange="wtAutoOnCurrScopeChange_()" style="border-color:#93c5fd; font-weight:800;">
+            <option value="HS_ALL" selected>🎓 고등 물리학Ⅰ·Ⅱ 목차만 (권장)</option>
+            <option value="HS_P1">📘 고등 물리학Ⅰ 목차만</option>
+            <option value="HS_P2">📗 고등 물리학Ⅱ 목차만</option>
+            <option value="ALL_INC_UNI">🏛 전체 포함 (서울과고·일반물리 포함)</option>
+          </select>
+        </div>
+        <div class="wt-field">
+          <label for="wtTargetDiffSel" style="color:#166534;">🎯 AI 변형 목표 난이도 (초급 신설)</label>
+          <select id="wtTargetDiffSel" onchange="wtAutoOnTargetDiffChange_()" style="border-color:#86efac; font-weight:800;">
+            <option value="beginner">🌱 Lv.0 초급 · 입문 (신설 · 공식 1개 · 아주 쉬움)</option>
+            <option value="step_basic" selected>📘 Lv.1 STEP 기본 (친절한 1~2단계 · 정수)</option>
+            <option value="high_std">📙 Lv.2 고등 물리학 표준 (내신·학평 3점)</option>
+            <option value="high_adv">📕 Lv.3 심화 · 실전 (수능·영재고 대비)</option>
+          </select>
+        </div>
+        <div class="wt-level-banner-foot">
+          <span style="font-size:11px; font-weight:700; color:#1e3a8a;">✅ 대학 일반물리·고급물리 자동 제외 · 앞머리 단위 -1점 일괄 공지</span>
+          <button type="button" class="wt-beginner-pill-btn" onclick="wtAutoApplyBeginnerPreset_()" title="고등 물리학 목차 내에서 가장 쉬운 초급·입문 조건으로 한 번에 맞춥니다">🌱 초급·입문 바로 세팅</button>
+        </div>
+      </div>
+
       <!-- 모드 A: 문제은행 유형별 다중 선택 -->
       <div id="wtTypeModePane" style="display:flex; flex-direction:column; gap:8px;">
         <div class="wt-form-grid">
@@ -4269,13 +4322,14 @@
             <select id="wtSourceScopeSel" onchange="wtAutoOnSourceChange_()"></select>
           </div>
           <div class="wt-field">
-            <label for="wtUnitSel">대단원 선택</label>
+            <label for="wtUnitSel">고등 물리학 대단원 목차</label>
             <select id="wtUnitSel" onchange="wtAutoOnUnitChange_()"></select>
           </div>
           <div class="wt-field">
             <label for="wtDiffSel">원본 난이도</label>
             <select id="wtDiffSel" onchange="wtAutoPickSources_()">
               <option value="all" selected>전체 난이도</option>
+              <option value="beginner_pool">🌱 초급 추천 (개념연습 + Lv.1)</option>
               <option value="1">●○○ Lv.1 기본</option>
               <option value="2">●●○ Lv.2 실전</option>
               <option value="3">●●● Lv.3 심화</option>
@@ -4284,6 +4338,7 @@
           <div class="wt-field">
             <label for="wtMinEbsSel">EBS 정답률 필터 (수능·학평)</label>
             <select id="wtMinEbsSel" onchange="wtAutoPickSources_()">
+              <option value="75">EBS 75%↑ (초급·입문 권장 · 개념연습 포함)</option>
               <option value="60" selected>EBS 60%↑ (STEP물리 권장 · 비EBS 포함)</option>
               <option value="70">EBS 70%↑ (매우 친절)</option>
               <option value="50">EBS 50%↑ (기본+표준)</option>
@@ -4308,10 +4363,11 @@
           <div class="wt-field">
             <label for="wtCourseSel">과정 선택</label>
             <select id="wtCourseSel" onchange="wtAutoOnCourseChange_()">
-              <option value="STEP물리" selected>STEP물리 (주간테스트 WT)</option>
-              <option value="고등물리학(상)">고등물리학(상) (역학·열역학)</option>
-              <option value="고등물리학(하)">고등물리학(하) (전자기·파동·현대)</option>
-              <option value="물리FT">물리FT / 물리심화</option>
+              <option value="STEP물리 초급">🌱 STEP물리 초급 · 입문 (신설 · 고등 물리학 목차 기초)</option>
+              <option value="STEP물리" selected>📘 STEP물리 기본 (고등 물리학 목차 표준)</option>
+              <option value="고등물리학Ⅰ">📙 고등 물리학Ⅰ (정규 교육과정 목차)</option>
+              <option value="고등물리학Ⅱ">📗 고등 물리학Ⅱ (정규 교육과정 목차)</option>
+              <option value="물리FT">📕 물리FT / 심화 종합</option>
             </select>
           </div>
           <div class="wt-field">
@@ -4524,6 +4580,7 @@
       </div>
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
         <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoOpenSavePaperModal_()">💾 보관함에 저장</button>
+        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#ecfdf5; color:#166534; border-color:#86efac;" onclick="wtAutoDowngradeAllToBeginner_()" title="현재 시험지 문항이 어렵다면 AI로 전 문항을 초급·입문 난이도(공식 1개 · 1단계 정수)로 쉽게 낮춰 재구성합니다">🌱 초급으로 쉽게 낮추기</button>
         <button type="button" class="wt-btn" style="height:33px; font-size:12px;" onclick="wtAutoToggleEditor_()">✏ 문항 빠른 수정</button>
         <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoSendToScoreBuilder_()" title="이 WT 시험지의 문항·배점을 [2. 새 과목·시험 만들기]로 전송하고 자동채점 정답 기준을 등록합니다">🚀 ERP 시험 생성</button>
         <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="wtAutoOpenQrPrintModal_()" title="학생별 이름과 자동채점 QR 코드를 모든 페이지에 탑재해 일괄 출력합니다">🏷️ 학생별 QR 인쇄</button>
@@ -4610,55 +4667,85 @@
   const WT_LOGO_URL_ = WT_ASSET_BASE_ + "/cms-logo.png";
   const WT_CAT_URL_ = WT_ASSET_BASE_ + "/cms-einstein-cat.png";
   const WT_CAT_SCOREBOX_URL_ = WT_ASSET_BASE_ + "/cms-cat-scorebox.png";
-  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_spacious1";
-  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_spacious1";
-  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_spacious1";
+  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_toc1";
+  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_toc1";
+  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_toc1";
+  const WT_UNIT_NOTICE_TEXT_ = "※ 유의사항 : 모든 서술·단답형 문항은 물리량에 알맞은 단위를 반드시 표기하시오. (단위 누락·오표기 시 문항당 -1점 감점)";
 
+  // 대한민국 고등 물리학Ⅰ·Ⅱ 공식 목차 기준 대단원 매핑
   const WT_UNIT_LABELS_ = {
-    K: "역학 (힘·운동·에너지)",
-    T: "열·에너지 (열역학)",
-    E: "전기 (정전기·전기장·축전기)",
-    C: "직류회로 (저항·반도체)",
-    M: "자기 (자기장·전자기유도)",
-    W: "파동 (진행·굴절·간섭)",
-    S: "소리·빛 (도플러·간섭)",
-    O: "기하광학 (거울·렌즈·전반사)",
-    P: "현대물리 (상대성·양자·핵)",
-    X: "통합과학"
+    K: "Ⅰ-1. 힘과 운동 · 역학적 에너지 · 평형 (물리학Ⅰ·Ⅱ)",
+    T: "Ⅰ-2. 열과 에너지 · 열역학 법칙 (물리학Ⅰ·Ⅱ)",
+    E: "Ⅱ-1. 전기력과 전기장 · 축전기 (물리학Ⅰ·Ⅱ)",
+    C: "Ⅱ-2. 전류·저항·회로 · 에너지띠·반도체 (물리학Ⅰ·Ⅱ)",
+    M: "Ⅱ-3. 전류의 자기작용 · 전자기 유도 (물리학Ⅰ·Ⅱ)",
+    W: "Ⅲ-1. 파동의 진행 · 굴절 · 간섭 (물리학Ⅰ·Ⅱ)",
+    S: "Ⅲ-2. 소리·빛의 간섭 · 도플러 효과 (물리학Ⅰ·Ⅱ)",
+    O: "Ⅲ-3. 전반사 · 거울과 볼록 렌즈 (물리학Ⅰ·Ⅱ)",
+    P: "Ⅲ-4. 특수 상대성 · 광전효과 · 물질파·핵 (물리학Ⅰ·Ⅱ)"
   };
-  const WT_UNIT_ORDER_ = ["K", "T", "E", "C", "M", "W", "S", "O", "P", "X"];
+  const WT_UNIT_ORDER_ = ["K", "T", "E", "C", "M", "W", "S", "O", "P"];
 
-  // 문제은행 실제 대단원 코드(K, T, E, C, M, W, S, O, P)와 100% 일치
+  // 고등 물리학Ⅰ·Ⅱ 정규 교육과정 목차에 100% 맞춘 과정·주차 진도
   const SCI_WT_CURRICULUM_ = {
+    "STEP물리 초급": [
+      { id: "b1", weekLabel: "1주차", topic: "[초급] 여러 가지 운동 기초 (속력·속도·등가속도)", unitCodes: ["K"], keywords: ["속력", "속도", "가속도", "이동 거리", "변위", "그래프", "자유 낙하"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" },
+      { id: "b2", weekLabel: "2주차", topic: "[초급] 힘의 평형과 작용·반작용 기초 (시소·수직항력)", unitCodes: ["K"], keywords: ["평형", "합력", "작용", "반작용", "수직항력", "무게", "시소", "돌림힘"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_ALL" },
+      { id: "b3", weekLabel: "3주차", topic: "[초급] 뉴턴 운동 법칙 기초 (F=ma · 단일 물체)", unitCodes: ["K"], keywords: ["뉴턴", "관성", "알짜힘", "가속도", "질량", "운동 법칙"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" },
+      { id: "b4", weekLabel: "4주차", topic: "[초급] 운동량과 충격량 기초 (p=mv · I=Ft)", unitCodes: ["K"], keywords: ["운동량", "충격량", "충돌", "보존"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" },
+      { id: "b5", weekLabel: "5주차", topic: "[초급] 일과 역학적 에너지 기초 (W=Fs · mgh · ½mv²)", unitCodes: ["K"], keywords: ["일", "운동 에너지", "퍼텐셜", "역학적 에너지", "용수철"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" },
+      { id: "b6", weekLabel: "6주차", topic: "[초급] 열과 에너지 기초 (열역학 제1·2법칙 · 열효율)", unitCodes: ["T"], keywords: ["열역학", "내부 에너지", "이상 기체", "열기관", "열효율", "등압", "등적"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" },
+      { id: "b7", weekLabel: "7주차", topic: "[초급] 전기력과 전기장 기초 (전하·쿨롱 힘)", unitCodes: ["E"], keywords: ["전하", "전기력", "전기장", "쿨롱", "정전기"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_ALL" },
+      { id: "b8", weekLabel: "8주차", topic: "[초급] 전류·저항·반도체 기초 (V=IR · 에너지띠·다이오드)", unitCodes: ["C", "E"], keywords: ["전류", "저항", "전압", "옴", "다이오드", "반도체", "에너지띠"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_ALL" },
+      { id: "b9", weekLabel: "9주차", topic: "[초급] 자기장과 전자기 유도 기초 (직선도선·자석·유도전류)", unitCodes: ["M"], keywords: ["자기장", "전류", "도선", "자석", "전자기 유도", "렌츠", "유도"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" },
+      { id: "b10", weekLabel: "10주차", topic: "[초급] 파동의 진행과 굴절 기초 (v=fλ · 전반사)", unitCodes: ["W", "O"], keywords: ["파동", "파장", "진동수", "주기", "굴절", "전반사", "전자기파"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" },
+      { id: "b11", weekLabel: "11주차", topic: "[초급] 파동의 간섭 · 렌즈 · 빛의 이중성 기초", unitCodes: ["S", "O", "P"], keywords: ["간섭", "소리", "렌즈", "광전", "스펙트럼", "물질파"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_ALL" },
+      { id: "b12", weekLabel: "12주차", topic: "[초급] 특수 상대성 · 질량과 에너지 기초", unitCodes: ["P"], keywords: ["상대성", "시간 팽창", "길이 수축", "질량 결손", "핵분열", "핵융합"], defaultMinEbs: 75, targetDiff: "beginner", currScope: "HS_P1" }
+    ],
     "STEP물리": [
-      { id: "w1", weekLabel: "1주차", topic: "운동의 기술 (속도·가속도·그래프)", unitCodes: ["K"], keywords: ["속도", "가속도", "등가속", "변위", "이동 거리", "그래프", "직선 운동"], defaultMinEbs: 60 },
-      { id: "w2", weekLabel: "2주차", topic: "힘과 평형 (합력·작용반작용·돌림힘)", unitCodes: ["K"], keywords: ["평형", "돌림힘", "토크", "무게중심", "합력", "작용", "반작용", "장력", "수직항력", "저울", "도르래", "힘의"], defaultMinEbs: 60 },
-      { id: "w3", weekLabel: "3주차", topic: "뉴턴 운동 법칙 (F=ma · 연결 물체)", unitCodes: ["K"], keywords: ["뉴턴", "알짜힘", "가속도", "질량", "연결", "실", "도르래", "운동법칙"], defaultMinEbs: 60 },
-      { id: "w4", weekLabel: "4주차", topic: "충격량과 운동량 보존", unitCodes: ["K"], keywords: ["운동량", "충격량", "충돌", "보존", "반발"], defaultMinEbs: 60 },
-      { id: "w5", weekLabel: "5주차", topic: "일과 역학적 에너지 보존", unitCodes: ["K"], keywords: ["일", "운동 에너지", "퍼텐셜", "역학적 에너지", "탄성", "용수철", "빗면"], defaultMinEbs: 60 },
-      { id: "w6", weekLabel: "6주차", topic: "열과 에너지 (열역학 법칙)", unitCodes: ["T"], keywords: ["열역학", "이상 기체", "등압", "등적", "등온", "단열", "내부에너지", "열기관", "비열"], defaultMinEbs: 60 },
-      { id: "w7", weekLabel: "7주차", topic: "전기력과 전기장 (정전기·전위)", unitCodes: ["E"], keywords: ["전하", "전기력", "전기장", "쿨롱", "점전하", "정전기", "축전기"], defaultMinEbs: 60 },
-      { id: "w8", weekLabel: "8주차", topic: "전류·저항·전기 회로 (반도체·다이오드)", unitCodes: ["C", "E"], keywords: ["전류", "저항", "전압", "회로", "다이오드", "반도체", "옴", "소비전력"], defaultMinEbs: 60 },
-      { id: "w9", weekLabel: "9주차", topic: "전류의 자기작용 · 전자기 유도", unitCodes: ["M"], keywords: ["자기장", "전류", "도선", "솔레노이드", "전자기 유도", "렌츠", "유도"], defaultMinEbs: 60 },
-      { id: "w10", weekLabel: "10주차", topic: "파동의 성질 · 굴절 · 소리", unitCodes: ["W", "S"], keywords: ["파동", "파장", "진동수", "굴절", "전반사", "간섭", "정상파", "소리", "도플러"], defaultMinEbs: 60 },
-      { id: "w11", weekLabel: "11주차", topic: "빛과 렌즈 · 광전효과 · 물질파", unitCodes: ["O", "P"], keywords: ["렌즈", "거울", "빛", "광전", "스펙트럼", "물질파", "보어"], defaultMinEbs: 60 },
-      { id: "w12", weekLabel: "12주차", topic: "특수 상대성 이론 · 핵반응", unitCodes: ["P"], keywords: ["상대성", "시간", "길이", "질량 결손", "핵분열", "핵융합", "에너지 준위"], defaultMinEbs: 60 }
+      { id: "w1", weekLabel: "1주차", topic: "운동의 기술 (속도·가속도·그래프 · 물리학Ⅰ)", unitCodes: ["K"], keywords: ["속도", "가속도", "등가속", "변위", "이동 거리", "그래프", "직선 운동"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_P1" },
+      { id: "w2", weekLabel: "2주차", topic: "힘과 평형 (합력·작용반작용·돌림힘 · 물리학Ⅰ·Ⅱ)", unitCodes: ["K"], keywords: ["평형", "돌림힘", "토크", "무게중심", "합력", "작용", "반작용", "장력", "수직항력", "저울", "도르래", "힘의"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_ALL" },
+      { id: "w3", weekLabel: "3주차", topic: "뉴턴 운동 법칙 (F=ma · 연결 물체 · 물리학Ⅰ)", unitCodes: ["K"], keywords: ["뉴턴", "알짜힘", "가속도", "질량", "연결", "실", "도르래", "운동법칙"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_P1" },
+      { id: "w4", weekLabel: "4주차", topic: "충격량과 운동량 보존 (물리학Ⅰ)", unitCodes: ["K"], keywords: ["운동량", "충격량", "충돌", "보존"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_P1" },
+      { id: "w5", weekLabel: "5주차", topic: "일과 역학적 에너지 보존 (물리학Ⅰ)", unitCodes: ["K"], keywords: ["일", "운동 에너지", "퍼텐셜", "역학적 에너지", "탄성", "용수철", "빗면"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_P1" },
+      { id: "w6", weekLabel: "6주차", topic: "열과 에너지 (열역학 제1·2법칙 · 물리학Ⅰ)", unitCodes: ["T"], keywords: ["열역학", "이상 기체", "등압", "등적", "등온", "단열", "내부에너지", "열기관"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_P1" },
+      { id: "w7", weekLabel: "7주차", topic: "전기력과 전기장 · 축전기 (물리학Ⅰ·Ⅱ)", unitCodes: ["E"], keywords: ["전하", "전기력", "전기장", "쿨롱", "점전하", "정전기", "축전기"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_ALL" },
+      { id: "w8", weekLabel: "8주차", topic: "전류·저항·회로 · 에너지띠·다이오드 (물리학Ⅰ·Ⅱ)", unitCodes: ["C", "E"], keywords: ["전류", "저항", "전압", "회로", "다이오드", "반도체", "옴", "소비전력"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_ALL" },
+      { id: "w9", weekLabel: "9주차", topic: "전류의 자기작용 · 전자기 유도 (물리학Ⅰ·Ⅱ)", unitCodes: ["M"], keywords: ["자기장", "전류", "도선", "솔레노이드", "전자기 유도", "렌츠", "유도"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_ALL" },
+      { id: "w10", weekLabel: "10주차", topic: "파동의 성질 · 굴절 · 전반사 · 도플러 (물리학Ⅰ·Ⅱ)", unitCodes: ["W", "S"], keywords: ["파동", "파장", "진동수", "굴절", "전반사", "간섭", "소리", "도플러"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_ALL" },
+      { id: "w11", weekLabel: "11주차", topic: "볼록 렌즈 · 광전효과 · 물질파 (물리학Ⅰ·Ⅱ)", unitCodes: ["O", "P"], keywords: ["렌즈", "빛", "광전", "스펙트럼", "물질파", "보어"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_ALL" },
+      { id: "w12", weekLabel: "12주차", topic: "특수 상대성 이론 · 질량과 에너지 (물리학Ⅰ)", unitCodes: ["P"], keywords: ["상대성", "시간", "길이", "질량 결손", "핵분열", "핵융합", "에너지 준위"], defaultMinEbs: 65, targetDiff: "step_basic", currScope: "HS_P1" }
     ],
-    "고등물리학(상)": [
-      { id: "h1", weekLabel: "1단원", topic: "힘과 운동 (속도·가속도·평형·뉴턴)", unitCodes: ["K"], keywords: ["속도", "가속도", "뉴턴", "힘", "평형", "연결"], defaultMinEbs: 50 },
-      { id: "h2", weekLabel: "2단원", topic: "운동량 보존 · 충격량 · 에너지", unitCodes: ["K"], keywords: ["운동량", "충격량", "충돌", "역학적 에너지", "돌림힘"], defaultMinEbs: 50 },
-      { id: "h3", weekLabel: "3단원", topic: "열역학 법칙과 열기관", unitCodes: ["T"], keywords: ["열역학", "기체", "열기관", "내부에너지"], defaultMinEbs: 50 }
+    "고등물리학Ⅰ": [
+      { id: "p1_1", weekLabel: "Ⅰ-1", topic: "여러 가지 운동 (속도·가속도·등가속도 직선 운동)", unitCodes: ["K"], keywords: ["속도", "가속도", "등가속", "변위", "이동 거리", "그래프"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_2", weekLabel: "Ⅰ-2", topic: "뉴턴 운동 법칙 (관성·F=ma·작용 반작용·연결 물체)", unitCodes: ["K"], keywords: ["뉴턴", "알짜힘", "작용", "반작용", "장력", "연결", "도르래"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_3", weekLabel: "Ⅰ-3", topic: "운동량과 충격량 (운동량 보존·충돌)", unitCodes: ["K"], keywords: ["운동량", "충격량", "충돌", "보존"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_4", weekLabel: "Ⅰ-4", topic: "역학적 에너지 보존 (일·운동·중력·탄성 퍼텐셜)", unitCodes: ["K"], keywords: ["일", "운동 에너지", "퍼텐셜", "역학적 에너지", "용수철", "빗면"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_5", weekLabel: "Ⅰ-5", topic: "열역학 법칙 (내부에너지·열역학 1·2법칙·열기관)", unitCodes: ["T"], keywords: ["열역학", "이상 기체", "등압", "등적", "등온", "단열", "열기관"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_6", weekLabel: "Ⅰ-6", topic: "시간과 공간 (특수 상대성 이론 · 질량과 에너지)", unitCodes: ["P"], keywords: ["상대성", "동시성", "시간 팽창", "길이 수축", "질량 결손", "핵반응"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_7", weekLabel: "Ⅱ-1", topic: "물질의 전기적 특성 (전기력·원자 스펙트럼·에너지띠·반도체)", unitCodes: ["E", "C", "P"], keywords: ["전기력", "스펙트럼", "에너지 준위", "에너지띠", "반도체", "다이오드"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_8", weekLabel: "Ⅱ-2", topic: "물질의 자기적 특성 (전류의 자기작용·자성체)", unitCodes: ["M"], keywords: ["자기장", "직선 도선", "원형 도선", "솔레노이드", "자성", "강자성", "상자성", "반자성"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_9", weekLabel: "Ⅱ-3", topic: "전자기 유도 (패러데이 법칙·렌츠 법칙)", unitCodes: ["M"], keywords: ["전자기 유도", "유도 전류", "자기 선속", "렌츠", "자석"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_10", weekLabel: "Ⅲ-1", topic: "파동의 진행과 굴절 (파장·진동수·스넬 법칙)", unitCodes: ["W"], keywords: ["파동", "파장", "진동수", "굴절", "속력"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_11", weekLabel: "Ⅲ-2", topic: "전반사와 광통신 · 전자기파의 종류와 활용", unitCodes: ["W", "O"], keywords: ["전반사", "임계각", "광섬유", "전자기파"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" },
+      { id: "p1_12", weekLabel: "Ⅲ-3", topic: "파동의 간섭 · 빛과 물질의 이중성 (광전효과·물질파)", unitCodes: ["W", "S", "P"], keywords: ["간섭", "보강", "상쇄", "광전", "광양자", "물질파", "전자 현미경"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P1" }
     ],
-    "고등물리학(하)": [
-      { id: "l1", weekLabel: "1단원", topic: "전기·회로 (전기력·축전기·반도체)", unitCodes: ["E", "C"], keywords: ["전기력", "전기장", "전하", "저항", "축전기", "다이오드"], defaultMinEbs: 50 },
-      { id: "l2", weekLabel: "2단원", topic: "자기장·전자기 유도", unitCodes: ["M"], keywords: ["자기장", "유도", "전류", "도선", "자석"], defaultMinEbs: 50 },
-      { id: "l3", weekLabel: "3단원", topic: "파동·소리·기하광학", unitCodes: ["W", "S", "O"], keywords: ["파동", "굴절", "간섭", "전반사", "도플러", "렌즈", "거울"], defaultMinEbs: 50 },
-      { id: "l4", weekLabel: "4단원", topic: "상대성 이론·양자·핵물리", unitCodes: ["P"], keywords: ["상대성", "광전", "스펙트럼", "핵", "물질파"], defaultMinEbs: 50 }
+    "고등물리학Ⅱ": [
+      { id: "p2_1", weekLabel: "Ⅰ-1", topic: "힘의 합성과 평형 · 돌림힘(토크)과 안정성", unitCodes: ["K"], keywords: ["평형", "돌림힘", "토크", "합성", "분해", "무게중심", "받침대"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_2", weekLabel: "Ⅰ-2", topic: "포물선 운동 · 등속 원운동 · 단진자", unitCodes: ["K"], keywords: ["포물선", "수평 투사", "원운동", "구심력", "단진자"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_3", weekLabel: "Ⅰ-3", topic: "행성의 운동(케플러 법칙) · 등가원리·일반 상대성", unitCodes: ["K", "P"], keywords: ["케플러", "만유인력", "인공위성", "등가원리", "일반 상대성", "중력 렌즈"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_4", weekLabel: "Ⅰ-4", topic: "일과 에너지 · 열의 일당량", unitCodes: ["K", "T"], keywords: ["일", "에너지", "열의 일당량", "열역학", "이상 기체"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_5", weekLabel: "Ⅱ-1", topic: "전기장과 전기력선 · 정전기 유도 · 축전기", unitCodes: ["E"], keywords: ["전기장", "전기력선", "전위", "정전기 유도", "축전기", "전기 용량"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_6", weekLabel: "Ⅱ-2", topic: "저항의 연결 · 소비전력 · 트랜지스터", unitCodes: ["C"], keywords: ["저항", "직렬", "병렬", "회로", "소비전력", "트랜지스터", "다이오드"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_7", weekLabel: "Ⅱ-3", topic: "전류에 의한 자기장 · 전자기 유도 · 상호유도", unitCodes: ["M"], keywords: ["자기장", "로렌츠", "전자기 유도", "상호유도", "코일"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_8", weekLabel: "Ⅲ-1", topic: "전자기파의 간섭·회절 · 도플러 효과", unitCodes: ["W", "S"], keywords: ["이중 슬릿", "간섭", "회절", "도플러", "전자기파"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_9", weekLabel: "Ⅲ-2", topic: "볼록 렌즈에 의한 상 (렌즈 공식·작도)", unitCodes: ["O"], keywords: ["볼록 렌즈", "초점 거리", "실상", "허상", "렌즈"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" },
+      { id: "p2_10", weekLabel: "Ⅲ-3", topic: "빛과 물질의 이중성 · 불확정성 원리", unitCodes: ["P"], keywords: ["광전", "콤프턴", "물질파", "불확정성", "양자"], defaultMinEbs: 55, targetDiff: "high_std", currScope: "HS_P2" }
     ],
     "물리FT": [
-      { id: "f1", weekLabel: "역학", topic: "힘과 평형 · 돌림힘 · 역학 종합", unitCodes: ["K"], keywords: ["평형", "돌림힘", "가속도", "에너지", "충돌"], defaultMinEbs: 40 },
-      { id: "f2", weekLabel: "열·전자기", topic: "열역학 · 전기 · 회로 · 자기", unitCodes: ["T", "E", "C", "M"], keywords: ["열역학", "전하", "전기력", "회로", "자기장", "유도"], defaultMinEbs: 40 },
-      { id: "f3", weekLabel: "파동·광학·현대", topic: "파동 · 기하광학 · 현대물리 종합", unitCodes: ["W", "S", "O", "P"], keywords: ["파동", "굴절", "간섭", "렌즈", "광전", "상대성"], defaultMinEbs: 40 }
+      { id: "f1", weekLabel: "역학", topic: "고등 역학 종합 (힘·평형·돌림힘·에너지·충돌)", unitCodes: ["K"], keywords: ["평형", "돌림힘", "가속도", "에너지", "충돌"], defaultMinEbs: 40, targetDiff: "high_adv", currScope: "HS_ALL" },
+      { id: "f2", weekLabel: "열·전자기", topic: "고등 열·전자기 종합 (열역학·전기장·회로·유도)", unitCodes: ["T", "E", "C", "M"], keywords: ["열역학", "전하", "전기력", "회로", "자기장", "유도"], defaultMinEbs: 40, targetDiff: "high_adv", currScope: "HS_ALL" },
+      { id: "f3", weekLabel: "파동·광학·현대", topic: "고등 파동·광학·현대물리 종합", unitCodes: ["W", "S", "O", "P"], keywords: ["파동", "굴절", "간섭", "렌즈", "광전", "상대성"], defaultMinEbs: 40, targetDiff: "high_adv", currScope: "HS_ALL" }
     ]
   };
 
@@ -5208,6 +5295,46 @@
     return { count: count, testPts: testPts };
   }
 
+  function wtGetCurrScope_() {
+    return (document.getElementById("wtCurriculumScopeSel") && document.getElementById("wtCurriculumScopeSel").value) || "HS_ALL";
+  }
+
+  function wtGetTargetDiff_() {
+    return (document.getElementById("wtTargetDiffSel") && document.getElementById("wtTargetDiffSel").value) || "step_basic";
+  }
+
+  function wtMatchesCurriculumScope_(it, currScope) {
+    if (!it) return false;
+    const scope = currScope || wtGetCurrScope_();
+    if (scope === "ALL_INC_UNI") return true;
+    const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
+    const cRaw = String(it.course || "").replace(/\s+/g, "");
+    const hay = [it.title, it.majorCat, it.problemType, it.inquiryType].join(" ");
+    // 대학 일반물리 · 고급물리 · 양자역학 · 서울과고 3/4과정 원천 제외
+    const isCollegeCourse = /(일반물리|고급물리|양자역학|물리학[34]|현대물리학|대학물리)/.test(cRaw);
+    const isCollegeTopic = /(관성\s*모멘트|회전\s*관성|각운동량|물리\s*진자|가우스\s*법칙|앙페르\s*법칙|비오[\s·-]*사바르|베르누이|점성\s*유체|라그랑|해밀토니안|슈뢰딩거|기조력|관통\s*터널|맥스웰\s*볼츠만|코리올리|비관성계|푸리에|키르히호프\s*고리)/.test(hay);
+    if (isCollegeCourse || isCollegeTopic) return false;
+    if (it.unitCode === "X") return false;
+
+    const isP1 = /(물리학[ⅠI1](?![ⅠI12])|물리1|역학과에너지|물질과전자기|파동과정보)/.test(cRaw);
+    const isP2 = /(물리학(?:Ⅱ|II|2)|물리2)/.test(cRaw);
+    if (scope === "HS_P1") {
+      if (isP2) return false;
+      if (grp === "SSHS" && !isP1) return false;
+      // 물리학Ⅰ에 없는 물리학Ⅱ 전용 핵심 주제 필터
+      if (/(돌림힘|토크|볼록\s*렌즈|렌즈\s*공식|도플러|축전기|전기\s*용량|포물선|원운동|구심력|케플러|상호\s*유도|불확정성|트랜지스터)/.test(hay)) return false;
+      return true;
+    }
+    if (scope === "HS_P2") {
+      if (isP1) return false;
+      if (grp === "SSHS" && !isP2) return false;
+      return isP2 || grp === "BUILTIN" || grp === "CUSTOM";
+    }
+    // HS_ALL: 고등 물리학Ⅰ·Ⅱ 정규 목차 (SSHS 중 물리학1/2만 허용, KICE/HAKPYEONG/DRILL(물1·2)/CONCEPT(물1·2)/고등교재 허용)
+    if (grp === "SSHS") return isP1 || isP2;
+    return true;
+  }
+
   function wtMatchesBankSource_(it, srcScope) {
     if (!it) return false;
     if (!srcScope || srcScope === "ALL") return true;
@@ -5227,10 +5354,13 @@
     const sel = document.getElementById("wtSourceScopeSel");
     if (!sel) return;
     const items = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
+    const currScope = wtGetCurrScope_();
     const prev = preferValue || sel.value || "ALL";
-    const cnt = { ALL: items.length, ALL_EXAM: 0, KICE: 0, HAKPYEONG: 0, SSHS: 0, CONCEPT: 0, DRILL: 0, BUILTIN: 0 };
+    const cnt = { ALL: 0, ALL_EXAM: 0, KICE: 0, HAKPYEONG: 0, SSHS: 0, CONCEPT: 0, DRILL: 0, BUILTIN: 0 };
     const bookCounts = {};
     items.forEach(function(it) {
+      if (!wtMatchesCurriculumScope_(it, currScope)) return;
+      cnt.ALL++;
       const g = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
       if (g === "KICE" || g === "HAKPYEONG") cnt.ALL_EXAM++;
       if (cnt[g] !== undefined) cnt[g]++;
@@ -5244,9 +5374,9 @@
       '<option value="ALL_EXAM">수능·모평 + 학평 (' + cnt.ALL_EXAM.toLocaleString() + ')</option>' +
       '<option value="KICE">📝 평가원 수능·모평 (' + cnt.KICE.toLocaleString() + ')</option>' +
       '<option value="HAKPYEONG">📋 교육청 학평 (' + cnt.HAKPYEONG.toLocaleString() + ')</option>';
-    if (cnt.SSHS > 0) html += '<option value="SSHS">🏫 서울과고 내신 (' + cnt.SSHS.toLocaleString() + ')</option>';
+    if (cnt.DRILL > 0) html += '<option value="DRILL">✏️ 개념연습 · 초급추천 (' + cnt.DRILL.toLocaleString() + ')</option>';
     if (cnt.CONCEPT > 0) html += '<option value="CONCEPT">⚡ 개념·증명 (' + cnt.CONCEPT.toLocaleString() + ')</option>';
-    if (cnt.DRILL > 0) html += '<option value="DRILL">✏️ 개념연습 (' + cnt.DRILL.toLocaleString() + ')</option>';
+    if (cnt.SSHS > 0) html += '<option value="SSHS">🏫 서울과고 내신 (' + cnt.SSHS.toLocaleString() + ')</option>';
     if (cnt.BUILTIN > 0) html += '<option value="BUILTIN">🏛 창의물리 (' + cnt.BUILTIN.toLocaleString() + ')</option>';
     Object.keys(bookCounts).sort().forEach(function(bn) {
       html += '<option value="BOOK::' + wtEsc_(bn) + '">📘 ' + wtEsc_(bn) + ' (' + bookCounts[bn] + ')</option>';
@@ -5259,11 +5389,13 @@
     const sel = document.getElementById("wtUnitSel");
     if (!sel) return;
     const src = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
+    const currScope = wtGetCurrScope_();
     const items = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
     const prev = preferUnit || sel.value || "K";
     const counts = {};
     let totalInSrc = 0;
     items.forEach(function(it) {
+      if (!wtMatchesCurriculumScope_(it, currScope)) return;
       if (!wtMatchesBankSource_(it, src)) return;
       totalInSrc++;
       const u = it.unitCode || "E";
@@ -5289,10 +5421,12 @@
     const cntLbl = document.getElementById("wtSelectedTypeCount");
     if (!box) return;
     const src = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
+    const currScope = wtGetCurrScope_();
     const unit = (document.getElementById("wtUnitSel") && document.getElementById("wtUnitSel").value) || "K";
     const items = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
 
     const scoped = items.filter(function(it) {
+      if (!wtMatchesCurriculumScope_(it, currScope)) return false;
       if (!wtMatchesBankSource_(it, src)) return false;
       if (unit !== "ALL" && (it.unitCode || "E") !== unit) return false;
       return true;
@@ -5364,7 +5498,8 @@
   }
 
   function wtGetCurWeekObj_() {
-    const course = (document.getElementById("wtCourseSel") && document.getElementById("wtCourseSel").value) || "STEP물리";
+    const rawCourse = (document.getElementById("wtCourseSel") && document.getElementById("wtCourseSel").value) || "STEP물리";
+    const course = rawCourse === "고등물리학(상)" ? "고등물리학Ⅰ" : (rawCourse === "고등물리학(하)" ? "고등물리학Ⅱ" : rawCourse);
     const list = SCI_WT_CURRICULUM_[course] || SCI_WT_CURRICULUM_["STEP물리"];
     const wId = (document.getElementById("wtWeekSel") && document.getElementById("wtWeekSel").value) || (list[0] && list[0].id);
     return {
@@ -5374,7 +5509,8 @@
   }
 
   function wtPopulateWeeks_(preferId) {
-    const course = (document.getElementById("wtCourseSel") && document.getElementById("wtCourseSel").value) || "STEP물리";
+    const rawCourse = (document.getElementById("wtCourseSel") && document.getElementById("wtCourseSel").value) || "STEP물리";
+    const course = rawCourse === "고등물리학(상)" ? "고등물리학Ⅰ" : (rawCourse === "고등물리학(하)" ? "고등물리학Ⅱ" : rawCourse);
     const list = SCI_WT_CURRICULUM_[course] || SCI_WT_CURRICULUM_["STEP물리"];
     const sel = document.getElementById("wtWeekSel");
     if (!sel) return;
@@ -5383,6 +5519,7 @@
     }).join("");
     if (preferId && list.some(function(w) { return w.id === preferId; })) sel.value = preferId;
     else if (course === "STEP물리") sel.value = "w2";
+    else if (course === "STEP물리 초급") sel.value = "b2";
   }
 
   function wtSyncBridgePill_() {
@@ -5409,7 +5546,7 @@
       (matched > 0 ? (" · EBS 정답률 " + matched.toLocaleString() + "문항 (60%↑ " + ge60.toLocaleString() + ")") : "");
   }
 
-  function wtScoreCandidateForCurr_(it, weekObj, minEbs) {
+  function wtScoreCandidateForCurr_(it, weekObj, minEbs, targetDiff) {
     let score = 0;
     const uCodes = (weekObj && weekObj.unitCodes) || [];
     if (uCodes.indexOf(it.unitCode || "") >= 0) score += 38;
@@ -5422,7 +5559,20 @@
     score += Math.min(kwHits, 5) * 18;
     if (it.diagramImg || it.diagramSvg) score += 6;
     const rate = Number(it.correctRate);
-    if (isFinite(rate) && rate >= minEbs) score += 6;
+    const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : "";
+    const dNum = Number(it.difficulty || 2);
+    if (targetDiff === "beginner") {
+      if (grp === "DRILL") score += 26;
+      if (dNum === 1) score += 18;
+      if (isFinite(rate)) {
+        if (rate >= 80) score += 20;
+        else if (rate >= 70) score += 12;
+        else if (rate < 60) score -= 24;
+      }
+      if (grp === "SSHS" || dNum >= 3) score -= 60;
+    } else if (isFinite(rate) && rate >= minEbs) {
+      score += 6;
+    }
     if (kwHits === 0 && uCodes.indexOf(it.unitCode || "") < 0) score -= 50;
     return score;
   }
@@ -5441,57 +5591,94 @@
     const cntSpec = wtGetCountSpec_();
     const targetCount = cntSpec.count;
     const items = tbBankData.items || [];
+    const currScope = wtGetCurrScope_();
+    const targetDiff = wtGetTargetDiff_();
+    const isBeginnerMode = (targetDiff === "beginner");
     const picked = [];
     let poolItems = [];
 
     if (wtState.pickMode === "curr") {
       const info = wtGetCurWeekObj_();
       const scope = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
-      const minEbs = Number((document.getElementById("wtMinEbsSel") && document.getElementById("wtMinEbsSel").value) || 60);
+      const minEbs = Number((document.getElementById("wtMinEbsSel") && document.getElementById("wtMinEbsSel").value) || (isBeginnerMode ? 75 : 60));
       const strictEbsOnly = (scope === "ALL_EXAM" || scope === "KICE" || scope === "HAKPYEONG");
-      const scored = [];
-      items.forEach(function(it) {
-        if (!wtMatchesBankSource_(it, scope)) return;
-        const rate = Number(it.correctRate);
-        if (minEbs > 0) {
-          if (isFinite(rate)) { if (rate < minEbs) return; }
-          else if (strictEbsOnly) return;
-        }
-        const sc = wtScoreCandidateForCurr_(it, info.week, minEbs);
-        if (sc > 0) scored.push({ item: it, sc: sc });
-      });
-      scored.sort(function(a, b) {
-        if (b.sc !== a.sc) return b.sc - a.sc;
-        return (Number(b.item.examYear || 0) - Number(a.item.examYear || 0));
-      });
-      poolItems = scored.map(function(x) { return x.item; });
+      const runCurrFilter_ = function(minEbsCut, allowLv2) {
+        const scored = [];
+        items.forEach(function(it) {
+          if (!wtMatchesCurriculumScope_(it, currScope)) return;
+          if (!wtMatchesBankSource_(it, scope)) return;
+          const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : "";
+          const dNum = Number(it.difficulty || 2);
+          if (isBeginnerMode && scope !== "SSHS") {
+            if (grp === "SSHS" || dNum >= 3) return;
+            if (!allowLv2 && dNum > 1) return;
+          }
+          const rate = Number(it.correctRate);
+          if (minEbsCut > 0) {
+            if (isFinite(rate)) { if (rate < minEbsCut) return; }
+            else if (strictEbsOnly) return;
+          }
+          const sc = wtScoreCandidateForCurr_(it, info.week, minEbsCut, targetDiff);
+          if (sc > 0) scored.push({ item: it, sc: sc });
+        });
+        scored.sort(function(a, b) {
+          if (b.sc !== a.sc) return b.sc - a.sc;
+          if (isBeginnerMode) {
+            const ra = isFinite(Number(a.item.correctRate)) ? Number(a.item.correctRate) : 85;
+            const rb = isFinite(Number(b.item.correctRate)) ? Number(b.item.correctRate) : 85;
+            if (rb !== ra) return rb - ra;
+          }
+          return (Number(b.item.examYear || 0) - Number(a.item.examYear || 0));
+        });
+        return scored.map(function(x) { return x.item; });
+      };
+      poolItems = runCurrFilter_(minEbs, !isBeginnerMode);
+      if (isBeginnerMode && poolItems.length < targetCount) {
+        poolItems = runCurrFilter_(Math.min(minEbs, 60), true);
+      }
       const off = poolItems.length > targetCount ? (wtState.shuffleOffset % Math.max(1, poolItems.length - targetCount)) : 0;
       const rot = poolItems.slice(off).concat(poolItems.slice(0, off));
       for (let i = 0; i < rot.length && picked.length < targetCount; i++) picked.push(rot[i]);
     } else {
-      // 모드 A: 문제은행 유형별 균형 라운드-로빈 자동선택
+      // 모드 A: 고등 물리학 목차 + 유형별 균형 라운드-로빈 자동선택
       const scope = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
       const unit = (document.getElementById("wtUnitSel") && document.getElementById("wtUnitSel").value) || "K";
       const diff = (document.getElementById("wtDiffSel") && document.getElementById("wtDiffSel").value) || "all";
       const minEbs = Number((document.getElementById("wtMinEbsSel") && document.getElementById("wtMinEbsSel").value) || 0);
       const strictEbsOnly = (scope === "ALL_EXAM" || scope === "KICE" || scope === "HAKPYEONG");
       const selTypes = wtState.selectedTypes || [];
+      const wantBeginnerPool = isBeginnerMode || diff === "beginner_pool";
 
-      poolItems = items.filter(function(it) {
-        if (!wtMatchesBankSource_(it, scope)) return false;
-        if (unit !== "ALL" && (it.unitCode || "E") !== unit) return false;
-        if (diff !== "all" && String(it.difficulty || "2") !== diff) return false;
-        if (minEbs > 0) {
-          const rate = Number(it.correctRate);
-          if (isFinite(rate)) { if (rate < minEbs) return false; }
-          else if (strictEbsOnly) return false;
-        }
-        if (selTypes.length > 0) {
-          const tc = wtGetItemTypeInfo_(it).code;
-          if (selTypes.indexOf(tc) < 0) return false;
-        }
-        return true;
-      });
+      const runTypeFilter_ = function(minEbsCut, allowLv2InBeginner) {
+        return items.filter(function(it) {
+          if (!wtMatchesCurriculumScope_(it, currScope)) return false;
+          if (!wtMatchesBankSource_(it, scope)) return false;
+          if (unit !== "ALL" && (it.unitCode || "E") !== unit) return false;
+          const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : "";
+          const dNum = Number(it.difficulty || 2);
+          if (wantBeginnerPool && scope !== "SSHS") {
+            if (grp === "SSHS" || dNum >= 3) return false;
+            if (!allowLv2InBeginner && dNum > 1) return false;
+          } else if (diff !== "all" && diff !== "beginner_pool" && String(it.difficulty || "2") !== diff) {
+            return false;
+          }
+          if (minEbsCut > 0) {
+            const rate = Number(it.correctRate);
+            if (isFinite(rate)) { if (rate < minEbsCut) return false; }
+            else if (strictEbsOnly) return false;
+          }
+          if (selTypes.length > 0) {
+            const tc = wtGetItemTypeInfo_(it).code;
+            if (selTypes.indexOf(tc) < 0) return false;
+          }
+          return true;
+        });
+      };
+
+      poolItems = runTypeFilter_(minEbs, false);
+      if (wantBeginnerPool && poolItems.length < targetCount) {
+        poolItems = runTypeFilter_(Math.min(minEbs, 60), true);
+      }
 
       // 유형별 버킷으로 묶어 균형 라운드-로빈 추출
       const buckets = {};
@@ -5506,6 +5693,16 @@
 
       bucketKeys.forEach(function(k) {
         buckets[k].sort(function(a, b) {
+          if (wantBeginnerPool) {
+            const gA = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(a) : "";
+            const gB = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(b) : "";
+            const priA = (gA === "DRILL" ? 3 : (Number(a.difficulty || 2) === 1 ? 2 : 1));
+            const priB = (gB === "DRILL" ? 3 : (Number(b.difficulty || 2) === 1 ? 2 : 1));
+            if (priB !== priA) return priB - priA;
+            const rA = isFinite(Number(a.correctRate)) ? Number(a.correctRate) : 85;
+            const rB = isFinite(Number(b.correctRate)) ? Number(b.correctRate) : 85;
+            if (rB !== rA) return rB - rA;
+          }
           const aHasImg = (a.diagramImg || a.diagramSvg) ? 1 : 0;
           const bHasImg = (b.diagramImg || b.diagramSvg) ? 1 : 0;
           if (bHasImg !== aHasImg) return bHasImg - aHasImg;
@@ -5537,7 +5734,10 @@
     wtState.pool = poolItems;
     wtState.picked = picked;
 
-    if (poolEl) poolEl.textContent = "조건 적합 " + poolItems.length.toLocaleString() + "문항 중 유형 균형 선별";
+    const scopeTag = currScope === "HS_P1" ? "고등 물리학Ⅰ" : (currScope === "HS_P2" ? "고등 물리학Ⅱ" : (currScope === "HS_ALL" ? "고등 물리학Ⅰ·Ⅱ" : "전체 과정"));
+    if (poolEl) {
+      poolEl.textContent = (isBeginnerMode ? "🌱 초급 추천 · " : "") + scopeTag + " " + poolItems.length.toLocaleString() + "문항 중 유형 균형 선별";
+    }
     if (sumEl) {
       const rates = picked.map(function(x) { return Number(x.correctRate); }).filter(function(v) { return isFinite(v) && v > 0; });
       const avgStr = rates.length ? (" · 평균 EBS " + (rates.reduce(function(a, b) { return a + b; }, 0) / rates.length).toFixed(1) + "%") : "";
@@ -5595,6 +5795,65 @@
     if (p1) p1.style.display = wtState.pickMode === "type" ? "flex" : "none";
     if (p2) p2.style.display = wtState.pickMode === "curr" ? "flex" : "none";
     wtAutoPickSources_();
+  }
+
+  function wtAutoOnCurrScopeChange_() {
+    wtState.selectedTypes = [];
+    wtPopulateSourceScope_();
+    wtPopulateUnitSel_();
+    wtRenderTypeChips_();
+    wtAutoPickSources_();
+  }
+
+  function wtAutoOnTargetDiffChange_() {
+    const td = wtGetTargetDiff_();
+    const diffSel = document.getElementById("wtDiffSel");
+    const ebsSel = document.getElementById("wtMinEbsSel");
+    const noteInp = document.getElementById("wtCustomNoteInp");
+    const titleInp = document.getElementById("wtExamTitleInp");
+    if (td === "beginner") {
+      if (diffSel) diffSel.value = "beginner_pool";
+      if (ebsSel) ebsSel.value = "75";
+      if (noteInp) noteInp.value = "공식 1개만 적용하는 1단계 초급·입문 문제로 대폭 쉽게 낮춰 주세요. (단일 물체·작은 정수·연립/삼각함수 금지)";
+      if (titleInp && /^STEP물리\s*WT$/i.test(titleInp.value.trim())) titleInp.value = "STEP물리 초급 WT";
+    } else if (td === "step_basic") {
+      if (diffSel && diffSel.value === "beginner_pool") diffSel.value = "all";
+      if (ebsSel) ebsSel.value = "60";
+      if (noteInp) noteInp.value = "복잡한 각도·2단 막대는 수직·수평 1단 구조와 깔끔한 정수 계산으로 단순화해 주세요.";
+      if (titleInp && /^STEP물리\s*초급\s*WT$/i.test(titleInp.value.trim())) titleInp.value = "STEP물리 WT";
+    } else if (td === "high_std") {
+      if (diffSel && diffSel.value === "beginner_pool") diffSel.value = "all";
+      if (ebsSel) ebsSel.value = "50";
+      if (noteInp) noteInp.value = "고등 물리학Ⅰ·Ⅱ 정규 목차 범위 내 학교 내신·학평 3점 수준으로 명쾌하게 출제해 주세요.";
+    } else if (td === "high_adv") {
+      if (diffSel && diffSel.value === "beginner_pool") diffSel.value = "all";
+      if (ebsSel) ebsSel.value = "40";
+      if (noteInp) noteInp.value = "고등 물리학 목차 내에서 다단계 추론과 정량 분석이 포함된 심화 문항으로 출제해 주세요.";
+    }
+    wtAutoPickSources_();
+  }
+
+  function wtAutoApplyBeginnerPreset_() {
+    const cs = document.getElementById("wtCurriculumScopeSel");
+    if (cs && cs.value === "ALL_INC_UNI") cs.value = "HS_ALL";
+    const td = document.getElementById("wtTargetDiffSel");
+    if (td) td.value = "beginner";
+    const srcSel = document.getElementById("wtSourceScopeSel");
+    if (srcSel && srcSel.value === "SSHS") srcSel.value = "ALL";
+    const fmtSel = document.getElementById("wtFormatSel");
+    if (fmtSel) fmtSel.value = "OX_SHORT";
+    const cSel = document.getElementById("wtCourseSel");
+    if (cSel && wtState.pickMode === "curr") {
+      cSel.value = "STEP물리 초급";
+      wtPopulateWeeks_("b2");
+    }
+    wtPopulateSourceScope_();
+    wtPopulateUnitSel_();
+    wtRenderTypeChips_();
+    wtAutoOnTargetDiffChange_();
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("🌱 고등 물리학 목차 기준 [초급 · 입문] 모드로 세팅했습니다! (개념연습·Lv.1 우선 + AI 1단계 하향)");
+    }
   }
 
   function wtAutoOnSourceChange_() {
@@ -5729,10 +5988,53 @@
     return "short";
   }
 
-  function wtBuildVariationPrompt_(batchItems, startNo, totalCount, testPtsTotal, ptsArr) {
+  function wtStripInlineUnitNotice_(txt) {
+    let s = String(txt == null ? "" : txt);
+    if (!s) return "";
+    s = s.replace(/\s*[\(\[（]\s*(?:단위\s*(?:포함|표기|필수|생략\s*불가|반드시\s*표기|함께\s*표기)|정답에\s*단위\s*포함)\s*[\)\]）]\s*/g, " ");
+    return s.replace(/\s+\./g, ".").replace(/\s{2,}/g, " ").trim();
+  }
+
+  function wtBuildCurrScopePromptRule_(currScope) {
+    if (currScope === "HS_P1") {
+      return "[고등 물리학Ⅰ 교육과정 목차 엄수 (절대 위반 금지)]: 모든 개념·공식·용어·풀이는 반드시 대한민국 고등학교 물리학Ⅰ 정규 목차(Ⅰ. 역학과 에너지: 여러 가지 운동·뉴턴 법칙·운동량과 충격량·역학적 에너지·열역학 법칙·특수 상대성 / Ⅱ. 물질과 전자기장: 전기력·원자 스펙트럼·에너지띠·반도체·전류의 자기작용·자성·전자기 유도 / Ⅲ. 파동과 정보통신: 파동의 진행·굴절·전반사·전자기파·간섭·빛과 물질의 이중성) 안에서만 출제하라. 물리학Ⅱ 전용 단원(돌림힘·포물선·원운동·케플러·축전기·볼록렌즈 공식·도플러 공식)과 대학 일반물리(관성모멘트·각운동량·가우스/앙페르/비오-사바르·유체·미적분)는 절대 금지한다.";
+    }
+    if (currScope === "HS_P2") {
+      return "[고등 물리학Ⅱ 교육과정 목차 엄수 (절대 위반 금지)]: 모든 개념·공식·용어·풀이는 반드시 대한민국 고등학교 물리학Ⅱ 정규 목차(Ⅰ. 역학적 상호작용: 힘의 합성·평형·돌림힘·포물선·등속 원운동·케플러·등가원리·일과 에너지 / Ⅱ. 전자기장: 전기장·축전기·저항 연결·트랜지스터·전류 자기장·전자기 유도·상호유도 / Ⅲ. 파동과 물질의 성질: 전자기파 간섭·회절·도플러·볼록렌즈 상·빛과 물질 이중성·불확정성) 안에서만 출제하라. 대학 일반물리(관성모멘트·각운동량·가우스/앙페르/비오-사바르·유체·미적분·비관성계)는 절대 금지한다.";
+    }
+    if (currScope === "ALL_INC_UNI") {
+      return "[교육과정 범위]: 고등 물리학Ⅰ·Ⅱ 및 심화(서울과고·일반물리 기초) 범위에서 물리적으로 엄밀하게 출제하라.";
+    }
+    return "[고등 물리학Ⅰ·Ⅱ 교육과정 목차 엄수 (절대 위반 금지)]: 모든 개념·공식·기호·풀이는 반드시 대한민국 고등학교 물리학Ⅰ·물리학Ⅱ 정규 교육과정 목차 범위 안에서만 출제하라! 대학 일반물리·올림피아드·교육과정 외 개념(관성모멘트 I, 각운동량 보존, 물리진자, 가우스 법칙, 앙페르 법칙, 비오-사바르 법칙, 베르누이·점성 유체, 라그랑지안, 미적분 전개, 비관성계·코리올리 힘, 복소 임피던스)은 절대 출제하지 마라.";
+  }
+
+  function wtBuildTargetDiffPromptRule_(targetDiff) {
+    if (targetDiff === "beginner") {
+      return [
+        "[🌱 Lv.0 초급 · 입문 난이도 대폭 하향 절대 규칙 (최우선)]",
+        "   - 원천 문항이 중상·고난도여도 **절대 그대로 내지 말고 핵심 물리 개념 1개만 남겨 대폭 쉽게 재설계**하라! STEP물리를 처음 접하는 학생도 자신 있게 풀 수 있어야 한다.",
+        "   - **단일 물체 · 공식 1개 · 1단계 계산 원칙**: 물체는 최대 1개(또는 단순 비교 2개)만 쓰고, 기본 공식 1개(예: v=s/t, a=Δv/Δt, F=ma, W=Fs, Ep=mgh, Ek=½mv², p=mv, I=Ft, V=IR, v=fλ, 단일 평형 F위=F아래, 단순 시소 F₁d₁=F₂d₂)에 숫자를 바로 대입하면 1~2줄 만에 답이 나오게 구성하라.",
+        "   - **고난도 장치 전면 금지**: 2단 복합 막대, 도르래+저울 복합, 마찰+경사면 복합, 연립방정식, 2단계 이상 비례 추론, 30°/60° 삼각함수 분해, 부등식 구간(이동 구간 최대·최소), 복잡한 그래프 역추적은 **절대 금지**한다!",
+        "   - **친절한 작은 정수 & 짧은 문장**: 수치는 암산 가능한 작은 정수(1, 2, 3, 4, 5, 6, 8, 10, 12, 20, g=10 m/s²)만 쓰고 분수·무리수(√2, √3)·소수를 피하라. 제시문(`stem`)은 2~3문장(110자 이내)으로 짧고 직관적으로 써라.",
+        "   - `kind='ox'`는 교과서 기본 개념 확인(정의·방향·크기 비교) 4~5개 진술문으로 구성하고, `kind='short_multi'`는 (1)에서 가장 기초량(예: 무게·알짜힘)을 구하고 (2)에서 (1)의 답을 바로 써서 구하는 계단식 스캐폴딩으로 설계하라. JSON에 `\"difficulty\": 1, \"targetLevel\": \"beginner\"`를 기록하라."
+      ].join("\n");
+    }
+    if (targetDiff === "high_std") {
+      return "[📙 Lv.2 고등 물리학 표준]: 고등 물리학Ⅰ·Ⅱ 학교 내신·교육청 학평 기본 3점 수준으로 핵심 원리 1~2개를 연결한 명쾌한 정수/간단 분수 계산 문항으로 설계하라. JSON에 `\"difficulty\": 2, \"targetLevel\": \"high_std\"`를 기록하라.";
+    }
+    if (targetDiff === "high_adv") {
+      return "[📕 Lv.3 심화 · 실전]: 고등 물리학 목차 내에서 수능·모평·영재고 대비 다단계 추론과 정량 분석이 포함된 실전 심화 문항으로 설계하라. JSON에 `\"difficulty\": 3, \"targetLevel\": \"high_adv\"`를 기록하라.";
+    }
+    return "[📘 Lv.1 STEP 기본 눈높이 단순화]: 원천 문항이 2단 복합 막대·30°/60° 삼각함수·연립 킬러처럼 지나치게 복잡하면, 반드시 1단 수평 구조·직각(90°)·수직/수평 힘·깔끔한 정수(예: 2 kg, 4 m, 10 N, g=10 m/s²)의 친절한 1~2단계 계산으로 단순화하여 STEP물리 학생이 정확히 풀 수 있게 재설계하라. JSON에 `\"difficulty\": 1, \"targetLevel\": \"step_basic\"`를 기록하라.";
+  }
+
+  function wtBuildVariationPrompt_(batchItems, startNo, totalCount, testPtsTotal, ptsArr, optOverrides) {
+    const ov = optOverrides || {};
     const examTitle = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
     const examSub = (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트";
     const fmt = (document.getElementById("wtFormatSel") && document.getElementById("wtFormatSel").value) || "OX_SHORT";
+    const currScope = ov.currScope || wtGetCurrScope_();
+    const targetDiff = ov.targetDiff || wtGetTargetDiff_();
     const catDensity = wtGetCatDensity_();
     const catReq = wtShouldHaveCatForIndex_(startNo - 1, totalCount, catDensity);
     const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
@@ -5774,19 +6076,20 @@
       "아래 원천 문항의 핵심 물리 원리를 살려 주간테스트(WT) 변형 문항 JSON을 작성하세요.",
       "",
       "## 절대 준수 규칙",
-      "1. [STEP물리 눈높이 구조 단순화]: 원천 문항이 2단 복합 막대·30°/60° 삼각함수·연립 킬러처럼 지나치게 복잡하면, 반드시 1단 수평 막대·직각(90°)·수직/수평 힘·깔끔한 정수(예: 2 kg, 4 m, 10 N, g=10 m/s²)로 구조와 수치를 단순화하여 STEP물리 학생이 정확히 풀 수 있게 재설계하라.",
-      "2. [문항 형식 & 배점]: 객관식 5지선다 절대 금지! 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
-      "3. [정확한 물리 검산]: 정답과 풀이 식을 반드시 끝까지 검산해 모순·오답이 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
-      "4. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 필수]: `svg` 필드를 절대 비워두지 마라! 장난스럽거나 알록달록한 만화풍을 절대 금지하고, 실제 한국교육과정평가원(KICE) 수능·모평 물리학 시험지와 동일한 진지한 과학 기술 도해로 그려라!",
+      "1. " + wtBuildCurrScopePromptRule_(currScope),
+      "2. " + wtBuildTargetDiffPromptRule_(targetDiff),
+      "3. [문항 형식 & 배점]: 객관식 5지선다 절대 금지! 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
+      "4. [정확한 물리 검산]: 정답과 풀이 식을 반드시 끝까지 검산해 모순·오답이 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
+      "5. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 필수]: `svg` 필드를 절대 비워두지 마라! 장난스럽거나 알록달록한 만화풍을 절대 금지하고, 실제 한국교육과정평가원(KICE) 수능·모평 물리학 시험지와 동일한 진지한 과학 기술 도해로 그려라!",
       "   - [엄격한 무채색 팔레트]: `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 오직 검정 잉크(`#111827`)와 차분한 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만 사용하라! 빨강·파랑·노랑·초록 같은 장난스러운 원색 사용을 절대 금지한다.",
       "   - [수능 필수 45° 해칭 & 정밀 기구]: 지면·천장·벽면에는 반드시 45° 대각 해칭 선(간격 7px, `stroke='#4b5563' stroke-width='0.85'`)을 그려 넣어라. 물체 상자는 직각 모서리(`rx='0'`), 도르래는 천장 브래킷+이중 원+중심축, 저울은 접시+본체+디지털 표시창, 화살촉은 날카로운 검정 `<polygon>` 삼각형, 거리 치수선은 수직 연장선+양방향 화살표로 정교하게 작도하라.",
       "   - [수능 공식 타이포그래피]: 물리 변수(`F₁, F₂, T, m, L, θ, x, y, p, q, A, B`)는 세리프 이탤릭(`font-family='Georgia,Times New Roman,serif' font-style='italic'`), 한글 라벨(`수평면, 천장, 무게중심, 실`)은 단정한 고딕체로 선·도형과 절대 겹치지 않게 10px 이상 여백을 두어 배치하라.",
       "   - JSON 깨짐 방지를 위해 SVG 내부 속성은 반드시 작은따옴표('...')만 사용하고 줄바꿈 없이 한 줄 문자열로 작성하라.",
-      "5. " + catRule,
-      "6. [정답 칸 단위 비노출 필수]: 학생이 단위를 보고 답을 추측하지 못하도록 질문에서 '몇 N인지' 대신 '크기를 구하시오. (단위 포함)'처럼 쓰고, `answerBoxLabel`에는 절대 단위(N, m/s, m/s², J, Ω, N·m 등)나 빈 괄호를 넣지 말고 단위 없는 `\"정답 :\"` (복수 항목일 때만 `\"방향 :                  크기 :\"`)만 작성하라.",
-      customNote ? ("7. 선생님 추가 요청: " + customNote) : "",
+      "6. " + catRule,
+      "7. [문항별 '(단위 포함)' 반복 금지 & 정답 칸 단위 비노출 필수]: 시험지 1쪽 앞머리 유의사항에 '모든 서술·단답형 문항은 단위 누락·오표기 시 문항당 -1점 감점'이 일괄 인쇄되므로, 개별 문항 질문 끝에 '(단위 포함)'·'(단위 표기)'를 일일이 쓰지 마라! 또한 학생이 단위를 보고 답을 추측하지 못하도록 질문에서 '몇 N인지' 대신 '크기를 구하시오.'처럼 쓰고, `answerBoxLabel`에는 절대 단위(N, m/s, m/s², J, Ω, N·m 등)나 빈 괄호를 넣지 말고 단위 없는 `\"정답 :\"` (복수 항목일 때만 `\"방향 :                  크기 :\"`)만 작성하라.",
+      customNote ? ("8. 선생님 추가 요청: " + customNote) : "",
       "",
-      "## 원천 문항 자료 (첨부 이미지가 있으면 핵심 물리 개념을 참고하되 단순화하여 새 도해로 재구성하세요)",
+      "## 원천 문항 자료 (첨부 이미지가 있으면 핵심 물리 개념을 참고하되 목표 난이도에 맞춰 단순화한 새 도해로 재구성하세요)",
       srcBlock,
       "",
       "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 문장 절대 금지)",
@@ -5798,6 +6101,8 @@
       '      "kind": "ox" | "short" | "short_multi",',
       '      "pts": ' + (ptsArr[startNo - 1] || 10) + ',',
       '      "ptsBadge": "[10점]" 또는 "[각 2점 / 10점]",',
+      '      "difficulty": ' + (targetDiff === "high_adv" ? 3 : (targetDiff === "high_std" ? 2 : 1)) + ',',
+      '      "targetLevel": "' + targetDiff + '",',
       '      "sourceId": "원천ID",',
       '      "sourceLabel": "출처 표기",',
       '      "ebsRate": 80.5,',
@@ -5805,15 +6110,59 @@
       '      "stem": "상황 설명 발문 (단, ~무시한다 포함)",',
       '      "instruction": "kind=ox일 때: 이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",',
       '      "subItems": [{"no":"(1)","text":"진술문","ans":"○"}],',
-      '      "question": "kind=short일 때 핵심 질문 1문장",',
+      '      "question": "kind=short일 때 핵심 질문 1문장 (끝에 (단위 포함) 쓰지 말 것)",',
       '      "answerBoxLabel": "정답 :",',
-      '      "subQuestions": [{"no":"(1)","text":"소질문","ans":"10 N"}],',
-      '      "answerSummary": "강사용 정답 요약",',
+      '      "subQuestions": [{"no":"(1)","text":"소질문 (끝에 (단위 포함) 쓰지 말 것)","ans":"10 N"}],',
+      '      "answerSummary": "강사용 정답 요약 (단위 포함)",',
       '      "solution": "줄바꿈(\\n)으로 구분된 명쾌한 풀이",',
       '      "svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'><rect width=\'340\' height=\'165\' fill=\'#ffffff\'/>...</svg>"',
       '    }',
       '  ]',
       '}',
+      "```"
+    ].filter(Boolean).join("\n");
+  }
+
+  function wtBuildDowngradePrompt_(probObj, no, totalCount, targetDiff) {
+    const td = targetDiff || "beginner";
+    const currScope = wtGetCurrScope_();
+    const catDensity = wtGetCatDensity_();
+    const hasCatNow = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || String(probObj.svg || "").indexOf("data-wt-cat-") >= 0));
+    const catReq = hasCatNow || wtShouldHaveCatForIndex_(no - 1, totalCount, catDensity);
+    const assignedCat = wtPickCatBreedForIdx_(no - 1);
+    const catRule = catReq
+      ? ("가능하면 귀여운 " + assignedCat.name + " 고양이 '" + assignedCat.charName + "'을(를) 상황에 자연스럽게 유지하되, SVG 안에 고양이를 직접 그리지 말고 우측 상단(x=290~340, y=0~48) 여백만 비워 두어라.")
+      : "깔끔한 교과서·평가원 스타일의 순수 물리 실험 상황으로 작성하라.";
+    const curKind = (probObj && probObj.kind) || "short";
+    const curSubDesc = curKind === "ox"
+      ? (probObj.subItems || []).map(function(s) { return "  " + s.no + " " + s.text + " (" + (s.ans || "") + ")"; }).join("\n")
+      : (curKind === "short_multi"
+        ? (probObj.subQuestions || []).map(function(s) { return "  " + s.no + " " + s.text + " [정답: " + (s.ans || "") + "]"; }).join("\n")
+        : ("  질문: " + (probObj.question || "")));
+
+    return [
+      "당신은 CMS 평촌 영재관 [STEP물리 초급 · 입문] 전담 물리 출제위원입니다.",
+      "아래 기존 물리 문항이 학생들에게 너무 어렵다는 피드백이 있었습니다.",
+      "이 문항의 **핵심 물리 개념 1개만 유지**하고, **고등 물리학 목차 범위 내에서 초급·입문 학생이 바로 풀 수 있을 정도로 난이도를 대폭 낮춰** 재작성하세요.",
+      "",
+      "## 절대 준수 규칙",
+      "1. " + wtBuildCurrScopePromptRule_(currScope),
+      "2. " + wtBuildTargetDiffPromptRule_(td),
+      "3. [형식·배점 유지]: `no`: " + no + ", `kind`: `" + curKind + "`, `pts`: " + (Number(probObj.pts) || 10) + ", `ptsBadge`: `" + (probObj.ptsBadge || ("[" + (Number(probObj.pts) || 10) + "점]")) + "`, `sourceId`: `" + (probObj.sourceId || "") + "`, `sourceLabel`: `" + (probObj.sourceLabel || "") + "`를 유지하라.",
+      "4. [단순·정밀 평가원 흑백 SVG 재작도]: 낮아진 초급 상황에 맞춰 `viewBox='0 0 340 165'` 흑백 무채색(`#111827`, `#4b5563`, `#f3f4f6`, `#e5e7eb`) 정통 과학 도해 `<svg>`를 한 줄(작은따옴표 속성)로 새로 그려라.",
+      "5. " + catRule,
+      "6. [문항별 '(단위 포함)' 금지 & 정답 칸 단위 비노출]: 시험지 앞머리에서 '단위 누락·오표기 시 -1점'을 일괄 안내하므로 질문 끝에 '(단위 포함)'을 절대 쓰지 말고, `answerBoxLabel`도 단위 없는 `\"정답 :\"`으로만 작성하라.",
+      "",
+      "## 난이도를 대폭 낮출 기존 문항 (#" + no + ")",
+      "- 제목: " + (probObj.title || ""),
+      "- 제시문: " + (probObj.stem || ""),
+      curSubDesc,
+      "- 기존 정답: " + (probObj.answerSummary || ""),
+      "- 기존 풀이: " + String(probObj.solution || "").slice(0, 320),
+      "",
+      "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력)",
+      "```json",
+      '{ "problems": [ { "no": ' + no + ', "kind": "' + curKind + '", "pts": ' + (Number(probObj.pts) || 10) + ', "ptsBadge": "' + (probObj.ptsBadge || ("[" + (Number(probObj.pts) || 10) + "점]")) + '", "difficulty": 1, "targetLevel": "beginner", "sourceId": "' + (probObj.sourceId || "") + '", "sourceLabel": "' + (probObj.sourceLabel || "") + '", "title": "...", "stem": "...", "instruction": "...", "subItems": [], "question": "...", "answerBoxLabel": "정답 :", "subQuestions": [], "answerSummary": "...", "solution": "...", "svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'>...</svg>" } ] }',
       "```"
     ].filter(Boolean).join("\n");
   }
@@ -5912,8 +6261,10 @@
       ? p.ebsRate
       : (fallbackSrc && typeof fallbackSrc.correctRate === "number" ? fallbackSrc.correctRate : null);
     p.difficulty = Number(p.difficulty || (fallbackSrc && fallbackSrc.difficulty) || 0) || 0;
+    p.targetLevel = p.targetLevel || wtGetTargetDiff_();
+    if (p.targetLevel === "beginner") p.difficulty = 1;
     p.title = String(p.title || (fallbackSrc && fallbackSrc.title) || ("문항 " + no));
-    p.stem = String(p.stem || (fallbackSrc && fallbackSrc.context) || "");
+    p.stem = wtStripInlineUnitNotice_(p.stem || (fallbackSrc && fallbackSrc.context) || "");
     const assignedCat = wtPickCatBreedForIdx_(no - 1);
     if (catReq && p.stem.indexOf("고양이") < 0 && p.title.indexOf("고양이") < 0) {
       p.stem = assignedCat.name + " 고양이 " + assignedCat.charName + "가 관찰한 물리 상황이다. " + p.stem;
@@ -5928,9 +6279,11 @@
       p.instruction = p.instruction || "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.";
       p.subItems = Array.isArray(p.subItems) ? p.subItems : [];
     } else if (kind === "short_multi") {
-      p.subQuestions = Array.isArray(p.subQuestions) ? p.subQuestions : [];
+      p.subQuestions = (Array.isArray(p.subQuestions) ? p.subQuestions : []).map(function(sq) {
+        return Object.assign({}, sq, { text: wtStripInlineUnitNotice_(sq && sq.text) });
+      });
     } else {
-      p.question = p.question || "알맞은 값을 구하시오. (단위 포함)";
+      p.question = wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.");
       p.answerBoxLabel = wtSanitizeAnswerBoxLabel_(p.answerBoxLabel);
     }
     return p;
@@ -6059,7 +6412,10 @@
       }
     }
 
-    const promptText = wtBuildVariationPrompt_([srcItem], no, total, meta.testPtsTarget || 90, wtState.lastRunPts);
+    const promptText = wtBuildVariationPrompt_([srcItem], no, total, meta.testPtsTarget || 90, wtState.lastRunPts, {
+      targetDiff: meta.targetDiff || wtGetTargetDiff_(),
+      currScope: meta.currScope || wtGetCurrScope_()
+    });
     let lastErr = "";
 
     // 최대 2회 시도 (1차 실패 시 자동으로 새 탭에서 1회 재시도!)
@@ -6152,6 +6508,8 @@
         examSub: (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "유형 맞춤 테스트",
         catDensity: catDensity,
         catReq: catDensity !== "none",
+        targetDiff: wtGetTargetDiff_(),
+        currScope: wtGetCurrScope_(),
         testPtsTarget: testPtsTarget
       };
       wtState.generatedArr = new Array(total);
@@ -6299,6 +6657,152 @@
     }
   }
 
+  async function wtRunDowngradeOnIndices_(targetIndices, targetLevel) {
+    if (wtState.running) { alert("현재 AI 변형 작업이 진행 중입니다. 잠시 후 시도해 주세요."); return; }
+    if (!wtState.sheet || !Array.isArray(wtState.sheet.problems) || !wtState.sheet.problems.length) {
+      alert("난이도를 낮출 시험지가 없습니다. 먼저 시험지를 생성하거나 불러와 주세요.");
+      return;
+    }
+    const probs = wtState.sheet.problems;
+    const indices = (Array.isArray(targetIndices) ? targetIndices : []).filter(function(i) { return i >= 0 && i < probs.length && probs[i] && !probs[i]._failed; });
+    if (!indices.length) return;
+
+    const td = targetLevel || "beginner";
+    const modelOpts = wtGetAiModelOpts_();
+    const route = (typeof tbiResolveEffectiveRoute_ === "function") ? tbiResolveEffectiveRoute_() : "manual";
+    const bridgeReady = (route === "remote") || (route === "local" && typeof tbiBridge !== "undefined" && tbiBridge && tbiBridge.connected);
+    const sysConc = (typeof tbiResolveConcurrency_ === "function") ? tbiResolveConcurrency_(route) : 1;
+    const conc = bridgeReady ? Math.max(1, Math.min(modelOpts.maxConc, sysConc, indices.length)) : 1;
+
+    wtState.running = true;
+    wtState.cancelReq = false;
+    wtState.slotStatuses = {};
+    wtRenderSlotBar_();
+
+    const runBtn = document.getElementById("wtRunAiBtn");
+    const canBtn = document.getElementById("wtCancelAiBtn");
+    const hud = document.getElementById("wtAiHud");
+    const ttl = document.getElementById("wtAiHudTitle");
+    const progBar = document.getElementById("wtAiProgBar");
+    const pctEl = document.getElementById("wtAiHudPct");
+    if (runBtn) runBtn.disabled = true;
+    if (canBtn) canBtn.style.display = "inline-flex";
+    if (hud) hud.classList.add("active");
+    if (progBar) { progBar.classList.remove("warn"); progBar.style.width = "6%"; }
+    if (ttl) ttl.textContent = "🌱 AI 초급·입문 난이도 하향 변형 중... (" + indices.length + "문항)";
+    wtLog_("🌱 [초급 난이도 하향] " + indices.map(function(i) { return (i + 1) + "번"; }).join(", ") + " 문항을 공식 1개 · 1단계 입문 수준으로 쉽게 재구성 시작...");
+
+    let doneCnt = 0;
+    try {
+      const workOne_ = async function(qIdx, _pos, slotIdx) {
+        if (wtState.cancelReq) return;
+        const curP = probs[qIdx];
+        const no = Number(curP.no || (qIdx + 1));
+        const slotName = "슬롯" + (slotIdx + 1);
+        const slotKey = "wt_dg_" + slotIdx;
+        const setSlot = function(txt, kind) {
+          wtState.slotStatuses[slotName] = { text: no + "번 " + txt, kind: kind || "run" };
+          wtRenderSlotBar_();
+        };
+        setSlot("초급 하향 중...", "run");
+        const promptText = wtBuildDowngradePrompt_(curP, no, probs.length, td);
+        let res = null;
+        if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
+          res = await tbiCallBridgeOnce_(promptText, [], no + "번 초급 하향", false, {
+            slotKey: slotKey,
+            modelTier: modelOpts.modelTier,
+            thinkingLevel: modelOpts.thinkingLevel
+          });
+        } else {
+          res = await wtOpenManualPrompt_(promptText, no + "번 초급 하향");
+        }
+        if (res && res.ok && res.rawText) {
+          try {
+            const parsedArr = wtParseProblemsFromRaw_(res.rawText);
+            const rawP = parsedArr[0];
+            if (rawP && (rawP.stem || rawP.title)) {
+              rawP.targetLevel = td;
+              rawP.difficulty = 1;
+              const wantCat = Boolean(String(curP.stem || "").indexOf("고양이") >= 0 || String(curP.svg || "").indexOf("data-wt-cat-") >= 0);
+              const norm = wtNormalizeProblem_(rawP, { id: curP.sourceId, title: curP.title, correctRate: curP.ebsRate, difficulty: 1 }, no, Number(curP.pts || 10), wantCat);
+              norm.targetLevel = td;
+              norm.difficulty = 1;
+              if (bridgeReady && !wtIsQualitySvg_(norm.svg) && !wtState.cancelReq) {
+                const fixedSvg = await wtRedrawQuestionSvgInternal_(norm, slotKey, modelOpts);
+                if (fixedSvg) norm.svg = fixedSvg;
+              }
+              probs[qIdx] = norm;
+              wtState.sheet.isWeek2OfficialPreset = false;
+              doneCnt++;
+              setSlot("초급 완료 ✓", "done");
+              wtLog_("✅ " + no + "번 초급·입문 난이도 하향 완료!");
+              wtRenderSheet_();
+            } else {
+              setSlot("파싱 실패", "err");
+              wtLog_("⚠️ " + no + "번 초급 하향 응답 본문이 비어 있습니다.");
+            }
+          } catch (e) {
+            setSlot("파싱 오류", "err");
+            wtLog_("⚠️ " + no + "번 초급 하향 파싱 오류: " + e.message);
+          }
+        } else {
+          setSlot("실패", "err");
+          wtLog_("⚠️ " + no + "번 초급 하향 실패: " + ((res && res.error) || "응답 없음"));
+        }
+        const pct = Math.max(8, Math.min(100, Math.round((doneCnt / Math.max(1, indices.length)) * 100)));
+        if (progBar) progBar.style.width = pct + "%";
+        if (pctEl) pctEl.textContent = doneCnt + "/" + indices.length + " (" + pct + "%)";
+      };
+
+      if (typeof tbiRunParallelPool_ === "function" && conc > 1) {
+        await tbiRunParallelPool_(indices, conc, workOne_);
+      } else {
+        for (let i = 0; i < indices.length; i++) {
+          if (wtState.cancelReq) break;
+          await workOne_(indices[i], i, 0);
+        }
+      }
+
+      if (doneCnt > 0) {
+        if (indices.length === probs.length && /^STEP물리\s*WT$/i.test(String(wtState.sheet.title || "").trim())) {
+          wtState.sheet.title = "STEP물리 초급 WT";
+          const tInp = document.getElementById("wtExamTitleInp");
+          if (tInp) tInp.value = "STEP물리 초급 WT";
+        }
+        wtRenderSheet_();
+        if (typeof window.epAutoSavePaperSilently_ === "function") {
+          window.epAutoSavePaperSilently_("wt", wtCollectCurrentPaperDraft_());
+        }
+        if (ttl) ttl.textContent = "✅ " + doneCnt + "/" + indices.length + "문항 초급·입문 난이도 하향 완료!";
+        if (typeof tbShowToast_ === "function") {
+          tbShowToast_("🌱 " + doneCnt + "문항을 초급·입문 난이도(공식 1개 · 1단계 정수)로 쉽게 낮췄습니다!");
+        }
+      } else {
+        if (progBar) progBar.classList.add("warn");
+        if (ttl) ttl.textContent = "⚠️ 초급 난이도 하향에 실패했습니다. 브릿지 상태를 확인해 주세요.";
+      }
+    } finally {
+      wtState.running = false;
+      if (runBtn) runBtn.disabled = false;
+      if (canBtn) canBtn.style.display = "none";
+    }
+  }
+
+  function wtAutoDowngradeOneProblem_(probIdx) {
+    return wtRunDowngradeOnIndices_([probIdx], "beginner");
+  }
+
+  function wtAutoDowngradeAllToBeginner_() {
+    if (!wtState.sheet || !Array.isArray(wtState.sheet.problems) || !wtState.sheet.problems.length) {
+      alert("난이도를 낮출 시험지가 없습니다.");
+      return;
+    }
+    const cnt = wtState.sheet.problems.filter(function(p) { return p && !p._failed; }).length;
+    if (!confirm("현재 시험지의 " + cnt + "문항을 모두 [🌱 Lv.0 초급 · 입문] 난이도(고등 물리학 목차 내 · 공식 1개 · 1단계 정수)로 쉽게 재구성할까요?")) return;
+    const allIdx = wtState.sheet.problems.map(function(_, i) { return i; });
+    return wtRunDowngradeOnIndices_(allIdx, "beginner");
+  }
+
   function wtAutoRegenOneProblem_(probIdx) {
     if (wtState.running) { alert("현재 작업이 진행 중입니다."); return; }
     if (wtState.lastRunItems && wtState.lastRunItems[probIdx]) {
@@ -6384,6 +6888,7 @@
     if (p.spaceSize === "sm") return 1;
     if (p.spaceSize === "md") return 2;
     if (p.spaceSize === "lg") return 3;
+    if (p.targetLevel === "beginner" && p.kind === "short") return 1;
     let lvl = Number(p.difficulty || 0);
     if (lvl < 1 || lvl > 3) lvl = 0;
 
@@ -6480,7 +6985,7 @@
         forceSoloCol = true; // 복수 소문항은 (1),(2) 모두 넉넉히 쓸 수 있게 1단 통배치
       }
     } else {
-      const ask = String((p && p.question) || "알맞은 값을 구하시오. (단위 포함)");
+      const ask = wtStripInlineUnitNotice_((p && p.question) || "알맞은 값을 구하시오.");
       const askLines = Math.max(1, Math.ceil(ask.length / 31));
       bodyContentH = askLines * 17.2 + 6;
       if (mode === "compact_4per") {
@@ -6548,7 +7053,7 @@
       }
       return pages[pgIdx];
     };
-    const colBudgetFor_ = function(pgIdx) { return pgIdx === 0 ? 872 : 908; };
+    const colBudgetFor_ = function(pgIdx) { return pgIdx === 0 ? 860 : 908; };
 
     let pgIdx = 0;
     let side = "left";
@@ -6664,13 +7169,13 @@
         '<div class="wt-ox-list">' + rows + '</div>' + scratchHtml;
     } else if (p.kind === "short_multi") {
       const rows = (p.subQuestions || []).map(function(s) {
-        return '<div class="wt-sm-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(s.text) + '</span>' +
+        return '<div class="wt-sm-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(wtStripInlineUnitNotice_(s.text)) + '</span>' +
           '<div class="wt-sm-solve-card"><div class="wt-sm-solve-area"><span class="wt-solve-lbl">풀이</span></div><div class="wt-sm-ans-strip">정답 :</div></div></div>';
       }).join("");
       body = '<div class="wt-sm-list">' + rows + '</div>';
     } else {
       const cardMin = isCompact ? 88 : (isSolo ? (lay.lvl >= 3 ? 250 : 210) : 162);
-      body = '<div class="wt-q-ask">' + wtEsc_(p.question || "알맞은 값을 구하시오. (단위 포함)") + '</div>' +
+      body = '<div class="wt-q-ask">' + wtEsc_(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.")) + '</div>' +
         '<div class="wt-solve-card" style="min-height:' + cardMin + 'px;"><div class="wt-solve-area"><span class="wt-solve-lbl">풀이</span></div>' +
         '<div class="wt-ans-strip">' + wtEsc_(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel)) + '</div></div>';
     }
@@ -6850,7 +7355,8 @@
             '<div class="wt-a4-logo"><img src="' + WT_LOGO_URL_ + '" alt="CMS" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"><span class="wt-a4-logo-fallback" style="display:none;">CMS</span></div>' +
             '<div class="wt-a4-title-wrap"><div class="wt-a4-title-main">' + wtEsc_(sheetTitle) + '</div><div class="wt-a4-title-sub">' + wtEsc_(sheetSub) + '</div></div>' +
             rightMetaHtml +
-          '</header>';
+          '</header>' +
+          '<div class="wt-a4-unit-notice">' + wtEsc_(WT_UNIT_NOTICE_TEXT_) + '</div>';
       } else {
         const subNameText = stuNameStr
           ? ('이름 : <strong style="color:#09090b;">' + wtEsc_(stuNameStr) + '</strong>' + (stuBanStr ? (' <span style="font-size:10px;color:#475569;">(' + wtEsc_(stuBanStr) + ')</span>') : ''))
@@ -7542,6 +8048,7 @@
     const parts = [
       '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' + secPr + col1 + '</hp:run></hp:p>',
       hdrTbl,
+      hpP(WT_UNIT_NOTICE_TEXT_, 1, 0),
       '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' + col2 + '</hp:run></hp:p>'
     ];
 
@@ -7595,12 +8102,12 @@
       } else if (p.kind === "short_multi") {
         const smMm = isCompactHwpx ? 14.0 : (isSoloCol ? (lvl >= 3 ? 38.0 : 34.0) : 22.0);
         (p.subQuestions || []).forEach(function(sq) {
-          parts.push(hpP((sq.no || "") + " " + (sq.text || ""), 0, 0));
+          parts.push(hpP((sq.no || "") + " " + wtStripInlineUnitNotice_(sq.text || ""), 0, 0));
           parts.push(hpAnsBox("정답 :", smMm, 9.5));
         });
       } else {
         const sMm = isCompactHwpx ? 24.0 : (isSoloCol ? (lvl >= 3 ? 92.0 : (lvl === 2 ? 78.0 : 66.0)) : 40.0);
-        parts.push(hpP(p.question || "알맞은 값을 구하시오. (단위 포함)", 1, 0));
+        parts.push(hpP(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오."), 1, 0));
         parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), sMm, 10.5));
       }
       parts.push(hpP("", 0, 0));
@@ -7751,9 +8258,12 @@
     const curTitle = wtState.sheet.title || wtState.sheet.examTitle || "";
     const curSub = wtState.sheet.subtitle || wtState.sheet.examSubtitle || "";
     dr.innerHTML =
-      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">' +
         '<strong style="font-size:13px; color:#0f172a;">✏ 시험지 제목 · 문항 빠른 수정 (수정 즉시 아래 A4 시험지에 반영)</strong>' +
-        '<button type="button" class="wt-mini-btn" onclick="wtAutoToggleEditor_()">접기</button>' +
+        '<div style="display:flex; gap:6px; align-items:center;">' +
+          '<button type="button" class="wt-mini-btn" style="background:#ecfdf5; color:#166534; border-color:#86efac; font-weight:900;" onclick="wtAutoDowngradeAllToBeginner_()">🌱 전체 문항 초급으로 쉽게 낮추기</button>' +
+          '<button type="button" class="wt-mini-btn" onclick="wtAutoToggleEditor_()">접기</button>' +
+        '</div>' +
       '</div>' +
       '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">' +
         '<div class="wt-field"><label>시험지 대제목</label><input type="text" value="' + wtEsc_(curTitle) + '" oninput="wtAutoEditHeader_(\'title\', this.value)"></div>' +
@@ -7770,6 +8280,7 @@
                 '<option value="md"' + (p.spaceSize === "md" ? ' selected' : '') + '>실전 (1단 넉넉)</option>' +
                 '<option value="lg"' + (p.spaceSize === "lg" ? ' selected' : '') + '>심화 (1단 통풀이)</option>' +
               '</select>' +
+              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#ecfdf5;color:#166534;border-color:#86efac;" onclick="wtAutoDowngradeOneProblem_(' + idx + ')" title="이 문항의 핵심 개념만 남기고 초급·입문 난이도(공식 1개·1단계 정수)로 쉽게 재구성">🌱 더 쉽게</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoOpenCatPicker_(' + idx + ', this)">고양이 변경</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRedrawOneSvg_(' + idx + ')">그림 다시 그리기</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRegenOneProblem_(' + idx + ')">문항 재변형</button>' +
@@ -7823,15 +8334,48 @@
   }
 
   function wtAutoOnCourseChange_() {
+    const course = (document.getElementById("wtCourseSel") && document.getElementById("wtCourseSel").value) || "STEP물리";
+    const tdSel = document.getElementById("wtTargetDiffSel");
+    const csSel = document.getElementById("wtCurriculumScopeSel");
+    const titleInp = document.getElementById("wtExamTitleInp");
+    if (course === "STEP물리 초급") {
+      if (tdSel) tdSel.value = "beginner";
+      if (csSel && csSel.value === "ALL_INC_UNI") csSel.value = "HS_ALL";
+      if (titleInp) titleInp.value = "STEP물리 초급 WT";
+    } else if (course === "STEP물리") {
+      if (tdSel && tdSel.value === "beginner") tdSel.value = "step_basic";
+      if (csSel && csSel.value === "ALL_INC_UNI") csSel.value = "HS_ALL";
+      if (titleInp && /^STEP물리\s*초급\s*WT$/i.test(titleInp.value.trim())) titleInp.value = "STEP물리 WT";
+    } else if (course === "고등물리학Ⅰ") {
+      if (csSel) csSel.value = "HS_P1";
+      if (tdSel) tdSel.value = "high_std";
+      if (titleInp) titleInp.value = "고등 물리학Ⅰ WT";
+    } else if (course === "고등물리학Ⅱ") {
+      if (csSel) csSel.value = "HS_P2";
+      if (tdSel) tdSel.value = "high_std";
+      if (titleInp) titleInp.value = "고등 물리학Ⅱ WT";
+    } else if (course === "물리FT") {
+      if (tdSel) tdSel.value = "high_adv";
+    }
     wtPopulateWeeks_();
-    wtSyncSubTitleFromSelection_();
-    wtAutoPickSources_();
+    wtAutoOnWeekChange_();
   }
   function wtAutoOnWeekChange_() {
     const info = wtGetCurWeekObj_();
     const minSel = document.getElementById("wtMinEbsSel");
     if (minSel && info.week && typeof info.week.defaultMinEbs === "number") {
       minSel.value = String(info.week.defaultMinEbs);
+    }
+    const tdSel = document.getElementById("wtTargetDiffSel");
+    if (tdSel && info.week && info.week.targetDiff) {
+      tdSel.value = info.week.targetDiff;
+    }
+    const csSel = document.getElementById("wtCurriculumScopeSel");
+    if (csSel && info.week && info.week.currScope) {
+      csSel.value = info.week.currScope;
+      wtPopulateSourceScope_();
+      wtPopulateUnitSel_();
+      wtRenderTypeChips_();
     }
     const rSel = document.getElementById("wtRoundSel");
     if (rSel && info.week && info.week.weekLabel) {
@@ -7999,11 +8543,20 @@
     wtAutoEnsureInit_();
     wtAutoSetPickMode_("type");
     const o = opts || {};
-    wtPopulateSourceScope_(o.source || "ALL");
+    const csSel = document.getElementById("wtCurriculumScopeSel");
+    if (csSel) {
+      csSel.value = (o.source === "SSHS" && !o.beginnerMode) ? "ALL_INC_UNI" : "HS_ALL";
+    }
+    const tdSel = document.getElementById("wtTargetDiffSel");
+    if (tdSel && o.beginnerMode) {
+      tdSel.value = "beginner";
+    }
+    wtPopulateSourceScope_(o.beginnerMode ? "ALL" : (o.source || "ALL"));
     const sSel = document.getElementById("wtSourceScopeSel");
     if (sSel) {
       const bookKey = "BOOK::" + String(o.source || "");
-      if (Array.from(sSel.options).some(function(op) { return op.value === o.source; })) sSel.value = o.source;
+      if (o.beginnerMode && o.source === "SSHS") sSel.value = "ALL";
+      else if (Array.from(sSel.options).some(function(op) { return op.value === o.source; })) sSel.value = o.source;
       else if (Array.from(sSel.options).some(function(op) { return op.value === bookKey; })) sSel.value = bookKey;
       else sSel.value = "ALL";
     }
@@ -8011,11 +8564,21 @@
     const uSel = document.getElementById("wtUnitSel");
     if (uSel && o.unit && Array.from(uSel.options).some(function(op) { return op.value === o.unit; })) uSel.value = o.unit;
     const dSel = document.getElementById("wtDiffSel");
-    if (dSel && o.diff) dSel.value = o.diff;
+    if (dSel) dSel.value = o.beginnerMode ? "beginner_pool" : (o.diff || "all");
     const eSel = document.getElementById("wtMinEbsSel");
-    if (eSel && o.ebs && o.ebs !== "ALL") {
-      const eVal = o.ebs === "60up" ? "60" : (o.ebs === "70up" ? "70" : (o.ebs === "40_59" ? "40" : "0"));
-      eSel.value = eVal;
+    if (eSel) {
+      if (o.beginnerMode) {
+        eSel.value = "75";
+      } else if (o.ebs && o.ebs !== "ALL") {
+        const eVal = o.ebs === "60up" ? "60" : (o.ebs === "70up" ? "70" : (o.ebs === "40_59" ? "40" : "0"));
+        eSel.value = eVal;
+      }
+    }
+    if (o.beginnerMode) {
+      const titleInp = document.getElementById("wtExamTitleInp");
+      if (titleInp && /^STEP물리\s*WT$/i.test(titleInp.value.trim())) titleInp.value = "STEP물리 초급 WT";
+      const noteInp = document.getElementById("wtCustomNoteInp");
+      if (noteInp) noteInp.value = "공식 1개만 적용하는 1단계 초급·입문 문제로 대폭 쉽게 낮춰 주세요. (단일 물체·작은 정수·연립/삼각함수 금지)";
     }
     const rawTypes = Array.isArray(o.types) ? o.types.slice() : [];
     const mappedNames = [];
@@ -8097,6 +8660,15 @@
   window.wtAutoOnBankUpdated_ = wtAutoOnBankUpdated_;
   window.wtAutoSetPickMode_ = wtAutoSetPickMode_;
   window.wtAutoOnSourceChange_ = wtAutoOnSourceChange_;
+  window.wtAutoOnCurrScopeChange_ = wtAutoOnCurrScopeChange_;
+  window.wtAutoOnTargetDiffChange_ = wtAutoOnTargetDiffChange_;
+  window.wtAutoApplyBeginnerPreset_ = wtAutoApplyBeginnerPreset_;
+  window.wtAutoDowngradeOneProblem_ = wtAutoDowngradeOneProblem_;
+  window.wtAutoDowngradeAllToBeginner_ = wtAutoDowngradeAllToBeginner_;
+  window.wtBuildVariationPrompt_ = wtBuildVariationPrompt_;
+  window.wtBuildDowngradePrompt_ = wtBuildDowngradePrompt_;
+  window.wtStripInlineUnitNotice_ = wtStripInlineUnitNotice_;
+  window.wtMatchesCurriculumScope_ = wtMatchesCurriculumScope_;
   window.wtAutoOnUnitChange_ = wtAutoOnUnitChange_;
   window.wtAutoToggleTypeChip_ = wtAutoToggleTypeChip_;
   window.wtAutoClearTypeChips_ = wtAutoClearTypeChips_;
