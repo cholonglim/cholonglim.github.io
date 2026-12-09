@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209145458"></script>
+    <script src="/sci-edge-shim.js?v=20261209151458"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209145458">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209151458">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -6363,7 +6363,7 @@
       "첨부된 시험지(" + (meta.fileName || "업로드 시험지") + ", " + (meta.batchLabel || "전체") + ")에서 **모든 물리 문항을 빠짐없이 구조화된 JSON**으로 추출하세요.",
       "",
       "## 절대 준수 규칙",
-      "1. [원문 100% 충실 추출 · 임의 변형/삭제 금지]: 시험지에 있는 모든 문항(O/X형 `kind='ox'`, 단일 단답·서술형 `kind='short'`, (1)(2) 복수 소문항 `kind='short_multi'`)을 원본 문항 수·번호·수치·조건·형식 그대로 빠짐없이 추출하라. " + (isRawImport ? "**난이도 조절·교육과정 필터링·고양이 캐릭터 추가·형식 변경을 절대 하지 말고 원 시험지 내용 그대로 충실하게 옮겨라!**" : "객관식 5지선다가 있으면 핵심 판단 진술을 `ox` 또는 핵심 물리량을 구하는 `short`로 정리하라."),
+      "1. [원문 충실 추출 & 객관식 → 단답형/서술형 필수 전환]: 시험지에 있는 모든 문항을 원본 번호·수치·조건·배점 그대로 빠짐없이 추출하라. " + (isRawImport ? "**단, 난이도 임의 조절·교육과정 필터링·고양이 캐릭터 추가는 하지 마라.** " : "") + "**단, 객관식 5지선다(`① ② ③ ④ ⑤`)와 `ㄱ, ㄴ, ㄷ` 보기 조합형은 절대 객관식 형태 그대로 두지 말고 반드시 단답형(`kind='short'`/`'short_multi'`) 또는 서술형(`kind='short'`)으로 전환하라!**\n   - **절대 금지**: `stem`에 `① ... ② ... ③ ... ④ ... ⑤ ...`를 이어 붙이거나 `'적절하지 않은 것은?'`, `'옳은 것은?'`, `'모두 고르면?'` 같은 객관식 질문을 남기는 행위!\n   - **계산·값 고르기 객관식** → `①~⑤` 보기를 완전히 지우고 값을 직접 구하는 **단답형** (`kind='short'`, 예: `'물체의 가속도를 구하시오.'`, `answerBoxLabel='정답 :'`).\n   - **개념·상태·이유 고르기 객관식**(예: `'이 물체의 운동 상태로 적절하지 않은 것은? ①~⑤'`) → `①~⑤` 보기를 완전히 지우고 핵심 원리·조건·가능한 상태를 직접 쓰게 하는 **서술형** (`kind='short'`, 예: `'이 물체가 가질 수 있는 운동 상태를 병진 운동과 회전 운동으로 나누어 서술하시오.'`, `answerBoxLabel='서술 :'`) 또는 2소문항 `short_multi`로 전환하라!\n   - (원본 시험지에 이미 `(  )` 기입란이 있는 순수 O/X 문항만 `kind='ox'`로 유지.)",
       "2. [정확한 물리 검산 & 해설 생성]: 원본에 정답/해설이 없더라도 물리 법칙으로 끝까지 독립 검산하여 `answerSummary`(단위 포함)와 명쾌한 `solution`을 채워라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
       "3. [정답 단위 힌트 전면 비노출 필수]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 -1점'이 일괄 인쇄되므로, 학생이 단위를 보고 추측하지 못하도록 질문(`question`, `subQuestions[].text`, `stem` 질문부)에 `(단위 포함)`, `(N)`, `(m/s)`, `(N·m)`, `(J)`, `(초)`, `'몇 N인가'`, `'N 단위로 구하시오'` 등 **구할 답의 단위 힌트를 절대 쓰지 마라!** (단, 문제 조건으로 주어지는 수치 `2 kg`, `10 m/s`는 그대로 표기.) `answerBoxLabel`도 단위 없는 `\"정답 :\"`만 작성하라.",
       "4. [원본 그림 정확 매핑 · 크롭 좌표 & 화살촉 필수 SVG]:",
@@ -6760,6 +6760,23 @@
         norm.figDisplayMode = (origFigImg && (preferOrigFig || !wtIsQualitySvg_(norm.svg, norm))) ? "orig" : "svg";
         return norm;
       });
+
+      // 3-2) 혹시 AI가 객관식 ①~⑤ 선택지를 stem에 그대로 남긴 문항이 있으면 즉시 단답형·서술형으로 자동 1문항 재변환!
+      const leakedIdxs = [];
+      extractedProblems.forEach(function(p, idx) {
+        if (p && wtHasLeakedMcq_(p)) leakedIdxs.push(idx);
+      });
+      if (leakedIdxs.length && bridgeReady && !wtState.cancelReq) {
+        wtLog_("✏️ 객관식 형태가 남은 " + leakedIdxs.map(function(i) { return (i + 1) + "번"; }).join(", ") + " 문항을 단답형·서술형으로 자동 전환 중...");
+        for (let k = 0; k < leakedIdxs.length; k++) {
+          if (wtState.cancelReq) break;
+          const li = leakedIdxs[k];
+          const fixedP = await wtRewriteMcqToShortOrEssayInternal_(extractedProblems[li], "wt_mcq_" + k, modelOpts);
+          if (fixedP) extractedProblems[li] = fixedP;
+        }
+      }
+      // 최종 안전망: 오프라인·재변환 실패 시에도 ①~⑤ 객관식이 절대 그대로 노출되지 않게 결정론적 단답·서술형 보정
+      extractedProblems = extractedProblems.map(function(p) { return wtAutoFixLeakedMcq_(p); });
 
       // 4) 문제은행 포맷 변환 & 우측 대기열(wtState.picked) 탑재 + (선택) 문제은행 영구 저장
       const bankItems = extractedProblems.map(function(p, i) {
@@ -7224,7 +7241,7 @@
       "## 절대 준수 규칙",
       "1. " + wtBuildCurrScopePromptRule_(currScope),
       "2. " + wtBuildTargetDiffPromptRule_(targetDiff),
-      "3. [문항 형식 & 배점]: 객관식 5지선다 절대 금지! 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
+      "3. [문항 형식 & 배점 · 객관식 전면 금지]: 객관식 5지선다(`①②③④⑤`)와 `'적절하지 않은 것은?'`/`'옳은 것은?'` 발문 절대 금지! 원천이 객관식이면 보기를 완전히 없애고 값을 구하는 **단답형** 또는 원리·상태·이유를 직접 쓰는 **서술형**(`kind='short'`/`'short_multi'`)으로 전환하라. 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
       "4. [정확한 물리 검산]: 정답과 풀이 식을 반드시 끝까지 검산해 모순·오답이 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
       "5. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 필수]: `svg` 필드를 절대 비워두지 마라! 장난스럽거나 알록달록한 만화풍을 절대 금지하고, 실제 한국교육과정평가원(KICE) 수능·모평 물리학 시험지와 동일한 진지한 과학 기술 도해로 그려라!",
       "   - [엄격한 무채색 팔레트]: `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 오직 검정 잉크(`#111827`)와 차분한 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만 사용하라! 빨강·파랑·노랑·초록 같은 장난스러운 원색 사용을 절대 금지한다.",
@@ -7353,7 +7370,7 @@
       "## 절대 준수 규칙",
       "1. " + wtBuildCurrScopePromptRule_(currScope),
       "2. " + modeRuleText,
-      "3. [형식·배점]: `no`: " + no + ", `kind`: `" + targetKind + "`, `pts`: " + ptsVal + ", `ptsBadge`: `" + targetPtsBadge + "`, `sourceId`: `" + ((probObj && probObj.sourceId) || "") + "`, `sourceLabel`: `" + ((probObj && probObj.sourceLabel) || "") + "`로 출력하라. 객관식 5지선다 절대 금지!",
+      "3. [형식·배점 · 객관식 전면 금지]: `no`: " + no + ", `kind`: `" + targetKind + "`, `pts`: " + ptsVal + ", `ptsBadge`: `" + targetPtsBadge + "`, `sourceId`: `" + ((probObj && probObj.sourceId) || "") + "`, `sourceLabel`: `" + ((probObj && probObj.sourceLabel) || "") + "`로 출력하라. 객관식 5지선다(`①②③④⑤`)와 `'적절하지 않은 것은?'`/`'옳은 것은?'` 발문 절대 금지! 객관식 문항은 보기를 완전히 없애고 **단답형 또는 서술형**(`kind='short'`/`'short_multi'`)으로 전환하라.",
       "4. [정확한 물리 검산]: 변경된 수치·조건에 맞춰 정답과 풀이를 처음부터 끝까지 독립 검산해 모순·오답이 0건이 되게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
       "5. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 재작도]: " + ((probObj && probObj.origFigImg) ? "첨부된 원본 그림의 **힘 화살표 방향(위/아래/좌/우)·회전축·장치 배치를 정확히 반영**하여 " : "") + "변경된 수치·라벨에 맞춰 `viewBox='0 0 340 165'` 흰 배경 위에 오직 검정(`#111827`)과 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만으로 진지한 과학 기술 도해 `<svg>`를 한 줄(작은따옴표 속성)로 그려라. **절대 `<marker>` / `marker-end`를 쓰지 말고 모든 힘(`F₁, F₂, T, N, mg`)·속도·광선 화살표 끝점에 채워진 검정 `<polygon points='...' fill='#111827'/>` 화살촉을 직접 그려 방향을 100% 명확히 표시하라!** 원래 그림이 없는 순수 개념 텍스트 문항이면 `\"needsDiagram\": false, \"svg\": \"\"`로 출력하라.",
       "6. " + catRule,
@@ -7450,6 +7467,122 @@
     }).join("");
   }
 
+  // ===== 객관식(①②③④⑤) 누출 자동 감지 · AI 단답/서술형 전환 · 결정론적 안전망 =====
+  function wtHasLeakedMcq_(p) {
+    if (!p || p.kind === "ox") return false;
+    const stem = String(p.stem || "");
+    const q = String(p.question || "");
+    const all = stem + " " + q;
+    const hasCircledChoices = all.indexOf("①") >= 0 && all.indexOf("②") >= 0 && all.indexOf("③") >= 0;
+    const hasMcqAsk = /(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞지\s*않는|맞는|틀린|고른)\s*것은\s*[?？]?$/.test(q.trim());
+    return hasCircledChoices || (hasMcqAsk && (all.indexOf("①") >= 0 || all.indexOf("보기") >= 0 || p.kind === "short"));
+  }
+
+  function wtAutoFixLeakedMcq_(p) {
+    if (!p || p.kind === "ox" || !wtHasLeakedMcq_(p)) return p;
+    const copy = Object.assign({}, p);
+    let stem = String(copy.stem || "");
+    let q = String(copy.question || "");
+    // stem 또는 question에 섞인 ① ... ② ... ③ ... ④ ... ⑤ 선택지 추출 및 제거
+    let choiceBlock = "";
+    const idx1 = stem.indexOf("①");
+    if (idx1 >= 0 && stem.indexOf("②", idx1) >= 0) {
+      choiceBlock = stem.slice(idx1);
+      stem = stem.slice(0, idx1).replace(/[\s:：\-–—]+$/, "").trim();
+    }
+    const qIdx1 = q.indexOf("①");
+    if (qIdx1 >= 0 && q.indexOf("②", qIdx1) >= 0) {
+      if (!choiceBlock) choiceBlock = q.slice(qIdx1);
+      q = q.slice(0, qIdx1).replace(/[\s:：\-–—]+$/, "").trim();
+    }
+    // 선지 배열 분리
+    const rawChoices = choiceBlock
+      ? choiceBlock.split(/[①②③④⑤]/).map(function(x) { return x.trim(); }).filter(Boolean)
+      : [];
+    const numericLike = rawChoices.length >= 3 && rawChoices.every(function(c) {
+      return c.length <= 16 && !/[가-힣]{4,}/.test(c);
+    });
+    const isMcqPrompt = /(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞지\s*않는|맞는|틀린|고른)\s*것은\s*[?？]?$/.test(q.trim());
+    if (numericLike) {
+      // 수치/기호 선택지 객관식 -> 보기를 제거한 깔끔한 단답형으로 전환
+      copy.stem = stem;
+      if (!q || isMcqPrompt) {
+        copy.question = q.replace(/(?:으로\s*)?(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞는|틀린)\s*것은\s*[?？]?$/, "을 구하시오.").trim() || "알맞은 값을 구하시오.";
+      } else {
+        copy.question = q;
+      }
+      copy.answerBoxLabel = "정답 :";
+    } else {
+      // 서술/개념 선택지 객관식 -> 보기를 제거하고 원리·상태·조건을 직접 설명하는 서술형으로 전환
+      copy.stem = stem;
+      if (!q || isMcqPrompt) {
+        const subjM = q.match(/^(.+?)(?:으?로\s*)?(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞지\s*않는|맞는|틀린|고른)\s*것은\s*[?？]?$/);
+        const subj = (subjM && subjM[1]) ? subjM[1].replace(/(?:에\s*대한\s*설명으로|로|으로|에\s*관한\s*설명으로)\s*$/, "").trim() : "";
+        if (subj && /운동\s*상태/.test(subj)) {
+          copy.question = subj + "로 가능한 경우와 불가능한 경우를 구분하여 그 이유와 함께 서술하시오.";
+        } else if (subj) {
+          copy.question = subj + "에 대해 옳은 핵심 내용과 그 이유를 서술하시오.";
+        } else {
+          copy.question = "위 상황에서 성립하는 물리적 조건과 그 이유를 서술하시오.";
+        }
+      } else {
+        copy.question = q;
+      }
+      copy.answerBoxLabel = "서술 :";
+      if (!copy.difficulty || copy.difficulty < 2) copy.difficulty = 2;
+    }
+    return copy;
+  }
+
+  async function wtRewriteMcqToShortOrEssayInternal_(probObj, slotKey, modelOpts) {
+    if (typeof tbiCallBridgeOnce_ !== "function" || !probObj) return null;
+    const prompt = [
+      "당신은 CMS 평촌 영재관 물리 출제위원입니다.",
+      "아래 객관식(①~⑤) 문항에서 **객관식 선택지(①②③④⑤)를 완전히 제거**하고, 같은 물리 개념을 평가하는 **깔끔한 단답형 또는 서술형 문항(`kind='short'` 또는 `'short_multi'`)**으로 1문항 재작성하세요.",
+      "",
+      "## 절대 규칙",
+      "1. `stem`과 `question` 어디에도 `① ② ③ ④ ⑤`나 `'적절하지 않은 것은?'`/`'옳은 것은?'`을 절대 남기지 마라!",
+      "2. 수치·물리량 계산 문항이면 보기를 없애고 직접 값을 구하는 **단답형**(`answerBoxLabel: '정답 :'`)으로, 개념·운동상태·원리 판별 문항이면 조건·상태·이유를 직접 설명하게 하는 **서술형**(`answerBoxLabel: '서술 :'`)으로 만들어라.",
+      "3. 구할 답의 단위 힌트(`몇 N`, `(N)`, `(단위 포함)`)는 질문과 정답칸에 쓰지 마라.",
+      "4. 모범 정답(`answerSummary`)과 간결한 풀이(`solution`)를 새 단답형/서술형 질문에 맞춰 정확히 다시 작성하라.",
+      "",
+      "## 변환 대상 원 문항",
+      "- 번호/배점: " + probObj.no + "번 / " + (probObj.pts || 10) + "점",
+      "- 제시문: " + (probObj.stem || ""),
+      "- 질문: " + (probObj.question || ""),
+      "- 기존 정답/풀이: " + (probObj.answerSummary || "") + " / " + (probObj.solution || ""),
+      "",
+      "## 출력 형식 (오직 JSON 객체 하나만 출력)",
+      "```json",
+      '{ "problems": [ { "no": ' + probObj.no + ', "kind": "short", "pts": ' + (probObj.pts || 10) + ', "ptsBadge": "[' + (probObj.pts || 10) + '점]", "difficulty": ' + (probObj.difficulty || 1) + ', "title": "...", "stem": "①~⑤ 없는 순수 상황 제시문", "question": "단답형 또는 서술형 질문 (단위 힌트 금지)", "answerBoxLabel": "정답 : 또는 서술 :", "answerSummary": "모범 정답 요약", "solution": "명쾌한 해설" } ] }',
+      "```"
+    ].join("\n");
+    const res = await tbiCallBridgeOnce_(prompt, [], probObj.no + "번 객관식→단답·서술형 전환", false, {
+      slotKey: slotKey || ("wt_mcq_" + probObj.no),
+      modelTier: (modelOpts && modelOpts.modelTier) || "hydrogen",
+      thinkingLevel: "low"
+    });
+    if (!res || !res.ok || !res.rawText) return null;
+    try {
+      const arr = wtParseProblemsFromRaw_(res.rawText);
+      const rp = arr && arr[0];
+      if (!rp || (!rp.stem && !rp.question)) return null;
+      const merged = Object.assign({}, probObj, {
+        kind: (rp.kind === "short_multi" && Array.isArray(rp.subQuestions) && rp.subQuestions.length >= 2) ? "short_multi" : "short",
+        title: rp.title || probObj.title,
+        stem: wtStripInlineUnitNotice_(rp.stem || probObj.stem, false),
+        question: wtStripInlineUnitNotice_(rp.question || "", true),
+        subQuestions: Array.isArray(rp.subQuestions) ? rp.subQuestions.map(function(sq) { return Object.assign({}, sq, { text: wtStripInlineUnitNotice_(sq && sq.text, true) }); }) : [],
+        answerBoxLabel: (String(rp.answerBoxLabel || "").indexOf("서술") >= 0) ? "서술 :" : wtSanitizeAnswerBoxLabel_(rp.answerBoxLabel),
+        answerSummary: String(rp.answerSummary || probObj.answerSummary || ""),
+        solution: String(rp.solution || probObj.solution || "")
+      });
+      return wtAutoFixLeakedMcq_(merged);
+    } catch (_) {
+      return null;
+    }
+  }
+
   function wtNormalizeProblem_(raw, fallbackSrc, no, ptsEach, catReq) {
     const p = Object.assign({}, raw || {});
     p.no = no;
@@ -7501,9 +7634,9 @@
       });
     } else {
       p.question = wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.", true);
-      p.answerBoxLabel = wtSanitizeAnswerBoxLabel_(p.answerBoxLabel);
+      p.answerBoxLabel = (String(p.answerBoxLabel || "").trim() === "서술 :" || String(p.answerBoxLabel || "").trim() === "서술:") ? "서술 :" : wtSanitizeAnswerBoxLabel_(p.answerBoxLabel);
     }
-    return p;
+    return wtAutoFixLeakedMcq_(p);
   }
 
   function wtBuildFailedPlaceholder_(fallbackSrc, no, ptsEach, errMsg) {
@@ -8553,7 +8686,8 @@
     wtRenderSheet_();
   }
 
-  function wtRenderOneProblemHtml_(p, probIdx, opts) {
+  function wtRenderOneProblemHtml_(pRaw, probIdx, opts) {
+    const p = wtAutoFixLeakedMcq_(pRaw);
     const o = opts || {};
     const isSolo = Boolean(o.isSolo);
     const spaceMode = o.spaceMode || wtState.spaceMode || "spacious_auto";
@@ -8600,9 +8734,16 @@
       const cardMin = isCompact
         ? 74
         : (spaceMode === "ultra_2per" ? 230 : (lay.lvl >= 3 ? 205 : (lay.lvl === 2 ? 118 : 78)));
+      const ansLbl = (String(p.answerBoxLabel || "").trim() === "서술 :" || String(p.answerBoxLabel || "").trim() === "서술:")
+        ? "서술 :"
+        : wtSanitizeAnswerBoxLabel_(p.answerBoxLabel);
+      const solveHeadLbl = (ansLbl === "서술 :") ? "서술 답안" : "풀이";
+      const ansStripHtml = (ansLbl === "서술 :")
+        ? ''
+        : ('<div class="wt-ans-strip">' + wtEsc_(ansLbl) + '</div>');
       body = '<div class="wt-q-ask">' + wtEsc_(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.", true)) + '</div>' +
-        '<div class="wt-solve-card" style="min-height:' + cardMin + 'px;"><div class="wt-solve-area"><span class="wt-solve-lbl">풀이</span></div>' +
-        '<div class="wt-ans-strip">' + wtEsc_(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel)) + '</div></div>';
+        '<div class="wt-solve-card" style="min-height:' + cardMin + 'px;"><div class="wt-solve-area"><span class="wt-solve-lbl">' + solveHeadLbl + '</span></div>' +
+        ansStripHtml + '</div>';
     }
     const needFig = wtProbNeedsDiagram_(p);
     const figBlock = useOrigImg
@@ -9538,15 +9679,16 @@
         '</hp:tbl></hp:run></hp:p>';
     };
 
-    const hpScratchBox = function(heightMm) {
+    const hpScratchBox = function(heightMm, boxLabel) {
       const bw = Math.round(86 * MM);
       const sh = Math.round((heightMm || 26) * MM);
+      const lbl = boxLabel || "풀이 여백";
       return '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
         '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="1" cellSpacing="0" borderFillIDRef="2" noAdjust="0">' +
         '<hp:sz width="' + bw + '" widthRelTo="ABSOLUTE" height="' + sh + '" heightRelTo="ABSOLUTE" protect="0"/>' +
         '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
         '<hp:outMargin left="0" right="0" top="110" bottom="130"/><hp:inMargin left="140" right="140" top="70" bottom="70"/>' +
-        '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP("풀이 여백", 4, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + sh + '"/><hp:cellMargin left="160" right="160" top="80" bottom="80"/></hp:tc></hp:tr>' +
+        '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP(lbl, 4, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + sh + '"/><hp:cellMargin left="160" right="160" top="80" bottom="80"/></hp:tc></hp:tr>' +
         '</hp:tbl></hp:run></hp:p>';
     };
 
@@ -9583,7 +9725,7 @@
     const isCompactHwpx = (spaceMode === "compact_4per");
     const packedHwpx = wtPackProblemsIntoPages_(probs, spaceMode);
     const emitHwpxProb_ = function(entry, isSoloCol) {
-      const p = entry.p;
+      const p = wtAutoFixLeakedMcq_(entry.p);
       const lvl = (entry.lay && entry.lay.lvl) || wtComputeProbDifficultyLevel_(p);
       parts.push(hpProbHdr(p.no + ".", p.ptsBadge || ("[" + p.pts + "점]")));
       parts.push(hpP(wtStripInlineUnitNotice_(p.stem || "", false), 0, 0));
@@ -9603,8 +9745,13 @@
         });
       } else {
         const sMm = isCompactHwpx ? 18.0 : (lvl >= 3 ? (isSoloCol ? 68.0 : 48.0) : (lvl === 2 ? 32.0 : 20.0));
-        parts.push(hpP(wtStripInlineUnitNotice_(p.question || "알맞은 값을 구하시오.", true), 1, 0));
-        parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), sMm, 10.5));
+        const isEssayHwpx = String(p.answerBoxLabel || "").indexOf("서술") >= 0;
+        parts.push(hpP(wtStripInlineUnitNotice_(p.question || (isEssayHwpx ? "이 물체의 운동 상태와 그 이유를 서술하시오." : "알맞은 값을 구하시오."), true), 1, 0));
+        if (isEssayHwpx) {
+          parts.push(hpScratchBox(sMm + 10.5, "서술 답안"));
+        } else {
+          parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), sMm, 10.5));
+        }
       }
       parts.push(hpP("", 0, 0));
     };
