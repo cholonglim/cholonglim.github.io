@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209014457"></script>
+    <script src="/sci-edge-shim.js?v=20261209022742"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -226,7 +226,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209014457">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209022742">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3259,8 +3259,10 @@
     if (window.matchMedia) {
       try {
         const mql = window.matchMedia("print");
+        let sawPrint = Boolean(mql.matches);
         const onChange = function(ev) {
-          if (!ev.matches) {
+          if (ev.matches) { sawPrint = true; return; }
+          if (sawPrint) {
             cleanup();
             if (mql.removeEventListener) mql.removeEventListener("change", onChange);
           }
@@ -3314,8 +3316,10 @@
     if (window.matchMedia) {
       try {
         const mql = window.matchMedia("print");
+        let sawPrint = Boolean(mql.matches);
         const onChange = function(ev) {
-          if (!ev.matches) {
+          if (ev.matches) { sawPrint = true; return; }
+          if (sawPrint) {
             cleanup();
             if (mql.removeEventListener) mql.removeEventListener("change", onChange);
           }
@@ -3867,6 +3871,28 @@
     font-size: 11px; font-weight: 800; color: #334155;
     border-bottom: 1.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 9px;
   }
+  .wt-a4-header.has-qr { grid-template-columns: 100px 1fr 206px; gap: 8px; }
+  .wt-a4-header.has-qr .wt-a4-logo img { width: 86px; }
+  .wt-a4-hdr-right-qr { display: flex; align-items: stretch; gap: 6px; }
+  .wt-a4-hdr-right-qr .wt-a4-score-tbl { flex: 1; font-size: 11px; }
+  .wt-a4-hdr-right-qr .wt-a4-score-tbl td { padding: 3px 6px; height: 22px; }
+  .wt-a4-stu-nm { font-size: 12.2px; font-weight: 900; color: #09090b; }
+  .wt-a4-stu-ban { font-size: 9.2px; font-weight: 700; color: #475569; margin-left: 3px; }
+  .wt-a4-qr-box {
+    width: 60px; flex-shrink: 0; border: 1.3px solid #0f172a; border-radius: 3px;
+    padding: 2px; background: #ffffff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .wt-a4-qr-box svg { width: 54px; height: 54px; display: block; }
+  .wt-a4-qr-cap { font-size: 7.4px; font-weight: 800; color: #334155; line-height: 1; margin-top: 1px; letter-spacing: -0.02em; }
+  .wt-a4-sub-hdr.has-qr { padding-bottom: 3px; margin-bottom: 6px; }
+  .wt-a4-sub-qr-right { display: flex; align-items: center; gap: 7px; }
+  .wt-a4-sub-qr-mini {
+    width: 40px; height: 40px; border: 1.1px solid #0f172a; border-radius: 2px;
+    padding: 1.5px; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .wt-a4-sub-qr-mini svg { width: 36px; height: 36px; display: block; }
+  #wtQrBatchPrintStage { display: none; }
   .wt-a4-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative; }
   .wt-a4-col-l { padding-right: 11px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .wt-a4-col-r { padding-left: 11px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
@@ -4004,6 +4030,28 @@
     }
     body.wt-cat-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
     body.wt-cat-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
+
+    /* 학생별 QR 일괄 인쇄 전용 완벽 격리 (학생 1명당 정확히 3쪽, 백지 0쪽) */
+    body.wt-qr-batch-printing {
+      background: #ffffff !important; padding: 0 !important; margin: 0 !important; display: block !important;
+      -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+    }
+    body.wt-qr-batch-printing > *:not(#wtQrBatchPrintStage) { display: none !important; }
+    body.wt-qr-batch-printing #wtQrBatchPrintStage {
+      display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important;
+    }
+    body.wt-qr-batch-printing .wt-a4-page {
+      display: flex !important; flex-direction: column !important;
+      width: 100% !important; height: 268mm !important; min-height: 268mm !important; max-height: 268mm !important;
+      padding: 0 !important; margin: 0 !important; box-shadow: none !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+      page-break-after: always !important; break-after: page !important;
+    }
+    body.wt-qr-batch-printing .wt-a4-page.wt-sol-page {
+      height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important;
+    }
+    body.wt-qr-batch-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+    body.wt-qr-batch-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
   }
 </style>
 
@@ -4251,8 +4299,10 @@
       </div>
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
         <button type="button" class="wt-btn" style="height:33px; font-size:12px;" onclick="wtAutoToggleEditor_()">✏ 문항 빠른 수정</button>
+        <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoSendToScoreBuilder_()" title="이 WT 시험지의 문항·배점을 [2. 새 과목·시험 만들기]로 전송하고 자동채점 정답 기준을 등록합니다">🚀 ERP 시험 생성</button>
+        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="wtAutoOpenQrPrintModal_()" title="학생별 이름과 자동채점 QR 코드를 1~3쪽 모든 페이지에 탑재해 일괄 출력합니다">🏷️ 학생별 QR 인쇄</button>
         <button type="button" class="wt-btn wt-btn-primary" style="height:33px; font-size:12px;" onclick="wtAutoPrintSheet_()">🖨️ A4 인쇄 / PDF 저장</button>
-        <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoDownloadHwpx_()" id="wtDownloadHwpxBtn">📥 네이티브 HWPX 다운로드</button>
+        <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoDownloadHwpx_()" id="wtDownloadHwpxBtn">📥 HWPX 다운로드</button>
         <a class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" id="wtDownloadPdfLink" href="https://cholonglim.github.io/bank-data/wt/STEP_WT_W2_Cat.pdf" target="_blank" rel="noopener">📄 2주차 PDF 열기</a>
       </div>
     </div>
@@ -4268,6 +4318,64 @@
     </div>
   </div>
   <div class="wt-cat-popover wt-no-print" id="wtCatPopover" style="display:none;"></div>
+
+  <!-- WT 학생별 QR · 이름 탑재 일괄 인쇄 모달 -->
+  <div class="tb-qr-modal-back wt-no-print" id="wtQrPrintModal" onclick="if(event.target===this) wtAutoCloseQrPrintModal_()">
+    <div class="tb-qr-modal-box">
+      <div class="tb-qr-modal-hd">
+        <div>
+          <h3>🏷️ WT 학생별 QR · 이름 탑재 일괄 인쇄 (자동채점 최적화)</h3>
+          <div style="font-size:12px; color:#52525b; margin-top:3px;">각 학생 시험지 <strong>모든 페이지(1~3쪽) 우상단</strong>에 고대비 자동채점 QR과 이름이 인쇄되어, 반 전체를 한꺼번에 스캔해도 100% 정확히 분리·자동 채점됩니다.</div>
+        </div>
+        <button type="button" class="wt-mini-btn" style="height:28px;" onclick="wtAutoCloseQrPrintModal_()">✕ 닫기</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div>
+          <label for="wtQrExamMatchSel" style="display:block; font-size:11.5px; font-weight:800; color:#334155; margin-bottom:4px;">QR 연동 성적 시트 (스캔 시 자동 입력될 시험명)</label>
+          <select id="wtQrExamMatchSel" class="tb-select" style="width:100%;" onchange="wtAutoOnQrExamSelChange_()"></select>
+          <div id="wtQrExamPreviewNote" style="font-size:11px; color:#1d4ed8; font-weight:800; margin-top:3px;"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:8px;">
+          <div>
+            <label for="wtQrClassSel" style="display:block; font-size:11.5px; font-weight:800; color:#334155; margin-bottom:4px;">출력 대상 반 선택</label>
+            <select id="wtQrClassSel" class="tb-select" style="width:100%;" onchange="wtAutoRenderQrStudentGrid_()"></select>
+          </div>
+          <div>
+            <label for="wtQrBlankCount" style="display:block; font-size:11.5px; font-weight:800; color:#334155; margin-bottom:4px;">예비 빈칸 QR 시험지 (신규·보강용)</label>
+            <select id="wtQrBlankCount" class="tb-select" style="width:100%;" onchange="wtAutoUpdateQrPrintBtnLabel_()">
+              <option value="0">0부 (추가 안 함)</option>
+              <option value="1" selected>1부 추가</option>
+              <option value="2">2부 추가</option>
+              <option value="3">3부 추가</option>
+              <option value="5">5부 추가</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:12px; font-weight:800; color:#18181b;" id="wtQrStuCountLbl">학생 명단 (0명 선택)</span>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="wt-mini-btn" onclick="wtAutoToggleAllQrStudents_(true)">전체 선택</button>
+            <button type="button" class="wt-mini-btn" onclick="wtAutoToggleAllQrStudents_(false)">전체 해제</button>
+          </div>
+        </div>
+        <div class="tb-qr-stu-grid" id="wtQrStuGrid">
+          <div style="font-size:12px; color:#71717a; padding:12px; grid-column:1/-1;">반 명단을 불러오는 중입니다...</div>
+        </div>
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px; font-size:11.2px; color:#1e40af; font-weight:700; line-height:1.5;">
+          📌 인쇄 시 이 WT 시험지의 <strong>공식 정답 · 부분배점(OX 각 2점 / 소문항 각 5점) · 해설</strong>이 AI 자동채점 기준표에 자동 저장되어, 스캔 채점 시 오차 없이 채점됩니다.
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#334155; cursor:pointer;">
+          <input type="checkbox" id="wtQrIncludeTeacherKey" style="width:15px; height:15px; accent-color:#18181b;">
+          <span>강사용 정답·해설 1부 맨 뒤에 함께 인쇄</span>
+        </label>
+        <div style="display:flex; justify-content:flex-end; gap:7px; padding-top:4px; border-top:1px solid #e4e4e7;">
+          <button type="button" class="wt-btn" style="height:35px;" onclick="wtAutoCloseQrPrintModal_()">취소</button>
+          <button type="button" class="wt-btn wt-btn-primary" id="wtQrRunPrintBtn" style="height:35px; background:#18181b; border-color:#18181b;" onclick="wtAutoRunBatchQrPrint_()">🖨 학생별 QR 시험지 인쇄 / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="wtQrBatchPrintStage"></div>
 </div>
 
 <script>
@@ -6111,7 +6219,7 @@
       pdfLink.href = WT_WEEK2_PDF_URL_;
     }
     if (hwpxBtn) {
-      hwpxBtn.textContent = "📥 네이티브 HWPX 다운로드 (CMS로고+고양이)";
+      hwpxBtn.textContent = "📥 HWPX 다운로드";
     }
 
     const pagesHtml = [];
@@ -6119,70 +6227,513 @@
     const showTea = (wtState.viewMode === "both" || wtState.viewMode === "teacher");
 
     if (showStu) {
-      const perPage = 4;
-      const numPages = Math.ceil(probs.length / perPage);
-      for (let pg = 0; pg < numPages; pg++) {
-        const slice = probs.slice(pg * perPage, (pg + 1) * perPage);
-        const half = Math.ceil(slice.length / 2);
-        const leftItems = slice.slice(0, half);
-        const rightItems = slice.slice(half);
-        const isLast = (pg === numPages - 1);
-
-        // 마지막 페이지 우측 칼럼에 여유가 있으면 칼럼 하단에, 꽉 차 있으면(2문항) 우측 하단 도킹
-        const catInRightCol = (isLast && rightItems.length <= 1) ? wtRenderCatScoreBoxHtml_(testPts, false) : "";
-        const catDocked = (isLast && rightItems.length >= 2) ? wtRenderCatScoreBoxHtml_(testPts, true) : "";
-
-        const hdrHtml = pg === 0
-          ? ('<div class="wt-a4-top-rule"></div>' +
-             '<header class="wt-a4-header">' +
-               '<div class="wt-a4-logo"><img src="' + WT_LOGO_URL_ + '" alt="CMS" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"><span class="wt-a4-logo-fallback" style="display:none;">CMS</span></div>' +
-               '<div class="wt-a4-title-wrap"><div class="wt-a4-title-main">' + wtEsc_(sheetTitle) + '</div><div class="wt-a4-title-sub">' + wtEsc_(sheetSub) + '</div></div>' +
-               '<div><table class="wt-a4-score-tbl"><tr><td>이름 :</td></tr><tr><td>점수 : <span style="float:right;">/' + totalPts + '점</span></td></tr></table></div>' +
-             '</header>')
-          : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + '</span><span>이름 : ________________</span></div>');
-
-        const leftHtml = leftItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + j); }).join("");
-        const rightHtml = rightItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + half + j); }).join("");
-        pagesHtml.push(
-          '<section class="wt-a4-page">' +
-            hdrHtml +
-            '<div class="wt-a4-cols">' +
-              '<div class="wt-a4-col-l">' + leftHtml + '</div>' +
-              '<div class="wt-a4-col-r">' + rightHtml + catInRightCol + '</div>' +
-            '</div>' +
-            catDocked +
-            '<footer class="wt-a4-footer">' + (pg + 1) + '</footer>' +
-          '</section>'
-        );
-      }
+      pagesHtml.push(wtBuildStudentPagesHtml_(sheet, null, ""));
     }
-
     if (showTea) {
-      const rowsHtml = probs.map(function(p) {
-        const ebsStr = (typeof p.ebsRate === "number" && isFinite(p.ebsRate))
-          ? ('<span class="wt-sol-ebs">EBS 정답률 ' + p.ebsRate.toFixed(1) + '%</span>')
-          : "";
-        return '<tr>' +
-          '<td style="width:58px; text-align:center; white-space:nowrap;"><strong>' + p.no + '번</strong><br><span style="font-size:9px; color:#64748b;">' + wtEsc_(p.ptsBadge || "") + '</span></td>' +
-          '<td style="width:142px;"><strong>' + wtEsc_(p.sourceLabel || "-") + '</strong><br>' + ebsStr + '<br><span style="font-size:8.6px; color:#64748b;">' + wtEsc_(p.sourceId || "") + '</span></td>' +
-          '<td style="width:116px; color:#1d4ed8;"><strong>' + wtEsc_(p.answerSummary || "-") + '</strong></td>' +
-          '<td>' + wtEsc_(p.solution || "").replace(/\n/g, "<br>") + '</td>' +
-        '</tr>';
-      }).join("");
-      pagesHtml.push(
-        '<section class="wt-a4-page wt-sol-page">' +
-          '<div class="wt-sol-hdr">' +
-            '<span>📘 [강사용] ' + wtEsc_(sheetTitle) + ' ' + wtEsc_(sheetSub) + ' 정답 및 해설</span>' +
-            '<span class="wt-sol-sub">' + probs.length + '문항' + avgEbsLabel + ' · ' + wtEsc_(sheet.theme || "HWP CMS 로고 + 아인슈타인 고양이") + '</span>' +
-          '</div>' +
-          '<table class="wt-sol-tbl"><thead><tr><th>번호</th><th>원천 기출 · 출처</th><th>정답</th><th>핵심 풀이</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-          '<footer class="wt-a4-footer">강사용 해설지 (1 / 1)</footer>' +
-        '</section>'
-      );
+      pagesHtml.push(wtBuildTeacherPageHtml_(sheet));
     }
 
     host.innerHTML = pagesHtml.join("");
+    // 로컬 자동채점 정답 기준표 즉시 최신화 (같은 PC에서 바로 스캔해도 100% 정확 매칭)
+    wtPersistAnswerKeyForAutoGrade_("", false);
     if (wtState.editorOpen) wtRenderEditor_();
+  }
+
+  let wtQrLibPromise_ = null;
+  function wtEnsureQrLibReady_() {
+    if (typeof window.qrcode === "function") return Promise.resolve(true);
+    if (wtQrLibPromise_) return wtQrLibPromise_;
+    wtQrLibPromise_ = new Promise(function(resolve) {
+      const sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
+      sc.onload = function() { resolve(typeof window.qrcode === "function"); };
+      sc.onerror = function() { wtQrLibPromise_ = null; resolve(false); };
+      document.head.appendChild(sc);
+    });
+    return wtQrLibPromise_;
+  }
+
+  function wtMakeQrSvg_(text) {
+    if (typeof window.qrcode === "function") {
+      try {
+        if (window.qrcode.stringToBytesFuncs && window.qrcode.stringToBytesFuncs["UTF-8"]) {
+          window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
+        }
+        const qr = window.qrcode(0, "M");
+        qr.addData(String(text || ""), "Byte");
+        qr.make();
+        return qr.createSvgTag({ cellSize: 2, margin: 2, scalable: true });
+      } catch (_) {}
+    }
+    return '<div style="font-size:7px;font-family:monospace;text-align:center;color:#52525b;">QR</div>';
+  }
+
+  function wtSanitizeQrExamName_(raw) {
+    return String(raw || "STEP물리 WT").replace(/\|/g, " ").replace(/[\[\]]/g, "").replace(/[\\/?*:]/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 64);
+  }
+
+  function wtInferDefaultQrExamName_(sheet) {
+    const s = sheet || wtState.sheet || {};
+    const title = String(s.title || s.examTitle || "STEP물리 WT").trim();
+    const sub = String(s.subtitle || s.examSubtitle || s.weekLabel || "").trim();
+    const mo = new Date().getMonth() + 1;
+    const defQ = mo >= 10 ? "4분기" : (mo >= 7 ? "3분기" : (mo >= 4 ? "2분기" : "1분기"));
+    const mRound = sub.match(/(\d{1,2})\s*(?:주차|회차|회|단원)/) || title.match(/(\d{1,2})\s*(?:주차|회차|회)/);
+    const roundTag = mRound ? (mRound[1] + "회") : "";
+    let joined = title;
+    if (joined.indexOf("분기") === -1) {
+      joined = defQ + " " + (roundTag ? (roundTag + " ") : "") + title;
+    } else if (roundTag && joined.indexOf(roundTag) === -1) {
+      joined = joined + " " + roundTag;
+    }
+    if (sub && !roundTag && joined.indexOf(sub) === -1) joined += " " + sub;
+    return wtSanitizeQrExamName_(joined);
+  }
+
+  function wtBuildQrPayload_(examName, stuObj) {
+    const cleanExam = wtSanitizeQrExamName_(examName);
+    const erp = (stuObj && stuObj.erp) ? String(stuObj.erp).replace(/\|/g, "").trim() : "BLANK";
+    const nm = (stuObj && stuObj.name) ? String(stuObj.name).replace(/\|/g, "").trim() : "";
+    const ban = (stuObj && stuObj.ban) ? String(stuObj.ban).replace(/\|/g, "").trim() : "";
+    return ["CMSSCI", cleanExam, erp, nm, ban].join("|");
+  }
+
+  function wtBuildStudentPagesHtml_(sheet, stuObj, qrExamName) {
+    const probs = (sheet && Array.isArray(sheet.problems)) ? sheet.problems : [];
+    const okProbs = probs.filter(function(p) { return p && !p._failed; });
+    const sheetTitle = sheet.title || sheet.examTitle || "STEP물리 WT";
+    const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
+    const testPts = sheet.testPoints || okProbs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100;
+    const totalPts = sheet.totalPoints || sheet.totalPts || 100;
+    const hasQr = Boolean(qrExamName);
+    const qrSvg = hasQr ? wtMakeQrSvg_(wtBuildQrPayload_(qrExamName, stuObj)) : "";
+    const stuNameStr = (stuObj && stuObj.name) ? String(stuObj.name).trim() : "";
+    const stuBanStr = (stuObj && stuObj.ban) ? String(stuObj.ban).trim() : "";
+
+    const perPage = 4;
+    const numPages = Math.ceil(probs.length / perPage);
+    const out = [];
+    for (let pg = 0; pg < numPages; pg++) {
+      const slice = probs.slice(pg * perPage, (pg + 1) * perPage);
+      const half = Math.ceil(slice.length / 2);
+      const leftItems = slice.slice(0, half);
+      const rightItems = slice.slice(half);
+      const isLast = (pg === numPages - 1);
+
+      const catInRightCol = (isLast && rightItems.length <= 1) ? wtRenderCatScoreBoxHtml_(testPts, false) : "";
+      const catDocked = (isLast && rightItems.length >= 2) ? wtRenderCatScoreBoxHtml_(testPts, true) : "";
+
+      let hdrHtml = "";
+      if (pg === 0) {
+        const nameCellInner = stuNameStr
+          ? ('이름 : <span class="wt-a4-stu-nm">' + wtEsc_(stuNameStr) + '</span>' + (stuBanStr ? ('<span class="wt-a4-stu-ban">(' + wtEsc_(stuBanStr) + ')</span>') : ''))
+          : '이름 :';
+        const rightMetaHtml = hasQr
+          ? ('<div class="wt-a4-hdr-right-qr">' +
+               '<table class="wt-a4-score-tbl"><tr><td>' + nameCellInner + '</td></tr><tr><td>점수 : <span style="float:right;">/' + totalPts + '점</span></td></tr></table>' +
+               '<div class="wt-a4-qr-box">' + qrSvg + '<div class="wt-a4-qr-cap">자동채점 QR</div></div>' +
+             '</div>')
+          : ('<div><table class="wt-a4-score-tbl"><tr><td>' + nameCellInner + '</td></tr><tr><td>점수 : <span style="float:right;">/' + totalPts + '점</span></td></tr></table></div>');
+        hdrHtml = '<div class="wt-a4-top-rule"></div>' +
+          '<header class="wt-a4-header' + (hasQr ? ' has-qr' : '') + '">' +
+            '<div class="wt-a4-logo"><img src="' + WT_LOGO_URL_ + '" alt="CMS" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"><span class="wt-a4-logo-fallback" style="display:none;">CMS</span></div>' +
+            '<div class="wt-a4-title-wrap"><div class="wt-a4-title-main">' + wtEsc_(sheetTitle) + '</div><div class="wt-a4-title-sub">' + wtEsc_(sheetSub) + '</div></div>' +
+            rightMetaHtml +
+          '</header>';
+      } else {
+        const subNameText = stuNameStr
+          ? ('이름 : <strong style="color:#09090b;">' + wtEsc_(stuNameStr) + '</strong>' + (stuBanStr ? (' <span style="font-size:10px;color:#475569;">(' + wtEsc_(stuBanStr) + ')</span>') : ''))
+          : '이름 : ________________';
+        hdrHtml = hasQr
+          ? ('<div class="wt-a4-sub-hdr has-qr">' +
+               '<span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + ' <span style="color:#64748b;font-weight:700;">(' + (pg + 1) + '/' + numPages + '쪽)</span></span>' +
+               '<div class="wt-a4-sub-qr-right"><span>' + subNameText + '</span><div class="wt-a4-sub-qr-mini">' + qrSvg + '</div></div>' +
+             '</div>')
+          : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + '</span><span>' + subNameText + '</span></div>');
+      }
+
+      const leftHtml = leftItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + j); }).join("");
+      const rightHtml = rightItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + half + j); }).join("");
+      out.push(
+        '<section class="wt-a4-page">' +
+          hdrHtml +
+          '<div class="wt-a4-cols">' +
+            '<div class="wt-a4-col-l">' + leftHtml + '</div>' +
+            '<div class="wt-a4-col-r">' + rightHtml + catInRightCol + '</div>' +
+          '</div>' +
+          catDocked +
+          '<footer class="wt-a4-footer">' + (pg + 1) + '</footer>' +
+        '</section>'
+      );
+    }
+    return out.join("");
+  }
+
+  function wtBuildTeacherPageHtml_(sheet) {
+    const probs = (sheet && Array.isArray(sheet.problems)) ? sheet.problems : [];
+    const sheetTitle = sheet.title || sheet.examTitle || "STEP물리 WT";
+    const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
+    const avgEbsLabel = (typeof sheet.avgEbsRate === "number" && sheet.avgEbsRate > 0) ? (" · 평균 EBS " + sheet.avgEbsRate + "%") : "";
+    const rowsHtml = probs.map(function(p) {
+      const ebsStr = (typeof p.ebsRate === "number" && isFinite(p.ebsRate))
+        ? ('<span class="wt-sol-ebs">EBS 정답률 ' + p.ebsRate.toFixed(1) + '%</span>')
+        : "";
+      return '<tr>' +
+        '<td style="width:58px; text-align:center; white-space:nowrap;"><strong>' + p.no + '번</strong><br><span style="font-size:9px; color:#64748b;">' + wtEsc_(p.ptsBadge || "") + '</span></td>' +
+        '<td style="width:142px;"><strong>' + wtEsc_(p.sourceLabel || "-") + '</strong><br>' + ebsStr + '<br><span style="font-size:8.6px; color:#64748b;">' + wtEsc_(p.sourceId || "") + '</span></td>' +
+        '<td style="width:116px; color:#1d4ed8;"><strong>' + wtEsc_(p.answerSummary || "-") + '</strong></td>' +
+        '<td>' + wtEsc_(p.solution || "").replace(/\n/g, "<br>") + '</td>' +
+      '</tr>';
+    }).join("");
+    return '<section class="wt-a4-page wt-sol-page">' +
+      '<div class="wt-sol-hdr">' +
+        '<span>📘 [강사용] ' + wtEsc_(sheetTitle) + ' ' + wtEsc_(sheetSub) + ' 정답 및 해설</span>' +
+        '<span class="wt-sol-sub">' + probs.length + '문항' + avgEbsLabel + ' · ' + wtEsc_(sheet.theme || "HWP CMS 로고 + 아인슈타인 고양이") + '</span>' +
+      '</div>' +
+      '<table class="wt-sol-tbl"><thead><tr><th>번호</th><th>원천 기출 · 출처</th><th>정답</th><th>핵심 풀이</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<footer class="wt-a4-footer">강사용 해설지 (1 / 1)</footer>' +
+    '</section>';
+  }
+
+  function wtInferMajorUnitName_(p) {
+    if (p && p.major) return String(p.major).trim();
+    const uSel = document.getElementById("wtUnitSel");
+    const uCode = (uSel && uSel.value && uSel.value !== "ALL") ? uSel.value : "K";
+    const full = WT_UNIT_LABELS_[uCode] || "역학";
+    return full.split("(")[0].trim() || "역학";
+  }
+
+  function wtPersistAnswerKeyForAutoGrade_(optExamName, syncToServer) {
+    const sheet = wtState.sheet;
+    if (!sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) return;
+    const okProbs = sheet.problems.filter(function(p) { return p && !p._failed; });
+    if (!okProbs.length) return;
+    const title = String(sheet.title || sheet.examTitle || "STEP물리 WT").trim();
+    const sub = String(sheet.subtitle || sheet.examSubtitle || "").trim();
+    const examName = wtSanitizeQrExamName_(optExamName || wtInferDefaultQrExamName_(sheet));
+    const totalPts = Number(sheet.totalPoints || sheet.testPoints || okProbs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100);
+    const payload = {
+      examName: examName,
+      title: title,
+      subtitle: sub,
+      totalPoints: totalPts,
+      updatedAt: new Date().toISOString(),
+      problems: okProbs.map(function(p, idx) {
+        return {
+          no: Number(p.no || (idx + 1)),
+          kind: p.kind || "short",
+          pts: Number(p.pts || 10),
+          ptsBadge: p.ptsBadge || ("[" + (p.pts || 10) + "점]"),
+          major: wtInferMajorUnitName_(p),
+          title: String(p.title || "").slice(0, 80),
+          stem: String(p.stem || "").slice(0, 420),
+          question: String(p.question || "").slice(0, 200),
+          answerSummary: String(p.answerSummary || "").slice(0, 200),
+          solution: String(p.solution || "").slice(0, 650),
+          sourceLabel: String(p.sourceLabel || "").slice(0, 80),
+          subItems: Array.isArray(p.subItems) ? p.subItems.map(function(si) { return { no: si.no || "", text: String(si.text || "").slice(0, 140), ans: si.ans || "" }; }) : [],
+          subQuestions: Array.isArray(p.subQuestions) ? p.subQuestions.map(function(sq) { return { no: sq.no || "", text: String(sq.text || "").slice(0, 160), ans: sq.ans || "" }; }) : []
+        };
+      })
+    };
+    const norm_ = function(x) { return String(x || "").replace(/[\[\]()\s·\-_|/]/g, "").toLowerCase(); };
+    try {
+      const storeKey = "CMS_SCI_WT_ANSWER_KEYS_V1";
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem(storeKey) || "{}") || {}; } catch (_) { map = {}; }
+      const k1 = norm_(examName);
+      const k2 = norm_(title + " " + sub);
+      if (k1) map[k1] = payload;
+      if (k2 && k2 !== k1) map[k2] = Object.assign({}, payload, { examName: title + (sub ? (" " + sub) : "") });
+      const ks = Object.keys(map);
+      if (ks.length > 40) {
+        ks.sort(function(a, b) { return String((map[a] && map[a].updatedAt) || "").localeCompare(String((map[b] && map[b].updatedAt) || "")); });
+        ks.slice(0, ks.length - 40).forEach(function(oldK) { delete map[oldK]; });
+      }
+      localStorage.setItem(storeKey, JSON.stringify(map));
+    } catch (_) {}
+
+    if (syncToServer && typeof google !== "undefined" && google.script && google.script.run) {
+      const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
+      if (pw) {
+        try {
+          google.script.run
+            .withSuccessHandler(function() {})
+            .withFailureHandler(function() {})
+            .saveScienceWtAnswerKey(pw, payload);
+        } catch (_) {}
+      }
+    }
+  }
+
+  function wtGetRosterClassesForQr_() {
+    if (typeof window.allRosterClasses !== "undefined" && Array.isArray(window.allRosterClasses) && window.allRosterClasses.length) return window.allRosterClasses;
+    if (typeof allRosterClasses !== "undefined" && Array.isArray(allRosterClasses) && allRosterClasses.length) return allRosterClasses;
+    return [];
+  }
+
+  function wtGetExamNamesForQr_() {
+    if (typeof window.allExamNamesForBank !== "undefined" && Array.isArray(window.allExamNamesForBank) && window.allExamNamesForBank.length) return window.allExamNamesForBank;
+    if (typeof allExams !== "undefined" && Array.isArray(allExams) && allExams.length) {
+      return allExams.map(function(ex) {
+        return { examName: ex.examName, quarter: (ex.meta && ex.meta.quarter) || "", round: (ex.meta && ex.meta.round) || "", subject: (ex.meta && ex.meta.subject) || "" };
+      });
+    }
+    return [];
+  }
+
+  function wtAutoRefreshQrRoster_() {
+    const clsSel = document.getElementById("wtQrClassSel");
+    const exSel = document.getElementById("wtQrExamMatchSel");
+    const classes = wtGetRosterClassesForQr_();
+    if (clsSel) {
+      const prevC = clsSel.value || "__ALL__";
+      const totStu = classes.reduce(function(a, c) { return a + (c.students || []).length; }, 0);
+      const cOpts = ['<option value="__ALL__">전체 반 학생 (' + totStu + '명)</option>'];
+      classes.forEach(function(rc) {
+        const lbl = (rc.ban || rc.gyeyeol || "미분류") + " (" + (rc.students || []).length + "명)";
+        cOpts.push('<option value="' + wtEsc_(rc.ban || rc.gyeyeol || "") + '">' + wtEsc_(lbl) + '</option>');
+      });
+      clsSel.innerHTML = cOpts.join("");
+      if (prevC && Array.from(clsSel.options).some(function(o) { return o.value === prevC; })) clsSel.value = prevC;
+      else if (classes.length === 1) clsSel.value = classes[0].ban || classes[0].gyeyeol || "__ALL__";
+    }
+    if (exSel) {
+      const prevE = exSel.value || "__AUTO__";
+      const exList = wtGetExamNamesForQr_().slice().sort(function(a, b) {
+        const aq = String(a.quarter || "").indexOf("4") !== -1 ? 0 : 1;
+        const bq = String(b.quarter || "").indexOf("4") !== -1 ? 0 : 1;
+        return aq - bq || String(b.examName || "").localeCompare(String(a.examName || ""), "ko");
+      });
+      const autoName = wtInferDefaultQrExamName_(wtState.sheet);
+      const eOpts = ['<option value="__AUTO__">자동 생성/매칭: ' + wtEsc_(autoName) + '</option>'];
+      exList.forEach(function(e) {
+        const tag = e.quarter ? ("[" + e.quarter + "] ") : "";
+        eOpts.push('<option value="' + wtEsc_(e.examName) + '">' + wtEsc_(tag + e.examName) + '</option>');
+      });
+      exSel.innerHTML = eOpts.join("");
+      if (prevE && Array.from(exSel.options).some(function(o) { return o.value === prevE; })) exSel.value = prevE;
+    }
+    wtAutoOnQrExamSelChange_();
+    wtAutoRenderQrStudentGrid_();
+  }
+
+  function wtAutoOnQrExamSelChange_() {
+    const exSel = document.getElementById("wtQrExamMatchSel");
+    const note = document.getElementById("wtQrExamPreviewNote");
+    if (!note) return;
+    const picked = (exSel && exSel.value && exSel.value !== "__AUTO__") ? exSel.value : wtInferDefaultQrExamName_(wtState.sheet);
+    note.textContent = "QR 탑재 시험명: " + picked + " (1~3쪽 전체 QR · 스캔 시 자동 분리 및 성적 자동 기록)";
+  }
+
+  function wtAutoRenderQrStudentGrid_() {
+    const grid = document.getElementById("wtQrStuGrid");
+    if (!grid) return;
+    const clsSel = document.getElementById("wtQrClassSel");
+    const wantBan = clsSel ? clsSel.value : "__ALL__";
+    const classes = wtGetRosterClassesForQr_();
+    const list = [];
+    const seen = {};
+    classes.forEach(function(rc) {
+      const bName = rc.ban || rc.gyeyeol || "";
+      if (wantBan !== "__ALL__" && bName !== wantBan) return;
+      (rc.students || []).forEach(function(st) {
+        const erp = String((st && st.erp) || "").trim();
+        const nm = String((st && st.name) || "").trim();
+        if (!nm) return;
+        const k = erp + "|" + nm + "|" + bName;
+        if (seen[k]) return;
+        seen[k] = true;
+        list.push({ erp: erp || "BLANK", name: nm, ban: bName, school: st.school || "", grade: st.grade || "" });
+      });
+    });
+    list.sort(function(a, b) {
+      return String(a.ban).localeCompare(String(b.ban), "ko") || String(a.name).localeCompare(String(b.name), "ko");
+    });
+    window.__wtQrRenderedStudents = list;
+    if (!list.length) {
+      grid.innerHTML = '<div style="font-size:12px; color:#71717a; padding:12px; grid-column:1/-1;">등록된 반 명단이 없습니다. 예비 빈칸 QR 시험지를 선택하거나 [반 · 학생]에서 학생을 등록해 주세요.</div>';
+      wtAutoUpdateQrPrintBtnLabel_();
+      return;
+    }
+    grid.innerHTML = list.map(function(st, i) {
+      return '<label class="tb-qr-stu-chip">' +
+        '<input type="checkbox" class="wt-qr-stu-chk" data-idx="' + i + '" checked onchange="wtAutoUpdateQrPrintBtnLabel_()">' +
+        '<span>' + wtEsc_(st.name) + '<span class="tb-qr-stu-sub">' + wtEsc_(st.ban || "") + (st.erp && st.erp !== "BLANK" ? (" · " + wtEsc_(st.erp)) : "") + '</span></span>' +
+      '</label>';
+    }).join("");
+    wtAutoUpdateQrPrintBtnLabel_();
+  }
+
+  function wtAutoToggleAllQrStudents_(checked) {
+    document.querySelectorAll(".wt-qr-stu-chk").forEach(function(c) { c.checked = !!checked; });
+    wtAutoUpdateQrPrintBtnLabel_();
+  }
+
+  function wtAutoUpdateQrPrintBtnLabel_() {
+    const chks = Array.from(document.querySelectorAll(".wt-qr-stu-chk:checked"));
+    const blankCnt = Number((document.getElementById("wtQrBlankCount") && document.getElementById("wtQrBlankCount").value) || 0);
+    const total = chks.length + blankCnt;
+    const lbl = document.getElementById("wtQrStuCountLbl");
+    const btn = document.getElementById("wtQrRunPrintBtn");
+    if (lbl) lbl.textContent = "학생 명단 (" + chks.length + "명 선택" + (blankCnt > 0 ? (" + 예비 " + blankCnt + "부") : "") + ")";
+    if (btn) btn.textContent = total > 0 ? ("🖨 총 " + total + "부 학생별 QR 시험지 인쇄 / PDF") : "🖨 학생을 선택해 주세요";
+  }
+
+  async function wtAutoOpenQrPrintModal_() {
+    if (!wtState.sheet || !Array.isArray(wtState.sheet.problems) || !wtState.sheet.problems.length) {
+      alert("인쇄할 WT 시험지가 없습니다.");
+      return;
+    }
+    await wtEnsureQrLibReady_();
+    wtAutoRefreshQrRoster_();
+    const m = document.getElementById("wtQrPrintModal");
+    if (m) m.classList.add("open");
+  }
+
+  function wtAutoCloseQrPrintModal_() {
+    const m = document.getElementById("wtQrPrintModal");
+    if (m) m.classList.remove("open");
+  }
+
+  async function wtAutoRunBatchQrPrint_() {
+    if (!wtState.sheet || !Array.isArray(wtState.sheet.problems) || !wtState.sheet.problems.length) {
+      alert("인쇄할 WT 시험지가 없습니다.");
+      return;
+    }
+    await wtEnsureQrLibReady_();
+    const allList = window.__wtQrRenderedStudents || [];
+    const selected = Array.from(document.querySelectorAll(".wt-qr-stu-chk:checked")).map(function(c) {
+      return allList[Number(c.getAttribute("data-idx"))];
+    }).filter(Boolean);
+    const blankCnt = Number((document.getElementById("wtQrBlankCount") && document.getElementById("wtQrBlankCount").value) || 0);
+    const clsSel = document.getElementById("wtQrClassSel");
+    const defaultBan = (clsSel && clsSel.value !== "__ALL__") ? clsSel.value : "";
+    for (let i = 0; i < blankCnt; i++) {
+      selected.push({ erp: "BLANK", name: "", ban: defaultBan, school: "" });
+    }
+    if (!selected.length) {
+      alert("인쇄할 학생을 1명 이상 선택하거나 예비 빈칸 시험지를 추가해 주세요.");
+      return;
+    }
+
+    const exSel = document.getElementById("wtQrExamMatchSel");
+    const qrExamName = (exSel && exSel.value && exSel.value !== "__AUTO__") ? exSel.value : wtInferDefaultQrExamName_(wtState.sheet);
+    const includeKey = Boolean(document.getElementById("wtQrIncludeTeacherKey") && document.getElementById("wtQrIncludeTeacherKey").checked);
+
+    // 공식 정답·부분배점 기준표를 로컬 + 서버(WT_정답기준)에 자동 등록!
+    wtPersistAnswerKeyForAutoGrade_(qrExamName, true);
+
+    const stage = document.getElementById("wtQrBatchPrintStage");
+    if (!stage) return;
+    if (stage.parentNode !== document.body) document.body.appendChild(stage);
+
+    let html = selected.map(function(st) {
+      return wtBuildStudentPagesHtml_(wtState.sheet, st, qrExamName);
+    }).join("");
+    if (includeKey) {
+      html += wtBuildTeacherPageHtml_(wtState.sheet);
+    }
+    stage.innerHTML = html;
+
+    wtAutoCloseQrPrintModal_();
+    document.body.classList.add("wt-qr-batch-printing");
+    let cleaned = false;
+    const cleanup = function() {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.classList.remove("wt-qr-batch-printing");
+      stage.innerHTML = "";
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    if (window.matchMedia) {
+      try {
+        const mql = window.matchMedia("print");
+        let sawPrint = Boolean(mql.matches);
+        const onChange = function(ev) {
+          if (ev.matches) { sawPrint = true; return; }
+          if (sawPrint) {
+            cleanup();
+            if (mql.removeEventListener) mql.removeEventListener("change", onChange);
+          }
+        };
+        if (mql.addEventListener) mql.addEventListener("change", onChange);
+      } catch (_) {}
+    }
+    setTimeout(function() { window.print(); }, 180);
+  }
+
+  function wtAutoSendToScoreBuilder_() {
+    const sheet = wtState.sheet;
+    if (!sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) {
+      alert("먼저 WT 시험지를 생성하거나 불러와 주세요.");
+      return;
+    }
+    const okProbs = sheet.problems.filter(function(p) { return p && !p._failed; });
+    if (!okProbs.length) {
+      alert("전송할 완료 문항이 없습니다.");
+      return;
+    }
+    const title = String(sheet.title || sheet.examTitle || "STEP물리 WT").trim();
+    const sub = String(sheet.subtitle || sheet.examSubtitle || "").trim();
+    const today = new Date();
+    const dateStr = today.toISOString().slice(0, 10);
+    const acadPeriod = (typeof getBundangAcademicPeriod_ === "function")
+      ? getBundangAcademicPeriod_(today)
+      : { year: String(today.getFullYear()), quarter: (today.getMonth() + 1 >= 10 ? "4분기" : (today.getMonth() + 1 >= 7 ? "3분기" : (today.getMonth() + 1 >= 4 ? "2분기" : "1분기"))) };
+
+    let roundStr = "1회";
+    const mRound = (sub + " " + title).match(/(\d{1,2})\s*(?:주차|회차|회|단원)/);
+    if (mRound) roundStr = mRound[1] + "회";
+    else if ((title + sub).indexOf("중간") >= 0) roundStr = "중간평가";
+    else if ((title + sub).indexOf("기말") >= 0) roundStr = "기말평가";
+
+    const rows = okProbs.map(function(p, idx) {
+      const major = wtInferMajorUnitName_(p);
+      const subName = String(p.title || p.sourceLabel || ("문항 " + (p.no || (idx + 1)))).slice(0, 40);
+      return {
+        no: idx + 1,
+        ref: (p.no || (idx + 1)) + "번",
+        id: p.sourceId || ("WT-" + (p.no || (idx + 1))),
+        major: major,
+        sub: subName,
+        pts: Number(p.pts || 10),
+        desc: (p.ptsBadge || ("[" + (p.pts || 10) + "점]")) + " " + subName
+      };
+    });
+
+    const targetExamName = wtInferDefaultQrExamName_(sheet);
+    wtPersistAnswerKeyForAutoGrade_(targetExamName, true);
+
+    const draftPayload = {
+      ts: Date.now(),
+      year: acadPeriod.year,
+      quarter: acadPeriod.quarter,
+      subject: title,
+      round: roundStr,
+      date: dateStr,
+      title: title + (sub ? (" · " + sub) : ""),
+      majorCount: rows.length,
+      rows: rows
+    };
+    try { localStorage.setItem("CMS_SCI_PENDING_BUILDER_EXAM_V1", JSON.stringify(draftPayload)); } catch (_) {}
+    try { sessionStorage.setItem("CMS_SCI_PENDING_BUILDER_EXAM_V1", JSON.stringify(draftPayload)); } catch (_) {}
+
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("🚀 WT " + rows.length + "문항 + 공식 정답 기준을 [2. 새 과목·시험 만들기]로 전송합니다...");
+    }
+    if (typeof sciShellNav_ === "function") {
+      sciShellNav_("?mode=input&fromBank=1", "/input/?fromBank=1");
+    } else if (typeof BASE_URL !== "undefined" && BASE_URL) {
+      const navA = document.createElement("a");
+      navA.href = BASE_URL + "?mode=input&fromBank=1";
+      navA.target = "_top";
+      document.body.appendChild(navA);
+      navA.click();
+      setTimeout(function() { if (navA.parentNode) navA.parentNode.removeChild(navA); }, 100);
+    } else {
+      alert("성적 입력 초안이 저장되었습니다. 상단 [성적 입력 · 설정] → [2. 새 과목·시험 만들기]로 이동해 주세요.");
+    }
   }
 
   function wtAutoSyncHeaderMeta_() {
@@ -6207,6 +6758,7 @@
       alert("인쇄할 시험지가 없습니다.");
       return;
     }
+    wtPersistAnswerKeyForAutoGrade_("", true);
     document.body.classList.add("wt-cat-printing");
     let cleaned = false;
     const cleanup = function() {
@@ -6600,6 +7152,7 @@
   async function wtAutoDownloadHwpx_() {
     const sheet = wtState.sheet;
     if (!sheet) { alert("다운로드할 시험지가 없습니다."); return; }
+    wtPersistAnswerKeyForAutoGrade_("", true);
     if (sheet.isWeek2OfficialPreset) {
       const a = document.createElement("a");
       a.href = WT_WEEK2_HWPX_URL_;
@@ -6858,6 +7411,17 @@
   window.wtAutoSetView_ = wtAutoSetView_;
   window.wtAutoSyncHeaderMeta_ = wtAutoSyncHeaderMeta_;
   window.wtAutoPrintSheet_ = wtAutoPrintSheet_;
+  window.wtAutoOpenQrPrintModal_ = wtAutoOpenQrPrintModal_;
+  window.wtAutoCloseQrPrintModal_ = wtAutoCloseQrPrintModal_;
+  window.wtAutoOnQrExamSelChange_ = wtAutoOnQrExamSelChange_;
+  window.wtAutoRenderQrStudentGrid_ = wtAutoRenderQrStudentGrid_;
+  window.wtAutoToggleAllQrStudents_ = wtAutoToggleAllQrStudents_;
+  window.wtAutoUpdateQrPrintBtnLabel_ = wtAutoUpdateQrPrintBtnLabel_;
+  window.wtAutoRunBatchQrPrint_ = wtAutoRunBatchQrPrint_;
+  window.wtAutoSendToScoreBuilder_ = wtAutoSendToScoreBuilder_;
+  window.wtBuildStudentPagesHtml_ = wtBuildStudentPagesHtml_;
+  window.wtBuildTeacherPageHtml_ = wtBuildTeacherPageHtml_;
+  window.wtPersistAnswerKeyForAutoGrade_ = wtPersistAnswerKeyForAutoGrade_;
   window.wtAutoDownloadHwpx_ = wtAutoDownloadHwpx_;
   window.wtBuildClientHwpxBytes_ = wtBuildClientHwpxBytes_;
   window.wtAutoToggleEditor_ = wtAutoToggleEditor_;
