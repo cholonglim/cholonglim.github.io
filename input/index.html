@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209035449"></script>
+    <script src="/sci-edge-shim.js?v=20261209045333"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209035449">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209045333">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2244,21 +2244,26 @@
     const opt = opts || {};
     const anyQr = pages.some(function(p) { return Boolean(p && p.qrInfo && (p.qrInfo.erp || p.qrInfo.name)); });
     if (!anyQr) {
-      // 교사가 단일 학생을 지정했거나 1~3쪽 단일 시험지(예: 3쪽 STEP물리 WT)는 쪼개지 않고 한 배치로 유지!
-      if (opt.lockedStudent || pages.length <= 3) {
+      // 교사가 단일 학생을 지정했거나 1~5쪽 단일 시험지(넉넉한 풀이칸 4~5쪽 STEP물리 WT 포함)는 쪼개지 않고 한 배치로 유지!
+      if (opt.lockedStudent || pages.length <= 5) {
         return [{ pages: pages.slice(), qrInfo: null }];
       }
       const hintTxt = String((opt.lockedExam && opt.lockedExam.examName) || "") + " " + String(opt.fileName || "");
       const lockedQ = (opt.lockedExam && Array.isArray(opt.lockedExam.questions)) ? opt.lockedExam.questions.length : 0;
-      const isThreePageWt = (pages.length % 3 === 0) && (lockedQ >= 7 || /wt|step|스텝|주간|힘과\s*평형/i.test(hintTxt));
-      const step = isThreePageWt ? 3 : 2;
+      const isWtLike = (lockedQ >= 7 || /wt|step|스텝|주간|힘과\s*평형/i.test(hintTxt));
+      let step = 2;
+      if (isWtLike) {
+        if (pages.length % 5 === 0) step = 5;
+        else if (pages.length % 4 === 0) step = 4;
+        else if (pages.length % 3 === 0) step = 3;
+      }
       const plain = [];
       for (let i = 0; i < pages.length; i += step) {
         plain.push({ pages: pages.slice(i, i + step), qrInfo: null });
       }
       return plain;
     }
-    // QR 탑재 시험지: 동일 학생 QR은 최대 6쪽(3~4쪽 WT 포함)까지 100% 단일 배치로 묶고, 타 학생 QR 등장 시 즉시 분리!
+    // QR 탑재 시험지: 동일 학생 QR은 최대 10쪽(넉넉한 풀이칸 4~6쪽 WT 포함)까지 100% 단일 배치로 묶고, 타 학생 QR 등장 시 즉시 분리!
     const groups = [];
     let cur = null;
     for (let i = 0; i < pages.length; i++) {
@@ -2269,10 +2274,10 @@
         cur && cur.qrInfo && hasStuQr &&
         ((q.erp && cur.qrInfo.erp && q.erp === cur.qrInfo.erp) || (!q.erp && q.name && cur.qrInfo.name === q.name))
       );
-      if (hasStuQr && (!cur || !sameAsCur || cur.pages.length >= 6)) {
+      if (hasStuQr && (!cur || !sameAsCur || cur.pages.length >= 10)) {
         cur = { pages: [p], qrInfo: q };
         groups.push(cur);
-      } else if (cur && ((sameAsCur && cur.pages.length < 6) || (!hasStuQr && cur.pages.length < 3))) {
+      } else if (cur && ((sameAsCur && cur.pages.length < 10) || (!hasStuQr && cur.pages.length < 5))) {
         cur.pages.push(p);
         if (!cur.qrInfo && q) cur.qrInfo = q;
       } else {
@@ -2433,8 +2438,8 @@
     if (mimeType === "application/pdf" || /\.pdf$/i.test(fileName || "")) {
       const pdfjsLib = await sagEnsurePdfJs_();
       const doc = await pdfjsLib.getDocument({ data: uint8Bytes }).promise;
-      // 최대 60쪽까지 지원 (반 전체 20명 × 3쪽 WT 일괄 ADF 스캔 대응)
-      const maxPages = Math.min(doc.numPages || 1, 60);
+      // 최대 100쪽까지 지원 (반 전체 20명 × 5쪽 넉넉한 WT 일괄 ADF 스캔 대응)
+      const maxPages = Math.min(doc.numPages || 1, 100);
       for (let p = 1; p <= maxPages; p++) {
         const page = await doc.getPage(p);
         const vp0 = page.getViewport({ scale: 1 });
@@ -2554,7 +2559,7 @@
       lockedStudent
         ? ("- 대상 학생이 확정되어 있습니다" + (lockedStudent.fromQr ? "(시험지 QR 인식)" : "(교사 지정)") + ": 이름 `" + lockedStudent.name + "`, ERP `" + lockedStudent.erp + "`, 반 `" + (lockedStudent.ban || "") + "`. 반드시 이 학생으로 매칭해 채점하세요.")
         : "- 각 페이지 상단/우상단의 학생 손글씨 이름·반·학교를 읽어 아래 [학생 명부]에서 가장 정확한 `erpId`와 `detectedName`을 매칭하세요.",
-      "- 여러 페이지가 같은 학생의 시험지(예: 1~3쪽 10문항 WT)이면 **반드시 단 1개의 학생 객체**로 통합해 1번~끝번 문항을 빠짐없이 모두 `questions`에 담고, 학생이 사용한 모든 페이지 번호 배열 `pageNos`와 대표 페이지 `primaryPageNo`를 명시하세요.",
+      "- 여러 페이지가 같은 학생의 시험지(예: 1~6쪽 9~10문항 WT)이면 **반드시 단 1개의 학생 객체**로 통합해 1번~끝번 문항을 빠짐없이 모두 `questions`에 담고, 학생이 사용한 모든 페이지 번호 배열 `pageNos`와 대표 페이지 `primaryPageNo`를 명시하세요.",
       "",
       "[3단계 · 물리학 독립 검산 · 1점 단위 공정 채점 · 상세 빨간펜 첨삭]",
       "- 각 문항은 반드시 ① `studentWork`(학생이 실제 연필로 적은 `풀이` 칸의 식·수치·단위·OX 표시·`정답 :` 답안 정밀 전사, 인쇄 지문 혼동 금지, 비었으면 `\"백지\"`) → ② `recognizedAns`(최종 답, 단위 포함) → ③ 공식 WT 정답표(있는 경우) 및 물리 법칙 독립 검산 → ④ `score`(0~maxPts 사이 1점 단위 정수, 독자 별해 동치 정답은 만점 인정) 순으로 채점하세요.",
@@ -2940,9 +2945,11 @@
 
     const isMultiPage = rawList.length > 1;
     const firstCv = rawList[0].canvas;
-    const paperW = isMultiPage
-      ? Math.min(820, Math.max(720, firstCv.width || 800))
-      : Math.min(960, Math.max(800, firstCv.width || 920));
+    const paperW = rawList.length >= 4
+      ? Math.min(720, Math.max(640, firstCv.width || 700))
+      : (isMultiPage
+          ? Math.min(820, Math.max(720, firstCv.width || 800))
+          : Math.min(960, Math.max(800, firstCv.width || 920)));
     const pageGap = isMultiPage ? 26 : 0;
 
     const pageLayouts = [];
@@ -3457,7 +3464,9 @@
       { ratio: 0.85, qs: [0.76, 0.66, 0.56] },
       { ratio: 0.72, qs: [0.70, 0.60, 0.50] },
       { ratio: 0.58, qs: [0.65, 0.55, 0.45] },
-      { ratio: 0.48, qs: [0.62, 0.52, 0.42] }
+      { ratio: 0.48, qs: [0.62, 0.52, 0.42] },
+      { ratio: 0.40, qs: [0.58, 0.48, 0.40] },
+      { ratio: 0.34, qs: [0.54, 0.44, 0.38] }
     ];
     let lastOut = "";
     for (let s = 0; s < resizeSteps.length; s++) {

@@ -12,6 +12,7 @@
   "totalPts": 100,
   "testPoints": 100,
   "catTheme": true,
+  "spaceMode": "spacious_auto",
   "problems": [
     {
       "no": 1,

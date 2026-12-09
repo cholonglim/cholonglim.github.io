@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209035449"></script>
+    <script src="/sci-edge-shim.js?v=20261209045333"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -232,7 +232,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209035449">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209045333">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1002,8 +1002,8 @@
           <div class="tb-field">
             <label for="tbLayoutModeSel">학생용 풀이칸 여백</label>
             <select id="tbLayoutModeSel" class="tb-select" onchange="tbRenderPreview()">
-              <option value="spacious">자동 맞춤 · 넉넉히 (문항 길이 연동)</option>
-              <option value="extra">서술 공간 아주 넉넉히 (+35%)</option>
+              <option value="spacious">자동 맞춤 · 난이도별 넉넉히 (권장)</option>
+              <option value="extra">서술 공간 아주 넉넉히 (+35% · 고난도 대폭 확장)</option>
               <option value="compact">컴팩트 (풀이칸 숨김 · 용지 절약)</option>
             </select>
           </div>
@@ -2672,20 +2672,23 @@
     const ctx = String((item && item.context) || "").trim();
     const subCnt = (item && Array.isArray(item.subQuestions) && item.subQuestions.length) ? item.subQuestions.length : 1;
 
-    // 개념연습(DRILL) 초간단 개념확인 문항은 깔끔한 슬림 풀이칸(60~90px) 제공
+    // 개념연습(DRILL) 초간단 개념확인 문항도 넉넉한 필기 공간(90~150px) 제공
     if (item && tbGetSourceGroup_(item) === "DRILL") {
-      const baseDrill = 58 + Math.min(26, Math.round(prompt.length / 18)) + Math.min(18, Math.round(sol.length / 30));
+      const diffD = Number(item.difficulty || 1);
+      const baseDrill = 86 + Math.min(34, Math.round(prompt.length / 16)) + Math.min(26, Math.round(sol.length / 26)) + (diffD >= 3 ? 28 : (diffD === 2 ? 14 : 0));
       const scaledDrill = layoutMode === "extra" ? Math.round(baseDrill * 1.35) : baseDrill;
-      const minD = layoutMode === "extra" ? 80 : 60;
-      const maxD = layoutMode === "extra" ? 140 : 100;
+      const minD = layoutMode === "extra" ? 110 : 90;
+      const maxD = layoutMode === "extra" ? 210 : 160;
       return Math.round(Math.max(minD, Math.min(maxD, scaledDrill)) / 10) * 10;
     }
 
-    // 원본 PDF 크롭 이미지 단문항(isImageCard)
+    // 원본 PDF 크롭 이미지 단문항(isImageCard) — 난이도 Lv.1/2/3별 확실한 풀이 여백 차등
     if (item && item.isImageCard && !prompt) {
-      const baseImg = 180 + Math.min(70, Math.round(sol.length / 24)) + ((item.difficulty || 2) >= 3 ? 30 : 0);
+      const diffImg = Number(item.difficulty || 2);
+      const diffBonusImg = diffImg >= 3 ? 110 : (diffImg === 2 ? 55 : 0);
+      const baseImg = 200 + Math.min(85, Math.round(sol.length / 22)) + diffBonusImg;
       const scaled = layoutMode === "extra" ? Math.round(baseImg * 1.32) : baseImg;
-      return Math.round(Math.max(150, Math.min(layoutMode === "extra" ? 380 : 280, scaled)) / 10) * 10;
+      return Math.round(Math.max(190, Math.min(layoutMode === "extra" ? 500 : 410, scaled)) / 10) * 10;
     }
 
     const pPlain = prompt.replace(/\$[^$]*\$/g, "XXXX");
@@ -2697,25 +2700,27 @@
     const solSteps = (sol.match(/(?:^|\n)\s*(?:[-•*]|\d+\.)\s/g) || []).length;
 
     let kwBonus = 0;
-    if (/(증명|논증|유도|설계|서술|설명하시오|비교하여|세 구간|단계별|모두 구하시오|까닭을)/.test(prompt)) kwBonus += 14;
-    if (/(그래프|작도|그리시오|개형|그림으로)/.test(prompt)) kwBonus += 20;
+    if (/(증명|논증|유도|설계|서술|설명하시오|비교하여|세 구간|단계별|모두 구하시오|까닭을|돌림힘|토크|연립|구간|최대|최소)/.test(prompt)) kwBonus += 24;
+    if (/(그래프|작도|그리시오|개형|그림으로)/.test(prompt)) kwBonus += 32;
 
-    let px = 86;
-    px += Math.min(95, Math.round(pLen / 8.5));
-    px += Math.min(44, subPartHits * 11);
-    px += Math.min(90, Math.round(sLen / 22));
-    px += Math.min(34, Math.round(dispEq * 8 + inEq * 0.9 + solSteps * 2.5));
+    const diffLv = Number((item && item.difficulty) || 2);
+    let px = 112;
+    px += Math.min(105, Math.round(pLen / 8.0));
+    px += Math.min(52, subPartHits * 13);
+    px += Math.min(105, Math.round(sLen / 20));
+    px += Math.min(44, Math.round(dispEq * 10 + inEq * 1.1 + solSteps * 3.0));
     px += kwBonus;
     if (subCnt === 1) {
-      px += Math.min(36, Math.round(ctx.length / 22)) + 20;
+      px += Math.min(48, Math.round(ctx.length / 20)) + 34;
     }
-    if ((subPt || 0) >= 16) px += 16;
-    else if ((subPt || 0) >= 12) px += 8;
-    if ((item && item.difficulty) >= 3) px += 12;
+    if ((subPt || 0) >= 16) px += 24;
+    else if ((subPt || 0) >= 12) px += 12;
+    if (diffLv >= 3) px += 68;
+    else if (diffLv === 2) px += 28;
 
     if (layoutMode === "extra") px = Math.round(px * 1.32);
-    const minPx = layoutMode === "extra" ? 140 : 100;
-    const maxPx = layoutMode === "extra" ? 420 : 340;
+    const minPx = layoutMode === "extra" ? 180 : 130;
+    const maxPx = layoutMode === "extra" ? 540 : 440;
     return Math.round(Math.max(minPx, Math.min(maxPx, px)) / 10) * 10;
   }
 
@@ -2728,7 +2733,7 @@
       delete tbCustomAnsHeights_[key];
     } else {
       const cur = Number(tbCustomAnsHeights_[key] || autoPx);
-      tbCustomAnsHeights_[key] = Math.max(70, Math.min(480, Math.round((cur + deltaPx) / 10) * 10));
+      tbCustomAnsHeights_[key] = Math.max(70, Math.min(600, Math.round((cur + deltaPx) / 10) * 10));
     }
     tbRenderPreview();
   }
@@ -4046,7 +4051,9 @@
   .wt-a4-col-l { padding-right: 11px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .wt-a4-col-r { padding-left: 11px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .wt-q-blk { display: flex; flex-direction: column; gap: 4.5px; break-inside: avoid; }
-  .wt-q-blk.is-short { flex: 1 1 0; min-height: 0; }
+  .wt-q-blk.is-short { flex: 1 1 auto; min-height: 0; }
+  .wt-q-blk.is-solo { flex: 1 1 auto; min-height: 0; }
+  .wt-q-blk.is-ox.is-solo { flex: 1 1 auto; min-height: 0; }
   .wt-q-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
   .wt-q-num { font-size: 14.5px; font-weight: 900; color: #0f172a; }
   .wt-q-pts { font-size: 10.6px; font-weight: 800; color: #334155; }
@@ -4057,15 +4064,25 @@
   .wt-ox-list { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
   .wt-ox-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; font-size: 10.7px; line-height: 1.45; word-break: keep-all; }
   .wt-ox-blank { white-space: nowrap; font-weight: 800; color: #334155; }
+  .wt-ox-scratch-box {
+    margin-top: 6px; flex: 1 1 92px; min-height: 84px; max-height: 250px;
+    border: 1.1px dashed #94a3b8; border-radius: 6px; padding: 4px 9px; background: #ffffff;
+  }
   .wt-q-ask { font-size: 11.1px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-  /* 문제 바로 아래 일체형 풀이 + 정답 카드 (한 장에 문제·풀이·정답 완결) */
+  /* 문제 바로 아래 일체형 풀이 + 정답 카드 (난이도 맞춤 넉넉한 공간) */
   .wt-solve-card {
-    margin-top: 5px; flex: 1 1 92px; min-height: 86px; max-height: 184px;
+    margin-top: 5px; flex: 1 1 175px; min-height: 155px; max-height: 540px;
     border: 1.3px solid #475569; border-radius: 6px; background: #ffffff;
     display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
   }
+  .wt-q-blk.is-solo .wt-solve-card {
+    flex: 1 1 280px; min-height: 220px; max-height: 580px;
+  }
+  .wt-a4-page.is-compact-page .wt-solve-card {
+    flex: 1 1 92px; min-height: 88px; max-height: 210px;
+  }
   .wt-solve-area {
-    flex: 1; min-height: 50px; padding: 4px 9px; background: #ffffff;
+    flex: 1; min-height: 60px; padding: 5px 9px; background: #ffffff;
   }
   .wt-solve-lbl {
     display: inline-block; font-size: 9.4px; font-weight: 800; color: #64748b; letter-spacing: 0.04em;
@@ -4075,15 +4092,19 @@
     padding: 6px 12px; min-height: 34px; font-size: 11.6px; font-weight: 800; color: #0f172a;
     text-align: left; display: flex; align-items: center; white-space: pre-wrap;
   }
-  .wt-sm-list { display: flex; flex-direction: column; gap: 7px; margin-top: 3px; }
+  .wt-sm-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
   .wt-sm-row { display: flex; flex-direction: column; gap: 4px; font-size: 10.8px; line-height: 1.46; }
   .wt-sm-solve-card {
     width: 100%; border: 1.25px solid #475569; border-radius: 5.5px; background: #ffffff;
-    display: flex; flex-direction: column; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
   }
   .wt-sm-solve-area {
-    min-height: 48px; padding: 3px 8px; background: #ffffff;
+    flex: 1; min-height: 54px; padding: 4px 8px; background: #ffffff;
   }
+  .wt-q-blk.is-sm.is-solo .wt-sm-list { flex: 1 1 auto; min-height: 0; gap: 10px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-row { flex: 1 1 0; min-height: 0; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-solve-card { flex: 1 1 130px; min-height: 112px; max-height: 265px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-solve-area { min-height: 78px; }
   .wt-sm-ans-strip {
     border-top: 1px solid #94a3b8; background: #f8fafc;
     padding: 5px 10px; min-height: 30px; font-size: 11.2px; font-weight: 800; color: #0f172a;
@@ -4092,7 +4113,7 @@
 
   /* HWP 원본 아인슈타인 고양이 채점표 (BIN000A) */
   .wt-cat-score-wrap {
-    margin-top: auto; width: 100%; max-width: 318px; align-self: flex-end;
+    margin-top: auto; width: 100%; max-width: 318px; align-self: flex-end; flex-shrink: 0;
     display: flex; flex-direction: column; break-inside: avoid; page-break-inside: avoid;
   }
   .wt-cat-score-wrap.docked-bottom {
@@ -4494,13 +4515,18 @@
           <button type="button" class="wt-vpill" id="wtViewStudent" onclick="wtAutoSetView_('student')">📝 학생용 시험지</button>
           <button type="button" class="wt-vpill" id="wtViewTeacher" onclick="wtAutoSetView_('teacher')">📘 강사용 정답·해설</button>
         </div>
+        <select id="wtSpaceModeSel" onchange="wtAutoOnSpaceModeChange_(this.value)" title="문항 난이도와 길이에 맞춰 풀이칸 크기를 자동 조절합니다" style="height:32px; border:1.4px solid #2563eb; border-radius:8px; padding:0 9px; font-size:11.8px; font-weight:800; color:#1e3a8a; background:#eff6ff; font-family:inherit; cursor:pointer;">
+          <option value="spacious_auto" selected>📐 풀이칸 넉넉히 · 난이도 맞춤 (권장)</option>
+          <option value="ultra_2per">📄 아주 넉넉히 (쪽당 2문항 · 반쪽 통풀이)</option>
+          <option value="compact_4per">🗜 표준 절약 (쪽당 4문항)</option>
+        </select>
         <span id="wtSheetMetaBadge" style="font-size:12px; font-weight:800; color:#334155;"></span>
       </div>
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
         <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoOpenSavePaperModal_()">💾 보관함에 저장</button>
         <button type="button" class="wt-btn" style="height:33px; font-size:12px;" onclick="wtAutoToggleEditor_()">✏ 문항 빠른 수정</button>
         <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoSendToScoreBuilder_()" title="이 WT 시험지의 문항·배점을 [2. 새 과목·시험 만들기]로 전송하고 자동채점 정답 기준을 등록합니다">🚀 ERP 시험 생성</button>
-        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="wtAutoOpenQrPrintModal_()" title="학생별 이름과 자동채점 QR 코드를 1~3쪽 모든 페이지에 탑재해 일괄 출력합니다">🏷️ 학생별 QR 인쇄</button>
+        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="wtAutoOpenQrPrintModal_()" title="학생별 이름과 자동채점 QR 코드를 모든 페이지에 탑재해 일괄 출력합니다">🏷️ 학생별 QR 인쇄</button>
         <button type="button" class="wt-btn wt-btn-primary" style="height:33px; font-size:12px;" onclick="wtAutoPrintSheet_()">🖨️ A4 인쇄 / PDF 저장</button>
         <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoDownloadHwpx_()" id="wtDownloadHwpxBtn">📥 HWPX 다운로드</button>
         <a class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" id="wtDownloadPdfLink" href="https://cholonglim.github.io/bank-data/wt/STEP_WT_W2_Cat.pdf" target="_blank" rel="noopener">📄 2주차 PDF 열기</a>
@@ -4525,7 +4551,7 @@
       <div class="tb-qr-modal-hd">
         <div>
           <h3>🏷️ WT 학생별 QR · 이름 탑재 일괄 인쇄 (자동채점 최적화)</h3>
-          <div style="font-size:12px; color:#52525b; margin-top:3px;">각 학생 시험지 <strong>모든 페이지(1~3쪽) 우상단</strong>에 고대비 자동채점 QR과 이름이 인쇄되어, 반 전체를 한꺼번에 스캔해도 100% 정확히 분리·자동 채점됩니다.</div>
+          <div style="font-size:12px; color:#52525b; margin-top:3px;">각 학생 시험지 <strong>모든 페이지(1~N쪽) 우상단</strong>에 고대비 자동채점 QR과 이름이 인쇄되어, 페이지 수가 늘어나도 반 전체 스캔 시 100% 정확히 분리·자동 채점됩니다.</div>
         </div>
         <button type="button" class="wt-mini-btn" style="height:28px;" onclick="wtAutoCloseQrPrintModal_()">✕ 닫기</button>
       </div>
@@ -4584,9 +4610,9 @@
   const WT_LOGO_URL_ = WT_ASSET_BASE_ + "/cms-logo.png";
   const WT_CAT_URL_ = WT_ASSET_BASE_ + "/cms-einstein-cat.png";
   const WT_CAT_SCOREBOX_URL_ = WT_ASSET_BASE_ + "/cms-cat-scorebox.png";
-  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_solve1";
-  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_solve1";
-  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_solve1";
+  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_spacious1";
+  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_spacious1";
+  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_spacious1";
 
   const WT_UNIT_LABELS_ = {
     K: "역학 (힘·운동·에너지)",
@@ -4646,6 +4672,7 @@
     shuffleOffset: 0,
     sheet: null,
     viewMode: "both",
+    spaceMode: "spacious_auto", // "spacious_auto" | "ultra_2per" | "compact_4per"
     running: false,
     cancelReq: false,
     manualPending: null,
@@ -5884,6 +5911,7 @@
     p.ebsRate = (typeof p.ebsRate === "number" && isFinite(p.ebsRate))
       ? p.ebsRate
       : (fallbackSrc && typeof fallbackSrc.correctRate === "number" ? fallbackSrc.correctRate : null);
+    p.difficulty = Number(p.difficulty || (fallbackSrc && fallbackSrc.difficulty) || 0) || 0;
     p.title = String(p.title || (fallbackSrc && fallbackSrc.title) || ("문항 " + no));
     p.stem = String(p.stem || (fallbackSrc && fallbackSrc.context) || "");
     const assignedCat = wtPickCatBreedForIdx_(no - 1);
@@ -6350,7 +6378,269 @@
     '</div>';
   }
 
-  function wtRenderOneProblemHtml_(p, probIdx) {
+  // ===== 난이도 · 내용 길이 기반 스마트 풀이칸 산출 & 다중 페이지 자동 배치 엔진 =====
+  function wtComputeProbDifficultyLevel_(p) {
+    if (!p) return 2;
+    if (p.spaceSize === "sm") return 1;
+    if (p.spaceSize === "md") return 2;
+    if (p.spaceSize === "lg") return 3;
+    let lvl = Number(p.difficulty || 0);
+    if (lvl < 1 || lvl > 3) lvl = 0;
+
+    const ebs = (typeof p.ebsRate === "number" && isFinite(p.ebsRate)) ? p.ebsRate : null;
+    if (ebs !== null) {
+      if (ebs < 60) lvl = Math.max(lvl, 3);
+      else if (ebs < 77) lvl = Math.max(lvl, 2);
+      else if (lvl === 0) lvl = 1;
+    }
+
+    const stem = String(p.stem || "");
+    const ask = String(p.question || "");
+    const sol = String(p.solution || "");
+    const joined = stem + " " + ask + " " + String(p.title || "");
+
+    const hardKw = /(돌림힘|토크|받침대|모서리|이동\s*구간|기울어지지|연립|마찰|경사면|빗면|탄성\s*충돌|운동량\s*보존|역학적\s*에너지|전자기\s*유도|키르히호프|렌즈|간섭|도플러|상대성|축전기|회로)/.test(joined);
+    const midKw = /(수직항력|도르래|전자저울|저울|장력|자석|자기력|가속도|등가속|부력|압력|포물선|용수철|열기관|전기력|자기장)/.test(joined);
+    const multiStepAsk = /(구간|최대|최소|모두\s*구|비교|증명|서술|단계|비율)/.test(ask);
+
+    if (p.kind === "short_multi") {
+      lvl = Math.max(lvl || 2, (ebs !== null && ebs < 65) || sol.length >= 180 ? 3 : 2);
+      return Math.min(3, Math.max(2, lvl));
+    }
+
+    if (ebs !== null && ebs >= 85 && stem.length <= 108 && !hardKw && p.kind === "short") {
+      return 1;
+    }
+
+    if (lvl === 0) {
+      if (hardKw && (stem.length >= 105 || sol.length >= 165 || multiStepAsk)) lvl = 3;
+      else if (hardKw || stem.length >= 135 || sol.length >= 185 || (midKw && stem.length >= 78)) lvl = 2;
+      else lvl = 1;
+    } else {
+      if (hardKw && (stem.length >= 115 || sol.length >= 175 || multiStepAsk)) lvl = Math.min(3, Math.max(lvl, 3));
+      else if ((stem.length >= 145 || sol.length >= 200 || multiStepAsk) && lvl < 3) lvl = Math.min(3, lvl + 1);
+      else if (midKw && stem.length >= 88 && lvl === 1 && (ebs === null || ebs < 86)) lvl = 2;
+    }
+    return Math.min(3, Math.max(1, lvl));
+  }
+
+  function wtEstimateSvgHeightPx_(svgStr) {
+    const s = String(svgStr || "");
+    if (!s || s.indexOf("<svg") < 0) return 0;
+    const m = s.match(/viewBox=['"]\s*[\d.\-]+\s+[\d.\-]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*['"]/i);
+    if (!m) return 145;
+    const vw = Math.max(80, Number(m[1]) || 320);
+    const vh = Math.max(50, Number(m[2]) || 150);
+    const mwM = s.match(/max-width\s*:\s*(\d+(?:\.\d+)?)px/i);
+    const maxW = mwM ? Math.min(324, Number(mwM[1]) || 324) : 324;
+    const rw = Math.min(maxW, vw);
+    return Math.min(200, Math.round(vh * (rw / vw))) + 8;
+  }
+
+  function wtEstimateProbLayout_(p, spaceMode) {
+    const mode = spaceMode || wtState.spaceMode || "spacious_auto";
+    const lvl = wtComputeProbDifficultyLevel_(p);
+    const stem = String((p && p.stem) || "");
+    const stemLines = Math.max(1, Math.ceil(stem.length / 33));
+    const stemH = stemLines * 17.2 + 6;
+    const figH = wtEstimateSvgHeightPx_(p && p.svg);
+    const hdrH = 25;
+
+    let bodyContentH = 0;
+    let targetSolveH = 0;
+    let forceSoloCol = (mode === "ultra_2per");
+
+    if (p && p.kind === "ox") {
+      const items = Array.isArray(p.subItems) ? p.subItems : [];
+      const rowsH = items.reduce(function(acc, s) {
+        const ln = Math.max(1, Math.ceil((String((s && s.text) || "").length + 4) / 28));
+        return acc + ln * 16.0 + 4.5;
+      }, 0);
+      bodyContentH = 22 + rowsH;
+      if (mode === "compact_4per") {
+        targetSolveH = 0;
+      } else {
+        targetSolveH = 110; // 계산·그림용 풀이 여백 박스
+        if (items.length >= 4 || (hdrH + stemH + figH + bodyContentH) >= 370) {
+          forceSoloCol = true;
+        }
+      }
+    } else if (p && p.kind === "short_multi") {
+      const sqs = Array.isArray(p.subQuestions) ? p.subQuestions : [];
+      const sqCnt = Math.max(2, sqs.length);
+      const qTxtH = sqs.reduce(function(acc, s) {
+        const ln = Math.max(1, Math.ceil((String((s && s.text) || "").length + 4) / 31));
+        return acc + ln * 16.5 + 8;
+      }, 0);
+      bodyContentH = qTxtH + 10;
+      if (mode === "compact_4per") {
+        targetSolveH = sqCnt * 92;
+      } else {
+        targetSolveH = sqCnt * (lvl >= 3 ? 175 : 155);
+        forceSoloCol = true; // 복수 소문항은 (1),(2) 모두 넉넉히 쓸 수 있게 1단 통배치
+      }
+    } else {
+      const ask = String((p && p.question) || "알맞은 값을 구하시오. (단위 포함)");
+      const askLines = Math.max(1, Math.ceil(ask.length / 31));
+      bodyContentH = askLines * 17.2 + 6;
+      if (mode === "compact_4per") {
+        targetSolveH = lvl >= 3 ? 155 : (lvl === 2 ? 128 : 110);
+      } else if (mode === "ultra_2per") {
+        targetSolveH = 380;
+        forceSoloCol = true;
+      } else {
+        // spacious_auto: Lv.1(기본 ~5.2cm+ · 2문항 페어 가능), Lv.2(실전 ~8.5cm+ · 1단 단독), Lv.3(심화 ~11cm+ · 무조건 1단 통풀이)
+        if (lvl >= 3) {
+          targetSolveH = 420;
+          forceSoloCol = true;
+        } else if (lvl === 2) {
+          targetSolveH = 325;
+          forceSoloCol = true;
+        } else {
+          targetSolveH = 182;
+        }
+      }
+    }
+
+    const contentPx = Math.round(hdrH + stemH + figH + bodyContentH);
+    const totalPx = Math.round(contentPx + targetSolveH);
+    return {
+      lvl: lvl,
+      contentPx: contentPx,
+      targetSolveH: targetSolveH,
+      totalPx: totalPx,
+      forceSoloCol: forceSoloCol
+    };
+  }
+
+  function wtPackProblemsIntoPages_(probs, spaceMode) {
+    const list = Array.isArray(probs) ? probs : [];
+    const mode = spaceMode || wtState.spaceMode || "spacious_auto";
+    if (!list.length) return [];
+
+    // 1) 표준 절약 모드 (쪽당 4문항 · 2단×2문항 고정)
+    if (mode === "compact_4per") {
+      const pages = [];
+      const perPage = 4;
+      const nPg = Math.ceil(list.length / perPage);
+      for (let pg = 0; pg < nPg; pg++) {
+        const slice = list.slice(pg * perPage, (pg + 1) * perPage);
+        const half = Math.ceil(slice.length / 2);
+        const left = slice.slice(0, half).map(function(p, j) {
+          return { p: p, idx: pg * perPage + j, lay: wtEstimateProbLayout_(p, mode) };
+        });
+        const right = slice.slice(half).map(function(p, j) {
+          return { p: p, idx: pg * perPage + half + j, lay: wtEstimateProbLayout_(p, mode) };
+        });
+        const isLast = (pg === nPg - 1);
+        const catMode = !isLast ? "none" : (right.length <= 1 ? "rightCol" : "docked");
+        pages.push({ left: left, right: right, catMode: catMode });
+      }
+      return pages;
+    }
+
+    // 2) 난이도 맞춤 넉넉 모드(spacious_auto) & 아주 넉넉히(ultra_2per)
+    // A4 인쇄가능 내부 높이(268mm ≈ 1013px) 기준 안전 칼럼 예산: 1쪽 870px, 2쪽~ 908px
+    const pages = [];
+    const ensurePage_ = function(pgIdx) {
+      while (pages.length <= pgIdx) {
+        pages.push({ left: [], right: [], catMode: "none" });
+      }
+      return pages[pgIdx];
+    };
+    const colBudgetFor_ = function(pgIdx) { return pgIdx === 0 ? 872 : 908; };
+
+    let pgIdx = 0;
+    let side = "left";
+    let curCol = ensurePage_(0).left;
+    let curUsed = 0;
+    const COL_GAP = 14;
+
+    const advanceCol_ = function() {
+      if (side === "left") {
+        side = "right";
+        curCol = ensurePage_(pgIdx).right;
+      } else {
+        pgIdx++;
+        side = "left";
+        curCol = ensurePage_(pgIdx).left;
+      }
+      curUsed = 0;
+    };
+
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const lay = wtEstimateProbLayout_(p, mode);
+      const budget = colBudgetFor_(pgIdx);
+      const curHasSolo = curCol.some(function(it) { return it.lay.forceSoloCol; });
+      const canShare = (curCol.length === 1) && !curHasSolo && !lay.forceSoloCol && ((curUsed + COL_GAP + lay.totalPx) <= budget);
+
+      if (curCol.length === 0) {
+        curCol.push({ p: p, idx: i, lay: lay });
+        curUsed = lay.totalPx;
+      } else if (canShare) {
+        curCol.push({ p: p, idx: i, lay: lay });
+        curUsed += COL_GAP + lay.totalPx;
+        advanceCol_();
+      } else {
+        advanceCol_();
+        curCol.push({ p: p, idx: i, lay: lay });
+        curUsed = lay.totalPx;
+        if (lay.forceSoloCol) {
+          advanceCol_();
+        }
+      }
+    }
+
+    // 마지막 빈 페이지 정리
+    while (pages.length > 1 && pages[pages.length - 1].left.length === 0 && pages[pages.length - 1].right.length === 0) {
+      pages.pop();
+    }
+
+    // 마지막 페이지 우측 하단 아인슈타인 고양이 채점표 배치 (마지막 문항 풀이칸 압박 방지!)
+    const lastPg = pages[pages.length - 1];
+    const lastBudget = colBudgetFor_(pages.length - 1);
+    const CAT_BOX_H = 212;
+    if (lastPg.right.length === 0) {
+      lastPg.catMode = "rightCol";
+    } else if (lastPg.right.length === 1) {
+      const rIt = lastPg.right[0];
+      // 단독 문항 아래에 채점표를 두어도 충분한 풀이칸(short ≥230px, short_multi ≥2×125px) 확보 가능한지 검사
+      const minNeeded = (rIt.p && rIt.p.kind === "short_multi")
+        ? (rIt.lay.contentPx + 245)
+        : (rIt.p && rIt.p.kind === "ox" ? (rIt.lay.contentPx + 75) : (rIt.lay.contentPx + 225));
+      if ((minNeeded + CAT_BOX_H) <= lastBudget) {
+        lastPg.catMode = "rightCol";
+      } else {
+        // 빈 페이지를 만들지 않고 마지막 1문항을 다음 페이지 좌측(통풀이)으로 옮겨 우측에 채점표 안착!
+        const moved = lastPg.right.pop();
+        pages.push({ left: [moved], right: [], catMode: "rightCol" });
+      }
+    } else {
+      // 우측 칼럼에 Lv.1 2문항이 들어있으면 마지막 문항 1개를 새 페이지 좌측으로 넘기고 우측에 채점표 안착 (빈 페이지 방지 + 넉넉한 풀이칸)
+      const moved = lastPg.right.pop();
+      pages.push({ left: [moved], right: [], catMode: "rightCol" });
+    }
+    return pages;
+  }
+
+  function wtAutoOnSpaceModeChange_(mode) {
+    const valid = (mode === "ultra_2per" || mode === "compact_4per") ? mode : "spacious_auto";
+    wtState.spaceMode = valid;
+    const sel = document.getElementById("wtSpaceModeSel");
+    if (sel && sel.value !== valid) sel.value = valid;
+    if (wtState.sheet) {
+      wtState.sheet.spaceMode = valid;
+    }
+    wtRenderSheet_();
+  }
+
+  function wtRenderOneProblemHtml_(p, probIdx, opts) {
+    const o = opts || {};
+    const isSolo = Boolean(o.isSolo);
+    const spaceMode = o.spaceMode || wtState.spaceMode || "spacious_auto";
+    const isCompact = (spaceMode === "compact_4per");
+    const lay = o.lay || wtEstimateProbLayout_(p, spaceMode);
     const idx = (typeof probIdx === "number") ? probIdx : Math.max(0, (Number(p.no) || 1) - 1);
     if (p._failed) {
       return '<article class="wt-q-blk wt-no-print">' +
@@ -6367,8 +6657,11 @@
       const rows = (p.subItems || []).map(function(s) {
         return '<div class="wt-ox-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(s.text) + '</span><span class="wt-ox-blank">( &nbsp;&nbsp;&nbsp; )</span></div>';
       }).join("");
+      const scratchHtml = !isCompact
+        ? '<div class="wt-ox-scratch-box"><span class="wt-solve-lbl">풀이 여백</span></div>'
+        : '';
       body = '<div class="wt-q-inst">' + wtEsc_(p.instruction || "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.") + '</div>' +
-        '<div class="wt-ox-list">' + rows + '</div>';
+        '<div class="wt-ox-list">' + rows + '</div>' + scratchHtml;
     } else if (p.kind === "short_multi") {
       const rows = (p.subQuestions || []).map(function(s) {
         return '<div class="wt-sm-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(s.text) + '</span>' +
@@ -6376,16 +6669,22 @@
       }).join("");
       body = '<div class="wt-sm-list">' + rows + '</div>';
     } else {
+      const cardMin = isCompact ? 88 : (isSolo ? (lay.lvl >= 3 ? 250 : 210) : 162);
       body = '<div class="wt-q-ask">' + wtEsc_(p.question || "알맞은 값을 구하시오. (단위 포함)") + '</div>' +
-        '<div class="wt-solve-card"><div class="wt-solve-area"><span class="wt-solve-lbl">풀이</span></div>' +
+        '<div class="wt-solve-card" style="min-height:' + cardMin + 'px;"><div class="wt-solve-area"><span class="wt-solve-lbl">풀이</span></div>' +
         '<div class="wt-ans-strip">' + wtEsc_(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel)) + '</div></div>';
     }
     const figBlock = safeSvg
       ? ('<div class="wt-q-fig">' + safeSvg + '</div>')
       : ('<div class="wt-fig-empty-cta wt-no-print"><span>그림이 비어 있습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">🎨 AI로 물리 그림 그리기</button></div>');
 
-    const blkCls = (p.kind !== "ox" && p.kind !== "short_multi") ? "wt-q-blk is-short" : "wt-q-blk";
-    return '<article class="' + blkCls + '">' +
+    const clsList = ["wt-q-blk"];
+    if (p.kind === "ox") clsList.push("is-ox");
+    else if (p.kind === "short_multi") clsList.push("is-sm");
+    else clsList.push("is-short");
+    if (isSolo) clsList.push("is-solo");
+    const growStyle = (!isSolo && p.kind === "short") ? (' style="flex-grow:' + (lay.lvl >= 3 ? 1.8 : (lay.lvl === 2 ? 1.4 : 1)) + ';"') : "";
+    return '<article class="' + clsList.join(" ") + '"' + growStyle + '>' +
       '<div class="wt-q-hdr">' +
         '<span class="wt-q-num">' + p.no + '.</span>' +
         '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
@@ -6415,9 +6714,11 @@
     const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
     const testPts = sheet.testPoints || okProbs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100;
     const totalPts = sheet.totalPoints || sheet.totalPts || 100;
+    const spaceMode = sheet.spaceMode || wtState.spaceMode || "spacious_auto";
+    const packedPages = wtPackProblemsIntoPages_(probs, spaceMode);
     const avgEbsLabel = (typeof sheet.avgEbsRate === "number" && sheet.avgEbsRate > 0) ? (" · 평균 EBS " + sheet.avgEbsRate + "%") : "";
     if (metaEl) {
-      metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · " + okProbs.length + "/" + probs.length + "문항(테스트 " + testPts + "점)" + avgEbsLabel + (failCnt > 0 ? (" · ⚠️ 미완료 " + failCnt) : " · 🐱 HWP 고양이 양식");
+      metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · 학생용 " + packedPages.length + "쪽 · " + okProbs.length + "/" + probs.length + "문항(테스트 " + testPts + "점)" + avgEbsLabel + (failCnt > 0 ? (" · ⚠️ 미완료 " + failCnt) : "");
     }
     if (pdfLink) {
       pdfLink.style.display = sheet.isWeek2OfficialPreset ? "inline-flex" : "none";
@@ -6520,19 +6821,18 @@
     const qrSvg = hasQr ? wtMakeQrSvg_(wtBuildQrPayload_(qrExamName, stuObj)) : "";
     const stuNameStr = (stuObj && stuObj.name) ? String(stuObj.name).trim() : "";
     const stuBanStr = (stuObj && stuObj.ban) ? String(stuObj.ban).trim() : "";
+    const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "spacious_auto";
+    const isCompact = (spaceMode === "compact_4per");
 
-    const perPage = 4;
-    const numPages = Math.ceil(probs.length / perPage);
+    const packedPages = wtPackProblemsIntoPages_(probs, spaceMode);
+    const numPages = packedPages.length;
     const out = [];
     for (let pg = 0; pg < numPages; pg++) {
-      const slice = probs.slice(pg * perPage, (pg + 1) * perPage);
-      const half = Math.ceil(slice.length / 2);
-      const leftItems = slice.slice(0, half);
-      const rightItems = slice.slice(half);
-      const isLast = (pg === numPages - 1);
-
-      const catInRightCol = (isLast && rightItems.length <= 1) ? wtRenderCatScoreBoxHtml_(testPts, false) : "";
-      const catDocked = (isLast && rightItems.length >= 2) ? wtRenderCatScoreBoxHtml_(testPts, true) : "";
+      const pageSpec = packedPages[pg];
+      const leftItems = pageSpec.left || [];
+      const rightItems = pageSpec.right || [];
+      const catInRightCol = (pageSpec.catMode === "rightCol") ? wtRenderCatScoreBoxHtml_(testPts, false) : "";
+      const catDocked = (pageSpec.catMode === "docked") ? wtRenderCatScoreBoxHtml_(testPts, true) : "";
 
       let hdrHtml = "";
       if (pg === 0) {
@@ -6560,20 +6860,24 @@
                '<span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + ' <span style="color:#64748b;font-weight:700;">(' + (pg + 1) + '/' + numPages + '쪽)</span></span>' +
                '<div class="wt-a4-sub-qr-right"><span>' + subNameText + '</span><div class="wt-a4-sub-qr-mini">' + qrSvg + '</div></div>' +
              '</div>')
-          : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + '</span><span>' + subNameText + '</span></div>');
+          : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + ' <span style="color:#64748b;font-weight:700;">(' + (pg + 1) + '/' + numPages + '쪽)</span></span><span>' + subNameText + '</span></div>');
       }
 
-      const leftHtml = leftItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + j); }).join("");
-      const rightHtml = rightItems.map(function(it, j) { return wtRenderOneProblemHtml_(it, pg * perPage + half + j); }).join("");
+      const leftHtml = leftItems.map(function(entry) {
+        return wtRenderOneProblemHtml_(entry.p, entry.idx, { isSolo: leftItems.length === 1, spaceMode: spaceMode, lay: entry.lay });
+      }).join("");
+      const rightHtml = rightItems.map(function(entry) {
+        return wtRenderOneProblemHtml_(entry.p, entry.idx, { isSolo: rightItems.length === 1, spaceMode: spaceMode, lay: entry.lay });
+      }).join("");
       out.push(
-        '<section class="wt-a4-page">' +
+        '<section class="wt-a4-page' + (isCompact ? ' is-compact-page' : '') + '">' +
           hdrHtml +
           '<div class="wt-a4-cols">' +
             '<div class="wt-a4-col-l">' + leftHtml + '</div>' +
             '<div class="wt-a4-col-r">' + rightHtml + catInRightCol + '</div>' +
           '</div>' +
           catDocked +
-          '<footer class="wt-a4-footer">' + (pg + 1) + '</footer>' +
+          '<footer class="wt-a4-footer">' + (pg + 1) + ' / ' + numPages + '</footer>' +
         '</section>'
       );
     }
@@ -6734,7 +7038,10 @@
     const note = document.getElementById("wtQrExamPreviewNote");
     if (!note) return;
     const picked = (exSel && exSel.value && exSel.value !== "__AUTO__") ? exSel.value : wtInferDefaultQrExamName_(wtState.sheet);
-    note.textContent = "QR 탑재 시험명: " + picked + " (1~3쪽 전체 QR · 스캔 시 자동 분리 및 성적 자동 기록)";
+    const pgCnt = (wtState.sheet && Array.isArray(wtState.sheet.problems))
+      ? Math.max(1, wtPackProblemsIntoPages_(wtState.sheet.problems, wtState.sheet.spaceMode || wtState.spaceMode || "spacious_auto").length)
+      : 3;
+    note.textContent = "QR 탑재 시험명: " + picked + " (1~" + pgCnt + "쪽 전체 QR · 스캔 시 자동 분리 및 성적 자동 기록)";
   }
 
   function wtAutoRenderQrStudentGrid_() {
@@ -7253,10 +7560,24 @@
         '</hp:tbl></hp:run></hp:p>';
     };
 
-    probs.forEach(function(p, idx) {
-      const isPgBrk = (idx > 0 && idx % 4 === 0) ? 1 : 0;
-      const isColBrk = (idx % 4 === 2) ? 1 : 0;
-      if (isPgBrk || isColBrk) parts.push(hpP("", 0, 0, isPgBrk, isColBrk));
+    const hpScratchBox = function(heightMm) {
+      const bw = Math.round(86 * MM);
+      const sh = Math.round((heightMm || 26) * MM);
+      return '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
+        '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="1" cellSpacing="0" borderFillIDRef="2" noAdjust="0">' +
+        '<hp:sz width="' + bw + '" widthRelTo="ABSOLUTE" height="' + sh + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+        '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
+        '<hp:outMargin left="0" right="0" top="110" bottom="130"/><hp:inMargin left="140" right="140" top="70" bottom="70"/>' +
+        '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP("풀이 여백", 4, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + sh + '"/><hp:cellMargin left="160" right="160" top="80" bottom="80"/></hp:tc></hp:tr>' +
+        '</hp:tbl></hp:run></hp:p>';
+    };
+
+    const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "spacious_auto";
+    const isCompactHwpx = (spaceMode === "compact_4per");
+    const packedHwpx = wtPackProblemsIntoPages_(probs, spaceMode);
+    const emitHwpxProb_ = function(entry, isSoloCol) {
+      const p = entry.p;
+      const lvl = (entry.lay && entry.lay.lvl) || wtComputeProbDifficultyLevel_(p);
       parts.push(hpProbHdr(p.no + ".", p.ptsBadge || ("[" + p.pts + "점]")));
       parts.push(hpP(p.stem || "", 0, 0));
       if (figAssets[p.no]) {
@@ -7268,16 +7589,32 @@
           parts.push(hpP((si.no || "") + " " + (si.text || ""), 0, 0));
           parts.push(hpP("(        )", 0, 2));
         });
+        if (!isCompactHwpx) {
+          parts.push(hpScratchBox(isSoloCol ? 30.0 : 20.0));
+        }
       } else if (p.kind === "short_multi") {
+        const smMm = isCompactHwpx ? 14.0 : (isSoloCol ? (lvl >= 3 ? 38.0 : 34.0) : 22.0);
         (p.subQuestions || []).forEach(function(sq) {
           parts.push(hpP((sq.no || "") + " " + (sq.text || ""), 0, 0));
-          parts.push(hpAnsBox("정답 :", 13.0, 9.5));
+          parts.push(hpAnsBox("정답 :", smMm, 9.5));
         });
       } else {
+        const sMm = isCompactHwpx ? 24.0 : (isSoloCol ? (lvl >= 3 ? 92.0 : (lvl === 2 ? 78.0 : 66.0)) : 40.0);
         parts.push(hpP(p.question || "알맞은 값을 구하시오. (단위 포함)", 1, 0));
-        parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), 22.0, 10.5));
+        parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), sMm, 10.5));
       }
       parts.push(hpP("", 0, 0));
+    };
+
+    packedHwpx.forEach(function(pgSpec, pgIdx) {
+      if (pgIdx > 0) parts.push(hpP("", 0, 0, 1, 0));
+      const lList = pgSpec.left || [];
+      const rList = pgSpec.right || [];
+      lList.forEach(function(entry) { emitHwpxProb_(entry, lList.length === 1); });
+      if (rList.length > 0 || pgSpec.catMode === "rightCol") {
+        parts.push(hpP("", 0, 0, 0, 1));
+        rList.forEach(function(entry) { emitHwpxProb_(entry, rList.length === 1); });
+      }
     });
 
     if (catBoxAsset) {
@@ -7426,7 +7763,13 @@
         return '<div class="wt-edit-item">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
             '<span style="font-size:11.6px; font-weight:900; color:#1d4ed8;">' + p.no + '번 (' + wtEsc_(p.ptsBadge || "") + ') · ' + wtEsc_(p.sourceLabel || "") + '</span>' +
-            '<span style="display:inline-flex;gap:4px;">' +
+            '<span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;">' +
+              '<select style="height:22px;font-size:10.5px;border:1px solid #93c5fd;border-radius:6px;padding:0 5px;background:#eff6ff;color:#1e3a8a;font-weight:800;font-family:inherit;" onchange="wtAutoEditProb_(' + idx + ', \'spaceSize\', this.value)" title="이 문항의 풀이칸 크기 개별 조정">' +
+                '<option value=""' + (!p.spaceSize ? ' selected' : '') + '>풀이칸: 자동(Lv.' + wtComputeProbDifficultyLevel_(p) + ')</option>' +
+                '<option value="sm"' + (p.spaceSize === "sm" ? ' selected' : '') + '>기본 (보통)</option>' +
+                '<option value="md"' + (p.spaceSize === "md" ? ' selected' : '') + '>실전 (1단 넉넉)</option>' +
+                '<option value="lg"' + (p.spaceSize === "lg" ? ' selected' : '') + '>심화 (1단 통풀이)</option>' +
+              '</select>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoOpenCatPicker_(' + idx + ', this)">고양이 변경</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRedrawOneSvg_(' + idx + ')">그림 다시 그리기</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRegenOneProblem_(' + idx + ')">문항 재변형</button>' +
@@ -7530,6 +7873,7 @@
     const snap = JSON.parse(JSON.stringify(sheet));
     snap.title = title;
     snap.subtitle = sub;
+    snap.spaceMode = wtState.spaceMode || snap.spaceMode || "spacious_auto";
     return {
       paperId: wtState.activePaperId || "",
       year: (ySel && ySel.value) || m.year || "2026",
@@ -7592,6 +7936,11 @@
     data.title = paper.title || data.title || "STEP물리 WT";
     data.subtitle = paper.subtitle !== undefined ? paper.subtitle : (data.subtitle || "");
     data.isWeek2OfficialPreset = false;
+    const restoredMode = (data.spaceMode === "ultra_2per" || data.spaceMode === "compact_4per") ? data.spaceMode : "spacious_auto";
+    data.spaceMode = restoredMode;
+    wtState.spaceMode = restoredMode;
+    const spSel = document.getElementById("wtSpaceModeSel");
+    if (spSel) spSel.value = restoredMode;
     wtState.sheet = data;
     wtState.presetLoadedOnce = true;
 
@@ -7780,6 +8129,9 @@
   window.wtAutoSubmitManualJson_ = wtAutoSubmitManualJson_;
   window.wtAutoCloseManual_ = wtAutoCloseManual_;
   window.wtAutoSetView_ = wtAutoSetView_;
+  window.wtAutoOnSpaceModeChange_ = wtAutoOnSpaceModeChange_;
+  window.wtPackProblemsIntoPages_ = wtPackProblemsIntoPages_;
+  window.wtComputeProbDifficultyLevel_ = wtComputeProbDifficultyLevel_;
   window.wtAutoSyncHeaderMeta_ = wtAutoSyncHeaderMeta_;
   window.wtAutoPrintSheet_ = wtAutoPrintSheet_;
   window.wtAutoOpenQrPrintModal_ = wtAutoOpenQrPrintModal_;
