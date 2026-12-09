@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261208231802"></script>
+    <script src="/sci-edge-shim.js?v=20261209014457"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -226,7 +226,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261208231802">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209014457">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -923,7 +923,7 @@
     body.tb-printing .tb-paper-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
     body.tb-printing .tb-prob-block { break-inside: auto; page-break-inside: auto; }
     body.tb-printing .tb-prob-head { break-after: avoid; page-break-after: avoid; }
-    body.tb-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; }
+    body.tb-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
     body.tb-printing .tb-subq { break-inside: avoid; page-break-inside: avoid; }
     body.tb-printing .tb-ans-space { break-inside: avoid; page-break-inside: avoid; }
 
@@ -936,7 +936,7 @@
     body.tb-qr-batch-printing .tb-no-print { display: none !important; }
     body.tb-qr-batch-printing .tb-prob-block { break-inside: auto; page-break-inside: auto; }
     body.tb-qr-batch-printing .tb-prob-head { break-after: avoid; page-break-after: avoid; }
-    body.tb-qr-batch-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; }
+    body.tb-qr-batch-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
     body.tb-qr-batch-printing .tb-subq { break-inside: avoid; page-break-inside: avoid; }
     body.tb-qr-batch-printing .tb-ans-space { break-inside: avoid; page-break-inside: avoid; }
   }
@@ -3838,11 +3838,14 @@
 
   /* 실제 A4 시험지 페이지 (HWP 원본 CMS 로고 + 아인슈타인 고양이 채점표) */
   .wt-a4-page {
-    width: 210mm; min-height: 297mm; background: #ffffff; color: #111827;
+    width: 210mm; height: 297mm; background: #ffffff; color: #111827;
     padding: 12mm 13mm 11mm 13mm; box-sizing: border-box;
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
-    display: flex; flex-direction: column; position: relative;
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
     font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  .wt-a4-page.wt-sol-page {
+    height: auto; min-height: 297mm; overflow: visible;
   }
   .wt-a4-top-rule { border-top: 2px solid #0f172a; margin-bottom: 7px; }
   .wt-a4-header {
@@ -3864,34 +3867,52 @@
     font-size: 11px; font-weight: 800; color: #334155;
     border-bottom: 1.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 9px;
   }
-  .wt-a4-cols { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative; }
-  .wt-a4-col-l { padding-right: 11px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 11px; }
-  .wt-a4-col-r { padding-left: 11px; display: flex; flex-direction: column; gap: 11px; }
+  .wt-a4-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative; }
+  .wt-a4-col-l { padding-right: 11px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .wt-a4-col-r { padding-left: 11px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .wt-q-blk { display: flex; flex-direction: column; gap: 4.5px; break-inside: avoid; }
+  .wt-q-blk.is-short { flex: 1 1 0; min-height: 0; }
   .wt-q-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
   .wt-q-num { font-size: 14.5px; font-weight: 900; color: #0f172a; }
   .wt-q-pts { font-size: 10.6px; font-weight: 800; color: #334155; }
-  .wt-q-stem { font-size: 11.1px; line-height: 1.56; color: #111827; word-break: keep-all; text-align: justify; }
-  .wt-q-fig { text-align: center; margin: 2px 0; }
+  .wt-q-stem { font-size: 11.1px; line-height: 1.54; color: #111827; word-break: keep-all; text-align: justify; }
+  .wt-q-fig { text-align: center; margin: 1px 0; }
   .wt-q-fig svg { max-width: 100%; height: auto; display: inline-block; }
   .wt-q-inst { font-size: 10.7px; font-weight: 800; color: #0f172a; margin-top: 2px; }
   .wt-ox-list { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
   .wt-ox-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; font-size: 10.7px; line-height: 1.45; word-break: keep-all; }
   .wt-ox-blank { white-space: nowrap; font-weight: 800; color: #334155; }
   .wt-q-ask { font-size: 11.1px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-  .wt-ans-box {
-    margin-top: 7px; border: 1.4px solid #64748b; border-radius: 7px;
-    padding: 9px 14px; min-height: 46px; font-size: 11.8px; font-weight: 800; color: #1e293b;
-    background: #ffffff; text-align: left;
-    display: flex; align-items: center; white-space: pre-wrap;
+  /* 문제 바로 아래 일체형 풀이 + 정답 카드 (한 장에 문제·풀이·정답 완결) */
+  .wt-solve-card {
+    margin-top: 5px; flex: 1 1 92px; min-height: 86px; max-height: 184px;
+    border: 1.3px solid #475569; border-radius: 6px; background: #ffffff;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
   }
-  .wt-sm-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-  .wt-sm-row { display: flex; flex-direction: column; gap: 5px; font-size: 10.9px; line-height: 1.48; }
-  .wt-sm-ans-box {
-    width: 100%; min-height: 38px; padding: 7px 12px;
-    border: 1.3px solid #64748b; border-radius: 6px; background: #ffffff;
-    font-size: 11.3px; font-weight: 800; color: #1e293b;
-    display: flex; align-items: center;
+  .wt-solve-area {
+    flex: 1; min-height: 50px; padding: 4px 9px; background: #ffffff;
+  }
+  .wt-solve-lbl {
+    display: inline-block; font-size: 9.4px; font-weight: 800; color: #64748b; letter-spacing: 0.04em;
+  }
+  .wt-ans-strip {
+    border-top: 1px solid #94a3b8; background: #f8fafc;
+    padding: 6px 12px; min-height: 34px; font-size: 11.6px; font-weight: 800; color: #0f172a;
+    text-align: left; display: flex; align-items: center; white-space: pre-wrap;
+  }
+  .wt-sm-list { display: flex; flex-direction: column; gap: 7px; margin-top: 3px; }
+  .wt-sm-row { display: flex; flex-direction: column; gap: 4px; font-size: 10.8px; line-height: 1.46; }
+  .wt-sm-solve-card {
+    width: 100%; border: 1.25px solid #475569; border-radius: 5.5px; background: #ffffff;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .wt-sm-solve-area {
+    min-height: 48px; padding: 3px 8px; background: #ffffff;
+  }
+  .wt-sm-ans-strip {
+    border-top: 1px solid #94a3b8; background: #f8fafc;
+    padding: 5px 10px; min-height: 30px; font-size: 11.2px; font-weight: 800; color: #0f172a;
+    display: flex; align-items: center; white-space: pre-wrap;
   }
 
   /* HWP 원본 아인슈타인 고양이 채점표 (BIN000A) */
@@ -3964,14 +3985,25 @@
     body.wt-cat-printing #panelWtAuto,
     body.wt-cat-printing .wt-preview-shell,
     body.wt-cat-printing .wt-sheet-stage {
+      display: block !important; gap: 0 !important;
       background: #ffffff !important; border: none !important; padding: 0 !important;
       margin: 0 !important; box-shadow: none !important; max-width: none !important; overflow: visible !important;
+      -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
     }
+    /* @page 여백(13mm 14mm -> 인쇄가능 182x271mm) 내부에 정확히 안착: 백지 오버플로우 원천 차단 */
     body.wt-cat-printing .wt-a4-page {
-      width: 210mm !important; min-height: 296mm !important; height: 296mm !important;
-      margin: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page;
+      display: flex !important; flex-direction: column !important;
+      width: 100% !important; height: 268mm !important; min-height: 268mm !important; max-height: 268mm !important;
+      padding: 0 !important; margin: 0 !important; box-shadow: none !important;
+      overflow: hidden !important; box-sizing: border-box !important;
+      page-break-after: always !important; break-after: page !important;
     }
-    body.wt-cat-printing .wt-a4-page:last-child { page-break-after: auto; break-after: auto; }
+    body.wt-cat-printing .wt-a4-page.wt-sol-page {
+      height: auto !important; min-height: 0 !important; max-height: none !important;
+      overflow: visible !important;
+    }
+    body.wt-cat-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+    body.wt-cat-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
   }
 </style>
 
@@ -4244,9 +4276,9 @@
   const WT_LOGO_URL_ = WT_ASSET_BASE_ + "/cms-logo.png";
   const WT_CAT_URL_ = WT_ASSET_BASE_ + "/cms-einstein-cat.png";
   const WT_CAT_SCOREBOX_URL_ = WT_ASSET_BASE_ + "/cms-cat-scorebox.png";
-  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_kice1";
-  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_kice1";
-  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_kice1";
+  const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_solve1";
+  const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_solve1";
+  const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_solve1";
 
   const WT_UNIT_LABELS_ = {
     K: "역학 (힘·운동·에너지)",
@@ -6026,18 +6058,21 @@
         '<div class="wt-ox-list">' + rows + '</div>';
     } else if (p.kind === "short_multi") {
       const rows = (p.subQuestions || []).map(function(s) {
-        return '<div class="wt-sm-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(s.text) + '</span><div class="wt-sm-ans-box">정답 :</div></div>';
+        return '<div class="wt-sm-row"><span>' + wtEsc_(s.no) + ' ' + wtEsc_(s.text) + '</span>' +
+          '<div class="wt-sm-solve-card"><div class="wt-sm-solve-area"><span class="wt-solve-lbl">풀이</span></div><div class="wt-sm-ans-strip">정답 :</div></div></div>';
       }).join("");
       body = '<div class="wt-sm-list">' + rows + '</div>';
     } else {
       body = '<div class="wt-q-ask">' + wtEsc_(p.question || "알맞은 값을 구하시오. (단위 포함)") + '</div>' +
-        '<div class="wt-ans-box">' + wtEsc_(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel)) + '</div>';
+        '<div class="wt-solve-card"><div class="wt-solve-area"><span class="wt-solve-lbl">풀이</span></div>' +
+        '<div class="wt-ans-strip">' + wtEsc_(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel)) + '</div></div>';
     }
     const figBlock = safeSvg
       ? ('<div class="wt-q-fig">' + safeSvg + '</div>')
       : ('<div class="wt-fig-empty-cta wt-no-print"><span>그림이 비어 있습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">🎨 AI로 물리 그림 그리기</button></div>');
 
-    return '<article class="wt-q-blk">' +
+    const blkCls = (p.kind !== "ox" && p.kind !== "short_multi") ? "wt-q-blk is-short" : "wt-q-blk";
+    return '<article class="' + blkCls + '">' +
       '<div class="wt-q-hdr">' +
         '<span class="wt-q-num">' + p.no + '.</span>' +
         '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
@@ -6135,7 +6170,7 @@
         '</tr>';
       }).join("");
       pagesHtml.push(
-        '<section class="wt-a4-page">' +
+        '<section class="wt-a4-page wt-sol-page">' +
           '<div class="wt-sol-hdr">' +
             '<span>📘 [강사용] ' + wtEsc_(sheetTitle) + ' ' + wtEsc_(sheetSub) + ' 정답 및 해설</span>' +
             '<span class="wt-sol-sub">' + probs.length + '문항' + avgEbsLabel + ' · ' + wtEsc_(sheet.theme || "HWP CMS 로고 + 아인슈타인 고양이") + '</span>' +
@@ -6434,14 +6469,18 @@
       '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' + col2 + '</hp:run></hp:p>'
     ];
 
-    const hpAnsBox = function(labelTxt, hMm) {
-      const bw = Math.round(86 * MM), bh = Math.round((hMm || 13.5) * MM);
+    const hpAnsBox = function(labelTxt, solveMm, ansMm) {
+      const bw = Math.round(86 * MM);
+      const sh = Math.round((solveMm || 22) * MM);
+      const ah = Math.round((ansMm || 10.5) * MM);
+      const totH = sh + ah;
       return '<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
-        '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="1" cellSpacing="0" borderFillIDRef="2" noAdjust="0">' +
-        '<hp:sz width="' + bw + '" widthRelTo="ABSOLUTE" height="' + bh + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+        '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="2" colCnt="1" cellSpacing="0" borderFillIDRef="2" noAdjust="0">' +
+        '<hp:sz width="' + bw + '" widthRelTo="ABSOLUTE" height="' + totH + '" heightRelTo="ABSOLUTE" protect="0"/>' +
         '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
-        '<hp:outMargin left="0" right="0" top="120" bottom="140"/><hp:inMargin left="140" right="140" top="90" bottom="90"/>' +
-        '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP(labelTxt, 1, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + bh + '"/><hp:cellMargin left="180" right="180" top="100" bottom="100"/></hp:tc></hp:tr>' +
+        '<hp:outMargin left="0" right="0" top="110" bottom="130"/><hp:inMargin left="140" right="140" top="70" bottom="70"/>' +
+        '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP("풀이", 4, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + sh + '"/><hp:cellMargin left="160" right="160" top="80" bottom="80"/></hp:tc></hp:tr>' +
+        '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + hpP(labelTxt, 1, 0) + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="1"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + ah + '"/><hp:cellMargin left="180" right="180" top="80" bottom="80"/></hp:tc></hp:tr>' +
         '</hp:tbl></hp:run></hp:p>';
     };
 
@@ -6463,11 +6502,11 @@
       } else if (p.kind === "short_multi") {
         (p.subQuestions || []).forEach(function(sq) {
           parts.push(hpP((sq.no || "") + " " + (sq.text || ""), 0, 0));
-          parts.push(hpAnsBox("정답 :", 11.5));
+          parts.push(hpAnsBox("정답 :", 13.0, 9.5));
         });
       } else {
         parts.push(hpP(p.question || "알맞은 값을 구하시오. (단위 포함)", 1, 0));
-        parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), 14.0));
+        parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), 22.0, 10.5));
       }
       parts.push(hpP("", 0, 0));
     });
