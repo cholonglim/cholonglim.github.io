@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261209022742";
+  var BUILD_TAG = "20261209035449";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -218,7 +218,12 @@
     getScienceTeacherAnnotatedExamBatch: 1,
     deleteScienceTeacherAnnotatedDetail: 1,
     saveScienceWtAnswerKey: 1,
-    getScienceWtAnswerKeys: 1
+    getScienceWtAnswerKeys: 1,
+    listScienceExamPapers: 1,
+    getScienceExamPaperDetail: 1,
+    saveScienceExamPaper: 1,
+    updateScienceExamPaperMeta: 1,
+    deleteScienceExamPaper: 1
   };
 
   function fetchEdgeSci(method, args, swrKey) {
