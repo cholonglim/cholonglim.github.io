@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261209064728";
+  var BUILD_TAG = "20261209065417";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -177,7 +177,7 @@
     if ((method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle" || method === "getScienceCustomBank") && args && args[1]) {
       return false;
     }
-    if ((method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle") && hasRecentSciWrite_()) {
+    if ((method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle" || method === "getScienceManageInit" || method === "getScienceManageStudentList") && hasRecentSciWrite_()) {
       return false;
     }
     return true;
@@ -224,7 +224,8 @@
     saveScienceExamPaper: 1,
     updateScienceExamPaperMeta: 1,
     deleteScienceExamPaper: 1,
-    moveScienceAttendanceDate: 1
+    moveScienceAttendanceDate: 1,
+    updateScienceStudentProfile: 1
   };
 
   function fetchEdgeSci(method, args, swrKey) {
@@ -233,8 +234,9 @@
     var effArgs = Array.isArray(args) ? args.slice() : [];
     var forceFreshBundle = (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle") && (Boolean(effArgs[1]) || hasRecentSciWrite_());
     if (forceFreshBundle) effArgs[1] = true;
-    // forceRefresh 또는 최근 저장 직후(3분 이내)의 getScienceTeacherBundle은 Cloudflare 엣지 캐시를 건너뛰고 GAS 직결 최신 조회!
-    var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]) || forceFreshBundle;
+    var forceFreshManage = (method === "getScienceManageInit" || method === "getScienceManageStudentList") && hasRecentSciWrite_();
+    // forceRefresh 또는 최근 저장 직후(3분 이내)의 조회는 Cloudflare 엣지 캐시를 건너뛰고 GAS 직결 최신 조회!
+    var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]) || forceFreshBundle || forceFreshManage;
     var p = fetch(isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL, {
       method: "POST",
       mode: "cors",

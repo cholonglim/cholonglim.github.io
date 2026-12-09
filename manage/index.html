@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209064728"></script>
+    <script src="/sci-edge-shim.js?v=20261209065417"></script>
     <title>임초롱Tr. 물리 · 반 · 학생 관리</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -221,7 +221,38 @@
       .btn-reinstate:hover { background: var(--emerald); color: #ffffff; }
       .btn-exclude { background: #ffffff; color: var(--danger); border-color: var(--danger-border); }
       .btn-exclude:hover { background: var(--danger-soft); }
+      .btn-profile { background: #f8fafc; color: #0f172a; border-color: #cbd5e1; }
+      .btn-profile:hover { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
       .btn-cancel { background: #ffffff; color: var(--ink-secondary); border: 1px solid var(--border-ctrl); }
+      .stu-name-edit-btn {
+        appearance: none; -webkit-appearance: none; border: 1px solid transparent; background: transparent;
+        font-family: inherit; font-size: 13px; font-weight: 800; color: var(--ink-primary);
+        padding: 3px 7px; border-radius: 7px; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 4px; transition: all 0.13s ease;
+      }
+      .stu-name-edit-btn span { font-size: 10.5px; color: var(--ink-tertiary); opacity: 0.72; }
+      .stu-name-edit-btn:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+      .stu-name-edit-btn:hover span { color: #1d4ed8; opacity: 1; }
+      .profile-summary-pill {
+        margin-bottom: 13px; padding: 9px 12px; border-radius: 9px;
+        background: #f8fafc; border: 1px solid var(--border-line);
+        font-size: 12.5px; font-weight: 700; color: var(--ink-secondary); line-height: 1.45;
+      }
+      .profile-erp-warn {
+        display: none; margin-top: 10px; padding: 9px 11px; border-radius: 9px;
+        background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+        font-size: 11.8px; font-weight: 700; line-height: 1.45;
+      }
+      .profile-erp-warn.show { display: block; }
+      .profile-check-box {
+        display: flex; align-items: flex-start; gap: 8px; cursor: pointer;
+        margin-top: 10px; padding: 10px 12px; border-radius: 9px;
+        background: var(--bg-subtle); border: 1px solid var(--border-line);
+        font-size: 12.5px; color: var(--ink-primary); line-height: 1.45;
+      }
+      .profile-check-box:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+      .profile-check-box input { width: 15px; height: 15px; margin-top: 2px; flex-shrink: 0; accent-color: var(--accent); }
+      .profile-check-sub { display: block; font-size: 11.3px; font-weight: 500; color: var(--ink-tertiary); margin-top: 2px; }
 
       /* 모달 */
       .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.5); backdrop-filter: blur(4px); z-index: 200; justify-content: center; align-items: center; padding: 16px; }
@@ -233,7 +264,7 @@
       .radio-box label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin: 0; font-size: 13px; color: var(--ink-primary); }
       .radio-desc { font-size: 12px; color: var(--ink-tertiary); font-weight: 500; margin-top: 4px; line-height: 1.45; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209064728">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261209065417">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -490,7 +521,7 @@
         <table>
           <thead>
             <tr>
-              <th>ERP_ID</th><th>이름</th><th>학교 · 학년</th><th>조회 계열</th><th>조회 반</th><th>현재 상태</th><th style="min-width:300px;">관리 작업</th>
+              <th>ERP_ID</th><th>이름</th><th>학교 · 학년</th><th>조회 계열</th><th>조회 반</th><th>현재 상태</th><th style="min-width:340px;">관리 작업</th>
             </tr>
           </thead>
           <tbody id="tableBody">
@@ -635,6 +666,63 @@
           <button type="button" class="btn btn-soft" onclick="closeExcludeModal()">취소</button>
           <button type="button" class="btn btn-blue-soft" onclick="executeExcludeAction(false)">대기열에 추가</button>
           <button type="button" class="btn btn-danger" onclick="executeExcludeAction(true)">즉시 실행</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 모달 4: 학생 기본 정보 수정 (ERP_ID · 이름 · 학교 · 학년 · 비밀번호 초기화) -->
+    <div id="editProfileModal" class="modal-overlay" onclick="if(event.target===this) closeEditProfileModal()">
+      <div class="modal-content" style="width:min(500px, 95vw);">
+        <div class="modal-title">👤 학생 정보 수정</div>
+        <div class="profile-summary-pill" id="epStudentSummary"></div>
+
+        <input type="hidden" id="epRowIdx">
+        <input type="hidden" id="epOldErp">
+
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label for="epErp">ERP_ID <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="epErp" placeholder="예: 1234567" style="width:100%;" oninput="onEditProfileErpInput_()" onkeypress="if(event.key==='Enter') submitEditProfile()">
+          </div>
+          <div class="input-group" style="flex:1; min-width:0;">
+            <label for="epName">학생 이름 <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="epName" placeholder="예: 홍길동" style="width:100%;" onkeypress="if(event.key==='Enter') submitEditProfile()">
+          </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <div class="input-group" style="flex:1.4; min-width:0;">
+            <label for="epSchool">학교</label>
+            <input type="text" id="epSchool" placeholder="예: 귀인중" style="width:100%;" onkeypress="if(event.key==='Enter') submitEditProfile()">
+          </div>
+          <div class="input-group" style="flex:0.8; min-width:0;">
+            <label for="epGrade">학년</label>
+            <input type="text" id="epGrade" placeholder="예: 중1, 1" style="width:100%;" onkeypress="if(event.key==='Enter') submitEditProfile()">
+          </div>
+        </div>
+
+        <div class="profile-erp-warn" id="epErpChangeWarn">
+          ⚠️ ERP_ID가 변경됩니다. 아래 '연동 시트 일괄 반영'이 켜져 있으면 학생명부 · 학부모 로그인(key) · 출석부 · 시험 시트 · 총평 · 첨삭 기록의 ERP_ID도 모두 새 번호로 자동 변경됩니다.
+        </div>
+
+        <label class="profile-check-box">
+          <input type="checkbox" id="epSyncAllChk" checked>
+          <span>
+            <strong>연동 시트 전체 일괄 반영 (권장)</strong>
+            <span class="profile-check-sub">학생명부(복수수강 포함) · 학부모 로그인(key) · 출석부 · 시험 성적표 · 선생님총평 · 첨삭 기록까지 한 번에 수정합니다.</span>
+          </span>
+        </label>
+
+        <label class="profile-check-box" style="margin-top:7px;">
+          <input type="checkbox" id="epResetKeyChk">
+          <span>
+            <strong>학부모 로그인 비밀번호를 ERP_ID로 초기화</strong>
+            <span class="profile-check-sub">체크 시 학부모 포털 비밀번호가 위 ERP_ID로 재설정됩니다. (미체크 시 기존 비밀번호 유지)</span>
+          </span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-soft" onclick="closeEditProfileModal()">취소</button>
+          <button type="button" id="epSubmitBtn" class="btn" onclick="submitEditProfile()">💾 학생 정보 저장</button>
         </div>
       </div>
     </div>
@@ -1025,6 +1113,7 @@
           } else if (r.isCurrent) {
             const canPromoteNext = (nextTargetStep && nextTargetStep !== curQueryStep);
             actHtml =
+              "<button type=\"button\" class=\"btn-action btn-profile\" onclick=\"openEditProfileModal(" + r.rowIdx + ")\" title=\"ERP_ID · 이름 · 학교 · 학년 · 비밀번호 수정\">✎ 정보수정</button> " +
               (canPromoteNext
                 ? "<button type=\"button\" class=\"btn-action btn-maintain\" onclick=\"queueMaintainRow(" + r.rowIdx + ")\">반 유지(" + escHtml_(nextTargetStep) + ")</button> " +
                   "<button type=\"button\" class=\"btn-action btn-edit\" onclick=\"openEditModal(" + r.rowIdx + ",'promote')\">진급 변경</button> "
@@ -1036,6 +1125,7 @@
               "<button type=\"button\" class=\"btn-action btn-exclude\" onclick=\"openExcludeModal(" + r.rowIdx + ")\">제외·퇴원</button>";
           } else {
             actHtml =
+              "<button type=\"button\" class=\"btn-action btn-profile\" onclick=\"openEditProfileModal(" + r.rowIdx + ")\" title=\"ERP_ID · 이름 · 학교 · 학년 · 비밀번호 수정\">✎ 정보수정</button> " +
               "<button type=\"button\" class=\"btn-action btn-edit\" onclick=\"openEditModal(" + r.rowIdx + ",'editPast')\">기록 수정</button> " +
               "<button type=\"button\" class=\"btn-action btn-reinstate\" onclick=\"openEditModal(" + r.rowIdx + ",'reinstate')\">복귀·재배정</button> " +
               "<button type=\"button\" class=\"btn-action btn-exclude\" onclick=\"openExcludeModal(" + r.rowIdx + ")\">제외</button>";
@@ -1044,8 +1134,8 @@
           html +=
             "<tr class=\"" + (pend ? "row-pending" : "") + "\">" +
               "<td style=\"font-weight:700; color:var(--ink-tertiary);\">" + escHtml_(r.erp) + "</td>" +
-              "<td style=\"font-weight:800;\">" + escHtml_(r.name) + "</td>" +
-              "<td style=\"color:var(--ink-secondary); font-weight:600;\">" + escHtml_((r.school || "-") + (r.grade ? (" · " + r.grade + "학년") : "")) + "</td>" +
+              "<td><button type=\"button\" class=\"stu-name-edit-btn\" onclick=\"openEditProfileModal(" + r.rowIdx + ")\" title=\"클릭하여 " + escHtml_(r.name) + " 학생 정보 수정\">" + escHtml_(r.name) + " <span>✎</span></button></td>" +
+              "<td style=\"color:var(--ink-secondary); font-weight:600;\">" + escHtml_((r.school || "-") + (r.grade ? (" · " + r.grade + (/학년$/.test(String(r.grade)) ? "" : "학년")) : "")) + "</td>" +
               "<td style=\"font-weight:700;\">" + escHtml_(r.stepGyeyeol) + "</td>" +
               "<td style=\"font-weight:800; color:var(--ink-primary);\">" + escHtml_(r.stepBan) + "</td>" +
               "<td>" + stBadge + "</td>" +
@@ -1873,6 +1963,122 @@
           .withFailureHandler(function(e) { hideHud(false); alert("오류: " + e.message); })
           .importExamStudentsToRoster(teacherPwSession, y, st, teacherNameSession);
       }
+
+      // === 모달 4: 학생 기본 정보(ERP_ID · 이름 · 학교 · 학년 · 비번 초기화) 수정 ===
+      let profileEditSubmitting_ = false;
+
+      function openEditProfileModal(rowIdx) {
+        const r = findRosterRow_(rowIdx);
+        if (!r) return;
+        profileEditSubmitting_ = false;
+        document.getElementById("epRowIdx").value = String(r.rowIdx || "");
+        document.getElementById("epOldErp").value = String(r.erp || "");
+        document.getElementById("epErp").value = String(r.erp || "");
+        document.getElementById("epName").value = String(r.name || "");
+        document.getElementById("epSchool").value = String(r.school || "");
+        document.getElementById("epGrade").value = String(r.grade || "");
+        document.getElementById("epSyncAllChk").checked = true;
+        document.getElementById("epResetKeyChk").checked = false;
+
+        const gradeDisp = r.grade ? (r.grade + (/학년$/.test(String(r.grade)) ? "" : "학년")) : "학년 미입력";
+        document.getElementById("epStudentSummary").innerHTML =
+          "현재 정보: <strong style=\"color:var(--ink-primary);\">" + escHtml_(r.name) + "</strong>" +
+          " (ERP <code>" + escHtml_(r.erp || "-") + "</code>) · " +
+          escHtml_((r.school || "학교 미입력") + " · " + gradeDisp) +
+          " · <span style=\"color:var(--accent-hover);\">" + escHtml_((r.stepGyeyeol || "") + (r.stepBan ? (" / " + r.stepBan) : "")) + "</span>";
+
+        onEditProfileErpInput_();
+        const btn = document.getElementById("epSubmitBtn");
+        if (btn) { btn.disabled = false; btn.textContent = "💾 학생 정보 저장"; }
+        document.getElementById("editProfileModal").style.display = "flex";
+        setTimeout(function() {
+          const nmInp = document.getElementById("epName");
+          if (nmInp) nmInp.focus();
+        }, 40);
+      }
+
+      function closeEditProfileModal() {
+        if (profileEditSubmitting_) return;
+        const m = document.getElementById("editProfileModal");
+        if (m) m.style.display = "none";
+      }
+
+      function onEditProfileErpInput_() {
+        const oldE = String((document.getElementById("epOldErp") && document.getElementById("epOldErp").value) || "").trim();
+        const newE = String((document.getElementById("epErp") && document.getElementById("epErp").value) || "").trim();
+        const warn = document.getElementById("epErpChangeWarn");
+        if (warn) warn.classList.toggle("show", Boolean(oldE && newE && oldE !== newE));
+      }
+
+      function submitEditProfile() {
+        if (profileEditSubmitting_) return;
+        const rowIdx = parseInt(document.getElementById("epRowIdx").value, 10) || 0;
+        const oldErp = String(document.getElementById("epOldErp").value || "").trim();
+        const erp = String(document.getElementById("epErp").value || "").trim();
+        const name = String(document.getElementById("epName").value || "").trim();
+        const school = String(document.getElementById("epSchool").value || "").trim();
+        const grade = String(document.getElementById("epGrade").value || "").trim();
+        const syncAllSheets = Boolean(document.getElementById("epSyncAllChk").checked);
+        const resetKey = Boolean(document.getElementById("epResetKeyChk").checked);
+
+        if (!erp || !name) {
+          alert("ERP_ID와 학생 이름은 필수 입력 항목입니다.");
+          return;
+        }
+        if (oldErp && oldErp !== erp) {
+          if (!confirm("ERP_ID를 [" + oldErp + "] → [" + erp + "]로 변경할까요?\n연동된 시트의 ERP_ID가 함께 변경됩니다.")) return;
+        }
+
+        profileEditSubmitting_ = true;
+        const btn = document.getElementById("epSubmitBtn");
+        if (btn) { btn.disabled = true; btn.textContent = "구글 시트 반영 중..."; }
+        showHud("[" + name + "] 학생 정보를 시트에 저장·동기화하는 중입니다...");
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            profileEditSubmitting_ = false;
+            hideHud(!!(res && res.success));
+            if (!res || !res.success) {
+              if (res && res.authError) { closeEditProfileModal(); doTeacherLogout(); return; }
+              if (btn) { btn.disabled = false; btn.textContent = "💾 학생 정보 저장"; }
+              alert((res && res.msg) || "학생 정보 수정에 실패했습니다.");
+              return;
+            }
+            closeEditProfileModal();
+            if (window.__SCI_UI__ && typeof window.__SCI_UI__.showToast === "function") {
+              window.__SCI_UI__.showToast("✅ " + (res.msg || "학생 정보가 수정되었습니다."));
+            } else {
+              alert(res.msg || "학생 정보가 수정되었습니다.");
+            }
+            initManageData(true);
+          })
+          .withFailureHandler(function(e) {
+            profileEditSubmitting_ = false;
+            hideHud(false);
+            if (btn) { btn.disabled = false; btn.textContent = "💾 학생 정보 저장"; }
+            alert("학생 정보 수정 통신 오류: " + (e && e.message ? e.message : String(e)));
+          })
+          .updateScienceStudentProfile(teacherPwSession, {
+            rowIdx: rowIdx,
+            oldErp: oldErp,
+            erp: erp,
+            name: name,
+            school: school,
+            grade: grade,
+            syncAllSheets: syncAllSheets,
+            resetKey: resetKey
+          }, teacherNameSession);
+      }
+
+      document.addEventListener("keydown", function(ev) {
+        if (ev.key === "Escape") {
+          const ep = document.getElementById("editProfileModal");
+          if (ep && ep.style.display === "flex") {
+            ev.preventDefault();
+            closeEditProfileModal();
+          }
+        }
+      });
 
       // 세션 유지 무깜빡임 부팅 (모든 변수·함수 선언 완료 후 스크립트 최하단 실행)
       (function boot_() {
