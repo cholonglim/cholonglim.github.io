@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210074522"></script>
+    <script src="/sci-edge-shim.js?v=20261210112321"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1162,8 +1162,52 @@
         .dm-arrow { padding-top: 0; text-align: center; transform: rotate(90deg); }
         .dm-row-inline { grid-template-columns: 1fr; }
       }
+      /* Automatic Video -> Lecture Note Floating Status Card */
+      .att-autonote-toast {
+        position: fixed; right: 20px; bottom: 20px; z-index: 9500;
+        width: min(370px, calc(100vw - 28px));
+        display: none; flex-direction: column; gap: 8px;
+        padding: 13px 15px; border-radius: 16px;
+        background: #ffffff; color: #111318;
+        border: 1px solid rgba(0, 87, 194, 0.24);
+        box-shadow: 0 16px 38px rgba(15, 23, 42, 0.14);
+        font-family: 'Pretendard Variable', -apple-system, sans-serif;
+      }
+      .att-autonote-toast.show { display: flex; }
+      .att-autonote-toast.is-done { border-color: rgba(4, 108, 78, 0.34); background: #f5fbf8; }
+      .att-autonote-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .att-autonote-hd-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .att-autonote-ico {
+        width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+        background: #eef4fc; color: #0057c2;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .att-autonote-toast.is-done .att-autonote-ico { background: #dcfce7; color: #046c4e; }
+      .att-autonote-ttl { font-size: 13px; font-weight: 700; color: #111318; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .att-autonote-close {
+        width: 24px; height: 24px; border-radius: 8px; border: none; background: transparent;
+        color: #64748b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      }
+      .att-autonote-close:hover { background: rgba(15, 23, 42, 0.06); color: #111318; }
+      .att-autonote-msg { font-size: 12.2px; color: #475569; line-height: 1.5; word-break: keep-all; }
+      .att-autonote-bar { height: 4px; border-radius: 999px; background: rgba(0, 87, 194, 0.12); overflow: hidden; }
+      .att-autonote-bar > span { display: block; height: 100%; background: #0057c2; border-radius: 999px; transition: width 0.35s ease; }
+      .att-autonote-toast.is-done .att-autonote-bar { display: none; }
+      .att-autonote-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .att-autonote-meta { font-size: 11.5px; color: #64748b; font-weight: 600; }
+      .att-autonote-link {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 5px 11px; border-radius: 9px; text-decoration: none;
+        background: #046c4e; color: #ffffff; font-size: 12px; font-weight: 700;
+      }
+      html[data-sci-theme="dark"] .att-autonote-toast {
+        background: #1c1c1e; color: #f5f5f7; border-color: rgba(10, 132, 255, 0.36);
+      }
+      html[data-sci-theme="dark"] .att-autonote-ttl { color: #f5f5f7; }
+      html[data-sci-theme="dark"] .att-autonote-msg { color: #a1a1aa; }
+      @media print { .att-autonote-toast { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210074522">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210112321">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1571,6 +1615,27 @@
       </div>
     </div>
 
+    <!-- 수업 영상 업로드 -> 강의노트 자동 생성 실시간 상태 카드 -->
+    <div id="attAutoNoteToast" class="att-autonote-toast" role="status" aria-live="polite">
+      <div class="att-autonote-hd">
+        <div class="att-autonote-hd-l">
+          <span class="att-autonote-ico" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          <span class="att-autonote-ttl" id="attAutoNoteTtl">강의노트 자동 정리 준비 중</span>
+        </div>
+        <button type="button" class="att-autonote-close" aria-label="닫기" onclick="dismissAttAutoNoteToast_()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="att-autonote-msg" id="attAutoNoteMsg">수업 영상의 칠판 판서와 자막을 정리하고 있습니다.</div>
+      <div class="att-autonote-bar"><span id="attAutoNoteBarFill" style="width:12%;"></span></div>
+      <div class="att-autonote-ft">
+        <span class="att-autonote-meta" id="attAutoNoteMeta">결석생 전용 · 2주 자동 공개</span>
+        <a id="attAutoNoteLink" class="att-autonote-link" href="../notes/" style="display:none;">강의노트 확인</a>
+      </div>
+    </div>
+
     <script>
       const SSR_CONFIG = {"centerName":"임초롱Tr. 물리","reportSubtitle":"CMS분당 주말과학","loginSubtitle":"학부모 · 학생 전용 성적 · 출석 · 보강 영상 조회","initialPwHint":"최초 비밀번호는 학원 안내 문자를 확인해 주세요.","passCutScore":70} || {};
       const BASE_URL = "/teacher/" || "";
@@ -1593,6 +1658,11 @@
       let activeHandoutTokens_ = [];
       let pendingHandoutTarget_ = null; // { className, date } when triggered from Absents tab
       let handoutUploading_ = false;
+      const LOCAL_VIDEO_BRIDGE_URL_ = "http://127.0.0.1:43823";
+      let attRelayConfig_ = null;
+      const autoNoteTriggeredKeys_ = {};
+      let autoNotePollTm_ = null;
+      let autoNoteHideTm_ = null;
       let currentPreviewHandout_ = null;
       window.CMS_SCI_HANDOUT_CACHE = window.CMS_SCI_HANDOUT_CACHE || {};
       let hasUnsavedChanges = false;
@@ -2202,6 +2272,10 @@
             allAttendance = Array.isArray(res.attendanceRecords) ? res.attendanceRecords : [];
             allVideos = Array.isArray(res.videoRecords) ? res.videoRecords : [];
             todayDateStr = res.today || new Date().toISOString().slice(0, 10);
+            if (res.relayConfig && res.relayConfig.clientKey) {
+              attRelayConfig_ = res.relayConfig;
+              armMacMiniVideoAutoBridge_();
+            }
 
             document.getElementById("bootCard").style.display = "none";
             document.getElementById("loginBox").style.display = "none";
@@ -2741,8 +2815,11 @@
             if (!res || !res.success) {
               if (res && res.authError) { doTeacherLogout(); return; }
               lastFailedJob = job;
-              setAutoSaveUi_("error", "⚠ 저장 실패 · 클릭 재시도");
+              setAutoSaveUi_("error", "저장 실패 · 클릭 재시도");
               return;
+            }
+            if (res.autoNotePending) {
+              triggerAutoLectureNoteAfterVideoSave_(res.autoNotePending);
             }
             if (saveQueue.length > 0) { drainSaveQueue_(); return; }
             if (hasUnsavedChanges) { setAutoSaveUi_("pending", "변경 감지 · 곧 자동 저장..."); return; }
@@ -2752,9 +2829,180 @@
           .withFailureHandler(function() {
             saveInFlight = false;
             lastFailedJob = job;
-            setAutoSaveUi_("error", "⚠ 연결 오류 · 클릭 재시도");
+            setAutoSaveUi_("error", "연결 오류 · 클릭 재시도");
           })
           .saveScienceAttendanceAndVideo(teacherPwSession, job, teacherNameSession);
+      }
+
+      function formatAttDateShortKo_(ymd) {
+        const m = String(ymd || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return String(ymd || "");
+        const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+        const w = ["일", "월", "화", "수", "목", "금", "토"][dt.getUTCDay()] || "";
+        return Number(m[2]) + "/" + Number(m[3]) + "(" + w + ")";
+      }
+
+      function dismissAttAutoNoteToast_() {
+        const el = document.getElementById("attAutoNoteToast");
+        if (el) el.classList.remove("show");
+        if (autoNotePollTm_) { clearInterval(autoNotePollTm_); autoNotePollTm_ = null; }
+        if (autoNoteHideTm_) { clearTimeout(autoNoteHideTm_); autoNoteHideTm_ = null; }
+      }
+
+      function showAttAutoNoteToast_(opts) {
+        const el = document.getElementById("attAutoNoteToast");
+        if (!el) return;
+        const o = opts || {};
+        const ttl = document.getElementById("attAutoNoteTtl");
+        const msg = document.getElementById("attAutoNoteMsg");
+        const fill = document.getElementById("attAutoNoteBarFill");
+        const meta = document.getElementById("attAutoNoteMeta");
+        const link = document.getElementById("attAutoNoteLink");
+        if (ttl && o.title) ttl.textContent = o.title;
+        if (msg && o.msg) msg.textContent = o.msg;
+        if (fill && typeof o.pct === "number") fill.style.width = Math.max(6, Math.min(100, o.pct)) + "%";
+        if (meta && o.meta) meta.textContent = o.meta;
+        el.classList.toggle("is-done", Boolean(o.done));
+        if (link) {
+          if (o.showLink) {
+            const nid = o.noteId || "";
+            const isGh = window.location.hostname.indexOf("github.io") >= 0;
+            link.href = isGh
+              ? ("../notes/" + (nid ? ("?noteId=" + encodeURIComponent(nid)) : ""))
+              : (BASE_URL ? (BASE_URL + "?page=notes") : "../notes/");
+            link.style.display = "inline-flex";
+          } else {
+            link.style.display = "none";
+          }
+        }
+        el.classList.add("show");
+        if (autoNoteHideTm_) { clearTimeout(autoNoteHideTm_); autoNoteHideTm_ = null; }
+        if (o.autoHideMs) {
+          autoNoteHideTm_ = setTimeout(function() { dismissAttAutoNoteToast_(); }, o.autoHideMs);
+        }
+      }
+
+      async function armMacMiniVideoAutoBridge_() {
+        if (!attRelayConfig_ || !attRelayConfig_.clientKey) return;
+        try {
+          const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          const tm = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (_) {} }, 1600) : null;
+          await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/arm-auto-sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({
+              relayKey: attRelayConfig_.clientKey,
+              relayEndpoint: attRelayConfig_.endpointUrl || "",
+              triggerScan: false
+            })
+          });
+          if (tm) clearTimeout(tm);
+        } catch (_) {}
+      }
+
+      async function triggerAutoLectureNoteAfterVideoSave_(item) {
+        if (!item || !item.date || !item.className || !Array.isArray(item.videoUrls) || !item.videoUrls.length) return;
+        const watchKey = String(item.date).trim() + "|" + String(item.className).replace(/\s+/g, "").toLowerCase();
+        if (autoNoteTriggeredKeys_[watchKey]) return;
+        autoNoteTriggeredKeys_[watchKey] = Date.now();
+        const label = formatAttDateShortKo_(item.date) + " · " + item.className;
+
+        try {
+          const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          const tm = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
+          const resp = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/auto-enqueue", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: ctrl ? ctrl.signal : undefined,
+            body: JSON.stringify({
+              relayKey: (attRelayConfig_ && attRelayConfig_.clientKey) || "",
+              relayEndpoint: (attRelayConfig_ && attRelayConfig_.endpointUrl) || "",
+              item: item
+            })
+          });
+          if (tm) clearTimeout(tm);
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          if (!data || !data.ok) throw new Error((data && data.error) || "enqueue_failed");
+
+          showAttAutoNoteToast_({
+            title: "강의노트 자동 생성 시작 · " + label,
+            msg: "칠판 판서 8장과 한국어 자막을 자동 추출하고 있습니다. 이 창을 닫아도 Mac mini가 끝까지 완성합니다.",
+            pct: 18,
+            meta: "결석생 전용 · 2주 자동 공개",
+            done: false,
+            showLink: false
+          });
+
+          if (autoNotePollTm_) clearInterval(autoNotePollTm_);
+          let pollCnt = 0;
+          autoNotePollTm_ = setInterval(async function() {
+            pollCnt++;
+            if (pollCnt > 75) {
+              clearInterval(autoNotePollTm_);
+              autoNotePollTm_ = null;
+              return;
+            }
+            try {
+              const pr = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/auto-status", { method: "GET" });
+              if (!pr.ok) return;
+              const st = await pr.json();
+              if (!st || !st.ok) return;
+              if (st.currentItem && st.currentItem.key === watchKey) {
+                showAttAutoNoteToast_({
+                  title: "강의노트 자동 생성 중 · " + label,
+                  msg: st.currentItem.message || "칠판 판서와 자막을 정리하는 중입니다...",
+                  pct: Number(st.currentItem.pct || 45),
+                  meta: "결석생 전용 · 2주 자동 공개",
+                  done: false,
+                  showLink: false
+                });
+                return;
+              }
+              const hist = Array.isArray(st.recentHistory)
+                ? st.recentHistory.find(function(h) { return h && h.key === watchKey; })
+                : null;
+              if (hist) {
+                clearInterval(autoNotePollTm_);
+                autoNotePollTm_ = null;
+                if (hist.status === "done" || hist.status === "skipped") {
+                  showAttAutoNoteToast_({
+                    title: "강의노트 자동 완성 · " + label,
+                    msg: "'" + (hist.title || label) + "' 요약노트가 저장되어 결석생 포털에 2주간 공개되었습니다.",
+                    pct: 100,
+                    meta: "수업일 " + item.date + " · " + item.className,
+                    done: true,
+                    showLink: true,
+                    noteId: hist.noteId || "",
+                    autoHideMs: 20000
+                  });
+                } else {
+                  showAttAutoNoteToast_({
+                    title: "강의노트 자동 정리 재시도 예정 · " + label,
+                    msg: "일시적 지연(" + (hist.error || "브릿지 대기") + ")으로 Mac mini가 잠시 후 자동으로 다시 시도합니다.",
+                    pct: 100,
+                    meta: "강의노트 탭에서 언제든 확인 가능",
+                    done: false,
+                    showLink: true,
+                    autoHideMs: 12000
+                  });
+                }
+              }
+            } catch (_) {}
+          }, 2500);
+        } catch (_) {
+          // 외부 PC·모바일·태블릿에서 업로드한 경우: Mac mini 90초 상시 감시 데몬이 자동 처리함 안내
+          showAttAutoNoteToast_({
+            title: "영상 저장 완료 · 강의노트 자동 예약",
+            msg: "[" + label + "] 수업 영상을 감지했습니다. Mac mini 브릿지가 약 1~2분 내 날짜·과목 포함 강의노트를 자동 생성해 결석생에게 공개합니다.",
+            pct: 100,
+            meta: "결석생 전용 · 2주 자동 공개",
+            done: true,
+            showLink: true,
+            autoHideMs: 9000
+          });
+        }
       }
 
       function onAutoSaveBadgeClick() {

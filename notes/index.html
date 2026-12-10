@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210074522"></script>
+    <script src="/sci-edge-shim.js?v=20261210112321"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -413,6 +413,36 @@
       }
       .ln-pill-btn.active { background: var(--ln-ink); border-color: var(--ln-ink); color: #ffffff; }
 
+      /* 24h Auto Video Lecture Note Bar */
+      .ln-auto-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 10px 14px; border-radius: 13px;
+        background: #f2f7ff; border: 1px solid rgba(0, 87, 194, 0.22);
+        font-size: 12.5px; color: #0f294a; line-height: 1.5;
+      }
+      .ln-auto-bar.is-running {
+        background: linear-gradient(90deg, #eff6ff 0%, #f0f9ff 100%);
+        border-color: rgba(0, 87, 194, 0.36);
+      }
+      .ln-auto-bar.is-idle {
+        background: #f5fbf8; border-color: rgba(4, 108, 78, 0.22); color: #064e3b;
+      }
+      .ln-auto-bar-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .ln-auto-dot { width: 8px; height: 8px; border-radius: 50%; background: #046c4e; flex-shrink: 0; }
+      .ln-auto-bar.is-running .ln-auto-dot { background: #0057c2; animation: lnPulseDot 1.3s ease-in-out infinite; }
+      @keyframes lnPulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }
+      .ln-auto-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .ln-auto-chip {
+        display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+        background: rgba(0, 87, 194, 0.10); color: #004ea8; font-weight: 600; font-size: 11.5px;
+      }
+      .sn-meta-subj { color: #004ea8; font-weight: 700; font-size: 12.5px; }
+      .sn-lesson-foot {
+        margin-top: 22px; padding-top: 12px; border-top: 1px dashed rgba(17, 19, 24, 0.16);
+        display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        font-family: 'Pretendard Variable', sans-serif; font-size: 12px; color: #5b6273;
+      }
+
       /* Dual / Single Document Stage */
       .ln-docs-grid {
         display: grid; grid-template-columns: 1fr; gap: 22px; justify-items: center;
@@ -732,6 +762,7 @@
       html[data-sci-theme="dark"] .ln-seg,
       html[data-sci-theme="dark"] .ln-view-seg,
       html[data-sci-theme="dark"] .ln-style-strip,
+      html[data-sci-theme="dark"] .ln-auto-bar,
       html[data-sci-theme="dark"] .ln-dropzone,
       html[data-sci-theme="dark"] .ln-lib-item,
       html[data-sci-theme="dark"] .ln-pub-toggle {
@@ -768,7 +799,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210074522">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210112321">
   </head>
   <body>
     <div id="loadingHud">
@@ -1081,6 +1112,9 @@
               <button type="button" class="ln-pill-btn" data-ln-theme="sage" onclick="lnSetThemePreset_('sage')">세이지 스터디</button>
             </div>
           </div>
+
+          <!-- 24시간 영상 자동 강의노트 연동 상태 바 -->
+          <div id="lnAutoSyncBar" class="ln-auto-bar no-print" style="display:none;"></div>
 
           <!-- 인라인 빠른 편집 드로어 -->
           <div class="ln-editor-drawer no-print" id="lnEditorDrawer">
@@ -2627,6 +2661,10 @@
           localVideoBridgeHost: "",
           savedNotes: [],
           classes: [],
+          pendingVideos: [],
+          relayConfig: null,
+          autoStatus: null,
+          lastAutoCompletedCount: -1,
           current: null, // { noteId, year, quarter, targetClass, round, unit, title, subtitle, published, fontPreset, themePreset, sourceFileName, sourceType, teacherNote, studentNote }
           bridgeConnected: false,
           busy: false,
@@ -2747,6 +2785,19 @@
           const d = new Date(Date.now() + 9 * 3600 * 1000);
           return d.toISOString().slice(0, 10);
         }
+        function formatLessonDateKo_(ymd) {
+          const m = String(ymd || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (!m) return { valid: false, full: "", short: "", dot: "" };
+          const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+          const dt = new Date(Date.UTC(y, mo - 1, d));
+          const w = ["일", "월", "화", "수", "목", "금", "토"][dt.getUTCDay()] || "";
+          return {
+            valid: true,
+            full: y + "년 " + mo + "월 " + d + "일 (" + w + ")",
+            short: mo + "/" + d + "(" + w + ")",
+            dot: y + "." + String(mo).padStart(2, "0") + "." + String(d).padStart(2, "0") + " (" + w + ")"
+          };
+        }
         function computeLocalExpiryText_(lessonDate) {
           const m = String(lessonDate || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
           if (!m) return { valid: false, expiresText: "", expiresDate: "", isExpired: false };
@@ -2815,15 +2866,152 @@
                 : "판서 브릿지 도구 준비 중 (클라우드 자막 모드)";
             }
             if (showMsg) showToast_(ready ? "Mac mini 로컬 판서 브릿지에 연결되었습니다." : "브릿지는 실행 중이나 yt-dlp/ffmpeg 확인이 필요합니다.");
+            if (d && d.autoWatcher) {
+              lnState.autoStatus = d.autoWatcher;
+              lnRenderAutoSyncBar_();
+            }
+            if (ready) lnStartAutoStatusPoll_();
             return ready;
           } catch (_) {
             lnState.localVideoBridgeOnline = false;
             if (bar) bar.classList.remove("online");
             if (txt) txt.textContent = "클라우드 자막 모드 (Mac mini 브릿지 미연결)";
             if (showMsg) showToast_("로컬 판서 브릿지(127.0.0.1:43823)가 미연결 상태입니다. 클라우드 자막 모드로 동작합니다.");
+            lnRenderAutoSyncBar_();
             return false;
           }
         };
+
+        let autoPollTimer_ = null;
+        async function armLocalAutoBridge_(triggerScan) {
+          if (!lnState.localVideoBridgeOnline) return;
+          try {
+            const rc = lnState.relayConfig || {};
+            const r = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/arm-auto-sync", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                relayKey: rc.clientKey || "",
+                relayEndpoint: rc.endpointUrl || "",
+                triggerScan: Boolean(triggerScan)
+              })
+            });
+            if (r.ok) {
+              const d = await r.json();
+              if (d && d.ok) {
+                lnState.autoStatus = d;
+                lnRenderAutoSyncBar_();
+              }
+            }
+          } catch (_) {}
+        }
+
+        async function lnPollAutoStatusOnce_() {
+          if (!lnState.localVideoBridgeOnline) return;
+          try {
+            const r = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/auto-status", { method: "GET" });
+            if (!r.ok) return;
+            const d = await r.json();
+            if (!d || !d.ok) return;
+            const prevCompleted = lnState.lastAutoCompletedCount;
+            lnState.autoStatus = d;
+            lnState.lastAutoCompletedCount = Number(d.completedCount || 0);
+            lnRenderAutoSyncBar_();
+            if (prevCompleted >= 0 && lnState.lastAutoCompletedCount > prevCompleted) {
+              const latest = (Array.isArray(d.recentHistory) && d.recentHistory[0]) || null;
+              showToast_(latest ? ("자동 강의노트 완성: " + latest.date + " · " + latest.className) : "새 영상 강의노트가 자동 완성되었습니다.");
+              lnRefreshList_(true);
+            }
+          } catch (_) {}
+        }
+
+        function lnStartAutoStatusPoll_() {
+          if (autoPollTimer_) clearInterval(autoPollTimer_);
+          autoPollTimer_ = setInterval(function () {
+            if (document.hidden || !teacherPwSession) return;
+            lnPollAutoStatusOnce_();
+          }, 5000);
+        }
+
+        window.lnTriggerAutoScanNow_ = async function () {
+          if (!lnState.localVideoBridgeOnline) {
+            showToast_("Mac mini 판서 브릿지 연결 시 백그라운드 자동 생성을 즉시 실행할 수 있습니다.");
+            return;
+          }
+          try {
+            const rc = lnState.relayConfig || {};
+            const r = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/auto-scan-now", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ relayKey: rc.clientKey || "" })
+            });
+            const d = r.ok ? await r.json() : null;
+            if (d && d.ok) {
+              lnState.autoStatus = d;
+              lnRenderAutoSyncBar_();
+              showToast_("미생성 수업 영상의 칠판·자막 자동 정리를 시작했습니다.");
+              setTimeout(lnPollAutoStatusOnce_, 1800);
+            }
+          } catch (_) {
+            showToast_("자동 생성 요청 중 연결을 확인하지 못했습니다.");
+          }
+        };
+
+        function lnRenderAutoSyncBar_() {
+          const bar = document.getElementById("lnAutoSyncBar");
+          if (!bar) return;
+          const st = lnState.autoStatus;
+          const pending = Array.isArray(lnState.pendingVideos) ? lnState.pendingVideos : [];
+          if (!st && !pending.length) {
+            bar.style.display = "none";
+            return;
+          }
+          bar.style.display = "flex";
+          if (st && st.running && st.currentItem) {
+            const cur = st.currentItem;
+            const ld = formatLessonDateKo_(cur.date || "");
+            bar.className = "ln-auto-bar no-print is-running";
+            bar.innerHTML =
+              '<div class="ln-auto-bar-l">' +
+                '<span class="ln-auto-dot"></span>' +
+                '<strong>자동 강의노트 생성 중</strong>' +
+                '<span class="ln-auto-chip">' + esc_((ld.short || cur.date || "") + " · " + (cur.className || "")) + '</span>' +
+                '<span>' + esc_(cur.message || "칠판 판서와 자막을 정리하는 중...") + '</span>' +
+                (st.queueLen > 0 ? ('<span style="color:#4b5262;">(대기 ' + st.queueLen + '건)</span>') : '') +
+              '</div>';
+            return;
+          }
+          if (pending.length > 0) {
+            bar.className = "ln-auto-bar no-print";
+            const chips = pending.slice(0, 3).map(function (v) {
+              const ld = formatLessonDateKo_(v.date || "");
+              return '<span class="ln-auto-chip">' + esc_((ld.short || v.date) + " · " + v.className) + '</span>';
+            }).join("");
+            bar.innerHTML =
+              '<div class="ln-auto-bar-l">' +
+                '<span class="ln-auto-dot" style="background:#0057c2;"></span>' +
+                '<strong>미생성 수업 영상 ' + pending.length + '건</strong>' +
+                '<div class="ln-auto-chips">' + chips + (pending.length > 3 ? ('<span class="ln-auto-chip">+' + (pending.length - 3) + '</span>') : '') + '</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                (lnState.localVideoBridgeOnline
+                  ? '<button type="button" class="ln-btn sm primary" style="height:28px;font-size:12px;" onclick="lnTriggerAutoScanNow_()">지금 자동 생성</button>'
+                  : '<span style="font-size:12px;color:#4b5262;">Mac mini가 90초 내 자동 정리</span>') +
+              '</div>';
+            return;
+          }
+          if (st && st.enabled) {
+            bar.className = "ln-auto-bar no-print is-idle";
+            bar.innerHTML =
+              '<div class="ln-auto-bar-l">' +
+                '<span class="ln-auto-dot"></span>' +
+                '<strong>영상 업로드 시 강의노트 자동 생성 가동 중</strong>' +
+                '<span style="opacity:0.85;">출석부에 보강영상을 올리면 날짜·과목 포함 요약노트가 자동 완성되어 결석생에게 2주간 공개됩니다.</span>' +
+              '</div>';
+          } else {
+            bar.style.display = "none";
+          }
+        }
 
         // ===== Gemini Chrome Extension Bridge =====
         const bridgeJobs_ = {};
@@ -3502,6 +3690,14 @@
                "- **칠판 도식 SVG 재작도**: 칠판에 그려진 핵심 그림·그래프·힘 화살표 중 학생 복습에 꼭 필요한 1~2개는 깔끔한 무채색+코발트 SVG로 정밀하게 재작도해 해당 개념의 `svg` 필드에 넣으세요.")
             : "";
 
+          const lessonDateVal = (document.getElementById("lnLessonDateInp") && document.getElementById("lnLessonDateInp").value || "").trim();
+          const lessonDateInfo = formatLessonDateKo_(lessonDateVal);
+          const classNameVal = (document.getElementById("lnClassSel") && document.getElementById("lnClassSel").value || "").trim();
+          const lessonMetaLines = [
+            lessonDateInfo.valid ? ("- 수업일: " + lessonDateInfo.full + " (" + lessonDateVal + ")") : "",
+            (classNameVal && classNameVal !== "전체") ? ("- 과목/반: " + classNameVal) : ""
+          ].filter(Boolean).join("\n");
+
           return [
             "당신은 방금 물리를 가르친 CMS 영재관 담당 선생님(임초롱 선생님)입니다.",
             hasOfflineContext
@@ -3524,6 +3720,7 @@
             extraMemo ? ("8. 선생님 추가 강조 메모(반드시 반영): " + extraMemo) : "",
             "",
             "## 대상 수업 정보",
+            lessonMetaLines,
             videoHeaderLines,
             "",
             hasTr
@@ -3629,6 +3826,57 @@
           showToast_(opt.studentOnly ? "학생용 고양체 요약노트가 정리되었습니다." : "교사용 강의노트와 학생용 요약노트가 별개로 완성되었습니다.");
         }
 
+        async function runRemoteRelayJob_(promptText, attachments, pSub, optThinking) {
+          const rc = lnState.relayConfig;
+          if (!rc || !rc.endpointUrl || !rc.clientKey) {
+            throw new Error("원격 AI 중계 설정을 확인할 수 없습니다.");
+          }
+          const postRelay = async function (api, extra) {
+            const r = await fetch(rc.endpointUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=UTF-8" },
+              body: JSON.stringify(Object.assign({ ck: rc.clientKey, api: api }, extra || {}))
+            });
+            const t = await r.text();
+            return JSON.parse(t);
+          };
+          if (pSub) pSub.textContent = "Mac mini 원격 AI 브릿지 연결 확인 중...";
+          const st = await postRelay("bridgeClientStatus", { boost: true });
+          if (!st || !st.online) {
+            throw new Error("원격 AI 브릿지 서버가 현재 대기 상태입니다.");
+          }
+          const reqId = "LN_REL_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+          const sub = await postRelay("bridgeClientSubmit", {
+            job: {
+              reqId: reqId,
+              mode: "science_lecture_note",
+              modelTier: "hydrogen",
+              thinkingLevel: optThinking || "low",
+              freshSession: true,
+              forceRecreateTab: false,
+              requester: teacherNameSession || "강의노트 스튜디오",
+              prompt: promptText,
+              attachments: attachments || []
+            }
+          });
+          if (!sub || !sub.success) throw new Error((sub && sub.message) || "원격 요청 실패");
+          for (let i = 0; i < 110; i++) {
+            await new Promise(function (res) { setTimeout(res, 1800); });
+            const poll = await postRelay("bridgeClientPoll", { reqId: reqId });
+            if (!poll || !poll.success) continue;
+            if (poll.status === "DONE") return String(poll.rawText || "");
+            if (poll.status === "ERROR" || poll.status === "CANCELED" || poll.status === "CANCELLED") {
+              throw new Error(poll.message || "원격 브릿지 처리 실패");
+            }
+            if (pSub) {
+              pSub.textContent = poll.chars
+                ? ("원격 브릿지 정리 중... (" + Number(poll.chars).toLocaleString() + "자 수신)")
+                : (poll.message || "원격 브릿지에서 노트를 정리하고 있습니다...");
+            }
+          }
+          throw new Error("원격 브릿지 응답 시간이 초과되었습니다.");
+        }
+
         function runGeminiBridgeJob_(promptText, attachments, progressTitle, progressSub, slotKey, optThinking) {
           const pBox = document.getElementById("lnProgressBox");
           const pTtl = document.getElementById("lnProgressTitle");
@@ -3636,6 +3884,9 @@
           pBox.classList.add("active");
           pTtl.textContent = progressTitle || "수업 내용을 정리하고 있습니다...";
           pSub.textContent = progressSub || "선생님 손필기 어조의 요약노트를 작성 중입니다.";
+          if (!lnState.bridgeConnected && lnState.relayConfig && lnState.relayConfig.clientKey) {
+            return runRemoteRelayJob_(promptText, attachments, pSub, optThinking);
+          }
           const reqId = "LN_GEN_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
           return new Promise(function (resolve, reject) {
             const tm = setTimeout(function () {
@@ -3684,7 +3935,7 @@
           lnState.manualPrompt = promptText;
           lnState.lastGenSourceType = "doc";
 
-          if (!lnState.bridgeConnected) {
+          if (!lnState.bridgeConnected && !(lnState.relayConfig && lnState.relayConfig.clientKey)) {
             try { await navigator.clipboard.writeText(promptText); } catch (_) {}
             document.getElementById("lnManualBox").classList.add("active");
             showToast_("연동 브릿지가 대기 중이어서 정리 프롬프트를 클립보드에 복사했습니다.");
@@ -3775,7 +4026,7 @@
             lnState.manualPrompt = promptText;
             lnState.lastGenSourceType = "video";
 
-            if (!lnState.bridgeConnected) {
+            if (!lnState.bridgeConnected && !(lnState.relayConfig && lnState.relayConfig.clientKey)) {
               try { await navigator.clipboard.writeText(promptText); } catch (_) {}
               document.getElementById("lnManualBox").classList.add("active");
               document.getElementById("lnProgressBox").classList.remove("active");
@@ -4056,20 +4307,28 @@
               }).join("") + '</div>')
             : "";
 
+          const dateInfo = formatLessonDateKo_(note.lessonDate || "");
+          const subjectLbl = (note.targetClass && note.targetClass !== "전체") ? note.targetClass : (note.unit || "물리");
+          const unitExtra = (note.unit && note.unit !== subjectLbl && subjectLbl.indexOf(note.unit) < 0) ? note.unit : "";
+          const termLbl = [note.year ? note.year + "년" : "", note.quarter, note.round].filter(Boolean).join(" · ");
+          const kickerParts = ["임초롱 선생님 수업 정리", subjectLbl, unitExtra, dateInfo.valid ? (dateInfo.full + " 수업") : ""].filter(Boolean);
+          const footLeft = [dateInfo.valid ? dateInfo.dot : "", subjectLbl, "임초롱 선생님 물리 수업 노트"].filter(Boolean).join(" · ");
+
           const ansFoot = quiz.length
-            ? ('<div class="sn-print-ans-foot"><span>임초롱 선생님 물리 수업 노트</span><span><strong>복습 퀴즈 정답:</strong> ' + quiz.map(function (qz, i) { return (i + 1) + ") " + esc_(String(qz.a || "").split("(")[0].trim()); }).join(" · ") + '</span></div>')
-            : "";
+            ? ('<div class="sn-print-ans-foot"><span>' + esc_(footLeft) + '</span><span><strong>복습 퀴즈 정답:</strong> ' + quiz.map(function (qz, i) { return (i + 1) + ") " + esc_(String(qz.a || "").split("(")[0].trim()); }).join(" · ") + '</span></div>')
+            : ('<footer class="sn-lesson-foot"><span>' + esc_(footLeft) + '</span><span>' + esc_(termLbl) + '</span></footer>');
 
           return '<section class="stu-note-sheet ' + fontCls + ' ' + themeCls + '" aria-label="학생용 수업 정리 노트">' +
             '<header class="sn-masthead">' +
               '<div>' +
-                '<div class="sn-kicker"><span class="sn-kicker-dot"></span><span>임초롱 선생님 수업 정리 · ' + esc_(note.unit || "물리") + '</span></div>' +
+                '<div class="sn-kicker"><span class="sn-kicker-dot"></span><span>' + esc_(kickerParts.join(" · ")) + '</span></div>' +
                 '<h2 class="sn-title">' + esc_(note.title || "물리 핵심 요약노트") + '</h2>' +
                 (note.subtitle ? '<p class="sn-subtitle">' + esc_(note.subtitle) + '</p>' : "") +
               '</div>' +
               '<div class="sn-meta-box">' +
-                '<div><strong>' + esc_([note.year ? note.year + "년" : "", note.quarter, note.round].filter(Boolean).join(" · ")) + '</strong></div>' +
-                '<div>' + esc_(note.targetClass || "전체") + (note.lessonDate ? (' · 수업일 ' + esc_(note.lessonDate)) : '') + '</div>' +
+                '<div><strong>' + esc_(dateInfo.valid ? dateInfo.full : (termLbl || "수업 요약노트")) + '</strong></div>' +
+                '<div class="sn-meta-subj">과목 · ' + esc_(subjectLbl) + '</div>' +
+                (dateInfo.valid && termLbl ? ('<div style="font-size:11.5px;color:#64748b;">' + esc_(termLbl) + '</div>') : '') +
                 (function () {
                   const exp = computeLocalExpiryText_(note.lessonDate || "");
                   const scopeTxt = (note.accessMode === "all_students") ? "전체 학생" : "결석생 전용";
@@ -4099,12 +4358,13 @@
           const miscs = Array.isArray(tn.misconceptions) ? tn.misconceptions : [];
           const exts = Array.isArray(tn.extensionTips) ? tn.extensionTips : [];
 
+          const tnDate = formatLessonDateKo_(note.lessonDate || "");
           return '<section class="tch-note-sheet" aria-label="교사용 강의노트">' +
             '<header class="tn-head">' +
               '<div>' +
                 '<div class="tn-badge">TEACHER EDITION · 학생 비공개</div>' +
                 '<h2 class="tn-title">' + esc_(note.title || "강의노트") + ' (교사용 판서 교안)</h2>' +
-                '<p class="tn-sub">' + esc_([note.unit, note.year ? note.year + "년" : "", note.quarter, note.round, "대상: " + (note.targetClass || "전체")].filter(Boolean).join(" · ")) + '</p>' +
+                '<p class="tn-sub">' + esc_([tnDate.valid ? ("수업일 " + tnDate.full) : "", "과목/반 " + (note.targetClass || "전체"), note.unit, note.quarter, note.round].filter(Boolean).join(" · ")) + '</p>' +
               '</div>' +
             '</header>' +
             (objs.length ? ('<div class="tn-sec"><h3 class="tn-sec-ttl">1. 수업 목표</h3><ul class="tn-bullet-list">' + objs.map(function (o) { return '<li>' + esc_(o) + '</li>'; }).join("") + '</ul></div>') : "") +
@@ -4270,8 +4530,21 @@
               }
               lnState.savedNotes = Array.isArray(res.notes) ? res.notes : [];
               lnState.classes = Array.isArray(res.classes) ? res.classes : [];
+              lnState.pendingVideos = Array.isArray(res.pendingVideos) ? res.pendingVideos : [];
+              if (res.relayConfig && res.relayConfig.clientKey) {
+                lnState.relayConfig = res.relayConfig;
+                armLocalAutoBridge_(false);
+              }
               populateClassesSelect_();
               lnRenderSavedList_();
+              lnRenderAutoSyncBar_();
+              if (!lnState._autoOpenedInitial && lnState.savedNotes.length > 0 && (!lnState.current || !lnState.current.noteId)) {
+                lnState._autoOpenedInitial = true;
+                let wantId = "";
+                try { wantId = new URLSearchParams(location.search).get("noteId") || ""; } catch (_) {}
+                const hit = wantId ? lnState.savedNotes.find(function (x) { return x.noteId === wantId; }) : null;
+                lnOpenSavedNote_(hit ? hit.noteId : lnState.savedNotes[0].noteId);
+              }
               if (force) showToast_("강의노트 목록을 새로고침했습니다.");
             })
             .withFailureHandler(function () {})
@@ -4298,29 +4571,32 @@
           const q = (document.getElementById("lnSearchInp") && document.getElementById("lnSearchInp").value || "").trim().toLowerCase();
           const list = lnState.savedNotes.filter(function (n) {
             if (!q) return true;
-            return [n.title, n.unit, n.targetClass, n.quarter, n.round].join(" ").toLowerCase().indexOf(q) >= 0;
+            return [n.title, n.unit, n.targetClass, n.lessonDate, n.quarter, n.round].join(" ").toLowerCase().indexOf(q) >= 0;
           });
           if (!list.length) {
-            host.innerHTML = '<div style="padding:28px 14px; text-align:center; font-size:13px; color:var(--ln-muted); border:1px dashed var(--ln-border-strong); border-radius:14px;">저장된 강의노트가 없습니다.<br>교안을 올려 첫 노트를 만들어 보세요.</div>';
+            host.innerHTML = '<div style="padding:28px 14px; text-align:center; font-size:13px; color:var(--ln-muted); border:1px dashed var(--ln-border-strong); border-radius:14px;">저장된 강의노트가 없습니다.<br>교안을 올리거나 출석부에 수업 영상을 등록하면 자동으로 정리됩니다.</div>';
             return;
           }
           host.innerHTML = list.map(function (n) {
             const isAct = lnState.current && lnState.current.noteId === n.noteId;
+            const ld = formatLessonDateKo_(n.lessonDate || "");
             return '<div class="ln-lib-item' + (isAct ? " active" : "") + '" onclick="lnOpenSavedNote_(\'' + esc_(n.noteId) + '\')">' +
               '<div class="ln-lib-top">' +
                 '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
                   '<span class="ln-pub-badge ' + (n.published ? (n.isExpired ? "off" : "on") : "off") + '">' +
                     (n.published ? (n.isExpired ? "기한 만료(2주)" : (n.accessMode === "all_students" ? "전체 공개 중" : "결석생 공개 중")) : "교사 비공개") +
                   '</span>' +
-                  (n.sourceType === "video" ? '<span class="ln-pub-badge" style="background:#eef4fc;color:#004ea8;border:1px solid rgba(0,87,194,0.22);">영상 정리</span>' : '') +
+                  (n.autoGenerated
+                    ? '<span class="ln-pub-badge" style="background:#eef4fc;color:#004ea8;border:1px solid rgba(0,87,194,0.22);">영상 자동정리</span>'
+                    : (n.sourceType === "video" ? '<span class="ln-pub-badge" style="background:#eef4fc;color:#004ea8;border:1px solid rgba(0,87,194,0.22);">영상 정리</span>' : '')) +
                 '</div>' +
                 '<button type="button" class="ln-btn sm danger-ghost" style="height:26px;padding:0 8px;font-size:12px;" onclick="event.stopPropagation(); lnDeleteSavedNote_(\'' + esc_(n.noteId) + '\')">삭제</button>' +
               '</div>' +
               '<div class="ln-lib-title">' + esc_(n.title || "제목 없음") + '</div>' +
               '<div class="ln-lib-meta">' +
-                '<span>' + esc_([n.year ? n.year + "년" : "", n.quarter, n.round].filter(Boolean).join(" ")) + '</span>' +
-                '<span>·</span><span>' + esc_(n.targetClass || "전체") + '</span>' +
-                (n.lessonDate ? ('<span>·</span><span>수업 ' + esc_(n.lessonDate) + '</span>') : "") +
+                (ld.valid ? ('<strong style="color:var(--ln-ink);">' + esc_(ld.dot) + '</strong><span>·</span>') : '') +
+                '<strong style="color:#004ea8;">' + esc_(n.targetClass || "전체") + '</strong>' +
+                (n.quarter || n.round ? ('<span>·</span><span>' + esc_([n.quarter, n.round].filter(Boolean).join(" ")) + '</span>') : '') +
               '</div>' +
             '</div>';
           }).join("");
