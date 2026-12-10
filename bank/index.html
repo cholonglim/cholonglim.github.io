@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210145039"></script>
+    <script src="/sci-edge-shim.js?v=20261210145718"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210145039">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210145718">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4579,6 +4579,62 @@
   }
   /* 약점 보강 모드 활성화 시 무관한 일반 문제은행 필터·중복 버튼 깔끔히 숨김 */
   #panelWtAuto.is-weak-mode .wt-weak-hide { display: none !important; }
+  .wt-weak-only { display: none !important; }
+  #panelWtAuto.is-weak-mode .wt-weak-only { display: flex !important; }
+  .wt-weak-cnt-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 11px; border-radius: 10px; margin-bottom: 10px;
+    background: #ffffff; border: 1.2px solid #fecdd3;
+  }
+  .wt-weak-cnt-lbl {
+    font-size: 12px; font-weight: 700; color: #881337; white-space: nowrap;
+  }
+  .wt-weak-stepper {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: #fff1f2; border: 1.2px solid #fda4af; border-radius: 8px; padding: 2px 4px;
+  }
+  .wt-weak-step-btn {
+    width: 26px; height: 26px; border: none; border-radius: 6px;
+    background: #ffffff; color: #9f1239; font-size: 15px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    line-height: 1; font-family: inherit;
+  }
+  .wt-weak-step-btn:hover { background: #ffe4e6; }
+  .wt-weak-step-inp {
+    width: 42px; height: 26px; border: none; background: transparent;
+    text-align: center; font-size: 13.5px; font-weight: 700; color: #0f172a;
+    font-family: inherit; font-variant-numeric: tabular-nums lining-nums;
+  }
+  .wt-weak-step-inp:focus { outline: none; background: #ffffff; border-radius: 5px; }
+  .wt-weak-cnt-presets {
+    display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  }
+  .wt-weak-cnt-chip {
+    height: 27px; padding: 0 9px; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+    font-size: 11.8px; font-weight: 600; cursor: pointer; font-family: inherit;
+    font-variant-numeric: tabular-nums lining-nums; transition: all 0.12s ease;
+  }
+  .wt-weak-cnt-chip:hover { border-color: #fb7185; color: #be123c; background: #fff1f2; }
+  .wt-weak-cnt-chip.active {
+    background: #be123c; border-color: #be123c; color: #ffffff;
+  }
+  .wt-weak-chip .qcnt {
+    padding: 0 5px; border-radius: 999px; background: rgba(190, 18, 60, 0.12);
+    font-size: 11px; font-weight: 700; color: #9f1239;
+  }
+  html[data-theme="dark"] .wt-weak-cnt-bar {
+    background: #151b26; border-color: rgba(251, 113, 133, 0.35);
+  }
+  html[data-theme="dark"] .wt-weak-cnt-lbl { color: #fecdd3; }
+  html[data-theme="dark"] .wt-weak-stepper {
+    background: rgba(190, 18, 60, 0.22); border-color: rgba(251, 113, 133, 0.45);
+  }
+  html[data-theme="dark"] .wt-weak-step-btn { background: #1e293b; color: #fecdd3; }
+  html[data-theme="dark"] .wt-weak-step-inp { color: #f8fafc; }
+  html[data-theme="dark"] .wt-weak-cnt-chip { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+  html[data-theme="dark"] .wt-weak-cnt-chip.active { background: #e11d48; border-color: #e11d48; color: #ffffff; }
+  html[data-theme="dark"] .wt-weak-chip .qcnt { background: rgba(251, 113, 133, 0.22); color: #fecdd3; }
   #panelWtAuto.is-weak-mode #wtLeftSetupBox {
     border-color: #fda4af;
     background: linear-gradient(180deg, #fffdfd 0%, #ffffff 100%);
@@ -4905,6 +4961,17 @@
         <div class="wt-field">
           <label for="wtExamSubInp">주차 · 단원 부제목</label>
           <input type="text" id="wtExamSubInp" value="2주차 · 힘과 평형" oninput="wtAutoSyncHeaderMeta_()">
+        </div>
+        <div class="wt-field wt-bank-only wt-weak-only">
+          <label for="wtWeakSideCountInp">보강 문항 수 (1~20문항 · 자동 100점)</label>
+          <div class="wt-weak-stepper" style="width:100%; justify-content:space-between; padding:3px 6px; box-sizing:border-box;">
+            <button type="button" class="wt-weak-step-btn" onclick="wtAutoStepWeakDrillCount_(-1)" aria-label="문항 수 1개 줄이기">-</button>
+            <div style="display:inline-flex; align-items:center; gap:3px;">
+              <input type="number" id="wtWeakSideCountInp" class="wt-weak-step-inp" min="1" max="20" value="6" onchange="wtAutoUpdateWeakDrillOpt_('count', this.value)">
+              <span style="font-size:12px; font-weight:600; color:#475569;">문항</span>
+            </div>
+            <button type="button" class="wt-weak-step-btn" onclick="wtAutoStepWeakDrillCount_(1)" aria-label="문항 수 1개 늘리기">+</button>
+          </div>
         </div>
         <div class="wt-field wt-bank-only wt-weak-hide">
           <label for="wtCountSel">문항 수 · 배점 구조 (총 100점)</label>
@@ -7301,8 +7368,11 @@
     if (idx < 0 || idx >= wtState.picked.length) return;
     wtState.picked.splice(idx, 1);
     const sumEl = document.getElementById("wtPickedSummary");
-    if (sumEl && wtState.weakDrillTarget) {
-      sumEl.textContent = "(" + wtState.picked.length + "문항 · 테스트 100점)";
+    if (wtState.weakDrillTarget) {
+      wtState.weakDrillTarget.targetCount = Math.max(1, wtState.picked.length);
+      const sideCntEl = document.getElementById("wtWeakSideCountInp");
+      if (sideCntEl) sideCntEl.value = String(wtState.weakDrillTarget.targetCount);
+      if (sumEl) sumEl.textContent = "(" + wtState.picked.length + "문항 · 테스트 100점)";
     }
     wtRenderPickedList_();
     wtAutoSyncWeakPreviewIfInstant_();
@@ -11042,7 +11112,7 @@
     const weakTypes = Array.isArray(handoff.weakTypes) && handoff.weakTypes.length
       ? handoff.weakTypes
       : (Array.isArray(handoff.weakMajors) ? handoff.weakMajors.map(function(m) { return { typeName: m, major: m, pct: 0 }; }) : []);
-    const targetCount = Math.max(2, Math.min(12, Number(handoff.targetCount) || 6));
+    const targetCount = Math.max(1, Math.min(20, Number(handoff.targetCount) || 6));
     const prefDiff = handoff.targetDiff || "step_basic";
     const rotOff = Math.max(0, Number(offset) || 0);
 
@@ -11368,12 +11438,21 @@
     const scopeLbl = h.scope === "cumulative" ? "누적 전체 성적 기준" : "해당 시험 기준";
     const weakList = Array.isArray(h.weakTypes) ? h.weakTypes : [];
     const habits = Array.isArray(h.errorHabits) ? h.errorHabits : [];
-    const cntVal = Number(h.targetCount) || 6;
+    const cntVal = Math.max(1, Math.min(20, Number(h.targetCount) || 6));
     const diffVal = String(h.targetDiff || "step_basic");
 
+    const pickedCountByType = {};
+    (wtState.picked || []).forEach(function(it) {
+      const k = String((it && it._weakTargetType) || "").trim();
+      if (k) pickedCountByType[k] = (pickedCountByType[k] || 0) + 1;
+    });
+
     const chipsHtml = weakList.map(function(wt) {
+      const tName = wt.typeName || wt.major || "취약 유형";
       const pctStr = (typeof wt.pct === "number" && isFinite(wt.pct)) ? ('<span class="pct">' + Math.round(wt.pct) + '%</span>') : "";
-      return '<span class="wt-weak-chip">' + wtEsc_(wt.typeName || wt.major || "취약 유형") + (pctStr ? (' · ' + pctStr) : '') + '</span>';
+      const assigned = pickedCountByType[tName] || 0;
+      const qcntStr = assigned > 0 ? ('<span class="qcnt">' + assigned + '문항</span>') : "";
+      return '<span class="wt-weak-chip">' + wtEsc_(tName) + (pctStr ? (' · ' + pctStr) : '') + (qcntStr ? (' ' + qcntStr) : '') + '</span>';
     }).join("");
 
     const habitsHtml = habits.length
@@ -11385,6 +11464,11 @@
     const matchSumStr = Array.isArray(bucketSummary) && bucketSummary.length
       ? (" · 유형별 후보 " + bucketSummary.map(function(b) { return b.typeName + "(" + b.matchedCount + ")"; }).join(", "))
       : "";
+
+    const presetCounts = [3, 4, 5, 6, 8, 10, 12];
+    const presetChipsHtml = presetCounts.map(function(n) {
+      return '<button type="button" class="wt-weak-cnt-chip' + (cntVal === n ? ' active' : '') + '" onclick="wtAutoUpdateWeakDrillOpt_(\'count\', ' + n + ')">' + n + '문항</button>';
+    }).join("");
 
     host.style.display = "block";
     host.innerHTML =
@@ -11400,9 +11484,6 @@
           '<div class="wt-weak-sub">' + wtEsc_(scopeLbl) + (h.sourceExamName ? (' · 출처: ' + wtEsc_(h.sourceExamName)) : '') + ' · 선별 ' + wtState.picked.length + '문항' + wtEsc_(matchSumStr) + '</div>' +
         '</div>' +
         '<div class="wt-weak-controls">' +
-          '<select class="wt-weak-sel" aria-label="보강 문항 수" onchange="wtAutoUpdateWeakDrillOpt_(\'count\', this.value)">' +
-            [4, 6, 8, 10].map(function(n) { return '<option value="' + n + '"' + (cntVal === n ? ' selected' : '') + '>' + n + '문항 보강</option>'; }).join("") +
-          '</select>' +
           '<select class="wt-weak-sel" aria-label="보강 목표 난이도" onchange="wtAutoUpdateWeakDrillOpt_(\'diff\', this.value)">' +
             '<option value="beginner"' + (diffVal === "beginner" ? ' selected' : '') + '>Lv.0 초급·입문</option>' +
             '<option value="step_basic"' + (diffVal === "step_basic" ? ' selected' : '') + '>Lv.1 STEP 기본</option>' +
@@ -11410,6 +11491,15 @@
             '<option value="high_adv"' + (diffVal === "high_adv" ? ' selected' : '') + '>Lv.3 심화·실전</option>' +
           '</select>' +
         '</div>' +
+      '</div>' +
+      '<div class="wt-weak-cnt-bar">' +
+        '<span class="wt-weak-cnt-lbl">보강 문제 개수</span>' +
+        '<div class="wt-weak-stepper">' +
+          '<button type="button" class="wt-weak-step-btn" onclick="wtAutoStepWeakDrillCount_(-1)" aria-label="문항 수 1개 줄이기">-</button>' +
+          '<input type="number" id="wtWeakBannerCountInp" class="wt-weak-step-inp" min="1" max="20" value="' + cntVal + '" aria-label="보강 문제 개수 입력" onchange="wtAutoUpdateWeakDrillOpt_(\'count\', this.value)">' +
+          '<button type="button" class="wt-weak-step-btn" onclick="wtAutoStepWeakDrillCount_(1)" aria-label="문항 수 1개 늘리기">+</button>' +
+        '</div>' +
+        '<div class="wt-weak-cnt-presets">' + presetChipsHtml + '</div>' +
       '</div>' +
       '<div class="wt-weak-chips">' + chipsHtml + '</div>' +
       habitsHtml +
@@ -11579,6 +11669,8 @@
 
     const sumEl = document.getElementById("wtPickedSummary");
     const poolEl = document.getElementById("wtPoolInfoBadge");
+    const sideCntEl = document.getElementById("wtWeakSideCountInp");
+    if (sideCntEl) sideCntEl.value = String(Math.max(1, Math.min(20, Number(wtState.weakDrillTarget.targetCount) || res.picked.length || 6)));
     if (poolEl) poolEl.textContent = "약점 보강 후보 " + res.pool.length + "문항 중 유형 균형 자동 선별";
     if (sumEl) sumEl.textContent = "(" + res.picked.length + "문항 · 테스트 100점)";
 
@@ -11603,9 +11695,21 @@
 
   function wtAutoUpdateWeakDrillOpt_(field, val) {
     if (!wtState.weakDrillTarget) return;
-    if (field === "count") wtState.weakDrillTarget.targetCount = Math.max(2, Math.min(12, Number(val) || 6));
+    if (field === "count") {
+      const nextCnt = Math.max(1, Math.min(20, Math.round(Number(val) || 6)));
+      wtState.weakDrillTarget.targetCount = nextCnt;
+      const sideCntEl = document.getElementById("wtWeakSideCountInp");
+      if (sideCntEl) sideCntEl.value = String(nextCnt);
+    }
     if (field === "diff") wtState.weakDrillTarget.targetDiff = String(val || "step_basic");
     wtAutoApplyWeaknessDrill_(wtState.weakDrillTarget, { keepOffset: true, silentScroll: true, silentToast: true });
+  }
+
+  function wtAutoStepWeakDrillCount_(delta) {
+    if (!wtState.weakDrillTarget) return;
+    const cur = Number(wtState.weakDrillTarget.targetCount) || (wtState.picked ? wtState.picked.length : 6) || 6;
+    const next = Math.max(1, Math.min(20, cur + Number(delta || 0)));
+    wtAutoUpdateWeakDrillOpt_("count", next);
   }
 
   function wtAutoShuffleWeakDrill_() {
@@ -11906,6 +12010,7 @@
   window.wtAutoOpenFromSelection_ = wtAutoOpenFromSelection_;
   window.wtAutoApplyWeaknessDrill_ = wtAutoApplyWeaknessDrill_;
   window.wtAutoUpdateWeakDrillOpt_ = wtAutoUpdateWeakDrillOpt_;
+  window.wtAutoStepWeakDrillCount_ = wtAutoStepWeakDrillCount_;
   window.wtAutoShuffleWeakDrill_ = wtAutoShuffleWeakDrill_;
   window.wtAutoClearWeakDrill_ = wtAutoClearWeakDrill_;
   window.wtAutoBuildInstantRemedialSheet_ = wtAutoBuildInstantRemedialSheet_;

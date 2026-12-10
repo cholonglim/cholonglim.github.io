@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210145039"></script>
+    <script src="/sci-edge-shim.js?v=20261210145718"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210145039">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210145718">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3662,7 +3662,12 @@
           weakStripHtml +
           (rec.teacherFullNote ? ('<div class="sag-res-note">' + sagEsc_(rec.teacherFullNote) + '</div>') : '') +
           '<div class="sag-res-actions">' +
-            (weakTypesPreview.length ? ('<button type="button" class="sag-mini-btn" style="background:#0057c2;color:#ffffff;border-color:#0057c2;" onclick="sagLaunchWeaknessDrill_(' + idx + ')" title="이 학생의 약점 유형으로 문제은행에서 보강 시험지를 바로 뽑습니다">약점 보강 문제 뽑기</button>') : '') +
+            (weakTypesPreview.length ? (
+              '<select id="sagWeakCnt_' + idx + '" aria-label="보강 문항 수" style="height:26px;border:1px solid #bfdbfe;border-radius:7px;padding:0 6px;font-size:11.5px;font-weight:600;color:#1e3a8a;background:#eff6ff;font-family:inherit;">' +
+                [3, 4, 5, 6, 8, 10, 12].map(function(n) { return '<option value="' + n + '"' + (n === 6 ? ' selected' : '') + '>' + n + '문항</option>'; }).join("") +
+              '</select>' +
+              '<button type="button" class="sag-mini-btn" style="background:#0057c2;color:#ffffff;border-color:#0057c2;" onclick="sagLaunchWeaknessDrill_(' + idx + ')" title="이 학생의 약점 유형으로 문제은행에서 보강 시험지를 바로 뽑습니다">약점 보강 문제 뽑기</button>'
+            ) : '') +
             '<button type="button" class="sag-mini-btn dark" onclick="sagOpenWrongNoteForIdx_(' + idx + ')" title="이 학생의 감점·오답 문항으로 학생용 물리 오답 클리닉 노트를 생성합니다">학생용 오답노트</button>' +
             (thumbSrc ? ('<button type="button" class="sag-mini-btn" onclick="sagOpenLightbox_(' + idx + ')">벡터 고배율 확대</button>') : '') +
             '<a class="sag-mini-btn" href="' + sagEsc_(teacherUrl) + '" target="_blank" rel="noopener" title="현재 채점을 유지한 채 새 탭에서 학생 성적표와 빨간펜 첨삭지를 엽니다">선생님 성적표 (새 탭) ↗</a>' +
@@ -3693,7 +3698,9 @@
       }
     });
     if (!weakTypes.length) { alert("이 시험에서 감점된 약점 유형이 없습니다."); return; }
-    const handoff = {
+      const cntEl = document.getElementById("sagWeakCnt_" + idx);
+      const pickedCnt = Math.max(1, Math.min(20, Number((cntEl && cntEl.value) || Math.max(4, Math.min(8, weakTypes.length * 2)))));
+      const handoff = {
       ts: Date.now(),
       studentName: rec.name || "",
       studentErp: rec.erp || "",
@@ -3702,7 +3709,7 @@
       weakTypes: weakTypes.map(function(t) { return { typeName: t, major: weakMajors[0] || "", pct: 0 }; }),
       weakMajors: weakMajors,
       errorHabits: Object.keys(errCounts).map(function(k) { return { label: k, count: errCounts[k] }; }),
-      targetCount: Math.max(4, Math.min(8, weakTypes.length * 2)),
+      targetCount: pickedCnt,
       targetDiff: "step_basic"
     };
     try { localStorage.setItem("sci_weakness_drill_handoff_v1", JSON.stringify(handoff)); } catch (_) {}
