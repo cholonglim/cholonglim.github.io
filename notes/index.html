@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210061428"></script>
+    <script src="/sci-edge-shim.js?v=20261210063129"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -191,18 +191,60 @@
         .ln-rail { position: static; max-height: none; }
       }
       .ln-seg {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px;
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px;
         border-radius: 12px; background: var(--ln-bg); border: 1px solid var(--ln-border);
       }
       .ln-seg button {
-        height: 36px; border: none; border-radius: 9px; background: transparent;
-        color: var(--ln-muted); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-        transition: all 0.15s ease;
+        height: 36px; border: none; border-radius: 9px; background: transparent; padding: 0 6px;
+        color: var(--ln-muted); font-family: inherit; font-size: 12.4px; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        transition: all 0.15s ease; white-space: nowrap;
       }
       .ln-seg button.active {
         background: #ffffff; color: var(--ln-ink); box-shadow: 0 2px 6px rgba(17, 19, 24, 0.08);
       }
+      .ln-video-panel {
+        display: flex; flex-direction: column; gap: 11px;
+        padding: 13px; border-radius: 15px; background: var(--ln-subtle); border: 1px solid var(--ln-border);
+      }
+      .ln-video-pick-row { display: flex; gap: 6px; align-items: center; }
+      .ln-video-pick-row select { flex: 1; min-width: 0; }
+      .ln-video-preview {
+        display: none; flex-direction: column; gap: 8px;
+        padding: 11px 12px; border-radius: 13px; background: #ffffff;
+        border: 1px solid rgba(0, 87, 194, 0.24);
+      }
+      .ln-video-preview.show { display: flex; }
+      .ln-video-card { display: flex; gap: 10px; align-items: center; }
+      .ln-video-thumb {
+        width: 76px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+        background: #e2e8f0; border: 1px solid var(--ln-border);
+      }
+      .ln-video-meta { min-width: 0; flex: 1; }
+      .ln-video-ttl {
+        font-size: 13px; font-weight: 800; color: var(--ln-ink); line-height: 1.35;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .ln-video-sub { font-size: 12px; color: var(--ln-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .ln-tr-badge {
+        display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+        font-size: 12px; font-weight: 700;
+      }
+      .ln-tr-badge.ok { background: var(--ln-emerald-soft); color: var(--ln-emerald); }
+      .ln-tr-badge.direct { background: var(--ln-blue-soft); color: var(--ln-blue); }
+      .ln-video-tr-details summary {
+        font-size: 12.2px; font-weight: 700; color: var(--ln-blue); cursor: pointer; user-select: none;
+      }
+      .ln-video-tr-details textarea {
+        margin-top: 7px; width: 100%; min-height: 88px; border-radius: 9px;
+        border: 1px solid var(--ln-border-strong); padding: 8px 10px;
+        font-family: inherit; font-size: 12.2px; line-height: 1.55; color: var(--ln-ink-2); background: var(--ln-subtle);
+      }
+      .ln-chk-row {
+        display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700;
+        color: var(--ln-ink-2); cursor: pointer; user-select: none;
+      }
+      .ln-chk-row input { width: 16px; height: 16px; accent-color: var(--ln-blue); cursor: pointer; }
       .ln-cnt-pill {
         display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
         padding: 0 6px; border-radius: 999px; background: var(--ln-blue-soft); color: var(--ln-blue);
@@ -448,7 +490,33 @@
         box-shadow: 0 2px 10px rgba(17, 19, 24, 0.03);
         break-inside: avoid; page-break-inside: avoid;
       }
-      .sn-concept-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .sn-concept-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+      .sn-concept-hd-l { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .sn-time-link {
+        display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px;
+        border-radius: 999px; text-decoration: none;
+        font-family: 'Pretendard Variable', sans-serif; font-size: 12px; font-weight: 700;
+        background: #eef4fc; color: #004ea8; border: 1px solid rgba(0, 87, 194, 0.22);
+        transition: all 0.14s ease; font-variant-numeric: tabular-nums;
+      }
+      .sn-time-link:hover { background: #0057c2; color: #ffffff; border-color: #0057c2; }
+      .sn-video-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 12px 16px; border-radius: 14px; margin-bottom: 20px;
+        background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(17, 19, 24, 0.11);
+      }
+      .sn-video-bar-lbl {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-family: 'Pretendard Variable', sans-serif; font-size: 12.8px; font-weight: 800; color: #111318;
+      }
+      .sn-video-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+      .sn-video-chip {
+        display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+        border-radius: 999px; text-decoration: none;
+        font-family: 'Pretendard Variable', sans-serif; font-size: 12.5px; font-weight: 700;
+        background: #111318; color: #ffffff; transition: opacity 0.14s ease;
+      }
+      .sn-video-chip:hover { opacity: 0.88; }
       .sn-num-badge {
         font-family: 'Pretendard Variable', sans-serif;
         font-size: 12px; font-weight: 800; color: #004ea8;
@@ -652,7 +720,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210061428">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210063129">
   </head>
   <body>
     <div id="loadingHud">
@@ -690,12 +758,12 @@
         <div class="header-top-row">
           <div class="header-brand-wrap">
             <h1 class="page-h1">강의노트 · 교안 스튜디오</h1>
-            <div class="page-sub">PDF·한글(.hwpx)·이미지 교안을 올리면 교사용 상세 강의노트와 학생용 요약노트(고양체)를 별개로 완성합니다.</div>
+            <div class="page-sub">교안 파일(PDF·한글·이미지)이나 수업 동영상 링크로 교사용 판서 교안과 학생용 고양체 손필기 노트를 별개로 정리합니다.</div>
           </div>
           <div class="header-actions">
             <button type="button" class="ln-bridge-pill" id="lnBridgePill" onclick="lnPingBridge_(true)">
               <span class="ln-bridge-dot"></span>
-              <span id="lnBridgeTxt">AI 브릿지 확인 중</span>
+              <span id="lnBridgeTxt">브릿지 확인 중</span>
             </button>
             <button type="button" class="ln-btn soft" onclick="lnLoadSampleNote_()">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
@@ -712,8 +780,12 @@
         <aside class="ln-rail no-print">
           <div class="ln-seg" role="tablist">
             <button type="button" id="lnRailTabCreate" class="active" onclick="lnSwitchRailTab_('create')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              교안 올리기
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              교안 파일
+            </button>
+            <button type="button" id="lnRailTabVideo" onclick="lnSwitchRailTab_('video')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+              동영상 링크
             </button>
             <button type="button" id="lnRailTabList" onclick="lnSwitchRailTab_('list')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
@@ -721,26 +793,69 @@
             </button>
           </div>
 
-          <!-- 레일 1: 교안 올리기 · 듀얼 생성 -->
+          <!-- 레일 1 & 2 공통 래퍼 (교안 파일 / 동영상 링크) -->
           <div id="lnRailCreatePane" style="display:flex; flex-direction:column; gap:13px;">
-            <div class="ln-dropzone" id="lnDropzone"
-                 onclick="document.getElementById('lnFileInput').click()"
-                 ondragover="event.preventDefault(); this.classList.add('dragover');"
-                 ondragleave="this.classList.remove('dragover');"
-                 ondrop="lnOnDropFiles_(event)">
-              <div class="ln-drop-ico">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <!-- 모드 A: 교안 파일 업로드 -->
+            <div id="lnSourceDocWrap" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="ln-dropzone" id="lnDropzone"
+                   onclick="document.getElementById('lnFileInput').click()"
+                   ondragover="event.preventDefault(); this.classList.add('dragover');"
+                   ondragleave="this.classList.remove('dragover');"
+                   ondrop="lnOnDropFiles_(event)">
+                <div class="ln-drop-ico">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <div class="ln-drop-ttl">교안 PDF · 한글(.hwpx) · 이미지 올리기</div>
+                <div class="ln-drop-sub">수업 교안을 끌어다 놓거나 클릭하세요.<br>그림·수식까지 읽어 교사용·학생용을 각각 정리합니다.</div>
+                <input type="file" id="lnFileInput" multiple accept=".pdf,.hwpx,.png,.jpg,.jpeg,.webp,.txt" style="display:none;" onchange="lnOnFileSelect_(event)" />
               </div>
-              <div class="ln-drop-ttl">교안 PDF · 한글(.hwpx) · 이미지 올리기</div>
-              <div class="ln-drop-sub">수업 교안을 끌어다 놓거나 클릭하세요.<br>그림·수식까지 읽어 교사용·학생용을 각각 정리합니다.</div>
-              <input type="file" id="lnFileInput" multiple accept=".pdf,.hwpx,.png,.jpg,.jpeg,.webp,.txt" style="display:none;" onchange="lnOnFileSelect_(event)" />
+
+              <div class="ln-staged-box" id="lnStagedBox"></div>
+
+              <div class="ln-field">
+                <label for="lnRawTextTa">또는 교안 텍스트 · 수업 메모 직접 붙여넣기</label>
+                <textarea id="lnRawTextTa" placeholder="파일 없이도 수업 주제나 핵심 판서 내용을 적어 두면 교사용/학생용 강의노트로 깔끔하게 정리합니다."></textarea>
+              </div>
             </div>
 
-            <div class="ln-staged-box" id="lnStagedBox"></div>
+            <!-- 모드 B: 수업 동영상 링크 요약 -->
+            <div id="lnSourceVideoWrap" style="display:none; flex-direction:column; gap:11px;">
+              <div class="ln-video-panel">
+                <div class="ln-field">
+                  <label for="lnRecordedVidSel">출석부에 등록한 수업 영상 바로 불러오기</label>
+                  <div class="ln-video-pick-row">
+                    <select id="lnRecordedVidSel" onchange="lnApplyRecordedVideo_(this.value)">
+                      <option value="">등록된 수업 영상 불러오는 중...</option>
+                    </select>
+                    <button type="button" class="ln-btn sm" onclick="lnLoadRecordedVideos_(true)" title="출석부 영상 목록 새로고침">갱신</button>
+                  </div>
+                </div>
 
-            <div class="ln-field">
-              <label for="lnRawTextTa">또는 교안 텍스트 · 수업 메모 직접 붙여넣기</label>
-              <textarea id="lnRawTextTa" placeholder="파일 없이도 수업 주제나 핵심 판서 내용을 적어 두면 교사용/학생용 강의노트로 자동 구성합니다."></textarea>
+                <div class="ln-field">
+                  <label for="lnVideoUrlTa">또는 동영상 링크 직접 붙여넣기 (YouTube · Google Drive)</label>
+                  <textarea id="lnVideoUrlTa" rows="2" placeholder="https://youtu.be/... (1부·2부 여러 줄 입력 가능)" style="min-height:58px;"></textarea>
+                </div>
+
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="ln-btn sm soft" id="lnFetchVidBtn" style="flex:1;" onclick="lnFetchVideoInfo_()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    영상 내용 · 자막 미리 확인
+                  </button>
+                  <button type="button" class="ln-btn sm" onclick="lnLoadSampleVideoNote_()" title="동영상 요약 학생용 노트 예시를 바로 확인합니다">영상 노트 예시</button>
+                </div>
+
+                <div class="ln-video-preview" id="lnVideoPreviewBox"></div>
+
+                <div class="ln-field">
+                  <label for="lnVideoNoteTa">추가 강조 메모 · 판서 공식 (선택)</label>
+                  <textarea id="lnVideoNoteTa" rows="2" placeholder="예: 시험에 단위 빠지면 감점, 돌림힘 축 잡는 법 꼭 넣기" style="min-height:54px;"></textarea>
+                </div>
+
+                <label class="ln-chk-row">
+                  <input type="checkbox" id="lnIncludeVidLinkChk" checked />
+                  <span>학생용 노트에 복습 영상 · 구간 링크(04:15) 함께 넣기</span>
+                </label>
+              </div>
             </div>
 
             <div class="ln-form-grid">
@@ -772,40 +887,59 @@
                 <input type="text" id="lnRoundInp" value="2주차" placeholder="예: 2주차" />
               </div>
               <div class="ln-field full">
-                <label for="lnUnitInp">단원명 · 강의 제목 (비우면 AI 자동 추출)</label>
+                <label for="lnUnitInp">단원명 · 강의 제목 (비워두면 자동 정리)</label>
                 <input type="text" id="lnUnitInp" placeholder="예: 힘의 합성과 평형" />
               </div>
               <div class="ln-field full">
-                <label for="lnDensitySel">학생용 요약 정리 방식</label>
+                <label for="lnDensitySel">학생용 요약 분량</label>
                 <select id="lnDensitySel">
-                  <option value="ultra_concise" selected>초간단 핵심 요약 (1장 압축 · 개념 3~4개 · 권장)</option>
+                  <option value="ultra_concise" selected>초간단 핵심 요약 (A4 1장 · 개념 3~4개 · 권장)</option>
                   <option value="standard">표준 개념 정리 (1~2장 · 도식·공식·비유 충실)</option>
-                  <option value="blank_drill">빈칸 복습 강화형 (요약 + 핵심 체크 5문항)</option>
+                  <option value="blank_drill">복습 체크 강화형 (요약 + 30초 퀴즈 5문항)</option>
+                </select>
+              </div>
+              <div class="ln-field full">
+                <label for="lnToneSel">학생용 말투 · 문체 (선생님 필기 느낌)</label>
+                <select id="lnToneSel">
+                  <option value="teacher_handnote" selected>선생님 손필기 어조 (담백한 구어체 · 가장 자연스러움)</option>
+                  <option value="friendly_mentor">친근한 복습 노트체 (~해요 · 생활 비유 중심)</option>
+                  <option value="textbook_clean">깔끔한 교재 정리체 (간결한 명사·핵심형)</option>
                 </select>
               </div>
             </div>
 
             <div class="ln-progress-box" id="lnProgressBox">
-              <div style="font-weight:800; margin-bottom:4px;" id="lnProgressTitle">AI 브릿지로 교안을 분석 중입니다...</div>
-              <div style="font-size:12.2px; color:var(--ln-muted);" id="lnProgressSub">교사용 판서 교안과 학생용 요약노트를 각각 생성하고 있습니다.</div>
+              <div style="font-weight:800; margin-bottom:4px;" id="lnProgressTitle">수업 내용을 정리하고 있습니다...</div>
+              <div style="font-size:12.2px; color:var(--ln-muted);" id="lnProgressSub">선생님 손필기 어조의 학생용 요약노트를 구성 중입니다.</div>
             </div>
 
             <div class="ln-manual-box" id="lnManualBox">
-              <div style="font-weight:800; color:#78350f;">AI 브릿지 오프라인 — 수동 생성 모드</div>
-              <div>프롬프트가 복사되었습니다. Gemini에 붙여넣고 출력된 JSON을 아래에 입력해 주세요.</div>
-              <textarea id="lnManualJsonTa" rows="4" placeholder="Gemini가 출력한 JSON 붙여넣기..." style="width:100%; border-radius:9px; border:1px solid #d97706; padding:8px; font-family:inherit; font-size:12.5px;"></textarea>
+              <div style="font-weight:800; color:#78350f;">연동 브릿지 대기 — 수동 붙여넣기 모드</div>
+              <div>정리 프롬프트가 복사되었습니다. Gemini에 붙여넣고 받은 JSON을 아래에 입력해 주세요.</div>
+              <textarea id="lnManualJsonTa" rows="4" placeholder="출력된 JSON 붙여넣기..." style="width:100%; border-radius:9px; border:1px solid #d97706; padding:8px; font-family:inherit; font-size:12.5px;"></textarea>
               <div style="display:flex; gap:6px;">
                 <button type="button" class="ln-btn sm soft" onclick="lnCopyManualPrompt_()">프롬프트 다시 복사</button>
-                <button type="button" class="ln-btn sm primary" onclick="lnApplyManualJson_()">JSON 적용</button>
+                <button type="button" class="ln-btn sm primary" onclick="lnApplyManualJson_()">노트 반영</button>
               </div>
             </div>
 
-            <div style="display:flex; gap:8px;">
+            <div id="lnDocActionsRow" style="display:flex; gap:8px;">
               <button type="button" class="ln-btn primary" id="lnGenBtn" style="flex:1; height:42px;" onclick="lnRunDualGenerate_()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                교사용 · 학생용 별개 노트 생성
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                교사용 · 학생용 노트 정리
               </button>
               <button type="button" class="ln-btn" style="height:42px;" onclick="lnResetUpload_()">초기화</button>
+            </div>
+
+            <div id="lnVideoActionsRow" style="display:none; flex-direction:column; gap:7px;">
+              <button type="button" class="ln-btn primary" id="lnVidStudentBtn" style="width:100%; height:42px;" onclick="lnRunVideoGenerate_(true)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                영상으로 학생용 노트 만들기
+              </button>
+              <div style="display:flex; gap:7px;">
+                <button type="button" class="ln-btn sm" id="lnVidBothBtn" style="flex:1;" onclick="lnRunVideoGenerate_(false)">교사용 + 학생용 함께</button>
+                <button type="button" class="ln-btn sm" onclick="lnResetVideo_()">초기화</button>
+              </div>
             </div>
           </div>
 
@@ -2392,16 +2526,20 @@
         let teacherNameSession = "선생님";
 
         const lnState = {
+          railTab: "create", // create | video | list
           viewMode: "student", // student | teacher | split
           fontPreset: "goyang", // goyang | goyang-ilsan | gaegu | pretendard
           themePreset: "cream", // cream | editorial | sage
           staged: null, // { fileNames, text, images: [{name, mimeType, dataUrl}], figures: [dataUrl] }
+          recordedVideos: [],
+          videoBundle: null, // { videos, combinedTranscript, totalTranscriptChars, hasTranscript, rawUrlsKey }
           savedNotes: [],
           classes: [],
-          current: null, // { noteId, year, quarter, targetClass, round, unit, title, subtitle, published, fontPreset, themePreset, sourceFileName, teacherNote, studentNote }
+          current: null, // { noteId, year, quarter, targetClass, round, unit, title, subtitle, published, fontPreset, themePreset, sourceFileName, sourceType, teacherNote, studentNote }
           bridgeConnected: false,
           busy: false,
-          manualPrompt: ""
+          manualPrompt: "",
+          lastGenSourceType: "doc"
         };
 
         function esc_(s) {
@@ -2520,6 +2658,7 @@
           if (!lnState.current) lnLoadSampleNote_(true);
           lnPingBridge_(false);
           lnRefreshList_(false);
+          lnLoadRecordedVideos_(false);
         }
 
         // ===== Gemini Chrome Extension Bridge =====
@@ -2534,7 +2673,7 @@
           const txt = document.getElementById("lnBridgeTxt");
           if (!pill || !txt) return;
           pill.classList.toggle("online", lnState.bridgeConnected);
-          txt.textContent = lnState.bridgeConnected ? "AI 브릿지 연결됨" : "AI 브릿지 대기 (수동 가능)";
+          txt.textContent = lnState.bridgeConnected ? "브릿지 연결됨" : "브릿지 대기 (수동 가능)";
         }
 
         window.lnPingBridge_ = function (showMsg) {
@@ -2745,27 +2884,263 @@
           renderStagedBox_();
         };
 
+        // ===== Recorded Video Picker & Transcript Extractor =====
+        window.lnLoadRecordedVideos_ = function (showMsg) {
+          if (!teacherPwSession) return;
+          const sel = document.getElementById("lnRecordedVidSel");
+          if (sel && showMsg) sel.innerHTML = '<option value="">불러오는 중...</option>';
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (!res || !res.success) return;
+              lnState.recordedVideos = Array.isArray(res.videos) ? res.videos : [];
+              renderRecordedVideosSelect_();
+              if (showMsg) showToast_("출석부 등록 영상 " + lnState.recordedVideos.length + "건을 불러왔습니다.");
+            })
+            .withFailureHandler(function () {
+              if (sel) sel.innerHTML = '<option value="">등록 영상이 없거나 불러오지 못했습니다</option>';
+            })
+            .listScienceRecordedVideos(teacherPwSession);
+        };
+
+        function renderRecordedVideosSelect_() {
+          const sel = document.getElementById("lnRecordedVidSel");
+          if (!sel) return;
+          if (!lnState.recordedVideos.length) {
+            sel.innerHTML = '<option value="">출석부에 등록된 수업 영상이 없습니다 (아래에 직접 입력)</option>';
+            return;
+          }
+          let html = '<option value="">-- 출석부 등록 영상 선택 (' + lnState.recordedVideos.length + '건) --</option>';
+          lnState.recordedVideos.forEach(function (v, idx) {
+            const label = [v.date, v.className, v.topic || ("영상 " + (v.videoUrls || []).length + "개")].filter(Boolean).join(" · ");
+            html += '<option value="' + idx + '">' + esc_(label.slice(0, 62)) + '</option>';
+          });
+          sel.innerHTML = html;
+        }
+
+        window.lnApplyRecordedVideo_ = function (idxStr) {
+          if (idxStr === "" || idxStr == null) return;
+          const v = lnState.recordedVideos[Number(idxStr)];
+          if (!v) return;
+          const ta = document.getElementById("lnVideoUrlTa");
+          if (ta) ta.value = (v.videoUrls || []).join("\n");
+          const unitInp = document.getElementById("lnUnitInp");
+          if (unitInp && v.topic) unitInp.value = v.topic;
+          const clsSel = document.getElementById("lnClassSel");
+          if (clsSel && v.className) {
+            const matchOpt = Array.from(clsSel.options).find(function (o) {
+              return o.value === v.className || v.className.indexOf(o.value) >= 0;
+            });
+            if (matchOpt) clsSel.value = matchOpt.value;
+          }
+          lnState.videoBundle = null;
+          renderVideoPreviewBox_();
+          showToast_("[" + (v.topic || v.className || v.date) + "] 영상 링크를 불러왔습니다.");
+        };
+
+        window.lnResetVideo_ = function () {
+          lnState.videoBundle = null;
+          const ta = document.getElementById("lnVideoUrlTa");
+          const noteTa = document.getElementById("lnVideoNoteTa");
+          const sel = document.getElementById("lnRecordedVidSel");
+          if (ta) ta.value = "";
+          if (noteTa) noteTa.value = "";
+          if (sel) sel.value = "";
+          renderVideoPreviewBox_();
+        };
+
+        function renderVideoPreviewBox_() {
+          const box = document.getElementById("lnVideoPreviewBox");
+          if (!box) return;
+          const vb = lnState.videoBundle;
+          if (!vb || !Array.isArray(vb.videos) || !vb.videos.length) {
+            box.classList.remove("show");
+            box.innerHTML = "";
+            return;
+          }
+          box.classList.add("show");
+          const cards = vb.videos.map(function (v) {
+            const thumb = v.thumbnailUrl
+              ? '<img class="ln-video-thumb" src="' + esc_(v.thumbnailUrl) + '" alt="" />'
+              : '<div class="ln-video-thumb" style="display:flex;align-items:center;justify-content:center;color:#4b5262;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg></div>';
+            const badge = v.transcriptChars > 40
+              ? '<span class="ln-tr-badge ok">자막 ' + v.transcriptChars.toLocaleString() + '자 추출</span>'
+              : '<span class="ln-tr-badge direct">링크 직접 시청 분석</span>';
+            return '<div class="ln-video-card">' + thumb +
+              '<div class="ln-video-meta">' +
+                '<div class="ln-video-ttl">' + esc_(v.title || "수업 동영상") + '</div>' +
+                '<div class="ln-video-sub">' +
+                  (v.durationLabel ? ('<span>' + esc_(v.durationLabel) + '</span>') : "") +
+                  badge +
+                '</div>' +
+              '</div></div>';
+          }).join("");
+          const trDetails = '<details class="ln-video-tr-details"' + (vb.hasTranscript ? '' : ' open') + '>' +
+            '<summary>' + (vb.hasTranscript ? ('추출된 수업 대본 확인 · 수정 (' + vb.totalTranscriptChars.toLocaleString() + '자)') : '자막이 없는 영상입니다 (대본·요약 메모 직접 보충 가능)') + '</summary>' +
+            '<textarea id="lnVideoTranscriptTa" placeholder="자막이 없는 비공개 영상이라면 핵심 설명이나 타임스탬프 메모를 여기에 보충해도 좋습니다.">' + esc_(vb.combinedTranscript || "") + '</textarea>' +
+          '</details>';
+          box.innerHTML = cards + trDetails;
+        }
+
+        function fetchVideoBundlePromise_(rawUrls) {
+          return new Promise(function (resolve, reject) {
+            google.script.run
+              .withSuccessHandler(function (res) {
+                if (!res || !res.success) {
+                  if (res && res.authError) doTeacherLogout();
+                  reject(new Error((res && res.msg) || "영상 정보를 불러오지 못했습니다."));
+                  return;
+                }
+                res.rawUrlsKey = rawUrls.trim();
+                resolve(res);
+              })
+              .withFailureHandler(function (err) {
+                reject(new Error((err && err.message) || "영상 서버 통신 오류"));
+              })
+              .fetchScienceVideoTranscript(teacherPwSession, rawUrls);
+          });
+        }
+
+        window.lnFetchVideoInfo_ = async function () {
+          const rawUrls = (document.getElementById("lnVideoUrlTa") && document.getElementById("lnVideoUrlTa").value || "").trim();
+          if (!rawUrls) { alert("먼저 동영상 링크(https://youtu.be/... 등)를 붙여넣어 주세요."); return; }
+          const btn = document.getElementById("lnFetchVidBtn");
+          if (btn) btn.disabled = true;
+          showHud_("영상 정보와 자막 대본을 불러오는 중입니다...");
+          try {
+            const bundle = await fetchVideoBundlePromise_(rawUrls);
+            lnState.videoBundle = bundle;
+            renderVideoPreviewBox_();
+            const unitInp = document.getElementById("lnUnitInp");
+            if (unitInp && !unitInp.value.trim() && bundle.videos && bundle.videos[0] && bundle.videos[0].title) {
+              unitInp.value = bundle.videos[0].title.replace(/\s*[\[\(].*?[\]\)]\s*/g, " ").trim().slice(0, 48);
+            }
+            showToast_(bundle.msg || "영상 정보를 불러왔습니다.");
+          } catch (err) {
+            alert(err.message);
+          } finally {
+            hideHud_();
+            if (btn) btn.disabled = false;
+          }
+        };
+
+        // ===== Anti-AI Handnote Tone & Post-Processor =====
+        function parseTimecodeToSec_(tc) {
+          const m = String(tc || "").trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+          if (!m) return -1;
+          if (m[3] != null) return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+          return Number(m[1]) * 60 + Number(m[2]);
+        }
+
+        function buildVideoJumpUrl_(url, sec) {
+          const base = String(url || "").trim();
+          if (!base || sec == null || sec < 0) return base;
+          if (/youtu\.be\/|youtube\.com\//i.test(base)) {
+            const clean = base.replace(/[?&]t=\d+s?/gi, "");
+            return clean + (clean.indexOf("?") >= 0 ? "&" : "?") + "t=" + Math.floor(sec) + "s";
+          }
+          return base;
+        }
+
+        function stripAiClichés_(text) {
+          if (!text) return "";
+          return String(text)
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+            .replace(/^\s*(결론적으로|요약하자면|핵심적으로|정리하자면|이\s*영상에서는|영상에서는|강의에서는|본\s*수업에서는|이\s*강의에서는)\s*,?\s*/g, "")
+            .replace(/(강사|선생님|발표자)가\s*(설명하듯|강조하듯|말하듯|설명한\s*것처럼|언급한)\s*/g, "")
+            .replace(/되어집니다/g, "됩니다")
+            .replace(/되어진다/g, "된다")
+            .replace(/되어져/g, "되어")
+            .replace(/매우\s+중요합니다/g, "꼭 챙겨야 해요")
+            .replace(/\s{2,}/g, " ")
+            .trim();
+        }
+
+        function humanizeStudentNote_(sn, sourceVideos) {
+          const src = (sn && typeof sn === "object") ? sn : {};
+          const concepts = (Array.isArray(src.concepts) ? src.concepts : []).map(function (c) {
+            const tc = String((c && c.timecode) || "").trim().replace(/^[\[\(]|[\]\)]$/g, "");
+            const sec = parseTimecodeToSec_(tc);
+            return {
+              title: stripAiClichés_(c && c.title),
+              desc: stripAiClichés_(c && c.desc),
+              analogy: stripAiClichés_(c && c.analogy),
+              timecode: sec >= 0 ? tc : "",
+              timeSec: sec >= 0 ? sec : null,
+              svg: (c && typeof c.svg === "string") ? c.svg : "",
+              img: (c && typeof c.img === "string") ? c.img : ""
+            };
+          }).filter(function (c) { return c.title || c.desc; });
+
+          const formulas = (Array.isArray(src.formulas) ? src.formulas : []).map(function (f) {
+            return {
+              name: stripAiClichés_(f && f.name),
+              eq: String((f && f.eq) || "").trim(),
+              desc: stripAiClichés_(f && f.desc)
+            };
+          }).filter(function (f) { return f.name || f.eq; });
+
+          const cautions = (Array.isArray(src.cautions) ? src.cautions : []).map(stripAiClichés_).filter(Boolean);
+          const checkQuiz = (Array.isArray(src.checkQuiz) ? src.checkQuiz : []).map(function (qz) {
+            return {
+              q: stripAiClichés_(qz && qz.q),
+              a: stripAiClichés_(qz && qz.a)
+            };
+          }).filter(function (qz) { return qz.q; });
+
+          const out = {
+            bigIdea: stripAiClichés_(src.bigIdea),
+            concepts: concepts,
+            formulas: formulas,
+            cautions: cautions,
+            checkQuiz: checkQuiz
+          };
+          if (Array.isArray(sourceVideos) && sourceVideos.length) {
+            out.sourceVideos = sourceVideos;
+          } else if (Array.isArray(src.sourceVideos) && src.sourceVideos.length) {
+            out.sourceVideos = src.sourceVideos;
+          }
+          return out;
+        }
+
+        function buildAntiAiToneRules_(tone) {
+          const toneGuide = tone === "textbook_clean"
+            ? "말투: 군더더기 없는 깔끔한 정리 노트체(간결한 명사형·'~이다' 혼용). 교과서처럼 또렷하되 딱딱한 번역투는 금지."
+            : (tone === "friendly_mentor"
+              ? "말투: 다정하게 복습을 도와주는 물리 선생님 구어체('~해요 / ~예요 / ~보면 돼요'). 생활 속 비유를 자연스럽게 녹여 쓰세요."
+              : "말투: 임초롱 선생님이 수업 끝나고 칠판 옆에 직접 손글씨로 적어 준 듯한 담백한 필기 어조('~해요', '~기억하기!', '~라고 보면 돼요'를 리듬감 있게 섞기).");
+          return [
+            "## [최우선] AI 느낌 완전 제거 — 실제 선생님 손필기 작성 수칙",
+            "- " + toneGuide,
+            "- **절대 금지 표현 (AI 티 나는 상투어 전면 차단)**: '알아보겠습니다', '살펴보겠습니다', '결론적으로', '요약하자면', '핵심적으로', '체계적으로', '효과적으로', '심도 있게', '다양한 측면에서', '매우 중요합니다', '이를 통해 ~할 수 있습니다', '~되어집니다', '이 영상에서는', '강의에서는', '선생님이 설명하듯'.",
+            "- **제3자 관찰자 말투 금지**: '영상에서 ~라고 설명합니다' 대신, 선생님이 학생에게 직접 말하듯 바로 개념을 설명하세요 (예: '줄이 두 가닥이면 힘도 반씩 나눠서 걸려요.').",
+            "- **문장 리듬 변화**: 모든 문장을 똑같은 길이와 종결어미('~합니다. ~합니다.')로 끝내지 말고, 짧은 핵심 문장(25~40자)과 메모형 한 줄을 자연스럽게 섞으세요.",
+            "- **수업 현장감 살리기**: 원문/자막에 등장한 실제 예시·숫자·주의사항을 억지로 바꾸지 말고 그대로 살려 '방금 수업에서 들은 내용'처럼 느껴지게 쓰세요.",
+            "- **이모지 절대 금지**: 본문·제목 어디에도 유니코드 이모티콘(😀🎯✨🔥📚 등)을 넣지 마세요."
+          ].join("\n");
+        }
+
         // ===== Dual AI Generation (Separate Teacher Note + Student Summary Note) =====
-        function buildDualNotePrompt_(rawText, unitHint, density) {
+        function buildDualNotePrompt_(rawText, unitHint, density, tone) {
           const densityRule = density === "ultra_concise"
-            ? "학생용 요약노트는 A4 1장에 딱 들어가도록 핵심 개념 3~4개만 군더더기 없이 초간단 요약하세요 (각 설명 2~3문장, 120자 이내)."
+            ? "학생용 요약노트는 A4 1장에 딱 들어가도록 핵심 개념 3~4개만 군더더기 없이 초간단 요약하세요 (각 설명 2~3문장, 115자 이내)."
             : (density === "blank_drill"
-              ? "학생용 요약노트는 핵심 개념 4개와 함께 30초 핵심 체크(빈칸/OX) 5문항을 알차게 구성하세요."
-              : "학생용 요약노트는 핵심 개념 4~5개와 공식 보드, 실수 방지 포인트, 30초 체크 3~4문항을 균형 있게 구성하세요.");
+              ? "학생용 요약노트는 핵심 개념 4개와 함께 30초 복습 퀴즈(빈칸/OX) 5문항을 알차게 구성하세요."
+              : "학생용 요약노트는 핵심 개념 4~5개와 공식 메모, 실수 주의 포인트, 30초 복습 퀴즈 3~4문항을 균형 있게 구성하세요.");
 
           return [
-            "당신은 CMS 물리 영재관 수석 강사이자 교육 타이포그래피·인지심리 전문 편집자입니다.",
-            "제공된 교안(텍스트 및 첨부 페이지 이미지)을 분석하여 아래 2가지 완전히 별개의 문서를 하나의 순수 JSON으로 작성하세요.",
+            "당신은 CMS 영재관 물리 담당 선생님(임초롱 선생님)입니다.",
+            "제공된 교안(텍스트 및 첨부 페이지 이미지)을 바탕으로 아래 2가지 완전히 별개의 문서를 하나의 순수 JSON으로 작성하세요.",
             "",
-            "## 핵심 원칙 (절대 준수)",
+            buildAntiAiToneRules_(tone),
+            "",
+            "## 구조 원칙",
             "1. **완전 분리**: `teacherNote`(교사용 강의노트)와 `studentNote`(학생용 요약노트)는 대상과 목적이 완전히 다릅니다.",
-            "   - `teacherNote`: 수업 목표, 시간 배분 타임라인(3~4단계), 칠판 판서 전개 시나리오, 학생들이 자주 하는 대표 오개념 & 반박 Q&A, 영재고/수능 심화 발문 포인트.",
-            "   - `studentNote`: 중고등 학생이 시험 전 3분 만에 한눈에 복습할 수 있는 친근하고 명쾌한 요약 정리. " + densityRule,
-            "2. **이모지 금지**: 본문·제목 어디에도 유니코드 이모티콘(😀🎯✨🔥📚 등)을 절대 넣지 마세요.",
-            "3. **키워드 형광펜 마크업**: 학생용 설명(`desc`)에서 가장 중요한 물리 핵심어 1~2개만 `==키워드==` 로 감싸세요 (예: ==알짜힘이 0==).",
-            "4. **수식 표기**: LaTeX 백슬래시 대신 읽기 쉬운 유니코드(×, ÷, √, ·, Δ, θ, F₁, F₂, m/s², N·m)를 사용하세요.",
-            "5. **간단 물리 도식 SVG (선택)**: 학생용 핵심 개념 중 도해가 도움이 되는 1~2개 개념에 한해 `svg` 필드에 깔끔한 무채색(검정 `#111318`·회색 `#4b5262`·포인트 `#0057c2`, `viewBox='0 0 320 140'`, 작은따옴표 속성, 한 줄 문자열) 도식을 넣어주세요. 불필요하면 빈 문자열 `\"\"`.",
-            unitHint ? ("6. 지정 단원/제목 참고: " + unitHint) : "",
+            "   - `teacherNote`: 수업 목표, 시간 배분 타임라인(3~4단계), 칠판 판서 전개 시나리오, 학생 단골 오개념 & 반박 Q&A, 영재고/수능 심화 발문 포인트.",
+            "   - `studentNote`: 중고등 학생이 시험 전 3분 만에 복습할 수 있는 담백하고 명쾌한 손필기 요약 정리. " + densityRule,
+            "2. **키워드 형광펜 마크업**: 학생용 설명(`desc`)에서 진짜 외워야 할 핵심어 1~2개만 `==키워드==` 로 감싸세요 (예: ==알짜힘이 0==).",
+            "3. **수식 표기**: LaTeX 백슬래시 대신 읽기 쉬운 유니코드(×, ÷, √, ·, Δ, θ, F₁, F₂, m/s², N·m)를 사용하세요.",
+            "4. **간단 물리 도식 SVG (선택)**: 도해가 도움이 되는 1~2개 개념에 한해 `svg` 필드에 깔끔한 무채색(검정 `#111318`·회색 `#4b5262`·포인트 `#0057c2`, `viewBox='0 0 320 140'`, 작은따옴표 속성, 한 줄 문자열) 도식을 넣으세요. 불필요하면 `\"\"`.",
+            unitHint ? ("5. 지정 단원/제목 참고: " + unitHint) : "",
             "",
             "## 교안 원문 텍스트",
             rawText ? rawText.slice(0, 14000) : "(첨부된 교안 이미지를 직접 판독하여 작성하세요)",
@@ -2774,24 +3149,24 @@
             "```json",
             "{",
             '  "title": "단원 대제목 (예: 힘의 합성과 평형)",',
-            '  "subtitle": "한 줄 단원 부제",',
-            '  "unit": "대단원명 (예: 역학 · 힘과 운동)",',
+            '  "subtitle": "한 줄 부제 (학생이 보고 바로 감 잡는 표현)",',
+            '  "unit": "대단원명 (예: 역학 · 힘과 평형)",',
             '  "studentNote": {',
-            '    "bigIdea": "오늘 수업에서 반드시 기억해야 할 단 하나의 핵심 문장 (55자 이내)",',
+            '    "bigIdea": "오늘 수업에서 딱 하나만 기억할 핵심 문장 (50자 이내)",',
             '    "concepts": [',
             '      {',
             '        "title": "핵심 개념 제목",',
-            '        "desc": "학생 눈높이 2~3문장 핵심 정리. 중요 키워드는 ==강조== 표시.",',
-            '        "analogy": "생활 속 직관적 비유 1문장",',
+            '        "desc": "선생님 손필기 어조 2~3문장 정리. 핵심어만 ==강조== 표시.",',
+            '        "analogy": "수업 중 예시 또는 생활 속 한 줄 비유",',
             '        "svg": ""',
             '      }',
             '    ],',
             '    "formulas": [',
-            '      { "name": "공식 이름", "eq": "F = m × a", "desc": "기호 뜻과 단위, 언제 쓰는지 1줄 설명" }',
+            '      { "name": "공식 이름", "eq": "F = m × a", "desc": "기호 뜻과 단위, 언제 쓰는지 1줄 메모" }',
             '    ],',
-            '    "cautions": ["여기서 많이 틀려요 포인트 1", "여기서 많이 틀려요 포인트 2"],',
+            '    "cautions": ["여기서 자주 실수하는 포인트 1", "여기서 자주 실수하는 포인트 2"],',
             '    "checkQuiz": [',
-            '      { "q": "빈칸 [     ] 또는 O/X 확인 질문", "a": "정답과 1줄 이유" }',
+            '      { "q": "빈칸 [     ] 또는 O/X 확인 질문", "a": "정답과 짧은 이유" }',
             '    ]',
             '  },',
             '  "teacherNote": {',
@@ -2813,6 +3188,75 @@
           ].filter(Boolean).join("\n");
         }
 
+        function buildVideoNotePrompt_(videoBundle, transcriptText, extraMemo, unitHint, density, tone, studentOnly) {
+          const densityRule = density === "ultra_concise"
+            ? "A4 1장 분량으로 핵심 개념 3~4개만 군더더기 없이 추리세요 (각 설명 2~3문장, 115자 이내)."
+            : (density === "blank_drill"
+              ? "핵심 개념 4개 + 30초 복습 퀴즈 5문항으로 구성하세요."
+              : "핵심 개념 4~5개 + 공식 메모 + 실수 주의 포인트 + 30초 복습 퀴즈 3~4문항으로 구성하세요.");
+          const vids = (videoBundle && Array.isArray(videoBundle.videos)) ? videoBundle.videos : [];
+          const urlLines = vids.map(function (v, i) {
+            return (i + 1) + ". " + (v.title || "수업 영상") + (v.durationLabel ? (" (" + v.durationLabel + ")") : "") + " — " + v.url;
+          }).join("\n");
+          const hasTr = Boolean(transcriptText && transcriptText.trim().length > 60);
+
+          return [
+            "당신은 방금 물리를 가르친 CMS 영재관 담당 선생님(임초롱 선생님)입니다.",
+            "수업 녹화 영상(링크 및 자막 대본)을 바탕으로, 결석했거나 복습하려는 학생에게 나눠 줄 **선생님표 핵심 요약노트**를 순수 JSON으로 정리하세요.",
+            studentOnly ? "이번 작업은 **학생용 요약노트(`studentNote`) 완성**에 100% 집중합니다 (`teacherNote`는 빈 배열로 간략히 두세요)." : "교사용 판서 복기(`teacherNote`)와 학생용 요약노트(`studentNote`)를 별개로 완성하세요.",
+            "",
+            buildAntiAiToneRules_(tone),
+            "",
+            "## 동영상 요약 전용 규칙",
+            "1. **타임스탬프 연결 (`timecode`)**: 대본이나 영상에서 각 개념이 설명되는 시작 시점을 `\"MM:SS\"` (예: `\"04:15\"`) 형식으로 `concepts[i].timecode`에 정확히 적으세요. 시점을 알 수 없으면 `\"\"`.",
+            "2. **군더더기 말버릇 제거**: 자막에 있는 '자 그러면~', '어~', '출석 체크할게요', 잡담 등은 모두 덜어내고, 물리 개념·예시·공식·시험 팁만 알맹이로 남기세요.",
+            "3. **분량**: " + densityRule,
+            "4. **키워드 형광펜**: 가장 중요한 물리 용어·조건 1~2개만 `==키워드==`로 감싸세요.",
+            "5. **수식**: LaTeX 백슬래시 금지, 읽기 쉬운 유니코드(×, ÷, √, ·, Δ, θ, F₁, F₂, m/s², N·m) 사용.",
+            "6. **도식 SVG (선택)**: 힘 화살표·회로·그래프 등 간단한 그림이 도움이 되는 1~2개 개념에 `svg`(검정 `#111318`·회색 `#4b5262`·코발트 `#0057c2`, `viewBox='0 0 320 140'`, 작은따옴표 속성, 한 줄)를 넣으세요.",
+            unitHint ? ("7. 지정 단원/제목 참고: " + unitHint) : "",
+            extraMemo ? ("8. 선생님 추가 강조 메모(반드시 반영): " + extraMemo) : "",
+            "",
+            "## 대상 수업 동영상 링크",
+            urlLines,
+            "",
+            hasTr
+              ? ("## 추출된 수업 자막·대본\n" + transcriptText.slice(0, 15500))
+              : "## 안내\n자막 대본이 추출되지 않았습니다. 위 YouTube/동영상 링크의 실제 음성·화면·챕터 내용을 직접 확인해 정리하세요.",
+            "",
+            "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 문장 금지)",
+            "```json",
+            "{",
+            '  "title": "수업 주제 제목 (예: 힘의 합성과 평형)",',
+            '  "subtitle": "학생이 바로 감 잡는 한 줄 부제",',
+            '  "unit": "대단원명 (예: 역학 · 힘과 평형)",',
+            '  "studentNote": {',
+            '    "bigIdea": "오늘 수업에서 딱 하나만 챙길 핵심 한 줄 (50자 이내)",',
+            '    "concepts": [',
+            '      {',
+            '        "title": "핵심 개념 제목",',
+            '        "timecode": "04:15",',
+            '        "desc": "선생님 손필기 어조 2~3문장 핵심 정리. 중요 키워드는 ==강조== 표시.",',
+            '        "analogy": "수업 속 실제 예시 또는 생활 속 직관 비유 1문장",',
+            '        "svg": ""',
+            '      }',
+            '    ],',
+            '    "formulas": [',
+            '      { "name": "공식 이름", "eq": "ΣF = 0", "desc": "기호 뜻과 단위, 쓸 때 주의할 점 1줄" }',
+            '    ],',
+            '    "cautions": ["수업에서 강조한 자주 틀리는 실수 1", "실수 2"],',
+            '    "checkQuiz": [',
+            '      { "q": "복습 확인 질문 (빈칸 또는 O/X)", "a": "정답과 짧은 이유" }',
+            '    ]',
+            '  },',
+            studentOnly
+              ? '  "teacherNote": { "objectives": [], "timeline": [], "boardPlan": [], "misconceptions": [], "extensionTips": [], "privateMemo": "" }'
+              : '  "teacherNote": { "objectives": ["수업 목표 1"], "timeline": [{ "min": "0~15분", "phase": "도입", "detail": "진행 요약" }], "boardPlan": [{ "step": "판서 1", "content": "핵심 전개" }], "misconceptions": [{ "q": "학생 오개념", "a": "설명 포인트" }], "extensionTips": ["심화/WT 연계"], "privateMemo": "수업 복기 메모" }',
+            "}",
+            "```"
+          ].filter(Boolean).join("\n");
+        }
+
         function parseAiJson_(rawText) {
           let s = String(rawText || "").trim();
           const mFence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
@@ -2823,14 +3267,27 @@
           return JSON.parse(s);
         }
 
-        function applyParsedDualNote_(parsed) {
+        function applyParsedDualNote_(parsed, opts) {
+          const opt = opts || {};
           const year = (document.getElementById("lnYearSel") && document.getElementById("lnYearSel").value) || "2026";
           const quarter = (document.getElementById("lnQuarterSel") && document.getElementById("lnQuarterSel").value) || "4분기";
           const targetClass = (document.getElementById("lnClassSel") && document.getElementById("lnClassSel").value) || "전체";
           const round = (document.getElementById("lnRoundInp") && document.getElementById("lnRoundInp").value.trim()) || "";
-          const unit = parsed.unit || (document.getElementById("lnUnitInp") && document.getElementById("lnUnitInp").value.trim()) || "물리";
-          const title = parsed.title || unit || "물리 강의노트";
-          const subtitle = parsed.subtitle || "";
+          const unit = stripAiClichés_(parsed.unit) || (document.getElementById("lnUnitInp") && document.getElementById("lnUnitInp").value.trim()) || "물리";
+          const title = stripAiClichés_(parsed.title) || unit || "물리 강의노트";
+          const subtitle = stripAiClichés_(parsed.subtitle) || "";
+          const srcType = opt.sourceType || lnState.lastGenSourceType || "doc";
+          const includeVids = srcType === "video" && Boolean(document.getElementById("lnIncludeVidLinkChk") && document.getElementById("lnIncludeVidLinkChk").checked);
+          const sourceVideos = (includeVids && lnState.videoBundle && Array.isArray(lnState.videoBundle.videos))
+            ? lnState.videoBundle.videos.map(function (v) {
+                return { url: v.url, title: v.title || "수업 영상", platform: v.platform || "youtube", durationLabel: v.durationLabel || "" };
+              })
+            : (opt.sourceVideos || []);
+
+          const cleanStudentNote = humanizeStudentNote_(parsed.studentNote || {}, sourceVideos);
+          const sourceLabel = srcType === "video"
+            ? (sourceVideos.map(function (v) { return v.title; }).filter(Boolean).join(", ") || "수업 동영상")
+            : ((lnState.staged && lnState.staged.fileNames) ? lnState.staged.fileNames.join(", ") : "");
 
           lnState.current = {
             noteId: "",
@@ -2844,14 +3301,55 @@
             published: false,
             fontPreset: lnState.fontPreset,
             themePreset: lnState.themePreset,
-            sourceFileName: (lnState.staged && lnState.staged.fileNames) ? lnState.staged.fileNames.join(", ") : "",
-            studentNote: parsed.studentNote || { bigIdea: "", concepts: [], formulas: [], cautions: [], checkQuiz: [] },
+            sourceType: srcType,
+            sourceFileName: sourceLabel,
+            studentNote: cleanStudentNote,
             teacherNote: parsed.teacherNote || { objectives: [], timeline: [], boardPlan: [], misconceptions: [], extensionTips: [], privateMemo: "" }
           };
+          if (opt.studentOnly) lnState.viewMode = "student";
           const pubChk = document.getElementById("lnPubChk");
           if (pubChk) pubChk.checked = false;
           renderWorkspace_();
-          showToast_("교사용 강의노트와 학생용 요약노트가 별개로 완성되었습니다.");
+          showToast_(opt.studentOnly ? "학생용 고양체 요약노트가 정리되었습니다." : "교사용 강의노트와 학생용 요약노트가 별개로 완성되었습니다.");
+        }
+
+        function runGeminiBridgeJob_(promptText, attachments, progressTitle, progressSub, slotKey) {
+          const pBox = document.getElementById("lnProgressBox");
+          const pTtl = document.getElementById("lnProgressTitle");
+          const pSub = document.getElementById("lnProgressSub");
+          pBox.classList.add("active");
+          pTtl.textContent = progressTitle || "수업 내용을 정리하고 있습니다...";
+          pSub.textContent = progressSub || "선생님 손필기 어조의 요약노트를 작성 중입니다.";
+          const reqId = "LN_GEN_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+          return new Promise(function (resolve, reject) {
+            const tm = setTimeout(function () {
+              delete bridgeJobs_[reqId];
+              reject(new Error("응답 시간이 초과되었습니다."));
+            }, 240000);
+            bridgeJobs_[reqId] = {
+              onStatus: function (d) {
+                if (d.message) pSub.textContent = String(d.message) + (d.chars ? (" (" + d.chars + "자 수신)") : "");
+              },
+              resolve: function (txt) { clearTimeout(tm); resolve(txt); },
+              reject: function (err) { clearTimeout(tm); reject(err); }
+            };
+            postBridge_({
+              source: "CMS_PORTAL_WEBAPP",
+              type: "CMS_GEM_RUN_AUTO",
+              reqId: reqId,
+              slotKey: slotKey || "lecture_note_gen",
+              mode: "science_bank_ingest",
+              modelTier: "hydrogen",
+              thinkingLevel: "low",
+              freshSession: true,
+              forceLocal: true,
+              quietFocus: true,
+              geminiUrl: "https://gemini.google.com/app",
+              timeoutMs: 240000,
+              prompt: promptText,
+              attachments: attachments || []
+            });
+          });
         }
 
         window.lnRunDualGenerate_ = async function () {
@@ -2865,67 +3363,112 @@
           }
           const unitHint = (document.getElementById("lnUnitInp") && document.getElementById("lnUnitInp").value || "").trim();
           const density = (document.getElementById("lnDensitySel") && document.getElementById("lnDensitySel").value) || "ultra_concise";
-          const promptText = buildDualNotePrompt_(combinedText, unitHint, density);
+          const tone = (document.getElementById("lnToneSel") && document.getElementById("lnToneSel").value) || "teacher_handnote";
+          const promptText = buildDualNotePrompt_(combinedText, unitHint, density, tone);
           lnState.manualPrompt = promptText;
+          lnState.lastGenSourceType = "doc";
 
           if (!lnState.bridgeConnected) {
             try { await navigator.clipboard.writeText(promptText); } catch (_) {}
             document.getElementById("lnManualBox").classList.add("active");
-            showToast_("AI 브릿지가 오프라인이어서 프롬프트를 클립보드에 복사했습니다.");
+            showToast_("연동 브릿지가 대기 중이어서 정리 프롬프트를 클립보드에 복사했습니다.");
             return;
           }
 
           lnState.busy = true;
           document.getElementById("lnGenBtn").disabled = true;
           document.getElementById("lnManualBox").classList.remove("active");
-          const pBox = document.getElementById("lnProgressBox");
-          const pTtl = document.getElementById("lnProgressTitle");
-          const pSub = document.getElementById("lnProgressSub");
-          pBox.classList.add("active");
-          pTtl.textContent = "Gemini AI 브릿지로 교안을 분석하고 있습니다...";
-          pSub.textContent = "교사용 상세 판서 교안과 학생용 요약노트를 동시에 분리 생성 중입니다.";
-
-          const reqId = "LN_GEN_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
           try {
-            const rawText = await new Promise(function (resolve, reject) {
-              const tm = setTimeout(function () {
-                delete bridgeJobs_[reqId];
-                reject(new Error("AI 브릿지 응답 시간이 초과되었습니다."));
-              }, 240000);
-              bridgeJobs_[reqId] = {
-                onStatus: function (d) {
-                  if (d.message) pSub.textContent = String(d.message) + (d.chars ? (" (" + d.chars + "자 수신)") : "");
-                },
-                resolve: function (txt) { clearTimeout(tm); resolve(txt); },
-                reject: function (err) { clearTimeout(tm); reject(err); }
-              };
-              postBridge_({
-                source: "CMS_PORTAL_WEBAPP",
-                type: "CMS_GEM_RUN_AUTO",
-                reqId: reqId,
-                slotKey: "lecture_note_gen",
-                mode: "science_bank_ingest",
-                modelTier: "hydrogen",
-                thinkingLevel: "low",
-                freshSession: true,
-                forceLocal: true,
-                quietFocus: true,
-                geminiUrl: "https://gemini.google.com/app",
-                timeoutMs: 240000,
-                prompt: promptText,
-                attachments: images
-              });
-            });
+            const rawText = await runGeminiBridgeJob_(
+              promptText, images,
+              "교안 내용을 정리하고 있습니다...",
+              "교사용 판서 교안과 학생용 손필기 노트를 각각 구성 중입니다.",
+              "lecture_note_gen"
+            );
             const parsed = parseAiJson_(rawText);
-            applyParsedDualNote_(parsed);
+            applyParsedDualNote_(parsed, { sourceType: "doc", studentOnly: false });
           } catch (err) {
             try { await navigator.clipboard.writeText(promptText); } catch (_) {}
             document.getElementById("lnManualBox").classList.add("active");
-            alert("자동 생성 오류: " + (err && err.message ? err.message : String(err)) + "\n수동 생성 칸에 결과를 붙여넣어 완료할 수 있습니다.");
+            alert("정리 중 오류가 발생했습니다: " + (err && err.message ? err.message : String(err)) + "\n수동 붙여넣기 칸에서 바로 반영할 수 있습니다.");
           } finally {
             lnState.busy = false;
             document.getElementById("lnGenBtn").disabled = false;
-            pBox.classList.remove("active");
+            document.getElementById("lnProgressBox").classList.remove("active");
+          }
+        };
+
+        window.lnRunVideoGenerate_ = async function (studentOnly) {
+          if (lnState.busy) return;
+          const rawUrls = (document.getElementById("lnVideoUrlTa") && document.getElementById("lnVideoUrlTa").value || "").trim();
+          if (!rawUrls) {
+            alert("먼저 출석부 등록 영상을 고르거나 동영상 링크(YouTube·Google Drive)를 붙여넣어 주세요.");
+            return;
+          }
+          const btn1 = document.getElementById("lnVidStudentBtn");
+          const btn2 = document.getElementById("lnVidBothBtn");
+          lnState.busy = true;
+          if (btn1) btn1.disabled = true;
+          if (btn2) btn2.disabled = true;
+          document.getElementById("lnManualBox").classList.remove("active");
+
+          try {
+            // 영상 정보·자막을 아직 안 불러왔거나 URL이 바뀌었으면 자동 추출 먼저 실행!
+            if (!lnState.videoBundle || lnState.videoBundle.rawUrlsKey !== rawUrls) {
+              const pBox = document.getElementById("lnProgressBox");
+              const pTtl = document.getElementById("lnProgressTitle");
+              const pSub = document.getElementById("lnProgressSub");
+              pBox.classList.add("active");
+              pTtl.textContent = "수업 영상에서 제목과 자막을 확인하는 중입니다...";
+              pSub.textContent = "잠시만 기다려 주세요.";
+              lnState.videoBundle = await fetchVideoBundlePromise_(rawUrls);
+              renderVideoPreviewBox_();
+              const unitInp = document.getElementById("lnUnitInp");
+              if (unitInp && !unitInp.value.trim() && lnState.videoBundle.videos && lnState.videoBundle.videos[0] && lnState.videoBundle.videos[0].title) {
+                unitInp.value = lnState.videoBundle.videos[0].title.replace(/\s*[\[\(].*?[\]\)]\s*/g, " ").trim().slice(0, 48);
+              }
+            }
+
+            const trTa = document.getElementById("lnVideoTranscriptTa");
+            const transcriptText = (trTa && trTa.value) ? trTa.value : (lnState.videoBundle.combinedTranscript || "");
+            const extraMemo = (document.getElementById("lnVideoNoteTa") && document.getElementById("lnVideoNoteTa").value || "").trim();
+            const unitHint = (document.getElementById("lnUnitInp") && document.getElementById("lnUnitInp").value || "").trim();
+            const density = (document.getElementById("lnDensitySel") && document.getElementById("lnDensitySel").value) || "ultra_concise";
+            const tone = (document.getElementById("lnToneSel") && document.getElementById("lnToneSel").value) || "teacher_handnote";
+
+            const promptText = buildVideoNotePrompt_(lnState.videoBundle, transcriptText, extraMemo, unitHint, density, tone, Boolean(studentOnly));
+            lnState.manualPrompt = promptText;
+            lnState.lastGenSourceType = "video";
+
+            if (!lnState.bridgeConnected) {
+              try { await navigator.clipboard.writeText(promptText); } catch (_) {}
+              document.getElementById("lnManualBox").classList.add("active");
+              document.getElementById("lnProgressBox").classList.remove("active");
+              showToast_("연동 브릿지가 대기 중이어서 영상 요약 프롬프트를 클립보드에 복사했습니다.");
+              return;
+            }
+
+            const rawText = await runGeminiBridgeJob_(
+              promptText, [],
+              studentOnly ? "영상 핵심을 학생용 손필기 노트로 정리 중..." : "영상으로 교사용·학생용 노트를 정리 중...",
+              lnState.videoBundle.hasTranscript
+                ? ("추출된 수업 자막(" + lnState.videoBundle.totalTranscriptChars.toLocaleString() + "자)을 선생님 필기 어조로 압축하고 있습니다.")
+                : "동영상 링크의 수업 내용을 읽어 학생용 요약노트로 정리하고 있습니다.",
+              "lecture_note_video_gen"
+            );
+            const parsed = parseAiJson_(rawText);
+            applyParsedDualNote_(parsed, { sourceType: "video", studentOnly: Boolean(studentOnly) });
+          } catch (err) {
+            if (lnState.manualPrompt) {
+              try { await navigator.clipboard.writeText(lnState.manualPrompt); } catch (_) {}
+              document.getElementById("lnManualBox").classList.add("active");
+            }
+            alert("영상 요약 오류: " + (err && err.message ? err.message : String(err)));
+          } finally {
+            lnState.busy = false;
+            if (btn1) btn1.disabled = false;
+            if (btn2) btn2.disabled = false;
+            document.getElementById("lnProgressBox").classList.remove("active");
           }
         };
 
@@ -3033,6 +3576,74 @@
           if (!silent) showToast_("샘플 교안(힘의 합성과 평형)을 불러왔습니다.");
         };
 
+        window.lnLoadSampleVideoNote_ = function () {
+          lnState.current = {
+            noteId: "",
+            year: "2026",
+            quarter: "4분기",
+            targetClass: "STEP물리",
+            round: "3주차",
+            unit: "역학 · 등가속도 운동과 그래프",
+            title: "v-t 그래프 하나로 운동 끝내기",
+            subtitle: "공식 외우기 전에 기울기랑 넓이부터 먼저 보자",
+            published: false,
+            fontPreset: lnState.fontPreset,
+            themePreset: lnState.themePreset,
+            sourceType: "video",
+            sourceFileName: "STEP물리 3주차 등가속도 운동 복습 영상",
+            studentNote: {
+              bigIdea: "v-t 그래프만 제대로 그리면 ==기울기는 가속도, 아랫넓이는 이동 거리==로 문제가 절반은 풀려요.",
+              sourceVideos: [
+                { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", title: "STEP물리 3주차 수업 복습 영상 (38분)", platform: "youtube", durationLabel: "38:10" }
+              ],
+              concepts: [
+                {
+                  title: "속력과 속도는 '방향' 차이 하나!",
+                  timecode: "03:20",
+                  timeSec: 200,
+                  desc: "운동장 한 바퀴를 돌아 제자리로 오면 이동 거리는 있지만 변위는 0이에요. 그래서 평균 속도는 0이 돼요. ==방향이 바뀌는 순간 v의 부호(+, -)가 뒤집힌다==는 것만 꼭 챙기기!",
+                  analogy: "앞으로 10 m 갔다가 그대로 10 m 돌아오면 걸음 수는 20 m지만 위치 변화는 0 m예요.",
+                  svg: ""
+                },
+                {
+                  title: "v-t 그래프에서 기울기 = 가속도",
+                  timecode: "12:45",
+                  timeSec: 765,
+                  desc: "직선이 오른쪽 위로 올라가면 속도가 빨라지고, 내려오면 느려져요. 기울기가 일정한 직선이면 그게 바로 ==등가속도 직선 운동==이에요. 가로축(t)을 뚫고 아래로 내려가면 그때 운동 방향이 반대로 바뀌어요.",
+                  analogy: "오르막길에서 공을 위로 굴리면 점점 느려지다 꼭대기에서 잠깐 멈추고(v=0) 다시 굴러 내려오는 것과 같아요.",
+                  svg: "<svg viewBox='0 0 320 124' xmlns='http://www.w3.org/2000/svg'><rect width='320' height='124' fill='#ffffff'/><line x1='38' y1='98' x2='290' y2='98' stroke='#111318' stroke-width='1.6'/><line x1='38' y1='16' x2='38' y2='98' stroke='#111318' stroke-width='1.6'/><polygon points='38,98 38,66 238,26 238,98' fill='#eef4fc'/><line x1='38' y1='66' x2='238' y2='26' stroke='#0057c2' stroke-width='2.4'/><line x1='38' y1='66' x2='238' y2='66' stroke='#94a3b8' stroke-width='1.2' stroke-dasharray='4 3'/><text x='24' y='24' font-size='12' font-style='italic' fill='#111318'>v</text><text x='294' y='102' font-size='12' font-style='italic' fill='#111318'>t</text><text x='145' y='40' font-size='12' font-weight='700' fill='#0057c2'>기울기 = 가속도 a</text><text x='138' y='86' text-anchor='middle' font-size='12' font-weight='700' fill='#111318'>사다리꼴 넓이 = 이동 거리 s</text></svg>"
+                },
+                {
+                  title: "평균 속도 쓰면 공식 없이 암산 끝",
+                  timecode: "24:10",
+                  timeSec: 1450,
+                  desc: "등가속도 운동에서는 처음 속도 v₀와 나중 속도 v의 딱 중간값이 평균 속도예요. 이동 거리는 ==사다리꼴 넓이 = {(v₀ + v) ÷ 2} × t== 로 구하면 t² 계산 실수가 확 줄어요.",
+                  analogy: "시속 20 km에서 60 km까지 고르게 빨라졌다면 평균 시속 40 km로 달린 것과 이동 거리가 똑같아요.",
+                  svg: ""
+                }
+              ],
+              formulas: [
+                { name: "가속도 정의", eq: "a = (v - v₀) ÷ t", desc: "1초마다 속도가 얼마나 변하는지 · 단위 m/s²" },
+                { name: "평균 속도로 거리 구하기", eq: "s = {(v₀ + v) ÷ 2} × t", desc: "v-t 그래프 사다리꼴 넓이 · 등가속도일 때만 사용!" }
+              ],
+              cautions: [
+                "s-t 그래프랑 v-t 그래프를 헷갈리면 안 돼요! 문제 풀기 전에 세로축 글자부터 동그라미 치고 시작하기.",
+                "감속할 때는 가속도 a에 마이너스(-) 부호 붙이는 거 잊지 마세요. 단위(m/s, m/s²) 빠지면 -1점!"
+              ],
+              checkQuiz: [
+                { q: "1. 정지해 있던 수레가 4초 만에 12 m/s가 되었어요. 가속도와 4초간 이동 거리는?", a: "가속도 3 m/s², 이동 거리 24 m (삼각형 넓이 ½ × 4 × 12)" },
+                { q: "2. v-t 그래프가 시간축 아래(v < 0)로 내려가면 물체가 멈춘 상태이다. ( O / X )", a: "X — 멈춘 게 아니라 처음과 반대 방향으로 움직이고 있는 거예요." }
+              ]
+            },
+            teacherNote: { objectives: [], timeline: [], boardPlan: [], misconceptions: [], extensionTips: [], privateMemo: "영상 요약으로 생성된 학생용 복습 노트 예시입니다." }
+          };
+          lnState.viewMode = "student";
+          const pubChk = document.getElementById("lnPubChk");
+          if (pubChk) pubChk.checked = false;
+          renderWorkspace_();
+          showToast_("동영상 요약 학생용 노트 예시를 불러왔습니다.");
+        };
+
         // ===== Rendering (Student Note vs Teacher Note) =====
         function renderStudentNoteHtml_(note) {
           const sn = note.studentNote || {};
@@ -3040,9 +3651,23 @@
           const formulas = Array.isArray(sn.formulas) ? sn.formulas : [];
           const cautions = Array.isArray(sn.cautions) ? sn.cautions : [];
           const quiz = Array.isArray(sn.checkQuiz) ? sn.checkQuiz : [];
+          const srcVids = Array.isArray(sn.sourceVideos) ? sn.sourceVideos : [];
+          const primaryVidUrl = (srcVids[0] && srcVids[0].url) ? srcVids[0].url : "";
 
           const fontCls = "font-" + (lnState.fontPreset || "goyang");
           const themeCls = "theme-" + (lnState.themePreset || "cream");
+
+          const videoBarHtml = srcVids.length
+            ? ('<div class="sn-video-bar no-print">' +
+                '<div class="sn-video-bar-lbl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0057c2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="#0057c2" stroke="none"/></svg><span>수업 영상 다시 보기</span></div>' +
+                '<div class="sn-video-chips">' + srcVids.map(function (v, idx) {
+                  const lbl = v.title ? v.title.slice(0, 34) : ("수업 영상 " + (idx + 1));
+                  return '<a class="sn-video-chip" href="' + esc_(v.url) + '" target="_blank" rel="noopener noreferrer">' +
+                    '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+                    esc_(lbl) +
+                  '</a>';
+                }).join("") + '</div></div>')
+            : "";
 
           const conceptsHtml = concepts.map(function (c, idx) {
             const num = String(idx + 1).padStart(2, "0");
@@ -3050,31 +3675,38 @@
             const figHtml = c.img
               ? '<div class="sn-fig-wrap"><img src="' + esc_(c.img) + '" alt="개념 도식" /></div>'
               : (safeSvg ? '<div class="sn-fig-wrap">' + safeSvg + '</div>' : "");
+            const tc = String(c.timecode || "").trim();
+            const tSec = (c.timeSec != null && isFinite(Number(c.timeSec))) ? Number(c.timeSec) : parseTimecodeToSec_(tc);
+            const timeHtml = (tc && primaryVidUrl && tSec >= 0)
+              ? ('<a class="sn-time-link no-print" href="' + esc_(buildVideoJumpUrl_(primaryVidUrl, tSec)) + '" target="_blank" rel="noopener noreferrer" title="이 개념을 설명하는 수업 영상 구간으로 바로 이동">' +
+                  '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>' +
+                  esc_(tc) + ' 영상 보기</a>')
+              : (tc ? ('<span class="sn-time-link no-print">' + esc_(tc) + '</span>') : "");
             return '<article class="sn-concept-card">' +
-              '<div class="sn-concept-hd"><span class="sn-num-badge">개념 ' + num + '</span><span class="sn-concept-ttl">' + esc_(c.title || "") + '</span></div>' +
+              '<div class="sn-concept-hd"><div class="sn-concept-hd-l"><span class="sn-num-badge">개념 ' + num + '</span><span class="sn-concept-ttl">' + esc_(c.title || "") + '</span></div>' + timeHtml + '</div>' +
               '<p class="sn-body">' + formatHighlight_(c.desc || "") + '</p>' +
-              (c.analogy ? '<div class="sn-analogy"><strong>쉬운 비유:</strong> ' + esc_(c.analogy) + '</div>' : "") +
+              (c.analogy ? '<div class="sn-analogy"><strong>쉽게 이해하기:</strong> ' + esc_(c.analogy) + '</div>' : "") +
               figHtml +
             '</article>';
           }).join("");
 
           const formulasHtml = formulas.length
-            ? ('<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span class="sn-sec-ttl">한눈에 공식 · 법칙</span></div>' +
+            ? ('<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span class="sn-sec-ttl">공식 메모장</span></div>' +
               '<div class="sn-formulas">' + formulas.map(function (f) {
                 return '<div class="sn-formula-card"><div class="sn-formula-name">' + esc_(f.name || "") + '</div><div class="sn-formula-eq">' + esc_(f.eq || "") + '</div><div class="sn-formula-desc">' + esc_(f.desc || "") + '</div></div>';
               }).join("") + '</div>')
             : "";
 
           const cautionsHtml = cautions.length
-            ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#92400e;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><span class="sn-sec-ttl">여기서 많이 틀려요!</span></div>' +
+            ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#92400e;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><span class="sn-sec-ttl">여기서 많이 틀려요</span></div>' +
               '<div class="sn-cautions">' + cautions.map(function (txt, idx) {
                 return '<div class="sn-caution-item"><span class="sn-caution-dot">' + (idx + 1) + '</span><div class="sn-caution-txt">' + formatHighlight_(txt) + '</div></div>';
               }).join("") + '</div>')
             : "";
 
           const quizHtml = quiz.length
-            ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#046c4e;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="sn-sec-ttl">30초 핵심 체크</span></div>' +
-              '<div class="sn-quiz-list">' + quiz.map(function (qz, idx) {
+            ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#046c4e;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="sn-sec-ttl">30초 복습 퀴즈</span></div>' +
+              '<div class="sn-quiz-list">' + quiz.map(function (qz) {
                 return '<div class="sn-quiz-item"><div class="sn-quiz-q">' + esc_(qz.q || "") + '</div>' +
                   '<button type="button" class="sn-quiz-ans-btn" onclick="this.nextElementSibling.classList.toggle(\'show\')">정답 확인</button>' +
                   '<div class="sn-quiz-ans"><strong>정답:</strong> ' + esc_(qz.a || "") + '</div></div>';
@@ -3082,23 +3714,24 @@
             : "";
 
           const ansFoot = quiz.length
-            ? ('<div class="sn-print-ans-foot"><span>CMS 물리 학생용 핵심 요약노트</span><span><strong>체크 정답:</strong> ' + quiz.map(function (qz, i) { return (i + 1) + ") " + esc_(String(qz.a || "").split("(")[0].trim()); }).join(" · ") + '</span></div>')
+            ? ('<div class="sn-print-ans-foot"><span>임초롱 선생님 물리 수업 노트</span><span><strong>복습 퀴즈 정답:</strong> ' + quiz.map(function (qz, i) { return (i + 1) + ") " + esc_(String(qz.a || "").split("(")[0].trim()); }).join(" · ") + '</span></div>')
             : "";
 
-          return '<section class="stu-note-sheet ' + fontCls + ' ' + themeCls + '" aria-label="학생용 요약 강의노트">' +
+          return '<section class="stu-note-sheet ' + fontCls + ' ' + themeCls + '" aria-label="학생용 수업 정리 노트">' +
             '<header class="sn-masthead">' +
               '<div>' +
-                '<div class="sn-kicker"><span class="sn-kicker-dot"></span><span>CMS PHYSICS STUDENT NOTE · ' + esc_(note.unit || "물리") + '</span></div>' +
+                '<div class="sn-kicker"><span class="sn-kicker-dot"></span><span>임초롱 선생님 수업 정리 · ' + esc_(note.unit || "물리") + '</span></div>' +
                 '<h2 class="sn-title">' + esc_(note.title || "물리 핵심 요약노트") + '</h2>' +
                 (note.subtitle ? '<p class="sn-subtitle">' + esc_(note.subtitle) + '</p>' : "") +
               '</div>' +
               '<div class="sn-meta-box">' +
                 '<div><strong>' + esc_([note.year ? note.year + "년" : "", note.quarter, note.round].filter(Boolean).join(" · ")) + '</strong></div>' +
-                '<div>대상: ' + esc_(note.targetClass || "전체") + '</div>' +
+                '<div>' + esc_(note.targetClass || "전체") + '</div>' +
               '</div>' +
             '</header>' +
-            (sn.bigIdea ? ('<div class="sn-big-idea"><div class="sn-big-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg></div><div><div class="sn-big-lbl">오늘 이것만 기억하자</div><div class="sn-big-txt">' + formatHighlight_(sn.bigIdea) + '</div></div></div>') : "") +
-            '<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span class="sn-sec-ttl">핵심 개념 정리</span></div>' +
+            videoBarHtml +
+            (sn.bigIdea ? ('<div class="sn-big-idea"><div class="sn-big-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg></div><div><div class="sn-big-lbl">오늘 꼭 챙길 한 줄</div><div class="sn-big-txt">' + formatHighlight_(sn.bigIdea) + '</div></div></div>') : "") +
+            '<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span class="sn-sec-ttl">핵심만 쏙 정리</span></div>' +
             '<div class="sn-concepts">' + conceptsHtml + '</div>' +
             formulasHtml +
             cautionsHtml +
@@ -3223,6 +3856,8 @@
                 title: parts[0] || ("개념 " + (idx + 1)),
                 desc: parts[1] || "",
                 analogy: parts[2] || "",
+                timecode: (prevConcepts[idx] && prevConcepts[idx].timecode) || "",
+                timeSec: (prevConcepts[idx] && prevConcepts[idx].timeSec != null) ? prevConcepts[idx].timeSec : null,
                 svg: (prevConcepts[idx] && prevConcepts[idx].svg) || "",
                 img: (prevConcepts[idx] && prevConcepts[idx].img) || ""
               };
@@ -3253,11 +3888,23 @@
         };
 
         window.lnSwitchRailTab_ = function (tab) {
-          const isList = (tab === "list");
-          document.getElementById("lnRailTabCreate").classList.toggle("active", !isList);
-          document.getElementById("lnRailTabList").classList.toggle("active", isList);
+          const mode = (tab === "list" || tab === "video") ? tab : "create";
+          lnState.railTab = mode;
+          document.getElementById("lnRailTabCreate").classList.toggle("active", mode === "create");
+          document.getElementById("lnRailTabVideo").classList.toggle("active", mode === "video");
+          document.getElementById("lnRailTabList").classList.toggle("active", mode === "list");
+
+          const isList = (mode === "list");
           document.getElementById("lnRailCreatePane").style.display = isList ? "none" : "flex";
           document.getElementById("lnRailListPane").style.display = isList ? "flex" : "none";
+          if (!isList) {
+            const isVid = (mode === "video");
+            document.getElementById("lnSourceDocWrap").style.display = isVid ? "none" : "flex";
+            document.getElementById("lnSourceVideoWrap").style.display = isVid ? "flex" : "none";
+            document.getElementById("lnDocActionsRow").style.display = isVid ? "none" : "flex";
+            document.getElementById("lnVideoActionsRow").style.display = isVid ? "flex" : "none";
+            if (isVid && !lnState.recordedVideos.length) lnLoadRecordedVideos_(false);
+          }
         };
 
         // ===== Backend Save / List / Load / Delete =====
@@ -3309,7 +3956,10 @@
             const isAct = lnState.current && lnState.current.noteId === n.noteId;
             return '<div class="ln-lib-item' + (isAct ? " active" : "") + '" onclick="lnOpenSavedNote_(\'' + esc_(n.noteId) + '\')">' +
               '<div class="ln-lib-top">' +
-                '<span class="ln-pub-badge ' + (n.published ? "on" : "off") + '">' + (n.published ? "학생 공개 중" : "교사 비공개") + '</span>' +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+                  '<span class="ln-pub-badge ' + (n.published ? "on" : "off") + '">' + (n.published ? "학생 공개 중" : "교사 비공개") + '</span>' +
+                  (n.sourceType === "video" ? '<span class="ln-pub-badge" style="background:#eef4fc;color:#004ea8;border:1px solid rgba(0,87,194,0.22);">영상 정리</span>' : '') +
+                '</div>' +
                 '<button type="button" class="ln-btn sm danger-ghost" style="height:26px;padding:0 8px;font-size:12px;" onclick="event.stopPropagation(); lnDeleteSavedNote_(\'' + esc_(n.noteId) + '\')">삭제</button>' +
               '</div>' +
               '<div class="ln-lib-title">' + esc_(n.title || "제목 없음") + '</div>' +
