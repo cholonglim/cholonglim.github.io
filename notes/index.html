@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822 http://127.0.0.1:43823; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210071147"></script>
+    <script src="/sci-edge-shim.js?v=20261210072003"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -245,6 +245,54 @@
         color: var(--ln-ink-2); cursor: pointer; user-select: none;
       }
       .ln-chk-row input { width: 16px; height: 16px; accent-color: var(--ln-blue); cursor: pointer; }
+      .ln-vbridge-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        padding: 9px 11px; border-radius: 11px;
+        background: #ffffff; border: 1px solid var(--ln-border);
+        font-size: 12px; font-weight: 700; color: var(--ln-muted);
+      }
+      .ln-vbridge-bar.online {
+        background: var(--ln-emerald-soft); border-color: rgba(4, 108, 78, 0.28); color: var(--ln-emerald);
+      }
+      .ln-vbridge-l { display: inline-flex; align-items: center; gap: 7px; }
+      .ln-vbridge-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+      .ln-vbridge-bar.online .ln-vbridge-dot { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
+      .ln-board-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        font-size: 12px; font-weight: 800; color: var(--ln-ink-2); margin-top: 2px;
+      }
+      .ln-board-grid {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+      }
+      .ln-board-thumb {
+        position: relative; border-radius: 8px; overflow: hidden; cursor: pointer;
+        border: 2px solid var(--ln-blue); background: #111318; aspect-ratio: 16 / 9;
+        transition: opacity 0.14s ease, border-color 0.14s ease;
+      }
+      .ln-board-thumb.off { opacity: 0.36; border-color: var(--ln-border-strong); }
+      .ln-board-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .ln-board-tc {
+        position: absolute; left: 3px; bottom: 3px; padding: 1px 5px; border-radius: 5px;
+        background: rgba(17, 19, 24, 0.80); color: #ffffff;
+        font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .ln-board-zoom-btn {
+        position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 5px;
+        border: none; background: rgba(17, 19, 24, 0.72); color: #ffffff;
+        display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      }
+      .ln-lightbox {
+        display: none; position: fixed; inset: 0; z-index: 9999;
+        background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(4px);
+        align-items: center; justify-content: center; padding: 24px;
+      }
+      .ln-lightbox.open { display: flex; }
+      .ln-lightbox-card {
+        max-width: min(1040px, 95vw); background: #ffffff; border-radius: 16px;
+        padding: 14px; display: flex; flex-direction: column; gap: 10px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .ln-lightbox-card img { max-width: 100%; max-height: 78vh; border-radius: 10px; display: block; object-fit: contain; }
       .ln-cnt-pill {
         display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
         padding: 0 6px; border-radius: 999px; background: var(--ln-blue-soft); color: var(--ln-blue);
@@ -720,7 +768,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210071147">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210072003">
   </head>
   <body>
     <div id="loadingHud">
@@ -818,9 +866,17 @@
               </div>
             </div>
 
-            <!-- 모드 B: 수업 동영상 링크 요약 -->
+            <!-- 모드 B: 수업 동영상 링크 요약 (Mac mini 칠판 판서 멀티모달 브릿지 + 클라우드 폴백) -->
             <div id="lnSourceVideoWrap" style="display:none; flex-direction:column; gap:11px;">
               <div class="ln-video-panel">
+                <div class="ln-vbridge-bar" id="lnLocalVBridgeBar">
+                  <span class="ln-vbridge-l">
+                    <span class="ln-vbridge-dot"></span>
+                    <span id="lnLocalVBridgeTxt">판서 브릿지 확인 중...</span>
+                  </span>
+                  <button type="button" class="ln-btn sm" style="height:26px;padding:0 8px;font-size:12px;" onclick="lnCheckLocalVideoBridge_(true)">재확인</button>
+                </div>
+
                 <div class="ln-field">
                   <label for="lnRecordedVidSel">출석부에 등록한 수업 영상 바로 불러오기</label>
                   <div class="ln-video-pick-row">
@@ -836,12 +892,22 @@
                   <textarea id="lnVideoUrlTa" rows="2" placeholder="https://youtu.be/... (1부·2부 여러 줄 입력 가능)" style="min-height:58px;"></textarea>
                 </div>
 
+                <div class="ln-field">
+                  <label for="lnVideoCaptureModeSel">영상 분석 방식 (칠판 수식·그림 정밀도)</label>
+                  <select id="lnVideoCaptureModeSel">
+                    <option value="8" selected>칠판 판서 8장 캡처 + 자막 (고품질 · 권장)</option>
+                    <option value="6">칠판 판서 6장 캡처 + 자막 (빠른 고품질)</option>
+                    <option value="10">칠판 판서 10장 캡처 + 자막 (긴 수업·판서 많을 때)</option>
+                    <option value="0">자막 대본만 빠르게 추출 (클라우드 모드)</option>
+                  </select>
+                </div>
+
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="ln-btn sm soft" id="lnFetchVidBtn" style="flex:1;" onclick="lnFetchVideoInfo_()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    영상 내용 · 자막 미리 확인
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    칠판 판서 · 자막 미리 추출
                   </button>
-                  <button type="button" class="ln-btn sm" onclick="lnLoadSampleVideoNote_()" title="동영상 요약 학생용 노트 예시를 바로 확인합니다">영상 노트 예시</button>
+                  <button type="button" class="ln-btn sm" onclick="lnLoadSampleVideoNote_()" title="동영상 요약 학생용 노트 예시를 바로 확인합니다">예시 보기</button>
                 </div>
 
                 <div class="ln-video-preview" id="lnVideoPreviewBox"></div>
@@ -1042,6 +1108,17 @@
     </div>
 
     <div id="lnToast" class="sci-toast" role="status" aria-live="polite"></div>
+
+    <!-- 칠판 판서 확대 미리보기 -->
+    <div id="lnBoardLightbox" class="ln-lightbox no-print" onclick="if(event.target===this) lnCloseBoardZoom_()">
+      <div class="ln-lightbox-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <strong id="lnLightboxTitle" style="font-size:14px;color:#111318;">칠판 판서 미리보기</strong>
+          <button type="button" class="ln-btn sm" onclick="lnCloseBoardZoom_()">닫기</button>
+        </div>
+        <img id="lnLightboxImg" src="" alt="칠판 판서 확대" />
+      </div>
+    </div>
 
     <!-- =========================================================================
      임초롱Tr. 물리 · Apple.co.kr 통합 디자인 최적화 + AI 팀채팅 (Antigravity 실시간 연동)
@@ -2525,6 +2602,8 @@
         let teacherPwSession = "";
         let teacherNameSession = "선생님";
 
+        const LOCAL_VIDEO_BRIDGE_URL_ = "http://127.0.0.1:43823";
+
         const lnState = {
           railTab: "create", // create | video | list
           viewMode: "student", // student | teacher | split
@@ -2532,7 +2611,9 @@
           themePreset: "cream", // cream | editorial | sage
           staged: null, // { fileNames, text, images: [{name, mimeType, dataUrl}], figures: [dataUrl] }
           recordedVideos: [],
-          videoBundle: null, // { videos, combinedTranscript, totalTranscriptChars, hasTranscript, rawUrlsKey }
+          videoBundle: null, // { videos, frames, combinedTranscript, totalTranscriptChars, hasTranscript, rawUrlsKey }
+          localVideoBridgeOnline: false,
+          localVideoBridgeHost: "",
           savedNotes: [],
           classes: [],
           current: null, // { noteId, year, quarter, targetClass, round, unit, title, subtitle, published, fontPreset, themePreset, sourceFileName, sourceType, teacherNote, studentNote }
@@ -2659,7 +2740,41 @@
           lnPingBridge_(false);
           lnRefreshList_(false);
           lnLoadRecordedVideos_(false);
+          lnCheckLocalVideoBridge_(false);
         }
+
+        window.lnCheckLocalVideoBridge_ = async function (showMsg) {
+          const bar = document.getElementById("lnLocalVBridgeBar");
+          const txt = document.getElementById("lnLocalVBridgeTxt");
+          try {
+            const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+            const tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 1800) : null;
+            const r = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/health", {
+              method: "GET",
+              signal: ctrl ? ctrl.signal : undefined
+            });
+            if (tm) clearTimeout(tm);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            const d = await r.json();
+            const ready = Boolean(d && d.ok && d.ytdlp && d.ffmpeg);
+            lnState.localVideoBridgeOnline = ready;
+            lnState.localVideoBridgeHost = (d && d.host) || "Mac mini";
+            if (bar) bar.classList.toggle("online", ready);
+            if (txt) {
+              txt.textContent = ready
+                ? "Mac mini 판서 브릿지 연결됨 (칠판 캡처 + 자막 고품질)"
+                : "판서 브릿지 도구 준비 중 (클라우드 자막 모드)";
+            }
+            if (showMsg) showToast_(ready ? "Mac mini 로컬 판서 브릿지에 연결되었습니다." : "브릿지는 실행 중이나 yt-dlp/ffmpeg 확인이 필요합니다.");
+            return ready;
+          } catch (_) {
+            lnState.localVideoBridgeOnline = false;
+            if (bar) bar.classList.remove("online");
+            if (txt) txt.textContent = "클라우드 자막 모드 (Mac mini 브릿지 미연결)";
+            if (showMsg) showToast_("로컬 판서 브릿지(127.0.0.1:43823)가 미연결 상태입니다. 클라우드 자막 모드로 동작합니다.");
+            return false;
+          }
+        };
 
         // ===== Gemini Chrome Extension Bridge =====
         const bridgeJobs_ = {};
@@ -2948,6 +3063,31 @@
           renderVideoPreviewBox_();
         };
 
+        window.lnToggleBoardFrame_ = function (idx) {
+          if (!lnState.videoBundle || !Array.isArray(lnState.videoBundle.frames)) return;
+          const f = lnState.videoBundle.frames[idx];
+          if (!f) return;
+          f.enabled = (f.enabled === false);
+          renderVideoPreviewBox_();
+        };
+
+        window.lnOpenBoardZoom_ = function (idx) {
+          if (!lnState.videoBundle || !Array.isArray(lnState.videoBundle.frames)) return;
+          const f = lnState.videoBundle.frames[idx];
+          if (!f || !f.dataUrl) return;
+          const lb = document.getElementById("lnBoardLightbox");
+          const img = document.getElementById("lnLightboxImg");
+          const ttl = document.getElementById("lnLightboxTitle");
+          if (img) img.src = f.dataUrl;
+          if (ttl) ttl.textContent = "칠판 판서 #" + (idx + 1) + " (" + (f.timecode || "") + ") — " + (f.videoTitle || "");
+          if (lb) lb.classList.add("open");
+        };
+
+        window.lnCloseBoardZoom_ = function () {
+          const lb = document.getElementById("lnBoardLightbox");
+          if (lb) lb.classList.remove("open");
+        };
+
         function renderVideoPreviewBox_() {
           const box = document.getElementById("lnVideoPreviewBox");
           if (!box) return;
@@ -2958,33 +3098,108 @@
             return;
           }
           box.classList.add("show");
+          const frames = Array.isArray(vb.frames) ? vb.frames : [];
+          const enabledCnt = frames.filter(function (f) { return f.enabled !== false; }).length;
+
           const cards = vb.videos.map(function (v) {
             const thumb = v.thumbnailUrl
               ? '<img class="ln-video-thumb" src="' + esc_(v.thumbnailUrl) + '" alt="" />'
               : '<div class="ln-video-thumb" style="display:flex;align-items:center;justify-content:center;color:#4b5262;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg></div>';
             const badge = v.transcriptChars > 40
-              ? '<span class="ln-tr-badge ok">자막 ' + v.transcriptChars.toLocaleString() + '자 추출</span>'
+              ? '<span class="ln-tr-badge ok">자막 ' + v.transcriptChars.toLocaleString() + '자</span>'
               : '<span class="ln-tr-badge direct" style="background:#fef3c7;color:#92400e;">자막 미감지</span>';
+            const boardBadge = frames.length
+              ? '<span class="ln-tr-badge direct">칠판 ' + enabledCnt + '/' + frames.length + '장</span>'
+              : '';
             return '<div class="ln-video-card">' + thumb +
               '<div class="ln-video-meta">' +
                 '<div class="ln-video-ttl">' + esc_(v.title || "수업 동영상") + '</div>' +
                 '<div class="ln-video-sub">' +
                   (v.durationLabel ? ('<span>' + esc_(v.durationLabel) + '</span>') : "") +
-                  badge +
+                  badge + boardBadge +
                   (v.transcriptChars <= 40 && v.url ? ('<a href="' + esc_(v.url) + '" target="_blank" rel="noopener noreferrer" style="color:#0057c2;font-weight:700;text-decoration:underline;">영상 열기</a>') : "") +
                 '</div>' +
               '</div></div>';
           }).join("");
-          const trDetails = '<details class="ln-video-tr-details"' + (vb.hasTranscript ? '' : ' open') + '>' +
-            '<summary>' + (vb.hasTranscript ? ('추출된 수업 대본 확인 · 수정 (' + vb.totalTranscriptChars.toLocaleString() + '자)') : '자막 미감지 — 대본 붙여넣기 (일부공개 영상 권장)') + '</summary>' +
-            (!vb.hasTranscript ? '<div style="margin-top:6px;font-size:12px;color:#4b5262;line-height:1.55;">일부공개 영상은 Gemini가 링크만으로 직접 열 수 없습니다. 위 <strong>[영상 열기]</strong> → 영상 아래 <strong>[더보기 → 스크립트 표시]</strong>를 복사해 붙여넣거나, 자막이 생성된 뒤 다시 시도해 주세요.' + (vb.diagSummary ? ('<div style="margin-top:3px;color:#64748b;font-size:11.5px;">진단: ' + esc_(vb.diagSummary) + '</div>') : '') + '</div>' : '') +
+
+          const boardGalleryHtml = frames.length
+            ? ('<div class="ln-board-head"><span>추출된 칠판 판서 (' + enabledCnt + '장 분석 반영 · 클릭해 제외/포함)</span></div>' +
+               '<div class="ln-board-grid">' + frames.map(function (f, idx) {
+                 const isOn = f.enabled !== false;
+                 return '<div class="ln-board-thumb' + (isOn ? '' : ' off') + '" onclick="lnToggleBoardFrame_(' + idx + ')" title="' + esc_(f.timecode || '') + ' 판서 (클릭: 포함/제외)">' +
+                   '<img src="' + esc_(f.dataUrl) + '" alt="판서 ' + esc_(f.timecode || '') + '" />' +
+                   '<span class="ln-board-tc">' + esc_(f.timecode || '') + '</span>' +
+                   '<button type="button" class="ln-board-zoom-btn" onclick="event.stopPropagation(); lnOpenBoardZoom_(' + idx + ')" title="크게 보기" aria-label="크게 보기">' +
+                     '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
+                   '</button>' +
+                 '</div>';
+               }).join("") + '</div>')
+            : "";
+
+          const trDetails = '<details class="ln-video-tr-details"' + ((vb.hasTranscript || frames.length) ? '' : ' open') + '>' +
+            '<summary>' + (vb.hasTranscript ? ('추출된 수업 대본 확인 · 수정 (' + vb.totalTranscriptChars.toLocaleString() + '자)') : (frames.length ? '자막 없음 — 칠판 판서 ' + frames.length + '장으로 요약 가능 (대본 보충 선택)' : '자막 미감지 — 대본 붙여넣기 (일부공개 영상 권장)')) + '</summary>' +
+            (!vb.hasTranscript && !frames.length ? '<div style="margin-top:6px;font-size:12px;color:#4b5262;line-height:1.55;">일부공개 영상은 Gemini가 링크만으로 직접 열 수 없습니다. 위 <strong>[영상 열기]</strong> → 영상 아래 <strong>[더보기 → 스크립트 표시]</strong>를 복사해 붙여넣거나, 자막이 생성된 뒤 다시 시도해 주세요.' + (vb.diagSummary ? ('<div style="margin-top:3px;color:#64748b;font-size:11.5px;">진단: ' + esc_(vb.diagSummary) + '</div>') : '') + '</div>' : '') +
             '<textarea id="lnVideoTranscriptTa" placeholder="YouTube [스크립트 표시]에서 복사한 수업 대본이나 판서 핵심 내용을 붙여넣으면 바로 손필기 노트로 정리됩니다.">' + esc_(vb.combinedTranscript || "") + '</textarea>' +
           '</details>';
-          box.innerHTML = cards + trDetails;
+          box.innerHTML = cards + boardGalleryHtml + trDetails;
         }
 
-        function fetchVideoBundlePromise_(rawUrls) {
-          return new Promise(function (resolve, reject) {
+        async function fetchViaLocalVideoBridge_(rawUrls, maxFrames, onProgress) {
+          const rStart = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ rawUrls: rawUrls, maxFrames: maxFrames })
+          });
+          const dStart = await rStart.json();
+          if (!rStart.ok || !dStart || !dStart.ok) {
+            throw new Error((dStart && dStart.error) || "로컬 판서 브릿지 시작 실패");
+          }
+          if (dStart.cached && dStart.result) {
+            const res = dStart.result;
+            res.rawUrlsKey = rawUrls.trim() + "::" + maxFrames;
+            if (Array.isArray(res.frames)) res.frames.forEach(function (f) { if (f.enabled === undefined) f.enabled = true; });
+            return res;
+          }
+          const jobId = dStart.jobId;
+          const startedAt = Date.now();
+          while (Date.now() - startedAt < 260000) {
+            await new Promise(function (r) { setTimeout(r, 850); });
+            const rJob = await fetch(LOCAL_VIDEO_BRIDGE_URL_ + "/job/" + encodeURIComponent(jobId));
+            const dJob = await rJob.json();
+            if (!rJob.ok || !dJob || !dJob.ok) throw new Error((dJob && dJob.error) || "분석 상태 조회 실패");
+            if (typeof onProgress === "function") onProgress(dJob.pct || 0, dJob.message || "칠판 판서 분석 중...");
+            if (dJob.status === "done" && dJob.result) {
+              const res = dJob.result;
+              res.rawUrlsKey = rawUrls.trim() + "::" + maxFrames;
+              if (Array.isArray(res.frames)) res.frames.forEach(function (f) { f.enabled = true; });
+              return res;
+            }
+            if (dJob.status === "error") {
+              throw new Error(dJob.error || "영상 분석 중 오류가 발생했습니다.");
+            }
+          }
+          throw new Error("로컬 판서 브릿지 분석 시간이 초과되었습니다.");
+        }
+
+        async function fetchVideoBundlePromise_(rawUrls, onProgress) {
+          const capSel = document.getElementById("lnVideoCaptureModeSel");
+          const wantFrames = capSel ? Number(capSel.value || 8) : 8;
+
+          // 1순위: Mac mini 로컬 판서 브릿지 (칠판 캡처 + 자막 고품질)
+          if (wantFrames > 0) {
+            const isOnline = lnState.localVideoBridgeOnline || (await lnCheckLocalVideoBridge_(false));
+            if (isOnline) {
+              try {
+                return await fetchViaLocalVideoBridge_(rawUrls, wantFrames, onProgress);
+              } catch (localErr) {
+                showToast_("로컬 판서 브릿지 폴백(" + localErr.message + ") → 클라우드 자막 모드로 전환합니다.");
+              }
+            }
+          }
+
+          // 2순위: Cloudflare 서울 엣지 (자막 대본 고속 추출)
+          if (typeof onProgress === "function") onProgress(35, "클라우드 서울 엣지에서 영상 자막을 불러오는 중...");
+          return await new Promise(function (resolve, reject) {
             google.script.run
               .withSuccessHandler(function (res) {
                 if (!res || !res.success) {
@@ -2992,7 +3207,8 @@
                   reject(new Error((res && res.msg) || "영상 정보를 불러오지 못했습니다."));
                   return;
                 }
-                res.rawUrlsKey = rawUrls.trim();
+                res.rawUrlsKey = rawUrls.trim() + "::" + wantFrames;
+                res.frames = [];
                 resolve(res);
               })
               .withFailureHandler(function (err) {
@@ -3007,9 +3223,17 @@
           if (!rawUrls) { alert("먼저 동영상 링크(https://youtu.be/... 등)를 붙여넣어 주세요."); return; }
           const btn = document.getElementById("lnFetchVidBtn");
           if (btn) btn.disabled = true;
-          showHud_("영상 정보와 자막 대본을 불러오는 중입니다...");
+          const pBox = document.getElementById("lnProgressBox");
+          const pTtl = document.getElementById("lnProgressTitle");
+          const pSub = document.getElementById("lnProgressSub");
+          pBox.classList.add("active");
+          pTtl.textContent = "칠판 판서와 수업 자막을 추출하고 있습니다...";
+          pSub.textContent = "잠시만 기다려 주세요.";
           try {
-            const bundle = await fetchVideoBundlePromise_(rawUrls);
+            const bundle = await fetchVideoBundlePromise_(rawUrls, function (pct, msg) {
+              pTtl.textContent = "영상 분석 중... (" + pct + "%)";
+              pSub.textContent = msg;
+            });
             lnState.videoBundle = bundle;
             renderVideoPreviewBox_();
             const unitInp = document.getElementById("lnUnitInp");
@@ -3020,7 +3244,7 @@
           } catch (err) {
             alert(err.message);
           } finally {
-            hideHud_();
+            pBox.classList.remove("active");
             if (btn) btn.disabled = false;
           }
         };
@@ -3190,33 +3414,44 @@
           ].filter(Boolean).join("\n");
         }
 
-        function buildVideoNotePrompt_(videoBundle, transcriptText, extraMemo, unitHint, density, tone, studentOnly) {
+        function buildVideoNotePrompt_(videoBundle, transcriptText, extraMemo, unitHint, density, tone, studentOnly, enabledBoards) {
           const densityRule = density === "ultra_concise"
             ? "A4 1장 분량으로 핵심 개념 3~4개만 군더더기 없이 추리세요 (각 설명 2~3문장, 115자 이내)."
             : (density === "blank_drill"
               ? "핵심 개념 4개 + 30초 복습 퀴즈 5문항으로 구성하세요."
               : "핵심 개념 4~5개 + 공식 메모 + 실수 주의 포인트 + 30초 복습 퀴즈 3~4문항으로 구성하세요.");
           const vids = (videoBundle && Array.isArray(videoBundle.videos)) ? videoBundle.videos : [];
+          const boards = Array.isArray(enabledBoards) ? enabledBoards : [];
           const cleanTr = String(transcriptText || "").trim();
           const hasTr = cleanTr.length > 40;
+          const hasBoards = boards.length > 0;
           const hasMemo = Boolean(extraMemo && extraMemo.trim().length > 25);
-          // ★ 핵심: 대본이나 메모가 확보된 경우 YouTube URL을 프롬프트에 넣지 않음!
-          // (일부공개 Unlisted YouTube 링크가 프롬프트에 있으면 Gemini의 YouTube 확장이 접근 거부 에러를 내기 때문)
+          const hasOfflineContext = hasTr || hasBoards || hasMemo;
+          // ★ 핵심: 대본·칠판판서·메모 중 하나라도 확보되면 YouTube URL을 프롬프트에 넣지 않음 (Gemini 일부공개 차단 우회)
           const videoHeaderLines = vids.map(function (v, i) {
-            return (i + 1) + ". " + (v.title || "수업 영상") + (v.durationLabel ? (" (" + v.durationLabel + ")") : "") + ((hasTr || hasMemo) ? "" : (" — " + v.url));
+            return (i + 1) + ". " + (v.title || "수업 영상") + (v.durationLabel ? (" (" + v.durationLabel + ")") : "") + (hasOfflineContext ? "" : (" — " + v.url));
           }).join("\n");
+          const boardManifest = hasBoards
+            ? ("## 첨부된 칠판 판서 캡처 (" + boards.length + "장 — 최우선 근거)\n" +
+               boards.map(function (b, idx) { return "- 판서 " + (idx + 1) + ": 시각 " + (b.timecode || "") + " (" + b.name + ")"; }).join("\n") +
+               "\n- **칠판 판독 최우선**: 첨부된 칠판 판서 사진에 손글씨로 적힌 물리 공식·기호(첨자·단위·방향)·그래프·자유물체도를 최우선으로 정확히 읽어 반영하세요.\n" +
+               "- **자동자막 오타 교정**: 음성 자막에 잘못 인식된 물리 용어·수식(예: 안짜임→알짜힘, 수직학력→수직항력, 시그마→Σ 등)은 반드시 칠판 판서 기준으로 정확히 교정하세요.\n" +
+               "- **칠판 도식 SVG 재작도**: 칠판에 그려진 핵심 그림·그래프·힘 화살표 중 학생 복습에 꼭 필요한 1~2개는 깔끔한 무채색+코발트 SVG로 정밀하게 재작도해 해당 개념의 `svg` 필드에 넣으세요.")
+            : "";
 
           return [
             "당신은 방금 물리를 가르친 CMS 영재관 담당 선생님(임초롱 선생님)입니다.",
-            (hasTr || hasMemo)
-              ? "아래에 제공된 수업 대본과 메모만을 바탕으로, 결석했거나 복습하려는 학생에게 나눠 줄 **선생님표 핵심 요약노트**를 순수 JSON으로 정리하세요. (외부 URL이나 YouTube 확장에 접속하지 마세요.)"
+            hasOfflineContext
+              ? "아래에 제공된 수업 칠판 판서 사진과 자막 대본만을 바탕으로, 결석했거나 복습하려는 학생에게 나눠 줄 **선생님표 핵심 요약노트**를 순수 JSON으로 정리하세요. (외부 URL이나 YouTube 확장에 접속하지 마세요.)"
               : "수업 녹화 영상 링크를 바탕으로, 결석했거나 복습하려는 학생에게 나눠 줄 **선생님표 핵심 요약노트**를 순수 JSON으로 정리하세요.",
             studentOnly ? "이번 작업은 **학생용 요약노트(`studentNote`) 완성**에 100% 집중합니다 (`teacherNote`는 빈 배열로 간략히 두세요)." : "교사용 판서 복기(`teacherNote`)와 학생용 요약노트(`studentNote`)를 별개로 완성하세요.",
             "",
             buildAntiAiToneRules_(tone),
             "",
+            boardManifest,
+            boardManifest ? "" : "",
             "## 동영상 요약 전용 규칙",
-            "1. **타임스탬프 연결 (`timecode`)**: 대본의 `[MM:SS]` 표기나 영상에서 각 개념이 설명되는 시작 시점을 `\"MM:SS\"` (예: `\"04:15\"`) 형식으로 `concepts[i].timecode`에 정확히 적으세요. 시점을 알 수 없으면 `\"\"`.",
+            "1. **타임스탬프 연결 (`timecode`)**: 대본의 `[MM:SS]` 표기나 칠판 판서 시각에서 각 개념이 설명되는 시작 시점을 `\"MM:SS\"` (예: `\"04:15\"`) 형식으로 `concepts[i].timecode`에 정확히 적으세요. 시점을 알 수 없으면 `\"\"`.",
             "2. **군더더기 말버릇 제거**: 자막에 있는 '자 그러면~', '어~', '출석 체크할게요', 잡담 등은 모두 덜어내고, 물리 개념·예시·공식·시험 팁만 알맹이로 남기세요.",
             "3. **분량**: " + densityRule,
             "4. **키워드 형광펜**: 가장 중요한 물리 용어·조건 1~2개만 `==키워드==`로 감싸세요.",
@@ -3230,7 +3465,7 @@
             "",
             hasTr
               ? ("## 추출된 수업 자막·대본\n" + cleanTr.slice(0, 15500))
-              : (hasMemo ? ("## 수업 메모 기반 정리\n" + extraMemo) : "## 안내\n위 공개 동영상 링크의 내용을 확인해 정리하세요."),
+              : (hasBoards ? "## 안내\n음성 자막이 없으므로 첨부된 칠판 판서 사진의 수식·그림·필기 내용을 중심으로 정리하세요." : (hasMemo ? ("## 수업 메모 기반 정리\n" + extraMemo) : "## 안내\n위 공개 동영상 링크의 내용을 확인해 정리하세요.")),
             "",
             "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 문장 금지)",
             "```json",
@@ -3321,7 +3556,7 @@
           showToast_(opt.studentOnly ? "학생용 고양체 요약노트가 정리되었습니다." : "교사용 강의노트와 학생용 요약노트가 별개로 완성되었습니다.");
         }
 
-        function runGeminiBridgeJob_(promptText, attachments, progressTitle, progressSub, slotKey) {
+        function runGeminiBridgeJob_(promptText, attachments, progressTitle, progressSub, slotKey, optThinking) {
           const pBox = document.getElementById("lnProgressBox");
           const pTtl = document.getElementById("lnProgressTitle");
           const pSub = document.getElementById("lnProgressSub");
@@ -3333,7 +3568,7 @@
             const tm = setTimeout(function () {
               delete bridgeJobs_[reqId];
               reject(new Error("응답 시간이 초과되었습니다."));
-            }, 240000);
+            }, 300000);
             bridgeJobs_[reqId] = {
               onStatus: function (d) {
                 if (d.message) pSub.textContent = String(d.message) + (d.chars ? (" (" + d.chars + "자 수신)") : "");
@@ -3348,12 +3583,12 @@
               slotKey: slotKey || "lecture_note_gen",
               mode: "science_bank_ingest",
               modelTier: "hydrogen",
-              thinkingLevel: "low",
+              thinkingLevel: optThinking || "low",
               freshSession: true,
               forceLocal: true,
               quietFocus: true,
               geminiUrl: "https://gemini.google.com/app",
-              timeoutMs: 240000,
+              timeoutMs: 300000,
               prompt: promptText,
               attachments: attachments || []
             });
@@ -3421,15 +3656,22 @@
           document.getElementById("lnManualBox").classList.remove("active");
 
           try {
-            // 영상 정보·자막을 아직 안 불러왔거나 URL이 바뀌었으면 자동 추출 먼저 실행!
-            if (!lnState.videoBundle || lnState.videoBundle.rawUrlsKey !== rawUrls) {
-              const pBox = document.getElementById("lnProgressBox");
-              const pTtl = document.getElementById("lnProgressTitle");
-              const pSub = document.getElementById("lnProgressSub");
+            const capSel = document.getElementById("lnVideoCaptureModeSel");
+            const wantFrames = capSel ? Number(capSel.value || 8) : 8;
+            const wantKey = rawUrls + "::" + wantFrames;
+            const pBox = document.getElementById("lnProgressBox");
+            const pTtl = document.getElementById("lnProgressTitle");
+            const pSub = document.getElementById("lnProgressSub");
+
+            // 영상 정보·칠판판서·자막을 아직 안 불러왔거나 URL/캡처옵션이 바뀌었으면 자동 추출 먼저 실행!
+            if (!lnState.videoBundle || lnState.videoBundle.rawUrlsKey !== wantKey) {
               pBox.classList.add("active");
-              pTtl.textContent = "수업 영상에서 제목과 자막을 확인하는 중입니다...";
-              pSub.textContent = "잠시만 기다려 주세요.";
-              lnState.videoBundle = await fetchVideoBundlePromise_(rawUrls);
+              pTtl.textContent = "수업 영상의 칠판 판서와 자막을 추출하는 중입니다...";
+              pSub.textContent = "Mac mini 로컬 판서 브릿지 연결 시 칠판 사진까지 자동 캡처합니다.";
+              lnState.videoBundle = await fetchVideoBundlePromise_(rawUrls, function (pct, msg) {
+                pTtl.textContent = "칠판 판서 · 자막 추출 중... (" + pct + "%)";
+                pSub.textContent = msg;
+              });
               renderVideoPreviewBox_();
               const unitInp = document.getElementById("lnUnitInp");
               if (unitInp && !unitInp.value.trim() && lnState.videoBundle.videos && lnState.videoBundle.videos[0] && lnState.videoBundle.videos[0].title) {
@@ -3439,21 +3681,24 @@
 
             const trTa = document.getElementById("lnVideoTranscriptTa");
             const transcriptText = (trTa && trTa.value) ? trTa.value.trim() : (lnState.videoBundle.combinedTranscript || "").trim();
+            const enabledBoards = (Array.isArray(lnState.videoBundle.frames) ? lnState.videoBundle.frames : []).filter(function (f) {
+              return f && f.enabled !== false && f.dataUrl;
+            }).slice(0, 10);
             const extraMemo = (document.getElementById("lnVideoNoteTa") && document.getElementById("lnVideoNoteTa").value || "").trim();
             const unitHint = (document.getElementById("lnUnitInp") && document.getElementById("lnUnitInp").value || "").trim();
             const density = (document.getElementById("lnDensitySel") && document.getElementById("lnDensitySel").value) || "ultra_concise";
             const tone = (document.getElementById("lnToneSel") && document.getElementById("lnToneSel").value) || "teacher_handnote";
 
-            if (transcriptText.length <= 40 && extraMemo.length <= 25) {
+            if (transcriptText.length <= 40 && !enabledBoards.length && extraMemo.length <= 25) {
               const proceedDirect = confirm(
-                "이 영상에서 자동 자막을 찾지 못했습니다.\n\n" +
+                "이 영상에서 자동 자막과 칠판 캡처를 찾지 못했습니다.\n\n" +
                 "• [확인] 공개(Public) 영상이라면 Gemini 직접 분석으로 계속 진행합니다.\n" +
-                "• [취소] 일부공개(Unlisted) 영상은 Gemini가 직접 열 수 없으므로, 왼쪽 [영상 열기] → YouTube [더보기 → 스크립트 표시] 내용을 대본 칸에 붙여넣은 뒤 다시 눌러 주세요."
+                "• [취소] 일부공개(Unlisted) 영상은 왼쪽 [영상 열기] → YouTube [더보기 → 스크립트 표시] 내용을 대본 칸에 붙여넣은 뒤 다시 눌러 주세요."
               );
               if (!proceedDirect) return;
             }
 
-            const promptText = buildVideoNotePrompt_(lnState.videoBundle, transcriptText, extraMemo, unitHint, density, tone, Boolean(studentOnly));
+            const promptText = buildVideoNotePrompt_(lnState.videoBundle, transcriptText, extraMemo, unitHint, density, tone, Boolean(studentOnly), enabledBoards);
             lnState.manualPrompt = promptText;
             lnState.lastGenSourceType = "video";
 
@@ -3465,13 +3710,21 @@
               return;
             }
 
+            const boardAttachments = enabledBoards.map(function (b) {
+              return { name: b.name, mimeType: b.mimeType || "image/jpeg", dataUrl: b.dataUrl };
+            });
+
             const rawText = await runGeminiBridgeJob_(
-              promptText, [],
-              studentOnly ? "영상 핵심을 학생용 손필기 노트로 정리 중..." : "영상으로 교사용·학생용 노트를 정리 중...",
-              lnState.videoBundle.hasTranscript
-                ? ("추출된 수업 자막(" + lnState.videoBundle.totalTranscriptChars.toLocaleString() + "자)을 선생님 필기 어조로 압축하고 있습니다.")
-                : "동영상 링크의 수업 내용을 읽어 학생용 요약노트로 정리하고 있습니다.",
-              "lecture_note_video_gen"
+              promptText,
+              boardAttachments,
+              studentOnly
+                ? (boardAttachments.length ? ("칠판 판서 " + boardAttachments.length + "장 + 자막을 학생용 노트로 정리 중...") : "영상 핵심을 학생용 손필기 노트로 정리 중...")
+                : "칠판 판서·자막으로 교사용·학생용 노트를 정리 중...",
+              boardAttachments.length
+                ? ("칠판 판서 사진 " + boardAttachments.length + "장과 자막(" + transcriptText.length.toLocaleString() + "자)을 동시에 판독해 수식·도식을 정밀 정리하고 있습니다.")
+                : ("추출된 수업 자막(" + transcriptText.length.toLocaleString() + "자)을 선생님 필기 어조로 압축하고 있습니다."),
+              "lecture_note_video_gen",
+              boardAttachments.length ? "medium" : "low"
             );
             const parsed = parseAiJson_(rawText);
             applyParsedDualNote_(parsed, { sourceType: "video", studentOnly: Boolean(studentOnly) });
@@ -3921,6 +4174,7 @@
             document.getElementById("lnDocActionsRow").style.display = isVid ? "none" : "flex";
             document.getElementById("lnVideoActionsRow").style.display = isVid ? "flex" : "none";
             if (isVid && !lnState.recordedVideos.length) lnLoadRecordedVideos_(false);
+            if (isVid && !lnState.localVideoBridgeOnline) lnCheckLocalVideoBridge_(false);
           }
         };
 
