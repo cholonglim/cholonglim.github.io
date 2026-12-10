@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210072003"></script>
+    <script src="/sci-edge-shim.js?v=20261210074522"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -768,7 +768,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210072003">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210074522">
   </head>
   <body>
     <div id="loadingHud">
@@ -927,7 +927,7 @@
             <div class="ln-form-grid">
               <div class="ln-field">
                 <label for="lnYearSel">연도</label>
-                <select id="lnYearSel">
+                <select id="lnYearSel" onchange="lnSyncMetaFromForm_()">
                   <option value="2025">2025년</option>
                   <option value="2026" selected>2026년</option>
                   <option value="2027">2027년</option>
@@ -935,7 +935,7 @@
               </div>
               <div class="ln-field">
                 <label for="lnQuarterSel">분기</label>
-                <select id="lnQuarterSel">
+                <select id="lnQuarterSel" onchange="lnSyncMetaFromForm_()">
                   <option value="1분기">1분기 (3~5월)</option>
                   <option value="2분기">2분기 (6~8월)</option>
                   <option value="3분기">3분기 (9~11월)</option>
@@ -943,14 +943,25 @@
                 </select>
               </div>
               <div class="ln-field">
-                <label for="lnClassSel">대상 반 (학생 공개 범위)</label>
-                <select id="lnClassSel">
-                  <option value="전체" selected>전체 반 공개</option>
+                <label for="lnClassSel">대상 반</label>
+                <select id="lnClassSel" onchange="lnSyncMetaFromForm_()">
+                  <option value="전체" selected>전체 반</option>
                 </select>
               </div>
               <div class="ln-field">
                 <label for="lnRoundInp">주차 / 회차</label>
-                <input type="text" id="lnRoundInp" value="2주차" placeholder="예: 2주차" />
+                <input type="text" id="lnRoundInp" value="2주차" placeholder="예: 12주차" oninput="lnSyncMetaFromForm_()" />
+              </div>
+              <div class="ln-field">
+                <label for="lnLessonDateInp">수업일 (2주 유효 기준)</label>
+                <input type="date" id="lnLessonDateInp" onchange="lnSyncMetaFromForm_()" />
+              </div>
+              <div class="ln-field">
+                <label for="lnAccessModeSel">학생 열람 권한</label>
+                <select id="lnAccessModeSel" onchange="lnSyncMetaFromForm_()">
+                  <option value="absent_only" selected>결석생 전용 · 2주 유효</option>
+                  <option value="all_students">전체 학생 · 2주 유효</option>
+                </select>
               </div>
               <div class="ln-field full">
                 <label for="lnUnitInp">단원명 · 강의 제목 (비워두면 자동 정리)</label>
@@ -1037,9 +1048,9 @@
             </div>
 
             <div class="ln-stage-actions">
-              <label class="ln-pub-toggle" title="켜두면 학생·학부모 포털의 [강의노트] 탭에 학생용 요약노트만 자동 공개됩니다 (교사용 비공개)">
+              <label class="ln-pub-toggle" title="켜두면 결석(보강) 학생 포털에 수업일 기준 14일(2주)간 학생용 요약노트만 자동 공개됩니다 (교사용 비공개)">
                 <input type="checkbox" id="lnPubChk" onchange="lnOnPubToggle_()" />
-                <span>학생 포털 공개</span>
+                <span id="lnPubToggleTxt">결석생 포털 공개 (2주)</span>
               </label>
               <button type="button" class="ln-btn sm" id="lnEditToggleBtn" onclick="lnToggleEditor_()">내용 수정</button>
               <button type="button" class="ln-btn sm emerald" id="lnSaveBtn" onclick="lnSaveCurrentNote_()">
@@ -2732,10 +2743,48 @@
           document.getElementById("loginBox").style.display = "block";
         };
 
+        function getTodayKstYmd_() {
+          const d = new Date(Date.now() + 9 * 3600 * 1000);
+          return d.toISOString().slice(0, 10);
+        }
+        function computeLocalExpiryText_(lessonDate) {
+          const m = String(lessonDate || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (!m) return { valid: false, expiresText: "", expiresDate: "", isExpired: false };
+          const expMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 14, 14, 59, 59, 999);
+          const kst = new Date(expMs + 9 * 3600 * 1000);
+          const ed = kst.getUTCFullYear() + "-" + String(kst.getUTCMonth() + 1).padStart(2, "0") + "-" + String(kst.getUTCDate()).padStart(2, "0");
+          return { valid: true, expiresAtMs: expMs, expiresDate: ed, expiresText: ed + " 23:59", isExpired: Date.now() > expMs };
+        }
+        function detectRoundFromTitle_(text) {
+          const m = String(text || "").match(/(\d{1,2}\s*(?:주차|회차|강|회))/);
+          return m ? m[1].replace(/\s+/g, "") : "";
+        }
+        window.lnSyncMetaFromForm_ = function () {
+          const accSel = document.getElementById("lnAccessModeSel");
+          const acc = (accSel && accSel.value === "all_students") ? "all_students" : "absent_only";
+          const lbl = document.getElementById("lnPubToggleTxt");
+          if (lbl) lbl.textContent = acc === "all_students" ? "전체 학생 공개 (2주)" : "결석생 포털 공개 (2주)";
+          if (!lnState.current) return;
+          const yEl = document.getElementById("lnYearSel");
+          const qEl = document.getElementById("lnQuarterSel");
+          const cEl = document.getElementById("lnClassSel");
+          const rEl = document.getElementById("lnRoundInp");
+          const dEl = document.getElementById("lnLessonDateInp");
+          if (yEl && yEl.value) lnState.current.year = yEl.value;
+          if (qEl && qEl.value) lnState.current.quarter = qEl.value;
+          if (cEl && cEl.value) lnState.current.targetClass = cEl.value;
+          if (rEl) lnState.current.round = rEl.value.trim();
+          if (dEl && dEl.value) lnState.current.lessonDate = dEl.value.trim();
+          lnState.current.accessMode = acc;
+          renderWorkspace_();
+        };
+
         function openStudio_() {
           document.getElementById("loginBox").style.display = "none";
           document.getElementById("bootCard").style.display = "none";
           document.getElementById("dashboard").style.display = "block";
+          const dEl = document.getElementById("lnLessonDateInp");
+          if (dEl && !dEl.value) dEl.value = getTodayKstYmd_();
           if (!lnState.current) lnLoadSampleNote_(true);
           lnPingBridge_(false);
           lnRefreshList_(false);
@@ -3047,9 +3096,20 @@
             });
             if (matchOpt) clsSel.value = matchOpt.value;
           }
+          const dEl = document.getElementById("lnLessonDateInp");
+          if (dEl && /^\d{4}-\d{2}-\d{2}$/.test(String(v.date || ""))) {
+            dEl.value = v.date;
+            const yEl = document.getElementById("lnYearSel");
+            if (yEl && Array.from(yEl.options).some(function (o) { return o.value === v.date.slice(0, 4); })) {
+              yEl.value = v.date.slice(0, 4);
+            }
+          }
+          const autoRound = detectRoundFromTitle_(v.topic);
+          const rEl = document.getElementById("lnRoundInp");
+          if (rEl && autoRound) rEl.value = autoRound;
           lnState.videoBundle = null;
           renderVideoPreviewBox_();
-          showToast_("[" + (v.topic || v.className || v.date) + "] 영상 링크를 불러왔습니다.");
+          showToast_("[" + (v.topic || v.className || v.date) + "] 영상·수업일을 불러왔습니다.");
         };
 
         window.lnResetVideo_ = function () {
@@ -3240,6 +3300,9 @@
             if (unitInp && !unitInp.value.trim() && bundle.videos && bundle.videos[0] && bundle.videos[0].title) {
               unitInp.value = bundle.videos[0].title.replace(/\s*[\[\(].*?[\]\)]\s*/g, " ").trim().slice(0, 48);
             }
+            const autoRd = bundle.videos && bundle.videos[0] ? detectRoundFromTitle_(bundle.videos[0].title) : "";
+            const rEl2 = document.getElementById("lnRoundInp");
+            if (rEl2 && autoRd) rEl2.value = autoRd;
             showToast_(bundle.msg || "영상 정보를 불러왔습니다.");
           } catch (err) {
             alert(err.message);
@@ -3515,9 +3578,17 @@
           const year = (document.getElementById("lnYearSel") && document.getElementById("lnYearSel").value) || "2026";
           const quarter = (document.getElementById("lnQuarterSel") && document.getElementById("lnQuarterSel").value) || "4분기";
           const targetClass = (document.getElementById("lnClassSel") && document.getElementById("lnClassSel").value) || "전체";
-          const round = (document.getElementById("lnRoundInp") && document.getElementById("lnRoundInp").value.trim()) || "";
+          const titleRaw = stripAiClichés_(parsed.title) || "";
+          const detectedRd = detectRoundFromTitle_(titleRaw);
+          const roundEl = document.getElementById("lnRoundInp");
+          if (roundEl && detectedRd && (roundEl.value.trim() === "" || roundEl.value.trim() === "2주차")) {
+            roundEl.value = detectedRd;
+          }
+          const round = (roundEl && roundEl.value.trim()) || detectedRd || "";
+          const lessonDate = (document.getElementById("lnLessonDateInp") && document.getElementById("lnLessonDateInp").value.trim()) || getTodayKstYmd_();
+          const accessMode = (document.getElementById("lnAccessModeSel") && document.getElementById("lnAccessModeSel").value === "all_students") ? "all_students" : "absent_only";
           const unit = stripAiClichés_(parsed.unit) || (document.getElementById("lnUnitInp") && document.getElementById("lnUnitInp").value.trim()) || "물리";
-          const title = stripAiClichés_(parsed.title) || unit || "물리 강의노트";
+          const title = titleRaw || unit || "물리 강의노트";
           const subtitle = stripAiClichés_(parsed.subtitle) || "";
           const srcType = opt.sourceType || lnState.lastGenSourceType || "doc";
           const includeVids = srcType === "video" && Boolean(document.getElementById("lnIncludeVidLinkChk") && document.getElementById("lnIncludeVidLinkChk").checked);
@@ -3538,6 +3609,8 @@
             quarter: quarter,
             targetClass: targetClass,
             round: round,
+            lessonDate: lessonDate,
+            accessMode: accessMode,
             unit: unit,
             title: title,
             subtitle: subtitle,
@@ -3996,7 +4069,15 @@
               '</div>' +
               '<div class="sn-meta-box">' +
                 '<div><strong>' + esc_([note.year ? note.year + "년" : "", note.quarter, note.round].filter(Boolean).join(" · ")) + '</strong></div>' +
-                '<div>' + esc_(note.targetClass || "전체") + '</div>' +
+                '<div>' + esc_(note.targetClass || "전체") + (note.lessonDate ? (' · 수업일 ' + esc_(note.lessonDate)) : '') + '</div>' +
+                (function () {
+                  const exp = computeLocalExpiryText_(note.lessonDate || "");
+                  const scopeTxt = (note.accessMode === "all_students") ? "전체 학생" : "결석생 전용";
+                  if (!exp.valid) return '<div style="color:#004ea8;font-weight:700;">' + scopeTxt + ' · 14일 유효</div>';
+                  return '<div style="color:' + (exp.isExpired ? '#b91c1c' : '#004ea8') + ';font-weight:700;">' +
+                    scopeTxt + ' · ' + (exp.isExpired ? ('기한 만료 (' + esc_(exp.expiresDate) + ')') : ('기한 ' + esc_(exp.expiresText))) +
+                  '</div>';
+                })() +
               '</div>' +
             '</header>' +
             videoBarHtml +
@@ -4228,7 +4309,9 @@
             return '<div class="ln-lib-item' + (isAct ? " active" : "") + '" onclick="lnOpenSavedNote_(\'' + esc_(n.noteId) + '\')">' +
               '<div class="ln-lib-top">' +
                 '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
-                  '<span class="ln-pub-badge ' + (n.published ? "on" : "off") + '">' + (n.published ? "학생 공개 중" : "교사 비공개") + '</span>' +
+                  '<span class="ln-pub-badge ' + (n.published ? (n.isExpired ? "off" : "on") : "off") + '">' +
+                    (n.published ? (n.isExpired ? "기한 만료(2주)" : (n.accessMode === "all_students" ? "전체 공개 중" : "결석생 공개 중")) : "교사 비공개") +
+                  '</span>' +
                   (n.sourceType === "video" ? '<span class="ln-pub-badge" style="background:#eef4fc;color:#004ea8;border:1px solid rgba(0,87,194,0.22);">영상 정리</span>' : '') +
                 '</div>' +
                 '<button type="button" class="ln-btn sm danger-ghost" style="height:26px;padding:0 8px;font-size:12px;" onclick="event.stopPropagation(); lnDeleteSavedNote_(\'' + esc_(n.noteId) + '\')">삭제</button>' +
@@ -4237,7 +4320,7 @@
               '<div class="ln-lib-meta">' +
                 '<span>' + esc_([n.year ? n.year + "년" : "", n.quarter, n.round].filter(Boolean).join(" ")) + '</span>' +
                 '<span>·</span><span>' + esc_(n.targetClass || "전체") + '</span>' +
-                (n.unit ? ('<span>·</span><span>' + esc_(n.unit) + '</span>') : "") +
+                (n.lessonDate ? ('<span>·</span><span>수업 ' + esc_(n.lessonDate) + '</span>') : "") +
               '</div>' +
             '</div>';
           }).join("");
@@ -4258,6 +4341,20 @@
               lnState.themePreset = res.note.themePreset || "cream";
               const pubChk = document.getElementById("lnPubChk");
               if (pubChk) pubChk.checked = Boolean(res.note.published);
+              const yEl = document.getElementById("lnYearSel");
+              const qEl = document.getElementById("lnQuarterSel");
+              const cEl = document.getElementById("lnClassSel");
+              const rEl = document.getElementById("lnRoundInp");
+              const dEl = document.getElementById("lnLessonDateInp");
+              const aEl = document.getElementById("lnAccessModeSel");
+              if (yEl && res.note.year) yEl.value = res.note.year;
+              if (qEl && res.note.quarter) qEl.value = res.note.quarter;
+              if (cEl && res.note.targetClass && Array.from(cEl.options).some(function (o) { return o.value === res.note.targetClass; })) cEl.value = res.note.targetClass;
+              if (rEl) rEl.value = res.note.round || "";
+              if (dEl) dEl.value = res.note.lessonDate || getTodayKstYmd_();
+              if (aEl) aEl.value = (res.note.accessMode === "all_students") ? "all_students" : "absent_only";
+              const lbl = document.getElementById("lnPubToggleTxt");
+              if (lbl) lbl.textContent = (res.note.accessMode === "all_students") ? "전체 학생 공개 (2주)" : "결석생 포털 공개 (2주)";
               renderWorkspace_();
               lnRenderSavedList_();
               showToast_("[" + res.note.title + "] 불러오기 완료");
@@ -4276,6 +4373,8 @@
           cur.quarter = (document.getElementById("lnQuarterSel") && document.getElementById("lnQuarterSel").value) || cur.quarter || "4분기";
           cur.targetClass = (document.getElementById("lnClassSel") && document.getElementById("lnClassSel").value) || cur.targetClass || "전체";
           cur.round = (document.getElementById("lnRoundInp") && document.getElementById("lnRoundInp").value.trim()) || cur.round || "";
+          cur.lessonDate = (document.getElementById("lnLessonDateInp") && document.getElementById("lnLessonDateInp").value.trim()) || cur.lessonDate || getTodayKstYmd_();
+          cur.accessMode = (document.getElementById("lnAccessModeSel") && document.getElementById("lnAccessModeSel").value === "all_students") ? "all_students" : "absent_only";
           cur.fontPreset = lnState.fontPreset || "goyang";
           cur.themePreset = lnState.themePreset || "cream";
           cur.published = Boolean(document.getElementById("lnPubChk") && document.getElementById("lnPubChk").checked);
