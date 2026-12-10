@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210161717"></script>
+    <script src="/sci-edge-shim.js?v=20261210164042"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210161717">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210164042">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2577,6 +2577,7 @@
       "  - **O/X 5소문항(`[각 2점 / 10점]`)**: `(1)~(5)` 괄호 안 학생 표시를 하나씩 대조해 맞은 개수 × 2점으로 정확히 채점하세요.",
       "  - **복수 소문항(`[각 5점 / 10점]`)**: `(1)`, `(2)` 각각의 `풀이`와 `정답 :` 칸을 독립 채점(각 5점, 단위 누락·오표기 시 일괄 -1점, 풀이 과정 맞고 산술 실수 시 부분점수) 후 합산하세요.",
       "  - **단답+풀이 통합 문항(`[10점]`)**: 문제 바로 아래 `풀이` 칸의 수식·논리와 하단 `정답 :` 칸의 최종 답·단위를 함께 평가하세요(단위 누락·오표기 일괄 -1점, 식 정확+계산 실수 부분점수).",
+      "  - **객관식(`①~⑤` 선택지) 문항**: 업로드된 원본 시험지에 객관식 선지가 있는 경우 학생이 표시(동그라미·체크·번호 기입)한 선지 번호와 공식 정답표의 정답을 정확히 대조해 채점하세요(정답 시 만점, 오답 시 0점).",
       "- **상세 빨간펜·파란펜 첨삭 (`deductions` 문항당 " + (isLargeQSet ? "2~3개" : "3~5개") + " 필수)**:",
       "  - 각 항목: `{ \"pageNo\": <해당 문항이 인쇄된 스캔 페이지 번호>, \"reason\": \"" + (isLargeQSet ? "40~90자" : "50~115자") + " 구체적인 물리 첨삭 — 학생이 쓴 식·논리·누락 지점을 짚고 올바른 물리 원리·식·방향·단위 교정까지 명확히 서술\", \"delta\": +점수|-점수|0, \"x\": 0.12~0.88, \"y\": 0.10~0.88, \"mark\": \"good\"|\"circle\"|\"underline\"|\"check\"|\"tip\" }`",
       "  - " + (isMultiPage ? "**다중 페이지 필수 규칙**: 각 `questions[i]`와 각 `deductions[j]`에 반드시 해당 문항·필기가 위치한 실제 `pageNo`(첨부 페이지 번호 중 하나)를 적고, `(x, y)`는 **그 `pageNo` 페이지 내 0.0~1.0 정규화 좌표**로 정확히 지정하세요(좌측 단 문항은 `x: 0.14~0.46`, 우측 단 문항은 `x: 0.54~0.86`)." : "좌표 `(x, y)`는 **대표 페이지 전체 기준(0.0~1.0 정규화)** 으로 실제 해당 문항의 학생 필기/오류 위치를 가리키게 고르게 배치하세요(서로 겹치지 않게 `y` 간격 0.08 이상 유지)."),
@@ -3710,7 +3711,7 @@
       weakMajors: weakMajors,
       errorHabits: Object.keys(errCounts).map(function(k) { return { label: k, count: errCounts[k] }; }),
       targetCount: pickedCnt,
-      targetDiff: "step_basic"
+      targetDiff: "beginner"
     };
     try { localStorage.setItem("sci_weakness_drill_handoff_v1", JSON.stringify(handoff)); } catch (_) {}
     const bankUrl = (typeof BASE_URL !== "undefined" && BASE_URL)
