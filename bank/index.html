@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210145718"></script>
+    <script src="/sci-edge-shim.js?v=20261210160740"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210145718">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210160740">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5007,7 +5007,7 @@
         </div>
       </div>
 
-      <div class="wt-template-lock-bar">
+      <div class="wt-template-lock-bar wt-weak-hide">
         <span>✅ 시험지 고정 양식: <strong>HWP 원본 CMS 로고</strong>(상단) + <strong>아인슈타인 고양이(E=mc²) 채점표</strong>(하단)</span>
         <span style="font-size:10.6px; color:#2563eb;">HTML · A4 PDF · 네이티브 HWPX 일괄 탑재</span>
       </div>
@@ -8122,6 +8122,7 @@
       _isAiVaried: true,
       _pickedIdSig: (wtState.lastRunItems || []).map(function(x) { return (x && x.id) || ""; }).filter(Boolean).join("|"),
       _weakDrillFor: wtState.weakDrillTarget ? String(wtState.weakDrillTarget.studentErp || wtState.weakDrillTarget.studentName || "weak") : "",
+      hideCatScoreBox: Boolean(wtState.weakDrillTarget),
       problems: list
     };
     wtRenderSheet_();
@@ -9022,9 +9023,17 @@
     };
   }
 
-  function wtPackProblemsIntoPages_(probs, spaceMode) {
+  function wtShouldHideCatScoreBox_(sheet) {
+    if (!sheet) return false;
+    if (sheet.hideCatScoreBox || sheet._weakDrillFor) return true;
+    const label = String(sheet.title || sheet.examTitle || "") + " " + String(sheet.subtitle || sheet.examSubtitle || "");
+    return /보강/.test(label);
+  }
+
+  function wtPackProblemsIntoPages_(probs, spaceMode, opts) {
     const list = Array.isArray(probs) ? probs : [];
     const mode = spaceMode || wtState.spaceMode || "spacious_auto";
+    const hideCatBox = Boolean(opts && opts.hideCatBox);
     if (!list.length) return [];
 
     // 0) 한 쪽에 1문항 모드 (초대형 통풀이 · 1단 전체 폭)
@@ -9035,7 +9044,7 @@
           fullPage: true,
           left: [{ p: p, idx: idx, lay: wtEstimateProbLayout_(p, mode) }],
           right: [],
-          catMode: isLast ? "docked" : "none"
+          catMode: (!hideCatBox && isLast) ? "docked" : "none"
         };
       });
     }
@@ -9055,7 +9064,7 @@
           return { p: p, idx: pg * perPage + half + j, lay: wtEstimateProbLayout_(p, mode) };
         });
         const isLast = (pg === nPg - 1);
-        const catMode = !isLast ? "none" : (right.length <= 1 ? "rightCol" : "docked");
+        const catMode = (hideCatBox || !isLast) ? "none" : (right.length <= 1 ? "rightCol" : "docked");
         pages.push({ fullPage: false, left: left, right: right, catMode: catMode });
       }
       return pages;
@@ -9140,6 +9149,11 @@
     // 마지막 빈 페이지 정리
     while (pages.length > 1 && pages[pages.length - 1].left.length === 0 && pages[pages.length - 1].right.length === 0) {
       pages.pop();
+    }
+
+    // 보강용 등 고양이 채점표 비표시 시험지는 추가 여백·페이지 생성 없이 즉시 반환
+    if (hideCatBox) {
+      return pages;
     }
 
     // 마지막 페이지 아인슈타인 고양이 채점표 배치 (단독 전체폭 페이지면 하단 도킹, 2단이면 여유 칸 안착)
@@ -9377,7 +9391,7 @@
     const testPts = sheet.testPoints || okProbs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100;
     const totalPts = sheet.totalPoints || sheet.totalPts || 100;
     const spaceMode = sheet.spaceMode || wtState.spaceMode || "spacious_auto";
-    const packedPages = wtPackProblemsIntoPages_(probs, spaceMode);
+    const packedPages = wtPackProblemsIntoPages_(probs, spaceMode, { hideCatBox: wtShouldHideCatScoreBox_(sheet) });
     const avgEbsLabel = (typeof sheet.avgEbsRate === "number" && sheet.avgEbsRate > 0) ? (" · 평균 EBS " + sheet.avgEbsRate + "%") : "";
     if (metaEl) {
       metaEl.textContent = sheetTitle + (sheetSub ? (" · " + sheetSub) : "") + " · 학생용 " + packedPages.length + "쪽 · " + okProbs.length + "/" + probs.length + "문항(테스트 " + testPts + "점)" + avgEbsLabel + (failCnt > 0 ? (" · ⚠️ 미완료 " + failCnt) : "");
@@ -9489,8 +9503,9 @@
     const stuBanStr = (stuObj && stuObj.ban) ? String(stuObj.ban).trim() : "";
     const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "spacious_auto";
     const isCompact = (spaceMode === "compact_4per");
+    const hideCatBox = wtShouldHideCatScoreBox_(sheet);
 
-    const packedPages = wtPackProblemsIntoPages_(probs, spaceMode);
+    const packedPages = wtPackProblemsIntoPages_(probs, spaceMode, { hideCatBox: hideCatBox });
     const numPages = packedPages.length;
     const out = [];
     for (let pg = 0; pg < numPages; pg++) {
@@ -9498,9 +9513,9 @@
       const leftItems = pageSpec.left || [];
       const rightItems = pageSpec.right || [];
       const basePts = Number((sheet && sheet.baseScore) || 0);
-      const catInLeftCol = (pageSpec.catMode === "leftCol") ? wtRenderCatScoreBoxHtml_(testPts, false, basePts) : "";
-      const catInRightCol = (pageSpec.catMode === "rightCol") ? wtRenderCatScoreBoxHtml_(testPts, false, basePts) : "";
-      const catDocked = (pageSpec.catMode === "docked") ? wtRenderCatScoreBoxHtml_(testPts, true, basePts) : "";
+      const catInLeftCol = (!hideCatBox && pageSpec.catMode === "leftCol") ? wtRenderCatScoreBoxHtml_(testPts, false, basePts) : "";
+      const catInRightCol = (!hideCatBox && pageSpec.catMode === "rightCol") ? wtRenderCatScoreBoxHtml_(testPts, false, basePts) : "";
+      const catDocked = (!hideCatBox && pageSpec.catMode === "docked") ? wtRenderCatScoreBoxHtml_(testPts, true, basePts) : "";
 
       let hdrHtml = "";
       if (pg === 0) {
@@ -9713,7 +9728,7 @@
     if (!note) return;
     const picked = (exSel && exSel.value && exSel.value !== "__AUTO__") ? exSel.value : wtInferDefaultQrExamName_(wtState.sheet);
     const pgCnt = (wtState.sheet && Array.isArray(wtState.sheet.problems))
-      ? Math.max(1, wtPackProblemsIntoPages_(wtState.sheet.problems, wtState.sheet.spaceMode || wtState.spaceMode || "spacious_auto").length)
+      ? Math.max(1, wtPackProblemsIntoPages_(wtState.sheet.problems, wtState.sheet.spaceMode || wtState.spaceMode || "spacious_auto", { hideCatBox: wtShouldHideCatScoreBox_(wtState.sheet) }).length)
       : 3;
     note.textContent = "QR 탑재 시험명: " + picked + " (1~" + pgCnt + "쪽 전체 QR · 스캔 시 자동 분리 및 성적 자동 기록)";
   }
@@ -10328,7 +10343,8 @@
 
     const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "spacious_auto";
     const isCompactHwpx = (spaceMode === "compact_4per");
-    const packedHwpx = wtPackProblemsIntoPages_(probs, spaceMode);
+    const hideCatBoxHwpx = wtShouldHideCatScoreBox_(sheet);
+    const packedHwpx = wtPackProblemsIntoPages_(probs, spaceMode, { hideCatBox: hideCatBoxHwpx });
     const emitHwpxProb_ = function(entry, isSoloCol) {
       const p = wtAutoFixLeakedMcq_(entry.p);
       const lvl = (entry.lay && entry.lay.lvl) || wtComputeProbDifficultyLevel_(p);
@@ -10392,13 +10408,15 @@
     });
 
     const baseScoreHwpx = Number((sheet && sheet.baseScore) || 0);
-    if (baseScoreHwpx > 0) {
-      parts.push(hpP("기본점수는 " + baseScoreHwpx + "점이다옹~", 2, 1));
-    }
-    if (catBoxAsset) {
-      parts.push(hpPicP("BIN_CAT", catBoxAsset.w, catBoxAsset.h, Math.round(80 * MM), 1));
-    } else {
-      parts.push(hpP(baseScoreHwpx > 0 ? ("[문항 " + testPts + "점 + 기본 " + baseScoreHwpx + "점 = " + totalPts + "점]") : ("[테스트 점수 총 " + testPts + "점 | 숙제 A:10 B:6 C:3 F:0 | 총점]"), 1, 1));
+    if (!hideCatBoxHwpx) {
+      if (baseScoreHwpx > 0) {
+        parts.push(hpP("기본점수는 " + baseScoreHwpx + "점이다옹~", 2, 1));
+      }
+      if (catBoxAsset) {
+        parts.push(hpPicP("BIN_CAT", catBoxAsset.w, catBoxAsset.h, Math.round(80 * MM), 1));
+      } else {
+        parts.push(hpP(baseScoreHwpx > 0 ? ("[문항 " + testPts + "점 + 기본 " + baseScoreHwpx + "점 = " + totalPts + "점]") : ("[테스트 점수 총 " + testPts + "점 | 숙제 A:10 B:6 C:3 F:0 | 총점]"), 1, 1));
+      }
     }
 
     // 강사용 해설 페이지
@@ -11790,6 +11808,7 @@
       _isAiVaried: false,
       _pickedIdSig: pickedSig,
       _weakDrillFor: targetKey,
+      hideCatScoreBox: isWeak,
       problems: probs
     };
     wtState.presetLoadedOnce = true;
