@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210115511"></script>
+    <script src="/sci-edge-shim.js?v=20261210143455"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210115511">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210143455">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4458,6 +4458,125 @@
     body.wt-qr-batch-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
     body.wt-qr-batch-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
   }
+
+  /* 학생 약점 유형 보강 출제 모드 배너 (교사용 전용 · Calm Editorial) */
+  .wt-weak-banner {
+    margin-bottom: 14px;
+    padding: 15px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fff5f6 0%, #ffffff 55%, #f8fafc 100%);
+    border: 1.5px solid #fda4af;
+    box-shadow: 0 2px 10px rgba(190, 18, 60, 0.06);
+    word-break: keep-all;
+  }
+  .wt-weak-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .wt-weak-head {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .wt-weak-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    background: #be123c; color: #ffffff;
+    font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em;
+  }
+  .wt-weak-title {
+    margin: 0; font-size: 15.5px; font-weight: 700; color: #0f172a; letter-spacing: -0.02em;
+  }
+  .wt-weak-sub {
+    margin-top: 4px; font-size: 12.2px; font-weight: 500; color: #475569; line-height: 1.5;
+  }
+  .wt-weak-controls {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .wt-weak-sel {
+    height: 30px; padding: 0 9px; border-radius: 8px;
+    border: 1.2px solid #cbd5e1; background: #ffffff; color: #0f172a;
+    font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .wt-weak-chips {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .wt-weak-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3.5px 10px; border-radius: 999px;
+    background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239;
+    font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums;
+  }
+  .wt-weak-chip .pct {
+    font-weight: 700; color: #be123c;
+  }
+  .wt-weak-habit-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 11px; font-size: 12px; color: #475569; font-weight: 500;
+  }
+  .wt-weak-habit-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 6px;
+    background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+    font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums;
+  }
+  .wt-weak-actions {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding-top: 10px; border-top: 1px solid #ffe4e6;
+  }
+  .wt-weak-btn-instant {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 9px; border: 1.2px solid #047857;
+    background: #059669; color: #ffffff; font-size: 12.6px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background 0.14s ease;
+  }
+  .wt-weak-btn-instant:hover { background: #047857; }
+  .wt-weak-btn-ai {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 9px; border: 1.2px solid #1d4ed8;
+    background: #2563eb; color: #ffffff; font-size: 12.6px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background 0.14s ease;
+  }
+  .wt-weak-btn-ai:hover { background: #1d4ed8; }
+  .wt-weak-btn-qr {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 13px; border-radius: 9px; border: 1.2px solid #18181b;
+    background: #18181b; color: #ffffff; font-size: 12.4px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: opacity 0.14s ease;
+  }
+  .wt-weak-btn-qr:hover { opacity: 0.9; }
+  .wt-weak-btn-ghost {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 36px; padding: 0 11px; border-radius: 9px; border: 1.2px solid #cbd5e1;
+    background: #ffffff; color: #334155; font-size: 12.2px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .wt-weak-btn-ghost:hover { background: #f8fafc; border-color: #94a3b8; }
+  .wt-src-weak-tag {
+    display: inline-flex; align-items: center;
+    padding: 1px 7px; border-radius: 999px;
+    background: #fff1f2; border: 1px solid #fecdd3; color: #be123c;
+    font-size: 11px; font-weight: 600;
+  }
+  html[data-theme="dark"] .wt-weak-banner {
+    background: linear-gradient(135deg, rgba(159, 18, 57, 0.22) 0%, #151b26 60%, #111827 100%);
+    border-color: rgba(251, 113, 133, 0.45);
+  }
+  html[data-theme="dark"] .wt-weak-title { color: #f8fafc; }
+  html[data-theme="dark"] .wt-weak-sub, html[data-theme="dark"] .wt-weak-habit-row { color: #cbd5e1; }
+  html[data-theme="dark"] .wt-weak-sel, html[data-theme="dark"] .wt-weak-btn-ghost {
+    background: #1e293b; border-color: #334155; color: #e2e8f0;
+  }
+  html[data-theme="dark"] .wt-weak-chip {
+    background: rgba(190, 18, 60, 0.24); border-color: rgba(251, 113, 133, 0.4); color: #fecdd3;
+  }
+  html[data-theme="dark"] .wt-weak-chip .pct { color: #fda4af; }
+  html[data-theme="dark"] .wt-weak-habit-tag {
+    background: #1e293b; border-color: #334155; color: #e2e8f0;
+  }
+  html[data-theme="dark"] .wt-weak-actions { border-top-color: rgba(251, 113, 133, 0.25); }
+  html[data-theme="dark"] .wt-src-weak-tag {
+    background: rgba(190, 18, 60, 0.26); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3;
+  }
 </style>
 
 <div class="card" id="panelWtAuto" style="padding:16px;">
@@ -4484,6 +4603,9 @@
       <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoLoadPresetWeek2_()">STEP물리 2주차 샘플 불러오기</button>
     </div>
   </div>
+
+  <!-- 학생 약점 유형 보강 출제 모드 배너 (교사용 성적표·자동채점 연동 시 표시) -->
+  <div id="wtWeakDrillBanner" class="wt-weak-banner wt-no-print" style="display:none;"></div>
 
   <!-- 2단 설정 + 자동 선별 패널 -->
   <div class="wt-grid-top">
@@ -5150,7 +5272,9 @@
     activePaperId: "",
     activePaperMeta: null,
     remixMode: "twin",
-    uploadStaged: null // { kind: "hwpx"|"pdf"|"images", fileName, baseName, hwpxData, pdfDoc, totalPages, startPage, endPage, imagePages }
+    uploadStaged: null, // { kind: "hwpx"|"pdf"|"images", fileName, baseName, hwpxData, pdfDoc, totalPages, startPage, endPage, imagePages }
+    weakDrillTarget: null,
+    weakDrillOffset: 0
   };
 
   // ===== 16종 말랑 카와이 벡터 고양이 라이브러리 (흑백/컬러 모두 호감형 · AI 괴기 그림 원천 차단) =====
@@ -6140,11 +6264,12 @@
         : (it.isCustom ? '<span class="tb-custom-badge" style="font-size:12px;padding:1px 7px;">' + wtEsc_((it.sourceBook || "교재").slice(0, 12)) + '</span>'
         : '<span class="tb-era-pill" style="font-size:12px;padding:1px 7px;">창의물리</span>'))))));
       const ebsTag = (typeof tbBuildEbsRateBadge_ === "function") ? tbBuildEbsRateBadge_(it) : "";
+      const weakTag = it._weakTargetType ? ('<span class="wt-src-weak-tag">보강: ' + wtEsc_(it._weakTargetType) + '</span>') : "";
       const typeName = wtGetItemTypeInfo_(it).name;
       return '<div class="wt-src-card">' +
         '<div class="wt-src-card-top">' +
           '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
-            '<span class="wt-src-num">' + (idx + 1) + '</span>' + srcTag + ebsTag +
+            '<span class="wt-src-num">' + (idx + 1) + '</span>' + weakTag + srcTag + ebsTag +
           '</div>' +
           '<div style="display:flex; gap:4px;">' +
             '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="같은 조건의 다른 문항으로 교체" aria-label="문항 교체"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>' +
@@ -7066,8 +7191,11 @@
     if (!wtState.pool.length || idx < 0 || idx >= wtState.picked.length) return;
     const usedIds = {};
     wtState.picked.forEach(function(x) { usedIds[x.id] = true; });
-    const curType = wtGetItemTypeInfo_(wtState.picked[idx]).code;
-    const alt = wtState.pool.find(function(x) { return !usedIds[x.id] && wtGetItemTypeInfo_(x).code === curType; }) ||
+    const curItem = wtState.picked[idx];
+    const curWeak = curItem && curItem._weakTargetType ? String(curItem._weakTargetType) : "";
+    const curType = wtGetItemTypeInfo_(curItem).code;
+    const alt = (curWeak ? wtState.pool.find(function(x) { return !usedIds[x.id] && String(x._weakTargetType || "") === curWeak; }) : null) ||
+      wtState.pool.find(function(x) { return !usedIds[x.id] && wtGetItemTypeInfo_(x).code === curType; }) ||
       wtState.pool.find(function(x) { return !usedIds[x.id]; });
     if (!alt) {
       if (typeof tbShowToast_ === "function") tbShowToast_("교체할 추가 후보 문항이 없습니다.");
@@ -7085,6 +7213,10 @@
   }
 
   function wtAutoShuffleSources_() {
+    if (wtState.weakDrillTarget) {
+      wtAutoShuffleWeakDrill_();
+      return;
+    }
     wtState.shuffleOffset += 3;
     wtAutoPickSources_(true);
   }
@@ -7713,6 +7845,9 @@
     }
     p.sourceId = p.sourceId || (fallbackSrc && fallbackSrc.id) || "";
     p.sourceLabel = p.sourceLabel || (fallbackSrc ? ((fallbackSrc.eraYear || fallbackSrc.sourceBook || "") + " " + (fallbackSrc.title || "")).trim() : "");
+    p.problemType = String(p.problemType || (fallbackSrc && (fallbackSrc._weakTargetType || fallbackSrc.problemType)) || "").trim();
+    p.major = String(p.major || (fallbackSrc && fallbackSrc.majorCat) || "").trim();
+    p.unitCode = String(p.unitCode || (fallbackSrc && fallbackSrc.unitCode) || "").trim();
     p.ebsRate = (typeof p.ebsRate === "number" && isFinite(p.ebsRate))
       ? p.ebsRate
       : (fallbackSrc && typeof fallbackSrc.correctRate === "number" ? fallbackSrc.correctRate : null);
@@ -7818,6 +7953,7 @@
       totalPoints: 100,
       avgEbsRate: avgEbs,
       isWeek2OfficialPreset: false,
+      _weakDrillFor: wtState.weakDrillTarget ? String(wtState.weakDrillTarget.studentErp || wtState.weakDrillTarget.studentName || "weak") : "",
       problems: list
     };
     wtRenderSheet_();
@@ -7960,7 +8096,7 @@
       }
       const cntSpec = wtGetCountSpec_();
       const total = wtState.picked.length;
-      const testPtsTarget = cntSpec.testPts;
+      const testPtsTarget = wtState.weakDrillTarget ? 100 : cntSpec.testPts;
       const basePts = Math.floor(testPtsTarget / total);
       const remPts = testPtsTarget - basePts * total;
       const ptsArr = [];
@@ -9174,6 +9310,8 @@
           pts: Number(p.pts || 10),
           ptsBadge: p.ptsBadge || ("[" + (p.pts || 10) + "점]"),
           major: wtInferMajorUnitName_(p),
+          problemType: String(p.problemType || p.sub || p.title || "").slice(0, 60),
+          unitCode: String(p.unitCode || "").slice(0, 8),
           title: String(p.title || "").slice(0, 80),
           stem: String(p.stem || "").slice(0, 420),
           question: String(p.question || "").slice(0, 200),
@@ -9308,9 +9446,18 @@
       wtAutoUpdateQrPrintBtnLabel_();
       return;
     }
+    const weakTarget = wtState.weakDrillTarget;
+    const wantErp = weakTarget ? String(weakTarget.studentErp || "").trim() : "";
+    const wantNm = weakTarget ? String(weakTarget.studentName || "").trim() : "";
+    const hasMatchedWeakStu = Boolean(weakTarget && list.some(function(st) {
+      return (wantErp && st.erp === wantErp) || (wantNm && st.name === wantNm);
+    }));
     grid.innerHTML = list.map(function(st, i) {
+      const isChecked = hasMatchedWeakStu
+        ? ((wantErp && st.erp === wantErp) || (!wantErp && wantNm && st.name === wantNm) || (wantNm && st.name === wantNm && (!wantErp || st.erp === "BLANK")))
+        : true;
       return '<label class="tb-qr-stu-chip">' +
-        '<input type="checkbox" class="wt-qr-stu-chk" data-idx="' + i + '" checked onchange="wtAutoUpdateQrPrintBtnLabel_()">' +
+        '<input type="checkbox" class="wt-qr-stu-chk" data-idx="' + i + '"' + (isChecked ? ' checked' : '') + ' onchange="wtAutoUpdateQrPrintBtnLabel_()">' +
         '<span>' + wtEsc_(st.name) + '<span class="tb-qr-stu-sub">' + wtEsc_(st.ban || "") + (st.erp && st.erp !== "BLANK" ? (" · " + wtEsc_(st.erp)) : "") + '</span></span>' +
       '</label>';
     }).join("");
@@ -10482,6 +10629,780 @@
     }
   }
 
+  // ===== 학생 약점 유형 보강 자동 선별 · 0초 즉시 조립 · AI 변형 연동 =====
+  const WT_WEAK_SYNONYMS_ = [
+    { keys: ["축바퀴", "돌림힘", "토크", "지레", "받침대", "모멘트", "막대", "회전평형", "강체"], syns: ["강체", "돌림힘", "토크", "지레", "받침대", "축바퀴", "막대", "회전", "수평평형", "모멘트"], unit: "K" },
+    { keys: ["평형", "세힘", "합력", "힘의합성", "수직항력", "장력", "마찰력", "도르래", "작용반작용"], syns: ["힘의 합성", "평형", "합력", "장력", "도르래", "수직항력", "마찰", "정지", "작용", "반작용"], unit: "K" },
+    { keys: ["등가속도", "속도", "가속도", "그래프", "자유낙하", "연직", "변위", "이동거리", "상대속도"], syns: ["등가속도", "이동거리", "변위", "속도", "가속도", "그래프", "낙하", "빗면"], unit: "K" },
+    { keys: ["운동방정식", "뉴턴", "운동법칙", "연결계", "물체연결", "빗면가속도"], syns: ["운동법칙", "가속도", "연결계", "장력", "도르래", "알짜힘", "뉴턴"], unit: "K" },
+    { keys: ["충격량", "운동량", "충돌", "반발", "폭발", "보존"], syns: ["운동량", "충격량", "충돌", "탄성", "완전비탄성", "보존"], unit: "K" },
+    { keys: ["일", "에너지", "역학적에너지", "위치에너지", "운동에너지", "탄성력", "용수철", "일률"], syns: ["역학적 에너지", "에너지", "일", "용수철", "탄성", "퍼텐셜", "보존"], unit: "K" },
+    { keys: ["포물선", "원운동", "행성", "케플러", "만유인력", "구심력", "단진동", "진자"], syns: ["포물선", "원운동", "행성", "케플러", "만유인력", "구심력", "단진동"], unit: "K" },
+    { keys: ["유체", "부력", "압력", "베르누이", "파스칼", "아르키메데스"], syns: ["유체", "부력", "압력", "베르누이", "파스칼", "강체"], unit: "K" },
+    { keys: ["열역학", "이상기체", "열기관", "카르노", "열효율", "단열", "등온", "등압", "등적", "비열", "열평형", "엔트로피"], syns: ["이상기체", "열역학", "열기관", "카르노", "열효율", "비열", "열평형", "상태변화", "엔트로피"], unit: "T" },
+    { keys: ["전기장", "전기력", "점전하", "쿨롱", "전위", "등전위", "축전기", "유전체", "가우스", "정전기", "대전"], syns: ["전기력", "전기장", "평형", "전위", "등전위면", "축전기", "유전체", "정전기유도", "대전", "가우스"], unit: "E" },
+    { keys: ["회로", "저항", "옴", "전류", "전압", "키르히호프", "소비전력", "다이오드", "반도체", "트랜지스터", "휘트스톤"], syns: ["옴의 법칙", "저항연결", "키르히호프", "소비전력", "다이오드", "반도체회로", "복합회로망"], unit: "C" },
+    { keys: ["자기장", "자기력", "로렌츠", "전자기유도", "렌츠", "패러데이", "자성체", "교류", "RLC", "자체유도", "코일", "솔레노이드"], syns: ["자기장", "자기력", "로렌츠힘", "전자기 유도", "렌츠법칙", "자성체", "교류", "RLC", "코일"], unit: "M" },
+    { keys: ["파동", "정상파", "중첩", "간섭", "회절", "전자기파", "스펙트럼", "반사", "굴절", "전반사"], syns: ["파동", "진행", "중첩", "간섭", "정상파", "전자기파", "스펙트럼", "반사", "굴절", "전반사"], unit: "W" },
+    { keys: ["음파", "소리", "기주공명", "도플러", "맥놀이", "이중슬릿", "박막간섭", "영의실험"], syns: ["음파", "기주공명", "도플러", "빛의 간섭", "회절", "이중슬릿", "박막 간섭"], unit: "S" },
+    { keys: ["광학", "렌즈", "볼록렌즈", "오목렌즈", "거울", "프리즘", "굴절률", "스넬"], syns: ["굴절", "전반사", "프리즘", "볼록", "오목 렌즈", "거울"], unit: "O" },
+    { keys: ["현대물리", "광전효과", "광자", "보어", "에너지준위", "물질파", "양자", "상대성이론", "핵반응", "질량결손", "불확정성"], syns: ["광전효과", "광자", "보어모형", "에너지준위", "물질파", "양자역학", "특수상대성이론", "핵반응", "질량결손"], unit: "P" }
+  ];
+
+  function wtNormWeakStr_(s) {
+    return String(s || "").toLowerCase().replace(/[\s·\-_/()[\]{}.,:;!?'"<>]+/g, "");
+  }
+
+  function wtInferUnitCodeFromMajor_(majorStr, typeStr) {
+    const s = wtNormWeakStr_(String(majorStr || "") + " " + String(typeStr || ""));
+    if (!s) return "";
+    if (/회로|저항|옴|키르히호프|다이오드|반도체|소비전력/.test(s)) return "C";
+    if (/자기|로렌츠|렌츠|패러데이|전자기유도|자성체|교류|rlc|코일/.test(s)) return "M";
+    if (/전기|전하|전위|축전기|유전체|쿨롱|가우스|정전기|대전/.test(s)) return "E";
+    if (/열|기체|카르노|열기관|비열|엔트로피|단열|등온/.test(s)) return "T";
+    if (/렌즈|거울|프리즘|광학/.test(s)) return "O";
+    if (/음파|기주공명|도플러|슬릿|박막|소리/.test(s)) return "S";
+    if (/파동|전자기파|스펙트럼|정상파|굴절|전반사|회절|간섭/.test(s)) return "W";
+    if (/현대|광전|보어|물질파|양자|상대성|핵반응|질량결손/.test(s)) return "P";
+    if (/역학|힘|평형|돌림힘|축바퀴|지레|도르래|가속도|속도|운동|충돌|충격|에너지|포물선|원운동|유체|부력|압력/.test(s)) return "K";
+    return "";
+  }
+
+  function wtTokenizeWeakQuery_(typeName, majorName) {
+    const raw = String(typeName || "").trim();
+    const parts = raw.split(/[\s·\-_/(),:;+]+/).map(function(x) { return x.trim(); }).filter(function(x) { return x.length >= 2; });
+    const normFull = wtNormWeakStr_(raw);
+    const syns = [];
+    const seenSyn = {};
+    let inferredUnit = wtInferUnitCodeFromMajor_(majorName, raw);
+    WT_WEAK_SYNONYMS_.forEach(function(row) {
+      const hit = row.keys.some(function(k) {
+        const nk = wtNormWeakStr_(k);
+        return nk && (normFull.indexOf(nk) >= 0 || parts.some(function(p) { return wtNormWeakStr_(p).indexOf(nk) >= 0 || nk.indexOf(wtNormWeakStr_(p)) >= 0; }));
+      });
+      if (hit) {
+        if (!inferredUnit && row.unit) inferredUnit = row.unit;
+        row.syns.forEach(function(sn) {
+          const nsn = wtNormWeakStr_(sn);
+          if (nsn && !seenSyn[nsn]) {
+            seenSyn[nsn] = true;
+            syns.push(nsn);
+          }
+        });
+      }
+    });
+    return {
+      raw: raw,
+      normFull: normFull,
+      tokens: parts.map(wtNormWeakStr_).filter(Boolean),
+      syns: syns,
+      unit: inferredUnit
+    };
+  }
+
+  function wtScoreItemForWeakType_(item, targetTypeObj, prefDiff, preParsedQ) {
+    if (!item) return 0;
+    const q = preParsedQ || wtTokenizeWeakQuery_(targetTypeObj && targetTypeObj.typeName, targetTypeObj && targetTypeObj.major);
+    const pTypeRaw = String(item.problemType || "");
+    const pTypeInfo = (typeof wtGetItemTypeInfo_ === "function") ? wtGetItemTypeInfo_(item).name : pTypeRaw;
+    const pTypeNorm = wtNormWeakStr_(pTypeRaw + " " + pTypeInfo);
+    const majorNorm = wtNormWeakStr_(item.majorCat || "");
+    const titleNorm = wtNormWeakStr_(item.title || "");
+    const bodyNorm = wtNormWeakStr_(
+      (Array.isArray(item.tags) ? item.tags.join(" ") : "") + " " +
+      String(item.context || "").slice(0, 320) + " " +
+      String(item.searchText || "").slice(0, 320)
+    );
+
+    let relScore = 0;
+    if (q.normFull && pTypeNorm) {
+      const exactP = wtNormWeakStr_(pTypeRaw);
+      if (exactP && exactP === q.normFull) relScore += 150;
+      else if (pTypeNorm.indexOf(q.normFull) >= 0 || (exactP && exactP.length >= 3 && q.normFull.indexOf(exactP) >= 0)) relScore += 105;
+    }
+
+    let tokHits = 0;
+    q.tokens.forEach(function(tk) {
+      if (!tk || tk.length < 2) return;
+      if (pTypeNorm.indexOf(tk) >= 0) { relScore += 48; tokHits++; }
+      else if (titleNorm.indexOf(tk) >= 0) { relScore += 28; tokHits++; }
+      else if (bodyNorm.indexOf(tk) >= 0) { relScore += 16; tokHits++; }
+    });
+
+    let synHits = 0;
+    q.syns.forEach(function(sn) {
+      if (!sn || sn.length < 2) return;
+      if (pTypeNorm.indexOf(sn) >= 0) { relScore += 34; synHits++; }
+      else if (titleNorm.indexOf(sn) >= 0) { relScore += 16; synHits++; }
+      else if (bodyNorm.indexOf(sn) >= 0) { relScore += 8; synHits++; }
+    });
+    if (synHits > 5) relScore = Math.min(relScore, 145 + tokHits * 20);
+
+    const unitMatch = Boolean(q.unit && String(item.unitCode || "").toUpperCase() === q.unit);
+    const majorTextMatch = Boolean(targetTypeObj && targetTypeObj.major && majorNorm && majorNorm.indexOf(wtNormWeakStr_(targetTypeObj.major)) >= 0);
+    if (unitMatch || majorTextMatch) relScore += 30;
+
+    // 관련 키워드/유형 히트가 전혀 없으면 단원 일치만으로 1차 버킷에 섞이지 않도록 분리
+    if (relScore < 32 && tokHits === 0 && synHits === 0) return 0;
+
+    // 난이도 및 교육과정(고등 물리학 우선 · 대학 일반물리 후순위) 보정
+    let calScore = 0;
+    const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(item) : (item.sourceGroup || "");
+    const diffNum = Number(item.difficulty || 2);
+    const ebsRate = (typeof item.correctRate === "number" && isFinite(item.correctRate)) ? item.correctRate : null;
+    const isHs = (typeof wtMatchesCurriculumScope_ === "function") ? wtMatchesCurriculumScope_(item, "HS_ALL") : true;
+    const pd = prefDiff || "step_basic";
+
+    if (pd === "beginner") {
+      if (grp === "DRILL") calScore += 50;
+      else if (grp === "CONCEPT") calScore += 34;
+      else if (grp === "HAKPYEONG" || grp === "KICE") calScore += 18;
+      if (diffNum === 1) calScore += 30;
+      else if (diffNum >= 3) calScore -= 30;
+      if (ebsRate !== null && ebsRate >= 65) calScore += 14;
+      if (grp === "SSHS") calScore -= 95;
+      if (grp === "OPENSTAX") calScore -= 120;
+      if (isHs) calScore += 35;
+    } else if (pd === "step_basic") {
+      if (grp === "DRILL") calScore += 34;
+      else if (grp === "CONCEPT") calScore += 28;
+      else if (grp === "HAKPYEONG" || grp === "KICE") calScore += 26;
+      if (diffNum <= 2) calScore += 20;
+      else calScore -= 16;
+      if (ebsRate !== null && ebsRate >= 50) calScore += 10;
+      if (grp === "SSHS") calScore -= 70;
+      if (grp === "OPENSTAX") calScore -= 105;
+      if (isHs) calScore += 35;
+    } else if (pd === "high_std") {
+      if (grp === "KICE" || grp === "HAKPYEONG") calScore += 32;
+      else if (grp === "CONCEPT" || grp === "DRILL") calScore += 14;
+      if (diffNum === 2) calScore += 20;
+      if (grp === "SSHS") calScore -= 25;
+      if (grp === "OPENSTAX") calScore -= 85;
+      if (isHs) calScore += 28;
+    } else {
+      if (grp === "KICE") calScore += 24;
+      else if (grp === "SSHS") calScore += 22;
+      else if (grp === "HAKPYEONG") calScore += 16;
+      if (diffNum >= 2) calScore += 16;
+    }
+
+    if (item.diagramImg || item.diagramSvg) calScore += 7;
+    if ((pd === "beginner" || pd === "step_basic") && !item.isImageCard && (grp === "DRILL" || grp === "CONCEPT")) calScore += 6;
+
+    return Math.max(1, relScore + calScore);
+  }
+
+  function wtPickItemsForWeaknessDrill_(handoff, offset) {
+    const allItems = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
+    if (!allItems.length || !handoff) return { picked: [], pool: [], bucketSummary: [] };
+
+    const weakTypes = Array.isArray(handoff.weakTypes) && handoff.weakTypes.length
+      ? handoff.weakTypes
+      : (Array.isArray(handoff.weakMajors) ? handoff.weakMajors.map(function(m) { return { typeName: m, major: m, pct: 0 }; }) : []);
+    const targetCount = Math.max(2, Math.min(12, Number(handoff.targetCount) || 6));
+    const prefDiff = handoff.targetDiff || "step_basic";
+    const rotOff = Math.max(0, Number(offset) || 0);
+
+    const buckets = [];
+    const poolAll = [];
+    const poolSeen = {};
+
+    weakTypes.forEach(function(wt) {
+      const preQ = wtTokenizeWeakQuery_(wt.typeName, wt.major);
+      const scored = [];
+      for (let i = 0; i < allItems.length; i++) {
+        const it = allItems[i];
+        const sc = wtScoreItemForWeakType_(it, wt, prefDiff, preQ);
+        if (sc > 0) scored.push({ item: it, score: sc });
+      }
+      scored.sort(function(a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        const yDiff = (Number(b.item.examYear || 0) - Number(a.item.examYear || 0));
+        if (yDiff !== 0) return yDiff;
+        return String(a.item.id || "").localeCompare(String(b.item.id || ""));
+      });
+      const topSlice = scored.slice(0, 48).map(function(s) {
+        return Object.assign({}, s.item, {
+          _weakTargetType: wt.typeName || wt.major || "",
+          _weakTargetPct: (typeof wt.pct === "number") ? wt.pct : null,
+          _weakMatchScore: s.score
+        });
+      });
+      const rotated = (topSlice.length > 1 && rotOff > 0)
+        ? topSlice.slice(rotOff % topSlice.length).concat(topSlice.slice(0, rotOff % topSlice.length))
+        : topSlice;
+      buckets.push({ target: wt, items: rotated, matchedCount: scored.length });
+      rotated.forEach(function(it) {
+        if (!poolSeen[it.id]) {
+          poolSeen[it.id] = true;
+          poolAll.push(it);
+        }
+      });
+    });
+
+    // 라운드로빈으로 선택된 약점 유형들을 균등하게 선별
+    const picked = [];
+    const pickedIds = {};
+    const cursors = buckets.map(function() { return 0; });
+    while (picked.length < targetCount && buckets.length > 0) {
+      let progressed = false;
+      for (let b = 0; b < buckets.length && picked.length < targetCount; b++) {
+        const arr = buckets[b].items;
+        while (cursors[b] < arr.length) {
+          const cand = arr[cursors[b]++];
+          if (!pickedIds[cand.id]) {
+            pickedIds[cand.id] = true;
+            picked.push(cand);
+            progressed = true;
+            break;
+          }
+        }
+      }
+      if (!progressed) break;
+    }
+
+    // 만약 희귀 세부유형이어서 목표 문항 수에 못 미치면 해당 대단원(weakMajors)에서 보충
+    if (picked.length < targetCount) {
+      const wantUnits = {};
+      weakTypes.forEach(function(wt) {
+        const u = wtInferUnitCodeFromMajor_(wt.major, wt.typeName);
+        if (u) wantUnits[u] = true;
+      });
+      (handoff.weakMajors || []).forEach(function(m) {
+        const u = wtInferUnitCodeFromMajor_(m, "");
+        if (u) wantUnits[u] = true;
+      });
+      const fallback = allItems.filter(function(it) {
+        if (pickedIds[it.id]) return false;
+        const u = String(it.unitCode || "").toUpperCase();
+        return Object.keys(wantUnits).length ? Boolean(wantUnits[u]) : true;
+      });
+      for (let i = 0; i < fallback.length && picked.length < targetCount; i++) {
+        const idx = (i + rotOff) % fallback.length;
+        const cand = Object.assign({}, fallback[idx], {
+          _weakTargetType: (weakTypes[0] && weakTypes[0].typeName) || "유사 단원 보강"
+        });
+        if (!pickedIds[cand.id]) {
+          pickedIds[cand.id] = true;
+          picked.push(cand);
+          if (!poolSeen[cand.id]) {
+            poolSeen[cand.id] = true;
+            poolAll.push(cand);
+          }
+        }
+      }
+    }
+
+    return {
+      picked: picked,
+      pool: poolAll,
+      bucketSummary: buckets.map(function(b) {
+        return { typeName: b.target.typeName || b.target.major || "", matchedCount: b.matchedCount };
+      })
+    };
+  }
+
+  function wtLatexToPlainMath_(raw) {
+    let s = String(raw || "");
+    if (!s) return "";
+    // 마크다운 볼드·이탤릭 정리
+    s = s.replace(/\*\*([^*]+)\*\*/g, "$1");
+    // \text{...}, \mathrm{...}, \mathbf{...}, \textbf{...}
+    for (let k = 0; k < 3; k++) {
+      s = s.replace(/\\(?:text|mathrm|mathbf|textbf|mathit|rm|bf)\{([^{}]*)\}/g, "$1");
+    }
+    // \dfrac{a}{b}, \frac{a}{b}
+    for (let k = 0; k < 3; k++) {
+      s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, function(_, a, b) {
+        const ca = a.trim(), cb = b.trim();
+        const simpleA = /^[a-zA-Z0-9가-힣.+\-²³₀-₉]+$/.test(ca);
+        const simpleB = /^[a-zA-Z0-9가-힣.+\-²³₀-₉]+$/.test(cb);
+        return (simpleA ? ca : "(" + ca + ")") + "/" + (simpleB ? cb : "(" + cb + ")");
+      });
+    }
+    // \sqrt{...}
+    s = s.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+    // 흔한 기호·그리스 문자
+    const symMap = [
+      [/\\times/g, "×"], [/\\cdot/g, "·"], [/\\div/g, "÷"], [/\\pm/g, "±"], [/\\mp/g, "∓"],
+      [/\\le(?:q)?/g, "≤"], [/\\ge(?:q)?/g, "≥"], [/\\ne(?:q)?/g, "≠"], [/\\approx/g, "≈"],
+      [/\\propto/g, "∝"], [/\\infty/g, "∞"], [/\\circ/g, "°"], [/\\degree/g, "°"],
+      [/\\rightarrow|\\to/g, "→"], [/\\leftarrow/g, "←"], [/\\Rightarrow/g, "⇒"],
+      [/\\Delta/g, "Δ"], [/\\delta/g, "δ"], [/\\theta/g, "θ"], [/\\alpha/g, "α"], [/\\beta/g, "β"],
+      [/\\gamma/g, "γ"], [/\\lambda/g, "λ"], [/\\mu/g, "μ"], [/\\pi/g, "π"], [/\\rho/g, "ρ"],
+      [/\\sigma/g, "σ"], [/\\tau/g, "τ"], [/\\omega/g, "ω"], [/\\Omega/g, "Ω"], [/\\phi/g, "φ"],
+      [/\\vec\{([^{}]+)\}/g, "$1"], [/\\overline\{([^{}]+)\}/g, "$1"],
+      [/\\left|\\right/g, ""], [/\\,|\\;|\\:|\\!/g, " "], [/\\quad/g, "  "]
+    ];
+    symMap.forEach(function(pair) { s = s.replace(pair[0], pair[1]); });
+    // 위첨자/아래첨자 단순 숫자·부호 변환
+    const supMap = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻" };
+    const subMap = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+    s = s.replace(/\^\{([0-9+\-]+)\}/g, function(_, g) { return g.split("").map(function(c) { return supMap[c] || c; }).join(""); });
+    s = s.replace(/\^([0-9])/g, function(_, c) { return supMap[c] || ("^" + c); });
+    s = s.replace(/_\{([0-9]+)\}/g, function(_, g) { return g.split("").map(function(c) { return subMap[c] || c; }).join(""); });
+    s = s.replace(/_([0-9])/g, function(_, c) { return subMap[c] || ("_" + c); });
+    s = s.replace(/_\{([a-zA-Z가-힣]+)\}/g, "_$1");
+    // 남은 $ 구분자 제거
+    s = s.replace(/\$\$/g, "").replace(/\$/g, "");
+    // 공백 정리
+    s = s.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    return s;
+  }
+
+  function wtConvertBankItemToInstantWtProb_(it, no, ptsEach) {
+    const typeName = String(it._weakTargetType || it.problemType || (typeof wtGetItemTypeInfo_ === "function" ? wtGetItemTypeInfo_(it).name : "") || "").trim();
+    const majorName = String(it.majorCat || "").trim() || (WT_UNIT_LABELS_[it.unitCode] ? WT_UNIT_LABELS_[it.unitCode].split("(")[0].trim() : "역학");
+    const srcMeta = String(it.eraYear || it.sourceBook || it.course || "").trim();
+    const srcLabel = (srcMeta ? (srcMeta + " · ") : "") + (typeName || it.title || ("문항 " + no));
+    const subQs = Array.isArray(it.subQuestions) ? it.subQuestions.filter(Boolean) : [];
+    const cleanSol = function(txt) {
+      return wtLatexToPlainMath_(String(txt || "").replace(/\*\(상단[\s\S]*?\)\*/g, "").trim());
+    };
+    const extractAns = function(solTxt, rubTxt) {
+      const m1 = String(solTxt || "").match(/(?:공식\s*)?정답\s*[:：]\s*([^\n(]+)/);
+      if (m1) return wtLatexToPlainMath_(m1[1].trim()).slice(0, 70);
+      const m2 = String(rubTxt || "").match(/정답\s*([^\n(]+)/);
+      if (m2) return wtLatexToPlainMath_(m2[1].trim()).slice(0, 70);
+      return wtLatexToPlainMath_(String(rubTxt || solTxt || "").split(/\r?\n/)[0] || "").slice(0, 70) || "해설 참조";
+    };
+
+    // 1) 이미지 카드(평가원·학평·서울과고 원본 스캔/캡처)
+    if (it.isImageCard && it.diagramImg) {
+      const sq0 = subQs[0] || {};
+      const ans = extractAns(sq0.solution || "", sq0.rubric || "");
+      const sol = cleanSol(sq0.solution || sq0.rubric || "");
+      return {
+        no: no,
+        kind: "short",
+        pts: ptsEach,
+        ptsBadge: "[" + ptsEach + "점]",
+        major: majorName,
+        problemType: typeName,
+        unitCode: String(it.unitCode || ""),
+        sourceId: it.id || "",
+        sourceLabel: srcLabel.slice(0, 80),
+        ebsRate: (typeof it.correctRate === "number" && isFinite(it.correctRate)) ? it.correctRate : null,
+        difficulty: Number(it.difficulty || 2) || 2,
+        title: String(it.title || typeName || ("문항 " + no)).slice(0, 90),
+        stem: wtStripInlineUnitNotice_("[" + (typeName || majorName) + (srcMeta ? (" · " + srcMeta) : "") + "] 아래 그림의 문항을 읽고 풀이 과정과 정답을 작성하시오.", false),
+        question: "풀이 근거와 최종 정답을 쓰시오.",
+        answerBoxLabel: "정답 :",
+        origFigImg: it.diagramImg,
+        figDisplayMode: "orig",
+        svg: "",
+        answerSummary: ans,
+        solution: sol || "원본 문항 해설을 확인하세요."
+      };
+    }
+
+    // 2) 텍스트 기반 문항 (개념연습·개념증명·창의물리·OpenStax·등록교재)
+    const rawContext = wtLatexToPlainMath_(it.context || "");
+    const rawTitle = wtLatexToPlainMath_(it.title || "");
+    const leadStem = rawContext || rawTitle || (typeName + " 보강 문항");
+
+    // O/X 형태 소문항 감지 (예: "맞으면 O, 틀리면 X" + ① ② ...)
+    if (subQs.length >= 1 && /O\s*,\s*틀리면\s*X|옳은\s*것은\s*[O○]/i.test(String(subQs[0].prompt || ""))) {
+      const sq0 = subQs[0];
+      const oxLines = wtLatexToPlainMath_(sq0.prompt || "").split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+      const parsedItems = [];
+      oxLines.forEach(function(ln) {
+        const m = ln.match(/^([①-⑩]|\(\d+\)|[ㄱ-ㅎ]\.?)\s*(.+)$/);
+        if (m) parsedItems.push({ no: "(" + (parsedItems.length + 1) + ")", text: m[2].trim(), ans: "" });
+      });
+      if (parsedItems.length >= 2) {
+        return {
+          no: no,
+          kind: "ox",
+          pts: ptsEach,
+          ptsBadge: "[각 " + Math.max(1, Math.round(ptsEach / parsedItems.length)) + "점 / " + ptsEach + "점]",
+          major: majorName,
+          problemType: typeName,
+          unitCode: String(it.unitCode || ""),
+          sourceId: it.id || "",
+          sourceLabel: srcLabel.slice(0, 80),
+          ebsRate: (typeof it.correctRate === "number" && isFinite(it.correctRate)) ? it.correctRate : null,
+          difficulty: Number(it.difficulty || 1) || 1,
+          title: rawTitle.slice(0, 90) || typeName,
+          stem: wtStripInlineUnitNotice_(leadStem, false),
+          instruction: "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",
+          subItems: parsedItems,
+          origFigImg: it.diagramImg || "",
+          figDisplayMode: it.diagramImg ? "orig" : "",
+          svg: it.diagramSvg || "",
+          answerSummary: extractAns(sq0.solution || "", sq0.rubric || ""),
+          solution: cleanSol(sq0.solution || sq0.rubric || "")
+        };
+      }
+    }
+
+    // 소문항 2개 이상이면 A4 2단 가독성을 위해 핵심 2문항으로 깔끔하게 압축 (short_multi)
+    if (subQs.length >= 2) {
+      const pickedSubs = subQs.slice(0, 2);
+      const subOut = pickedSubs.map(function(sq, idx) {
+        const qTxt = wtStripInlineUnitNotice_(wtLatexToPlainMath_(sq.prompt || sq.erpDesc || ""), true);
+        return {
+          no: "(" + (idx + 1) + ")",
+          text: qTxt,
+          ans: extractAns(sq.solution || "", sq.rubric || "")
+        };
+      });
+      const ansAll = subOut.map(function(s) { return s.no + " " + s.ans; }).join(" / ");
+      const solAll = pickedSubs.map(function(sq, idx) {
+        return "(" + (idx + 1) + ") " + cleanSol(sq.solution || sq.rubric || "");
+      }).join("\n");
+      return {
+        no: no,
+        kind: "short_multi",
+        pts: ptsEach,
+        ptsBadge: "[각 " + Math.max(1, Math.round(ptsEach / subOut.length)) + "점 / " + ptsEach + "점]",
+        major: majorName,
+        problemType: typeName,
+        unitCode: String(it.unitCode || ""),
+        sourceId: it.id || "",
+        sourceLabel: srcLabel.slice(0, 80),
+        ebsRate: (typeof it.correctRate === "number" && isFinite(it.correctRate)) ? it.correctRate : null,
+        difficulty: Number(it.difficulty || 1) || 1,
+        title: rawTitle.slice(0, 90) || typeName,
+        stem: wtStripInlineUnitNotice_(leadStem, false),
+        subQuestions: subOut,
+        origFigImg: it.diagramImg || "",
+        figDisplayMode: it.diagramImg ? "orig" : "",
+        svg: it.diagramSvg || "",
+        answerSummary: ansAll.slice(0, 140),
+        solution: solAll
+      };
+    }
+
+    // 단일 소문항 또는 일반 단답/서술 문항
+    const sqSingle = subQs[0] || {};
+    const qPrompt = wtStripInlineUnitNotice_(wtLatexToPlainMath_(sqSingle.prompt || "풀이 과정을 적고 알맞은 값을 구하시오."), true);
+    return {
+      no: no,
+      kind: "short",
+      pts: ptsEach,
+      ptsBadge: "[" + ptsEach + "점]",
+      major: majorName,
+      problemType: typeName,
+      unitCode: String(it.unitCode || ""),
+      sourceId: it.id || "",
+      sourceLabel: srcLabel.slice(0, 80),
+      ebsRate: (typeof it.correctRate === "number" && isFinite(it.correctRate)) ? it.correctRate : null,
+      difficulty: Number(it.difficulty || 2) || 2,
+      title: rawTitle.slice(0, 90) || typeName,
+      stem: wtStripInlineUnitNotice_(leadStem, false),
+      question: qPrompt,
+      answerBoxLabel: "정답 :",
+      origFigImg: it.diagramImg || "",
+      figDisplayMode: it.diagramImg ? "orig" : "",
+      svg: it.diagramSvg || "",
+      answerSummary: extractAns(sqSingle.solution || it.answer || "", sqSingle.rubric || ""),
+      solution: cleanSol(sqSingle.solution || it.solution || sqSingle.rubric || "")
+    };
+  }
+
+  function wtRenderWeakDrillBanner_(bucketSummary) {
+    const host = document.getElementById("wtWeakDrillBanner");
+    if (!host) return;
+    const h = wtState.weakDrillTarget;
+    if (!h) {
+      host.style.display = "none";
+      host.innerHTML = "";
+      return;
+    }
+    const stuName = String(h.studentName || "학생").trim();
+    const stuBan = String(h.studentBan || "").trim();
+    const scopeLbl = h.scope === "cumulative" ? "누적 전체 성적 기준" : "해당 시험 기준";
+    const weakList = Array.isArray(h.weakTypes) ? h.weakTypes : [];
+    const habits = Array.isArray(h.errorHabits) ? h.errorHabits : [];
+    const cntVal = Number(h.targetCount) || 6;
+    const diffVal = String(h.targetDiff || "step_basic");
+
+    const chipsHtml = weakList.map(function(wt) {
+      const pctStr = (typeof wt.pct === "number" && isFinite(wt.pct)) ? ('<span class="pct">' + Math.round(wt.pct) + '%</span>') : "";
+      return '<span class="wt-weak-chip">' + wtEsc_(wt.typeName || wt.major || "취약 유형") + (pctStr ? (' · ' + pctStr) : '') + '</span>';
+    }).join("");
+
+    const habitsHtml = habits.length
+      ? ('<div class="wt-weak-habit-row"><span>반복 실점 패턴</span>' + habits.slice(0, 4).map(function(hb) {
+          return '<span class="wt-weak-habit-tag">' + wtEsc_(hb.label) + (hb.count ? (' ' + hb.count + '회') : '') + '</span>';
+        }).join("") + '</div>')
+      : "";
+
+    const matchSumStr = Array.isArray(bucketSummary) && bucketSummary.length
+      ? (" · 유형별 후보 " + bucketSummary.map(function(b) { return b.typeName + "(" + b.matchedCount + ")"; }).join(", "))
+      : "";
+
+    host.style.display = "block";
+    host.innerHTML =
+      '<div class="wt-weak-top">' +
+        '<div>' +
+          '<div class="wt-weak-head">' +
+            '<span class="wt-weak-pill">' +
+              '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>' +
+              '약점 유형 맞춤 보강 모드' +
+            '</span>' +
+            '<h3 class="wt-weak-title">' + wtEsc_(stuName) + (stuBan ? (' (' + wtEsc_(stuBan) + ')') : '') + ' 취약 유형 ' + weakList.length + '개 자동 매칭 완료</h3>' +
+          '</div>' +
+          '<div class="wt-weak-sub">' + wtEsc_(scopeLbl) + (h.sourceExamName ? (' · 출처: ' + wtEsc_(h.sourceExamName)) : '') + ' · 선별 ' + wtState.picked.length + '문항' + wtEsc_(matchSumStr) + '</div>' +
+        '</div>' +
+        '<div class="wt-weak-controls">' +
+          '<select class="wt-weak-sel" aria-label="보강 문항 수" onchange="wtAutoUpdateWeakDrillOpt_(\'count\', this.value)">' +
+            [4, 6, 8, 10].map(function(n) { return '<option value="' + n + '"' + (cntVal === n ? ' selected' : '') + '>' + n + '문항 보강</option>'; }).join("") +
+          '</select>' +
+          '<select class="wt-weak-sel" aria-label="보강 목표 난이도" onchange="wtAutoUpdateWeakDrillOpt_(\'diff\', this.value)">' +
+            '<option value="beginner"' + (diffVal === "beginner" ? ' selected' : '') + '>Lv.0 초급·입문</option>' +
+            '<option value="step_basic"' + (diffVal === "step_basic" ? ' selected' : '') + '>Lv.1 STEP 기본</option>' +
+            '<option value="high_std"' + (diffVal === "high_std" ? ' selected' : '') + '>Lv.2 고등 표준</option>' +
+            '<option value="high_adv"' + (diffVal === "high_adv" ? ' selected' : '') + '>Lv.3 심화·실전</option>' +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wt-weak-chips">' + chipsHtml + '</div>' +
+      habitsHtml +
+      '<div class="wt-weak-actions">' +
+        '<button type="button" class="wt-weak-btn-instant" onclick="wtAutoBuildInstantRemedialSheet_()">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="13" y2="11"/></svg>' +
+          '선택 문항 그대로 즉시 보강 시험지 만들기 (0초)' +
+        '</button>' +
+        '<button type="button" class="wt-weak-btn-ai" onclick="wtAutoRunAiVariation_()">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' +
+          'AI 브릿지로 맞춤 변형 보강 시험지 생성' +
+        '</button>' +
+        '<button type="button" class="wt-weak-btn-qr" onclick="wtAutoPrintWeakTargetStudentQr_()">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>' +
+          wtEsc_(stuName) + ' 전용 QR 인쇄' +
+        '</button>' +
+        '<button type="button" class="wt-weak-btn-ghost" onclick="wtAutoShuffleWeakDrill_()">다른 문제 다시 뽑기</button>' +
+        '<button type="button" class="wt-weak-btn-ghost" onclick="wtAutoClearWeakDrill_()">약점 모드 해제</button>' +
+      '</div>';
+  }
+
+  function wtAutoApplyWeaknessDrill_(handoff, opts) {
+    if (!handoff) return;
+    const o = opts || {};
+    wtState.weakDrillTarget = Object.assign({
+      studentName: "",
+      studentErp: "",
+      studentBan: "",
+      sourceExamName: "",
+      scope: "current",
+      weakTypes: [],
+      weakMajors: [],
+      errorHabits: [],
+      targetCount: 6,
+      targetDiff: "step_basic"
+    }, handoff);
+    if (!o.keepOffset) wtState.weakDrillOffset = 0;
+
+    wtAutoEnsureInit_();
+    wtState.pickMode = "type";
+    const b1 = document.getElementById("wtPickModeTypeBtn");
+    const b2 = document.getElementById("wtPickModeCurrBtn");
+    const b3 = document.getElementById("wtPickModeUploadBtn");
+    const p1 = document.getElementById("wtTypeModePane");
+    const p2 = document.getElementById("wtCurrModePane");
+    const p3 = document.getElementById("wtUploadModePane");
+    if (b1) b1.classList.add("active");
+    if (b2) b2.classList.remove("active");
+    if (b3) b3.classList.remove("active");
+    if (p1) p1.style.display = "flex";
+    if (p2) p2.style.display = "none";
+    if (p3) p3.style.display = "none";
+
+    const tdSel = document.getElementById("wtTargetDiffSel");
+    if (tdSel && wtState.weakDrillTarget.targetDiff) {
+      tdSel.value = wtState.weakDrillTarget.targetDiff;
+    }
+
+    const res = wtPickItemsForWeaknessDrill_(wtState.weakDrillTarget, wtState.weakDrillOffset);
+    wtState.picked = res.picked.slice();
+    wtState.pool = res.pool.slice();
+
+    const stuNm = String(wtState.weakDrillTarget.studentName || "").trim();
+    const stuBan = String(wtState.weakDrillTarget.studentBan || "").trim();
+    const weakNames = (wtState.weakDrillTarget.weakTypes || []).map(function(w) { return w.typeName || w.major || ""; }).filter(Boolean);
+    const habitNames = (wtState.weakDrillTarget.errorHabits || []).map(function(hb) { return hb.label; }).filter(Boolean);
+
+    const tInp = document.getElementById("wtExamTitleInp");
+    const sInp = document.getElementById("wtExamSubInp");
+    const noteInp = document.getElementById("wtCustomNoteInp");
+    if (tInp) tInp.value = (stuBan ? (stuBan + " 약점보강 WT") : "STEP물리 약점보강 WT");
+    if (sInp) sInp.value = (stuNm ? (stuNm + " 맞춤 보강 · ") : "취약 유형 보강 · ") + (weakNames.slice(0, 3).join(" · ") || "핵심 보강");
+    if (noteInp) {
+      const habitHint = habitNames.length ? (" 특히 반복 실점 패턴(" + habitNames.slice(0, 3).join(", ") + ")을 교정할 수 있게 단계별 핵심 확인을 분명히 해 주세요.") : "";
+      noteInp.value = "학생 취약 유형(" + (weakNames.join(", ") || "선택 유형") + ") 보강용입니다. 깔끔한 정수 계산과 명확한 물리 상황으로 구성해 주세요." + habitHint;
+    }
+
+    const sumEl = document.getElementById("wtPickedSummary");
+    const poolEl = document.getElementById("wtPoolInfoBadge");
+    if (poolEl) poolEl.textContent = "약점 보강 후보 " + res.pool.length + "문항 중 유형 균형 자동 선별";
+    if (sumEl) sumEl.textContent = "(" + res.picked.length + "문항 · 테스트 100점)";
+
+    wtRenderWeakDrillBanner_(res.bucketSummary);
+    wtRenderPickedList_();
+    wtUpdateActivePaperBar_();
+
+    const bannerEl = document.getElementById("wtWeakDrillBanner");
+    if (bannerEl && !o.silentScroll && typeof bannerEl.scrollIntoView === "function") {
+      setTimeout(function() { bannerEl.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120);
+    }
+    if (typeof tbShowToast_ === "function" && !o.silentToast) {
+      tbShowToast_((stuNm ? (stuNm + " 학생 ") : "") + "약점 유형 " + weakNames.length + "개에 맞춰 " + res.picked.length + "문항을 자동 선별했습니다.");
+    }
+  }
+
+  function wtAutoUpdateWeakDrillOpt_(field, val) {
+    if (!wtState.weakDrillTarget) return;
+    if (field === "count") wtState.weakDrillTarget.targetCount = Math.max(2, Math.min(12, Number(val) || 6));
+    if (field === "diff") wtState.weakDrillTarget.targetDiff = String(val || "step_basic");
+    wtAutoApplyWeaknessDrill_(wtState.weakDrillTarget, { keepOffset: true, silentScroll: true, silentToast: true });
+  }
+
+  function wtAutoShuffleWeakDrill_() {
+    if (!wtState.weakDrillTarget) return;
+    wtState.weakDrillOffset += 2;
+    wtAutoApplyWeaknessDrill_(wtState.weakDrillTarget, { keepOffset: true, silentScroll: true, silentToast: true });
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("같은 약점 유형 조건에서 새로운 보강 문항 " + wtState.picked.length + "개로 교체했습니다.");
+    }
+  }
+
+  function wtAutoClearWeakDrill_() {
+    wtState.weakDrillTarget = null;
+    wtState.weakDrillOffset = 0;
+    try { localStorage.removeItem("sci_weakness_drill_handoff_v1"); } catch (_) {}
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has("weakDrill")) {
+        u.searchParams.delete("weakDrill");
+        window.history.replaceState({}, "", u.toString());
+      }
+    } catch (_) {}
+    wtRenderWeakDrillBanner_([]);
+    wtAutoPickSources_();
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("약점 보강 모드를 해제하고 일반 문제은행 선택 모드로 돌아왔습니다.");
+    }
+  }
+
+  function wtAutoBuildInstantRemedialSheet_(opts) {
+    const o = opts || {};
+    const items = Array.isArray(wtState.picked) ? wtState.picked.filter(Boolean) : [];
+    if (!items.length) {
+      alert("선별된 보강 문항이 없습니다. 먼저 약점 유형을 확인하거나 문항을 선택해 주세요.");
+      return null;
+    }
+    const n = items.length;
+    const basePts = Math.floor(100 / n);
+    let rem = 100 - (basePts * n);
+    const ptsArr = items.map(function(_, idx) {
+      return basePts + (idx >= n - rem ? 1 : 0);
+    });
+    const probs = items.map(function(it, idx) {
+      return wtConvertBankItemToInstantWtProb_(it, idx + 1, ptsArr[idx]);
+    });
+    const h = wtState.weakDrillTarget || {};
+    const title = String((document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || ((h.studentBan ? (h.studentBan + " ") : "") + "약점보강 WT")).trim();
+    const sub = String((document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || ((h.studentName ? (h.studentName + " 맞춤 보강") : "취약 유형 집중 보강"))).trim();
+    const rates = probs.map(function(p) { return Number(p.ebsRate); }).filter(function(v) { return isFinite(v) && v > 0; });
+    const avgEbs = rates.length ? Math.round((rates.reduce(function(a, b) { return a + b; }, 0) / rates.length) * 10) / 10 : null;
+    const targetKey = String(h.studentErp || h.studentName || "weak");
+
+    wtState.activePaperId = "";
+    wtState.activePaperMeta = null;
+    wtState.sheet = {
+      title: title,
+      subtitle: sub,
+      theme: "학생 약점 유형 맞춤 보강 WT",
+      testPoints: 100,
+      baseScore: 0,
+      totalPoints: 100,
+      avgEbsRate: avgEbs,
+      spaceMode: wtState.spaceMode || "spacious_auto",
+      isWeek2OfficialPreset: false,
+      _weakDrillFor: targetKey,
+      problems: probs
+    };
+    wtRenderSheet_();
+    wtUpdateActivePaperBar_();
+
+    const qrExamName = wtSanitizeQrExamName_(title + (h.studentName ? (" (" + h.studentName + ")") : ""));
+    wtPersistAnswerKeyForAutoGrade_(qrExamName, true);
+    if (typeof window.epAutoSavePaperSilently_ === "function") {
+      window.epAutoSavePaperSilently_("wt", wtCollectCurrentPaperDraft_(qrExamName));
+    }
+    if (!o.silentScroll) {
+      const stageEl = document.getElementById("wtSheetPagesHost");
+      if (stageEl && typeof stageEl.scrollIntoView === "function") {
+        stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    if (!o.silentToast && typeof tbShowToast_ === "function") {
+      tbShowToast_("약점 보강 시험지(" + probs.length + "문항 · 100점)를 즉시 완성하고 정답기준·보관함에 자동 저장했습니다.");
+    }
+    return wtState.sheet;
+  }
+
+  async function wtAutoPrintWeakTargetStudentQr_() {
+    const h = wtState.weakDrillTarget;
+    if (!h) {
+      wtAutoOpenQrPrintModal_();
+      return;
+    }
+    const targetKey = String(h.studentErp || h.studentName || "weak");
+    if (!wtState.sheet || !Array.isArray(wtState.sheet.problems) || !wtState.sheet.problems.length || wtState.sheet._weakDrillFor !== targetKey) {
+      const built = wtAutoBuildInstantRemedialSheet_({ silentScroll: true, silentToast: true });
+      if (!built) return;
+    }
+    await wtEnsureQrLibReady_();
+    const stuObj = {
+      erp: String(h.studentErp || "BLANK").trim() || "BLANK",
+      name: String(h.studentName || "").trim(),
+      ban: String(h.studentBan || "").trim(),
+      school: ""
+    };
+    const title = String((wtState.sheet && wtState.sheet.title) || "약점보강 WT").trim();
+    const qrExamName = wtSanitizeQrExamName_(title + (stuObj.name ? (" (" + stuObj.name + ")") : ""));
+    wtPersistAnswerKeyForAutoGrade_(qrExamName, true);
+    if (typeof window.epAutoSavePaperSilently_ === "function") {
+      window.epAutoSavePaperSilently_("wt", wtCollectCurrentPaperDraft_(qrExamName));
+    }
+
+    const stage = document.getElementById("wtQrBatchPrintStage");
+    if (!stage) {
+      wtAutoPrintSheet_();
+      return;
+    }
+    if (stage.parentNode !== document.body) document.body.appendChild(stage);
+    stage.innerHTML = wtBuildStudentPagesHtml_(wtState.sheet, stuObj, qrExamName);
+    document.body.classList.add("wt-qr-batch-printing");
+    let cleaned = false;
+    const cleanup = function() {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.classList.remove("wt-qr-batch-printing");
+      stage.innerHTML = "";
+    };
+    window.addEventListener("afterprint", cleanup, { once: true });
+    if (window.matchMedia) {
+      try {
+        const mql = window.matchMedia("print");
+        let sawPrint = Boolean(mql.matches);
+        const onChange = function(ev) {
+          if (ev.matches) { sawPrint = true; return; }
+          if (sawPrint) {
+            cleanup();
+            if (mql.removeEventListener) mql.removeEventListener("change", onChange);
+          }
+        };
+        if (mql.addEventListener) mql.addEventListener("change", onChange);
+      } catch (_) {}
+    }
+    setTimeout(function() { window.print(); }, 180);
+  }
+
   function wtAutoPingBridge_() {
     if (typeof tbiPingBridge === "function") tbiPingBridge(true);
     setTimeout(wtSyncBridgePill_, 600);
@@ -10505,7 +11426,9 @@
         wtAutoCloseCatPicker_();
       });
     }
-    wtAutoPickSources_();
+    if (!wtState.weakDrillTarget) {
+      wtAutoPickSources_();
+    }
     if (!wtState.presetLoadedOnce && !wtState.sheet) {
       wtAutoLoadPresetWeek2_();
     }
@@ -10517,7 +11440,11 @@
       wtPopulateSourceScope_();
       wtPopulateUnitSel_();
       wtRenderTypeChips_();
-      wtAutoPickSources_(true);
+      if (wtState.weakDrillTarget) {
+        if (!wtState.picked.length) wtAutoApplyWeaknessDrill_(wtState.weakDrillTarget, { keepOffset: true, silentScroll: true, silentToast: true });
+      } else {
+        wtAutoPickSources_(true);
+      }
     }
   }
 
@@ -10613,6 +11540,15 @@
   window.wtAutoLoadPresetWeek2_ = wtAutoLoadPresetWeek2_;
   window.wtAutoOpenFromBankFilter_ = wtAutoOpenFromBankFilter_;
   window.wtAutoOpenFromSelection_ = wtAutoOpenFromSelection_;
+  window.wtAutoApplyWeaknessDrill_ = wtAutoApplyWeaknessDrill_;
+  window.wtAutoUpdateWeakDrillOpt_ = wtAutoUpdateWeakDrillOpt_;
+  window.wtAutoShuffleWeakDrill_ = wtAutoShuffleWeakDrill_;
+  window.wtAutoClearWeakDrill_ = wtAutoClearWeakDrill_;
+  window.wtAutoBuildInstantRemedialSheet_ = wtAutoBuildInstantRemedialSheet_;
+  window.wtAutoPrintWeakTargetStudentQr_ = wtAutoPrintWeakTargetStudentQr_;
+  window.wtPickItemsForWeaknessDrill_ = wtPickItemsForWeaknessDrill_;
+  window.wtScoreItemForWeakType_ = wtScoreItemForWeakType_;
+  window.wtLatexToPlainMath_ = wtLatexToPlainMath_;
   window.wtAutoPingBridge_ = wtAutoPingBridge_;
 })();
 </script>
@@ -15936,7 +16872,30 @@
               tbApplyCustomBankItems_(customRes.items || [], "");
             }
             if (customRes && typeof tbRefreshQrRoster_ === "function") tbRefreshQrRoster_();
-            switchBankStudioTab(activeBankStudioTab);
+            let consumedWeakDrillNow = false;
+            if (!window.__tbWeakDrillConsumed) {
+              try {
+                const sp = new URLSearchParams(window.location.search || "");
+                if (sp.get("weakDrill") === "1") {
+                  const rawHandoff = localStorage.getItem("sci_weakness_drill_handoff_v1");
+                  if (rawHandoff) {
+                    const h = JSON.parse(rawHandoff);
+                    if (h && (!h.ts || (Date.now() - Number(h.ts)) < 30 * 60 * 1000)) {
+                      window.__tbWeakDrillConsumed = true;
+                      consumedWeakDrillNow = true;
+                      activeBankStudioTab = "wtauto";
+                      switchBankStudioTab("wtauto");
+                      if (typeof window.wtAutoApplyWeaknessDrill_ === "function") {
+                        window.wtAutoApplyWeaknessDrill_(h);
+                      }
+                    }
+                  }
+                }
+              } catch (_) {}
+            }
+            if (!consumedWeakDrillNow) {
+              switchBankStudioTab(activeBankStudioTab);
+            }
             syncLibBridgePill_();
             if (customRes) hideHud(true);
           } else if (customRes) {

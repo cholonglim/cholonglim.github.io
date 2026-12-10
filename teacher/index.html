@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210115511"></script>
+    <script src="/sci-edge-shim.js?v=20261210143455"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1693,8 +1693,128 @@
       .tr-sms-modal-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
       .tr-sms-meta { font-size: 11.5px; color: #71717a; font-weight: 600; }
       .tr-sms-actions { display: inline-flex; gap: 6px; }
+
+      /* 교사 전용: 세부 유형별 강점·약점 진단 & 보강 문제 출제 카드 (Calm Editorial · Zero Emoji) */
+      .tr-weak-card {
+        margin-top: 12px; border-radius: 13px; border: 1px solid #d4d4d8;
+        background: #ffffff; overflow: hidden;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      }
+      .tr-weak-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 11px 15px; background: #f8fafc; border-bottom: 1px solid #e4e4e7;
+      }
+      .tr-weak-head-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .tr-weak-title {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 13.5px; font-weight: 700; color: #09090b; letter-spacing: -0.015em;
+      }
+      .tr-weak-priv-tag {
+        font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+        background: #eef4fc; color: #004ea8; border: 1px solid rgba(0, 87, 194, 0.2);
+      }
+      .tr-weak-seg {
+        display: inline-flex; padding: 2px; border-radius: 8px; background: #e4e4e7; gap: 2px;
+      }
+      .tr-weak-seg button {
+        border: none; background: transparent; color: #52525b; padding: 4px 10px;
+        border-radius: 6px; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      }
+      .tr-weak-seg button.active { background: #ffffff; color: #09090b; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+      .tr-weak-body { padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+      .tr-weak-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 720px) { .tr-weak-grid { grid-template-columns: 1fr; } }
+      .tr-weak-box {
+        border-radius: 10px; padding: 10px 12px; border: 1px solid #e4e4e7;
+        display: flex; flex-direction: column; gap: 7px;
+      }
+      .tr-weak-box.is-strong { background: #f2fbf6; border-color: rgba(4, 108, 78, 0.22); }
+      .tr-weak-box.is-weak { background: #fff8f1; border-color: rgba(194, 65, 12, 0.24); }
+      .tr-weak-box-hd {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 11.8px; font-weight: 700;
+      }
+      .tr-weak-box.is-strong .tr-weak-box-hd { color: #065f46; }
+      .tr-weak-box.is-weak .tr-weak-box-hd { color: #9a3412; }
+      .tr-weak-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tr-weak-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 9px; border-radius: 999px; font-size: 11.6px; font-weight: 600;
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+      .tr-weak-pill.strong { background: #ffffff; color: #046c4e; border: 1px solid rgba(4, 108, 78, 0.28); }
+      .tr-weak-pill.weak-chk {
+        background: #ffffff; color: #9a3412; border: 1px solid rgba(194, 65, 12, 0.30); cursor: pointer;
+        user-select: none;
+      }
+      .tr-weak-pill.weak-chk input { width: 13px; height: 13px; accent-color: #0057c2; margin: 0; cursor: pointer; }
+      .tr-weak-bars { display: flex; flex-direction: column; gap: 6px; }
+      .tr-weak-row {
+        display: grid; grid-template-columns: minmax(120px, 1.35fr) 1fr 78px; align-items: center; gap: 10px;
+        padding: 6px 9px; border-radius: 8px; background: #fafafa; border: 1px solid #f1f5f9;
+        cursor: pointer; transition: background 0.15s ease;
+      }
+      .tr-weak-row:hover { background: #f1f5f9; }
+      .tr-weak-row-name { font-size: 12px; font-weight: 600; color: #18181b; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .tr-weak-row-major { font-size: 10.2px; font-weight: 600; color: #64748b; padding: 1px 6px; border-radius: 999px; background: #e2e8f0; }
+      .tr-weak-track { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+      .tr-weak-fill { height: 100%; border-radius: 999px; }
+      .tr-weak-fill.strong { background: #046c4e; }
+      .tr-weak-fill.mid { background: #0057c2; }
+      .tr-weak-fill.weak { background: #c2410c; }
+      .tr-weak-stat { text-align: right; font-size: 11.8px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; white-space: nowrap; }
+      .tr-weak-stat small { font-size: 10.4px; font-weight: 500; color: #64748b; margin-left: 3px; }
+      .tr-weak-detail {
+        display: none; grid-column: 1 / -1; margin-top: 4px; padding: 7px 10px;
+        border-radius: 7px; background: #ffffff; border: 1px dashed #cbd5e1;
+        font-size: 11.3px; color: #334155; line-height: 1.55;
+      }
+      .tr-weak-row.open .tr-weak-detail { display: block; }
+      .tr-weak-habits {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        padding: 8px 11px; border-radius: 9px; background: #f8fafc; border: 1px solid #e2e8f0;
+        font-size: 11.8px; color: #334155;
+      }
+      .tr-weak-habit-chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .tr-weak-habit-tag {
+        padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+        background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3;
+      }
+      .tr-weak-action-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        padding-top: 8px; border-top: 1px solid #e4e4e7;
+      }
+      .tr-weak-action-opts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .tr-weak-sel {
+        height: 31px; padding: 0 9px; border-radius: 8px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #0f172a; font-family: inherit; font-size: 11.8px; font-weight: 600;
+      }
+      .tr-weak-cta {
+        display: inline-flex; align-items: center; gap: 6px;
+        height: 33px; padding: 0 14px; border-radius: 9px; border: 1px solid #0057c2;
+        background: #0057c2; color: #ffffff; font-family: inherit; font-size: 12.2px; font-weight: 700;
+        cursor: pointer; transition: background 0.15s ease;
+      }
+      .tr-weak-cta:hover { background: #004499; }
+      .tr-weak-btn-ghost {
+        display: inline-flex; align-items: center; gap: 5px;
+        height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+        background: #ffffff; color: #334155; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      }
+      .tr-weak-btn-ghost:hover { background: #f1f5f9; }
+      html[data-sci-theme="dark"] .tr-weak-card { background: #1c1c1e; border-color: rgba(255,255,255,0.14); }
+      html[data-sci-theme="dark"] .tr-weak-head,
+      html[data-sci-theme="dark"] .tr-weak-habits { background: #262629; border-color: rgba(255,255,255,0.12); color: #e4e4e7; }
+      html[data-sci-theme="dark"] .tr-weak-title,
+      html[data-sci-theme="dark"] .tr-weak-row-name,
+      html[data-sci-theme="dark"] .tr-weak-stat { color: #f4f4f5; }
+      html[data-sci-theme="dark"] .tr-weak-row { background: #262629; border-color: rgba(255,255,255,0.08); }
+      html[data-sci-theme="dark"] .tr-weak-box.is-strong { background: rgba(4,108,78,0.14); border-color: rgba(52,211,153,0.28); }
+      html[data-sci-theme="dark"] .tr-weak-box.is-weak { background: rgba(194,65,12,0.16); border-color: rgba(251,146,60,0.3); }
+      html[data-sci-theme="dark"] .tr-weak-sel,
+      html[data-sci-theme="dark"] .tr-weak-btn-ghost { background: #2c2c2e; border-color: rgba(255,255,255,0.16); color: #f4f4f5; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210115511">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210143455">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3656,6 +3776,7 @@
             "</div>" +
             buildTeacherCommentCardHtml_(ex, stu, isBatchPrint) +
             buildTeacherGiftedReadinessHtml_(ex, stu, isBatchPrint) +
+            buildTeacherTypeWeaknessHtml_(ex, stu, isBatchPrint) +
             buildTeacherAnnotatedSheetSectionHtml_(ex, stu, isBatchPrint) +
           "</div>";
 
@@ -4477,6 +4598,378 @@
           return BASE_URL + "?mode=input&tab=autograde";
         }
         return "/input/?tab=autograde";
+      }
+
+      function getTrBankWeakDrillUrl_() {
+        if (typeof BASE_URL !== "undefined" && BASE_URL) {
+          return BASE_URL + "?mode=bank&weakDrill=1";
+        }
+        return "/bank/?weakDrill=1";
+      }
+
+      // =========================================================================
+      // ★ 교사 전용: 자동채점 기반 세부 유형별 강점·약점 진단 + 맞춤 보강 문제 뽑기
+      //   (학부모·학생 성적표 미노출 · 교사 화면 전용)
+      // =========================================================================
+      let trWeakScopePref_ = "auto"; // "auto" | "current" | "cumulative"
+      let trLastWeakCtx_ = null; // { ex, stu, profile, scope }
+
+      function computeTeacherStudentTypeProfile_(curEx, curStu, scopePref) {
+        if (!curStu) return { hasData: false, scope: "current", examCount: 0, totalQ: 0, byType: [], strongTypes: [], weakTypes: [], errorHabits: [] };
+        const erpStr = String(curStu.erp || "").trim();
+        const stuName = String(curStu.name || "").trim();
+        const stuSchool = String(curStu.school || "").trim();
+
+        // 1) 이 학생의 응시 시험 전체 수집 (allExams + 추가 annotatedIndexMap)
+        const history = [];
+        const seenExams = {};
+        const pool = (Array.isArray(allExams) && allExams.length) ? allExams : (curEx ? [curEx] : []);
+        pool.forEach(function(exItem) {
+          if (!exItem || seenExams[exItem.examName]) return;
+          const hit = (exItem.students || []).find(function(s) {
+            if (erpStr && String(s.erp || "").trim() === erpStr) return true;
+            return !erpStr && s.name === stuName && (!stuSchool || s.school === stuSchool);
+          });
+          if (!hit || hit.isAbsent) return;
+          seenExams[exItem.examName] = true;
+          history.push({ ex: exItem, stu: hit, isCurrent: Boolean(curEx && exItem.examName === curEx.examName) });
+        });
+        if (curEx && !curStu.isAbsent && !seenExams[curEx.examName]) {
+          seenExams[curEx.examName] = true;
+          history.push({ ex: curEx, stu: curStu, isCurrent: true });
+        }
+
+        // annotatedIndexMap에 있지만 allExams에 없는 시험도 보완 포함
+        if (annotatedIndexMap && erpStr) {
+          Object.keys(annotatedIndexMap).forEach(function(k) {
+            const it = annotatedIndexMap[k];
+            if (!it || String(it.erp || "").trim() !== erpStr) return;
+            if (!it.examName || seenExams[it.examName]) return;
+            if (!Array.isArray(it.qDigest) || !it.qDigest.length) return;
+            seenExams[it.examName] = true;
+            history.push({
+              ex: { examName: it.examName, questions: [] },
+              stu: { erp: erpStr, name: it.name || stuName, school: stuSchool, isAbsent: false },
+              isCurrent: Boolean(curEx && it.examName === curEx.examName)
+            });
+          });
+        }
+
+        const effectiveScope = (scopePref === "current")
+          ? "current"
+          : (scopePref === "cumulative" ? "cumulative" : (history.length >= 2 ? "cumulative" : "current"));
+
+        const targetHistory = (effectiveScope === "current" && curEx)
+          ? history.filter(function(h) { return h.isCurrent; })
+          : history;
+
+        const typeMap = {};
+        const errHabitMap = {};
+        let totalQ = 0;
+        let autoGradedExamCnt = 0;
+
+        const normTypeKey_ = function(raw) {
+          return String(raw || "").replace(/\s+/g, "").toLowerCase();
+        };
+
+        const addRecord_ = function(examName, qNum, major, rawType, score, maxPts, errTags, coreConcept) {
+          if (!isFinite(maxPts) || maxPts <= 0 || !isFinite(score)) return;
+          let tName = String(rawType || "").trim();
+          if (!tName || /^문항\s*\d+$/.test(tName) || /^\d+번?$/.test(tName)) {
+            tName = String(major || "").trim() || "기타 물리";
+          }
+          const tKey = normTypeKey_(tName);
+          if (!tKey) return;
+          if (!typeMap[tKey]) {
+            typeMap[tKey] = {
+              typeKey: tKey,
+              typeName: tName,
+              major: String(major || "").trim() || "물리",
+              qCount: 0,
+              earned: 0,
+              maxPts: 0,
+              missedCount: 0,
+              errorCounts: {},
+              missedExamples: []
+            };
+          }
+          const rec = typeMap[tKey];
+          rec.qCount++;
+          rec.earned += Math.max(0, Math.min(maxPts, score));
+          rec.maxPts += maxPts;
+          totalQ++;
+
+          if (score < maxPts) {
+            rec.missedCount++;
+            const tags = Array.isArray(errTags) ? errTags.filter(Boolean) : [];
+            tags.forEach(function(et) {
+              rec.errorCounts[et] = (rec.errorCounts[et] || 0) + 1;
+              errHabitMap[et] = (errHabitMap[et] || 0) + 1;
+            });
+            rec.missedExamples.push({
+              examName: examName,
+              qNum: qNum,
+              score: score,
+              maxPts: maxPts,
+              errorTags: tags,
+              coreConcept: String(coreConcept || "").trim()
+            });
+          }
+        };
+
+        targetHistory.forEach(function(h) {
+          const exName = String((h.ex && h.ex.examName) || "");
+          const annot = findTrAnnotatedEntry_(h.ex, h.stu);
+          const qDigest = (annot && Array.isArray(annot.qDigest) && annot.qDigest.length) ? annot.qDigest : null;
+          if (qDigest) {
+            autoGradedExamCnt++;
+            qDigest.forEach(function(qd, qi) {
+              if (!qd || qd.s === null || qd.s === undefined) return;
+              const sheetQ = (h.ex && Array.isArray(h.ex.questions)) ? (h.ex.questions[Number(qd.n || (qi + 1)) - 1] || h.ex.questions[qi]) : null;
+              const tLabel = (qd.t && !/^문항\s*\d+$/.test(qd.t)) ? qd.t : ((sheetQ && (sheetQ.sub || sheetQ.major)) || qd.m);
+              const mLabel = qd.m || (sheetQ && sheetQ.major) || "물리";
+              addRecord_(exName, Number(qd.n || (qi + 1)), mLabel, tLabel, Number(qd.s), Number(qd.mp || (sheetQ && sheetQ.maxPts) || 10), qd.e || [], qd.c || "");
+            });
+          } else {
+            const qList = (h.ex && Array.isArray(h.ex.questions)) ? h.ex.questions : [];
+            qList.forEach(function(q, qi) {
+              const stCode = (h.stu.qStatuses && h.stu.qStatuses[qi]) || "empty";
+              if (stCode === "empty") return;
+              const maxP = Number(q.maxPts) || 0;
+              const earnP = Number(h.stu.qScores && h.stu.qScores[qi]);
+              if (maxP <= 0 || !isFinite(earnP)) return;
+              addRecord_(exName, Number(q.num || (qi + 1)), q.major || "물리", q.sub || q.major || "물리", earnP, maxP, [], "");
+            });
+          }
+        });
+
+        const byType = Object.keys(typeMap).map(function(k) {
+          const r = typeMap[k];
+          const pct = r.maxPts > 0 ? Math.round((r.earned / r.maxPts) * 100) : 0;
+          const tier = pct >= 85 ? "strong" : (pct >= 70 ? "mid" : "weak");
+          return Object.assign({}, r, { pct: pct, tier: tier });
+        }).sort(function(a, b) {
+          if (a.pct !== b.pct) return a.pct - b.pct;
+          return b.missedCount - a.missedCount;
+        });
+
+        const strongTypes = byType.filter(function(x) { return x.pct >= 85; }).sort(function(a, b) {
+          if (b.pct !== a.pct) return b.pct - a.pct;
+          return b.qCount - a.qCount;
+        });
+        let weakTypes = byType.filter(function(x) { return x.pct < 75; });
+        if (!weakTypes.length) {
+          weakTypes = byType.filter(function(x) { return x.pct < 100; }).slice(0, 3);
+        }
+
+        const errorHabits = Object.keys(errHabitMap).map(function(label) {
+          return { label: label, count: errHabitMap[label] };
+        }).sort(function(a, b) { return b.count - a.count; });
+
+        return {
+          hasData: byType.length > 0,
+          scope: effectiveScope,
+          totalHistoryExams: history.length,
+          examCount: targetHistory.length,
+          autoGradedExamCnt: autoGradedExamCnt,
+          totalQ: totalQ,
+          byType: byType,
+          strongTypes: strongTypes,
+          weakTypes: weakTypes,
+          errorHabits: errorHabits
+        };
+      }
+
+      function renderTeacherTypeWeaknessInnerHtml_(ex, stu, prof) {
+        const stuBan = (stu && stu.ban) || (ex && ex.meta && ex.meta.subject) || "";
+        const scopeLabel = prof.scope === "cumulative" ? ("누적 " + prof.examCount + "개 시험 · " + prof.totalQ + "문항") : ("이번 시험 · " + prof.totalQ + "문항");
+
+        if (!prof.hasData) {
+          return "<div class=\"tr-weak-head\">" +
+              "<div class=\"tr-weak-head-l\">" +
+                "<span class=\"tr-weak-title\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0057c2\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 4 4 5-6\"/></svg><span>세부 유형별 강점 · 약점 진단</span></span>" +
+                "<span class=\"tr-weak-priv-tag\">교사 전용</span>" +
+              "</div>" +
+            "</div>" +
+            "<div style=\"padding:12px 15px; font-size:12px; color:#64748b;\">채점 또는 점수 입력된 문항이 쌓이면 세부 물리 유형별 강점·약점과 보강 출제 버튼이 자동으로 활성화됩니다.</div>";
+        }
+
+        const strongHtml = prof.strongTypes.length
+          ? prof.strongTypes.slice(0, 6).map(function(t) {
+              return "<span class=\"tr-weak-pill strong\"><span>" + escHtml_(t.typeName) + "</span><strong>" + t.pct + "%</strong></span>";
+            }).join("")
+          : "<span style=\"font-size:11.6px; color:#64748b;\">85% 이상 강점 유형이 아직 없습니다.</span>";
+
+        const weakTargets = prof.weakTypes.length ? prof.weakTypes : prof.byType.slice(0, 3);
+        const weakHtml = weakTargets.length
+          ? weakTargets.slice(0, 6).map(function(t, idx) {
+              const checked = (t.pct < 85 || idx < 2) ? " checked" : "";
+              return "<label class=\"tr-weak-pill weak-chk\">" +
+                "<input type=\"checkbox\" class=\"tr-weak-type-chk\" data-tidx=\"" + idx + "\" value=\"" + escHtml_(t.typeName) + "\" data-major=\"" + escHtml_(t.major) + "\" data-pct=\"" + t.pct + "\"" + checked + ">" +
+                "<span>" + escHtml_(t.typeName) + "</span><strong>" + t.pct + "%</strong>" +
+              "</label>";
+            }).join("")
+          : "<span style=\"font-size:11.6px; color:#046c4e; font-weight:600;\">전 유형 100% 만점 달성! 심화 확장을 권장합니다.</span>";
+
+        const barsHtml = prof.byType.map(function(t, idx) {
+          const missedHtml = t.missedExamples.length
+            ? t.missedExamples.slice(0, 5).map(function(me) {
+                const tagTxt = me.errorTags.length ? (" · [" + me.errorTags.join(", ") + "]") : "";
+                const conceptTxt = me.coreConcept ? (" — " + me.coreConcept) : "";
+                return "<div>• <strong>" + escHtml_(me.examName) + " " + me.qNum + "번</strong> (" + me.score + "/" + me.maxPts + "점" + escHtml_(tagTxt) + ")" + escHtml_(conceptTxt) + "</div>";
+              }).join("")
+            : "<div>감점 없이 모든 문항을 정확히 해결한 강점 유형입니다.</div>";
+          return "<div class=\"tr-weak-row\" onclick=\"this.classList.toggle('open')\" title=\"클릭하여 이 유형의 감점 문항 상세 보기\">" +
+            "<div class=\"tr-weak-row-name\"><span>" + escHtml_(t.typeName) + "</span><span class=\"tr-weak-row-major\">" + escHtml_(t.major) + "</span></div>" +
+            "<div class=\"tr-weak-track\"><div class=\"tr-weak-fill " + t.tier + "\" style=\"width:" + Math.max(4, Math.min(100, t.pct)) + "%;\"></div></div>" +
+            "<div class=\"tr-weak-stat\">" + t.pct + "%<small>(" + t.qCount + "문항)</small></div>" +
+            "<div class=\"tr-weak-detail\">" + missedHtml + "</div>" +
+          "</div>";
+        }).join("");
+
+        const habitsHtml = prof.errorHabits.length
+          ? ("<div class=\"tr-weak-habits\">" +
+              "<div class=\"tr-weak-habit-chips\"><strong style=\"font-size:11.5px; color:#0f172a; margin-right:3px;\">주요 실점 원인:</strong>" +
+                prof.errorHabits.slice(0, 5).map(function(h) {
+                  return "<span class=\"tr-weak-habit-tag\">" + escHtml_(h.label) + " " + h.count + "건</span>";
+                }).join("") +
+              "</div>" +
+              "<button type=\"button\" class=\"tr-weak-btn-ghost\" onclick=\"trAppendTypeDiagnosisToComment_()\">총평 초안에 반영</button>" +
+            "</div>")
+          : ("<div class=\"tr-weak-habits\">" +
+              "<span>" + (prof.autoGradedExamCnt > 0 ? "자동채점 기준 반복 실점 원인이 감지되지 않았습니다." : "자동채점을 저장하면 단위 누락·방향 실수 등 실점 습관까지 함께 집계됩니다.") + "</span>" +
+              "<button type=\"button\" class=\"tr-weak-btn-ghost\" onclick=\"trAppendTypeDiagnosisToComment_()\">총평 초안에 반영</button>" +
+            "</div>");
+
+        return "<div class=\"tr-weak-head\">" +
+            "<div class=\"tr-weak-head-l\">" +
+              "<span class=\"tr-weak-title\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0057c2\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 4 4 5-6\"/></svg><span>세부 유형별 강점 · 약점 진단</span></span>" +
+              "<span class=\"tr-weak-priv-tag\">교사 전용 · 학부모 미공개</span>" +
+              "<span style=\"font-size:11.3px; color:#64748b; font-weight:600;\">" + escHtml_(scopeLabel) + "</span>" +
+            "</div>" +
+            "<div class=\"tr-weak-seg\">" +
+              "<button type=\"button\" class=\"" + (prof.scope === "current" ? "active" : "") + "\" onclick=\"trSwitchWeaknessScope_('current')\">이번 시험</button>" +
+              "<button type=\"button\" class=\"" + (prof.scope === "cumulative" ? "active" : "") + "\" onclick=\"trSwitchWeaknessScope_('cumulative')\">누적 전체 (" + prof.totalHistoryExams + "회)</button>" +
+            "</div>" +
+          "</div>" +
+          "<div class=\"tr-weak-body\">" +
+            "<div class=\"tr-weak-grid\">" +
+              "<div class=\"tr-weak-box is-strong\">" +
+                "<div class=\"tr-weak-box-hd\"><span>강점 유형 (85% 이상)</span><span>" + prof.strongTypes.length + "개</span></div>" +
+                "<div class=\"tr-weak-chips\">" + strongHtml + "</div>" +
+              "</div>" +
+              "<div class=\"tr-weak-box is-weak\">" +
+                "<div class=\"tr-weak-box-hd\"><span>집중 보완 유형 (보강 출제 체크)</span><span>" + prof.weakTypes.length + "개</span></div>" +
+                "<div class=\"tr-weak-chips\">" + weakHtml + "</div>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"tr-weak-bars\">" + barsHtml + "</div>" +
+            habitsHtml +
+            "<div class=\"tr-weak-action-bar\">" +
+              "<div class=\"tr-weak-action-opts\">" +
+                "<select id=\"trWeakDrillCntSel\" class=\"tr-weak-sel\" aria-label=\"보강 문항 수\">" +
+                  "<option value=\"4\">보강 4문항</option>" +
+                  "<option value=\"6\" selected>보강 6문항 (권장)</option>" +
+                  "<option value=\"8\">보강 8문항</option>" +
+                "</select>" +
+                "<select id=\"trWeakDrillDiffSel\" class=\"tr-weak-sel\" aria-label=\"보강 난이도\">" +
+                  "<option value=\"beginner\">초급 · 개념 다지기</option>" +
+                  "<option value=\"step_basic\" selected>STEP 기본 (권장)</option>" +
+                  "<option value=\"high_std\">표준 · 응용 보강</option>" +
+                "</select>" +
+              "</div>" +
+              "<button type=\"button\" class=\"tr-weak-cta\" onclick=\"trLaunchWeaknessDrillFromReport_()\">" +
+                "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><line x1=\"12\" y1=\"18\" x2=\"12\" y2=\"12\"/><line x1=\"9\" y1=\"15\" x2=\"15\" y2=\"15\"/></svg>" +
+                "<span>선택 약점 유형으로 보강 문제 뽑기</span>" +
+              "</button>" +
+            "</div>" +
+          "</div>";
+      }
+
+      function buildTeacherTypeWeaknessHtml_(ex, stu, isBatchPrint) {
+        if (isBatchPrint || !ex || !stu) return "";
+        const prof = computeTeacherStudentTypeProfile_(ex, stu, trWeakScopePref_);
+        trLastWeakCtx_ = { ex: ex, stu: stu, profile: prof };
+        return "<section class=\"tr-weak-card no-print\" id=\"trTypeWeaknessBox\">" +
+          renderTeacherTypeWeaknessInnerHtml_(ex, stu, prof) +
+        "</section>";
+      }
+
+      function trSwitchWeaknessScope_(mode) {
+        trWeakScopePref_ = (mode === "current" || mode === "cumulative") ? mode : "auto";
+        if (!trLastWeakCtx_ || !trLastWeakCtx_.ex || !trLastWeakCtx_.stu) return;
+        const prof = computeTeacherStudentTypeProfile_(trLastWeakCtx_.ex, trLastWeakCtx_.stu, trWeakScopePref_);
+        trLastWeakCtx_.profile = prof;
+        const host = document.getElementById("trTypeWeaknessBox");
+        if (host) host.innerHTML = renderTeacherTypeWeaknessInnerHtml_(trLastWeakCtx_.ex, trLastWeakCtx_.stu, prof);
+      }
+
+      function trAppendTypeDiagnosisToComment_() {
+        if (!trLastWeakCtx_ || !trLastWeakCtx_.profile || !trLastWeakCtx_.profile.hasData) return;
+        const p = trLastWeakCtx_.profile;
+        const ta = document.getElementById("trCmtTextarea");
+        if (!ta) return;
+        const parts = [];
+        if (p.strongTypes.length) {
+          parts.push("유형 분석 결과 " + p.strongTypes.slice(0, 2).map(function(t) { return t.typeName + "(" + t.pct + "%)"; }).join(", ") + " 유형에서 강점을 보였습니다.");
+        }
+        if (p.weakTypes.length) {
+          parts.push("반면 " + p.weakTypes.slice(0, 2).map(function(t) { return t.typeName + "(" + t.pct + "%)"; }).join(", ") + " 유형은 유사 문항으로 집중 보완을 진행할 예정입니다.");
+        }
+        if (p.errorHabits.length) {
+          parts.push("특히 " + p.errorHabits.slice(0, 2).map(function(h) { return h.label; }).join("·") + " 부분을 점검하면 점수가 빠르게 안정됩니다.");
+        }
+        const addTxt = parts.join(" ");
+        if (!addTxt) return;
+        ta.value = ta.value.trim() ? (ta.value.trim() + "\n" + addTxt) : addTxt;
+        onTeacherCommentInput();
+        ta.focus();
+      }
+
+      function trLaunchWeaknessDrillFromReport_() {
+        if (!trLastWeakCtx_ || !trLastWeakCtx_.stu || !trLastWeakCtx_.profile) return;
+        const stu = trLastWeakCtx_.stu;
+        const ex = trLastWeakCtx_.ex;
+        const prof = trLastWeakCtx_.profile;
+        const checkedEls = Array.from(document.querySelectorAll("#trTypeWeaknessBox .tr-weak-type-chk:checked"));
+        let selectedTypes = checkedEls.map(function(el) {
+          return {
+            typeName: el.value,
+            major: el.getAttribute("data-major") || "",
+            pct: Number(el.getAttribute("data-pct") || 0)
+          };
+        }).filter(function(x) { return x.typeName; });
+
+        if (!selectedTypes.length) {
+          const fb = (prof.weakTypes.length ? prof.weakTypes : prof.byType).slice(0, 3);
+          selectedTypes = fb.map(function(t) { return { typeName: t.typeName, major: t.major, pct: t.pct }; });
+        }
+        if (!selectedTypes.length) {
+          alert("보강 출제할 유형 정보가 아직 없습니다.");
+          return;
+        }
+        const cntSel = document.getElementById("trWeakDrillCntSel");
+        const diffSel = document.getElementById("trWeakDrillDiffSel");
+        const weakMajors = [];
+        selectedTypes.forEach(function(t) {
+          if (t.major && weakMajors.indexOf(t.major) < 0) weakMajors.push(t.major);
+        });
+        const stuBan = stu.ban || (typeof getStudentActiveBan_ === "function" ? getStudentActiveBan_(stu.erp) : "") || (ex && ex.meta && ex.meta.subject) || "STEP물리";
+        const handoff = {
+          ts: Date.now(),
+          studentName: stu.name || "",
+          studentErp: stu.erp || "",
+          studentBan: stuBan,
+          sourceExamName: (ex && ex.examName) || "",
+          scope: prof.scope,
+          weakTypes: selectedTypes,
+          weakMajors: weakMajors,
+          errorHabits: (prof.errorHabits || []).slice(0, 4),
+          targetCount: Number((cntSel && cntSel.value) || 6),
+          targetDiff: String((diffSel && diffSel.value) || "step_basic")
+        };
+        try { localStorage.setItem("sci_weakness_drill_handoff_v1", JSON.stringify(handoff)); } catch (_) {}
+        window.open(getTrBankWeakDrillUrl_(), "_blank", "noopener");
       }
 
       function buildTeacherAnnotatedSheetSectionHtml_(ex, stu, isBatchPrint) {
