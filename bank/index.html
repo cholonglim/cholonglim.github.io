@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210112321"></script>
+    <script src="/sci-edge-shim.js?v=20261210115117"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210112321">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210115117">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4179,6 +4179,25 @@
     font-size: 11.1px; line-height: 1.58; color: #111827;
     word-break: keep-all; overflow-wrap: break-word; text-align: left;
   }
+  .wt-bogi-box {
+    margin: 5px 0 3px; padding: 7px 10px 7px; border: 1.2px solid #334155;
+    border-radius: 5px; background: #ffffff; position: relative;
+  }
+  .wt-bogi-head {
+    text-align: center; font-size: 10px; font-weight: 800; color: #0f172a;
+    letter-spacing: 0.08em; margin-bottom: 4px;
+  }
+  .wt-bogi-row {
+    display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 4px;
+    font-size: 10.6px; line-height: 1.52; color: #111827; margin-bottom: 2.5px;
+    word-break: keep-all; overflow-wrap: break-word;
+  }
+  .wt-bogi-row:last-child { margin-bottom: 0; }
+  .wt-bogi-lbl { font-weight: 800; color: #0f172a; white-space: nowrap; }
+  .wt-base-score-banner {
+    font-size: 12.2px; font-weight: 800; color: #0f172a; text-align: center;
+    letter-spacing: -0.02em; margin-bottom: 4px;
+  }
   .wt-q-fig { text-align: center; margin: 2px 0; }
   .wt-q-fig svg { max-width: 100%; height: auto; display: inline-block; }
   .wt-q-orig-img {
@@ -4608,7 +4627,13 @@
             </select>
           </div>
           <div class="wt-upload-clean-note" id="wtUploadCleanNote" style="grid-column:1 / -1;">
-            <strong>필터·재변형 없이</strong> 올린 시험지의 원문·원본 그림·배점을 그대로 CMS WT 양식으로 옮깁니다. 객관식 문항은 단답·서술형으로 자동 정리되며, 필요 시 아래 <strong>[이 시험지 변형]</strong> 버튼으로 재구성할 수 있습니다.
+            <strong>원본 충실 복원</strong>: 올린 시험지의 원문·배점·기본점수를 최대한 살려 CMS WT 양식으로 복원합니다. 객관식(①~⑤)은 원본 보기를 살린 단답형으로 자동 전환되며, 그림도 수능·평가원 스타일 벡터로 새로 그려 선명하게 출력됩니다.
+          </div>
+          <div class="wt-field" style="grid-column:1 / -1; background:#f2f7ff; border:1px solid rgba(0,87,194,0.24); border-radius:10px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#0f294a; cursor:pointer; margin:0;">
+              <input type="checkbox" id="wtUploadRedrawSvgChk" checked style="width:15px; height:15px; accent-color:#0057c2;">
+              <span>문항 그림을 <strong>평가원·수능 스타일 벡터 그림으로 깔끔하게 새로 그리기</strong> (권장 · 원본 크롭 전환 가능)</span>
+            </label>
           </div>
           <div class="wt-field" style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#111318; cursor:pointer; margin:0;">
@@ -6378,7 +6403,7 @@
       "첨부된 시험지(" + (meta.fileName || "업로드 시험지") + ", " + (meta.batchLabel || "전체") + ")에서 **모든 물리 문항을 빠짐없이 구조화된 JSON**으로 추출하세요.",
       "",
       "## 절대 준수 규칙",
-      "1. [원문 충실 추출 & 객관식 → 단답형/서술형 필수 전환]: 시험지에 있는 모든 문항을 원본 번호·수치·조건·배점 그대로 빠짐없이 추출하라. " + (isRawImport ? "**단, 난이도 임의 조절·교육과정 필터링·고양이 캐릭터 추가는 하지 마라.** " : "") + "**단, 객관식 5지선다(`① ② ③ ④ ⑤`)와 `ㄱ, ㄴ, ㄷ` 보기 조합형은 절대 객관식 형태 그대로 두지 말고 반드시 단답형(`kind='short'`/`'short_multi'`) 또는 서술형(`kind='short'`)으로 전환하라!**\n   - **절대 금지**: `stem`에 `① ... ② ... ③ ... ④ ... ⑤ ...`를 이어 붙이거나 `'적절하지 않은 것은?'`, `'옳은 것은?'`, `'모두 고르면?'` 같은 객관식 질문을 남기는 행위!\n   - **계산·값 고르기 객관식** → `①~⑤` 보기를 완전히 지우고 값을 직접 구하는 **단답형** (`kind='short'`, 예: `'물체의 가속도를 구하시오.'`, `answerBoxLabel='정답 :'`).\n   - **개념·상태·이유 고르기 객관식**(예: `'이 물체의 운동 상태로 적절하지 않은 것은? ①~⑤'`) → `①~⑤` 보기를 완전히 지우고 핵심 원리·조건·가능한 상태를 직접 쓰게 하는 **서술형** (`kind='short'`, 예: `'이 물체가 가질 수 있는 운동 상태를 병진 운동과 회전 운동으로 나누어 서술하시오.'`, `answerBoxLabel='서술 :'`) 또는 2소문항 `short_multi`로 전환하라!\n   - (원본 시험지에 이미 `(  )` 기입란이 있는 순수 O/X 문항만 `kind='ox'`로 유지.)",
+      "1. [원문 충실 복원 & 객관식(①~⑤) → 단답형 필수 전환]: 시험지에 있는 모든 문항을 원본 번호·수치·조건·배점 그대로 빠짐없이 복원하라. " + (isRawImport ? "**단, 난이도 임의 조절·교육과정 필터링·고양이 캐릭터 추가는 절대 하지 말고 원문을 최대한 살려라.** " : "") + "\n   - **원래 `[보기] ㄱ. ㄴ. ㄷ.` 형태인 단답형 문항**(예: `①~⑤` 선지 없이 `[보기]`만 있고 `있는 대로 고른 것은?`을 묻는 문항)은 **원본 `[보기]` 내용을 한 글자도 바꾸지 말고 그대로 보존**해 `stem` 안에 `\\n[보기]\\nㄱ. ...\\nㄴ. ...\\nㄷ. ...` 형식으로 넣고 `question`만 `'이에 대한 설명으로 옳은 것만을 [보기]에서 있는 대로 고르시오.'`, `answerBoxLabel='정답 :'`로 정리하라.\n   - **객관식 5지선다(`① ② ③ ④ ⑤`) 문항은 절대 `①~⑤` 그대로 두지 말고 단답형(`kind='short'`, `answerBoxLabel='정답 :'`)으로 전환하라!**\n     · 계산·수치 고르기 객관식 → `①~⑤` 보기를 완전히 지우고 값을 직접 구하는 단답형 (`question`: `'~의 크기를 구하시오.'`).\n     · 개념·상태·성질 판별 객관식(예: `'이 물체의 운동 상태로 적절하지 않은 것은? ① ... ⑤ ...'`) → **원본 ①~⑤의 5개 진술을 그대로 살려** `stem`에 `\\n[보기]\\nㄱ. ...\\nㄴ. ...\\nㄷ. ...\\nㄹ. ...\\nㅁ. ...`로 옮기고, `question`을 `'이 물체의 운동 상태로 가능한 것만을 [보기]에서 있는 대로 고르시오.'` (또는 `'적절하지 않은 것을 [보기]에서 고르시오.'`)의 깔끔한 **단답형**(`answerBoxLabel='정답 :'`)으로 전환하라!\n   - (원본 시험지에 이미 `(  )` 기입란이 있는 순수 O/X 문항은 `kind='ox'`로 그대로 유지.)",
       "2. [정확한 물리 검산 & 해설 생성]: 원본에 정답/해설이 없더라도 물리 법칙으로 끝까지 독립 검산하여 `answerSummary`(단위 포함)와 명쾌한 `solution`을 채워라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
       "3. [정답 단위 힌트 전면 비노출 필수]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 -1점'이 일괄 인쇄되므로, 학생이 단위를 보고 추측하지 못하도록 질문(`question`, `subQuestions[].text`, `stem` 질문부)에 `(단위 포함)`, `(N)`, `(m/s)`, `(N·m)`, `(J)`, `(초)`, `'몇 N인가'`, `'N 단위로 구하시오'` 등 **구할 답의 단위 힌트를 절대 쓰지 마라!** (단, 문제 조건으로 주어지는 수치 `2 kg`, `10 m/s`는 그대로 표기.) `answerBoxLabel`도 단위 없는 `\"정답 :\"`만 작성하라.",
       "4. [원본 그림 정확 매핑 · 크롭 좌표 & 화살촉 필수 SVG]:",
@@ -6600,12 +6625,29 @@
           } catch (_) {}
           rendered.push({ pageNo: pno, dataUrl: dUrl, text: txt });
         }
-        for (let i = 0; i < rendered.length; i += 2) {
-          const sl = rendered.slice(i, i + 2);
+        // 정답 전용 페이지(예: 4쪽 '정답 1. ... 9. ...')는 별도 분리해 모든 문항 배치에 참고 정답으로 첨부
+        const isAnswerOnlyPage_ = function(txt) {
+          const clean = String(txt || "").trim();
+          if (!clean) return false;
+          const hasAnsHead = /(?:^|\s)(?:정답|정답\s*및\s*해설|빠른\s*정답)(?:\s|$)/.test(clean.slice(0, 120));
+          const hasPtsBadge = /\[\s*(?:각\s*\d+\s*점|총?\s*\d+\s*점|\d+\s*점)/.test(clean);
+          return hasAnsHead && !hasPtsBadge;
+        };
+        const ansKeyTexts = [];
+        const problemPages = [];
+        rendered.forEach(function(p) {
+          if (isAnswerOnlyPage_(p.text)) ansKeyTexts.push("[" + p.pageNo + "쪽 원본 정답표]\n" + p.text);
+          else problemPages.push(p);
+        });
+        const pagesForBatch = problemPages.length ? problemPages : rendered;
+        const ansKeySuffix = ansKeyTexts.length ? ("\n\n=== [원본 시험지 정답표 — 정답·풀이 검산 기준] ===\n" + ansKeyTexts.join("\n")) : "";
+
+        for (let i = 0; i < pagesForBatch.length; i += 2) {
+          const sl = pagesForBatch.slice(i, i + 2);
           const lbl = sl.length === 1 ? (sl[0].pageNo + "쪽") : (sl[0].pageNo + "~" + sl[sl.length - 1].pageNo + "쪽");
           batches.push({
             label: "PDF " + lbl,
-            text: sl.map(function(p) { return "=== [" + p.pageNo + "쪽 텍스트] ===\n" + (p.text || ""); }).join("\n\n"),
+            text: sl.map(function(p) { return "=== [" + p.pageNo + "쪽 텍스트] ===\n" + (p.text || ""); }).join("\n\n") + ansKeySuffix,
             attachments: sl.map(function(p) { return { name: "exam_p" + p.pageNo + ".jpg", mimeType: "image/jpeg", dataUrl: p.dataUrl }; }),
             figKeys: [],
             pageNos: sl.map(function(p) { return p.pageNo; })
@@ -6728,9 +6770,16 @@
       }
 
       const hwpxTextAll = (st.kind === "hwpx" && st.hwpxData && Array.isArray(st.hwpxData.paras)) ? st.hwpxData.paras.join("\n") : "";
-      const preferOrigFig = (runStage === "extract_only" || remixStyle === "keep_clean");
+      const redrawSvgOnRestore = Boolean(!document.getElementById("wtUploadRedrawSvgChk") || document.getElementById("wtUploadRedrawSvgChk").checked);
+      const preferOrigFig = !redrawSvgOnRestore && (runStage === "extract_only" || remixStyle === "keep_clean");
       const catDensity = wtGetCatDensity_();
       const totalPtsSum = rawAll.reduce(function(acc, p) { return acc + (Number(p.pts) || 10); }, 0) || 100;
+      const detectedBaseScore = (function() {
+        const allBatchTxt = batches.map(function(b) { return b.text || ""; }).join(" ");
+        const bm = allBatchTxt.match(/기본\s*점수[^\d]{0,12}(\d{1,2})\s*점/);
+        if (bm) return Number(bm[1]) || 0;
+        return (totalPtsSum === 95) ? 5 : 0;
+      })();
       extractedProblems = rawAll.map(function(rp, i) {
         const qNum = i + 1;
         // 원본 그림 확보: ① HWPX [FIG_N] 직접 매핑(+텍스트 폴백), ② PDF/이미지 diagramBox 정밀 크롭
@@ -6776,13 +6825,13 @@
         return norm;
       });
 
-      // 3-2) 혹시 AI가 객관식 ①~⑤ 선택지를 stem에 그대로 남긴 문항이 있으면 즉시 단답형·서술형으로 자동 1문항 재변환!
+      // 3-2) 혹시 AI가 객관식 ①~⑤ 선택지를 stem에 그대로 남긴 문항이 있으면 즉시 단답형으로 자동 1문항 재변환!
       const leakedIdxs = [];
       extractedProblems.forEach(function(p, idx) {
         if (p && wtHasLeakedMcq_(p)) leakedIdxs.push(idx);
       });
       if (leakedIdxs.length && bridgeReady && !wtState.cancelReq) {
-        wtLog_("✏️ 객관식 형태가 남은 " + leakedIdxs.map(function(i) { return (i + 1) + "번"; }).join(", ") + " 문항을 단답형·서술형으로 자동 전환 중...");
+        wtLog_("객관식 형태가 남은 " + leakedIdxs.map(function(i) { return (i + 1) + "번"; }).join(", ") + " 문항을 단답형으로 자동 전환 중...");
         for (let k = 0; k < leakedIdxs.length; k++) {
           if (wtState.cancelReq) break;
           const li = leakedIdxs[k];
@@ -6790,8 +6839,45 @@
           if (fixedP) extractedProblems[li] = fixedP;
         }
       }
-      // 최종 안전망: 오프라인·재변환 실패 시에도 ①~⑤ 객관식이 절대 그대로 노출되지 않게 결정론적 단답·서술형 보정
+      // 최종 안전망: 오프라인·재변환 실패 시에도 ①~⑤ 객관식이 절대 그대로 노출되지 않게 결정론적 단답형 보정
       extractedProblems = extractedProblems.map(function(p) { return wtAutoFixLeakedMcq_(p); });
+
+      // 3-3) 그림 새로 그리기(권장 ON): 원본 그림을 참고해 문항별 수능·평가원 스타일 정밀 SVG 벡터 도해를 병렬 재작도!
+      if (redrawSvgOnRestore && bridgeReady && !wtState.cancelReq) {
+        const needDrawIdxs = [];
+        extractedProblems.forEach(function(p, idx) {
+          if (p && p.needsDiagram && !wtIsQualitySvg_(p.svg, p)) needDrawIdxs.push(idx);
+        });
+        if (needDrawIdxs.length) {
+          wtLog_("문항별 물리 도해 " + needDrawIdxs.length + "개를 평가원 스타일 벡터 그림으로 새로 그리는 중...");
+          const svgConc = Math.max(1, Math.min(modelOpts.maxConc || 2, sysConc || 2, needDrawIdxs.length));
+          const drawOne_ = async function(qIdx, _pos, slotIdx) {
+            if (wtState.cancelReq) return;
+            const p = extractedProblems[qIdx];
+            const slotName = "그림" + (slotIdx + 1);
+            wtState.slotStatuses[slotName] = { text: (qIdx + 1) + "번 도해 작도 중...", kind: "run" };
+            wtRenderSlotBar_();
+            const freshSvg = await wtRedrawQuestionSvgInternal_(p, "wt_up_svg_" + slotIdx, { modelTier: modelOpts.modelTier, thinkingLevel: "medium", noCat: isRawImport });
+            if (freshSvg && wtIsQualitySvg_(freshSvg, p)) {
+              p.svg = freshSvg;
+              p.figDisplayMode = "svg";
+              wtState.slotStatuses[slotName] = { text: (qIdx + 1) + "번 벡터 ✓", kind: "done" };
+            } else {
+              if (p.origFigImg) p.figDisplayMode = "orig";
+              wtState.slotStatuses[slotName] = { text: (qIdx + 1) + "번 원본유지", kind: "done" };
+            }
+            wtRenderSlotBar_();
+          };
+          if (typeof tbiRunParallelPool_ === "function" && svgConc > 1) {
+            await tbiRunParallelPool_(needDrawIdxs, svgConc, drawOne_);
+          } else {
+            for (let k = 0; k < needDrawIdxs.length; k++) {
+              if (wtState.cancelReq) break;
+              await drawOne_(needDrawIdxs[k], k, 0);
+            }
+          }
+        }
+      }
 
       // 4) 문제은행 포맷 변환 & 우측 대기열(wtState.picked) 탑재 + (선택) 문제은행 영구 저장
       const bankItems = extractedProblems.map(function(p, i) {
@@ -6839,7 +6925,8 @@
         subtitle: finalSub,
         theme: "HWP 원본 CMS 로고 · 아인슈타인 고양이 에디션",
         testPoints: totalPtsSum,
-        totalPoints: totalPtsSum >= 90 ? 100 : totalPtsSum,
+        baseScore: detectedBaseScore || 0,
+        totalPoints: detectedBaseScore > 0 ? (totalPtsSum + detectedBaseScore) : (totalPtsSum >= 90 ? 100 : totalPtsSum),
         isWeek2OfficialPreset: false,
         problems: extractedProblems
       };
@@ -7169,7 +7256,7 @@
     if (isAskField) {
       s = s.replace(new RegExp("\\s*\\(\\s*" + UNIT_PAT + "\\s*\\)(?=[은는이가을를로\\s?？.,]|$)", "g"), "");
     }
-    return s.replace(/\s+([.?？,])/g, "$1").replace(/\s{2,}/g, " ").trim();
+    return s.replace(/[ \t]+([.?？,])/g, "$1").replace(/[ \t]{2,}/g, " ").replace(/[ \t]*\n[ \t]*/g, "\n").trim();
   }
 
   function wtBuildCurrScopePromptRule_(currScope) {
@@ -7412,10 +7499,10 @@
     });
   }
 
-  function wtBuildSvgRedrawPrompt_(probObj) {
+  function wtBuildSvgRedrawPrompt_(probObj, optNoCat) {
     const total = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || 9;
-    const hasCatNow = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || String(probObj.svg || "").indexOf("data-wt-cat-") >= 0));
-    const catReq = hasCatNow || wtShouldHaveCatForIndex_(((probObj && probObj.no) || 1) - 1, total, wtGetCatDensity_());
+    const hasCatNow = !optNoCat && Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || String(probObj.svg || "").indexOf("data-wt-cat-") >= 0));
+    const catReq = !optNoCat && (hasCatNow || wtShouldHaveCatForIndex_(((probObj && probObj.no) || 1) - 1, total, wtGetCatDensity_()));
     return [
       "당신은 한국교육과정평가원(KICE) 수능 물리학 시험지 전문 과학 기술 일러스트레이터(SVG 벡터 디자이너)입니다.",
       "아래 물리 문항의 상황을 실제 수능·모평 시험지와 똑같은 **진지하고 정밀한 흑백·그레이스케일 벡터 `<svg>` 도해**로 JSON 출력하세요.",
@@ -7482,15 +7569,19 @@
     }).join("");
   }
 
-  // ===== 객관식(①②③④⑤) 누출 자동 감지 · AI 단답/서술형 전환 · 결정론적 안전망 =====
+  // ===== 객관식(①②③④⑤) 누출 자동 감지 · AI 단답형 전환 · 결정론적 안전망 =====
   function wtHasLeakedMcq_(p) {
     if (!p || p.kind === "ox") return false;
     const stem = String(p.stem || "");
     const q = String(p.question || "");
     const all = stem + " " + q;
     const hasCircledChoices = all.indexOf("①") >= 0 && all.indexOf("②") >= 0 && all.indexOf("③") >= 0;
-    const hasMcqAsk = /(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞지\s*않는|맞는|틀린|고른)\s*것은\s*[?？]?$/.test(q.trim());
-    return hasCircledChoices || (hasMcqAsk && (all.indexOf("①") >= 0 || all.indexOf("보기") >= 0 || p.kind === "short"));
+    if (hasCircledChoices) return true;
+    // 이미 [보기] ㄱ. ㄴ. ㄷ. 형태가 있는 단답형 문항(예: Q5, Q7 전환본)은 절대 건드리지 않음!
+    const hasValidBogi = all.indexOf("[보기]") >= 0 && /ㄱ\./.test(all) && /ㄴ\./.test(all);
+    if (hasValidBogi) return false;
+    const hasMcqAsk = /(?:적절하지\s*않은|가장\s*적절한|옳지\s*않은|맞지\s*않는|고른)\s*것은\s*[?？]?$/.test(q.trim());
+    return hasMcqAsk && all.indexOf("①") >= 0;
   }
 
   function wtAutoFixLeakedMcq_(p) {
@@ -7510,41 +7601,45 @@
       if (!choiceBlock) choiceBlock = q.slice(qIdx1);
       q = q.slice(0, qIdx1).replace(/[\s:：\-–—]+$/, "").trim();
     }
-    // 선지 배열 분리
     const rawChoices = choiceBlock
       ? choiceBlock.split(/[①②③④⑤]/).map(function(x) { return x.trim(); }).filter(Boolean)
       : [];
     const numericLike = rawChoices.length >= 3 && rawChoices.every(function(c) {
-      return c.length <= 16 && !/[가-힣]{4,}/.test(c);
+      const noSp = c.replace(/\s+/g, "");
+      const koCnt = (noSp.match(/[가-힣]/g) || []).length;
+      const hasDigitOrSym = /[\d√πθΔ×÷=/:]/.test(noSp);
+      return c.length <= 16 && hasDigitOrSym && koCnt <= 2;
     });
     const isMcqPrompt = /(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞지\s*않는|맞는|틀린|고른)\s*것은\s*[?？]?$/.test(q.trim());
     if (numericLike) {
-      // 수치/기호 선택지 객관식 -> 보기를 제거한 깔끔한 단답형으로 전환
       copy.stem = stem;
-      if (!q || isMcqPrompt) {
-        copy.question = q.replace(/(?:으로\s*)?(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞는|틀린)\s*것은\s*[?？]?$/, "을 구하시오.").trim() || "알맞은 값을 구하시오.";
+      copy.question = (!q || isMcqPrompt)
+        ? (q.replace(/(?:으로\s*)?(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞는|틀린)\s*것은\s*[?？]?$/, "을 구하시오.").trim() || "알맞은 값을 구하시오.")
+        : q;
+      copy.answerBoxLabel = "정답 :";
+    } else if (rawChoices.length >= 3) {
+      // 원본 선지를 그대로 [보기] ㄱ~ㅁ 단답형으로 보존 전환!
+      const koLabels = ["ㄱ.", "ㄴ.", "ㄷ.", "ㄹ.", "ㅁ."];
+      const bogiLines = rawChoices.slice(0, 5).map(function(c, ci) {
+        return (koLabels[ci] || ("(" + (ci + 1) + ")")) + " " + c;
+      }).join("\n");
+      copy.stem = (stem ? (stem + "\n") : "") + "[보기]\n" + bogiLines;
+      if (/적절하지\s*않은|옳지\s*않은|틀린/.test(q)) {
+        copy.question = q.replace(/(?:적절하지\s*않은|옳지\s*않은|틀린)\s*것은\s*[?？]?$/, "적절하지 않은 것을 [보기]에서 고르시오.");
       } else {
-        copy.question = q;
+        copy.question = "옳은 것만을 [보기]에서 있는 대로 고르시오.";
       }
       copy.answerBoxLabel = "정답 :";
-    } else {
-      // 서술/개념 선택지 객관식 -> 보기를 제거하고 원리·상태·조건을 직접 설명하는 서술형으로 전환
-      copy.stem = stem;
-      if (!q || isMcqPrompt) {
-        const subjM = q.match(/^(.+?)(?:으?로\s*)?(?:적절하지\s*않은|가장\s*적절한|적절한|옳지\s*않은|옳은|맞지\s*않는|맞는|틀린|고른)\s*것은\s*[?？]?$/);
-        const subj = (subjM && subjM[1]) ? subjM[1].replace(/(?:에\s*대한\s*설명으로|로|으로|에\s*관한\s*설명으로)\s*$/, "").trim() : "";
-        if (subj && /운동\s*상태/.test(subj)) {
-          copy.question = subj + "로 가능한 경우와 불가능한 경우를 구분하여 그 이유와 함께 서술하시오.";
-        } else if (subj) {
-          copy.question = subj + "에 대해 옳은 핵심 내용과 그 이유를 서술하시오.";
-        } else {
-          copy.question = "위 상황에서 성립하는 물리적 조건과 그 이유를 서술하시오.";
-        }
-      } else {
-        copy.question = q;
+      // 숫자 정답(예: "3")이 남아있으면 대응 한글 기호("ㄷ")로 자동 변환
+      const numAns = String(copy.answerSummary || "").trim().match(/^[①②③④⑤1-5]$/);
+      if (numAns) {
+        const mapIdx = { "①": 0, "1": 0, "②": 1, "2": 1, "③": 2, "3": 2, "④": 3, "4": 3, "⑤": 4, "5": 4 }[numAns[0]];
+        if (mapIdx != null && koLabels[mapIdx]) copy.answerSummary = koLabels[mapIdx].replace(".", "");
       }
-      copy.answerBoxLabel = "서술 :";
-      if (!copy.difficulty || copy.difficulty < 2) copy.difficulty = 2;
+    } else {
+      copy.stem = stem;
+      copy.question = q || "위 상황에서 성립하는 물리적 조건을 쓰시오.";
+      copy.answerBoxLabel = "정답 :";
     }
     return copy;
   }
@@ -7730,14 +7825,15 @@
 
   async function wtRedrawQuestionSvgInternal_(probObj, slotKey, modelOpts) {
     if (typeof tbiCallBridgeOnce_ !== "function") return "";
-    const prompt = wtBuildSvgRedrawPrompt_(probObj);
+    const noCat = Boolean(modelOpts && modelOpts.noCat);
+    const prompt = wtBuildSvgRedrawPrompt_(probObj, noCat);
     const atts = (probObj && probObj.origFigImg && String(probObj.origFigImg).indexOf("data:image/") === 0)
       ? [{ name: "orig_q" + (probObj.no || 1) + ".jpg", mimeType: "image/jpeg", dataUrl: probObj.origFigImg }]
       : [];
     const res = await tbiCallBridgeOnce_(prompt, atts, probObj.no + "번 물리 그림 생성", false, {
       slotKey: slotKey || ("wt_svg_" + probObj.no),
-      modelTier: modelOpts.modelTier,
-      thinkingLevel: "low"
+      modelTier: (modelOpts && modelOpts.modelTier) || "hydrogen",
+      thinkingLevel: (modelOpts && modelOpts.thinkingLevel) || "low"
     });
     if (!res || !res.ok || !res.rawText) return "";
     // JSON 우선 파싱, 실패 시 rawText 내 <svg> 직접 추출
@@ -7746,14 +7842,14 @@
       const svg1 = wtExtractAndCleanSvg_(parsed, probObj.no, null);
       if (wtIsQualitySvg_(svg1, probObj)) {
         const tot1 = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || (wtState.lastRunItems && wtState.lastRunItems.length) || 9;
-        const catOn = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot1, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
+        const catOn = !noCat && Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot1, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
         return catOn ? wtSwapOrStampCatOnSvg_(svg1, wtPickCatBreedForIdx_((probObj.no || 1) - 1).key, wtState.catStampPose, "tr") : svg1;
       }
     } catch (_) {}
     const svg2 = wtExtractAndCleanSvg_(res.rawText, probObj.no, null);
     if (!wtIsQualitySvg_(svg2, probObj)) return "";
     const tot2 = (wtState.sheet && wtState.sheet.problems && wtState.sheet.problems.length) || (wtState.lastRunItems && wtState.lastRunItems.length) || 9;
-    const catOn2 = Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot2, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
+    const catOn2 = !noCat && Boolean(probObj && (String(probObj.stem || "").indexOf("고양이") >= 0 || wtShouldHaveCatForIndex_((probObj.no || 1) - 1, tot2, (wtState.lastRunMeta && wtState.lastRunMeta.catDensity) || wtGetCatDensity_())));
     return catOn2 ? wtSwapOrStampCatOnSvg_(svg2, wtPickCatBreedForIdx_((probObj.no || 1) - 1).key, wtState.catStampPose, "tr") : svg2;
   }
 
@@ -8436,7 +8532,19 @@
   }
 
   // ===== HWP 원본 아인슈타인 고양이 채점표 렌더링 =====
-  function wtRenderCatScoreBoxHtml_(testPts, dockedBottom) {
+  function wtRenderCatScoreBoxHtml_(testPts, dockedBottom, baseScore) {
+    const bs = Number(baseScore || 0);
+    if (bs > 0) {
+      return '<div class="wt-cat-score-wrap' + (dockedBottom ? ' docked-bottom' : '') + '">' +
+        '<div class="wt-base-score-banner">기본점수는 ' + bs + '점이다옹~</div>' +
+        '<img class="wt-einstein-cat-img" src="' + WT_CAT_URL_ + '" alt="아인슈타인 고양이" />' +
+        '<table class="wt-cat-score-tbl">' +
+          '<tr><td class="lbl">문항 점수<br><span>(총 ' + (testPts || 95) + '점)</span></td><td colspan="2"></td></tr>' +
+          '<tr><td class="lbl">기본 점수<br><span>(+' + bs + '점)</span></td><td colspan="2" style="text-align:center;font-weight:800;">+' + bs + '점</td></tr>' +
+          '<tr><td class="lbl">총점</td><td colspan="2" style="text-align:right;padding-right:8px;">/' + ((testPts || 95) + bs) + '점</td></tr>' +
+        '</table>' +
+      '</div>';
+    }
     return '<div class="wt-cat-score-wrap' + (dockedBottom ? ' docked-bottom' : '') + '">' +
       '<img class="wt-einstein-cat-img" src="' + WT_CAT_URL_ + '" alt="아인슈타인 고양이" />' +
       '<table class="wt-cat-score-tbl">' +
@@ -8518,8 +8626,11 @@
     const mode = spaceMode || wtState.spaceMode || "spacious_auto";
     const lvl = wtComputeProbDifficultyLevel_(p);
     const stem = String((p && p.stem) || "");
-    const stemLines = Math.max(1, Math.ceil(stem.length / 33));
-    const stemH = stemLines * 17.2 + 6;
+    const hasBogi = stem.indexOf("[보기]") >= 0;
+    const stemLines = stem.split(/\r?\n/).reduce(function(acc, ln) {
+      return acc + Math.max(1, Math.ceil(ln.trim().length / (hasBogi ? 29 : 33)));
+    }, 0);
+    const stemH = stemLines * 17.2 + (hasBogi ? 34 : 6);
     const figH = wtEstimateSvgHeightPx_(p && p.svg, p && p.origFigImg, p && p.figDisplayMode);
     const hdrH = 25;
 
@@ -8776,13 +8887,32 @@
     clsList.push("is-lvl" + (lay.lvl || 1));
     if (spaceMode === "ultra_2per") clsList.push("is-ultra");
     if (isSolo) clsList.push("is-solo");
+    const cleanStemText = wtStripInlineUnitNotice_(p.stem, false);
+    const splitBogiParts_ = function(txt) {
+      const m = String(txt || "").match(/([\s\S]*?)(?:^|\n)\s*\[\s*보\s*기\s*\]\s*\n([\s\S]+)$/);
+      if (!m) return { lead: txt, bogiRows: [] };
+      const rows = m[2].split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean).map(function(l) {
+        const rm = l.match(/^([ㄱ-ㅎ]\.|\(\d+\))\s*(.*)$/);
+        return rm ? { lbl: rm[1], body: rm[2] } : { lbl: "", body: l };
+      });
+      return { lead: m[1].trim(), bogiRows: rows };
+    };
+    const stemParts = splitBogiParts_(cleanStemText);
+    const stemLeadHtml = '<div class="wt-q-stem">' + wtEsc_(stemParts.lead).replace(/\n/g, "<br>") + '</div>';
+    const bogiBoxHtml = stemParts.bogiRows.length
+      ? ('<div class="wt-bogi-box"><div class="wt-bogi-head">&lt;보 기&gt;</div>' + stemParts.bogiRows.map(function(br) {
+          return '<div class="wt-bogi-row"><span class="wt-bogi-lbl">' + wtEsc_(br.lbl) + '</span><span>' + wtEsc_(br.body) + '</span></div>';
+        }).join("") + '</div>')
+      : "";
+
     return '<article class="' + clsList.join(" ") + '">' +
       '<div class="wt-q-hdr">' +
         '<span class="wt-q-num">' + p.no + '.</span>' +
         '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
       '</div>' +
-      '<div class="wt-q-stem">' + wtEsc_(wtStripInlineUnitNotice_(p.stem, false)) + '</div>' +
+      stemLeadHtml +
       figBlock +
+      bogiBoxHtml +
       body +
     '</article>';
   }
@@ -8923,8 +9053,9 @@
       const pageSpec = packedPages[pg];
       const leftItems = pageSpec.left || [];
       const rightItems = pageSpec.right || [];
-      const catInRightCol = (pageSpec.catMode === "rightCol") ? wtRenderCatScoreBoxHtml_(testPts, false) : "";
-      const catDocked = (pageSpec.catMode === "docked") ? wtRenderCatScoreBoxHtml_(testPts, true) : "";
+      const basePts = Number((sheet && sheet.baseScore) || 0);
+      const catInRightCol = (pageSpec.catMode === "rightCol") ? wtRenderCatScoreBoxHtml_(testPts, false, basePts) : "";
+      const catDocked = (pageSpec.catMode === "docked") ? wtRenderCatScoreBoxHtml_(testPts, true, basePts) : "";
 
       let hdrHtml = "";
       if (pg === 0) {
@@ -9743,9 +9874,28 @@
       const p = wtAutoFixLeakedMcq_(entry.p);
       const lvl = (entry.lay && entry.lay.lvl) || wtComputeProbDifficultyLevel_(p);
       parts.push(hpProbHdr(p.no + ".", p.ptsBadge || ("[" + p.pts + "점]")));
-      parts.push(hpP(wtStripInlineUnitNotice_(p.stem || "", false), 0, 0));
+      const cleanHwpxStem = wtStripInlineUnitNotice_(p.stem || "", false);
+      const bmHwpx = cleanHwpxStem.match(/([\s\S]*?)(?:^|\n)\s*\[\s*보\s*기\s*\]\s*\n([\s\S]+)$/);
+      if (bmHwpx) {
+        parts.push(hpP(bmHwpx[1].trim(), 0, 0));
+      } else {
+        cleanHwpxStem.split(/\r?\n/).forEach(function(ln) { if (ln.trim()) parts.push(hpP(ln.trim(), 0, 0)); });
+      }
       if (figAssets[p.no]) {
         parts.push(hpPicP("BIN_FIG_" + p.no, figAssets[p.no].w, figAssets[p.no].h, Math.round(78 * MM), 1));
+      }
+      if (bmHwpx) {
+        const bLines = bmHwpx[2].split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+        const bw = Math.round(86 * MM);
+        const bh = Math.round((8 + bLines.length * 5.8) * MM);
+        const bParas = [hpP("<보 기>", 1, 1)].concat(bLines.map(function(l) { return hpP(l, 0, 0); })).join("");
+        parts.push('<hp:p id="' + nid() + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">' +
+          '<hp:tbl id="' + nid() + '" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="1" colCnt="1" cellSpacing="0" borderFillIDRef="2" noAdjust="0">' +
+          '<hp:sz width="' + bw + '" widthRelTo="ABSOLUTE" height="' + bh + '" heightRelTo="ABSOLUTE" protect="0"/>' +
+          '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
+          '<hp:outMargin left="0" right="0" top="80" bottom="100"/><hp:inMargin left="140" right="140" top="70" bottom="70"/>' +
+          '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + bParas + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + bh + '"/><hp:cellMargin left="160" right="160" top="80" bottom="80"/></hp:tc></hp:tr>' +
+          '</hp:tbl></hp:run></hp:p>');
       }
       if (p.kind === "ox") {
         parts.push(hpP(p.instruction || "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.", 1, 0));
@@ -9782,10 +9932,14 @@
       }
     });
 
+    const baseScoreHwpx = Number((sheet && sheet.baseScore) || 0);
+    if (baseScoreHwpx > 0) {
+      parts.push(hpP("기본점수는 " + baseScoreHwpx + "점이다옹~", 2, 1));
+    }
     if (catBoxAsset) {
       parts.push(hpPicP("BIN_CAT", catBoxAsset.w, catBoxAsset.h, Math.round(80 * MM), 1));
     } else {
-      parts.push(hpP("[테스트 점수 총 " + testPts + "점 | 숙제 A:10 B:6 C:3 F:0 | 총점]", 1, 1));
+      parts.push(hpP(baseScoreHwpx > 0 ? ("[문항 " + testPts + "점 + 기본 " + baseScoreHwpx + "점 = " + totalPts + "점]") : ("[테스트 점수 총 " + testPts + "점 | 숙제 A:10 B:6 C:3 F:0 | 총점]"), 1, 1));
     }
 
     // 강사용 해설 페이지
@@ -12528,7 +12682,7 @@
     let out = "";
     for (let i = 0; i < s.length; i++) {
       const cp = s.charCodeAt(i);
-      if (cp === 0x0001) out += " ";
+      if (cp === 0x0001 || cp === 0xFFFD || cp === 0x00A0) out += " ";
       else if (cp < 0x0020 && cp !== 0x09 && cp !== 0x0A && cp !== 0x0D) continue;
       else if (cp >= 0xE000 && cp <= 0xE019) out += String.fromCharCode(65 + (cp - 0xE000));
       else if (cp >= 0xE0E5 && cp <= 0xE0FE) out += String.fromCharCode(97 + (cp - 0xE0E5));
@@ -12539,20 +12693,24 @@
       else if (cp === 0xE046) out += "-";
       else if (cp === 0xE047) out += "=";
       else if (cp === 0xE048) out += "+";
-      else if (cp === 0xE054 || cp === 0xE06D) out += "/";
+      else if (cp === 0xE04F) out += ":";
+      else if (cp === 0xE052) out += ",";
+      else if (cp === 0xE054) out += "/";
       else if (cp === 0xE055) out += "<";
       else if (cp === 0xE056) out += ">";
-      else if (cp === 0xE05C) out += "\\sqrt";
-      else if (cp === 0xE088) out += "\\Delta ";
-      else if (cp === 0xE09C) out += "\\Omega ";
-      else if (cp === 0xE0A4) out += "\\theta ";
-      else if (cp === 0xE0A7) out += "\\lambda ";
-      else if (cp === 0xE0AC) out += "\\pi ";
-      else if (cp === 0xE0AD) out += "\\rho ";
-      else if (cp === 0xE0C8) out += "^{\\circ}";
+      else if (cp === 0xE05C) out += "√";
+      else if (cp === 0xE06D) out += ""; // 한컴 수식 근호 윗줄(√ 뒤) — 슬래시 아님!
+      else if (cp === 0xE088) out += "Δ";
+      else if (cp === 0xE09C) out += "Ω";
+      else if (cp === 0xE0A4) out += "θ";
+      else if (cp === 0xE0A7) out += "λ";
+      else if (cp === 0xE0AC) out += "π";
+      else if (cp === 0xE0AD) out += "ρ";
+      else if (cp === 0xE0C8) out += "°";
+      else if (cp >= 0xE000 && cp <= 0xF8FF) out += " ";
       else out += s[i];
     }
-    return out;
+    return out.replace(/[ \t]{2,}/g, " ");
   }
 
   function tbiHwpEqToLatex_(rawEq) {
