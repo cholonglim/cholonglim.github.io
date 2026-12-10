@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210115117"></script>
+    <script src="/sci-edge-shim.js?v=20261210115511"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210115117">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210115511">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4277,10 +4277,10 @@
   .wt-sm-solve-area {
     flex: 1; min-height: 54px; padding: 4px 8px; background: #ffffff;
   }
-  .wt-q-blk.is-sm.is-solo .wt-sm-list { flex: 1 1 auto; min-height: 0; gap: 10px; }
-  .wt-q-blk.is-sm.is-solo .wt-sm-row { flex: 1 1 0; min-height: 0; }
-  .wt-q-blk.is-sm.is-solo .wt-sm-solve-card { flex: 1 1 130px; min-height: 112px; max-height: 265px; }
-  .wt-q-blk.is-sm.is-solo .wt-sm-solve-area { min-height: 78px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-list { flex: 0 0 auto; gap: 10px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-row { flex: 0 0 auto; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-solve-card { flex: 0 0 auto; min-height: 92px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-solve-area { min-height: 58px; }
   .wt-sm-ans-strip {
     border-top: 1px solid #94a3b8; background: #f8fafc;
     padding: 5px 10px; min-height: 30px; font-size: 11.2px; font-weight: 800; color: #0f172a;
@@ -8783,15 +8783,24 @@
       pages.pop();
     }
 
-    // 마지막 페이지 우측 하단 아인슈타인 고양이 채점표 배치 (여유 공간 있으면 같은 칼럼 하단 안착!)
+    // 마지막 페이지 아인슈타인 고양이 채점표 배치 (우측 여유 우선, 좌측이 훨씬 여유로우면 좌측 하단 안착!)
     const lastPg = pages[pages.length - 1];
     const lastBudget = colBudgetFor_(pages.length - 1);
     const CAT_BOX_H = 212;
+    const leftUsedPx = lastPg.left.reduce(function(acc, lIt, j) {
+      return acc + (j > 0 ? COL_GAP : 0) + (lIt.lay ? lIt.lay.totalPx : 260);
+    }, 0);
     const rightUsedPx = lastPg.right.reduce(function(acc, rIt, j) {
       return acc + (j > 0 ? COL_GAP : 0) + (rIt.lay ? rIt.lay.totalPx : 260);
     }, 0);
     if (lastPg.right.length === 0) {
       lastPg.catMode = "rightCol";
+    } else if ((leftUsedPx + CAT_BOX_H) <= lastBudget && (rightUsedPx + CAT_BOX_H) > lastBudget) {
+      lastPg.catMode = "leftCol";
+    } else if ((rightUsedPx + CAT_BOX_H) <= lastBudget && rightUsedPx <= leftUsedPx + 120) {
+      lastPg.catMode = "rightCol";
+    } else if ((leftUsedPx + CAT_BOX_H) <= lastBudget) {
+      lastPg.catMode = "leftCol";
     } else if ((rightUsedPx + CAT_BOX_H) <= lastBudget) {
       lastPg.catMode = "rightCol";
     } else {
@@ -9054,6 +9063,7 @@
       const leftItems = pageSpec.left || [];
       const rightItems = pageSpec.right || [];
       const basePts = Number((sheet && sheet.baseScore) || 0);
+      const catInLeftCol = (pageSpec.catMode === "leftCol") ? wtRenderCatScoreBoxHtml_(testPts, false, basePts) : "";
       const catInRightCol = (pageSpec.catMode === "rightCol") ? wtRenderCatScoreBoxHtml_(testPts, false, basePts) : "";
       const catDocked = (pageSpec.catMode === "docked") ? wtRenderCatScoreBoxHtml_(testPts, true, basePts) : "";
 
@@ -9097,7 +9107,7 @@
         '<section class="wt-a4-page' + (isCompact ? ' is-compact-page' : '') + '">' +
           hdrHtml +
           '<div class="wt-a4-cols">' +
-            '<div class="wt-a4-col-l">' + leftHtml + '</div>' +
+            '<div class="wt-a4-col-l">' + leftHtml + catInLeftCol + '</div>' +
             '<div class="wt-a4-col-r">' + rightHtml + catInRightCol + '</div>' +
           '</div>' +
           catDocked +
