@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261209151458"></script>
+    <script src="/sci-edge-shim.js?v=20261210061428"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -133,15 +133,15 @@
       .vtab-btn:hover { border-color: #93c5fd; color: var(--accent-dark); background: #eff6ff; }
       .vtab-btn.active { background: var(--accent-soft); border-color: #93c5fd; color: var(--accent-dark); box-shadow: 0 1px 3px rgba(37, 99, 235, 0.12); }
       .vtab-btn.vtab-upload {
-        border-color: #fcd34d; background: #fffbeb; color: #b45309;
+        border-color: rgba(0, 87, 194, 0.24); background: #eef4fc; color: #004ea8;
       }
       .vtab-btn.vtab-upload:hover {
-        border-color: #f59e0b; background: #fef3c7; color: #92400e;
+        border-color: #0057c2; background: #dbeafe; color: #003e8a;
       }
       .vtab-btn.vtab-upload.active {
-        background: linear-gradient(135deg, #f59e0b, #ea580c);
-        border-color: #d97706; color: #ffffff;
-        box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+        background: #0057c2;
+        border-color: #004ea8; color: #ffffff;
+        box-shadow: 0 4px 12px -4px rgba(0, 87, 194, 0.36);
       }
       .vtab-cnt {
         font-size: 10.6px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209151458">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210061428">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -309,13 +309,23 @@
 
         <div class="sub-tabs-row">
           <div class="view-tabs">
-            <button type="button" class="vtab-btn active" id="tabAuthor" onclick="switchBankStudioTab('author')">📝 1. 탐구형 시험지 만들기</button>
-            <button type="button" class="vtab-btn" id="tabWtAuto" onclick="switchBankStudioTab('wtauto')">🐱 2. 문제은행 ➔ AI 변형 WT</button>
-            <button type="button" class="vtab-btn vtab-upload" id="tabWtUpload" onclick="switchBankStudioTab('wtupload')" title="만들어 둔 시험지(PDF · 한글 .hwpx · 스캔)를 올려 CMS WT 양식으로 맞춤 AI 변형합니다">📤 3. PDF·HWPX 시험지 올려서 변형</button>
-            <button type="button" class="vtab-btn" id="tabPapers" onclick="switchBankStudioTab('papers')">📁 4. 만든 시험지 보관함 <span class="vtab-cnt" id="tabPapersCntBadge">0</span></button>
-            <button type="button" class="vtab-btn" id="tabLibrary" onclick="switchBankStudioTab('library')">📚 5. 문제은행 · 교재 관리</button>
+            <button type="button" class="vtab-btn active" id="tabAuthor" onclick="switchBankStudioTab('author')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>1. 탐구형 시험지 만들기
+            </button>
+            <button type="button" class="vtab-btn" id="tabWtAuto" onclick="switchBankStudioTab('wtauto')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>2. 문제은행 ➔ AI 변형 WT
+            </button>
+            <button type="button" class="vtab-btn vtab-upload" id="tabWtUpload" onclick="switchBankStudioTab('wtupload')" title="만들어 둔 시험지(PDF · 한글 .hwpx · 스캔)를 올려 CMS WT 양식으로 맞춤 AI 변형합니다">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>3. PDF·HWPX 시험지 올리기
+            </button>
+            <button type="button" class="vtab-btn" id="tabPapers" onclick="switchBankStudioTab('papers')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>4. 만든 시험지 보관함 <span class="vtab-cnt" id="tabPapersCntBadge">0</span>
+            </button>
+            <button type="button" class="vtab-btn" id="tabLibrary" onclick="switchBankStudioTab('library')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>5. 문제은행 · 교재 관리
+            </button>
           </div>
-          <span id="tbHeaderMeta" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
+          <span id="tbHeaderMeta" style="font-size:12.5px; font-weight:700; color:var(--slate-500);"></span>
         </div>
       </div>
 
@@ -3755,17 +3765,17 @@
       <div class="card" id="panelBankLibrary" style="display:none;">
         <div class="lib-hero-bar">
           <div>
-            <h2 class="lib-hero-title">📚 과학 · 물리 통합 문제은행 라이브러리</h2>
-            <div class="lib-hero-sub">시중교재 PDF · 한글(.hwpx) · 스캔 이미지를 내 Gemini 브릿지로 자동 추출·AI 검수하여 영구 보관하고, 원하는 문항을 테스트 슬롯에 바로 담아 출제합니다.</div>
+            <h2 class="lib-hero-title">과학 · 물리 통합 문제은행 라이브러리</h2>
+            <div class="lib-hero-sub">시중교재 PDF · 한글(.hwpx) · 스캔 이미지를 Gemini 브릿지로 자동 추출·검수해 영구 보관하고, 원하는 문항을 테스트 슬롯에 바로 담아 출제합니다.</div>
           </div>
           <div class="lib-hero-actions">
             <button type="button" class="tb-bridge-pill" id="libBridgePill" onclick="tbiPingBridge(true)">
               <span class="b-dot"></span><span id="libBridgeTxt">브릿지 확인</span>
             </button>
-            <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.4px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="tbStartFilteredBulkReview()" title="현재 필터된 미검수/교재 문항을 최대 4병렬로 초고속 일괄 AI 검수합니다">⚡ 일괄 AI 검수 (4병렬)</button>
-            <button type="button" class="tb-btn" style="height:36px; padding:0 12px; font-size:12.4px; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbSendLibFilteredToWtAuto_()" title="현재 선택한 교재·필터의 문항을 바로 AI 변형 WT 스튜디오로 넘겨 시험지를 만듭니다">✨ 필터 문항 → AI 변형 WT</button>
-            <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.4px;" onclick="openTbAddMissingModal()" title="현재 교재에 누락된 문항을 AI 생성·이미지 붙여넣기(Ctrl+V)로 바로 보충 추가">➕ 빠진 문항 보충</button>
-            <button type="button" class="tb-btn tb-btn-indigo" style="height:36px; padding:0 14px; font-size:12.8px;" onclick="openTbIngestModal()">📥 시중교재 PDF · HWPX 등록</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.8px;" onclick="tbStartFilteredBulkReview()" title="현재 필터된 미검수/교재 문항을 최대 4병렬로 초고속 일괄 AI 검수합니다">일괄 AI 검수 (4병렬)</button>
+            <button type="button" class="tb-btn tb-btn-primary" style="height:36px; padding:0 13px; font-size:12.8px;" onclick="tbSendLibFilteredToWtAuto_()" title="현재 선택한 교재·필터의 문항을 바로 AI 변형 WT 스튜디오로 넘겨 시험지를 만듭니다">필터 문항 → AI 변형 WT</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:36px; padding:0 12px; font-size:12.8px;" onclick="openTbAddMissingModal()" title="현재 교재에 누락된 문항을 AI 생성·이미지 붙여넣기(Ctrl+V)로 바로 보충 추가">+ 빠진 문항 보충</button>
+            <button type="button" class="tb-btn tb-btn-indigo" style="height:36px; padding:0 14px; font-size:12.8px;" onclick="openTbIngestModal()">교재 PDF · HWPX 등록</button>
           </div>
         </div>
 
@@ -3854,7 +3864,7 @@
   .wt-box.is-upload-mode.is-upload-clean .wt-remix-filter-only { display: none !important; }
   .wt-upload-clean-note {
     background: #ecfdf5; border: 1.2px solid #86efac; border-radius: 9px;
-    padding: 8px 11px; font-size: 11.4px; font-weight: 700; color: #065f46; line-height: 1.5;
+    padding: 8px 11px; font-size: 12px; font-weight: 700; color: #065f46; line-height: 1.55;
   }
   .wt-box-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -4111,12 +4121,13 @@
     gap: 8px; flex-wrap: wrap; padding-top: 2px;
   }
   .wt-beginner-pill-btn {
-    height: 29px; padding: 0 11px; border-radius: 8px; border: 1.4px solid #16a34a;
-    background: #16a34a; color: #ffffff; font-size: 11.4px; font-weight: 900;
+    height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #046c4e;
+    background: #046c4e; color: #ffffff; font-size: 12px; font-weight: 700;
     cursor: pointer; font-family: inherit; white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
+    display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 6px rgba(4, 108, 78, 0.18);
   }
-  .wt-beginner-pill-btn:hover { background: #15803d; }
+  .wt-beginner-pill-btn:hover { background: #03543f; }
   .wt-a4-logo img { width: 94px; height: auto; display: block; }
   .wt-a4-logo-fallback { font-size: 26px; font-weight: 900; letter-spacing: -0.04em; color: #475569; }
   .wt-a4-title-wrap { text-align: center; }
@@ -4345,15 +4356,15 @@
 
   /* PDF · HWPX 외부 시험지 업로드 변형 패널 */
   .wt-upload-dropzone {
-    border: 2px dashed #f59e0b; border-radius: 11px; padding: 15px 12px; text-align: center;
-    background: linear-gradient(135deg, #fffbeb 0%, #f8fafc 100%); cursor: pointer;
-    transition: all 0.14s ease;
+    border: 1.5px dashed rgba(0, 87, 194, 0.42); border-radius: 14px; padding: 18px 16px; text-align: center;
+    background: #f8fafc; cursor: pointer;
+    transition: all 0.16s ease;
   }
   .wt-upload-dropzone:hover, .wt-upload-dropzone.dragover {
-    border-color: #ea580c; background: #fef3c7;
+    border-color: #0057c2; background: #eef4fc;
   }
-  .wt-upload-drop-ttl { font-size: 12.8px; font-weight: 900; color: #78350f; }
-  .wt-upload-drop-sub { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 3px; line-height: 1.45; }
+  .wt-upload-drop-ttl { font-size: 13.8px; font-weight: 800; color: #111318; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+  .wt-upload-drop-sub { font-size: 12.2px; font-weight: 500; color: #4b5262; margin-top: 6px; line-height: 1.55; }
   .wt-upload-staged {
     padding: 9px 11px; border-radius: 9px; background: #f0fdf4; border: 1.3px solid #86efac;
     display: flex; flex-direction: column; gap: 7px; font-size: 11.6px; color: #166534;
@@ -4435,21 +4446,23 @@
   <div class="wt-hero">
     <div>
       <h2 class="wt-hero-title">
-        <span id="wtHeroTitleText">🐱 문제은행 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오</span>
-        <span class="wt-cat-badge">🐾 HWP 원본 CMS 로고 + 아인슈타인 고양이 채점표</span>
-        <span class="tb-ebs-badge hi" id="wtBankEbsStatBadge">📊 문제은행 연동 준비 중...</span>
+        <span id="wtHeroTitleText">문제은행 유형별 자동선택 · AI 브릿지 변형 WT 스튜디오</span>
+        <span class="wt-cat-badge">CMS 공식 WT 양식</span>
+        <span class="tb-ebs-badge hi" id="wtBankEbsStatBadge">문제은행 연동 준비 중</span>
       </h2>
       <div class="wt-hero-sub" id="wtHeroSubText">
-        <strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 일반물리 OpenStax · 등록 시중교재</strong>까지 문제은행의 단원·세부유형에 맞춰 문제를 자동 선택(또는 직접 고르기)하고,
-        <strong>Gemini AI 브릿지</strong>로 자동 변형해 <strong>HWP 원본 CMS 로고 + 아인슈타인 고양이(E=mc²) 채점표</strong> 시험지(A4 PDF · 네이티브 <code>.hwpx</code>)로 즉시 완성합니다.
+        <strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 일반물리 OpenStax · 시중교재</strong>에서 단원·세부유형에 맞춰 문항을 선별하고,
+        <strong>Gemini AI 브릿지</strong>로 변형해 CMS WT 시험지(A4 PDF · 네이티브 <code>.hwpx</code>)로 완성합니다.
       </div>
     </div>
-    <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <button type="button" class="tb-bridge-pill" id="wtBridgePill" onclick="wtAutoPingBridge_()">
         <span class="b-dot"></span><span id="wtBridgeTxt">브릿지 확인</span>
       </button>
-      <button type="button" class="wt-btn wt-btn-cat" id="wtHeroUploadBtn" onclick="wtAutoOpenUploadExamMode_()" title="갖고 계신 PDF·HWPX 시험지 파일을 올리면 문항을 추출해 CMS WT 양식으로 맞춤 AI 변형합니다">📤 PDF·HWPX 시험지 올려서 변형</button>
-      <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoLoadPresetWeek2_()">✨ STEP물리 2주차 완성본 (힘과 평형 🐱)</button>
+      <button type="button" class="wt-btn wt-btn-cat" id="wtHeroUploadBtn" onclick="wtAutoOpenUploadExamMode_()" title="갖고 계신 PDF·HWPX 시험지 파일을 올리면 문항을 추출해 CMS WT 양식으로 맞춤 AI 변형합니다">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>PDF·HWPX 시험지 올리기
+      </button>
+      <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoLoadPresetWeek2_()">STEP물리 2주차 샘플 불러오기</button>
     </div>
   </div>
 
@@ -4458,37 +4471,37 @@
     <!-- 좌측: 유형별 선택 / 진도 선택 + 변형 옵션 -->
     <div class="wt-box" id="wtLeftSetupBox">
       <div class="wt-box-head">
-        <div class="wt-box-title" id="wtBox1Title">① 문제은행 유형 · 조건 자동선택 설정</div>
+        <div class="wt-box-title" id="wtBox1Title">1. 문제은행 유형 · 조건 자동선택 설정</div>
         <div class="wt-mode-seg">
-          <button type="button" class="wt-mode-btn active" id="wtPickModeTypeBtn" onclick="wtAutoSetPickMode_('type')">🎯 유형별 자동선택</button>
-          <button type="button" class="wt-mode-btn" id="wtPickModeCurrBtn" onclick="wtAutoSetPickMode_('curr')">📅 과정·주차 진도</button>
-          <button type="button" class="wt-mode-btn" id="wtPickModeUploadBtn" onclick="wtAutoSetPickMode_('upload')">📄 PDF·HWPX 올리기</button>
+          <button type="button" class="wt-mode-btn active" id="wtPickModeTypeBtn" onclick="wtAutoSetPickMode_('type')">유형별 자동선택</button>
+          <button type="button" class="wt-mode-btn" id="wtPickModeCurrBtn" onclick="wtAutoSetPickMode_('curr')">과정·주차 진도</button>
+          <button type="button" class="wt-mode-btn" id="wtPickModeUploadBtn" onclick="wtAutoSetPickMode_('upload')">PDF·HWPX 올리기</button>
         </div>
       </div>
 
       <!-- 교육과정 목차 & AI 변형 목표 난이도 핵심 설정 (그대로 시험지화 시 숨김, 변형 시에만 표시) -->
       <div class="wt-level-banner wt-remix-filter-only">
         <div class="wt-field">
-          <label for="wtCurriculumScopeSel" style="color:#1e3a8a;">🎓 교육과정 목차 범위</label>
-          <select id="wtCurriculumScopeSel" onchange="wtAutoOnCurrScopeChange_()" style="border-color:#93c5fd; font-weight:800;">
-            <option value="HS_ALL" selected>🎓 고등 물리학Ⅰ·Ⅱ 목차만 (권장)</option>
-            <option value="HS_P1">📘 고등 물리학Ⅰ 목차만</option>
-            <option value="HS_P2">📗 고등 물리학Ⅱ 목차만</option>
-            <option value="ALL_INC_UNI">🏛 전체 포함 (서울과고·일반물리 포함)</option>
+          <label for="wtCurriculumScopeSel" style="color:#004ea8;">교육과정 목차 범위</label>
+          <select id="wtCurriculumScopeSel" onchange="wtAutoOnCurrScopeChange_()" style="border-color:rgba(0,87,194,0.32); font-weight:700;">
+            <option value="HS_ALL" selected>고등 물리학Ⅰ·Ⅱ 목차만 (권장)</option>
+            <option value="HS_P1">고등 물리학Ⅰ 목차만</option>
+            <option value="HS_P2">고등 물리학Ⅱ 목차만</option>
+            <option value="ALL_INC_UNI">전체 포함 (서울과고·일반물리 포함)</option>
           </select>
         </div>
         <div class="wt-field">
-          <label for="wtTargetDiffSel" style="color:#166534;">🎯 AI 변형 목표 난이도 (초급 신설)</label>
-          <select id="wtTargetDiffSel" onchange="wtAutoOnTargetDiffChange_()" style="border-color:#86efac; font-weight:800;">
-            <option value="beginner">🌱 Lv.0 초급 · 입문 (신설 · 공식 1개 · 아주 쉬움)</option>
-            <option value="step_basic" selected>📘 Lv.1 STEP 기본 (친절한 1~2단계 · 정수)</option>
-            <option value="high_std">📙 Lv.2 고등 물리학 표준 (내신·학평 3점)</option>
-            <option value="high_adv">📕 Lv.3 심화 · 실전 (수능·영재고 대비)</option>
+          <label for="wtTargetDiffSel" style="color:#046c4e;">AI 변형 목표 난이도</label>
+          <select id="wtTargetDiffSel" onchange="wtAutoOnTargetDiffChange_()" style="border-color:rgba(4,108,78,0.32); font-weight:700;">
+            <option value="beginner">Lv.0 초급 · 입문 (공식 1개 · 기초)</option>
+            <option value="step_basic" selected>Lv.1 STEP 기본 (친절한 1~2단계 · 정수)</option>
+            <option value="high_std">Lv.2 고등 물리학 표준 (내신·학평 3점)</option>
+            <option value="high_adv">Lv.3 심화 · 실전 (수능·영재고 대비)</option>
           </select>
         </div>
         <div class="wt-level-banner-foot">
-          <span style="font-size:11px; font-weight:700; color:#1e3a8a;">✅ 대학 일반물리·고급물리 자동 제외 · 앞머리 단위 -1점 일괄 공지</span>
-          <button type="button" class="wt-beginner-pill-btn" onclick="wtAutoApplyBeginnerPreset_()" title="고등 물리학 목차 내에서 가장 쉬운 초급·입문 조건으로 한 번에 맞춥니다">🌱 초급·입문 바로 세팅</button>
+          <span style="font-size:12px; font-weight:700; color:#1e3a8a;">대학 일반물리·고급물리 자동 제외 · 앞머리 단위 -1점 일괄 공지</span>
+          <button type="button" class="wt-beginner-pill-btn" onclick="wtAutoApplyBeginnerPreset_()" title="고등 물리학 목차 내에서 가장 쉬운 초급·입문 조건으로 한 번에 맞춥니다"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M12 14c-4 0-7-2.5-7-6 3.5 0 7 2 7 6Z"/><path d="M12 11c3.5 0 6-2 6-5-3 0-6 1.8-6 5Z"/></svg>초급·입문 바로 세팅</button>
         </div>
       </div>
 
@@ -4507,7 +4520,7 @@
             <label for="wtDiffSel">원본 난이도</label>
             <select id="wtDiffSel" onchange="wtAutoPickSources_()">
               <option value="all" selected>전체 난이도</option>
-              <option value="beginner_pool">🌱 초급 추천 (개념연습 + Lv.1)</option>
+              <option value="beginner_pool">초급 추천 (개념연습 + Lv.1)</option>
               <option value="1">●○○ Lv.1 기본</option>
               <option value="2">●●○ Lv.2 실전</option>
               <option value="3">●●● Lv.3 심화</option>
@@ -4541,11 +4554,11 @@
           <div class="wt-field">
             <label for="wtCourseSel">과정 선택</label>
             <select id="wtCourseSel" onchange="wtAutoOnCourseChange_()">
-              <option value="STEP물리 초급">🌱 STEP물리 초급 · 입문 (신설 · 고등 물리학 목차 기초)</option>
-              <option value="STEP물리" selected>📘 STEP물리 기본 (고등 물리학 목차 표준)</option>
-              <option value="고등물리학Ⅰ">📙 고등 물리학Ⅰ (정규 교육과정 목차)</option>
-              <option value="고등물리학Ⅱ">📗 고등 물리학Ⅱ (정규 교육과정 목차)</option>
-              <option value="물리FT">📕 물리FT / 심화 종합</option>
+              <option value="STEP물리 초급">STEP물리 초급 · 입문 (고등 물리학 목차 기초)</option>
+              <option value="STEP물리" selected>STEP물리 기본 (고등 물리학 목차 표준)</option>
+              <option value="고등물리학Ⅰ">고등 물리학Ⅰ (정규 교육과정 목차)</option>
+              <option value="고등물리학Ⅱ">고등 물리학Ⅱ (정규 교육과정 목차)</option>
+              <option value="물리FT">물리FT / 심화 종합</option>
             </select>
           </div>
           <div class="wt-field">
@@ -4562,10 +4575,13 @@
              ondragover="event.preventDefault(); this.classList.add('dragover');"
              ondragleave="this.classList.remove('dragover');"
              ondrop="wtAutoOnUploadDrop_(event)">
-          <div class="wt-upload-drop-ttl">📤 만들어진 시험지 PDF · 한글(.hwpx) · 스캔 이미지를 드래그하거나 클릭하세요</div>
+          <div class="wt-upload-drop-ttl">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0057c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>시험지 PDF · 한글(.hwpx) · 스캔 이미지를 끌어다 놓거나 클릭하세요</span>
+          </div>
           <div class="wt-upload-drop-sub">
-            기존 시험지의 문항 구조·그림·배점을 자동 분석해 <strong>CMS WT 양식(CMS 로고 · 아인슈타인 고양이 · 단위 -1점 · 큰 O/X 괄호)</strong>에 맞춰 즉시 AI 변형합니다.<br>
-            <span style="color:#b45309;">※ 구버전 <code>.hwp</code>는 한컴오피스에서 <code>.hwpx</code> 또는 <code>.pdf</code>로 저장해 올려 주세요.</span>
+            기존 시험지의 문항 구조·그림·배점을 분석해 <strong>CMS WT 양식(단위 -1점 일괄 공지 · 단답·서술 자동 전환 · QR 자동채점)</strong>으로 정리합니다.<br>
+            <span style="color:#92400e;">구버전 <code>.hwp</code>는 한컴오피스에서 <code>.hwpx</code> 또는 <code>.pdf</code>로 저장해 올려 주세요.</span>
           </div>
           <input type="file" id="wtUploadFileInput" multiple accept=".pdf,.hwpx,.hwp,.png,.jpg,.jpeg,.webp" style="display:none;" onchange="wtAutoOnUploadFileSelect_(event)">
         </div>
@@ -4576,36 +4592,35 @@
           <div class="wt-field" style="grid-column:1 / -1;">
             <label for="wtUploadRemixStyleSel">올린 시험지 처리 방식</label>
             <select id="wtUploadRemixStyleSel" onchange="wtAutoSyncUploadFilterUi_()">
-              <option value="keep_clean" selected>📐 내 시험지 그대로 CMS WT 시험지화 (원본 그림·문항·형식 보존 · 필터 없음 · 권장)</option>
-              <option value="twin">👯 바로 쌍둥이 변형 (구조·난이도 유지 · 수치/상황 교체)</option>
-              <option value="easier">🌱 바로 초급·입문 하향 (공식 1개 · 단일 물체 · 아주 쉬움)</option>
-              <option value="step_basic">📘 바로 STEP 기본 다듬기 (친절한 1~2단계 정수)</option>
-              <option value="harder">📙 바로 심화 상향 (응용 강화)</option>
-              <option value="format_flip">🔁 바로 OX ↔ 단답 전환 (문항 형식 전환)</option>
+              <option value="keep_clean" selected>내 시험지 그대로 CMS WT 시험지화 (원본 그림·문항·배점 보존 · 권장)</option>
+              <option value="twin">바로 쌍둥이 변형 (구조·난이도 유지 · 수치/상황 교체)</option>
+              <option value="easier">바로 초급·입문 하향 (공식 1개 · 단일 물체)</option>
+              <option value="step_basic">바로 STEP 기본 다듬기 (친절한 1~2단계 정수)</option>
+              <option value="harder">바로 심화 상향 (응용 강화)</option>
+              <option value="format_flip">바로 OX ↔ 단답 전환 (문항 형식 전환)</option>
             </select>
           </div>
           <div class="wt-field wt-remix-filter-only" style="grid-column:1 / -1;">
             <label for="wtUploadRunStageSel">변형 실행 단계</label>
             <select id="wtUploadRunStageSel" onchange="wtAutoSyncUploadFilterUi_()">
-              <option value="extract_and_remix" selected>✨ 추출 + 바로 AI 변형 시험지 완성 (원스톱)</option>
-              <option value="extract_only">📋 먼저 원문만 추출해 검토한 뒤 변형</option>
+              <option value="extract_and_remix" selected>추출 + 바로 AI 변형 시험지 완성 (원스톱)</option>
+              <option value="extract_only">먼저 원문만 추출해 검토한 뒤 변형</option>
             </select>
           </div>
           <div class="wt-upload-clean-note" id="wtUploadCleanNote" style="grid-column:1 / -1;">
-            ✅ <strong>필터·재변형 없이</strong> 올린 시험지의 원문·원본 그림·배점을 그대로 CMS WT 양식(CMS 로고·QR 자동채점·HWPX)으로 깔끔하게 옮깁니다.<br>
-            옮긴 뒤 아래 <strong>[✨ 이 시험지 변형]</strong> 버튼을 눌러 필요할 때만 난이도·목차 필터를 적용해 재구성할 수 있습니다.
+            <strong>필터·재변형 없이</strong> 올린 시험지의 원문·원본 그림·배점을 그대로 CMS WT 양식으로 옮깁니다. 객관식 문항은 단답·서술형으로 자동 정리되며, 필요 시 아래 <strong>[이 시험지 변형]</strong> 버튼으로 재구성할 수 있습니다.
           </div>
-          <div class="wt-field" style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <label style="display:inline-flex; align-items:center; gap:6px; font-size:11.6px; font-weight:800; color:#0f172a; cursor:pointer; margin:0;">
-              <input type="checkbox" id="wtUploadSaveBankChk" checked style="width:14px; height:14px; accent-color:#2563eb;">
-              <span>📚 추출된 원 문항을 <strong>문제은행(시중교재/기출)</strong>에도 함께 저장</span>
+          <div class="wt-field" style="grid-column:1 / -1; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:9px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; color:#111318; cursor:pointer; margin:0;">
+              <input type="checkbox" id="wtUploadSaveBankChk" checked style="width:15px; height:15px; accent-color:#0057c2;">
+              <span>추출된 원 문항을 <strong>문제은행(시중교재/기출)</strong>에도 함께 저장</span>
             </label>
-            <input type="text" id="wtUploadSourceBookInp" style="height:27px; width:210px; max-width:100%; font-size:11.4px; border:1px solid #cbd5e1; border-radius:6px; padding:0 8px;" placeholder="문제은행 출처명 (파일명 자동입력)">
+            <input type="text" id="wtUploadSourceBookInp" style="height:32px; width:220px; max-width:100%; font-size:12.5px; border:1px solid #cbd5e1; border-radius:8px; padding:0 10px;" placeholder="문제은행 출처명 (파일명 자동입력)">
           </div>
         </div>
 
-        <div style="display:flex; gap:7px; flex-wrap:wrap;">
-          <button type="button" class="wt-btn wt-btn-cat" id="wtUploadRunBtn" style="flex:1;" onclick="wtAutoRunUploadExamPipeline_()" disabled>📤 내 시험지 그대로 CMS WT 만들기</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="wt-btn wt-btn-cat" id="wtUploadRunBtn" style="flex:1;" onclick="wtAutoRunUploadExamPipeline_()" disabled>내 시험지 그대로 CMS WT 만들기</button>
           <button type="button" class="wt-btn wt-btn-soft" onclick="wtAutoClearUploadExam_()">초기화</button>
         </div>
       </div>
@@ -6069,7 +6084,7 @@
 
     const scopeTag = currScope === "HS_P1" ? "고등 물리학Ⅰ" : (currScope === "HS_P2" ? "고등 물리학Ⅱ" : (currScope === "HS_ALL" ? "고등 물리학Ⅰ·Ⅱ" : "전체 과정"));
     if (poolEl) {
-      poolEl.textContent = (isBeginnerMode ? "🌱 초급 추천 · " : "") + scopeTag + " " + poolItems.length.toLocaleString() + "문항 중 유형 균형 선별";
+      poolEl.textContent = (isBeginnerMode ? "초급 추천 · " : "") + scopeTag + " " + poolItems.length.toLocaleString() + "문항 중 유형 균형 선별";
     }
     if (sumEl) {
       const rates = picked.map(function(x) { return Number(x.correctRate); }).filter(function(v) { return isFinite(v) && v > 0; });
@@ -6085,20 +6100,20 @@
     if (!listEl) return;
     if (!wtState.picked.length) {
       listEl.innerHTML = wtState.pickMode === "upload"
-        ? '<div style="grid-column:1/-1; padding:34px 16px; text-align:center; color:#475569; font-size:12.4px; line-height:1.7;">📤 왼쪽 점선 영역에 <strong>만들어 둔 시험지(PDF · .hwpx · 스캔 이미지)</strong>를 끌어다 놓은 뒤<br><strong>[📤 올린 시험지 분석 · AI 변형 WT 생성]</strong> 버튼을 누르면 추출된 원 문항이 여기에 정리되고<br>아래에 CMS WT 맞춤 변형 시험지가 자동으로 완성됩니다.</div>'
-        : '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#64748b; font-size:12.2px;">선택한 출처·대단원·유형 조건에 맞는 문항이 없습니다. 난이도 또는 EBS 필터를 완화해 주세요.</div>';
+        ? '<div style="grid-column:1/-1; padding:34px 16px; text-align:center; color:#475569; font-size:12.8px; line-height:1.7;">왼쪽 점선 영역에 <strong>만들어 둔 시험지(PDF · .hwpx · 스캔 이미지)</strong>를 끌어다 놓은 뒤<br><strong>[올린 시험지 분석 · AI 변형 WT 생성]</strong> 버튼을 누르면 추출된 원 문항이 여기에 정리되고<br>아래에 CMS WT 맞춤 변형 시험지가 자동으로 완성됩니다.</div>'
+        : '<div style="grid-column:1/-1; padding:24px 12px; text-align:center; color:#5a6170; font-size:12.5px;">선택한 출처·대단원·유형 조건에 맞는 문항이 없습니다. 난이도 또는 EBS 필터를 완화해 주세요.</div>';
       return;
     }
     listEl.innerHTML = wtState.picked.map(function(it, idx) {
       const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
-      const srcTag = grp === "KICE" ? '<span class="tb-kice-badge" style="font-size:10px;padding:1px 6px;">📝 평가원</span>'
-        : (grp === "HAKPYEONG" ? '<span class="tb-hak-badge" style="font-size:10px;padding:1px 6px;">📋 학평</span>'
-        : (grp === "SSHS" ? '<span class="tb-sshs-badge" style="font-size:10px;padding:1px 6px;">🏫 서울과고</span>'
-        : (grp === "CONCEPT" ? '<span class="tb-concept-badge" style="font-size:10px;padding:1px 6px;">⚡ 개념증명</span>'
-        : (grp === "DRILL" ? '<span class="tb-drill-badge" style="font-size:10px;padding:1px 6px;">✏️ 개념연습</span>'
-        : (grp === "OPENSTAX" ? '<span class="tb-openstax-badge" style="font-size:10px;padding:1px 6px;">🎓 일반물리</span>'
-        : (it.isCustom ? '<span class="tb-custom-badge" style="font-size:10px;padding:1px 6px;">📘 ' + wtEsc_((it.sourceBook || "교재").slice(0, 12)) + '</span>'
-        : '<span class="tb-era-pill" style="font-size:10px;padding:1px 6px;">🏛 창의물리</span>'))))));
+      const srcTag = grp === "KICE" ? '<span class="tb-kice-badge" style="font-size:12px;padding:1px 7px;">평가원</span>'
+        : (grp === "HAKPYEONG" ? '<span class="tb-hak-badge" style="font-size:12px;padding:1px 7px;">학평</span>'
+        : (grp === "SSHS" ? '<span class="tb-sshs-badge" style="font-size:12px;padding:1px 7px;">서울과고</span>'
+        : (grp === "CONCEPT" ? '<span class="tb-concept-badge" style="font-size:12px;padding:1px 7px;">개념증명</span>'
+        : (grp === "DRILL" ? '<span class="tb-drill-badge" style="font-size:12px;padding:1px 7px;">개념연습</span>'
+        : (grp === "OPENSTAX" ? '<span class="tb-openstax-badge" style="font-size:12px;padding:1px 7px;">일반물리</span>'
+        : (it.isCustom ? '<span class="tb-custom-badge" style="font-size:12px;padding:1px 7px;">' + wtEsc_((it.sourceBook || "교재").slice(0, 12)) + '</span>'
+        : '<span class="tb-era-pill" style="font-size:12px;padding:1px 7px;">창의물리</span>'))))));
       const ebsTag = (typeof tbBuildEbsRateBadge_ === "function") ? tbBuildEbsRateBadge_(it) : "";
       const typeName = wtGetItemTypeInfo_(it).name;
       return '<div class="wt-src-card">' +
@@ -6107,14 +6122,14 @@
             '<span class="wt-src-num">' + (idx + 1) + '</span>' + srcTag + ebsTag +
           '</div>' +
           '<div style="display:flex; gap:4px;">' +
-            '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="같은 조건의 다른 문항으로 교체">🔄</button>' +
-            '<button type="button" class="wt-mini-btn" style="color:#dc2626;" onclick="wtAutoRemoveSource_(' + idx + ')" title="제외">✕</button>' +
+            '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="같은 조건의 다른 문항으로 교체" aria-label="문항 교체"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>' +
+            '<button type="button" class="wt-mini-btn" style="color:#b91c1c;" onclick="wtAutoRemoveSource_(' + idx + ')" title="제외" aria-label="제외"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
           '</div>' +
         '</div>' +
         '<div class="wt-src-title">' + wtEsc_(it.title || it.id) + '</div>' +
         '<div class="wt-src-foot">' +
-          '<span style="font-size:10.5px; color:#1d4ed8; font-weight:800;">' + wtEsc_(typeName) + '</span>' +
-          '<span style="font-size:10px; color:#64748b; font-weight:700;">' + wtEsc_(it.eraYear || it.course || it.id) + '</span>' +
+          '<span style="font-size:12px; color:#004ea8; font-weight:700;">' + wtEsc_(typeName) + '</span>' +
+          '<span style="font-size:12px; color:#5a6170; font-weight:600;">' + wtEsc_(it.eraYear || it.course || it.id) + '</span>' +
         '</div>' +
       '</div>';
     }).join("");
@@ -6143,26 +6158,26 @@
     const heroTtl = document.getElementById("wtHeroTitleText");
     if (heroTtl) {
       heroTtl.textContent = isUp
-        ? "📤 기존 시험지(PDF · HWPX) 올려서 맞춤 AI 변형 스튜디오"
-        : "🐱 문제은행 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오";
+        ? "기존 시험지(PDF · HWPX) 올리기 · CMS WT 변환 스튜디오"
+        : "문제은행 유형별 자동선택 · AI 브릿지 변형 WT 스튜디오";
     }
     const heroSub = document.getElementById("wtHeroSubText");
     if (heroSub) {
       heroSub.innerHTML = isUp
-        ? '갖고 계신 <strong>PDF · 한글(.hwpx) · 스캔 시험지</strong>를 끌어다 놓으면 문항·그림·배점을 자동 추출해 <strong>문제은행에도 저장</strong>하고, <strong>CMS WT 양식(CMS 로고 · 아인슈타인 고양이 · 단위 -1점 · 큰 O/X 괄호)</strong>에 맞춰 즉시 AI 변형 시험지로 완성합니다.'
-        : '<strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 일반물리 OpenStax · 등록 시중교재</strong>까지 문제은행의 단원·세부유형에 맞춰 문제를 자동 선택(또는 직접 고르기)하고, <strong>Gemini AI 브릿지</strong>로 자동 변형해 <strong>HWP 원본 CMS 로고 + 아인슈타인 고양이(E=mc²) 채점표</strong> 시험지(A4 PDF · 네이티브 <code>.hwpx</code>)로 즉시 완성합니다.';
+        ? '갖고 계신 <strong>PDF · 한글(.hwpx) · 스캔 시험지</strong>를 끌어다 놓으면 문항·그림·배점을 분석해 <strong>문제은행에 보관</strong>하고, <strong>CMS WT 공식 양식(단위 -1점 · 단답·서술 자동 전환 · QR 자동채점)</strong>으로 정리합니다.'
+        : '<strong>창의물리 · 개념·증명 · 개념연습 · 서울과고 · 평가원 · 학평 · 일반물리 OpenStax · 시중교재</strong>에서 단원·세부유형에 맞춰 문항을 선별하고, <strong>Gemini AI 브릿지</strong>로 변형해 CMS WT 시험지(A4 PDF · 네이티브 <code>.hwpx</code>)로 완성합니다.';
     }
     const box1Ttl = document.getElementById("wtBox1Title");
     if (box1Ttl) {
       box1Ttl.textContent = isUp
-        ? "① 기존 시험지(PDF · HWPX) 올리기 · 변형 설정"
-        : "① 문제은행 유형 · 조건 자동선택 설정";
+        ? "1. 기존 시험지(PDF · HWPX) 올리기 · 변환 설정"
+        : "1. 문제은행 유형 · 조건 자동선택 설정";
     }
     const box2Ttl = document.getElementById("wtBox2TitleText");
     if (box2Ttl) {
       box2Ttl.textContent = isUp
-        ? "② 올린 시험지 추출 문항 (변형 대기열)"
-        : "② 유형맞춤 자동 선별 원천 문항";
+        ? "2. 올린 시험지 추출 문항 (대기열)"
+        : "2. 유형맞춤 자동 선별 원천 문항";
     }
     const shufBtn = document.getElementById("wtShuffleBtn");
     if (shufBtn) shufBtn.style.display = isUp ? "none" : "";
@@ -6189,8 +6204,8 @@
     const runBtn = document.getElementById("wtUploadRunBtn");
     if (runBtn) {
       runBtn.textContent = isClean
-        ? "📤 내 시험지 그대로 CMS WT 만들기"
-        : "✨ 올린 시험지 분석 · AI 변형 WT 생성";
+        ? "내 시험지 그대로 CMS WT 만들기"
+        : "올린 시험지 분석 · AI 변형 WT 생성";
     }
   }
 

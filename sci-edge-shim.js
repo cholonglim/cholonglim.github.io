@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261209151458";
+  var BUILD_TAG = "20261210061428";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -25,7 +25,8 @@
     "att": "/att/", "attendance": "/att/", "출석부": "/att/",
     "manage": "/manage/", "반관리": "/manage/",
     "input": "/input/", "성적입력": "/input/",
-    "bank": "/bank/", "testbank": "/bank/", "문제은행": "/bank/", "테스트": "/bank/"
+    "bank": "/bank/", "testbank": "/bank/", "문제은행": "/bank/", "테스트": "/bank/",
+    "notes": "/notes/", "lecturenotes": "/notes/", "강의노트": "/notes/", "교안": "/notes/"
   };
 
   // ?direct=1 (원본 GAS 긴급 폴백) 또는 루트 ?mode=... 자동 정규 경로 이동
@@ -34,7 +35,7 @@
     if (sp.get("direct") === "1") {
       sp.delete("direct");
       var curSeg = decodeURIComponent(window.location.pathname || "").replace(/^\/+|\/+$/g, "").toLowerCase();
-      var segToMode = { teacher: "teacher", pivot: "pivot", att: "attendance", manage: "manage", input: "input", bank: "testbank" };
+      var segToMode = { teacher: "teacher", pivot: "pivot", att: "attendance", manage: "manage", input: "input", bank: "testbank", notes: "notes" };
       if (segToMode[curSeg] && !sp.get("mode")) sp.set("mode", segToMode[curSeg]);
       var qStr = sp.toString();
       window.location.replace(SCIENCE_GAS_URL + (qStr ? ("?" + qStr) : ""));
@@ -225,7 +226,11 @@
     updateScienceExamPaperMeta: 1,
     deleteScienceExamPaper: 1,
     moveScienceAttendanceDate: 1,
-    updateScienceStudentProfile: 1
+    updateScienceStudentProfile: 1,
+    listScienceLectureNotes: 1,
+    getScienceLectureNoteDetail: 1,
+    saveScienceLectureNote: 1,
+    deleteScienceLectureNote: 1
   };
 
   function fetchEdgeSci(method, args, swrKey) {
@@ -518,6 +523,7 @@
       { id: "manage", title: "반 · 학생 관리", sub: "반 배정 · 분기 진급 · 마스터", href: "/manage/", key: "4" },
       { id: "input", title: "성적 입력 · 설정", sub: "점수 입력 · 과목 · 센터 설정", href: "/input/", key: "5" },
       { id: "bank", title: "테스트 · 문제은행", sub: "기출 문제은행 · 시험지 출제", href: "/bank/", key: "6" },
+      { id: "notes", title: "강의노트 · 교안", sub: "교사용 판서 교안 · 학생용 고양체 요약노트", href: "/notes/", key: "7" },
       { id: "preview", title: "학부모 화면 미리보기", sub: "선생님 권한 학생별 화면 점검", href: "/teacher/preview/", key: "P" }
     ];
   }
@@ -911,6 +917,7 @@
     navManage: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>',
     navInput: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     navTestbank: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+    navNotes: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
     navParent: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
   };
 
@@ -921,7 +928,8 @@
     { id: "board", label: "전광판", href: "/att/?tab=board", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navBoard },
     { id: "manage", label: "반·학생", href: "/manage/", rpc: "getScienceManageInit", icon: PILL_ICONS.navManage },
     { id: "input", label: "성적 입력", href: "/input/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navInput },
-    { id: "bank", label: "문제은행", href: "/bank/", rpc: "getScienceCustomBank", icon: PILL_ICONS.navTestbank }
+    { id: "bank", label: "문제은행", href: "/bank/", rpc: "getScienceCustomBank", icon: PILL_ICONS.navTestbank },
+    { id: "notes", label: "강의노트", href: "/notes/", rpc: "listScienceLectureNotes", icon: PILL_ICONS.navNotes }
   ];
 
   function detectActiveTeacherSeg_() {
@@ -938,6 +946,7 @@
     if (p.indexOf("/manage") === 0) return "manage";
     if (p.indexOf("/input") === 0) return "input";
     if (p.indexOf("/bank") === 0) return "bank";
+    if (p.indexOf("/notes") === 0) return "notes";
     return "";
   }
 
@@ -1072,6 +1081,7 @@
       ["navManage", "/manage/", "getScienceManageInit"],
       ["navInput", "/input/", "getScienceTeacherBundle"],
       ["navTestbank", "/bank/", "getScienceCustomBank"],
+      ["navNotes", "/notes/", "listScienceLectureNotes"],
       ["navParent", "/teacher/preview/", ""]
     ];
     navMap.forEach(function (it) {

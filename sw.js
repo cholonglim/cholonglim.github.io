@@ -1,5 +1,5 @@
 /* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
-const CACHE_SHELL = "sci-shell-nf-20261209151458";
+const CACHE_SHELL = "sci-shell-nf-20261210061428";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
@@ -63,8 +63,8 @@ self.addEventListener("fetch", (ev) => {
   // 동적 API(Cloudflare Workers / Google Apps Script)는 절대 SW 캐싱 금지
   if (u.hostname.endsWith(".workers.dev") || u.hostname === "script.google.com") return;
 
-  // 1) 외부 정적 라이브러리 CDN (KaTeX, Pretendard, Chart.js, XLSX, PDF.js, JSZip) -> Cache-First (2ms)
-  if (u.hostname === "cdn.jsdelivr.net" || u.hostname === "cdnjs.cloudflare.com") {
+  // 1) 외부 정적 라이브러리 CDN (KaTeX, Pretendard, 고양체, Chart.js, XLSX, PDF.js, JSZip) -> Cache-First (2ms)
+  if (u.hostname === "cdn.jsdelivr.net" || u.hostname === "cdnjs.cloudflare.com" || u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") {
     ev.respondWith(cacheFirst(req, CACHE_CDN));
     return;
   }

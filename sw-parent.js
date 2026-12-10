@@ -1,5 +1,5 @@
 /* 학부모·학생 포털 전용 Service Worker (HTML Network-First + CDN 라이브러리 캐시 · API 절대 미캐싱) */
-const CACHE_SHELL = "sci-parent-nf-20261209151458";
+const CACHE_SHELL = "sci-parent-nf-20261210061428";
 const CACHE_CDN = "sci-parent-cdn-v1";
 
 self.addEventListener("install", (ev) => {
@@ -46,7 +46,7 @@ self.addEventListener("fetch", (ev) => {
   if (req.method !== "GET") return;
   const u = new URL(req.url);
   if (u.hostname.endsWith(".workers.dev")) return;
-  if (u.hostname === "cdn.jsdelivr.net" || u.hostname === "cdnjs.cloudflare.com") {
+  if (u.hostname === "cdn.jsdelivr.net" || u.hostname === "cdnjs.cloudflare.com" || u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") {
     ev.respondWith(cacheFirst(req, CACHE_CDN));
     return;
   }

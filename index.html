@@ -7,13 +7,16 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261209151458"></script>
+    <script src="/sci-parent-shim.js?v=20261210061428"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
@@ -97,8 +100,8 @@
         padding: 4px 12px; border-radius: 999px; margin-bottom: 28px;
       }
       .ios-app-grid {
-        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
-        max-width: 456px; margin: 0 auto 26px;
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+        max-width: 456px; margin: 0 auto 24px;
       }
       .ios-app-item {
         appearance: none; -webkit-appearance: none; border: none; background: transparent;
@@ -130,16 +133,112 @@
         background: linear-gradient(145deg, #6366f1 0%, #4f46e5 52%, #3730a3 100%);
         box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.35);
       }
+      .ios-squircle.notes {
+        background: linear-gradient(145deg, #0f766e 0%, #0d9488 54%, #115e59 100%);
+        box-shadow: 0 12px 24px -6px rgba(13, 148, 136, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      }
       .ios-app-badge {
         position: absolute; top: -6px; right: -8px; z-index: 2;
-        padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #ffffff;
+        padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #ffffff;
         background: #dc2626; border: 2px solid #ffffff; box-shadow: 0 3px 8px rgba(220, 38, 38, 0.35);
         white-space: nowrap;
       }
-      .ios-app-badge.blue { background: #1d4ed8; box-shadow: 0 3px 8px rgba(29, 78, 216, 0.28); }
+      .ios-app-badge.blue { background: #0057c2; box-shadow: 0 3px 8px rgba(0, 87, 194, 0.28); }
       .ios-app-badge.indigo { background: #4338ca; box-shadow: 0 3px 8px rgba(67, 56, 202, 0.30); }
+      .ios-app-badge.teal { background: #0f766e; box-shadow: 0 3px 8px rgba(15, 118, 110, 0.30); }
       .ios-app-label { font-size: 14.5px; font-weight: 800; color: var(--navy-950); letter-spacing: -0.02em; word-break: keep-all; }
-      .ios-app-desc { font-size: 11px; font-weight: 600; color: var(--slate-500); margin-top: -6px; line-height: 1.3; word-break: keep-all; }
+      .ios-app-desc { font-size: 12px; font-weight: 600; color: var(--slate-500); margin-top: -5px; line-height: 1.4; word-break: keep-all; }
+
+      /* 학생용 요약 강의노트 뷰 (고양체 · 최신 에디토리얼 타이포그래피) */
+      .notes-view-container {
+        display: none; width: 100%; max-width: 960px; margin: 0 auto 24px;
+        background: var(--bg-card); border: 1px solid var(--border-subtle);
+        border-radius: 22px; padding: 24px 26px 32px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+      }
+      .sn-picker-bar {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+      }
+      .sn-picker-chip {
+        min-height: 38px; padding: 6px 14px; border-radius: 12px;
+        border: 1px solid var(--border-control); background: var(--bg-subtle);
+        color: var(--navy-800); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        text-align: left; transition: all 0.15s ease;
+      }
+      .sn-picker-chip:hover { border-color: #0057c2; color: #004ea8; background: #eef4fc; }
+      .sn-picker-chip.active { background: #111318; border-color: #111318; color: #ffffff; }
+      .sn-stu-toolbar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        padding: 10px 14px; border-radius: 14px; background: var(--bg-subtle); border: 1px solid var(--border-subtle);
+        margin-bottom: 18px;
+      }
+      .sn-stu-pill {
+        height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-control);
+        background: var(--bg-card); color: var(--navy-800); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      }
+      .sn-stu-pill.active { background: #111318; border-color: #111318; color: #ffffff; }
+
+      .stu-note-sheet {
+        width: 100%; max-width: 794px; margin: 0 auto;
+        border-radius: 20px; padding: 34px 36px 40px;
+        border: 1px solid rgba(17, 19, 24, 0.10);
+        background: #ffffff; color: #181a20;
+        box-shadow: 0 12px 32px rgba(17, 19, 24, 0.05);
+      }
+      .stu-note-sheet.theme-cream {
+        background-color: #fdfbf5;
+        background-image: radial-gradient(rgba(120, 100, 70, 0.11) 1px, transparent 1px);
+        background-size: 22px 22px;
+        border-color: rgba(146, 118, 72, 0.22);
+      }
+      .stu-note-sheet.theme-sage {
+        background-color: #f6faf8;
+        border-color: rgba(4, 108, 78, 0.18);
+      }
+      .stu-note-sheet.font-goyang { font-family: 'Goyang', 'GoyangIlsan', 'Pretendard Variable', sans-serif; letter-spacing: 0.005em; }
+      .stu-note-sheet.font-goyang-ilsan { font-family: 'GoyangIlsan', 'Goyang', 'Pretendard Variable', sans-serif; }
+      .stu-note-sheet.font-gaegu { font-family: 'Gaegu', 'Goyang', cursive, sans-serif; }
+      .stu-note-sheet.font-gaegu .sn-body { font-size: 18px; }
+      .stu-note-sheet.font-pretendard { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; }
+      .sn-masthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 2px solid #181a20; flex-wrap: wrap; }
+      .sn-kicker { display: inline-flex; align-items: center; gap: 7px; font-family: 'Pretendard Variable', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.05em; color: #0057c2; margin-bottom: 6px; }
+      .sn-kicker-dot { width: 6px; height: 6px; border-radius: 50%; background: #0057c2; }
+      .sn-title { margin: 0 0 6px; font-size: 28px; font-weight: 700; line-height: 1.34; color: #111318; }
+      .sn-subtitle { margin: 0; font-size: 15.5px; color: #4b5262; line-height: 1.55; }
+      .sn-meta-box { font-family: 'Pretendard Variable', sans-serif; font-size: 12.5px; color: #4b5262; padding: 8px 12px; border-radius: 12px; background: rgba(17, 19, 24, 0.045); line-height: 1.6; }
+      .sn-big-idea { display: flex; align-items: flex-start; gap: 12px; padding: 15px 18px; border-radius: 16px; margin-bottom: 22px; background: rgba(0, 87, 194, 0.07); border: 1px solid rgba(0, 87, 194, 0.20); }
+      .sn-big-ico { width: 32px; height: 32px; border-radius: 10px; background: #0057c2; color: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .sn-big-lbl { font-family: 'Pretendard Variable', sans-serif; font-size: 12px; font-weight: 800; color: #004ea8; margin-bottom: 2px; }
+      .sn-big-txt { font-size: 17.5px; font-weight: 700; color: #111318; line-height: 1.58; }
+      .sn-sec-head { display: flex; align-items: center; gap: 8px; margin: 24px 0 12px; }
+      .sn-sec-ico { width: 26px; height: 26px; border-radius: 8px; background: #111318; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .sn-sec-ttl { font-size: 19px; font-weight: 700; color: #111318; }
+      .sn-concepts { display: flex; flex-direction: column; gap: 13px; }
+      .sn-concept-card { padding: 16px 20px; border-radius: 15px; background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(17, 19, 24, 0.10); break-inside: avoid; }
+      .sn-concept-hd { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
+      .sn-num-badge { font-family: 'Pretendard Variable', sans-serif; font-size: 12px; font-weight: 800; color: #004ea8; background: #eef4fc; border: 1px solid rgba(0, 87, 194, 0.22); padding: 3px 9px; border-radius: 999px; }
+      .sn-concept-ttl { font-size: 18px; font-weight: 700; color: #111318; line-height: 1.38; }
+      .sn-body { font-size: 16px; line-height: 1.82; color: #242830; max-width: 64ch; margin: 0; }
+      .sn-mark { background: linear-gradient(transparent 58%, rgba(253, 224, 71, 0.62) 58%, rgba(253, 224, 71, 0.62) 94%, transparent 94%); padding: 0 3px; font-weight: 700; color: #111318; }
+      .sn-analogy { margin-top: 10px; padding: 9px 13px; border-radius: 10px; background: rgba(4, 108, 78, 0.06); border-left: 3px solid #046c4e; font-size: 14.8px; line-height: 1.62; color: #154d3b; }
+      .sn-fig-wrap { margin-top: 11px; padding: 10px; border-radius: 12px; background: #ffffff; border: 1px solid rgba(17, 19, 24, 0.08); text-align: center; }
+      .sn-fig-wrap img { max-width: 100%; max-height: 210px; object-fit: contain; border-radius: 8px; }
+      .sn-fig-wrap svg { max-width: 320px; width: 100%; height: auto; display: block; margin: 0 auto; }
+      .sn-formulas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      @media (max-width: 640px) { .sn-formulas { grid-template-columns: 1fr; } .stu-note-sheet { padding: 22px 18px 26px; } }
+      .sn-formula-card { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(17, 19, 24, 0.12); break-inside: avoid; }
+      .sn-formula-name { font-family: 'Pretendard Variable', sans-serif; font-size: 12.5px; font-weight: 800; color: #004ea8; margin-bottom: 5px; }
+      .sn-formula-eq { font-family: 'Georgia', serif; font-size: 20px; font-weight: 700; color: #111318; padding: 8px 10px; border-radius: 9px; background: #f4f6f9; text-align: center; margin-bottom: 7px; }
+      .sn-formula-desc { font-size: 14.5px; line-height: 1.6; color: #333842; }
+      .sn-cautions { display: flex; flex-direction: column; gap: 8px; }
+      .sn-caution-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 15px; border-radius: 12px; background: #fffbeb; border: 1px solid rgba(180, 83, 9, 0.24); }
+      .sn-caution-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; margin-top: 2px; background: #92400e; color: #ffffff; display: flex; align-items: center; justify-content: center; font-family: 'Pretendard Variable', sans-serif; font-size: 12px; font-weight: 900; }
+      .sn-caution-txt { font-size: 15px; line-height: 1.65; color: #451a03; }
+      .sn-quiz-list { display: flex; flex-direction: column; gap: 9px; }
+      .sn-quiz-item { padding: 13px 15px; border-radius: 12px; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(17, 19, 24, 0.11); }
+      .sn-quiz-q { font-size: 15.5px; font-weight: 700; color: #111318; line-height: 1.62; }
+      .sn-quiz-ans-btn { margin-top: 8px; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(0, 87, 194, 0.24); background: #eef4fc; color: #004ea8; font-family: 'Pretendard Variable', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+      .sn-quiz-ans { display: none; margin-top: 8px; padding: 8px 12px; border-radius: 9px; background: #ecfdf5; color: #046c4e; font-size: 14.5px; line-height: 1.55; }
+      .sn-quiz-ans.show { display: block; }
       .seg-lbl-mob { display: none; }
 
       /* ★ 로그인 후 홈 화면 눈에 확 띄는 '포털 이용 안내' 배너 카드 */
@@ -1785,17 +1884,18 @@
         .ios-app-item { padding: 8px 2px; gap: 8px; }
         .ios-squircle { width: 74px; height: 74px; border-radius: 19px; }
         .ios-squircle svg { width: 34px; height: 34px; }
-        .ios-app-label { font-size: 13px; }
-        .ios-app-desc { font-size: 10.5px; }
+        .ios-app-label { font-size: 13.5px; }
+        .ios-app-desc { font-size: 12px; }
         .seg-lbl-full { display: none; }
         .seg-lbl-mob { display: inline; }
         .hub-sub-nav-inner { padding: 6px 8px; gap: 4px; flex-wrap: nowrap; min-height: 48px; }
         .hub-nav-stu-badge { display: none; }
-        .btn-hub-home { height: 32px; padding: 0 8px; font-size: 11.5px; white-space: nowrap; }
-        .hub-seg-btn { font-size: 11.5px; padding: 5px 8px; }
-        .hub-nav-right .btn-hub-logout-ghost { padding: 6px 8px; font-size: 11.5px; white-space: nowrap; }
+        .btn-hub-home { height: 34px; padding: 0 9px; font-size: 12px; white-space: nowrap; }
+        .hub-seg-btn { font-size: 12px; padding: 6px 8px; }
+        .hub-nav-right .btn-hub-logout-ghost { padding: 6px 9px; font-size: 12px; white-space: nowrap; }
         .attendance-container,
-        .roadmap-view-container { padding: 15px 12px 22px; border-radius: 15px; }
+        .roadmap-view-container,
+        .notes-view-container { padding: 16px 12px 24px; border-radius: 16px; }
         .tr-syl-top { padding: 12px 13px 10px; }
         .tr-syl-body { padding: 11px 12px 14px; }
         .tr-syl-title { font-size: 15.5px; }
@@ -1930,7 +2030,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209151458">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210061428">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -1992,6 +2092,10 @@
           <button type="button" class="hub-seg-btn" id="hubSegRep" onclick="openHubApp('report')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             <span class="seg-lbl-full" id="hubSegRepFull">과학 성적표</span><span class="seg-lbl-mob">성적표</span>
+          </button>
+          <button type="button" class="hub-seg-btn" id="hubSegNotes" onclick="openHubApp('notes')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span class="seg-lbl-full">강의노트</span><span class="seg-lbl-mob">강의노트</span>
           </button>
           <button type="button" class="hub-seg-btn" id="hubSegRm" onclick="openHubApp('roadmap')">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="6.5" cy="12.5" r="2.2"/><circle cx="17.5" cy="12.5" r="2.2"/><circle cx="12" cy="19.5" r="2.2"/><path d="M10.4 6.6L8 10.6M13.6 6.6L16 10.6M8.2 14.3L10.5 17.8M15.8 14.3L13.5 17.8"/></svg>
@@ -2130,6 +2234,22 @@
             <div class="ios-app-desc" id="hubDescRep">단원 성취도 · 문항 분석 차트</div>
           </button>
 
+          <button type="button" class="ios-app-item" onclick="openHubApp('notes')">
+            <div class="ios-squircle-wrap">
+              <div class="ios-squircle notes">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+              </div>
+              <span class="ios-app-badge teal" id="hubBadgeNotes" style="display:none;">0편</span>
+            </div>
+            <div class="ios-app-label">강의노트 요약</div>
+            <div class="ios-app-desc" id="hubDescNotes">핵심 개념 · 공식 요약 복습</div>
+          </button>
+
           <button type="button" class="ios-app-item" onclick="openHubApp('roadmap')">
             <div class="ios-squircle-wrap">
               <div class="ios-squircle rm">
@@ -2261,6 +2381,33 @@
         </div>
       </div>
 
+      <!-- 메뉴 4: 학생용 요약 강의노트 (고양체 · 최신 에디토리얼 타이포그래피) -->
+      <div class="notes-view-container" id="notesView">
+        <div class="title-area" style="margin-bottom:14px;">
+          <div class="report-eyebrow">Physics Study Summary Note</div>
+          <div class="title-row">
+            <div class="header-title" id="notesCenterName">임초롱Tr. 물리</div>
+            <div class="header-subtitle">학생용 핵심 요약 강의노트</div>
+          </div>
+        </div>
+        <div class="sn-picker-bar no-print" id="stuNotesPickerBar"></div>
+        <div class="sn-stu-toolbar no-print" id="stuNotesToolbar" style="display:none;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:12.5px; font-weight:800; color:var(--slate-500);">서체</span>
+            <button type="button" class="sn-stu-pill active" data-stu-font="goyang" onclick="setStuNoteFont_('goyang')">고양체</button>
+            <button type="button" class="sn-stu-pill" data-stu-font="goyang-ilsan" onclick="setStuNoteFont_('goyang-ilsan')">고양일산체</button>
+            <button type="button" class="sn-stu-pill" data-stu-font="gaegu" onclick="setStuNoteFont_('gaegu')">손글씨</button>
+            <button type="button" class="sn-stu-pill" data-stu-font="pretendard" onclick="setStuNoteFont_('pretendard')">모던체</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="sn-stu-pill active" data-stu-theme="cream" onclick="setStuNoteTheme_('cream')">크림 노트</button>
+            <button type="button" class="sn-stu-pill" data-stu-theme="editorial" onclick="setStuNoteTheme_('editorial')">화이트</button>
+            <button type="button" class="btn-util" onclick="window.print()">인쇄 / PDF</button>
+          </div>
+        </div>
+        <div id="stuNotesSheetHost"></div>
+      </div>
+
       <!-- 메뉴 2: 성적표 리포트 메인 -->
       <div class="report-container" id="dashboard">
         <div class="filter-box">
@@ -2361,6 +2508,10 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span>성적표</span>
       </button>
+      <button type="button" class="sci-mob-tab" id="mobTabNotes" onclick="openHubApp('notes')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>강의노트</span>
+      </button>
       <button type="button" class="sci-mob-tab" id="mobTabRm" onclick="openHubApp('roadmap')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="6.5" cy="12.5" r="2.2"/><circle cx="17.5" cy="12.5" r="2.2"/><circle cx="12" cy="19.5" r="2.2"/><path d="M10.4 6.6L8 10.6M13.6 6.6L16 10.6M8.2 14.3L10.5 17.8M15.8 14.3L13.5 17.8"/></svg>
         <span>로드맵</span>
@@ -2392,6 +2543,10 @@
 
       let currentStudent = null;
       let studentExams = [];
+      let studentNotes = [];
+      let activeStuNoteIdx = 0;
+      let stuNoteFontPref = "goyang";
+      let stuNoteThemePref = "cream";
       let studentAttendance = null;
       let studentTodayIso = "";
       let studentActiveClasses = [];
@@ -2472,12 +2627,13 @@
       function syncMobTabBar_(activeView) {
         const bar = document.getElementById("mobBottomTabBar");
         if (!bar) return;
-        const isAuthView = (activeView === "home" || activeView === "attendance" || activeView === "report" || activeView === "roadmap");
+        const isAuthView = (activeView === "home" || activeView === "attendance" || activeView === "report" || activeView === "roadmap" || activeView === "notes");
         bar.classList.toggle("is-visible", isAuthView);
         const map = {
           mobTabHome: "home",
           mobTabAtt: "attendance",
           mobTabRep: "report",
+          mobTabNotes: "notes",
           mobTabRm: "roadmap"
         };
         Object.keys(map).forEach(function(id) {
@@ -2810,6 +2966,18 @@
           document.getElementById("hubDescRep").textContent = "단원 성취도 · 문항 분석 차트";
         }
 
+        const notesBadge = document.getElementById("hubBadgeNotes");
+        const notesDesc = document.getElementById("hubDescNotes");
+        if (notesBadge) {
+          if (studentNotes.length > 0) {
+            notesBadge.textContent = studentNotes.length + "편";
+            notesBadge.style.display = "inline-block";
+            if (notesDesc) notesDesc.textContent = "최근: " + String(studentNotes[0].title || "요약노트").slice(0, 16);
+          } else {
+            notesBadge.style.display = "none";
+            if (notesDesc) notesDesc.textContent = "핵심 개념 · 공식 요약 복습";
+          }
+        }
         const rmBadge = document.getElementById("hubBadgeRm");
         const rmDesc = document.getElementById("hubDescRm");
         if (rmBadge && typeof detectParentCourseId_ === "function") {
@@ -2842,15 +3010,128 @@
         document.getElementById("hubSubNav").style.display = "none";
         document.getElementById("attendanceView").style.display = "none";
         document.getElementById("roadmapView").style.display = "none";
+        const nv0 = document.getElementById("notesView");
+        if (nv0) nv0.style.display = "none";
         document.getElementById("dashboard").style.display = "none";
         document.getElementById("hubHomeBox").style.display = "block";
         syncMobTabBar_("home");
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 
+      function setStuNoteFont_(fp) {
+        stuNoteFontPref = fp || "goyang";
+        renderStudentNotesView_();
+      }
+      function setStuNoteTheme_(tp) {
+        stuNoteThemePref = tp || "cream";
+        renderStudentNotesView_();
+      }
+      function selectStudentNote_(idx) {
+        activeStuNoteIdx = Math.max(0, Math.min(studentNotes.length - 1, Number(idx) || 0));
+        renderStudentNotesView_();
+      }
+      function escStuNote_(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function formatStuMark_(s) {
+        return escStuNote_(s).replace(/==([^=]{1,40})==/g, '<span class="sn-mark">$1</span>');
+      }
+      function renderStudentNotesView_() {
+        const picker = document.getElementById("stuNotesPickerBar");
+        const toolbar = document.getElementById("stuNotesToolbar");
+        const host = document.getElementById("stuNotesSheetHost");
+        const cEl = document.getElementById("notesCenterName");
+        if (cEl && appConfig && appConfig.centerName) cEl.textContent = appConfig.centerName;
+        if (!host) return;
+        if (!Array.isArray(studentNotes) || studentNotes.length === 0) {
+          if (picker) picker.innerHTML = "";
+          if (toolbar) toolbar.style.display = "none";
+          host.innerHTML = '<div style="padding:44px 18px; text-align:center; border:1px dashed var(--border-control); border-radius:16px; color:var(--slate-500); font-size:14px; line-height:1.7;">아직 공개된 학생용 강의노트가 없습니다.<br>수업 후 선생님이 요약 노트를 공개하면 이곳에서 바로 복습하고 인쇄할 수 있습니다.</div>';
+          return;
+        }
+        if (activeStuNoteIdx >= studentNotes.length) activeStuNoteIdx = 0;
+        if (picker) {
+          picker.innerHTML = studentNotes.map(function(n, idx) {
+            const meta = [n.quarter, n.round].filter(Boolean).join(" ");
+            return '<button type="button" class="sn-picker-chip' + (idx === activeStuNoteIdx ? ' active' : '') + '" onclick="selectStudentNote_(' + idx + ')">' +
+              (meta ? ('[' + escStuNote_(meta) + '] ') : '') + escStuNote_(n.title || "강의노트") +
+            '</button>';
+          }).join("");
+        }
+        const cur = studentNotes[activeStuNoteIdx];
+        const effFont = stuNoteFontPref || cur.fontPreset || "goyang";
+        const effTheme = stuNoteThemePref || cur.themePreset || "cream";
+        if (toolbar) {
+          toolbar.style.display = "flex";
+          toolbar.querySelectorAll("[data-stu-font]").forEach(function(b) { b.classList.toggle("active", b.getAttribute("data-stu-font") === effFont); });
+          toolbar.querySelectorAll("[data-stu-theme]").forEach(function(b) { b.classList.toggle("active", b.getAttribute("data-stu-theme") === effTheme); });
+        }
+        const sn = cur.studentNote || {};
+        const concepts = Array.isArray(sn.concepts) ? sn.concepts : [];
+        const formulas = Array.isArray(sn.formulas) ? sn.formulas : [];
+        const cautions = Array.isArray(sn.cautions) ? sn.cautions : [];
+        const quiz = Array.isArray(sn.checkQuiz) ? sn.checkQuiz : [];
+
+        const conceptsHtml = concepts.map(function(c, idx) {
+          const num = String(idx + 1).padStart(2, "0");
+          const safeSvg = (c.svg && String(c.svg).indexOf("<svg") >= 0 && String(c.svg).indexOf("<script") < 0) ? String(c.svg) : "";
+          const figHtml = c.img
+            ? '<div class="sn-fig-wrap"><img src="' + escStuNote_(c.img) + '" alt="개념 도식" /></div>'
+            : (safeSvg ? '<div class="sn-fig-wrap">' + safeSvg + '</div>' : "");
+          return '<article class="sn-concept-card">' +
+            '<div class="sn-concept-hd"><span class="sn-num-badge">개념 ' + num + '</span><span class="sn-concept-ttl">' + escStuNote_(c.title || "") + '</span></div>' +
+            '<p class="sn-body">' + formatStuMark_(c.desc || "") + '</p>' +
+            (c.analogy ? '<div class="sn-analogy"><strong>쉬운 비유:</strong> ' + escStuNote_(c.analogy) + '</div>' : "") +
+            figHtml +
+          '</article>';
+        }).join("");
+
+        const formulasHtml = formulas.length
+          ? ('<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span class="sn-sec-ttl">한눈에 공식 · 법칙</span></div>' +
+            '<div class="sn-formulas">' + formulas.map(function(f) {
+              return '<div class="sn-formula-card"><div class="sn-formula-name">' + escStuNote_(f.name || "") + '</div><div class="sn-formula-eq">' + escStuNote_(f.eq || "") + '</div><div class="sn-formula-desc">' + escStuNote_(f.desc || "") + '</div></div>';
+            }).join("") + '</div>')
+          : "";
+
+        const cautionsHtml = cautions.length
+          ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#92400e;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><span class="sn-sec-ttl">여기서 많이 틀려요!</span></div>' +
+            '<div class="sn-cautions">' + cautions.map(function(txt, idx) {
+              return '<div class="sn-caution-item"><span class="sn-caution-dot">' + (idx + 1) + '</span><div class="sn-caution-txt">' + formatStuMark_(txt) + '</div></div>';
+            }).join("") + '</div>')
+          : "";
+
+        const quizHtml = quiz.length
+          ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#046c4e;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="sn-sec-ttl">30초 핵심 체크</span></div>' +
+            '<div class="sn-quiz-list">' + quiz.map(function(qz) {
+              return '<div class="sn-quiz-item"><div class="sn-quiz-q">' + escStuNote_(qz.q || "") + '</div>' +
+                '<button type="button" class="sn-quiz-ans-btn no-print" onclick="this.nextElementSibling.classList.toggle(\'show\')">정답 확인</button>' +
+                '<div class="sn-quiz-ans"><strong>정답:</strong> ' + escStuNote_(qz.a || "") + '</div></div>';
+            }).join("") + '</div>')
+          : "";
+
+        host.innerHTML = '<section class="stu-note-sheet font-' + escStuNote_(effFont) + ' theme-' + escStuNote_(effTheme) + '">' +
+          '<header class="sn-masthead"><div>' +
+            '<div class="sn-kicker"><span class="sn-kicker-dot"></span><span>CMS PHYSICS STUDY NOTE · ' + escStuNote_(cur.unit || "물리") + '</span></div>' +
+            '<h2 class="sn-title">' + escStuNote_(cur.title || "핵심 요약노트") + '</h2>' +
+            (cur.subtitle ? '<p class="sn-subtitle">' + escStuNote_(cur.subtitle) + '</p>' : "") +
+          '</div><div class="sn-meta-box"><strong>' + escStuNote_([cur.year ? cur.year + "년" : "", cur.quarter, cur.round].filter(Boolean).join(" · ")) + '</strong></div></header>' +
+          (sn.bigIdea ? ('<div class="sn-big-idea"><div class="sn-big-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3"/></svg></div><div><div class="sn-big-lbl">오늘 이것만 기억하자</div><div class="sn-big-txt">' + formatStuMark_(sn.bigIdea) + '</div></div></div>') : "") +
+          '<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span class="sn-sec-ttl">핵심 개념 정리</span></div>' +
+          '<div class="sn-concepts">' + conceptsHtml + '</div>' +
+          formulasHtml + cautionsHtml + quizHtml +
+        '</section>';
+      }
+
       function openHubApp(appName) {
         if (!currentStudent) return;
-        const target = (appName === "attendance") ? "attendance" : (appName === "roadmap" ? "roadmap" : "report");
+        const target = (appName === "attendance") ? "attendance"
+          : (appName === "roadmap" ? "roadmap"
+          : (appName === "notes" ? "notes" : "report"));
         if (target !== "attendance") closeInlineMedia(true);
         closeTrSyllabusModal_();
         currentHubView = target;
@@ -2860,22 +3141,34 @@
         syncMobTabBar_(target);
         document.getElementById("hubSegAtt").classList.toggle("active", target === "attendance");
         document.getElementById("hubSegRep").classList.toggle("active", target === "report");
+        const segNotes = document.getElementById("hubSegNotes");
+        if (segNotes) segNotes.classList.toggle("active", target === "notes");
         const segRm = document.getElementById("hubSegRm");
         if (segRm) segRm.classList.toggle("active", target === "roadmap");
 
+        const notesEl = document.getElementById("notesView");
         if (target === "attendance") {
           document.getElementById("dashboard").style.display = "none";
           document.getElementById("roadmapView").style.display = "none";
+          if (notesEl) notesEl.style.display = "none";
           document.getElementById("attendanceView").style.display = "block";
           renderAttendanceView_();
+        } else if (target === "notes") {
+          document.getElementById("attendanceView").style.display = "none";
+          document.getElementById("dashboard").style.display = "none";
+          document.getElementById("roadmapView").style.display = "none";
+          if (notesEl) notesEl.style.display = "block";
+          renderStudentNotesView_();
         } else if (target === "roadmap") {
           document.getElementById("attendanceView").style.display = "none";
           document.getElementById("dashboard").style.display = "none";
+          if (notesEl) notesEl.style.display = "none";
           document.getElementById("roadmapView").style.display = "block";
           renderHubRoadmapView_();
         } else {
           document.getElementById("attendanceView").style.display = "none";
           document.getElementById("roadmapView").style.display = "none";
+          if (notesEl) notesEl.style.display = "none";
           document.getElementById("dashboard").style.display = "block";
           if (studentExams.length > 0) {
             renderSelectedExam_(studentExams[currentExamIndex]);
@@ -4297,6 +4590,10 @@
             if (inlineForm) inlineForm.style.display = "none";
             if (warnEl) warnEl.style.display = res.mustChangePw ? "block" : "none";
             studentExams = Array.isArray(res.exams) ? res.exams : [];
+            studentNotes = Array.isArray(res.studentNotes) ? res.studentNotes : [];
+            activeStuNoteIdx = 0;
+            if (studentNotes[0] && studentNotes[0].fontPreset) stuNoteFontPref = studentNotes[0].fontPreset;
+            if (studentNotes[0] && studentNotes[0].themePreset) stuNoteThemePref = studentNotes[0].themePreset;
             studentAttendance = res.attendance || {
               totalDays: 0, presentCount: 0, lateCount: 0, earlyLeaveCount: 0,
               absentCount: 0, makeupCount: 0, videoAvailableCount: 0, records: []
@@ -4423,6 +4720,8 @@
         if (warnEl) warnEl.style.display = "none";
         currentStudent = null;
         studentExams = [];
+        studentNotes = [];
+        activeStuNoteIdx = 0;
         studentAttendance = null;
         studentRoadmapClasses = { current: [], history: [] };
         parentTreeFocusedCourseId = "";
@@ -4441,6 +4740,8 @@
         document.getElementById("hubHomeBox").style.display = "none";
         document.getElementById("attendanceView").style.display = "none";
         document.getElementById("roadmapView").style.display = "none";
+        const nvOut = document.getElementById("notesView");
+        if (nvOut) nvOut.style.display = "none";
         document.getElementById("dashboard").style.display = "none";
         setPublicLandingVisible_(true);
         syncMobTabBar_("login");

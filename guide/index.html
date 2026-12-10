@@ -7,7 +7,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261209151458"></script>
+    <script src="/sci-parent-shim.js?v=20261210061428"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -22,24 +22,24 @@
         --g-soft: #f1f5f9;
         --g-border: rgba(15, 23, 42, 0.08);
         --g-border-strong: rgba(15, 23, 42, 0.14);
-        --g-ink: #1d1d1f;
-        --g-ink-2: #424245;
-        --g-muted: #6e6e73;
-        --g-dim: #86868b;
-        --g-blue: #0071e3;
-        --g-blue-dark: #005bb5;
-        --g-blue-soft: #eff6ff;
-        --g-blue-bd: #bfdbfe;
-        --g-green: #059669;
+        --g-ink: #111318;
+        --g-ink-2: #333842;
+        --g-muted: #4b5262;
+        --g-dim: #5a6170;
+        --g-blue: #0057c2;
+        --g-blue-dark: #00469e;
+        --g-blue-soft: #eef4fc;
+        --g-blue-bd: #bfd5f5;
+        --g-green: #046c4e;
         --g-green-soft: #ecfdf5;
         --g-green-bd: #a7f3d0;
-        --g-indigo: #4f46e5;
+        --g-indigo: #4338ca;
         --g-indigo-soft: #eef2ff;
         --g-indigo-bd: #c7d2fe;
-        --g-amber: #b45309;
+        --g-amber: #92400e;
         --g-amber-soft: #fffbeb;
         --g-amber-bd: #fde68a;
-        --g-rose: #dc2626;
+        --g-rose: #b91c1c;
         --g-rose-soft: #fef2f2;
         --g-rose-bd: #fecaca;
         --g-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
@@ -131,6 +131,7 @@
         display: inline-flex;
         align-items: center;
         gap: 9px;
+        min-height: 38px;
         text-decoration: none;
         color: var(--g-ink);
         font-weight: 800;
@@ -139,25 +140,26 @@
         flex-shrink: 0;
       }
       .pg-brand-mark {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background-color: #0057c2;
+        background-image: linear-gradient(135deg, #0062d6 0%, #00469e 100%);
         color: #ffffff;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        font-size: 13.5px;
         font-weight: 900;
-        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        box-shadow: 0 4px 10px rgba(0, 87, 194, 0.25);
       }
       .pg-brand-tag {
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         color: var(--g-blue);
         background: var(--g-blue-soft);
         border: 1px solid var(--g-blue-bd);
-        padding: 2px 7px;
+        padding: 3px 9px;
         border-radius: 999px;
       }
 
@@ -171,11 +173,14 @@
       }
       .pg-toc-bar::-webkit-scrollbar { display: none; }
       .pg-toc-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
         text-decoration: none;
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 700;
         color: var(--g-muted);
-        padding: 6px 10px;
+        padding: 0 11px;
         border-radius: 999px;
         white-space: nowrap;
         transition: background 0.15s ease, color 0.15s ease;
@@ -199,11 +204,11 @@
         background: var(--g-card);
         color: var(--g-ink);
         font-family: inherit;
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 700;
-        height: 34px;
-        padding: 0 11px;
-        border-radius: 9px;
+        height: 38px;
+        padding: 0 13px;
+        border-radius: 10px;
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -261,13 +266,13 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 800;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
         color: var(--g-blue);
         background: var(--g-blue-soft);
         border: 1px solid var(--g-blue-bd);
-        padding: 4px 11px;
+        padding: 4px 12px;
         border-radius: 999px;
         margin-bottom: 12px;
       }
@@ -275,7 +280,7 @@
         margin: 0 0 10px;
         font-size: calc(28px * var(--fs-scale));
         font-weight: 900;
-        line-height: 1.24;
+        line-height: 1.36;
         letter-spacing: -0.03em;
         color: var(--g-ink);
       }
@@ -296,7 +301,7 @@
         border: 1px solid var(--g-border-strong);
       }
       .pg-url-label {
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 800;
         color: var(--g-muted);
       }
@@ -350,21 +355,24 @@
         display: block;
       }
       .pg-qr-title {
-        font-size: 12px;
+        font-size: 12.5px;
         font-weight: 800;
         color: var(--g-ink);
       }
       .pg-qr-desc {
-        font-size: 11px;
+        font-size: 12px;
         color: var(--g-muted);
-        line-height: 1.35;
+        line-height: 1.5;
       }
 
-      /* ── 3대 핵심 메뉴 요약 카드 ── */
+      /* ── 4대 핵심 메뉴 요약 카드 ── */
       .pg-overview-grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 14px;
+      }
+      @media screen and (max-width: 960px) {
+        .pg-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       .pg-ov-card {
         text-decoration: none;
@@ -413,19 +421,24 @@
         background: linear-gradient(145deg, #6366f1 0%, #4f46e5 58%, #3730a3 100%);
         box-shadow: 0 8px 18px -5px rgba(79, 70, 229, 0.42);
       }
+      .pg-squircle.notes {
+        background: linear-gradient(145deg, #0f766e 0%, #0d9488 58%, #115e59 100%);
+        box-shadow: 0 8px 18px -5px rgba(13, 148, 136, 0.36);
+      }
       .pg-ov-title {
         font-size: calc(15.5px * var(--fs-scale));
         font-weight: 800;
         color: var(--g-ink);
-        line-height: 1.25;
+        line-height: 1.3;
       }
       .pg-ov-tag {
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 800;
         color: var(--g-green);
       }
       .pg-ov-tag.blue { color: var(--g-blue); }
       .pg-ov-tag.indigo { color: var(--g-indigo); }
+      .pg-ov-tag.teal { color: #0f766e; }
       .pg-ov-desc {
         margin: 0;
         font-size: calc(13px * var(--fs-scale));
@@ -454,14 +467,14 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 800;
         color: var(--g-blue);
         background: var(--g-blue-soft);
         border: 1px solid var(--g-blue-bd);
-        padding: 3px 10px;
+        padding: 4px 11px;
         border-radius: 999px;
-        margin-bottom: 7px;
+        margin-bottom: 8px;
       }
       .pg-step-pill.green {
         color: var(--g-green);
@@ -572,11 +585,11 @@
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
       }
       .pg-mock-caption {
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 800;
         color: var(--g-muted);
         text-transform: uppercase;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.02em;
         margin-bottom: 10px;
         display: flex;
         align-items: center;
@@ -595,10 +608,10 @@
         margin-bottom: 8px;
       }
       .mk-lbl {
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         color: var(--g-muted);
-        margin-bottom: 3px;
+        margin-bottom: 4px;
         display: flex;
         align-items: center;
         gap: 5px;
@@ -607,12 +620,12 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
         border-radius: 999px;
         background: var(--g-blue);
         color: #ffffff;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 900;
       }
       html[data-sci-theme="dark"] .mk-tag-n { color: #0b0d12; }
@@ -642,11 +655,11 @@
       html[data-sci-theme="dark"] .mk-btn-primary { color: #0b0d12; }
       .mk-btn-ghost {
         margin-top: 6px;
-        height: 28px;
+        height: 30px;
         border-radius: 8px;
         border: 1px dashed var(--g-border-strong);
         color: var(--g-muted);
-        font-size: 11.5px;
+        font-size: 12px;
         font-weight: 700;
         display: flex;
         align-items: center;
@@ -662,9 +675,9 @@
       }
       .mk-cal-dow {
         text-align: center;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 800;
-        color: var(--g-dim);
+        color: var(--g-muted);
         padding-bottom: 2px;
       }
       .mk-cal-cell {
@@ -672,13 +685,13 @@
         background: var(--g-card);
         border-radius: 8px;
         padding: 4px 2px;
-        min-height: 40px;
+        min-height: 44px;
         min-width: 0;
         overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        font-size: 10px;
+        font-size: 12px;
       }
       .mk-cal-cell.is-book {
         border-style: dashed;
@@ -700,13 +713,13 @@
       .mk-cal-plus {
         color: var(--g-blue);
         font-weight: 900;
-        font-size: 11px;
+        font-size: 12px;
       }
       .mk-chip {
-        font-size: 7.5px;
+        font-size: 12px;
         font-weight: 800;
-        letter-spacing: -0.07em;
-        padding: 1.5px 1px;
+        letter-spacing: -0.05em;
+        padding: 1px 2px;
         border-radius: 4px;
         text-align: center;
         white-space: nowrap;
@@ -769,9 +782,9 @@
         flex-wrap: wrap;
       }
       .mk-rchip {
-        font-size: 10.5px;
+        font-size: 12px;
         font-weight: 700;
-        padding: 2px 7px;
+        padding: 3px 8px;
         border-radius: 999px;
         background: var(--g-card);
         border: 1px solid var(--g-border-strong);
@@ -845,8 +858,8 @@
         padding: 7px 6px;
         text-align: center;
       }
-      .mk-kpi-k { font-size: 9.5px; font-weight: 800; color: var(--g-muted); }
-      .mk-kpi-v { font-size: 12px; font-weight: 900; color: var(--g-ink); margin-top: 2px; }
+      .mk-kpi-k { font-size: 12px; font-weight: 800; color: var(--g-muted); }
+      .mk-kpi-v { font-size: 13px; font-weight: 900; color: var(--g-ink); margin-top: 2px; }
       .mk-kpi-v.alert { color: var(--g-rose); }
       .mk-q-row {
         display: grid;
@@ -857,7 +870,7 @@
         border-radius: 8px;
         padding: 6px 2px;
         text-align: center;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 800;
         border: 1px solid var(--g-border);
       }
@@ -879,7 +892,7 @@
         padding: 11px 12px;
       }
       .pg-rm-lbl {
-        font-size: 10.5px;
+        font-size: 12px;
         font-weight: 800;
         color: var(--g-muted);
         margin-bottom: 7px;
@@ -891,11 +904,11 @@
       }
       .pg-rm-node {
         flex: 1 1 110px;
-        padding: 7px 9px;
+        padding: 8px 10px;
         border-radius: 9px;
         border: 1px solid var(--g-border-strong);
         background: var(--g-subtle);
-        font-size: 11.5px;
+        font-size: 12.5px;
         font-weight: 800;
         color: var(--g-ink);
         display: flex;
@@ -913,9 +926,9 @@
         color: var(--g-blue);
       }
       .pg-rm-node small {
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 700;
-        opacity: 0.88;
+        opacity: 0.92;
       }
       .pg-rm-arrow {
         text-align: center;
@@ -1005,7 +1018,8 @@
 
       /* 하단 CTA 푸터 */
       .pg-footer-cta {
-        background: linear-gradient(135deg, #1d4ed8 0%, #0071e3 55%, #0284c7 100%);
+        background-color: #0057c2;
+        background-image: linear-gradient(135deg, #00469e 0%, #0057c2 55%, #0066d6 100%);
         color: #ffffff;
         border-radius: 22px;
         padding: 26px 28px;
@@ -1014,7 +1028,7 @@
         justify-content: space-between;
         gap: 18px;
         flex-wrap: wrap;
-        box-shadow: 0 14px 32px rgba(0, 113, 227, 0.24);
+        box-shadow: 0 14px 32px rgba(0, 87, 194, 0.22);
       }
       .pg-footer-cta h3 {
         margin: 0 0 4px;
@@ -1163,7 +1177,7 @@
         .pg-footer-cta p { color: #334155 !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261209151458">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210061428">
   </head>
   <body class="fs-md">
     <!-- 상단 고정 내비게이션 -->
@@ -1215,7 +1229,7 @@
           <div class="pg-eyebrow" id="pgHeroEyebrow">임초롱Tr. 물리 · CMS분당 주말과학</div>
           <h1 class="pg-hero-title">학부모 · 학생 포털<br>쉬운 이용 안내</h1>
           <p class="pg-hero-sub">
-            <strong>결석 신청 · 보강 영상 · 과학 성적표 · 물리학 로드맵</strong>을<br>
+            <strong>결석 신청 · 보강 영상 · 과학 성적표 · 학생용 강의노트 · 물리학 로드맵</strong>을<br>
             스마트폰과 PC에서 1분 만에 편하게 확인해 보세요.
           </p>
           <div class="pg-url-bar">
@@ -1280,6 +1294,24 @@
 
         <a class="pg-ov-card" href="#sec-roadmap">
           <div class="pg-ov-top">
+            <div class="pg-squircle notes" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="pg-ov-tag teal">메뉴 3 · 핵심 복습</div>
+              <div class="pg-ov-title">강의노트 요약</div>
+            </div>
+          </div>
+          <p class="pg-ov-desc">수업 핵심 개념·공식·실수 포인트를 <strong>학생용 요약 노트</strong>로 깔끔하게 복습해요.</p>
+        </a>
+
+        <a class="pg-ov-card" href="#sec-roadmap">
+          <div class="pg-ov-top">
             <div class="pg-squircle rm" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="5" r="2.2"></circle>
@@ -1290,7 +1322,7 @@
               </svg>
             </div>
             <div>
-              <div class="pg-ov-tag indigo">메뉴 3 · 진도 안내</div>
+              <div class="pg-ov-tag indigo">메뉴 4 · 진도 안내</div>
               <div class="pg-ov-title">물리학 로드맵</div>
             </div>
           </div>
@@ -1580,7 +1612,7 @@
         </div>
 
         <div class="pg-callout green">
-          <strong>🖨️ 인쇄 · PDF 저장</strong> · 우측 상단 <strong>[인쇄 / PDF]</strong> 버튼을 누르면 A4 용지에 딱 맞게 저장하거나 출력할 수 있어요.
+          <strong>인쇄 · PDF 저장</strong> · 우측 상단 <strong>[인쇄 / PDF]</strong> 버튼을 누르면 A4 용지에 딱 맞게 저장하거나 출력할 수 있어요.
         </div>
       </section>
 
@@ -1785,7 +1817,7 @@
           <p id="pgFooterContact">포털 이용 문의 및 비밀번호 초기화는 담당 선생님께 편하게 연락해 주세요.</p>
         </div>
         <div class="pg-cta-actions no-print">
-          <button type="button" class="pg-cta-btn ghost" onclick="printParentGuide_()">🖨️ 인쇄 / PDF</button>
+          <button type="button" class="pg-cta-btn ghost" onclick="printParentGuide_()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>인쇄 / PDF</button>
           <a class="pg-cta-btn" href="/" onclick="return openPortalMain_(event)">학부모 포털 열기 →</a>
         </div>
       </section>

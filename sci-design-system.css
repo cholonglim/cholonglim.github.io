@@ -1,32 +1,57 @@
 /* =========================================================================
-   임초롱Tr. 물리 · CMS 주말과학 통합 엔터프라이즈 디자인 시스템
-   Cupertino (Apple) × Linear × Vercel × NVIDIA Precision Console
-   - @media screen 전용 격리 (A4 시험지·성적표 @media print 100% 무손실 보존)
+   임초롱Tr. 물리 · CMS 주말과학 통합 디자인 시스템 v4.0
+   "Calm Precision Editorial" — Empirical HCI & Typography Research Edition
+   - APCA(WCAG 3) 지각 대비 Lc ≥ 75 · Reinecke(CHI'13) 저엔트로피 색채 ·
+     Chuquichambi(2022) 곡률 계층 · Cheng(2024) 인지부하 감축 · Fitts's Law
+   - @media screen 격리 (A4 시험지·성적표·강의노트 @media print 100% 무손실)
    ========================================================================= */
+@font-face {
+  font-family: 'Goyang';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/Goyang.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'GoyangIlsan';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GoyangIlsan.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'GoyangDeogyang';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GoyangDeogyang.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @media screen {
   :root {
-    --sci-canvas: #fbfbfd;
-    --sci-canvas-alt: #f5f5f7;
+    --sci-canvas: #f8f9fb;
+    --sci-canvas-alt: #f2f4f7;
     --sci-surface: #ffffff;
-    --sci-surface-glass: rgba(251, 251, 253, 0.78);
-    --sci-surface-muted: #f5f5f7;
-    --sci-ink: #1d1d1f;
-    --sci-ink-2: #424245;
-    --sci-ink-3: #6e6e73;
-    --sci-ink-4: #86868b;
-    --sci-hairline: rgba(0, 0, 0, 0.08);
-    --sci-hairline-strong: rgba(0, 0, 0, 0.14);
-    --sci-blue: #0071e3;
-    --sci-blue-hover: #0077ed;
-    --sci-blue-soft: rgba(0, 113, 227, 0.09);
-    --sci-blue-ring: rgba(0, 113, 227, 0.22);
-    --sci-emerald: #1d8a4e;
-    --sci-amber: #b45309;
-    --sci-danger: #d92d20;
-    --sci-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-    --sci-shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
-    --sci-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.08);
-    --sci-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+    --sci-surface-glass: rgba(255, 255, 255, 0.86);
+    --sci-surface-muted: #f4f6f9;
+    --sci-ink: #111318;
+    --sci-ink-2: #333842;
+    --sci-ink-3: #4b5262;
+    --sci-ink-4: #5a6170;
+    --sci-hairline: rgba(17, 19, 24, 0.085);
+    --sci-hairline-strong: rgba(17, 19, 24, 0.16);
+    --sci-blue: #0057c2;
+    --sci-blue-hover: #00469e;
+    --sci-blue-ink: #004ea8;
+    --sci-blue-soft: rgba(0, 87, 194, 0.08);
+    --sci-blue-ring: rgba(0, 87, 194, 0.24);
+    --sci-emerald: #046c4e;
+    --sci-amber: #92400e;
+    --sci-danger: #c81e1e;
+    --sci-shadow-xs: 0 1px 2px rgba(17, 19, 24, 0.04);
+    --sci-shadow-sm: 0 4px 18px rgba(17, 19, 24, 0.045), 0 0 0 0.5px rgba(17, 19, 24, 0.05);
+    --sci-shadow-md: 0 10px 28px rgba(17, 19, 24, 0.075);
+    --sci-shadow-lg: 0 20px 48px rgba(17, 19, 24, 0.11), 0 2px 8px rgba(17, 19, 24, 0.04);
     --sci-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -127,33 +152,35 @@
   .sci-login-emblem img { width: 52px; height: 52px; display: block; }
   body .login-container .brand-chip {
     background: var(--sci-blue-soft);
-    color: var(--sci-blue-hover);
-    border: 1px solid rgba(0, 113, 227, 0.14);
+    color: var(--sci-blue-ink);
+    border: 1px solid rgba(0, 87, 194, 0.18);
     border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 11px;
+    padding: 5px 13px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: -0.01em;
     margin-bottom: 10px;
   }
   body .login-container .login-title {
-    font-size: 23px;
+    font-size: 24px;
     font-weight: 800;
     color: var(--sci-ink);
-    letter-spacing: -0.035em;
+    letter-spacing: -0.032em;
+    line-height: 1.32;
     margin-bottom: 6px;
   }
   body .login-container .login-subtitle,
   body .login-container .login-sub {
-    font-size: 13px;
+    font-size: 13.5px;
     color: var(--sci-ink-3);
     font-weight: 500;
+    line-height: 1.5;
     margin-bottom: 24px;
   }
   body .login-container .input-group label,
   body .login-container .login-field label {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
     color: var(--sci-ink-2);
     margin-bottom: 6px;
     letter-spacing: -0.01em;
@@ -184,17 +211,19 @@
     margin-top: 6px;
     border-radius: 9999px;
     border: 1px solid var(--sci-blue);
-    background: linear-gradient(180deg, #0077ed 0%, #0071e3 100%);
+    background-color: #0057c2;
+    background-image: linear-gradient(180deg, #0062d6 0%, #0057c2 100%);
     color: #ffffff;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.015em;
-    box-shadow: 0 8px 20px -6px rgba(0, 113, 227, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 20px -6px rgba(0, 87, 194, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.20);
     transition: transform 0.14s var(--sci-ease), box-shadow 0.18s var(--sci-ease), filter 0.14s ease;
   }
   body .btn-login:hover {
-    background: linear-gradient(180deg, #0a82fa 0%, #0077ed 100%);
-    box-shadow: 0 12px 26px -8px rgba(0, 113, 227, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    background-color: #00469e;
+    background-image: linear-gradient(180deg, #0057c2 0%, #00469e 100%);
+    box-shadow: 0 12px 26px -8px rgba(0, 87, 194, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     transform: translateY(-1px);
   }
   body .btn-login:active {
@@ -265,7 +294,7 @@
     justify-content: center;
     gap: 6px;
     width: 100%;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--sci-ink-3);
     letter-spacing: -0.005em;
@@ -478,10 +507,11 @@
   body .btn-save,
   body .btn-split-main,
   body .btn-blue-primary {
-    background: linear-gradient(180deg, #0077ed 0%, #0066cc 100%);
-    border-color: #0062c4;
+    background-color: #0057c2;
+    background-image: linear-gradient(180deg, #0062d6 0%, #0057c2 100%);
+    border-color: #004ea8;
     color: #ffffff;
-    box-shadow: 0 2px 8px -2px rgba(0, 113, 227, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2px 8px -2px rgba(0, 87, 194, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
   body .btn-save:hover,
   body .btn-split-main:hover {
@@ -489,20 +519,20 @@
   }
   body .split-print-group {
     border-radius: 9px;
-    border-color: #0062c4;
-    box-shadow: 0 2px 8px -2px rgba(0, 113, 227, 0.32);
+    border-color: #004ea8;
+    box-shadow: 0 2px 8px -2px rgba(0, 87, 194, 0.28);
   }
-  body .btn-split-caret { background: #005bb5; }
-  body .btn-split-caret:hover { background: #004c99; }
+  body .btn-split-caret { background-color: #00469e; }
+  body .btn-split-caret:hover { background-color: #003a82; }
 
   body .btn-preview-ghost,
   body .btn-soft,
   body .btn-blue-soft,
   body .tb-btn-soft {
-    background: var(--sci-blue-soft);
-    border: 1px solid rgba(0, 113, 227, 0.18);
-    border-radius: 9px;
-    color: var(--sci-blue-hover);
+    background-color: #eef4fc;
+    border: 1px solid rgba(0, 87, 194, 0.20);
+    border-radius: 10px;
+    color: var(--sci-blue-ink);
     font-weight: 700;
     box-shadow: none;
   }
@@ -510,28 +540,31 @@
   body .btn-soft:hover,
   body .btn-blue-soft:hover,
   body .tb-btn-soft:hover {
-    background: rgba(0, 113, 227, 0.14);
-    border-color: rgba(0, 113, 227, 0.30);
+    background-color: #e1ecfa;
+    border-color: rgba(0, 87, 194, 0.34);
   }
 
   body .tb-btn-primary,
   body .btn-dark {
-    background: linear-gradient(180deg, #1d1d22 0%, #09090b 100%);
-    border-color: #09090b;
+    background-color: #111318;
+    background-image: linear-gradient(180deg, #1f232b 0%, #111318 100%);
+    border-color: #111318;
     color: #ffffff;
-    box-shadow: 0 2px 8px -2px rgba(9, 9, 11, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    box-shadow: 0 2px 8px -2px rgba(17, 19, 24, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   body .tb-btn-primary:hover,
   body .btn-dark:hover {
-    background: linear-gradient(180deg, #27272d 0%, #141418 100%);
+    background-color: #1f232b;
+    background-image: linear-gradient(180deg, #2b303b 0%, #181c24 100%);
   }
 
   body .tb-btn-emerald,
   body .btn-emerald {
-    background: linear-gradient(180deg, #059669 0%, #047857 100%);
-    border-color: #047857;
+    background-color: #046c4e;
+    background-image: linear-gradient(180deg, #057a55 0%, #046c4e 100%);
+    border-color: #03543f;
     color: #ffffff;
-    box-shadow: 0 2px 8px -2px rgba(5, 150, 105, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    box-shadow: 0 2px 8px -2px rgba(4, 108, 78, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
 
   /* Unified Precision Inputs & Selects */
@@ -889,17 +922,17 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 34px;
-    padding: 0 13px;
+    min-height: 40px;
+    padding: 0 15px;
     border-radius: 9999px;
-    border: 1px solid var(--sci-hairline);
+    border: 1px solid var(--sci-hairline-strong);
     background: var(--sci-surface-glass);
     backdrop-filter: saturate(180%) blur(16px);
     -webkit-backdrop-filter: saturate(180%) blur(16px);
     color: var(--sci-ink-2);
     font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
     box-shadow: var(--sci-shadow-xs);
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -914,11 +947,12 @@
   }
   .sci-public-quiet-foot {
     margin-top: 18px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 500;
-    color: var(--sci-ink-4);
+    color: var(--sci-ink-3);
     text-align: center;
     letter-spacing: -0.01em;
+    line-height: 1.5;
   }
   .sci-pw-warn-banner {
     margin: -10px 0 20px;
@@ -1488,7 +1522,7 @@
     transform: translate(-50%, 0);
   }
 
-  /* 17. Apple.co.kr Teacher OS v3.0 — 2-Tier Global Glass Nav + Floating Bento Dashboard */
+  /* 17. Calm Precision Editorial Teacher OS v4.0 — 56px Global Glass Nav (Fitts's Law >=36px) */
   .sci-global-bar {
     display: none;
     position: fixed;
@@ -1496,12 +1530,12 @@
     left: 0;
     right: 0;
     z-index: 600;
-    height: 52px;
-    background: rgba(251, 251, 253, 0.84);
+    height: 56px;
+    background: rgba(255, 255, 255, 0.88);
     backdrop-filter: saturate(180%) blur(22px);
     -webkit-backdrop-filter: saturate(180%) blur(22px);
     border-bottom: 1px solid var(--sci-hairline);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+    box-shadow: 0 1px 0 rgba(17, 19, 24, 0.03);
   }
   .sci-global-bar.is-visible {
     display: block;
@@ -1514,12 +1548,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
   }
   .sci-gb-brand {
     display: inline-flex;
     align-items: center;
     gap: 9px;
+    min-height: 36px;
     text-decoration: none;
     color: var(--sci-ink);
     font-size: 14.5px;
@@ -1529,8 +1564,8 @@
     flex-shrink: 0;
   }
   .sci-gb-brand img {
-    border-radius: 7px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(17, 19, 24, 0.14);
     display: block;
   }
   .sci-gb-nav {
@@ -1539,8 +1574,8 @@
     gap: 2px;
     padding: 3px;
     border-radius: 9999px;
-    background: rgba(0, 0, 0, 0.048);
-    border: 1px solid rgba(0, 0, 0, 0.04);
+    background: rgba(17, 19, 24, 0.048);
+    border: 1px solid rgba(17, 19, 24, 0.045);
     overflow-x: auto;
     scrollbar-width: none;
     max-width: 100%;
@@ -1550,30 +1585,30 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    height: 32px;
+    height: 36px;
     padding: 0 13px;
     border-radius: 9999px;
     text-decoration: none;
     color: var(--sci-ink-2);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     letter-spacing: -0.015em;
     white-space: nowrap;
     transition: background-color 0.16s var(--sci-ease), color 0.16s var(--sci-ease), box-shadow 0.16s var(--sci-ease);
   }
   .sci-gb-link:hover {
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.90);
     color: var(--sci-ink);
   }
   .sci-gb-link.active {
     background: var(--sci-ink);
     color: #ffffff;
     font-weight: 700;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 2px 8px rgba(17, 19, 24, 0.18);
   }
   .sci-gb-link .sci-pill-ico {
     margin-right: 0;
-    opacity: 0.82;
+    opacity: 0.85;
   }
   .sci-gb-link.active .sci-pill-ico {
     opacity: 1;
@@ -1589,14 +1624,14 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    height: 32px;
-    padding: 0 11px;
+    height: 36px;
+    padding: 0 12px;
     border-radius: 9999px;
     border: 1px solid var(--sci-hairline-strong);
     background: var(--sci-surface);
     color: var(--sci-ink-2);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
@@ -1604,25 +1639,25 @@
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
   .sci-gb-tool-btn.is-icon {
-    width: 34px;
+    width: 36px;
     padding: 0;
   }
   .sci-gb-tool-btn:hover {
     background: var(--sci-blue-soft);
-    border-color: rgba(0, 113, 227, 0.28);
-    color: var(--sci-blue);
+    border-color: rgba(0, 87, 194, 0.28);
+    color: var(--sci-blue-ink);
   }
   .sci-global-right .sci-tc-trigger {
-    height: 32px;
+    height: 36px;
     padding: 0 12px;
     border-radius: 9999px;
-    font-size: 12px;
+    font-size: 12.5px;
     gap: 5px;
   }
 
-  /* 로그인된 교사 6개 화면: 전역 2단 구조 활성화 (중복 탭·이중 박스 제거 -> Apple Bento 캔버스) */
+  /* 로그인된 교사 화면: 전역 2단 구조 활성화 */
   body.has-sci-global-bar {
-    padding-top: 70px !important;
+    padding-top: 74px !important;
     background-color: var(--sci-canvas-alt);
   }
   body.has-sci-global-bar .mode-nav-pills,
@@ -2154,15 +2189,245 @@
   }
   html[data-sci-theme="dark"] .tr-gp-bar-track { background: rgba(255, 255, 255, 0.12); }
 
+  /* 18. Empirical HCI v4.0 Overhaul — Zero Sub-12px, APCA Lc>=75, Low Color Entropy, Zero Duplicate Headers */
+  /* (1) 한국어 폼 라벨·뱃지·컨트롤 최소 12px~13px 가독성 바닥선 (한국어 속공간 HCI 기준) */
+  body label,
+  body .filter-group label,
+  body .wt-field label,
+  body .meta-bar-sub,
+  body .vp-status-chip,
+  body .stu-pos-chip,
+  body .vtab-cnt,
+  body .tb-cat-count,
+  body .wt-cat-badge,
+  body .tb-ebs-badge,
+  body .wt-mode-btn,
+  body .tb-preset-pill {
+    font-size: max(12px, 0.78rem) !important;
+    line-height: 1.45;
+  }
+  body .filter-group label,
+  body .wt-field label,
+  body .mg-field label {
+    font-size: 12.5px !important;
+    font-weight: 700;
+    color: var(--sci-ink-2);
+    margin-bottom: 5px;
+  }
+  body .btn-split-caret {
+    font-size: 12px !important;
+    line-height: 1;
+  }
+  body .btn-more-icon {
+    line-height: 1.4;
+  }
+  body .btn-top,
+  body .btn-soft,
+  body .btn-blue-soft,
+  body .btn-excel,
+  body .btn-save,
+  body .btn-dark,
+  body .btn-emerald,
+  body .tb-btn,
+  body .vtab-btn,
+  body .wt-btn,
+  body .ep-act-btn {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  body .btn-soft,
+  body .btn-blue-soft,
+  body .tb-btn-soft {
+    background-color: #eef4fc !important;
+    color: #004ea8 !important;
+    border-color: rgba(0, 87, 194, 0.22) !important;
+  }
+  body .btn-soft:hover,
+  body .btn-blue-soft:hover,
+  body .tb-btn-soft:hover {
+    background-color: #e0ecfc !important;
+    color: #003d85 !important;
+  }
+  body .btn-emerald,
+  body .tb-btn-emerald {
+    background-color: #046c4e !important;
+    color: #ffffff !important;
+  }
+  body .btn-dark,
+  body .tb-btn-primary,
+  body .wt-btn-primary {
+    background-color: #111318 !important;
+    color: #ffffff !important;
+  }
+
+  /* (2) 출석부 스튜디오 중복 헤더 제거 — .att-hero-bar가 제목을 담당하므로 상단 카드 압축 */
+  body.has-sci-global-bar #dashboard.shell:has(.att-hero-bar) > .header-box {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 2px 4px !important;
+    margin-bottom: 4px !important;
+    border-radius: 0 !important;
+  }
+  body.has-sci-global-bar #dashboard.shell:has(.att-hero-bar) > .header-box .header-top-row {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+    justify-content: flex-end !important;
+  }
+  body.has-sci-global-bar #dashboard.shell:has(.att-hero-bar) > .header-box .header-brand-wrap {
+    display: none !important;
+  }
+  body.has-sci-global-bar .att-hero-bar {
+    margin-top: -4px;
+    padding: 4px 2px 14px;
+  }
+  body.has-sci-global-bar .att-hero-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--sci-ink);
+  }
+  body.has-sci-global-bar .att-hero-sub {
+    font-size: 13px;
+    color: var(--sci-ink-3);
+  }
+
+  /* (3) 문제은행 · AI 변형 WT 스튜디오 저엔트로피 에디토리얼 정돈 (Reinecke CHI'13 · Cheng 2024) */
+  body .wt-hero {
+    background: var(--sci-surface) !important;
+    border: 1px solid var(--sci-hairline) !important;
+    border-top: 3px solid var(--sci-blue) !important;
+    border-radius: 18px !important;
+    padding: 18px 22px !important;
+    box-shadow: var(--sci-shadow-sm) !important;
+  }
+  body .wt-hero-title {
+    color: var(--sci-ink) !important;
+    font-size: 18px !important;
+    letter-spacing: -0.03em;
+    line-height: 1.38;
+  }
+  body .wt-hero-sub {
+    color: var(--sci-ink-3) !important;
+    font-size: 13.5px !important;
+    line-height: 1.6 !important;
+    max-width: 72ch;
+  }
+  body .wt-cat-badge {
+    background: #f1f5f9 !important;
+    border: 1px solid rgba(17, 19, 24, 0.12) !important;
+    color: var(--sci-ink-2) !important;
+    font-weight: 700 !important;
+  }
+  body .tb-ebs-badge.hi {
+    background: #ecfdf5 !important;
+    border: 1px solid rgba(4, 108, 78, 0.24) !important;
+    color: #046c4e !important;
+  }
+  body .wt-btn-cat,
+  body .ep-act-btn.remix {
+    background-color: #0057c2 !important;
+    background-image: linear-gradient(180deg, #0062d6 0%, #0057c2 100%) !important;
+    border: 1px solid #004ea8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px -4px rgba(0, 87, 194, 0.36) !important;
+  }
+  body .wt-btn-cat:hover,
+  body .ep-act-btn.remix:hover {
+    background-color: #00469e !important;
+    background-image: linear-gradient(180deg, #0057c2 0%, #00469e 100%) !important;
+  }
+  body #tabWtUpload.vtab-btn.vtab-upload {
+    background-color: #eef4fc !important;
+    background-image: none !important;
+    border: 1px solid rgba(0, 87, 194, 0.24) !important;
+    color: #004ea8 !important;
+  }
+  body #tabWtUpload.vtab-btn.vtab-upload.active {
+    background-color: #0057c2 !important;
+    background-image: none !important;
+    border-color: #004ea8 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px -4px rgba(0, 87, 194, 0.38) !important;
+  }
+  body .wt-upload-drop {
+    background: #f8fafc !important;
+    border: 1.5px dashed rgba(0, 87, 194, 0.38) !important;
+    border-radius: 16px !important;
+  }
+  body .wt-upload-drop:hover {
+    background: #eef4fc !important;
+    border-color: #0057c2 !important;
+  }
+  body .wt-panel,
+  body .wt-card {
+    border-radius: 16px !important;
+    border-color: var(--sci-hairline) !important;
+    box-shadow: var(--sci-shadow-xs) !important;
+  }
+  body .tb-preset-pill {
+    background: #ffffff !important;
+    border: 1px solid var(--sci-hairline-strong) !important;
+    color: var(--sci-ink-2) !important;
+    min-height: 32px;
+    padding: 0 11px !important;
+    font-weight: 700;
+  }
+  body .tb-preset-pill:hover {
+    background: #eef4fc !important;
+    border-color: rgba(0, 87, 194, 0.32) !important;
+    color: #004ea8 !important;
+  }
+  /* A4 미리보기 영역 내부 시험지 폰트는 원본 인쇄 레이아웃 유지 */
+  body .wt-sheet-page *,
+  body .wt-a4-page *,
+  body .tb-a4-paper * {
+    font-size: revert;
+  }
+
+  /* (4) Dark Mode 확장 커버리지 (WT 스튜디오 · 보관함 · 강의노트) */
+  html[data-sci-theme="dark"] body .wt-hero,
+  html[data-sci-theme="dark"] body .wt-panel,
+  html[data-sci-theme="dark"] body .wt-card,
+  html[data-sci-theme="dark"] body .ep-bar,
+  html[data-sci-theme="dark"] body .ep-card,
+  html[data-sci-theme="dark"] body .tb-slot-dock,
+  html[data-sci-theme="dark"] body .tb-catalog,
+  html[data-sci-theme="dark"] body .tb-cat-top {
+    background: #1c1c1e !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #f5f5f7 !important;
+  }
+  html[data-sci-theme="dark"] body .wt-upload-drop {
+    background: #242428 !important;
+    border-color: rgba(41, 151, 255, 0.42) !important;
+    color: #e5e5ea !important;
+  }
+  html[data-sci-theme="dark"] body .wt-cat-badge {
+    background: #2c2c2e !important;
+    color: #e5e5ea !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  html[data-sci-theme="dark"] body .btn-soft,
+  html[data-sci-theme="dark"] body .btn-blue-soft,
+  html[data-sci-theme="dark"] body .tb-btn-soft {
+    background-color: rgba(41, 151, 255, 0.16) !important;
+    color: #7cc4ff !important;
+    border-color: rgba(41, 151, 255, 0.32) !important;
+  }
+
   @media (max-width: 980px) {
     .sci-gb-inner { padding: 0 12px; gap: 8px; }
     .sci-gb-brand span { display: none; }
-    .sci-gb-link { padding: 0 10px; font-size: 12px; }
+    .sci-gb-link { padding: 0 10px; font-size: 12.5px; }
   }
   @media (max-width: 768px) {
     .sci-gb-brand { display: none; }
     .sci-gb-tool-btn span { display: none; }
-    .sci-tc-trigger { padding: 0 9px !important; font-size: 11.5px !important; gap: 5px !important; }
+    .sci-public-set-btn { min-height: 42px; padding: 0 15px; }
+    .sci-gb-link { height: 40px; }
+    .sci-tc-trigger { padding: 0 10px !important; font-size: 12px !important; gap: 5px !important; }
   }
 }
 
