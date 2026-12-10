@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210063129"></script>
+    <script src="/sci-edge-shim.js?v=20261210064632"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -720,7 +720,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210063129">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210064632">
   </head>
   <body>
     <div id="loadingHud">
@@ -2964,19 +2964,21 @@
               : '<div class="ln-video-thumb" style="display:flex;align-items:center;justify-content:center;color:#4b5262;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg></div>';
             const badge = v.transcriptChars > 40
               ? '<span class="ln-tr-badge ok">자막 ' + v.transcriptChars.toLocaleString() + '자 추출</span>'
-              : '<span class="ln-tr-badge direct">링크 직접 시청 분석</span>';
+              : '<span class="ln-tr-badge direct" style="background:#fef3c7;color:#92400e;">자막 미감지</span>';
             return '<div class="ln-video-card">' + thumb +
               '<div class="ln-video-meta">' +
                 '<div class="ln-video-ttl">' + esc_(v.title || "수업 동영상") + '</div>' +
                 '<div class="ln-video-sub">' +
                   (v.durationLabel ? ('<span>' + esc_(v.durationLabel) + '</span>') : "") +
                   badge +
+                  (v.transcriptChars <= 40 && v.url ? ('<a href="' + esc_(v.url) + '" target="_blank" rel="noopener noreferrer" style="color:#0057c2;font-weight:700;text-decoration:underline;">영상 열기</a>') : "") +
                 '</div>' +
               '</div></div>';
           }).join("");
           const trDetails = '<details class="ln-video-tr-details"' + (vb.hasTranscript ? '' : ' open') + '>' +
-            '<summary>' + (vb.hasTranscript ? ('추출된 수업 대본 확인 · 수정 (' + vb.totalTranscriptChars.toLocaleString() + '자)') : '자막이 없는 영상입니다 (대본·요약 메모 직접 보충 가능)') + '</summary>' +
-            '<textarea id="lnVideoTranscriptTa" placeholder="자막이 없는 비공개 영상이라면 핵심 설명이나 타임스탬프 메모를 여기에 보충해도 좋습니다.">' + esc_(vb.combinedTranscript || "") + '</textarea>' +
+            '<summary>' + (vb.hasTranscript ? ('추출된 수업 대본 확인 · 수정 (' + vb.totalTranscriptChars.toLocaleString() + '자)') : '자막 미감지 — 대본 붙여넣기 (일부공개 영상 권장)') + '</summary>' +
+            (!vb.hasTranscript ? '<div style="margin-top:6px;font-size:12px;color:#4b5262;line-height:1.55;">일부공개 영상은 Gemini가 링크만으로 직접 열 수 없습니다. 위 <strong>[영상 열기]</strong> → 영상 아래 <strong>[더보기 → 스크립트 표시]</strong>를 복사해 붙여넣거나, 자막이 생성된 뒤 다시 시도해 주세요.' + (vb.diagSummary ? ('<div style="margin-top:3px;color:#64748b;font-size:11.5px;">진단: ' + esc_(vb.diagSummary) + '</div>') : '') + '</div>' : '') +
+            '<textarea id="lnVideoTranscriptTa" placeholder="YouTube [스크립트 표시]에서 복사한 수업 대본이나 판서 핵심 내용을 붙여넣으면 바로 손필기 노트로 정리됩니다.">' + esc_(vb.combinedTranscript || "") + '</textarea>' +
           '</details>';
           box.innerHTML = cards + trDetails;
         }
@@ -3195,20 +3197,26 @@
               ? "핵심 개념 4개 + 30초 복습 퀴즈 5문항으로 구성하세요."
               : "핵심 개념 4~5개 + 공식 메모 + 실수 주의 포인트 + 30초 복습 퀴즈 3~4문항으로 구성하세요.");
           const vids = (videoBundle && Array.isArray(videoBundle.videos)) ? videoBundle.videos : [];
-          const urlLines = vids.map(function (v, i) {
-            return (i + 1) + ". " + (v.title || "수업 영상") + (v.durationLabel ? (" (" + v.durationLabel + ")") : "") + " — " + v.url;
+          const cleanTr = String(transcriptText || "").trim();
+          const hasTr = cleanTr.length > 40;
+          const hasMemo = Boolean(extraMemo && extraMemo.trim().length > 25);
+          // ★ 핵심: 대본이나 메모가 확보된 경우 YouTube URL을 프롬프트에 넣지 않음!
+          // (일부공개 Unlisted YouTube 링크가 프롬프트에 있으면 Gemini의 YouTube 확장이 접근 거부 에러를 내기 때문)
+          const videoHeaderLines = vids.map(function (v, i) {
+            return (i + 1) + ". " + (v.title || "수업 영상") + (v.durationLabel ? (" (" + v.durationLabel + ")") : "") + ((hasTr || hasMemo) ? "" : (" — " + v.url));
           }).join("\n");
-          const hasTr = Boolean(transcriptText && transcriptText.trim().length > 60);
 
           return [
             "당신은 방금 물리를 가르친 CMS 영재관 담당 선생님(임초롱 선생님)입니다.",
-            "수업 녹화 영상(링크 및 자막 대본)을 바탕으로, 결석했거나 복습하려는 학생에게 나눠 줄 **선생님표 핵심 요약노트**를 순수 JSON으로 정리하세요.",
+            (hasTr || hasMemo)
+              ? "아래에 제공된 수업 대본과 메모만을 바탕으로, 결석했거나 복습하려는 학생에게 나눠 줄 **선생님표 핵심 요약노트**를 순수 JSON으로 정리하세요. (외부 URL이나 YouTube 확장에 접속하지 마세요.)"
+              : "수업 녹화 영상 링크를 바탕으로, 결석했거나 복습하려는 학생에게 나눠 줄 **선생님표 핵심 요약노트**를 순수 JSON으로 정리하세요.",
             studentOnly ? "이번 작업은 **학생용 요약노트(`studentNote`) 완성**에 100% 집중합니다 (`teacherNote`는 빈 배열로 간략히 두세요)." : "교사용 판서 복기(`teacherNote`)와 학생용 요약노트(`studentNote`)를 별개로 완성하세요.",
             "",
             buildAntiAiToneRules_(tone),
             "",
             "## 동영상 요약 전용 규칙",
-            "1. **타임스탬프 연결 (`timecode`)**: 대본이나 영상에서 각 개념이 설명되는 시작 시점을 `\"MM:SS\"` (예: `\"04:15\"`) 형식으로 `concepts[i].timecode`에 정확히 적으세요. 시점을 알 수 없으면 `\"\"`.",
+            "1. **타임스탬프 연결 (`timecode`)**: 대본의 `[MM:SS]` 표기나 영상에서 각 개념이 설명되는 시작 시점을 `\"MM:SS\"` (예: `\"04:15\"`) 형식으로 `concepts[i].timecode`에 정확히 적으세요. 시점을 알 수 없으면 `\"\"`.",
             "2. **군더더기 말버릇 제거**: 자막에 있는 '자 그러면~', '어~', '출석 체크할게요', 잡담 등은 모두 덜어내고, 물리 개념·예시·공식·시험 팁만 알맹이로 남기세요.",
             "3. **분량**: " + densityRule,
             "4. **키워드 형광펜**: 가장 중요한 물리 용어·조건 1~2개만 `==키워드==`로 감싸세요.",
@@ -3217,12 +3225,12 @@
             unitHint ? ("7. 지정 단원/제목 참고: " + unitHint) : "",
             extraMemo ? ("8. 선생님 추가 강조 메모(반드시 반영): " + extraMemo) : "",
             "",
-            "## 대상 수업 동영상 링크",
-            urlLines,
+            "## 대상 수업 정보",
+            videoHeaderLines,
             "",
             hasTr
-              ? ("## 추출된 수업 자막·대본\n" + transcriptText.slice(0, 15500))
-              : "## 안내\n자막 대본이 추출되지 않았습니다. 위 YouTube/동영상 링크의 실제 음성·화면·챕터 내용을 직접 확인해 정리하세요.",
+              ? ("## 추출된 수업 자막·대본\n" + cleanTr.slice(0, 15500))
+              : (hasMemo ? ("## 수업 메모 기반 정리\n" + extraMemo) : "## 안내\n위 공개 동영상 링크의 내용을 확인해 정리하세요."),
             "",
             "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 문장 금지)",
             "```json",
@@ -3430,11 +3438,20 @@
             }
 
             const trTa = document.getElementById("lnVideoTranscriptTa");
-            const transcriptText = (trTa && trTa.value) ? trTa.value : (lnState.videoBundle.combinedTranscript || "");
+            const transcriptText = (trTa && trTa.value) ? trTa.value.trim() : (lnState.videoBundle.combinedTranscript || "").trim();
             const extraMemo = (document.getElementById("lnVideoNoteTa") && document.getElementById("lnVideoNoteTa").value || "").trim();
             const unitHint = (document.getElementById("lnUnitInp") && document.getElementById("lnUnitInp").value || "").trim();
             const density = (document.getElementById("lnDensitySel") && document.getElementById("lnDensitySel").value) || "ultra_concise";
             const tone = (document.getElementById("lnToneSel") && document.getElementById("lnToneSel").value) || "teacher_handnote";
+
+            if (transcriptText.length <= 40 && extraMemo.length <= 25) {
+              const proceedDirect = confirm(
+                "이 영상에서 자동 자막을 찾지 못했습니다.\n\n" +
+                "• [확인] 공개(Public) 영상이라면 Gemini 직접 분석으로 계속 진행합니다.\n" +
+                "• [취소] 일부공개(Unlisted) 영상은 Gemini가 직접 열 수 없으므로, 왼쪽 [영상 열기] → YouTube [더보기 → 스크립트 표시] 내용을 대본 칸에 붙여넣은 뒤 다시 눌러 주세요."
+              );
+              if (!proceedDirect) return;
+            }
 
             const promptText = buildVideoNotePrompt_(lnState.videoBundle, transcriptText, extraMemo, unitHint, density, tone, Boolean(studentOnly));
             lnState.manualPrompt = promptText;
