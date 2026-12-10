@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210170057"></script>
+    <script src="/sci-edge-shim.js?v=20261210173522"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210170057">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210173522">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4244,12 +4244,24 @@
     font-size: 12.2px; font-weight: 800; color: #0f172a; text-align: center;
     letter-spacing: -0.02em; margin-bottom: 4px;
   }
-  .wt-q-fig { text-align: center; margin: 2px 0; }
+  .wt-q-fig { text-align: center; margin: 3px 0; }
+  .wt-q-fig.align-left { text-align: left; }
+  .wt-q-fig.align-right { text-align: right; }
   .wt-q-fig svg { max-width: 100%; height: auto; display: inline-block; }
   .wt-q-orig-img {
     max-width: 312px; max-height: 185px; width: auto; height: auto;
     display: block; margin: 3px auto; border-radius: 4px; background: #ffffff;
   }
+  .wt-q-fig.align-left .wt-q-orig-img { margin-left: 0; margin-right: auto; }
+  .wt-q-fig.align-right .wt-q-orig-img { margin-left: auto; margin-right: 0; }
+  .wt-q-stem-side {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(108px, 44%); gap: 8px;
+    align-items: start;
+  }
+  .wt-q-stem-side .wt-q-fig { margin: 0; }
+  .wt-q-stem-side .wt-q-orig-img { max-width: 100%; max-height: 170px; margin: 0 auto; }
+  .wt-q-inline-fig { margin: 5px 0; text-align: center; }
+  .wt-q-inline-fig .wt-q-orig-img { max-width: 300px; max-height: 175px; }
   .wt-q-inst {
     font-size: 10.8px; font-weight: 800; color: #0f172a;
     margin: 4px 0 3px; line-height: 1.5; word-break: keep-all; overflow-wrap: break-word;
@@ -6777,9 +6789,9 @@
         "   - O/X 문항은 `\"kind\": \"ox\"`, 복수 소문항은 `\"kind\": \"short_multi\"`, 단답·서술형은 `\"kind\": \"short\"`로 원문 그대로 유지하라.",
         "   - 고양이 캐릭터 추가, 난이도 조절, 교육과정 필터링, 단위 힌트 삭제, 문구 다듬기를 **절대 금지**한다!",
         "2. [자동채점용 정답·배점·해설 정밀 추출 (최우선)]: 첨부된 원본 정답표가 있으면 최우선으로 일치시키고, 정답표가 없는 문항도 물리 법칙으로 끝까지 독립 검산하여 `pts`(정확한 배점), `ptsBadge`, `answerSummary`(자동채점 기준 정답), `subItems`/`subQuestions`(각 소문항 정답), `solution`(간결한 채점 근거 풀이)을 빠짐없이 정확하게 채워라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
-        "3. [그림 무변형]: 절대로 그림을 AI SVG로 새로 그리지 마라(`\"svg\": \"\"` 고정!). " + ((figKeys && figKeys.length)
-          ? ("본문에 `[FIG_1]`~`[FIG_" + figKeys.length + "]` 태그가 있으면 `\"needsDiagram\": true`와 정확한 `\"figRef\": \"FIG_N\"`만 기입하라.")
-          : ("그림이 있는 문항은 참고용으로 `\"needsDiagram\": true`, `\"pageIdx\"`, `\"diagramBox\": [ymin, xmin, ymax, xmax]`만 기입하고 `\"svg\": \"\"`로 비워 두어라.")),
+        "3. [그림 무변형 · 원본 위치 & 정밀 크롭 좌표]: 절대로 그림을 AI SVG로 새로 그리지 마라(`\"svg\": \"\"` 고정!). " + ((figKeys && figKeys.length)
+          ? ("본문에 `[FIG_1]`~`[FIG_" + figKeys.length + "]` 태그가 있는 문항은 `\"needsDiagram\": true`, `\"figRef\": \"FIG_N\"` (여러 그림이면 `\"figRefs\": [\"FIG_1\", \"FIG_2\"]`)을 기입하고, **그림이 본문 문장 중간에 들어 있으면 `stem`의 원래 그 자리에 `[FIG_1]` 태그를 그대로 남겨 `\"figPos\": \"inline\"`으로 표기**하라. 그 외 원본 위치에 맞춰 `\"figPos\"`를 `\"top\"`(본문 위) | `\"below_stem\"`(본문 아래) | `\"right\"`(본문 오른쪽 나란히) | `\"after_bogi\"`(<보기> 아래) | `\"bottom\"`(질문 아래) 중 하나로 정확히 기입하라.")
+          : ("그림이 있는 문항은 `\"needsDiagram\": true`, `\"pageIdx\"`, 그리고 원본 그림 영역의 정밀 좌표 `\"diagramBox\": [ymin, xmin, ymax, xmax]`(0~1000 정수 — 그림과 그림 안 라벨 `(가)(나)·F₁·축`만 타이트하게 감싸고 위/아래 본문 글자나 2단 중앙 세로선은 절대 포함하지 말 것!)를 기입하고 `\"svg\": \"\"`로 비워 두어라. 또한 그림이 원래 놓인 위치 그대로 `\"figPos\"`를 `\"inline\"`(본문 문장 사이 `[[FIG]]` 표시) | `\"top\"`(본문 위) | `\"below_stem\"`(본문 아래) | `\"right\"`(본문 오른쪽 나란히) | `\"after_bogi\"`(<보기> 아래) | `\"bottom\"`(질문 아래) 중 하나로 정확히 지정하고, 그림 정렬 `\"figAlign\"`(`\"center\"`|`\"left\"`|`\"right\"`)과 폭 비율 `\"figWidthPct\"`(40~100)도 함께 기입하라.")),
         "4. [유형별 약점 분석용 메타데이터]: 각 문항에 `unitCode`(`K` 역학 / `T` 열 / `E` 전기 / `C` 회로 / `M` 자기 / `W` 파동 / `S` 소리 / `O` 광학 / `P` 현대물리), `majorCat`, `problemType`(구체적 물리 세부유형명 4~20자), `difficulty`(1~3)를 자동채점·약점 분석 메타로만 분류하라. (원문 문항은 교육과정 범위와 무관하게 절대 제외하거나 수정하지 말 것!)",
         "5. 표지·학생 이름칸·채점표·정답 전용 해설 페이지만 있는 구간이면 `problems: []`로 반환하라.",
         chunkText ? ("\n## 추출된 시험지 텍스트\n" + chunkText.slice(0, 14500)) : "",
@@ -6801,6 +6813,10 @@
         '      "difficulty": 2,',
         '      "needsDiagram": false,',
         '      "figRef": "' + (isVisualPages ? '' : 'FIG_1 또는 빈문자열') + '",',
+        '      "figRefs": [],',
+        '      "figPos": "below_stem" | "inline" | "top" | "right" | "after_bogi" | "bottom",',
+        '      "figAlign": "center" | "left" | "right",',
+        '      "figWidthPct": 85,',
         '      "pageIdx": 0,',
         '      "diagramBox": ' + (isVisualPages ? 'null' : 'null') + ',',
         '      "title": "짧은 문항 제목",',
@@ -6827,10 +6843,10 @@
       "1. [원문 충실 복원 & 객관식(①~⑤) → 단답형 필수 전환]: 시험지에 있는 모든 문항을 원본 번호·수치·조건·배점 그대로 빠짐없이 복원하라. " + (isRawImport ? "**단, 난이도 임의 조절·교육과정 필터링·고양이 캐릭터 추가는 절대 하지 말고 원문을 최대한 살려라.** " : "") + "\n   - **원래 `[보기] ㄱ. ㄴ. ㄷ.` 형태인 단답형 문항**(예: `①~⑤` 선지 없이 `[보기]`만 있고 `있는 대로 고른 것은?`을 묻는 문항)은 **원본 `[보기]` 내용을 한 글자도 바꾸지 말고 그대로 보존**해 `stem` 안에 `\\n[보기]\\nㄱ. ...\\nㄴ. ...\\nㄷ. ...` 형식으로 넣고 `question`만 `'이에 대한 설명으로 옳은 것만을 [보기]에서 있는 대로 고르시오.'`, `answerBoxLabel='정답 :'`로 정리하라.\n   - **객관식 5지선다(`① ② ③ ④ ⑤`) 문항은 절대 `①~⑤` 그대로 두지 말고 단답형(`kind='short'`, `answerBoxLabel='정답 :'`)으로 전환하라!**\n     · 계산·수치 고르기 객관식 → `①~⑤` 보기를 완전히 지우고 값을 직접 구하는 단답형 (`question`: `'~의 크기를 구하시오.'`).\n     · 개념·상태·성질 판별 객관식(예: `'이 물체의 운동 상태로 적절하지 않은 것은? ① ... ⑤ ...'`) → **원본 ①~⑤의 5개 진술을 그대로 살려** `stem`에 `\\n[보기]\\nㄱ. ...\\nㄴ. ...\\nㄷ. ...\\nㄹ. ...\\nㅁ. ...`로 옮기고, `question`을 `'이 물체의 운동 상태로 가능한 것만을 [보기]에서 있는 대로 고르시오.'` (또는 `'적절하지 않은 것을 [보기]에서 고르시오.'`)의 깔끔한 **단답형**(`answerBoxLabel='정답 :'`)으로 전환하라!\n   - (원본 시험지에 이미 `(  )` 기입란이 있는 순수 O/X 문항은 `kind='ox'`로 그대로 유지.)",
       "2. [정확한 물리 검산 & 해설 생성]: 원본에 정답/해설이 없더라도 물리 법칙으로 끝까지 독립 검산하여 `answerSummary`(단위 포함)와 명쾌한 `solution`을 채워라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
       "3. [정답 단위 힌트 전면 비노출 필수]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 -1점'이 일괄 인쇄되므로, 학생이 단위를 보고 추측하지 못하도록 질문(`question`, `subQuestions[].text`, `stem` 질문부)에 `(단위 포함)`, `(N)`, `(m/s)`, `(N·m)`, `(J)`, `(초)`, `'몇 N인가'`, `'N 단위로 구하시오'` 등 **구할 답의 단위 힌트를 절대 쓰지 마라!** (단, 문제 조건으로 주어지는 수치 `2 kg`, `10 m/s`는 그대로 표기.) `answerBoxLabel`도 단위 없는 `\"정답 :\"`만 작성하라.",
-      "4. [원본 그림 정확 매핑 · 크롭 좌표 & 화살촉 필수 SVG]:",
+      "4. [원본 그림 정확 매핑 · 원본 위치 · 정밀 크롭 좌표 & 화살촉 필수 SVG]:",
       (figKeys && figKeys.length)
-        ? ("   - 본문에 `[FIG_1]`~`[FIG_" + figKeys.length + "]` 태그가 있는 문항은 반드시 `\"needsDiagram\": true`와 정확한 `\"figRef\": \"FIG_N\"`을 기입하고, 첨부된 해당 원본 그림의 **힘 화살표 방향(위/아래/좌/우)·회전축·수치·라벨을 100% 동일하게** 평가원 흑백 `<svg viewBox='0 0 340 165'>`로도 재작도하라.")
-        : ("   - 시험지 이미지에 그림·그래프·장치가 있는 문항은 반드시 `\"needsDiagram\": true`, 해당 그림이 있는 첨부 페이지 순번 `\"pageIdx\"`(첫 번째 이미지=0, 두 번째 이미지=1), 그리고 원본 그림 영역의 정규화 좌표 `\"diagramBox\": [ymin, xmin, ymax, xmax]`(0~1000 정수, 글자 본문 제외하고 그림+그림라벨만 타이트하게 감싸기)를 기입하라! 동시에 그림의 힘 화살표 방향·회전축·장치를 100% 동일하게 `<svg viewBox='0 0 340 165'>`로도 작성하라."),
+        ? ("   - 본문에 `[FIG_1]`~`[FIG_" + figKeys.length + "]` 태그가 있는 문항은 반드시 `\"needsDiagram\": true`와 정확한 `\"figRef\": \"FIG_N\"`(복수 그림이면 `\"figRefs\"`) 및 원래 그림 위치 `\"figPos\"`(`\"inline\"`|`\"top\"`|`\"below_stem\"`|`\"right\"`|`\"after_bogi\"`|`\"bottom\"`)를 기입하고, 첨부된 해당 원본 그림의 **힘 화살표 방향(위/아래/좌/우)·회전축·수치·라벨을 100% 동일하게** 평가원 흑백 `<svg viewBox='0 0 340 165'>`로도 재작도하라.")
+        : ("   - 시험지 이미지에 그림·그래프·장치가 있는 문항은 반드시 `\"needsDiagram\": true`, 해당 그림이 있는 첨부 페이지 순번 `\"pageIdx\"`(첫 번째 이미지=0, 두 번째 이미지=1), 원본 그림 위치 `\"figPos\"`(`\"inline\"`|`\"top\"`|`\"below_stem\"`|`\"right\"`|`\"after_bogi\"`|`\"bottom\"`), 그리고 원본 그림 영역의 정밀 좌표 `\"diagramBox\": [ymin, xmin, ymax, xmax]`(0~1000 정수 — 그림+그림라벨만 타이트하게 감싸고 위·아래 본문 글자나 2단 중앙 세로선은 절대 포함하지 말 것!)를 기입하라! 동시에 그림의 힘 화살표 방향·회전축·장치를 100% 동일하게 `<svg viewBox='0 0 340 165'>`로도 작성하라."),
       "   - **원래 그림이 없는 순수 텍스트·개념 문항(예: 힘·돌림힘 평형 개념 OX)**은 억지로 그림을 만들지 말고 반드시 `\"needsDiagram\": false, \"figRef\": \"\", \"diagramBox\": null, \"svg\": \"\"`로 출력하라!",
       "   - **SVG 화살촉 절대 규칙**: `<marker>` / `marker-end` / `marker-start` 사용 금지! 모든 힘(`F₁, F₂, T, N, mg`)·속도·광선 화살표는 반드시 `<line>` 끝점에 채워진 검정 삼각형 `<polygon points='...' fill='#111827'/>` 화살촉을 직접 그려 방향이 100% 뚜렷하게 보이게 하라.",
       "5. [단원·난이도 분류]: 각 문항에 `unitCode`(`K` 역학 / `T` 열 / `E` 전기 / `C` 회로 / `M` 자기 / `W` 파동 / `S` 소리 / `O` 광학 / `P` 현대물리), `majorCat`, `problemType`, `difficulty`(1=1줄 간단계산·개념OX / 2=2단계 표준계산 / 3=복합 심화)를 메타데이터로만 지정하라." + (isRawImport ? " (원문 문항은 교육과정 범위와 무관하게 절대 제외하거나 바꾸지 말 것!)" : (" " + wtBuildCurrScopePromptRule_(currScope))),
@@ -7210,17 +7226,40 @@
       })();
       extractedProblems = rawAll.map(function(rp, i) {
         const qNum = i + 1;
-        // 원본 그림 확보: ① HWPX [FIG_N] 직접 매핑(+텍스트 폴백), ② PDF/이미지 diagramBox 정밀 크롭
+        // 원본 그림 확보: ① HWPX [FIG_N] 직접 매핑(+텍스트 폴백·복수 그림 맵), ② PDF/이미지 diagramBox 픽셀 잉크 정밀 크롭
         let origFigImg = "";
         let refKey = String(rp.figRef || "").replace(/[\[\]\s]/g, "").trim();
-        if (refKey && figMap[refKey]) {
+        const probFigMap = {};
+        if (Array.isArray(rp.figRefs)) {
+          rp.figRefs.forEach(function(fk) {
+            const ck = String(fk || "").replace(/[\[\]\s]/g, "").trim();
+            if (ck && figMap[ck]) {
+              probFigMap[ck] = figMap[ck];
+              if (!origFigImg) { refKey = ck; origFigImg = figMap[ck]; }
+            }
+          });
+        }
+        const stemFigTags = String(rp.stem || "").match(/FIG_\d+/g) || [];
+        stemFigTags.forEach(function(ck) {
+          if (figMap[ck]) {
+            probFigMap[ck] = figMap[ck];
+            if (!origFigImg) { refKey = ck; origFigImg = figMap[ck]; }
+          }
+        });
+        if (!origFigImg && refKey && figMap[refKey]) {
           origFigImg = figMap[refKey];
-        } else if (st.kind === "hwpx" && hwpxTextAll && rp.needsDiagram !== false) {
+          probFigMap[refKey] = figMap[refKey];
+        } else if (!origFigImg && st.kind === "hwpx" && hwpxTextAll && rp.needsDiagram !== false) {
           const qRe = new RegExp("(?:^|\\n)\\s*" + qNum + "\\.[\\s\\S]{0,650}?(?=(?:\\n\\s*" + (qNum + 1) + "\\.)|$)");
           const qm = hwpxTextAll.match(qRe);
           if (qm) {
-            const fm = qm[0].match(/FIG_\d+/);
-            if (fm && figMap[fm[0]]) { refKey = fm[0]; origFigImg = figMap[fm[0]]; }
+            const fmAll = qm[0].match(/FIG_\d+/g) || [];
+            fmAll.forEach(function(fk) {
+              if (figMap[fk]) {
+                probFigMap[fk] = figMap[fk];
+                if (!origFigImg) { refKey = fk; origFigImg = figMap[fk]; }
+              }
+            });
           }
         }
         if (!origFigImg && Array.isArray(rp.diagramBox) && rp.diagramBox.length === 4 && typeof tbiCropCanvasBox_ === "function") {
@@ -7230,6 +7269,26 @@
           const cv = targetPageNo ? pageCanvasMap[targetPageNo] : null;
           if (cv) origFigImg = tbiCropCanvasBox_(cv, rp.diagramBox) || "";
         }
+
+        // 원본 그림 위치(figPos) 정확 보존 + 좌표 기반 자동 추론
+        const validPos = { inline: 1, top: 1, below_stem: 1, right: 1, after_bogi: 1, bottom: 1 };
+        let figPos = validPos[String(rp.figPos || "").trim()] ? String(rp.figPos).trim() : "";
+        if (!figPos) {
+          if (/\[\[FIG\]\]|\[FIG_\d+\]/.test(String(rp.stem || ""))) {
+            figPos = "inline";
+          } else if (Array.isArray(rp.diagramBox) && rp.diagramBox.length === 4) {
+            const bx1 = Number(rp.diagramBox[1]), bx2 = Number(rp.diagramBox[3]);
+            if (isFinite(bx1) && isFinite(bx2) && bx2 > bx1) {
+              const colStart = bx1 >= 485 ? 500 : 0;
+              const relX1 = (bx1 - colStart) / 500;
+              const relW = (bx2 - bx1) / 500;
+              if (relX1 >= 0.45 && relW <= 0.54) figPos = "right";
+            }
+          }
+        }
+        if (!figPos) figPos = "below_stem";
+        const figAlign = (rp.figAlign === "left" || rp.figAlign === "right") ? rp.figAlign : "center";
+        const figWidthPct = (typeof rp.figWidthPct === "number" && rp.figWidthPct >= 30 && rp.figWidthPct <= 100) ? Math.round(rp.figWidthPct) : 0;
 
         // 원본 그대로 유지(keep_clean/extract_only)일 때는 고양이·단위삭제·객관식전환·SVG재작도 일절 금지!
         const wantCat = isRawImport ? false : wtShouldHaveCatForIndex_(i, rawAll.length, catDensity);
@@ -7241,6 +7300,10 @@
         norm.majorCat = rp.majorCat || "";
         norm.problemType = rp.problemType || "";
         norm.figRef = refKey;
+        norm.figPos = figPos;
+        norm.figAlign = figAlign;
+        if (figWidthPct) norm.figWidthPct = figWidthPct;
+        if (Object.keys(probFigMap).length > 1) norm.figMap = probFigMap;
         norm.origFigImg = origFigImg;
         if (isRawImport) {
           norm.svg = "";
@@ -7372,6 +7435,28 @@
         rawOriginalPages: (isRawImport && rawOriginalPages.length) ? rawOriginalPages : null,
         problems: extractedProblems
       };
+      // 업로드 파일명·제목에서 연도/분기/회차 자동 추론해 드롭다운·보관함 분류 오기입 방지!
+      if (typeof window.epNormalizePaperMeta_ === "function") {
+        const upMeta = window.epNormalizePaperMeta_({
+          kind: "wt",
+          category: isRawImport ? "upload" : "wt",
+          title: finalTitle,
+          subtitle: finalSub
+        }, wtState.sheet);
+        const ySelUp = document.getElementById("wtYearSel");
+        const qSelUp = document.getElementById("wtQuarterSel");
+        const rSelUp = document.getElementById("wtRoundSel");
+        if (ySelUp && upMeta.year && Array.from(ySelUp.options).some(function(o) { return o.value === upMeta.year; })) ySelUp.value = upMeta.year;
+        if (qSelUp && upMeta.quarter && Array.from(qSelUp.options).some(function(o) { return o.value === upMeta.quarter; })) qSelUp.value = upMeta.quarter;
+        if (rSelUp && upMeta.round) {
+          if (!Array.from(rSelUp.options).some(function(o) { return o.value === upMeta.round; })) {
+            const optR = document.createElement("option");
+            optR.value = upMeta.round; optR.textContent = upMeta.round;
+            rSelUp.appendChild(optR);
+          }
+          rSelUp.value = upMeta.round;
+        }
+      }
       wtRenderSheet_();
       wtUpdateActivePaperBar_();
       // 자동채점(WT_정답기준) 서버·로컬 즉시 동기화: 업로드 직후 바로 스캔 자동채점 가능!
@@ -9584,10 +9669,14 @@
       }
     }
     const needFig = preserveOrig ? false : wtProbNeedsDiagram_(p);
+    const alignCls = (p.figAlign === "left") ? " align-left" : ((p.figAlign === "right") ? " align-right" : "");
+    const figWStyle = (typeof p.figWidthPct === "number" && p.figWidthPct >= 30 && p.figWidthPct < 100)
+      ? (' style="max-width:' + p.figWidthPct + '%;"')
+      : "";
     const figBlock = useOrigImg
-      ? ('<div class="wt-q-fig"><img class="wt-q-orig-img" src="' + safeOrigImg + '" alt="문항 그림"></div>')
+      ? ('<div class="wt-q-fig' + alignCls + '"><img class="wt-q-orig-img"' + figWStyle + ' src="' + safeOrigImg + '" alt="문항 그림"></div>')
       : (safeSvg
-        ? ('<div class="wt-q-fig">' + safeSvg + '</div>')
+        ? ('<div class="wt-q-fig' + alignCls + '">' + safeSvg + '</div>')
         : (needFig
           ? ('<div class="wt-fig-empty-cta wt-no-print"><span>⚠️ 그림이 누락되었습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">🎨 AI로 물리 그림 그리기</button></div>')
           : ''));
@@ -9611,22 +9700,71 @@
       return { lead: m[1].trim(), bogiRows: rows };
     };
     const stemParts = splitBogiParts_(cleanStemText);
-    const stemLeadHtml = stemParts.lead ? ('<div class="wt-q-stem">' + wtRenderRichTextHtml_(stemParts.lead) + '</div>') : "";
     const bogiBoxHtml = stemParts.bogiRows.length
       ? ('<div class="wt-bogi-box"><div class="wt-bogi-head">&lt;보 기&gt;</div>' + stemParts.bogiRows.map(function(br) {
           return '<div class="wt-bogi-row"><span class="wt-bogi-lbl">' + wtEsc_(br.lbl) + '</span><span>' + wtEsc_(br.body) + '</span></div>';
         }).join("") + '</div>')
       : "";
 
+    // 원본 그림 위치(inline / top / right / below_stem / after_bogi / bottom) 100% 반영!
+    const hasInlineAnchor = /\[\[FIG\]\]|\[FIG_\d+\]/.test(stemParts.lead || "");
+    const figPos = String(p.figPos || (hasInlineAnchor ? "inline" : "below_stem"));
+    let stemLeadHtml = "";
+    let figConsumedInline = false;
+    if (stemParts.lead) {
+      if (hasInlineAnchor && (figBlock || (p.figMap && typeof p.figMap === "object"))) {
+        const parts = String(stemParts.lead).split(/(\[\[FIG\]\]|\[FIG_\d+\])/);
+        const renderedSegs = parts.map(function(seg) {
+          if (!seg) return "";
+          if (seg === "[[FIG]]") {
+            if (figBlock) { figConsumedInline = true; return '<div class="wt-q-inline-fig">' + figBlock + '</div>'; }
+            return "";
+          }
+          const fm = seg.match(/^\[(FIG_\d+)\]$/);
+          if (fm) {
+            const mappedUrl = (p.figMap && p.figMap[fm[1]]) ? p.figMap[fm[1]] : "";
+            const safeMapped = mappedUrl ? ((typeof tbSanitizeImgSrc_ === "function") ? tbSanitizeImgSrc_(mappedUrl) : (/^data:image\/|^https?:\/\//i.test(mappedUrl) ? mappedUrl : "")) : "";
+            if (safeMapped) {
+              figConsumedInline = true;
+              return '<div class="wt-q-inline-fig"><img class="wt-q-orig-img" src="' + safeMapped + '" alt="문항 그림"></div>';
+            }
+            if (figBlock && !figConsumedInline) {
+              figConsumedInline = true;
+              return '<div class="wt-q-inline-fig">' + figBlock + '</div>';
+            }
+            return "";
+          }
+          const trimmed = seg.trim();
+          return trimmed ? ('<div class="wt-q-stem">' + wtRenderRichTextHtml_(trimmed) + '</div>') : "";
+        }).join("");
+        stemLeadHtml = renderedSegs;
+      } else {
+        const cleanedLead = String(stemParts.lead).replace(/\[\[FIG\]\]|\[FIG_\d+\]/g, "").trim();
+        stemLeadHtml = cleanedLead ? ('<div class="wt-q-stem">' + wtRenderRichTextHtml_(cleanedLead) + '</div>') : "";
+      }
+    }
+
+    let contentFlowHtml = "";
+    if (figConsumedInline || !figBlock) {
+      contentFlowHtml = stemLeadHtml + bogiBoxHtml + body;
+    } else if (figPos === "top") {
+      contentFlowHtml = figBlock + stemLeadHtml + bogiBoxHtml + body;
+    } else if (figPos === "right") {
+      contentFlowHtml = '<div class="wt-q-stem-side">' + stemLeadHtml + figBlock + '</div>' + bogiBoxHtml + body;
+    } else if (figPos === "after_bogi") {
+      contentFlowHtml = stemLeadHtml + bogiBoxHtml + figBlock + body;
+    } else if (figPos === "bottom") {
+      contentFlowHtml = stemLeadHtml + bogiBoxHtml + body + figBlock;
+    } else {
+      contentFlowHtml = stemLeadHtml + figBlock + bogiBoxHtml + body;
+    }
+
     return '<article class="' + clsList.join(" ") + '">' +
       '<div class="wt-q-hdr">' +
         '<span class="wt-q-num">' + p.no + '.</span>' +
         '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
       '</div>' +
-      stemLeadHtml +
-      figBlock +
-      bogiBoxHtml +
-      body +
+      contentFlowHtml +
     '</article>';
   }
 
@@ -10666,14 +10804,28 @@
       parts.push(hpProbHdr(p.no + ".", p.ptsBadge || ("[" + p.pts + "점]")));
       const cleanHwpxStem = preserveOrigHwpx ? String(p.stem || "") : wtStripInlineUnitNotice_(p.stem || "", false);
       const bmHwpx = cleanHwpxStem.match(/([\s\S]*?)(?:^|\n)\s*\[\s*보\s*기\s*\]\s*\n([\s\S]+)$/);
-      if (bmHwpx) {
-        parts.push(hpP(bmHwpx[1].trim(), 0, 0));
-      } else {
-        cleanHwpxStem.split(/\r?\n/).forEach(function(ln) { if (ln.trim()) parts.push(hpP(ln.trim(), 0, 0)); });
-      }
-      if (figAssets[p.no]) {
-        parts.push(hpPicP("BIN_FIG_" + p.no, figAssets[p.no].w, figAssets[p.no].h, Math.round(78 * MM), 1));
-      }
+      const figPosHwpx = String(p.figPos || "below_stem");
+      let hwpxFigEmitted = false;
+      const emitHwpxFigNow_ = function() {
+        if (!hwpxFigEmitted && figAssets[p.no]) {
+          hwpxFigEmitted = true;
+          parts.push(hpPicP("BIN_FIG_" + p.no, figAssets[p.no].w, figAssets[p.no].h, Math.round(78 * MM), 1));
+        }
+      };
+      if (figPosHwpx === "top") emitHwpxFigNow_();
+      const leadRawHwpx = bmHwpx ? bmHwpx[1].trim() : cleanHwpxStem;
+      leadRawHwpx.split(/\r?\n/).forEach(function(ln) {
+        const tr = ln.trim();
+        if (!tr) return;
+        if (/\[\[FIG\]\]|\[FIG_\d+\]/.test(tr)) {
+          const textOnly = tr.replace(/\[\[FIG\]\]|\[FIG_\d+\]/g, "").trim();
+          if (textOnly) parts.push(hpP(textOnly, 0, 0));
+          emitHwpxFigNow_();
+        } else {
+          parts.push(hpP(tr, 0, 0));
+        }
+      });
+      if (figPosHwpx !== "after_bogi" && figPosHwpx !== "bottom") emitHwpxFigNow_();
       if (bmHwpx) {
         const bLines = bmHwpx[2].split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
         const bw = Math.round(86 * MM);
@@ -10687,6 +10839,7 @@
           '<hp:tr><hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="2"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">' + bParas + '</hp:subList><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="' + bw + '" height="' + bh + '"/><hp:cellMargin left="160" right="160" top="80" bottom="80"/></hp:tc></hp:tr>' +
           '</hp:tbl></hp:run></hp:p>');
       }
+      if (figPosHwpx === "after_bogi") emitHwpxFigNow_();
       if (p.kind === "ox") {
         parts.push(hpP(p.instruction || "이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.", 1, 0));
         (p.subItems || []).forEach(function(si, siIdx) {
@@ -10722,6 +10875,7 @@
           parts.push(hpAnsBox(wtSanitizeAnswerBoxLabel_(p.answerBoxLabel), sMm, 10.5));
         }
       }
+      emitHwpxFigNow_();
       parts.push(hpP("", 0, 0));
     };
 
@@ -10915,7 +11069,16 @@
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#fffbeb;color:#b45309;border-color:#fcd34d;" onclick="wtAutoTwinOneProblem_(' + idx + ')" title="같은 원리·난이도로 숫자와 상황만 바꾼 쌍둥이 문항으로 즉시 교체">👯 쌍둥이</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#ecfdf5;color:#166534;border-color:#86efac;" onclick="wtAutoDowngradeOneProblem_(' + idx + ')" title="이 문항의 핵심 개념만 남기고 초급·입문 난이도(공식 1개·1단계 정수)로 쉽게 재구성">🌱 더 쉽게</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="wtAutoOpenRemixModal_([' + idx + '])" title="이 문항만 자유 지시·형식전환·심화 등으로 맞춤 변형">✨ 맞춤 변형</button>' +
-              (p.origFigImg ? ('<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:' + (p.figDisplayMode === "orig" ? '#dbeafe;color:#1d4ed8;border-color:#93c5fd;' : '#f8fafc;color:#475569;') + '" onclick="wtAutoToggleFigMode_(' + idx + ')" title="업로드한 원본 그림과 AI 벡터 그림 사이를 즉시 전환합니다">' + (p.figDisplayMode === "orig" ? '🖼️ 원본그림 사용중' : '🖼️ 원본그림으로') + '</button>') : '') +
+              (p.origFigImg ? ('<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:' + (p.figDisplayMode === "orig" ? '#dbeafe;color:#1d4ed8;border-color:#93c5fd;' : '#f8fafc;color:#475569;') + '" onclick="wtAutoToggleFigMode_(' + idx + ')" title="업로드한 원본 그림과 AI 벡터 그림 사이를 즉시 전환합니다">' + (p.figDisplayMode === "orig" ? '원본그림 사용중' : '원본그림으로') + '</button>') : '') +
+              ((p.origFigImg || p.svg) ? (
+                '<select style="height:22px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:6px;padding:0 5px;background:#ffffff;color:#334155;font-weight:700;font-family:inherit;" onchange="wtAutoEditProb_(' + idx + ', \'figPos\', this.value)" title="문항 그림 위치 지정">' +
+                  '<option value="below_stem"' + ((!p.figPos || p.figPos === "below_stem" || p.figPos === "inline") ? ' selected' : '') + '>그림: 본문 아래</option>' +
+                  '<option value="right"' + (p.figPos === "right" ? ' selected' : '') + '>그림: 본문 오른쪽</option>' +
+                  '<option value="top"' + (p.figPos === "top" ? ' selected' : '') + '>그림: 본문 위(상단)</option>' +
+                  '<option value="after_bogi"' + (p.figPos === "after_bogi" ? ' selected' : '') + '>그림: 보기 아래</option>' +
+                  '<option value="bottom"' + (p.figPos === "bottom" ? ' selected' : '') + '>그림: 질문 아래</option>' +
+                '</select>'
+              ) : '') +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoOpenCatPicker_(' + idx + ', this)">고양이 변경</button>' +
               '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;" onclick="wtAutoRedrawOneSvg_(' + idx + ')">그림 다시 그리기</button>' +
             '</span>' +
@@ -11064,20 +11227,40 @@
     const okCnt = (sheet.problems || []).filter(function(p) { return p && !p._failed; }).length;
     const totalPts = Number(sheet.totalPoints || sheet.testPoints || 100);
     const snap = JSON.parse(JSON.stringify(sheet));
-    delete snap.rawOriginalPages;
     snap.title = title;
     snap.subtitle = sub;
     snap.spaceMode = wtState.spaceMode || snap.spaceMode || "ultra_2per";
     snap.answerBoxMode = wtResolveAnswerBoxMode_(snap);
-    return {
-      paperId: wtState.activePaperId || "",
-      year: (ySel && ySel.value) || m.year || "2026",
-      quarter: (qSel && qSel.value) || m.quarter || "4분기",
-      round: (rSel && rSel.value) || m.round || "2주차",
-      course: (cSel && cSel.value) || m.course || title || "STEP물리",
+
+    const isRemedial = wtIsRemedialSheet_(snap);
+    const isUploadOrig = Boolean(snap.preserveOriginal || (Array.isArray(snap.rawOriginalPages) && snap.rawOriginalPages.length > 0));
+    const category = isRemedial ? "remedial" : (isUploadOrig ? "upload" : "wt");
+    const rawDraftMeta = {
+      kind: "wt",
+      category: category,
+      year: (m && m.year) || (ySel && ySel.value) || "",
+      quarter: (m && m.quarter) || (qSel && qSel.value) || "",
+      // 업로드 원본·약점 보강은 2주차 등 이전 드롭다운 잔재를 덮어쓰지 않고 파일명/제목에서 정확히 추론!
+      round: isRemedial ? "약점보강" : (isUploadOrig ? ((m && m.round) || "") : ((m && m.round) || (rSel && rSel.value) || "")),
+      course: (isRemedial || isUploadOrig) ? ((m && m.course) || "") : ((m && m.course) || (cSel && cSel.value) || ""),
       title: title,
       subtitle: sub,
-      examDate: (m && m.examDate) || new Date().toISOString().slice(0, 10),
+      examDate: (m && m.examDate) || new Date().toISOString().slice(0, 10)
+    };
+    const norm = (typeof window.epNormalizePaperMeta_ === "function")
+      ? window.epNormalizePaperMeta_(rawDraftMeta, snap)
+      : Object.assign({ year: "2026", quarter: "4분기", round: "1주차", course: "STEP물리" }, rawDraftMeta);
+
+    return {
+      paperId: (wtState.activePaperId && String(wtState.activePaperId).indexOf("PAPER_LOC_") !== 0) ? wtState.activePaperId : "",
+      category: norm.category,
+      year: norm.year,
+      quarter: norm.quarter,
+      round: norm.round,
+      course: norm.course,
+      title: norm.title,
+      subtitle: norm.subtitle,
+      examDate: norm.examDate,
       memo: (m && m.memo) || "",
       qCount: okCnt,
       totalPts: totalPts,
@@ -11090,25 +11273,27 @@
     const bar = document.getElementById("wtActivePaperBar");
     const info = document.getElementById("wtActivePaperInfo");
     if (!bar || !info) return;
+    const m = wtState.activePaperMeta || {};
     const ySel = document.getElementById("wtYearSel");
     const qSel = document.getElementById("wtQuarterSel");
     const rSel = document.getElementById("wtRoundSel");
-    const yr = (ySel && ySel.value) || "2026";
-    const qt = (qSel && qSel.value) || "4분기";
-    const rd = (rSel && rSel.value) || "";
+    const yr = m.year || (ySel && ySel.value) || "2026";
+    const qt = m.quarter || (qSel && qSel.value) || "4분기";
+    const rd = m.round || (rSel && rSel.value) || "";
     const title = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 WT";
-    if (wtState.activePaperId) {
+    const isSyncedReal = Boolean(wtState.activePaperId && String(wtState.activePaperId).indexOf("PAPER_LOC_") !== 0 && !m._unsynced);
+    if (isSyncedReal) {
       bar.classList.add("saved");
       info.innerHTML =
         '<span class="ep-b quarter">' + wtEsc_(yr + " · " + qt) + '</span>' +
         (rd ? ('<span class="ep-b round">' + wtEsc_(rd) + '</span>') : '') +
-        '<span>✅ 보관함 연결됨: <strong>' + wtEsc_(title) + '</strong></span>';
+        '<span>보관함 저장됨: <strong>' + wtEsc_(title) + '</strong></span>';
     } else {
       bar.classList.remove("saved");
       info.innerHTML =
         '<span class="ep-b quarter">' + wtEsc_(yr + " · " + qt) + '</span>' +
         (rd ? ('<span class="ep-b round">' + wtEsc_(rd) + '</span>') : '') +
-        '<span>🐱 미저장 WT 초안 ([💾 보관함에 저장]으로 영구 보관 가능)</span>';
+        '<span>미저장 초안 ([보관함에 저장]으로 영구 보관 가능)</span>';
     }
   }
 
@@ -12554,8 +12739,11 @@
   .ep-b.quarter { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
   .ep-b.round { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
   .ep-b.wt { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .ep-b.upload { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .ep-b.remedial { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
   .ep-b.bank { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
   .ep-b.course { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .ep-b.unsynced { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
 
   .ep-card-title { font-size: 14.2px; font-weight: 900; color: #0f172a; line-height: 1.38; word-break: keep-all; }
   .ep-card-sub { font-size: 12px; color: #475569; font-weight: 700; }
@@ -12670,7 +12858,8 @@
       <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('author'); if (typeof tbOpenNewExamModal === 'function') tbOpenNewExamModal();">📝 새 탐구형 시험지</button>
       <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border-color:#d97706;" onclick="switchBankStudioTab('wtupload')">📤 PDF·HWPX 올려서 변형</button>
       <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('wtauto')">🐱 새 AI 변형 WT</button>
-      <button type="button" class="tb-btn tb-btn-primary" onclick="epLoadPapers_(true)">🔄 보관함 새로고침</button>
+      <button type="button" class="tb-btn tb-btn-soft" onclick="epNormalizeAllPapersOnServer_()" title="기존 시험지들의 연도·분기·회차·과정·유형 분류를 한 번에 자동 정리합니다">분류 자동 정리</button>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="epLoadPapers_(true)">보관함 새로고침</button>
     </div>
   </div>
 
@@ -12683,9 +12872,11 @@
     <select id="epCourseFilter" class="tb-select" onchange="epRenderArchive_()"></select>
     <select id="epRoundFilter" class="tb-select" onchange="epRenderArchive_()"></select>
     <select id="epKindFilter" class="tb-select" onchange="epRenderArchive_()">
-      <option value="ALL">전체 양식 (탐구+WT)</option>
-      <option value="wt">🐱 AI 변형 WT (고양이)</option>
-      <option value="bank">📝 탐구형 테스트 (1번 탭)</option>
+      <option value="ALL">전체 유형</option>
+      <option value="wt">주간테스트 WT</option>
+      <option value="upload">원본 업로드 (PDF·HWPX)</option>
+      <option value="remedial">학생 약점 보강</option>
+      <option value="bank">탐구형 테스트 (1번 탭)</option>
     </select>
     <select id="epSortSel" class="tb-select" onchange="epRenderArchive_()">
       <option value="quarter_round">분기 · 회차순 (권장)</option>
@@ -12775,12 +12966,21 @@
           </datalist>
         </div>
       </div>
-      <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:8px;">
+      <div style="display:grid; grid-template-columns:1.1fr 1fr 1fr; gap:8px;">
+        <div class="tb-field">
+          <label for="epSaveCategorySel">시험지 분류</label>
+          <select id="epSaveCategorySel" class="tb-select">
+            <option value="wt">주간테스트 WT</option>
+            <option value="upload">원본 업로드 (PDF·HWPX)</option>
+            <option value="remedial">학생 약점 보강</option>
+            <option value="bank">탐구형 테스트</option>
+          </select>
+        </div>
         <div class="tb-field">
           <label for="epSaveCourseInp">과정 / 과목</label>
           <input type="text" id="epSaveCourseInp" list="epCourseSuggestList" class="tb-input" placeholder="예: STEP물리, 창의물리(전자기/파동)">
           <datalist id="epCourseSuggestList">
-            <option value="STEP물리 초급"><option value="STEP물리"><option value="고등물리학Ⅰ"><option value="고등물리학Ⅱ"><option value="창의물리(전자기/파동)"><option value="창의물리(역학)"><option value="물리FT">
+            <option value="STEP물리 초급"><option value="STEP물리"><option value="고등물리학Ⅰ"><option value="고등물리학Ⅱ"><option value="물리학(상)"><option value="물리학(하)"><option value="창의물리(전자기/파동)"><option value="창의물리(역학)"><option value="물리FT">
           </datalist>
         </div>
         <div class="tb-field">
@@ -12812,6 +13012,9 @@
 <script>
 (function() {
   const EP_CACHE_KEY_ = "CMS_SCI_EXAM_PAPERS_CACHE_V1";
+  const EP_IDB_NAME_ = "CMS_SCI_EXAM_PAPERS_IDB_V1";
+  const EP_IDB_STORE_ = "papers";
+  let epIdbPromise_ = null;
   const epState = {
     inited: false,
     papers: [],
@@ -12820,6 +13023,190 @@
     editingId: "",
     pendingSave: null // { kind, draft }
   };
+
+  function epIdbOpen_() {
+    if (epIdbPromise_) return epIdbPromise_;
+    if (typeof indexedDB === "undefined") return Promise.resolve(null);
+    epIdbPromise_ = new Promise(function(resolve) {
+      try {
+        const req = indexedDB.open(EP_IDB_NAME_, 1);
+        req.onupgradeneeded = function(ev) {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains(EP_IDB_STORE_)) {
+            db.createObjectStore(EP_IDB_STORE_, { keyPath: "paperId" });
+          }
+        };
+        req.onsuccess = function() { resolve(req.result); };
+        req.onerror = function() { epIdbPromise_ = null; resolve(null); };
+      } catch (_) { epIdbPromise_ = null; resolve(null); }
+    });
+    return epIdbPromise_;
+  }
+
+  function epIdbPut_(paperId, meta, payload, unsynced) {
+    if (!paperId) return Promise.resolve(false);
+    return epIdbOpen_().then(function(db) {
+      if (!db) return false;
+      return new Promise(function(resolve) {
+        try {
+          const tx = db.transaction(EP_IDB_STORE_, "readwrite");
+          tx.objectStore(EP_IDB_STORE_).put({
+            paperId: paperId,
+            meta: Object.assign({}, meta, { paperId: paperId, _unsynced: Boolean(unsynced) }),
+            payload: payload || null,
+            unsynced: Boolean(unsynced),
+            savedAt: Date.now()
+          });
+          tx.oncomplete = function() { resolve(true); };
+          tx.onerror = function() { resolve(false); };
+        } catch (_) { resolve(false); }
+      });
+    });
+  }
+
+  function epIdbGet_(paperId) {
+    if (!paperId) return Promise.resolve(null);
+    return epIdbOpen_().then(function(db) {
+      if (!db) return null;
+      return new Promise(function(resolve) {
+        try {
+          const tx = db.transaction(EP_IDB_STORE_, "readonly");
+          const req = tx.objectStore(EP_IDB_STORE_).get(paperId);
+          req.onsuccess = function() { resolve(req.result || null); };
+          req.onerror = function() { resolve(null); };
+        } catch (_) { resolve(null); }
+      });
+    });
+  }
+
+  function epIdbDelete_(paperId) {
+    if (!paperId) return Promise.resolve(false);
+    return epIdbOpen_().then(function(db) {
+      if (!db) return false;
+      return new Promise(function(resolve) {
+        try {
+          const tx = db.transaction(EP_IDB_STORE_, "readwrite");
+          tx.objectStore(EP_IDB_STORE_).delete(paperId);
+          tx.oncomplete = function() { resolve(true); };
+          tx.onerror = function() { resolve(false); };
+        } catch (_) { resolve(false); }
+      });
+    });
+  }
+
+  function epIdbGetAll_() {
+    return epIdbOpen_().then(function(db) {
+      if (!db) return [];
+      return new Promise(function(resolve) {
+        try {
+          const tx = db.transaction(EP_IDB_STORE_, "readonly");
+          const req = tx.objectStore(EP_IDB_STORE_).getAll();
+          req.onsuccess = function() { resolve(Array.isArray(req.result) ? req.result : []); };
+          req.onerror = function() { resolve([]); };
+        } catch (_) { resolve([]); }
+      });
+    });
+  }
+
+  function epNormalizePaperMeta_(raw, payloadObj) {
+    const r = raw || {};
+    const pl = (payloadObj && typeof payloadObj === "object") ? payloadObj : {};
+    const kind = String(r.kind === "wt" ? "wt" : "bank");
+    const today = new Date().toISOString().slice(0, 10);
+    const title = String(r.title || pl.title || pl.examTitle || (kind === "wt" ? "STEP물리 WT" : "CMS 물리 평가")).trim().slice(0, 100);
+    const subtitle = String(r.subtitle !== undefined ? r.subtitle : (pl.subtitle || "")).trim().slice(0, 100);
+    const sourceBase = String(pl.sourceBaseName || pl.sourceFileName || "").trim();
+    const combined = (title + " " + subtitle + " " + sourceBase).trim();
+
+    let category = String(r.category || "").trim().toLowerCase();
+    if (category !== "remedial" && category !== "upload" && category !== "wt" && category !== "bank") {
+      if (pl._weakDrillFor || /약점\s*보강|맞춤\s*보강|보강\s*WT|보강\s*프린트/.test(combined)) {
+        category = "remedial";
+      } else if (pl.preserveOriginal || (Array.isArray(pl.rawOriginalPages) && pl.rawOriginalPages.length > 0)) {
+        category = "upload";
+      } else {
+        category = (kind === "wt") ? "wt" : "bank";
+      }
+    }
+
+    const examDate = /^\d{4}-\d{2}-\d{2}$/.test(String(r.examDate || pl.examDate || "")) ? String(r.examDate || pl.examDate) : today;
+    const yrRaw = String(r.year || "").replace(/[^\d]/g, "");
+    const yrFromTxt = combined.match(/(202\d)/);
+    const year = /^20\d{2}$/.test(yrRaw) ? yrRaw : (yrFromTxt ? yrFromTxt[1] : examDate.slice(0, 4));
+
+    let quarter = "";
+    const qSrc = String(r.quarter || "") + " " + combined;
+    const qm1 = qSrc.match(/([1-4])\s*분기/);
+    const qm2 = qSrc.match(/(\d{1,2})\s*월분기/);
+    if (qm1) {
+      quarter = qm1[1] + "분기";
+    } else if (qm2) {
+      const mm = Number(qm2[1]);
+      quarter = (mm >= 12 || mm <= 2) ? "4분기" : (mm >= 9 ? "3분기" : (mm >= 6 ? "2분기" : "1분기"));
+    } else {
+      const moD = Number(examDate.slice(5, 7)) || (new Date().getMonth() + 1);
+      quarter = (moD >= 12 || moD <= 2) ? "4분기" : (moD >= 9 ? "3분기" : (moD >= 6 ? "2분기" : "1분기"));
+    }
+
+    const normRound_ = function(txt) {
+      const s = String(txt || "").trim();
+      if (!s) return "";
+      const mw = s.match(/(\d{1,2})\s*주차/);
+      if (mw) return mw[1] + "주차";
+      const mr = s.match(/(\d{1,2})\s*(?:회차|회|차)/);
+      if (mr) return mr[1] + "회";
+      if (s.indexOf("중간") >= 0) return "중간평가";
+      if (s.indexOf("기말") >= 0) return "기말평가";
+      if (s.indexOf("총괄") >= 0) return "총괄평가";
+      if (s.indexOf("보강") >= 0) return "보강";
+      return s.slice(0, 20);
+    };
+    let round = "";
+    if (category === "remedial") {
+      const rawR = String(r.round || "").trim();
+      round = (rawR && rawR.indexOf("보강") >= 0) ? rawR.slice(0, 24) : "약점보강";
+    } else {
+      const fromTxt = normRound_(combined);
+      const fromRaw = normRound_(r.round);
+      round = (category === "upload" && fromTxt) ? fromTxt : (fromRaw || fromTxt || (category === "upload" ? "원본시험지" : "1주차"));
+    }
+
+    const normCourse_ = function(cStr, fallbackTxt) {
+      const rawC = String(cStr || "").trim();
+      const probe = (rawC + " " + String(fallbackTxt || "")).trim();
+      if (/STEP\s*물리\s*초급|스텝\s*물리\s*초급/i.test(probe)) return "STEP물리 초급";
+      if (/STEP\s*물리|스텝\s*물리/i.test(rawC)) return "STEP물리";
+      if (/창의\s*물리.*(?:전자기|파동)/.test(rawC)) return "창의물리(전자기/파동)";
+      if (/창의\s*물리.*역학/.test(rawC)) return "창의물리(역학)";
+      if (/창의\s*물리/.test(rawC)) return "창의물리";
+      if (/물리학\s*\(\s*상\s*\)/.test(probe)) return "물리학(상)";
+      if (/물리학\s*\(\s*하\s*\)/.test(probe)) return "물리학(하)";
+      if (/(?:고등\s*)?물리학?\s*(?:Ⅱ|II|2)(?!\d)/i.test(rawC)) return "고등물리학Ⅱ";
+      if (/(?:고등\s*)?물리학?\s*(?:Ⅰ|I|1)(?!\d)/i.test(rawC)) return "고등물리학Ⅰ";
+      if (/물리\s*FT/i.test(rawC)) return "물리FT";
+      if (rawC && !/WT$|약점보강|맞춤\s*보강|원본/i.test(rawC) && rawC.length <= 24) return rawC;
+      if (/STEP\s*물리|스텝\s*물리/i.test(probe)) return "STEP물리";
+      if (/창의\s*물리.*(?:전자기|파동)/.test(probe)) return "창의물리(전자기/파동)";
+      if (/창의\s*물리.*역학/.test(probe)) return "창의물리(역학)";
+      if (/(?:고등\s*)?물리학?\s*(?:Ⅱ|II|2)(?!\d)/i.test(probe)) return "고등물리학Ⅱ";
+      if (/(?:고등\s*)?물리학?\s*(?:Ⅰ|I|1)(?!\d)/i.test(probe)) return "고등물리학Ⅰ";
+      if (/물리\s*FT/i.test(probe)) return "물리FT";
+      return (kind === "wt") ? "STEP물리" : "창의물리";
+    };
+    const course = normCourse_(r.course, combined).slice(0, 48);
+
+    return Object.assign({}, r, {
+      kind: kind,
+      category: category,
+      year: year,
+      quarter: quarter,
+      round: round,
+      course: course,
+      title: title,
+      subtitle: subtitle,
+      examDate: examDate
+    });
+  }
 
   function epEsc_(s) {
     return String(s === undefined || s === null ? "" : s)
@@ -12873,7 +13260,14 @@
 
   function epMergePaperList_(serverPapers) {
     if (!Array.isArray(serverPapers)) return;
-    epState.papers = serverPapers.slice();
+    const normServer = serverPapers.map(function(p) { return epNormalizePaperMeta_(p, null); });
+    const serverIds = {};
+    normServer.forEach(function(p) { if (p && p.paperId) serverIds[p.paperId] = true; });
+    // 서버에 아직 올라가지 못한 로컬 미동기화 시험지는 절대 덮어쓰지 않고 상단에 보존!
+    const unsyncedLocal = (epState.papers || []).filter(function(p) {
+      return p && p._unsynced && p.paperId && !serverIds[p.paperId];
+    });
+    epState.papers = unsyncedLocal.concat(normServer);
     epSaveLocalCache_();
     epSyncTabBadge_();
     epRenderArchive_();
@@ -12881,11 +13275,12 @@
 
   function epUpsertLocalPaperMeta_(meta, optPayload) {
     if (!meta || !meta.paperId) return;
-    const idx = epState.papers.findIndex(function(p) { return p.paperId === meta.paperId; });
-    if (idx >= 0) epState.papers[idx] = Object.assign({}, epState.papers[idx], meta);
-    else epState.papers.unshift(meta);
+    const normMeta = epNormalizePaperMeta_(meta, optPayload);
+    const idx = epState.papers.findIndex(function(p) { return p.paperId === normMeta.paperId; });
+    if (idx >= 0) epState.papers[idx] = Object.assign({}, epState.papers[idx], normMeta);
+    else epState.papers.unshift(normMeta);
     if (optPayload && typeof optPayload === "object") {
-      epState.payloadCache[meta.paperId] = optPayload;
+      epState.payloadCache[normMeta.paperId] = optPayload;
     }
     epSaveLocalCache_();
     epSyncTabBadge_();
@@ -12896,10 +13291,39 @@
     if (!epState.papers.length) {
       const cached = epLoadLocalCache_();
       if (cached.length) {
-        epState.papers = cached;
+        epState.papers = cached.map(function(p) { return epNormalizePaperMeta_(p, null); });
         epSyncTabBadge_();
       }
     }
+    // IndexedDB에 남아있는 미동기화 백업 시험지도 즉시 복원해 유실 방지!
+    epIdbGetAll_().then(function(rows) {
+      let added = 0;
+      const toRetry = [];
+      (rows || []).forEach(function(rec) {
+        if (!rec || !rec.paperId || !rec.meta) return;
+        if (rec.payload && !epState.payloadCache[rec.paperId]) {
+          epState.payloadCache[rec.paperId] = rec.payload;
+        }
+        const exists = epState.papers.some(function(p) { return p.paperId === rec.paperId; });
+        if (!exists && rec.unsynced) {
+          epState.papers.unshift(epNormalizePaperMeta_(Object.assign({}, rec.meta, { _unsynced: true }), rec.payload));
+          added++;
+        }
+        if (rec.unsynced && rec.payload) toRetry.push(rec);
+      });
+      if (added > 0) {
+        epSaveLocalCache_();
+        epSyncTabBadge_();
+        epRenderArchive_();
+      }
+      // 로그인 상태라면 미동기화 시험지 1건씩 백그라운드 자동 재전송
+      const pwNow = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
+      if (pwNow && toRetry.length) {
+        toRetry.slice(0, 3).forEach(function(rec) {
+          epCommitPaperToServer_(Object.assign({}, rec.meta, { payload: rec.payload }), true);
+        });
+      }
+    });
     epRenderArchive_();
     const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
     if (!pw || typeof google === "undefined" || !google.script || !google.script.run) return;
@@ -12908,12 +13332,37 @@
         if (res && res.success && Array.isArray(res.papers)) {
           epMergePaperList_(res.papers);
           if (forceRefresh && typeof tbShowToast_ === "function") {
-            tbShowToast_("📁 만든 시험지 보관함을 최신 상태로 동기화했습니다. (" + res.papers.length + "개)");
+            tbShowToast_("만든 시험지 보관함을 최신 상태로 동기화했습니다. (" + res.papers.length + "개)");
           }
         }
       })
       .withFailureHandler(function() {})
       .listScienceExamPapers(pw, !!forceRefresh);
+  }
+
+  function epNormalizeAllPapersOnServer_() {
+    const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
+    const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
+    epState.papers = (epState.papers || []).map(function(p) { return epNormalizePaperMeta_(p, null); });
+    epSaveLocalCache_();
+    epRenderArchive_();
+    if (!pw || typeof google === "undefined" || !google.script || !google.script.run) {
+      if (typeof tbShowToast_ === "function") tbShowToast_("현재 목록의 분기·회차·과정 분류를 정리했습니다.");
+      return;
+    }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          if (Array.isArray(res.papers)) epMergePaperList_(res.papers);
+          if (typeof tbShowToast_ === "function") tbShowToast_(res.msg || "보관함 분류를 정리했습니다.");
+        } else if (typeof tbShowToast_ === "function") {
+          tbShowToast_((res && res.msg) || "분류 정리 중 오류가 발생했습니다.");
+        }
+      })
+      .withFailureHandler(function(e) {
+        if (typeof tbShowToast_ === "function") tbShowToast_("분류 정리 오류: " + (e && e.message ? e.message : e));
+      })
+      .normalizeAllScienceExamPapers(pw, tr);
   }
 
   function epEnsureInit_() {
@@ -13003,13 +13452,14 @@
     const kw = (searchInp ? searchInp.value : "").trim().toLowerCase();
 
     const filtered = all.filter(function(p) {
+      const cat = p.category || (p.kind === "wt" ? "wt" : "bank");
       if (epState.quarterFilter !== "ALL" && p.quarter !== epState.quarterFilter) return false;
       if (wantYear !== "ALL" && p.year !== wantYear) return false;
       if (wantCourse !== "ALL" && p.course !== wantCourse) return false;
       if (wantRound !== "ALL" && p.round !== wantRound) return false;
-      if (wantKind !== "ALL" && p.kind !== wantKind) return false;
+      if (wantKind !== "ALL" && cat !== wantKind) return false;
       if (kw) {
-        const hay = [p.year, p.quarter, p.round, p.course, p.title, p.subtitle, p.memo].join(" ").toLowerCase();
+        const hay = [p.year, p.quarter, p.round, p.course, p.title, p.subtitle, p.memo, cat].join(" ").toLowerCase();
         if (hay.indexOf(kw) === -1) return false;
       }
       return true;
@@ -13071,9 +13521,17 @@
 
   function epRenderOneCardHtml_(p) {
     const isEd = (epState.editingId === p.paperId);
-    const kindBadge = (p.kind === "wt")
-      ? '<span class="ep-b wt">🐱 AI 변형 WT</span>'
-      : '<span class="ep-b bank">📝 탐구형 테스트</span>';
+    const cat = p.category || (p.kind === "wt" ? "wt" : "bank");
+    const kindBadge = (cat === "remedial")
+      ? '<span class="ep-b remedial">학생 약점 보강</span>'
+      : (cat === "upload"
+        ? '<span class="ep-b upload">원본 업로드</span>'
+        : (cat === "wt"
+          ? '<span class="ep-b wt">주간테스트 WT</span>'
+          : '<span class="ep-b bank">탐구형 테스트</span>'));
+    const unsyncedBadge = p._unsynced
+      ? '<span class="ep-b unsynced">브라우저 임시보관 · 서버 재전송 필요</span>'
+      : "";
     const roundBadge = p.round ? ('<span class="ep-b round">' + epEsc_(p.round) + '</span>') : "";
     const courseBadge = p.course ? ('<span class="ep-b course">' + epEsc_(p.course) + '</span>') : "";
     const upStr = p.updatedAt ? String(p.updatedAt).slice(0, 16) : "";
@@ -13090,7 +13548,13 @@
             '<div class="tb-field"><label>회차/주차</label><input type="text" id="epEdRound_' + epEsc_(p.paperId) + '" class="tb-input" value="' + epEsc_(p.round || "") + '" placeholder="예: 1회, 2주차"></div>' +
             '<div class="tb-field"><label>과정</label><input type="text" id="epEdCourse_' + epEsc_(p.paperId) + '" class="tb-input" value="' + epEsc_(p.course || "") + '"></div>' +
           '</div>' +
-          '<div style="display:grid; grid-template-columns:1.4fr 1fr; gap:7px;">' +
+          '<div style="display:grid; grid-template-columns:130px 1.2fr 1fr; gap:7px;">' +
+            '<div class="tb-field"><label style="font-size:10.6px;">시험지 분류</label><select id="epEdCat_' + epEsc_(p.paperId) + '" class="tb-select" style="height:31px;font-size:11.8px;">' +
+              '<option value="wt"' + (cat === "wt" ? ' selected' : '') + '>주간테스트 WT</option>' +
+              '<option value="upload"' + (cat === "upload" ? ' selected' : '') + '>원본 업로드</option>' +
+              '<option value="remedial"' + (cat === "remedial" ? ' selected' : '') + '>학생 약점 보강</option>' +
+              '<option value="bank"' + (cat === "bank" ? ' selected' : '') + '>탐구형 테스트</option>' +
+            '</select></div>' +
             '<div class="tb-field"><label style="font-size:10.6px;">시험지 제목</label><input type="text" id="epEdTitle_' + epEsc_(p.paperId) + '" class="tb-input" style="height:31px;font-size:11.8px;" value="' + epEsc_(p.title || "") + '"></div>' +
             '<div class="tb-field"><label style="font-size:10.6px;">부제목 · 단원</label><input type="text" id="epEdSub_' + epEsc_(p.paperId) + '" class="tb-input" style="height:31px;font-size:11.8px;" value="' + epEsc_(p.subtitle || "") + '"></div>' +
           '</div>' +
@@ -13100,7 +13564,7 @@
           '</div>' +
           '<div style="display:flex; justify-content:flex-end; gap:6px;">' +
             '<button type="button" class="ep-act-btn" onclick="epToggleInlineEdit_(\'\')">취소</button>' +
-            '<button type="button" class="ep-act-btn primary" onclick="epSubmitInlineEdit_(\'' + epEsc_(p.paperId) + '\')">✅ 분기·회차 수정 저장</button>' +
+            '<button type="button" class="ep-act-btn primary" onclick="epSubmitInlineEdit_(\'' + epEsc_(p.paperId) + '\')">분류·회차 수정 저장</button>' +
           '</div>' +
         '</div>';
     }
@@ -13108,7 +13572,7 @@
     return '<article class="ep-card' + (isEd ? ' editing' : '') + '">' +
       '<div class="ep-card-badges">' +
         '<span class="ep-b quarter">' + epEsc_((p.year || "2026") + " · " + (p.quarter || "미분류")) + '</span>' +
-        roundBadge + kindBadge + courseBadge +
+        roundBadge + kindBadge + courseBadge + unsyncedBadge +
       '</div>' +
       '<div class="ep-card-title">' + epEsc_(p.title || "제목 없음") + '</div>' +
       (p.subtitle ? ('<div class="ep-card-sub">' + epEsc_(p.subtitle) + '</div>') : '') +
@@ -13120,12 +13584,13 @@
         (upStr ? ('<span>수정 ' + epEsc_(upStr) + '</span>') : '') +
       '</div>' +
       '<div class="ep-card-actions">' +
-        '<button type="button" class="ep-act-btn primary" onclick="epOpenPaperInEditor_(\'' + epEsc_(p.paperId) + '\')">✏ 열어서 수정</button>' +
-        '<button type="button" class="ep-act-btn remix" onclick="epOpenPaperAndRemix_(\'' + epEsc_(p.paperId) + '\')" title="원본은 그대로 유지하고 이 시험지의 문항을 쌍둥이·초급·심화·부분 변형합니다">✨ AI 변형</button>' +
-        '<button type="button" class="ep-act-btn" onclick="epToggleInlineEdit_(\'' + epEsc_(p.paperId) + '\')">🏷️ 분기·회차 수정</button>' +
-        '<button type="button" class="ep-act-btn dark" onclick="epOpenPaperAndQrPrint_(\'' + epEsc_(p.paperId) + '\')">🖨️ QR 인쇄</button>' +
-        '<button type="button" class="ep-act-btn" onclick="epDuplicatePaper_(\'' + epEsc_(p.paperId) + '\')">📋 복제</button>' +
-        '<button type="button" class="ep-act-btn danger" onclick="epDeletePaper_(\'' + epEsc_(p.paperId) + '\')">🗑 삭제</button>' +
+        '<button type="button" class="ep-act-btn primary" onclick="epOpenPaperInEditor_(\'' + epEsc_(p.paperId) + '\')">열어서 수정</button>' +
+        (p._unsynced ? ('<button type="button" class="ep-act-btn remix" onclick="epRetrySyncOnePaper_(\'' + epEsc_(p.paperId) + '\')">서버 재전송</button>') : '') +
+        '<button type="button" class="ep-act-btn remix" onclick="epOpenPaperAndRemix_(\'' + epEsc_(p.paperId) + '\')" title="원본은 그대로 유지하고 이 시험지의 문항을 쌍둥이·초급·심화·부분 변형합니다">AI 변형</button>' +
+        '<button type="button" class="ep-act-btn" onclick="epToggleInlineEdit_(\'' + epEsc_(p.paperId) + '\')">분류·회차 수정</button>' +
+        '<button type="button" class="ep-act-btn dark" onclick="epOpenPaperAndQrPrint_(\'' + epEsc_(p.paperId) + '\')">QR 인쇄</button>' +
+        '<button type="button" class="ep-act-btn" onclick="epDuplicatePaper_(\'' + epEsc_(p.paperId) + '\')">복제</button>' +
+        '<button type="button" class="ep-act-btn danger" onclick="epDeletePaper_(\'' + epEsc_(p.paperId) + '\')">삭제</button>' +
       '</div>' +
       inlineForm +
     '</article>';
@@ -13147,6 +13612,7 @@
       quarter: (document.getElementById("epEdQuarter_" + paperId) && document.getElementById("epEdQuarter_" + paperId).value) || "4분기",
       round: (document.getElementById("epEdRound_" + paperId) && document.getElementById("epEdRound_" + paperId).value) || "",
       course: (document.getElementById("epEdCourse_" + paperId) && document.getElementById("epEdCourse_" + paperId).value) || "",
+      category: (document.getElementById("epEdCat_" + paperId) && document.getElementById("epEdCat_" + paperId).value) || "",
       title: (document.getElementById("epEdTitle_" + paperId) && document.getElementById("epEdTitle_" + paperId).value) || "",
       subtitle: (document.getElementById("epEdSub_" + paperId) && document.getElementById("epEdSub_" + paperId).value) || "",
       examDate: (document.getElementById("epEdDate_" + paperId) && document.getElementById("epEdDate_" + paperId).value) || "",
@@ -13154,7 +13620,7 @@
     };
     const idx = epState.papers.findIndex(function(x) { return x.paperId === paperId; });
     if (idx >= 0) {
-      epState.papers[idx] = Object.assign({}, epState.papers[idx], patch, { updatedAt: new Date().toISOString().slice(0, 19).replace("T", " ") });
+      epState.papers[idx] = epNormalizePaperMeta_(Object.assign({}, epState.papers[idx], patch, { updatedAt: new Date().toISOString().slice(0, 19).replace("T", " ") }), null);
     }
     epState.editingId = "";
     epSaveLocalCache_();
@@ -13181,31 +13647,64 @@
     }
   }
 
-  function epFetchPaperWithDetail_(paperId) {
+  async function epFetchPaperWithDetail_(paperId) {
     const meta = epState.papers.find(function(x) { return x.paperId === paperId; });
     if (meta && epState.payloadCache[paperId]) {
-      return Promise.resolve(Object.assign({}, meta, { payload: epState.payloadCache[paperId] }));
+      return Object.assign({}, meta, { payload: epState.payloadCache[paperId] });
+    }
+    const idbRec = await epIdbGet_(paperId);
+    if (idbRec && idbRec.payload && (meta && meta._unsynced)) {
+      epState.payloadCache[paperId] = idbRec.payload;
+      return Object.assign({}, meta || idbRec.meta, { payload: idbRec.payload });
     }
     const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
     if (!pw || typeof google === "undefined" || !google.script || !google.script.run) {
-      return Promise.reject(new Error("로그인 세션이 없거나 오프라인 상태입니다."));
+      if (idbRec && idbRec.payload) {
+        epState.payloadCache[paperId] = idbRec.payload;
+        return Object.assign({}, meta || idbRec.meta, { payload: idbRec.payload });
+      }
+      throw new Error("로그인 세션이 없거나 오프라인 상태입니다.");
     }
     return new Promise(function(resolve, reject) {
       google.script.run
         .withSuccessHandler(function(res) {
-          if (!res || !res.success || !res.paper) {
-            reject(new Error((res && res.msg) || "시험지 상세를 불러오지 못했습니다."));
+          if (res && res.success && res.paper && res.paper.payload) {
+            epState.payloadCache[paperId] = res.paper.payload;
+            epUpsertLocalPaperMeta_(res.paper, res.paper.payload);
+            epIdbPut_(paperId, res.paper, res.paper.payload, false);
+            resolve(res.paper);
             return;
           }
-          if (res.paper.payload) epState.payloadCache[paperId] = res.paper.payload;
-          epUpsertLocalPaperMeta_(res.paper, res.paper.payload);
-          resolve(res.paper);
+          if (idbRec && idbRec.payload) {
+            epState.payloadCache[paperId] = idbRec.payload;
+            resolve(Object.assign({}, (res && res.paper) || meta || idbRec.meta, { payload: idbRec.payload }));
+            return;
+          }
+          reject(new Error((res && res.msg) || "시험지 상세 본문을 불러오지 못했습니다."));
         })
         .withFailureHandler(function(e) {
+          if (idbRec && idbRec.payload) {
+            epState.payloadCache[paperId] = idbRec.payload;
+            resolve(Object.assign({}, meta || idbRec.meta, { payload: idbRec.payload }));
+            return;
+          }
           reject(new Error(e && e.message ? e.message : String(e)));
         })
         .getScienceExamPaperDetail(pw, paperId);
     });
+  }
+
+  async function epRetrySyncOnePaper_(paperId) {
+    try {
+      const full = await epFetchPaperWithDetail_(paperId);
+      if (!full || !full.payload) {
+        alert("재전송할 시험지 본문 데이터를 찾지 못했습니다.");
+        return;
+      }
+      await epCommitPaperToServer_(full, false);
+    } catch (e) {
+      alert("서버 재전송 오류: " + (e && e.message ? e.message : String(e)));
+    }
   }
 
   async function epOpenPaperInEditor_(paperId) {
@@ -13332,6 +13831,7 @@
     if (!confirm("보관함에서 [" + title + "] 시험지를 삭제할까요?\n(구글 시트 성적표의 기존 학생 점수는 삭제되지 않습니다.)")) return;
     epState.papers = epState.papers.filter(function(x) { return x.paperId !== paperId; });
     delete epState.payloadCache[paperId];
+    epIdbDelete_(paperId);
     if (epState.editingId === paperId) epState.editingId = "";
     epSaveLocalCache_();
     epRenderArchive_();
@@ -13388,29 +13888,32 @@
   function epOpenSaveModal_(kind, draftObj) {
     const d = draftObj || {};
     epState.pendingSave = { kind: kind === "wt" ? "wt" : "bank", draft: d };
-    const inferred = epInferMetaFromText_(d.title, d.subtitle, d.examDate);
+    const norm = epNormalizePaperMeta_(Object.assign({}, d, { kind: kind === "wt" ? "wt" : "bank" }), d.payload);
     const modal = document.getElementById("epSavePaperModal");
     if (!modal) return;
 
     const modeRow = document.getElementById("epSaveModeRow");
-    const hasExistingId = Boolean(d.paperId);
+    const hasExistingId = Boolean(d.paperId && String(d.paperId).indexOf("PAPER_LOC_") !== 0);
     if (modeRow) {
       modeRow.style.display = hasExistingId ? "flex" : "none";
       const ov = modeRow.querySelector('input[value="overwrite"]');
       if (ov) ov.checked = true;
     }
 
-    document.getElementById("epSaveModalTitle").textContent = (kind === "wt") ? "🐱 만든 AI 변형 WT 보관함에 저장" : "📝 만든 탐구형 시험지 보관함에 저장";
-    document.getElementById("epSaveYearInp").value = d.year || inferred.year;
-    document.getElementById("epSaveQuarterSel").value = d.quarter || inferred.quarter;
-    document.getElementById("epSaveRoundInp").value = d.round || inferred.round;
-    document.getElementById("epSaveCourseInp").value = d.course || (kind === "wt" ? "STEP물리" : "창의물리(전자기/파동)");
-    document.getElementById("epSaveDateInp").value = d.examDate || inferred.examDate;
-    document.getElementById("epSaveTitleInp").value = d.title || "";
-    document.getElementById("epSaveSubInp").value = d.subtitle || "";
+    const catSel = document.getElementById("epSaveCategorySel");
+    if (catSel) catSel.value = norm.category || (kind === "wt" ? "wt" : "bank");
+    document.getElementById("epSaveModalTitle").textContent = (kind === "wt") ? "만든 시험지 보관함에 저장" : "만든 탐구형 시험지 보관함에 저장";
+    document.getElementById("epSaveYearInp").value = norm.year;
+    document.getElementById("epSaveQuarterSel").value = norm.quarter;
+    document.getElementById("epSaveRoundInp").value = norm.round;
+    document.getElementById("epSaveCourseInp").value = norm.course;
+    document.getElementById("epSaveDateInp").value = norm.examDate;
+    document.getElementById("epSaveTitleInp").value = norm.title;
+    document.getElementById("epSaveSubInp").value = norm.subtitle;
     document.getElementById("epSaveMemoInp").value = d.memo || "";
+    const catLbl = norm.category === "remedial" ? "학생 약점 보강" : (norm.category === "upload" ? "원본 업로드" : (norm.category === "wt" ? "주간테스트 WT" : "탐구형 테스트"));
     document.getElementById("epSaveSummaryPill").textContent =
-      (kind === "wt" ? "🐱 AI 변형 WT · " : "📝 탐구형 테스트 · ") + (d.qCount || 0) + "문항 · 총 " + (d.totalPts || 100) + "점";
+      catLbl + " · " + (d.qCount || 0) + "문항 · 총 " + (d.totalPts || 100) + "점";
 
     modal.classList.add("open");
     setTimeout(function() {
@@ -13434,64 +13937,132 @@
     epState.pendingSave = null;
   }
 
-  function epCommitPaperToServer_(paperObj, isSilent) {
+  async function epShrinkRawPagesForSave_(payloadObj, quality, maxWidth) {
+    if (!payloadObj || !Array.isArray(payloadObj.rawOriginalPages) || !payloadObj.rawOriginalPages.length) return payloadObj;
+    const clone = JSON.parse(JSON.stringify(payloadObj));
+    const outPages = [];
+    for (let i = 0; i < clone.rawOriginalPages.length; i++) {
+      const pg = clone.rawOriginalPages[i];
+      if (!pg || !pg.dataUrl || String(pg.dataUrl).indexOf("data:image/") !== 0) {
+        outPages.push(pg);
+        continue;
+      }
+      try {
+        const shrunk = await new Promise(function(resolve) {
+          const img = new Image();
+          img.onload = function() {
+            const w = img.naturalWidth || 900;
+            const h = img.naturalHeight || 1270;
+            const sc = w > maxWidth ? (maxWidth / w) : 1;
+            const cv = document.createElement("canvas");
+            cv.width = Math.max(200, Math.round(w * sc));
+            cv.height = Math.max(200, Math.round(h * sc));
+            const ctx = cv.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.drawImage(img, 0, 0, cv.width, cv.height);
+            resolve(cv.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = function() { resolve(pg.dataUrl); };
+          img.src = pg.dataUrl;
+        });
+        outPages.push(Object.assign({}, pg, { dataUrl: shrunk }));
+      } catch (_) {
+        outPages.push(pg);
+      }
+    }
+    clone.rawOriginalPages = outPages;
+    return clone;
+  }
+
+  async function epCommitPaperToServer_(paperObj, isSilent) {
     const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
     const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
-    const localPaperId = paperObj.paperId || ("PAPER_LOC_" + Date.now().toString(36).toUpperCase());
-    const optimisticMeta = {
+    const normObj = epNormalizePaperMeta_(paperObj, paperObj && paperObj.payload);
+    const sendObj = Object.assign({}, paperObj, normObj);
+    const localPaperId = sendObj.paperId || ("PAPER_LOC_" + Date.now().toString(36).toUpperCase());
+    const optimisticMeta = epNormalizePaperMeta_({
       paperId: localPaperId,
-      kind: paperObj.kind,
-      year: paperObj.year,
-      quarter: paperObj.quarter,
-      round: paperObj.round,
-      course: paperObj.course,
-      title: paperObj.title,
-      subtitle: paperObj.subtitle,
-      qCount: paperObj.qCount,
-      totalPts: paperObj.totalPts,
+      kind: sendObj.kind,
+      category: sendObj.category,
+      year: sendObj.year,
+      quarter: sendObj.quarter,
+      round: sendObj.round,
+      course: sendObj.course,
+      title: sendObj.title,
+      subtitle: sendObj.subtitle,
+      qCount: sendObj.qCount,
+      totalPts: sendObj.totalPts,
       updatedAt: new Date().toISOString().slice(0, 19).replace("T", " "),
-      examDate: paperObj.examDate,
-      memo: paperObj.memo
-    };
-    epUpsertLocalPaperMeta_(optimisticMeta, paperObj.payload);
-
-    if (typeof window.epNotifyActivePaperSaved_ === "function") {
-      window.epNotifyActivePaperSaved_(optimisticMeta);
-    }
+      examDate: sendObj.examDate,
+      memo: sendObj.memo,
+      _unsynced: true
+    }, sendObj.payload);
+    epUpsertLocalPaperMeta_(optimisticMeta, sendObj.payload);
+    // IndexedDB에 원본 페이로드까지 즉시 안전 백업 (네트워크 오류·새로고침에도 절대 유실 방지)
+    await epIdbPut_(localPaperId, optimisticMeta, sendObj.payload, true);
 
     if (!pw || typeof google === "undefined" || !google.script || !google.script.run) {
-      if (!isSilent && typeof tbShowToast_ === "function") {
-        tbShowToast_("💾 브라우저 보관함에 저장했습니다. (로그인 연결 시 서버 동기화)");
+      if (typeof tbShowToast_ === "function") {
+        tbShowToast_("브라우저 보관함에 안전 보관했습니다. (로그인 연결 시 서버 자동 동기화)");
       }
-      return Promise.resolve(optimisticMeta);
+      return optimisticMeta;
     }
 
-    return new Promise(function(resolve) {
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (res && res.success && res.paper) {
-            if (localPaperId !== res.paper.paperId) {
-              epState.papers = epState.papers.filter(function(p) { return p.paperId !== localPaperId; });
-            }
-            epUpsertLocalPaperMeta_(res.paper, paperObj.payload);
-            if (typeof window.epNotifyActivePaperSaved_ === "function") {
-              window.epNotifyActivePaperSaved_(res.paper);
-            }
-            if (!isSilent && typeof tbShowToast_ === "function") {
-              tbShowToast_("💾 " + (res.msg || "보관함에 영구 저장했습니다!"));
-            }
-            resolve(res.paper);
-          } else {
-            if (!isSilent && typeof tbShowToast_ === "function") tbShowToast_("⚠️ " + ((res && res.msg) || "서버 저장 실패"));
-            resolve(optimisticMeta);
-          }
-        })
-        .withFailureHandler(function(err) {
-          if (!isSilent && typeof tbShowToast_ === "function") tbShowToast_("⚠️ 저장 오류: " + (err && err.message ? err.message : err));
-          resolve(optimisticMeta);
-        })
-        .saveScienceExamPaper(pw, paperObj, tr);
-    });
+    const callOnce_ = function(objToSend) {
+      return new Promise(function(resolve) {
+        google.script.run
+          .withSuccessHandler(function(res) { resolve({ ok: Boolean(res && res.success && res.paper), res: res }); })
+          .withFailureHandler(function(err) { resolve({ ok: false, err: err && err.message ? err.message : String(err) }); })
+          .saveScienceExamPaper(pw, objToSend, tr);
+      });
+    };
+
+    let attemptPayload = sendObj;
+    // 용량이 큰 원본 PDF 페이지는 전송 전 적정 해상도(1080px, 0.80)로 자동 최적화해 안정적 저장 보장
+    try {
+      const estLen = JSON.stringify(attemptPayload.payload || {}).length;
+      if (estLen > 1800000 && attemptPayload.payload && Array.isArray(attemptPayload.payload.rawOriginalPages)) {
+        const optPl = await epShrinkRawPagesForSave_(attemptPayload.payload, 0.78, 1080);
+        attemptPayload = Object.assign({}, attemptPayload, { payload: optPl });
+      }
+    } catch (_) {}
+
+    let lastMsg = "";
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const r = await callOnce_(attemptPayload);
+      if (r.ok) {
+        const savedPaper = epNormalizePaperMeta_(Object.assign({}, r.res.paper, { _unsynced: false }), attemptPayload.payload);
+        if (localPaperId !== savedPaper.paperId) {
+          epState.papers = epState.papers.filter(function(p) { return p.paperId !== localPaperId; });
+          delete epState.payloadCache[localPaperId];
+          epIdbDelete_(localPaperId);
+        }
+        epUpsertLocalPaperMeta_(savedPaper, attemptPayload.payload);
+        await epIdbPut_(savedPaper.paperId, savedPaper, attemptPayload.payload, false);
+        if (typeof window.epNotifyActivePaperSaved_ === "function") {
+          window.epNotifyActivePaperSaved_(savedPaper);
+        }
+        if (!isSilent && typeof tbShowToast_ === "function") {
+          tbShowToast_(r.res.msg || "보관함에 영구 저장했습니다.");
+        }
+        return savedPaper;
+      }
+      lastMsg = (r.res && r.res.msg) || r.err || "서버 응답 실패";
+      if (attempt === 1) {
+        if (attemptPayload.payload && Array.isArray(attemptPayload.payload.rawOriginalPages)) {
+          const smallerPl = await epShrinkRawPagesForSave_(attemptPayload.payload, 0.68, 920);
+          attemptPayload = Object.assign({}, attemptPayload, { payload: smallerPl });
+        }
+        await new Promise(function(res) { setTimeout(res, 1200); });
+      }
+    }
+
+    // 최종 실패 시에도 절대 조용히 넘기지 않고 임시보관 안내 + 재전송 경로 명확히 표시!
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("서버 저장 지연(" + lastMsg + ") — 브라우저 보관함에 안전 백업했습니다. [보관함 → 서버 재전송]을 눌러 주세요.");
+    }
+    return optimisticMeta;
   }
 
   function epConfirmSaveModal_() {
@@ -13504,6 +14075,7 @@
     const quarter = document.getElementById("epSaveQuarterSel").value || "4분기";
     const round = (document.getElementById("epSaveRoundInp").value || "").trim();
     const course = (document.getElementById("epSaveCourseInp").value || "").trim();
+    const category = (document.getElementById("epSaveCategorySel") && document.getElementById("epSaveCategorySel").value) || "";
     const examDate = document.getElementById("epSaveDateInp").value || "";
     const title = (document.getElementById("epSaveTitleInp").value || "").trim() || (kind === "wt" ? "STEP물리 WT" : "CMS 물리 평가");
     const subtitle = (document.getElementById("epSaveSubInp").value || "").trim();
@@ -13521,6 +14093,7 @@
     const paperObj = {
       paperId: isCopy ? "" : (draft.paperId || ""),
       kind: kind,
+      category: category,
       year: year,
       quarter: quarter,
       round: round,
@@ -13542,28 +14115,33 @@
   function epAutoSavePaperSilently_(kind, draftObj) {
     if (!draftObj || !draftObj.qCount) return;
     const d = draftObj;
-    const inferred = epInferMetaFromText_(d.title, d.subtitle, d.examDate);
-    const year = d.year || inferred.year;
-    const quarter = d.quarter || inferred.quarter;
-    const round = d.round || inferred.round;
+    const k = kind === "wt" ? "wt" : "bank";
+    const norm = epNormalizePaperMeta_(Object.assign({}, d, { kind: k }), d.payload);
     let targetId = d.paperId || "";
     if (!targetId) {
       const norm_ = function(x) { return String(x || "").replace(/\s+/g, "").toLowerCase(); };
       const dup = epState.papers.find(function(p) {
-        return p.kind === kind && p.year === year && p.quarter === quarter && norm_(p.round) === norm_(round) && norm_(p.title) === norm_(d.title);
+        return p.kind === k &&
+          (p.category || k) === norm.category &&
+          p.year === norm.year &&
+          p.quarter === norm.quarter &&
+          norm_(p.round) === norm_(norm.round) &&
+          norm_(p.title) === norm_(norm.title) &&
+          norm_(p.subtitle) === norm_(norm.subtitle);
       });
       if (dup) targetId = dup.paperId;
     }
     const paperObj = {
       paperId: targetId,
-      kind: kind === "wt" ? "wt" : "bank",
-      year: year,
-      quarter: quarter,
-      round: round,
-      course: d.course || (kind === "wt" ? "STEP물리" : "창의물리"),
-      title: d.title || "",
-      subtitle: d.subtitle || "",
-      examDate: d.examDate || inferred.examDate,
+      kind: k,
+      category: norm.category,
+      year: norm.year,
+      quarter: norm.quarter,
+      round: norm.round,
+      course: norm.course,
+      title: norm.title,
+      subtitle: norm.subtitle,
+      examDate: norm.examDate,
       memo: d.memo || "",
       qCount: d.qCount,
       totalPts: d.totalPts || 100,
@@ -13572,6 +14150,10 @@
     };
     epCommitPaperToServer_(paperObj, true);
   }
+
+  window.epNormalizePaperMeta_ = epNormalizePaperMeta_;
+  window.epNormalizeAllPapersOnServer_ = epNormalizeAllPapersOnServer_;
+  window.epRetrySyncOnePaper_ = epRetrySyncOnePaper_;
 
   window.epEnsureInit_ = epEnsureInit_;
   window.epLoadPapers_ = epLoadPapers_;
@@ -14777,18 +15359,28 @@
         const picRefs = [];
         const imRe = /binaryItemIDRef="([^"]+)"/g;
         let im;
+        let firstPicPos = -1;
         while ((im = imRe.exec(body)) !== null) {
+          if (firstPicPos < 0) firstPicPos = im.index;
           const tag = await getFigTag(im[1]);
           if (tag && picRefs.indexOf(tag) === -1) picRefs.push(tag);
         }
         const ts = [];
         const tRe = /<hp:t[^>]*>([\s\S]*?)<\/hp:t>/g;
         let tm;
-        while ((tm = tRe.exec(body)) !== null) ts.push(tm[1]);
+        let firstTxtPos = -1;
+        while ((tm = tRe.exec(body)) !== null) {
+          if (firstTxtPos < 0 && tm[1] && tm[1].trim()) firstTxtPos = tm.index;
+          ts.push(tm[1]);
+        }
         const txt = ts.join("").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
         if (txt || picRefs.length) {
-          const figLine = picRefs.length ? (" [" + picRefs.join(", ") + "]") : "";
-          paras.push((txt + figLine).trim());
+          const figLine = picRefs.length ? ("[" + picRefs.join(", ") + "]") : "";
+          if (figLine && txt) {
+            paras.push((firstPicPos >= 0 && firstTxtPos >= 0 && firstPicPos < firstTxtPos) ? (figLine + " " + txt) : (txt + " " + figLine));
+          } else {
+            paras.push((txt || figLine).trim());
+          }
         }
       }
     }
@@ -15665,16 +16257,172 @@
     if (y2 <= y1 || x2 <= x1) return "";
     const fracW = (x2 - x1) / 1000;
     const fracH = (y2 - y1) / 1000;
-    if (fracW < 0.05 || fracH < 0.04 || (fracW > 0.94 && fracH > 0.90)) return "";
+    if (fracW < 0.04 || fracH < 0.035 || (fracW > 0.94 && fracH > 0.90)) return "";
 
-    const pad = 12; // 1.2% 여백
-    const px = Math.max(0, Math.floor(((x1 - pad) / 1000) * canvas.width));
-    const py = Math.max(0, Math.floor(((y1 - pad) / 1000) * canvas.height));
-    const pw = Math.min(canvas.width - px, Math.ceil(((x2 - x1 + pad * 2) / 1000) * canvas.width));
-    const ph = Math.min(canvas.height - py, Math.ceil(((y2 - y1 + pad * 2) / 1000) * canvas.height));
-    if (pw < 24 || ph < 20) return "";
+    const W = canvas.width || 0;
+    const H = canvas.height || 0;
+    if (W < 40 || H < 40) return "";
 
-    const maxW = 600;
+    // 1) 초기 좌표(px) + 픽셀 잉크 기반 정밀 경계 보정 (라벨·화살표 잘림 복구 + 2단 구분선/이웃 줄 제거 + 여백 균일 트림)
+    let rx1 = Math.max(0, Math.floor((x1 / 1000) * W));
+    let ry1 = Math.max(0, Math.floor((y1 / 1000) * H));
+    let rx2 = Math.min(W, Math.ceil((x2 / 1000) * W));
+    let ry2 = Math.min(H, Math.ceil((y2 / 1000) * H));
+    if ((rx2 - rx1) < 20 || (ry2 - ry1) < 18) return "";
+
+    try {
+      const srcCtx = canvas.getContext("2d", { willReadFrequently: true }) || canvas.getContext("2d");
+      if (srcCtx && typeof srcCtx.getImageData === "function") {
+        const maxExpX = Math.max(12, Math.round(W * 0.035));
+        const maxExpY = Math.max(12, Math.round(H * 0.03));
+        const roiX = Math.max(0, rx1 - maxExpX);
+        const roiY = Math.max(0, ry1 - maxExpY);
+        const roiR = Math.min(W, rx2 + maxExpX);
+        const roiB = Math.min(H, ry2 + maxExpY);
+        const roiW = roiR - roiX;
+        const roiH = roiB - roiY;
+        const imgData = srcCtx.getImageData(roiX, roiY, roiW, roiH).data;
+
+        const isDark = function(lx, ly) {
+          const idx = (ly * roiW + lx) * 4;
+          const lum = imgData[idx] * 0.299 + imgData[idx + 1] * 0.587 + imgData[idx + 2] * 0.114;
+          return lum < 228;
+        };
+        const rowDarkCount = function(ly, xStart, xEnd) {
+          let cnt = 0;
+          for (let lx = xStart; lx < xEnd; lx++) { if (isDark(lx, ly)) cnt++; }
+          return cnt;
+        };
+        const colDarkCount = function(lx, yStart, yEnd) {
+          let cnt = 0;
+          for (let ly = yStart; ly < yEnd; ly++) { if (isDark(lx, ly)) cnt++; }
+          return cnt;
+        };
+
+        let bx1 = rx1 - roiX;
+        let by1 = ry1 - roiY;
+        let bx2 = rx2 - roiX;
+        let by2 = ry2 - roiY;
+
+        // 진짜 2단 페이지 세로 구분선 판별: 그림 위·아래 여백까지 포함해 ROI 전체 높이의 88% 이상을 관통하는 연속 수직선만 차단
+        const isPageDividerCol = function(lx) {
+          return (colDarkCount(lx, 0, roiH) / Math.max(1, roiH)) >= 0.88;
+        };
+
+        // 2-1) 경계에 잉크가 잘려 걸려 있으면 흰 공백(4px 연속)이 나올 때까지 부드럽게 바깥 확장 (2단 중앙 구분선은 넘지 않음)
+        const expandSide = function(side) {
+          let whiteRun = 0;
+          if (side === "top") {
+            if (rowDarkCount(by1, bx1, bx2) === 0) return;
+            for (let y = by1 - 1; y >= 0; y--) {
+              const d = rowDarkCount(y, bx1, bx2);
+              if (d <= 1) { whiteRun++; if (whiteRun >= 4) break; }
+              else { whiteRun = 0; by1 = y; }
+            }
+          } else if (side === "bottom") {
+            if (rowDarkCount(Math.max(0, by2 - 1), bx1, bx2) === 0) return;
+            for (let y = by2; y < roiH; y++) {
+              const d = rowDarkCount(y, bx1, bx2);
+              if (d <= 1) { whiteRun++; if (whiteRun >= 4) break; }
+              else { whiteRun = 0; by2 = y + 1; }
+            }
+          } else if (side === "left") {
+            if (colDarkCount(bx1, by1, by2) === 0) return;
+            for (let x = bx1 - 1; x >= 0; x--) {
+              if (isPageDividerCol(x)) break; // 2단 세로 구분선 차단
+              const d = colDarkCount(x, by1, by2);
+              if (d <= 1) { whiteRun++; if (whiteRun >= 4) break; }
+              else { whiteRun = 0; bx1 = x; }
+            }
+          } else if (side === "right") {
+            if (colDarkCount(Math.max(0, bx2 - 1), by1, by2) === 0) return;
+            for (let x = bx2; x < roiW; x++) {
+              if (isPageDividerCol(x)) break; // 2단 세로 구분선 차단
+              const d = colDarkCount(x, by1, by2);
+              if (d <= 1) { whiteRun++; if (whiteRun >= 4) break; }
+              else { whiteRun = 0; bx2 = x + 1; }
+            }
+          }
+        };
+        expandSide("top");
+        expandSide("bottom");
+        expandSide("left");
+        expandSide("right");
+
+        // 2-2) 외곽 10px 안에 끼어든 2단 세로 구분선 제거
+        for (let k = 0; k < 10 && bx1 < bx2 - 20; k++) {
+          if (isPageDividerCol(bx1)) bx1++;
+          else break;
+        }
+        for (let k = 0; k < 10 && bx2 > bx1 + 20; k++) {
+          if (isPageDividerCol(bx2 - 1)) bx2--;
+          else break;
+        }
+
+        // 2-3) 외곽 잉여 여백 정밀 트림 후 상하단에 10px 이상 공백으로 분리된 얇은 본문 글자 조각(<=22px) 제거
+        const findTightBounds = function(xA, yA, xB, yB) {
+          let tx1 = xB, ty1 = yB, tx2 = xA, ty2 = yA;
+          for (let ly = yA; ly < yB; ly++) {
+            for (let lx = xA; lx < xB; lx++) {
+              if (isDark(lx, ly)) {
+                if (lx < tx1) tx1 = lx;
+                if (lx > tx2) tx2 = lx;
+                if (ly < ty1) ty1 = ly;
+                if (ly > ty2) ty2 = ly;
+              }
+            }
+          }
+          return (tx2 > tx1 && ty2 > ty1) ? { x1: tx1, y1: ty1, x2: tx2 + 1, y2: ty2 + 1 } : null;
+        };
+        let tight = findTightBounds(bx1, by1, bx2, by2);
+        if (tight) {
+          // 상단/하단에 얇은 분리 텍스트 띠(높이 <= 22px, 내부 공백 >= 12px)가 붙어 있으면 본 그림만 남김
+          const bands = [];
+          let inBand = false, bStart = 0;
+          for (let ly = tight.y1; ly < tight.y2; ly++) {
+            const hasInk = rowDarkCount(ly, tight.x1, tight.x2) > 1;
+            if (hasInk && !inBand) { inBand = true; bStart = ly; }
+            else if (!hasInk && inBand) { inBand = false; bands.push({ y1: bStart, y2: ly, h: ly - bStart }); }
+          }
+          if (inBand) bands.push({ y1: bStart, y2: tight.y2, h: tight.y2 - bStart });
+          if (bands.length >= 2) {
+            const totalBandH = tight.y2 - tight.y1;
+            const firstB = bands[0];
+            const secondB = bands[1];
+            if (firstB.h <= 22 && (secondB.y1 - firstB.y2) >= 12 && (tight.y2 - secondB.y1) >= totalBandH * 0.55) {
+              tight.y1 = secondB.y1;
+            }
+            const lastB = bands[bands.length - 1];
+            const prevB = bands[bands.length - 2];
+            if (lastB.h <= 22 && (lastB.y1 - prevB.y2) >= 12 && (prevB.y2 - tight.y1) >= totalBandH * 0.55) {
+              tight.y2 = prevB.y2;
+            }
+          }
+          const finalTight = findTightBounds(tight.x1, tight.y1, tight.x2, tight.y2) || tight;
+          const padPx = 10;
+          let padL = 0;
+          while (padL < padPx && (finalTight.x1 - padL - 1) >= 0 && !isPageDividerCol(finalTight.x1 - padL - 1)) padL++;
+          let padR = 0;
+          while (padR < padPx && (finalTight.x2 + padR) < roiW && !isPageDividerCol(finalTight.x2 + padR)) padR++;
+          rx1 = Math.max(0, roiX + finalTight.x1 - padL);
+          ry1 = Math.max(0, roiY + finalTight.y1 - padPx);
+          rx2 = Math.min(W, roiX + finalTight.x2 + padR);
+          ry2 = Math.min(H, roiY + finalTight.y2 + padPx);
+        }
+      }
+    } catch (_) {
+      const pad = 12;
+      rx1 = Math.max(0, Math.floor(((x1 - pad) / 1000) * W));
+      ry1 = Math.max(0, Math.floor(((y1 - pad) / 1000) * H));
+      rx2 = Math.min(W, Math.ceil(((x2 + pad) / 1000) * W));
+      ry2 = Math.min(H, Math.ceil(((y2 + pad) / 1000) * H));
+    }
+
+    const pw = rx2 - rx1;
+    const ph = ry2 - ry1;
+    if (pw < 20 || ph < 18) return "";
+
+    const maxW = 660;
     const sc = pw > maxW ? (maxW / pw) : 1;
     const out = document.createElement("canvas");
     out.width = Math.max(20, Math.round(pw * sc));
@@ -15682,8 +16430,8 @@
     const ctx = out.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, px, py, pw, ph, 0, 0, out.width, out.height);
-    return out.toDataURL("image/jpeg", 0.85);
+    ctx.drawImage(canvas, rx1, ry1, pw, ph, 0, 0, out.width, out.height);
+    return out.toDataURL("image/jpeg", 0.86);
   }
 
   function tbiSanitizeSvg_(svgStr) {
