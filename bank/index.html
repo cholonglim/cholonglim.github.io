@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210164042"></script>
+    <script src="/sci-edge-shim.js?v=20261210170057"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210164042">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261210170057">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -753,6 +753,13 @@
   .tb-stu-meta-tbl td.stu-name-cell {
     font-size: 13.5px; font-weight: 900; color: #09090b; min-width: 78px;
   }
+  .tb-qr-stu-badge {
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+    gap: 2px; padding: 6px 12px; border: 1.4px solid #0f172a; border-radius: 5px;
+    background: #f8fafc; min-height: 62px; box-sizing: border-box;
+  }
+  .tb-qr-stu-badge .nm { font-size: 15px; font-weight: 800; color: #09090b; line-height: 1.2; white-space: nowrap; }
+  .tb-qr-stu-badge .meta { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; }
   .tb-qr-wrap {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     border: 1.5px solid #0f172a; border-radius: 4px; padding: 3px; background: #ffffff;
@@ -1048,8 +1055,8 @@
           <div class="tb-field">
             <label for="tbLayoutModeSel">학생용 풀이칸 여백</label>
             <select id="tbLayoutModeSel" class="tb-select" onchange="tbRenderPreview()">
-              <option value="spacious">자동 맞춤 · 난이도별 넉넉히 (권장)</option>
-              <option value="extra">서술 공간 아주 넉넉히 (+35% · 고난도 대폭 확장)</option>
+              <option value="extra" selected>풀이 여백 최대 · 아주 넉넉히 (권장)</option>
+              <option value="spacious">자동 맞춤 · 난이도별 넉넉히</option>
               <option value="compact">컴팩트 (풀이칸 숨김 · 용지 절약)</option>
             </select>
           </div>
@@ -2729,23 +2736,23 @@
     const ctx = String((item && item.context) || "").trim();
     const subCnt = (item && Array.isArray(item.subQuestions) && item.subQuestions.length) ? item.subQuestions.length : 1;
 
-    // 개념연습(DRILL) 초간단 개념확인 문항도 넉넉한 필기 공간(90~150px) 제공
+    // 개념연습(DRILL) 초간단 개념확인 문항도 넉넉한 필기 공간 제공
     if (item && tbGetSourceGroup_(item) === "DRILL") {
       const diffD = Number(item.difficulty || 1);
-      const baseDrill = 86 + Math.min(34, Math.round(prompt.length / 16)) + Math.min(26, Math.round(sol.length / 26)) + (diffD >= 3 ? 28 : (diffD === 2 ? 14 : 0));
-      const scaledDrill = layoutMode === "extra" ? Math.round(baseDrill * 1.35) : baseDrill;
-      const minD = layoutMode === "extra" ? 110 : 90;
-      const maxD = layoutMode === "extra" ? 210 : 160;
+      const baseDrill = 115 + Math.min(40, Math.round(prompt.length / 15)) + Math.min(34, Math.round(sol.length / 24)) + (diffD >= 3 ? 36 : (diffD === 2 ? 18 : 0));
+      const scaledDrill = layoutMode === "extra" ? Math.round(baseDrill * 1.45) : baseDrill;
+      const minD = layoutMode === "extra" ? 160 : 115;
+      const maxD = layoutMode === "extra" ? 280 : 200;
       return Math.round(Math.max(minD, Math.min(maxD, scaledDrill)) / 10) * 10;
     }
 
     // 원본 PDF 크롭 이미지 단문항(isImageCard) — 난이도 Lv.1/2/3별 확실한 풀이 여백 차등
     if (item && item.isImageCard && !prompt) {
       const diffImg = Number(item.difficulty || 2);
-      const diffBonusImg = diffImg >= 3 ? 110 : (diffImg === 2 ? 55 : 0);
-      const baseImg = 200 + Math.min(85, Math.round(sol.length / 22)) + diffBonusImg;
-      const scaled = layoutMode === "extra" ? Math.round(baseImg * 1.32) : baseImg;
-      return Math.round(Math.max(190, Math.min(layoutMode === "extra" ? 500 : 410, scaled)) / 10) * 10;
+      const diffBonusImg = diffImg >= 3 ? 120 : (diffImg === 2 ? 65 : 0);
+      const baseImg = 230 + Math.min(95, Math.round(sol.length / 20)) + diffBonusImg;
+      const scaled = layoutMode === "extra" ? Math.round(baseImg * 1.38) : baseImg;
+      return Math.round(Math.max(layoutMode === "extra" ? 260 : 210, Math.min(layoutMode === "extra" ? 600 : 460, scaled)) / 10) * 10;
     }
 
     const pPlain = prompt.replace(/\$[^$]*\$/g, "XXXX");
@@ -2775,9 +2782,9 @@
     if (diffLv >= 3) px += 68;
     else if (diffLv === 2) px += 28;
 
-    if (layoutMode === "extra") px = Math.round(px * 1.32);
-    const minPx = layoutMode === "extra" ? 180 : 130;
-    const maxPx = layoutMode === "extra" ? 540 : 440;
+    if (layoutMode === "extra") px = Math.round(px * 1.42);
+    const minPx = layoutMode === "extra" ? 230 : 150;
+    const maxPx = layoutMode === "extra" ? 620 : 480;
     return Math.round(Math.max(minPx, Math.min(maxPx, px)) / 10) * 10;
   }
 
@@ -2911,7 +2918,7 @@
     const title = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 창의물리 주간탐구평가";
     const dateStr = (document.getElementById("tbExamDateInput") && document.getElementById("tbExamDateInput").value) || "";
     const timeMin = (document.getElementById("tbExamTimeInput") && document.getElementById("tbExamTimeInput").value) || "40";
-    const layoutMode = (document.getElementById("tbLayoutModeSel") && document.getElementById("tbLayoutModeSel").value) || "spacious";
+    const layoutMode = (document.getElementById("tbLayoutModeSel") && document.getElementById("tbLayoutModeSel").value) || "extra";
     const totalPts = tbSelection.reduce(function(a, b) { return a + b.pts; }, 0);
     const seenScope = {};
     const uniqueScope = [];
@@ -2995,11 +3002,26 @@
     const qrExam = optQrExamName || title;
     const qrPayload = tbBuildQrPayload_(qrExam, stuObj);
     const qrSvg = tbMakeQrSvg_(qrPayload, 2);
-    const stuNameDisp = (stuObj && stuObj.name) ? tbEsc_(stuObj.name) : "&nbsp;";
-    const stuBanDisp = (stuObj && stuObj.ban) ? tbEsc_(stuObj.ban) : "&nbsp;";
-    const stuErpDisp = (stuObj && stuObj.erp && stuObj.erp !== "BLANK") ? tbEsc_(stuObj.erp) : "&nbsp;";
+    const hasStuName = Boolean(stuObj && stuObj.name && String(stuObj.name).trim());
+    const stuNameText = hasStuName ? String(stuObj.name).trim() : "";
+    const stuBanText = (stuObj && stuObj.ban) ? String(stuObj.ban).trim() : "";
+    const stuErpText = (stuObj && stuObj.erp && stuObj.erp !== "BLANK") ? String(stuObj.erp).trim() : "";
     const stuSchoolDisp = (stuObj && stuObj.school) ? (" (" + tbEsc_(stuObj.school) + ")") : "";
     const sheetStyle = (document.getElementById("tbSheetStyleSel") && document.getElementById("tbSheetStyleSel").value) || "standard";
+    const metaSubParts = [];
+    if (stuBanText) metaSubParts.push(stuBanText);
+    if (stuErpText) metaSubParts.push(stuErpText);
+    // QR 탑재 시: 의미 없는 빈 이름칸·빈 득점칸·빈 소속반/ERP칸 제거, 학생 정보 배지 + QR만 깔끔하게 배치
+    const qrRightHeaderHtml =
+      '<div class="tb-exam-hd-right">' +
+        (hasStuName
+          ? ('<div class="tb-qr-stu-badge">' +
+               '<div class="nm">' + tbEsc_(stuNameText) + '</div>' +
+               (metaSubParts.length ? ('<div class="meta">' + tbEsc_(metaSubParts.join(" · ")) + '</div>') : '') +
+             '</div>')
+          : '') +
+        '<div class="tb-qr-wrap" title="' + tbEsc_(qrPayload) + '"><div class="tb-qr-box">' + qrSvg + '</div><div class="tb-qr-cap">QR 자동채점</div></div>' +
+      '</div>';
 
     if (sheetStyle === "cms_wt_cat") {
       const catFooterHtml =
@@ -3023,18 +3045,12 @@
               '<div class="tb-wt-cat-title">' + tbEsc_(title) + '</div>' +
               '<div class="tb-wt-cat-sub">' + tbEsc_(uniqueScope.join(" · ")) + '</div>' +
             '</div>' +
-            '<div class="tb-exam-hd-right">' +
-              '<table class="tb-stu-meta-tbl">' +
-                '<tr><th>성명</th><td class="stu-name-cell">' + stuNameDisp + '</td><th>득점</th><td>____ / ' + totalPts + '</td></tr>' +
-                '<tr><th>소속반</th><td>' + stuBanDisp + '</td><th>ERP</th><td style="font-size:10.5px;">' + stuErpDisp + '</td></tr>' +
-              '</table>' +
-              '<div class="tb-qr-wrap" title="' + tbEsc_(qrPayload) + '"><div class="tb-qr-box">' + qrSvg + '</div><div class="tb-qr-cap">QR 자동채점</div></div>' +
-            '</div>' +
+            qrRightHeaderHtml +
           '</div>' +
           '<div class="tb-exam-info">' +
             '<div>영역: ' + tbEsc_(uniqueScope.join(" · ")) + '</div>' +
             '<div>일시: ' + tbEsc_(dateStr) + ' (' + tbEsc_(timeMin) + '분)</div>' +
-            '<div>' + ((stuObj && stuObj.name) ? ('응시자: <strong>' + tbEsc_(stuObj.name) + '</strong>' + stuSchoolDisp) : '학교/학년: ______________') + '</div>' +
+            (hasStuName ? ('<div>응시자: <strong>' + tbEsc_(stuNameText) + '</strong>' + stuSchoolDisp + '</div>') : '<div>총 배점: ' + totalPts + '점</div>') +
           '</div>' +
         '</div>' +
         sheetNoticeHtml +
@@ -3051,21 +3067,12 @@
             '<div class="tb-exam-kicker">' + tbEsc_(appConfig.centerName || "임초롱Tr. 물리") + " · " + tbEsc_(tbBankData.course) + " · " + sheetKickerSuffix + "</div>" +
             '<h2 class="tb-exam-h2">' + tbEsc_(title) + "</h2>" +
           "</div>" +
-          '<div class="tb-exam-hd-right">' +
-            '<table class="tb-stu-meta-tbl">' +
-              '<tr><th>성명</th><td class="stu-name-cell">' + stuNameDisp + '</td><th>득점</th><td>____ / ' + totalPts + '</td></tr>' +
-              '<tr><th>소속반</th><td>' + stuBanDisp + '</td><th>ERP</th><td style="font-size:10.5px;">' + stuErpDisp + '</td></tr>' +
-            '</table>' +
-            '<div class="tb-qr-wrap" title="' + tbEsc_(qrPayload) + '">' +
-              '<div class="tb-qr-box">' + qrSvg + '</div>' +
-              '<div class="tb-qr-cap">QR 자동채점</div>' +
-            '</div>' +
-          '</div>' +
+          qrRightHeaderHtml +
         "</div>" +
         '<div class="tb-exam-info">' +
           '<div>영역: ' + tbEsc_(uniqueScope.join(" · ")) + "</div>" +
           '<div>일시: ' + tbEsc_(dateStr) + " (" + tbEsc_(timeMin) + "분)</div>" +
-          '<div>' + ((stuObj && stuObj.name) ? ('응시자: <strong>' + tbEsc_(stuObj.name) + '</strong>' + stuSchoolDisp) : '학교/학년: ______________') + '</div>' +
+          (hasStuName ? ('<div>응시자: <strong>' + tbEsc_(stuNameText) + '</strong>' + stuSchoolDisp + '</div>') : ('<div>총 배점: ' + totalPts + '점</div>')) +
         "</div>" +
       "</div>" +
       sheetNoticeHtml +
@@ -3642,7 +3649,7 @@
     const title = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 물리 평가";
     const dateStr = (document.getElementById("tbExamDateInput") && document.getElementById("tbExamDateInput").value) || "";
     const timeLimit = parseInt((document.getElementById("tbExamTimeInput") && document.getElementById("tbExamTimeInput").value) || "40", 10) || 40;
-    const layoutMode = (document.getElementById("tbLayoutModeSel") && document.getElementById("tbLayoutModeSel").value) || "spacious";
+    const layoutMode = (document.getElementById("tbLayoutModeSel") && document.getElementById("tbLayoutModeSel").value) || "extra";
     const sheetStyle = (document.getElementById("tbSheetStyleSel") && document.getElementById("tbSheetStyleSel").value) || "standard";
     const erpGranularity = (document.getElementById("tbErpGranularity") && document.getElementById("tbErpGranularity").value) || "sub";
     const showSource = Boolean(document.getElementById("tbShowSourceOnStudent") && document.getElementById("tbShowSourceOnStudent").checked);
@@ -4091,7 +4098,7 @@
   /* 실제 A4 시험지 페이지 (HWP 원본 CMS 로고 + 아인슈타인 고양이 채점표) */
   .wt-a4-page {
     width: 210mm; height: 297mm; background: #ffffff; color: #111827;
-    padding: 12mm 13mm 11mm 13mm; box-sizing: border-box;
+    padding: 13mm 14mm 12mm 14mm; box-sizing: border-box;
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
     display: flex; flex-direction: column; position: relative; overflow: hidden;
     font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
@@ -4172,8 +4179,18 @@
     border-bottom: 1.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 9px;
   }
   .wt-a4-header.has-qr { grid-template-columns: 100px 1fr 206px; gap: 8px; }
-  .wt-a4-header.has-qr .wt-a4-logo img { width: 86px; }
+  .wt-a4-header.is-qr-clean { grid-template-columns: 96px 1fr auto; gap: 8px; }
+  .wt-a4-header.has-qr .wt-a4-logo img,
+  .wt-a4-header.is-qr-clean .wt-a4-logo img { width: 86px; }
   .wt-a4-hdr-right-qr { display: flex; align-items: stretch; gap: 6px; }
+  .wt-a4-hdr-right-qr.is-qr-clean { align-items: center; justify-content: flex-end; gap: 8px; }
+  .wt-a4-qr-stu-badge {
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+    gap: 2px; padding: 5px 11px; border: 1.3px solid #0f172a; border-radius: 5px;
+    background: #f8fafc; min-height: 48px; box-sizing: border-box;
+  }
+  .wt-a4-qr-stu-badge .wt-a4-stu-nm { font-size: 13.8px; font-weight: 800; color: #09090b; line-height: 1.2; white-space: nowrap; }
+  .wt-a4-qr-stu-badge .wt-a4-stu-ban { font-size: 10px; font-weight: 700; color: #475569; margin-left: 0; white-space: nowrap; }
   .wt-a4-hdr-right-qr .wt-a4-score-tbl { flex: 1; font-size: 11px; }
   .wt-a4-hdr-right-qr .wt-a4-score-tbl td { padding: 3px 6px; height: 22px; }
   .wt-a4-stu-nm { font-size: 12.2px; font-weight: 900; color: #09090b; }
@@ -4194,12 +4211,13 @@
   .wt-a4-sub-qr-mini svg { width: 36px; height: 36px; display: block; }
   #wtQrBatchPrintStage { display: none; }
   .wt-a4-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative; }
-  .wt-a4-col-l { padding-right: 11px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  .wt-a4-col-r { padding-left: 11px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .wt-a4-col-l { padding-right: 14px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .wt-a4-col-r { padding-left: 14px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
   .wt-q-blk { display: flex; flex-direction: column; gap: 4.5px; break-inside: avoid; }
   .wt-q-blk.is-short { flex: 0 1 auto; min-height: 0; }
   .wt-q-blk.is-solo.is-lvl3,
-  .wt-q-blk.is-solo.is-ultra { flex: 1 1 auto; min-height: 0; }
+  .wt-q-blk.is-solo.is-ultra,
+  .wt-q-blk.is-solo.is-open { flex: 1 1 auto; min-height: 0; }
   .wt-q-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
   .wt-q-num { font-size: 14.5px; font-weight: 900; color: #0f172a; }
   .wt-q-pts { font-size: 10.6px; font-weight: 800; color: #334155; }
@@ -4229,7 +4247,7 @@
   .wt-q-fig { text-align: center; margin: 2px 0; }
   .wt-q-fig svg { max-width: 100%; height: auto; display: inline-block; }
   .wt-q-orig-img {
-    max-width: 318px; max-height: 205px; width: auto; height: auto;
+    max-width: 312px; max-height: 185px; width: auto; height: auto;
     display: block; margin: 3px auto; border-radius: 4px; background: #ffffff;
   }
   .wt-q-inst {
@@ -4273,8 +4291,9 @@
     flex: 0 1 148px; min-height: 116px; max-height: 200px;
   }
   .wt-q-blk.is-solo.is-lvl3 .wt-solve-card,
-  .wt-q-blk.is-solo.is-ultra .wt-solve-card {
-    flex: 1 1 240px; min-height: 195px; max-height: 480px;
+  .wt-q-blk.is-solo.is-ultra .wt-solve-card,
+  .wt-a4-cols.is-single-col .wt-solve-card {
+    flex: 1 1 auto; min-height: 260px; max-height: none;
   }
   .wt-a4-page.is-compact-page .wt-solve-card {
     flex: 0 0 auto; min-height: 74px; max-height: 138px;
@@ -4305,29 +4324,37 @@
   .wt-sm-solve-area {
     flex: 1; min-height: 54px; padding: 4px 8px; background: #ffffff;
   }
-  .wt-q-blk.is-sm.is-solo .wt-sm-list { flex: 0 0 auto; gap: 10px; }
-  .wt-q-blk.is-sm.is-solo .wt-sm-row { flex: 0 0 auto; }
-  .wt-q-blk.is-sm.is-solo .wt-sm-solve-card { flex: 0 0 auto; min-height: 92px; }
-  .wt-q-blk.is-sm.is-solo .wt-sm-solve-area { min-height: 58px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-list { flex: 1 1 auto; gap: 10px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-row { flex: 1 1 auto; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-solve-card { flex: 1 1 auto; min-height: 140px; }
+  .wt-q-blk.is-sm.is-solo .wt-sm-solve-area { min-height: 92px; }
   .wt-sm-ans-strip {
     border-top: 1px solid #94a3b8; background: #f8fafc;
     padding: 5px 10px; min-height: 30px; font-size: 11.2px; font-weight: 800; color: #0f172a;
     display: flex; align-items: center; white-space: pre-wrap;
   }
-  /* 깔끔한 원본 주간테스트 양식: 풀이·정답 박스 없이 자연스러운 개방 여백 */
+  /* 깔끔한 원본 주간테스트 양식: 풀이·정답 박스 없이 최대화된 개방 풀이 여백 */
   .wt-q-blk.is-open { flex: 1 1 auto; min-height: 0; }
   .wt-q-blk.is-open.is-ox { flex: 0 0 auto; }
-  .wt-q-blk.is-open.is-solo { flex: 0 1 auto; }
+  .wt-q-blk.is-open.is-solo { flex: 1 1 auto; min-height: 0; }
   .wt-open-space {
-    flex: 1 1 auto; min-height: 62px; width: 100%;
+    flex: 1 1 auto; min-height: 120px; width: 100%;
   }
-  .wt-sm-list.is-open-list { gap: 6px; margin-top: 6px; flex: 1 1 auto; }
-  .wt-sm-row.is-open-row { flex: 1 1 auto; gap: 3px; }
+  .wt-q-blk.is-ultra .wt-open-space,
+  .wt-q-blk.is-solo .wt-open-space {
+    flex: 1 1 auto; min-height: 260px;
+  }
+  .wt-sm-list.is-open-list { gap: 8px; margin-top: 6px; flex: 1 1 auto; }
+  .wt-sm-row.is-open-row { flex: 1 1 auto; gap: 4px; }
   .wt-sm-open-space {
-    flex: 1 1 auto; min-height: 52px; width: 100%;
+    flex: 1 1 auto; min-height: 92px; width: 100%;
   }
-  .wt-a4-cols.is-single-col .wt-open-space { min-height: 180px; }
-  .wt-a4-cols.is-single-col .wt-sm-open-space { min-height: 92px; }
+  .wt-q-blk.is-ultra .wt-sm-open-space,
+  .wt-q-blk.is-solo .wt-sm-open-space {
+    flex: 1 1 auto; min-height: 150px;
+  }
+  .wt-a4-cols.is-single-col .wt-open-space { min-height: 360px; }
+  .wt-a4-cols.is-single-col .wt-sm-open-space { min-height: 195px; }
 
   /* HWP 원본 아인슈타인 고양이 채점표 (BIN000A) */
   .wt-cat-score-wrap {
@@ -5177,10 +5204,10 @@
           <button type="button" class="wt-vpill" id="wtViewTeacher" onclick="wtAutoSetView_('teacher')">📘 강사용 정답·해설</button>
         </div>
         <select id="wtSpaceModeSel" onchange="wtAutoOnSpaceModeChange_(this.value)" title="문항 난이도와 길이에 맞춰 페이지당 문항 수와 여백을 조절합니다" style="height:32px; border:1.4px solid #2563eb; border-radius:8px; padding:0 9px; font-size:11.8px; font-weight:800; color:#1e3a8a; background:#eff6ff; font-family:inherit; cursor:pointer;">
-          <option value="spacious_auto" selected>균형 자동 배치 (쪽당 3~4문항 · 권장)</option>
-          <option value="compact_4per">표준 밀착 (한 쪽 4문항 고정)</option>
-          <option value="ultra_2per">여백 아주 넉넉히 (한 쪽 2문항)</option>
-          <option value="single_1per">한 쪽에 1문항 (초대형 전체 폭)</option>
+          <option value="ultra_2per" selected>여백 최대 · 한 쪽 2문항 (좌 1 · 우 1 · 권장)</option>
+          <option value="single_1per">여백 초대형 · 한 쪽 1문항 (전체 폭 단독)</option>
+          <option value="spacious_auto">균형 자동 배치 (쪽당 2~4문항)</option>
+          <option value="compact_4per">용지 절약 (한 쪽 4문항 밀착)</option>
         </select>
         <select id="wtAnswerBoxSel" onchange="wtAutoOnAnswerBoxModeChange_(this.value)" title="주간테스트 원본처럼 풀이·정답칸 없이 깔끔하게 출력하거나 박스를 표시합니다" style="height:32px; border:1.3px solid #cbd5e1; border-radius:8px; padding:0 9px; font-size:11.8px; font-weight:700; color:#1e293b; background:#ffffff; font-family:inherit; cursor:pointer;">
           <option value="clean_open" selected>풀이·정답칸 없음 (원본 WT 양식)</option>
@@ -5329,10 +5356,10 @@
             <select id="wtQrClassSel" class="tb-select" style="width:100%;" onchange="wtAutoRenderQrStudentGrid_()"></select>
           </div>
           <div>
-            <label for="wtQrBlankCount" style="display:block; font-size:11.5px; font-weight:800; color:#334155; margin-bottom:4px;">예비 빈칸 QR 시험지 (신규·보강용)</label>
+            <label for="wtQrBlankCount" style="display:block; font-size:11.5px; font-weight:800; color:#334155; margin-bottom:4px;">예비 빈칸 QR 시험지 (필요 시만 추가)</label>
             <select id="wtQrBlankCount" class="tb-select" style="width:100%;" onchange="wtAutoUpdateQrPrintBtnLabel_()">
-              <option value="0">0부 (추가 안 함)</option>
-              <option value="1" selected>1부 추가</option>
+              <option value="0" selected>0부 (선택 학생만 출력 · 권장)</option>
+              <option value="1">1부 추가</option>
               <option value="2">2부 추가</option>
               <option value="3">3부 추가</option>
               <option value="5">5부 추가</option>
@@ -5464,7 +5491,7 @@
     shuffleOffset: 0,
     sheet: null,
     viewMode: "both",
-    spaceMode: "spacious_auto", // "spacious_auto" | "ultra_2per" | "single_1per" | "compact_4per"
+    spaceMode: "ultra_2per", // "ultra_2per" | "single_1per" | "spacious_auto" | "compact_4per"
     answerBoxMode: "clean_open", // "clean_open" (원본 WT: 풀이·정답칸 없음) | "boxed"
     running: false,
     cancelReq: false,
@@ -9098,7 +9125,7 @@
   }
 
   function wtEstimateProbLayout_(p, spaceMode, optAnswerBoxMode) {
-    const mode = spaceMode || wtState.spaceMode || "spacious_auto";
+    const mode = spaceMode || wtState.spaceMode || "ultra_2per";
     const ansMode = (optAnswerBoxMode === "boxed") ? "boxed" : (optAnswerBoxMode === "clean_open" ? "clean_open" : wtResolveAnswerBoxMode_(wtState.sheet));
     const isOpen = (ansMode !== "boxed");
     const lvl = wtComputeProbDifficultyLevel_(p);
@@ -9139,13 +9166,19 @@
       }, 0);
       bodyContentH = qTxtH + 8;
       if (mode === "compact_4per") {
-        targetSolveH = sqCnt * (isOpen ? 50 : 78);
+        targetSolveH = sqCnt * (isOpen ? 64 : 84);
+      } else if (mode === "ultra_2per") {
+        targetSolveH = sqCnt * (isOpen ? 165 : 175);
+        forceSoloCol = true;
+        if (hasTable || sqCnt >= 3 || (hdrH + stemH + figH + bodyContentH) > 520) {
+          forceFullPage = true;
+        }
       } else {
-        targetSolveH = sqCnt * (isOpen ? (lvl >= 3 ? 80 : 62) : (lvl >= 3 ? 124 : 100));
-        if (sqCnt >= 3 || (hdrH + stemH + figH + bodyContentH + targetSolveH) > 515) {
+        targetSolveH = sqCnt * (isOpen ? (lvl >= 3 ? 125 : 96) : (lvl >= 3 ? 148 : 118));
+        if (sqCnt >= 3 || (hdrH + stemH + figH + bodyContentH + targetSolveH) > 470) {
           forceSoloCol = true;
         }
-        if ((hasTable && (hdrH + stemH + figH + bodyContentH + targetSolveH) > 680) || (hdrH + stemH + figH + bodyContentH + targetSolveH) > 820) {
+        if ((hasTable && (hdrH + stemH + figH + bodyContentH + targetSolveH) > 640) || (hdrH + stemH + figH + bodyContentH + targetSolveH) > 780) {
           forceFullPage = true;
         }
       }
@@ -9154,24 +9187,27 @@
       const askLines = Math.max(1, Math.ceil(ask.length / 31));
       bodyContentH = askLines * 17.0 + 4;
       if (mode === "compact_4per") {
-        targetSolveH = isOpen ? (lvl >= 3 ? 88 : 66) : (lvl >= 3 ? 120 : (lvl === 2 ? 98 : 78));
+        targetSolveH = isOpen ? (lvl >= 3 ? 105 : 78) : (lvl >= 3 ? 128 : (lvl === 2 ? 104 : 84));
       } else if (mode === "single_1per") {
-        targetSolveH = isOpen ? 260 : 360;
+        targetSolveH = isOpen ? 380 : 420;
         forceSoloCol = true;
         forceFullPage = true;
       } else if (mode === "ultra_2per") {
-        targetSolveH = isOpen ? 240 : 320;
+        targetSolveH = isOpen ? 290 : 340;
         forceSoloCol = true;
+        if (hasTable || (hdrH + stemH + figH + bodyContentH) > 530) {
+          forceFullPage = true;
+        }
       } else {
-        // spacious_auto (균형 자동 배치 · 쪽당 3~4문항 기준, 진짜 긴 문항만 단독 단/쪽)
+        // spacious_auto (여백 넉넉 자동 배치: 2문항 동시 배치는 짧은 문항끼리만, 보통 이상은 단독 단 배정)
         if (isOpen) {
-          targetSolveH = lvl >= 3 ? 136 : (hasOrigImg ? 88 : (lvl === 2 ? 98 : 72));
+          targetSolveH = lvl >= 3 ? 210 : (hasOrigImg ? 155 : (lvl === 2 ? 165 : 130));
         } else {
-          targetSolveH = lvl >= 3 ? 210 : (hasOrigImg ? 145 : (lvl === 2 ? 142 : 96));
+          targetSolveH = lvl >= 3 ? 245 : (hasOrigImg ? 185 : (lvl === 2 ? 185 : 130));
         }
         const est = hdrH + stemH + figH + bodyContentH + targetSolveH;
-        forceSoloCol = (est > 520);
-        if ((hasTable && est > 660) || est > 820) {
+        forceSoloCol = (est > 470);
+        if ((hasTable && est > 620) || est > 780) {
           forceFullPage = true;
         }
       }
@@ -9207,7 +9243,7 @@
 
   function wtPackProblemsIntoPages_(probs, spaceMode, opts) {
     const list = Array.isArray(probs) ? probs : [];
-    const mode = spaceMode || wtState.spaceMode || "spacious_auto";
+    const mode = spaceMode || wtState.spaceMode || "ultra_2per";
     const hideCatBox = Boolean(opts && opts.hideCatBox);
     if (!list.length) return [];
 
@@ -9368,7 +9404,7 @@
   }
 
   function wtAutoOnSpaceModeChange_(mode) {
-    const valid = (mode === "ultra_2per" || mode === "compact_4per" || mode === "single_1per") ? mode : "spacious_auto";
+    const valid = (mode === "ultra_2per" || mode === "compact_4per" || mode === "single_1per" || mode === "spacious_auto") ? mode : "ultra_2per";
     wtState.spaceMode = valid;
     const sel = document.getElementById("wtSpaceModeSel");
     if (sel && sel.value !== valid) sel.value = valid;
@@ -9462,7 +9498,7 @@
     const p = preserveOrig ? pRaw : wtAutoFixLeakedMcq_(pRaw);
     const o = opts || {};
     const isSolo = Boolean(o.isSolo);
-    const spaceMode = o.spaceMode || wtState.spaceMode || "spacious_auto";
+    const spaceMode = o.spaceMode || wtState.spaceMode || "ultra_2per";
     const isCompact = (spaceMode === "compact_4per");
     const answerBoxMode = o.answerBoxMode || wtResolveAnswerBoxMode_(wtState.sheet);
     const isOpenLayout = preserveOrig ? true : (answerBoxMode !== "boxed");
@@ -9497,7 +9533,9 @@
         '<div class="wt-ox-list">' + rows + '</div>';
     } else if (p.kind === "short_multi") {
       if (isOpenLayout) {
-        const smOpenMin = isCompact ? 42 : (lay.lvl >= 3 ? 72 : 54);
+        const smOpenMin = isCompact
+          ? 56
+          : (spaceMode === "single_1per" ? 200 : (spaceMode === "ultra_2per" || isSolo ? 150 : (lay.lvl >= 3 ? 115 : 88)));
         const rows = (p.subQuestions || []).map(function(s, sqIdx) {
           const noLbl = (s && s.no) ? String(s.no).trim() : ("(" + (sqIdx + 1) + ")");
           const sqTxt = preserveOrig ? String((s && s.text) || "") : wtStripInlineUnitNotice_(s && s.text, true);
@@ -9507,7 +9545,9 @@
         }).join("");
         body = '<div class="wt-sm-list is-open-list">' + rows + '</div>';
       } else {
-        const smMin = isCompact ? 62 : (lay.lvl >= 3 ? 112 : 84);
+        const smMin = isCompact
+          ? 74
+          : (spaceMode === "single_1per" ? 210 : (spaceMode === "ultra_2per" || isSolo ? 155 : (lay.lvl >= 3 ? 132 : 104)));
         const rows = (p.subQuestions || []).map(function(s, sqIdx) {
           const noLbl = (s && s.no) ? String(s.no).trim() : ("(" + (sqIdx + 1) + ")");
           const sqTxt = preserveOrig ? String((s && s.text) || "") : wtStripInlineUnitNotice_(s && s.text, true);
@@ -9524,13 +9564,13 @@
       const cleanAskHtml = askTxt ? ('<div class="wt-q-ask">' + wtRenderRichTextHtml_(askTxt) + '</div>') : "";
       if (isOpenLayout) {
         const openMin = isCompact
-          ? 52
-          : (spaceMode === "single_1per" ? 180 : (spaceMode === "ultra_2per" ? 140 : (lay.lvl >= 3 ? 96 : (lay.lvl === 2 ? 72 : 58))));
+          ? 72
+          : (spaceMode === "single_1per" ? 360 : (spaceMode === "ultra_2per" || isSolo ? 280 : (lay.lvl >= 3 ? 185 : (lay.lvl === 2 ? 150 : 120))));
         body = cleanAskHtml + '<div class="wt-open-space" style="min-height:' + openMin + 'px;"></div>';
       } else {
         const cardMin = isCompact
-          ? 74
-          : (spaceMode === "single_1per" ? 260 : (spaceMode === "ultra_2per" ? 230 : (lay.lvl >= 3 ? 205 : (lay.lvl === 2 ? 118 : 78))));
+          ? 84
+          : (spaceMode === "single_1per" ? 360 : (spaceMode === "ultra_2per" || isSolo ? 280 : (lay.lvl >= 3 ? 215 : (lay.lvl === 2 ? 155 : 112))));
         const ansLbl = (String(p.answerBoxLabel || "").trim() === "서술 :" || String(p.answerBoxLabel || "").trim() === "서술:")
           ? "서술 :"
           : wtSanitizeAnswerBoxLabel_(p.answerBoxLabel);
@@ -9609,7 +9649,7 @@
     const sheetSub = sheet.subtitle || sheet.examSubtitle || sheet.weekLabel || "";
     const testPts = sheet.testPoints || okProbs.reduce(function(a, p) { return a + (Number(p.pts) || 0); }, 0) || 100;
     const totalPts = sheet.totalPoints || sheet.totalPts || 100;
-    const spaceMode = sheet.spaceMode || wtState.spaceMode || "spacious_auto";
+    const spaceMode = sheet.spaceMode || wtState.spaceMode || "ultra_2per";
     const rawOrigCnt = (Array.isArray(sheet.rawOriginalPages) && sheet.rawOriginalPages.length) ? sheet.rawOriginalPages.length : 0;
     const packedPages = rawOrigCnt ? [] : wtPackProblemsIntoPages_(probs, spaceMode, { hideCatBox: wtShouldHideCatScoreBox_(sheet) });
     const stuPageCnt = rawOrigCnt || packedPages.length;
@@ -9723,11 +9763,11 @@
     const qrSvg = hasQr ? wtMakeQrSvg_(wtBuildQrPayload_(qrExamName, stuObj)) : "";
     const stuNameStr = (stuObj && stuObj.name) ? String(stuObj.name).trim() : "";
     const stuBanStr = (stuObj && stuObj.ban) ? String(stuObj.ban).trim() : "";
-    const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "spacious_auto";
+    const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "ultra_2per";
     const isCompact = (spaceMode === "compact_4per");
     const hideCatBox = wtShouldHideCatScoreBox_(sheet);
 
-    // 원본 그대로 PDF·이미지 페이지가 있는 경우: 단 1픽셀도 변형하지 않고 원본 페이지 그대로 출력 + (QR 인쇄 시에만 우상단 학생명·QR 스티커 탑재)
+    // 원본 그대로 PDF·이미지 페이지가 있는 경우: 단 1픽셀도 변형하지 않고 원본 페이지 그대로 출력 + (QR 인쇄 시에만 우상단 학생명·QR 스티커 탑재, 빈 이름/점수칸 없음)
     if (sheet && Array.isArray(sheet.rawOriginalPages) && sheet.rawOriginalPages.length > 0) {
       return sheet.rawOriginalPages.map(function(pgObj, pgIdx) {
         const srcUrl = (pgObj && pgObj.dataUrl) ? String(pgObj.dataUrl) : "";
@@ -9738,12 +9778,15 @@
         let qrOverlayHtml = "";
         if (hasQr || stuNameStr) {
           const isSub = pgIdx > 0;
+          const metaHtml = stuNameStr
+            ? ('<div class="wt-raw-qr-meta">' +
+                '<div class="wt-raw-qr-stu">' + wtEsc_(stuNameStr) + '</div>' +
+                (stuBanStr ? ('<div class="wt-raw-qr-ban">' + wtEsc_(stuBanStr) + '</div>') : '') +
+              '</div>')
+            : '';
           qrOverlayHtml =
             '<div class="wt-raw-qr-overlay' + (isSub ? ' is-sub-page' : '') + '">' +
-              '<div class="wt-raw-qr-meta">' +
-                '<div class="wt-raw-qr-stu">' + (stuNameStr ? wtEsc_(stuNameStr) : '이름: _______') + '</div>' +
-                (stuBanStr ? ('<div class="wt-raw-qr-ban">' + wtEsc_(stuBanStr) + '</div>') : '<div class="wt-raw-qr-ban">자동채점 QR</div>') +
-              '</div>' +
+              metaHtml +
               (hasQr ? ('<div class="wt-raw-qr-code">' + qrSvg + '</div>') : '') +
             '</div>';
         }
@@ -9756,6 +9799,7 @@
 
     const packedPages = wtPackProblemsIntoPages_(probs, spaceMode, { hideCatBox: hideCatBox });
     const numPages = packedPages.length;
+    const isRemedial = wtIsRemedialSheet_(sheet);
     const out = [];
     for (let pg = 0; pg < numPages; pg++) {
       const pageSpec = packedPages[pg];
@@ -9768,17 +9812,30 @@
 
       let hdrHtml = "";
       if (pg === 0) {
-        const nameCellInner = stuNameStr
-          ? ('이름 : <span class="wt-a4-stu-nm">' + wtEsc_(stuNameStr) + '</span>' + (stuBanStr ? ('<span class="wt-a4-stu-ban">(' + wtEsc_(stuBanStr) + ')</span>') : ''))
-          : '이름 :';
-        const rightMetaHtml = hasQr
-          ? ('<div class="wt-a4-hdr-right-qr">' +
-               '<table class="wt-a4-score-tbl"><tr><td>' + nameCellInner + '</td></tr><tr><td>점수 : <span style="float:right;">/' + totalPts + '점</span></td></tr></table>' +
-               '<div class="wt-a4-qr-box">' + qrSvg + '<div class="wt-a4-qr-cap">자동채점 QR</div></div>' +
+        const useCleanQrHdr = hasQr || (isRemedial && Boolean(stuNameStr));
+        const stuBadgeHtml = stuNameStr
+          ? ('<div class="wt-a4-qr-stu-badge">' +
+               '<div class="wt-a4-stu-nm">' + wtEsc_(stuNameStr) + '</div>' +
+               (stuBanStr ? ('<div class="wt-a4-stu-ban">' + wtEsc_(stuBanStr) + '</div>') : '') +
              '</div>')
-          : ('<div><table class="wt-a4-score-tbl"><tr><td>' + nameCellInner + '</td></tr><tr><td>점수 : <span style="float:right;">/' + totalPts + '점</span></td></tr></table></div>');
+          : '';
+        let rightMetaHtml = "";
+        if (hasQr) {
+          // 학생별 QR 인쇄 시: 의미 없는 빈 이름칸·빈 점수칸(/100점) 완전 제거, 학생명 배지 + QR만 깔끔하게 배치
+          rightMetaHtml = '<div class="wt-a4-hdr-right-qr is-qr-clean">' +
+            (stuBadgeHtml || '<div class="wt-a4-qr-stu-badge"><div class="wt-a4-stu-nm" style="font-size:11.5px;color:#475569;">이름 : ________</div></div>') +
+            '<div class="wt-a4-qr-box">' + qrSvg + '<div class="wt-a4-qr-cap">자동채점 QR</div></div>' +
+          '</div>';
+        } else if (isRemedial && stuBadgeHtml) {
+          rightMetaHtml = '<div class="wt-a4-hdr-right-qr is-qr-clean">' + stuBadgeHtml + '</div>';
+        } else {
+          const nameCellInner = stuNameStr
+            ? ('이름 : <span class="wt-a4-stu-nm">' + wtEsc_(stuNameStr) + '</span>' + (stuBanStr ? ('<span class="wt-a4-stu-ban">(' + wtEsc_(stuBanStr) + ')</span>') : ''))
+            : '이름 :';
+          rightMetaHtml = '<div><table class="wt-a4-score-tbl"><tr><td>' + nameCellInner + '</td></tr><tr><td>점수 : <span style="float:right;">/' + totalPts + '점</span></td></tr></table></div>';
+        }
         hdrHtml = '<div class="wt-a4-top-rule"></div>' +
-          '<header class="wt-a4-header' + (hasQr ? ' has-qr' : '') + '">' +
+          '<header class="wt-a4-header' + (useCleanQrHdr ? ' is-qr-clean' : (hasQr ? ' has-qr' : '')) + '">' +
             '<div class="wt-a4-logo"><img src="' + WT_LOGO_URL_ + '" alt="CMS" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';"><span class="wt-a4-logo-fallback" style="display:none;">CMS</span></div>' +
             '<div class="wt-a4-title-wrap"><div class="wt-a4-title-main">' + wtEsc_(sheetTitle) + '</div><div class="wt-a4-title-sub">' + wtEsc_(sheetSub) + '</div></div>' +
             rightMetaHtml +
@@ -9786,12 +9843,12 @@
           (sheet.preserveOriginal ? '' : ('<div class="wt-a4-unit-notice">' + wtEsc_(WT_UNIT_NOTICE_TEXT_) + '</div>'));
       } else {
         const subNameText = stuNameStr
-          ? ('이름 : <strong style="color:#09090b;">' + wtEsc_(stuNameStr) + '</strong>' + (stuBanStr ? (' <span style="font-size:10px;color:#475569;">(' + wtEsc_(stuBanStr) + ')</span>') : ''))
-          : '이름 : ________________';
+          ? ('<strong style="color:#09090b;">' + wtEsc_(stuNameStr) + '</strong>' + (stuBanStr ? (' <span style="font-size:10px;color:#475569;">(' + wtEsc_(stuBanStr) + ')</span>') : ''))
+          : (hasQr ? '' : '이름 : ________________');
         hdrHtml = hasQr
           ? ('<div class="wt-a4-sub-hdr has-qr">' +
                '<span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + ' <span style="color:#64748b;font-weight:700;">(' + (pg + 1) + '/' + numPages + '쪽)</span></span>' +
-               '<div class="wt-a4-sub-qr-right"><span>' + subNameText + '</span><div class="wt-a4-sub-qr-mini">' + qrSvg + '</div></div>' +
+               '<div class="wt-a4-sub-qr-right">' + (subNameText ? ('<span>' + subNameText + '</span>') : '') + '<div class="wt-a4-sub-qr-mini">' + qrSvg + '</div></div>' +
              '</div>')
           : ('<div class="wt-a4-sub-hdr"><span>CMS ' + wtEsc_(sheetTitle) + (sheetSub ? (' · ' + wtEsc_(sheetSub)) : '') + ' <span style="color:#64748b;font-weight:700;">(' + (pg + 1) + '/' + numPages + '쪽)</span></span><span>' + subNameText + '</span></div>');
       }
@@ -9984,7 +10041,7 @@
     const pgCnt = (wtState.sheet && Array.isArray(wtState.sheet.rawOriginalPages) && wtState.sheet.rawOriginalPages.length)
       ? wtState.sheet.rawOriginalPages.length
       : ((wtState.sheet && Array.isArray(wtState.sheet.problems))
-        ? Math.max(1, wtPackProblemsIntoPages_(wtState.sheet.problems, wtState.sheet.spaceMode || wtState.spaceMode || "spacious_auto", { hideCatBox: wtShouldHideCatScoreBox_(wtState.sheet) }).length)
+        ? Math.max(1, wtPackProblemsIntoPages_(wtState.sheet.problems, wtState.sheet.spaceMode || wtState.spaceMode || "ultra_2per", { hideCatBox: wtShouldHideCatScoreBox_(wtState.sheet) }).length)
         : 3);
     note.textContent = "QR 탑재 시험명: " + picked + " (1~" + pgCnt + "쪽 전체 QR · 스캔 시 자동 분리 및 성적 자동 기록)";
   }
@@ -10597,7 +10654,7 @@
         '</hp:tr></hp:tbl></hp:run></hp:p>';
     };
 
-    const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "spacious_auto";
+    const spaceMode = (sheet && sheet.spaceMode) || wtState.spaceMode || "ultra_2per";
     const isCompactHwpx = (spaceMode === "compact_4per");
     const isOpenHwpx = (wtResolveAnswerBoxMode_(sheet) !== "boxed");
     const hideCatBoxHwpx = wtShouldHideCatScoreBox_(sheet);
@@ -10636,14 +10693,13 @@
           parts.push(hpOxRowTable((si && si.no) || ("(" + (siIdx + 1) + ")"), (si && si.text) || ""));
         });
       } else if (p.kind === "short_multi") {
-        const smMm = isCompactHwpx ? 14.0 : (lvl >= 3 ? 28.0 : 20.0);
+        const smMm = isCompactHwpx ? 16.0 : (spaceMode === "single_1per" ? 56.0 : (spaceMode === "ultra_2per" || isSoloCol ? 42.0 : (lvl >= 3 ? 32.0 : 24.0)));
         (p.subQuestions || []).forEach(function(sq, sqIdx) {
           const sqHwpxTxt = preserveOrigHwpx ? String((sq && sq.text) || "") : wtStripInlineUnitNotice_((sq && sq.text) || "", true);
           parts.push(hpSubQRowTable((sq && sq.no) || ("(" + (sqIdx + 1) + ")"), sqHwpxTxt));
           if (isOpenHwpx || preserveOrigHwpx) {
-            parts.push(hpP("", 0, 0));
-            parts.push(hpP("", 0, 0));
-            parts.push(hpP("", 0, 0));
+            const smBlankLines = isCompactHwpx ? 4 : (spaceMode === "single_1per" ? 14 : (spaceMode === "ultra_2per" || isSoloCol ? 10 : 6));
+            for (let b = 0; b < smBlankLines; b++) parts.push(hpP("", 0, 0));
           } else {
             parts.push(hpAnsBox("정답 :", smMm, 9.5));
           }
@@ -10651,14 +10707,14 @@
       } else if (p.kind === "mcq") {
         if (p.question) parts.push(hpP(String(p.question), 1, 0));
       } else {
-        const sMm = isCompactHwpx ? 18.0 : (lvl >= 3 ? (isSoloCol ? 68.0 : 48.0) : (lvl === 2 ? 32.0 : 20.0));
+        const sMm = isCompactHwpx ? 20.0 : (spaceMode === "single_1per" ? 96.0 : (spaceMode === "ultra_2per" || isSoloCol ? 78.0 : (lvl >= 3 ? 54.0 : (lvl === 2 ? 38.0 : 26.0))));
         const isEssayHwpx = String(p.answerBoxLabel || "").indexOf("서술") >= 0;
         const qHwpxTxt = preserveOrigHwpx
           ? String(p.question || "")
           : wtStripInlineUnitNotice_(p.question || (isEssayHwpx ? "이 물체의 운동 상태와 그 이유를 서술하시오." : "알맞은 값을 구하시오."), true);
         if (qHwpxTxt) parts.push(hpP(qHwpxTxt, 1, 0));
         if (isOpenHwpx || preserveOrigHwpx) {
-          const blankLines = isCompactHwpx ? 3 : (lvl >= 3 ? 6 : 4);
+          const blankLines = isCompactHwpx ? 5 : (spaceMode === "single_1per" ? 24 : (spaceMode === "ultra_2per" || isSoloCol ? 16 : (lvl >= 3 ? 10 : 7)));
           for (let b = 0; b < blankLines; b++) parts.push(hpP("", 0, 0));
         } else if (isEssayHwpx) {
           parts.push(hpScratchBox(sMm + 10.5, "서술 답안"));
@@ -11011,7 +11067,7 @@
     delete snap.rawOriginalPages;
     snap.title = title;
     snap.subtitle = sub;
-    snap.spaceMode = wtState.spaceMode || snap.spaceMode || "spacious_auto";
+    snap.spaceMode = wtState.spaceMode || snap.spaceMode || "ultra_2per";
     snap.answerBoxMode = wtResolveAnswerBoxMode_(snap);
     return {
       paperId: wtState.activePaperId || "",
@@ -11075,7 +11131,7 @@
     data.title = paper.title || data.title || "STEP물리 WT";
     data.subtitle = paper.subtitle !== undefined ? paper.subtitle : (data.subtitle || "");
     data.isWeek2OfficialPreset = false;
-    const restoredMode = (data.spaceMode === "ultra_2per" || data.spaceMode === "compact_4per" || data.spaceMode === "single_1per") ? data.spaceMode : "spacious_auto";
+    const restoredMode = (data.spaceMode === "ultra_2per" || data.spaceMode === "compact_4per" || data.spaceMode === "single_1per" || data.spaceMode === "spacious_auto") ? data.spaceMode : "ultra_2per";
     data.spaceMode = restoredMode;
     wtState.spaceMode = restoredMode;
     const spSel = document.getElementById("wtSpaceModeSel");
@@ -12185,7 +12241,7 @@
       baseScore: 0,
       totalPoints: 100,
       avgEbsRate: avgEbs,
-      spaceMode: wtState.spaceMode || "spacious_auto",
+      spaceMode: wtState.spaceMode || "ultra_2per",
       isWeek2OfficialPreset: false,
       _isInstantBuilt: true,
       _isAiVaried: false,
