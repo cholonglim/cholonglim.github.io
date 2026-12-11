@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261210173522";
+  var BUILD_TAG = "20261211044649";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -213,19 +213,12 @@
     sendSciTeamChatMessage: 1,
     updateSciTeamChatTask: 1,
     deleteSciTeamChatMessage: 1,
-    revokeScienceTeacherToken: 1,
     saveScienceAnnotatedGrading: 1,
     getScienceTeacherAnnotatedDetail: 1,
     getScienceTeacherAnnotatedExamBatch: 1,
     deleteScienceTeacherAnnotatedDetail: 1,
     saveScienceWtAnswerKey: 1,
     getScienceWtAnswerKeys: 1,
-    listScienceExamPapers: 1,
-    getScienceExamPaperDetail: 1,
-    saveScienceExamPaper: 1,
-    updateScienceExamPaperMeta: 1,
-    deleteScienceExamPaper: 1,
-    normalizeAllScienceExamPapers: 1,
     moveScienceAttendanceDate: 1,
     updateScienceStudentProfile: 1,
     listScienceLectureNotes: 1,
@@ -233,6 +226,16 @@
     saveScienceLectureNote: 1,
     deleteScienceLectureNote: 1,
     listScienceRecordedVideos: 1
+  };
+
+  // Cloudflare D1 전용 시험지 창고 쓰기: 구글 시트 성적·출석·문제은행 캐시를 불필요하게 무효화하지 않음
+  var D1_ONLY_WRITE_METHODS = {
+    saveScienceExamPaper: 1,
+    updateScienceExamPaperMeta: 1,
+    bulkUpdateScienceExamPapers: 1,
+    deleteScienceExamPaper: 1,
+    normalizeAllScienceExamPapers: 1,
+    migrateScienceExamPapersFromSheets: 1
   };
 
   function fetchEdgeSci(method, args, swrKey) {
@@ -274,7 +277,7 @@
       } else if (swrKey && result !== undefined && !(result && result.success === false)) {
         ramCache[swrKey] = { ts: Date.now(), val: result };
         idbSet(swrKey, result);
-      } else if (WRITE_RE.test(method) && method.indexOf("SciTeamChat") < 0 && result && result.success !== false) {
+      } else if (WRITE_RE.test(method) && method.indexOf("SciTeamChat") < 0 && !D1_ONLY_WRITE_METHODS[method] && result && result.success !== false) {
         markRecentSciWrite_();
         idbClearAll();
         try {

@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261210173522"></script>
+    <script src="/sci-edge-shim.js?v=20261211044649"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261210173522">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211044649">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -319,7 +319,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>3. PDF·HWPX 시험지 올리기
             </button>
             <button type="button" class="vtab-btn" id="tabPapers" onclick="switchBankStudioTab('papers')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>4. 만든 시험지 보관함 <span class="vtab-cnt" id="tabPapersCntBadge">0</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>4. 시험지 창고 <span class="vtab-cnt" id="tabPapersCntBadge">0</span>
             </button>
             <button type="button" class="vtab-btn" id="tabLibrary" onclick="switchBankStudioTab('library')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>5. 문제은행 · 교재 관리
@@ -1151,12 +1151,12 @@
     <section class="tb-workspace">
       <div class="ep-active-bar tb-no-print" id="tbActivePaperBar">
         <div class="ep-active-left" id="tbActivePaperInfo">
-          <span>📝 미저장 초안 (제목·분기·회차를 지정해 보관함에 저장할 수 있습니다)</span>
+          <span>미저장 초안 (제목·분기·회차를 지정해 D1 창고에 저장할 수 있습니다)</span>
         </div>
         <div class="ep-active-right">
-          <button type="button" class="ep-act-btn remix" onclick="tbSendSlotsToWtAuto_()" title="현재 구성한 이 시험지 문항을 AI 변형 WT 스튜디오로 넘겨 즉시 변형합니다">✨ 이 시험지 AI 변형</button>
-          <button type="button" class="ep-act-btn" onclick="switchBankStudioTab('papers')">📁 보관함에서 찾기</button>
-          <button type="button" class="ep-act-btn primary" onclick="tbOpenSavePaperModal_()">🏷️ 분기·회차 지정 저장</button>
+          <button type="button" class="ep-act-btn remix" onclick="tbSendSlotsToWtAuto_()" title="현재 구성한 이 시험지 문항을 AI 변형 WT 스튜디오로 넘겨 즉시 변형합니다">이 시험지 AI 변형</button>
+          <button type="button" class="ep-act-btn" onclick="switchBankStudioTab('papers')">시험지 창고 열기</button>
+          <button type="button" class="ep-act-btn primary" onclick="tbOpenSavePaperModal_()">D1 창고에 저장</button>
         </div>
       </div>
 
@@ -3691,15 +3691,21 @@
     const info = document.getElementById("tbActivePaperInfo");
     if (!bar || !info) return;
     const m = tbActivePaperMeta_ || {};
-    if (m.paperId) {
+    const isPersisted = Boolean(m.paperId && String(m.paperId).indexOf("PAPER_LOC_") !== 0 && !m._unsynced);
+    if (isPersisted) {
       bar.classList.add("saved");
       info.innerHTML =
         '<span class="ep-b quarter">' + tbEsc_((m.year || "2026") + " · " + (m.quarter || "")) + '</span>' +
         (m.round ? ('<span class="ep-b round">' + tbEsc_(m.round) + '</span>') : '') +
-        '<span>✅ 보관함 연결됨: <strong>' + tbEsc_(m.title || ((document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "")) + '</strong></span>';
+        '<span>D1 창고 저장됨: <strong>' + tbEsc_(m.title || ((document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "")) + '</strong></span>';
+    } else if (m.paperId) {
+      bar.classList.remove("saved");
+      info.innerHTML =
+        '<span class="ep-b unsynced">브라우저 임시보관</span>' +
+        '<span>D1 창고 미동기화 — <strong>[보관함에 저장]</strong>으로 영구 보관하세요</span>';
     } else {
       bar.classList.remove("saved");
-      info.innerHTML = '<span>📝 미저장 초안 (제목·분기·회차를 지정해 보관함에 저장할 수 있습니다)</span>';
+      info.innerHTML = '<span>미저장 초안 (제목·분기·회차를 지정해 D1 창고에 저장할 수 있습니다)</span>';
     }
   }
 
@@ -5197,12 +5203,12 @@
   <!-- CMS STEP물리 WT 2단 A4 미리보기 & 출력 -->
   <div class="ep-active-bar wt-no-print" id="wtActivePaperBar" style="margin-top:12px;">
     <div class="ep-active-left" id="wtActivePaperInfo">
-      <span>🐱 미저장 WT 초안 (저장 시 분기·회차별 보관함에 영구 보관됩니다)</span>
+      <span>미저장 WT 초안 (저장 시 D1 시험지 창고에 영구 보관됩니다)</span>
     </div>
     <div class="ep-active-right">
-      <button type="button" class="ep-act-btn" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); color:#b45309; border-color:#f59e0b;" onclick="wtAutoOpenRemixModal_()">✨ 이 시험지 변형하기</button>
-      <button type="button" class="ep-act-btn" onclick="switchBankStudioTab('papers')">📁 보관함에서 찾기</button>
-      <button type="button" class="ep-act-btn primary" onclick="wtAutoOpenSavePaperModal_()">💾 보관함에 저장</button>
+      <button type="button" class="ep-act-btn" style="background:linear-gradient(135deg,#fffbeb,#fef3c7); color:#b45309; border-color:#f59e0b;" onclick="wtAutoOpenRemixModal_()">이 시험지 변형하기</button>
+      <button type="button" class="ep-act-btn" onclick="switchBankStudioTab('papers')">시험지 창고 열기</button>
+      <button type="button" class="ep-act-btn primary" onclick="wtAutoOpenSavePaperModal_()">D1 창고에 저장</button>
     </div>
   </div>
   <!-- 상단 선별 문항 ↔ 하단 미리보기 동기화 상태 바 -->
@@ -11287,13 +11293,13 @@
       info.innerHTML =
         '<span class="ep-b quarter">' + wtEsc_(yr + " · " + qt) + '</span>' +
         (rd ? ('<span class="ep-b round">' + wtEsc_(rd) + '</span>') : '') +
-        '<span>보관함 저장됨: <strong>' + wtEsc_(title) + '</strong></span>';
+        '<span>D1 창고 저장됨: <strong>' + wtEsc_(title) + '</strong></span>';
     } else {
       bar.classList.remove("saved");
       info.innerHTML =
         '<span class="ep-b quarter">' + wtEsc_(yr + " · " + qt) + '</span>' +
         (rd ? ('<span class="ep-b round">' + wtEsc_(rd) + '</span>') : '') +
-        '<span>미저장 초안 ([보관함에 저장]으로 영구 보관 가능)</span>';
+        '<span>미저장 초안 ([D1 창고에 저장]으로 영구 보관 가능)</span>';
     }
   }
 
@@ -12671,40 +12677,125 @@
 
       <!-- 탭 3: 만든 시험지 보관함 (분기 · 회차별 관리) -->
       <style>
-  /* ===== 탭 3: 만든 시험지 보관함 (분기 · 회차별 관리) ===== */
+  /* ===== 탭 3: 만든 시험지 보관함 (Cloudflare D1 서울 엣지 창고) ===== */
+  .ep-ic {
+    width: 15px; height: 15px; display: inline-block; vertical-align: -2.5px; flex-shrink: 0;
+  }
   .ep-hero {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    padding: 15px 18px; border-radius: 12px;
-    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 55%, #fefce8 100%);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 16px 18px; border-radius: 12px;
+    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 60%, #f0f9ff 100%);
     border: 1px solid #cbd5e1; margin-bottom: 12px;
   }
-  .ep-hero-title { font-size: 15.8px; font-weight: 900; color: #0f172a; margin: 0 0 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ep-hero-sub { font-size: 12.2px; color: #475569; font-weight: 600; }
-  .ep-hero-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .ep-hero-title {
+    font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 4px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: -0.02em;
+  }
+  .ep-hero-sub {
+    font-size: 12.4px; color: #475569; font-weight: 500; line-height: 1.55; word-break: keep-all;
+  }
+  .ep-hero-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* Cloudflare D1 스토리지 현황 스트립 */
+  .ep-d1-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 9px 13px; border-radius: 10px; margin-bottom: 11px;
+    background: #ffffff; border: 1px solid #dbeafe;
+    font-size: 12px; font-weight: 500; color: #334155;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .ep-d1-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .ep-d1-dot {
+    width: 8px; height: 8px; border-radius: 999px; background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18); flex-shrink: 0;
+  }
+  .ep-d1-dot.warn { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18); }
+  .ep-d1-tag {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  }
+  .ep-d1-bar-wrap {
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .ep-d1-bar {
+    width: 88px; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden;
+  }
+  .ep-d1-bar-fill {
+    height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb, #0ea5e9);
+    transition: width 0.25s ease;
+  }
+  .ep-d1-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
   .ep-q-chips {
     display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 10px;
   }
   .ep-q-chip {
-    height: 33px; padding: 0 13px; border-radius: 999px; border: 1.4px solid #cbd5e1;
-    background: #ffffff; color: #334155; font-size: 12.2px; font-weight: 800;
+    height: 33px; padding: 0 13px; border-radius: 999px; border: 1.2px solid #cbd5e1;
+    background: #ffffff; color: #334155; font-size: 12.2px; font-weight: 600;
     cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
-    transition: all 0.14s ease;
+    transition: all 0.14s ease; font-variant-numeric: tabular-nums lining-nums;
   }
   .ep-q-chip:hover { border-color: #60a5fa; background: #eff6ff; color: #1d4ed8; }
-  .ep-q-chip.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.22); }
+  .ep-q-chip.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2); }
   .ep-q-cnt {
-    font-size: 10.8px; font-weight: 900; padding: 1px 7px; border-radius: 999px;
+    font-size: 10.8px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
     background: #f1f5f9; color: #475569;
   }
   .ep-q-chip.active .ep-q-cnt { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
 
+  .ep-view-seg {
+    display: inline-flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #ffffff;
+    margin-left: auto;
+  }
+  .ep-view-btn {
+    height: 31px; padding: 0 10px; border: none; background: transparent; color: #475569;
+    font-size: 11.8px; font-weight: 600; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .ep-view-btn + .ep-view-btn { border-left: 1px solid #e2e8f0; }
+  .ep-view-btn.active { background: #0f172a; color: #ffffff; }
+
   .ep-filter-bar {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
     padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .ep-filter-bar .tb-select, .ep-filter-bar .tb-input { height: 34px; font-size: 12.2px; }
+
+  /* 다중 선택 일괄 작업 바 */
+  .ep-bulk-bar {
+    display: none; flex-direction: column; gap: 9px;
+    padding: 11px 14px; border-radius: 10px; margin-bottom: 12px;
+    background: #0f172a; color: #f8fafc; border: 1px solid #1e293b;
+  }
+  .ep-bulk-bar.open { display: flex; }
+  .ep-bulk-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .ep-bulk-count {
+    font-size: 12.6px; font-weight: 700; color: #ffffff;
+    display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums;
+  }
+  .ep-bulk-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ep-bulk-btn {
+    height: 30px; padding: 0 11px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.1); color: #ffffff; font-size: 11.8px; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .ep-bulk-btn:hover { background: rgba(255,255,255,0.2); }
+  .ep-bulk-btn.primary { background: #2563eb; border-color: #3b82f6; }
+  .ep-bulk-btn.primary:hover { background: #1d4ed8; }
+  .ep-bulk-btn.danger { background: rgba(220, 38, 38, 0.25); border-color: rgba(248, 113, 113, 0.55); color: #fecaca; }
+  .ep-bulk-btn.danger:hover { background: rgba(220, 38, 38, 0.45); }
+  .ep-bulk-move-row {
+    display: none; align-items: center; gap: 7px; flex-wrap: wrap;
+    padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.14);
+  }
+  .ep-bulk-move-row.open { display: flex; }
+  .ep-bulk-move-row select, .ep-bulk-move-row input {
+    height: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid #475569;
+    background: #1e293b; color: #f8fafc; font-size: 11.8px; font-family: inherit;
+  }
 
   .ep-groups-host { display: flex; flex-direction: column; gap: 16px; }
   .ep-group-sec { display: flex; flex-direction: column; gap: 9px; }
@@ -12713,11 +12804,12 @@
     padding-bottom: 6px; border-bottom: 2px solid #e2e8f0;
   }
   .ep-group-title {
-    font-size: 14px; font-weight: 900; color: #0f172a; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 700; color: #0f172a; display: inline-flex; align-items: center; gap: 8px;
   }
   .ep-group-badge {
-    font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
     background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+    font-variant-numeric: tabular-nums;
   }
 
   .ep-grid {
@@ -12726,15 +12818,21 @@
   @media (max-width: 960px) { .ep-grid { grid-template-columns: 1fr; } }
 
   .ep-card {
-    background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    background: #ffffff; border: 1.4px solid #e2e8f0; border-radius: 12px;
     padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
     transition: border-color 0.14s ease, box-shadow 0.14s ease;
   }
   .ep-card:hover { border-color: #93c5fd; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); }
   .ep-card.editing { border-color: #2563eb; background: #fafcff; }
-  .ep-card-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ep-card.selected { border-color: #1d4ed8; background: #f5f9ff; box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12); }
+  .ep-card-top { display: flex; align-items: flex-start; gap: 8px; }
+  .ep-chk {
+    width: 16px; height: 16px; margin-top: 2px; cursor: pointer; accent-color: #1d4ed8; flex-shrink: 0;
+  }
+  .ep-card-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; flex: 1; }
   .ep-b {
-    font-size: 10.8px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    font-size: 10.8px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   .ep-b.quarter { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
   .ep-b.round { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
@@ -12743,16 +12841,18 @@
   .ep-b.remedial { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
   .ep-b.bank { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
   .ep-b.course { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+  .ep-b.tag { background: #f8fafc; color: #475569; border: 1px dashed #cbd5e1; }
   .ep-b.unsynced { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
 
-  .ep-card-title { font-size: 14.2px; font-weight: 900; color: #0f172a; line-height: 1.38; word-break: keep-all; }
-  .ep-card-sub { font-size: 12px; color: #475569; font-weight: 700; }
+  .ep-card-title { font-size: 14.2px; font-weight: 700; color: #0f172a; line-height: 1.4; word-break: keep-all; }
+  .ep-card-sub { font-size: 12.2px; color: #475569; font-weight: 500; }
   .ep-card-memo {
-    font-size: 11.4px; color: #64748b; background: #f8fafc; border-left: 3px solid #cbd5e1;
+    font-size: 11.6px; color: #475569; background: #f8fafc; border-left: 3px solid #cbd5e1;
     padding: 4px 8px; border-radius: 0 6px 6px 0;
   }
   .ep-card-meta {
-    font-size: 11.2px; color: #64748b; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 11.3px; color: #64748b; font-weight: 500; display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    font-variant-numeric: tabular-nums lining-nums;
   }
   .ep-card-actions {
     display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
@@ -12760,17 +12860,36 @@
   }
   .ep-act-btn {
     height: 29px; padding: 0 10px; border-radius: 7px; border: 1px solid #cbd5e1;
-    background: #ffffff; color: #1e293b; font-size: 11.5px; font-weight: 800;
+    background: #ffffff; color: #1e293b; font-size: 11.6px; font-weight: 600;
     cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
   }
   .ep-act-btn:hover { background: #f8fafc; border-color: #94a3b8; }
   .ep-act-btn.primary { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
   .ep-act-btn.primary:hover { background: #1e40af; }
-  .ep-act-btn.remix { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border-color: #d97706; }
+  .ep-act-btn.remix { background: linear-gradient(135deg, #d97706, #ea580c); color: #ffffff; border-color: #d97706; }
   .ep-act-btn.remix:hover { filter: brightness(0.95); }
   .ep-act-btn.dark { background: #18181b; color: #ffffff; border-color: #18181b; }
   .ep-act-btn.danger { color: #dc2626; border-color: #fecaca; margin-left: auto; }
   .ep-act-btn.danger:hover { background: #fef2f2; }
+
+  /* 대량 정리용 압축 표 보기 */
+  .ep-table-wrap {
+    width: 100%; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;
+  }
+  .ep-table {
+    width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums lining-nums;
+  }
+  .ep-table th {
+    text-align: left; padding: 9px 10px; background: #f8fafc; color: #475569;
+    font-weight: 600; border-bottom: 1px solid #e2e8f0; white-space: nowrap;
+  }
+  .ep-table td {
+    padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #0f172a; vertical-align: middle;
+  }
+  .ep-table tr:last-child td { border-bottom: none; }
+  .ep-table tr.selected td { background: #eff6ff; }
+  .ep-table tr:hover td { background: #f8fafc; }
+  .ep-table tr.selected:hover td { background: #e0edff; }
 
   /* 카드 내 인라인 분기·회차·제목 수정 폼 */
   .ep-inline-form {
@@ -12784,14 +12903,14 @@
   .ep-inline-grid .tb-field label { font-size: 10.6px; }
   .ep-inline-grid .tb-input, .ep-inline-grid .tb-select { height: 31px; font-size: 11.8px; }
 
-  /* 현재 작업 시험지 메타 스트립 (1·2번 탭 상단 공용 스타일) */
+  /* 현재 작업 시험지 메타 스트립 (1·2번 탭 공용 스타일) */
   .ep-active-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     padding: 8px 12px; border-radius: 10px; margin-bottom: 10px;
     background: #f8fafc; border: 1.2px solid #cbd5e1; font-size: 12px;
   }
   .ep-active-bar.saved { background: #f0fdf4; border-color: #86efac; }
-  .ep-active-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-weight: 800; color: #0f172a; }
+  .ep-active-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-weight: 600; color: #0f172a; }
   .ep-active-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
   /* 보관함 내 기존 ERP 성적 시트 참조 아코디언 */
@@ -12799,13 +12918,13 @@
     margin-top: 18px; border: 1px solid #cbd5e1; border-radius: 11px; background: #ffffff; overflow: hidden;
   }
   .ep-erp-ref summary {
-    padding: 11px 15px; font-size: 12.6px; font-weight: 900; color: #1e293b;
+    padding: 11px 15px; font-size: 12.6px; font-weight: 600; color: #1e293b;
     background: #f8fafc; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
   }
   .ep-erp-ref-body { padding: 12px 15px; display: flex; flex-direction: column; gap: 10px; }
   .ep-erp-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
   .ep-erp-chip {
-    font-size: 11.3px; font-weight: 700; padding: 3px 9px; border-radius: 7px;
+    font-size: 11.3px; font-weight: 500; padding: 3px 9px; border-radius: 7px;
     background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155;
   }
 
@@ -12825,7 +12944,7 @@
     padding: 13px 17px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
     display: flex; align-items: center; justify-content: space-between;
   }
-  .ep-modal-hd h3 { margin: 0; font-size: 15.2px; font-weight: 900; color: #0f172a; }
+  .ep-modal-hd h3 { margin: 0; font-size: 15px; font-weight: 700; color: #0f172a; }
   .ep-modal-body { padding: 15px 17px; display: flex; flex-direction: column; gap: 10px; }
   .ep-modal-ft {
     padding: 11px 17px; background: #f8fafc; border-top: 1px solid #e2e8f0;
@@ -12833,7 +12952,7 @@
   }
   .ep-mode-toggle {
     display: flex; gap: 12px; padding: 8px 11px; border-radius: 9px;
-    background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 800; color: #1e40af;
+    background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12px; font-weight: 600; color: #1e40af;
   }
 
   @media print {
@@ -12844,30 +12963,58 @@
   }
 </style>
 
-<!-- 탭 3: 만든 시험지 보관함 (분기 · 회차별 관리) -->
+<!-- 탭 3: 만든 시험지 보관함 (Cloudflare D1 서울 엣지 창고) -->
 <div class="card" id="panelExamPapers" style="display:none;">
   <div class="ep-hero">
     <div>
       <h2 class="ep-hero-title">
-        <span>📁 만든 시험지 보관함</span>
+        <svg class="ep-ic" style="width:18px;height:18px;color:#1d4ed8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.4.58l1.42 1.42a2 2 0 0 0 1.4.58H19a2 2 0 0 1 2 2v8.42a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" fill="currentColor" fill-opacity="0.14"/></svg>
+        <span>시험지 전용 창고</span>
         <span class="ep-b quarter" id="epTotalBadge">총 0개 시험지</span>
       </h2>
-      <div class="ep-hero-sub">만든 탐구형 테스트와 AI 변형 WT 시험지를 <strong>연도 · 분기 · 회차 · 과정</strong>별로 정리하고, 그때그때 <strong>✨ AI 변형(쌍둥이·초급·심화·부분수정) · QR 인쇄 · 복제</strong>할 수 있습니다.</div>
+      <div class="ep-hero-sub">만든 시험지와 원본 PDF·HWPX를 <strong>Cloudflare D1 서울 엣지 DB</strong>에 성적표 시트와 분리 보관합니다. 연도·분기·회차·과정·키워드로 즉시 검색하고, 일괄 분류 정리와 <strong>ZIP·HWPX 묶음 백업</strong>까지 한 번에 처리할 수 있습니다.</div>
     </div>
     <div class="ep-hero-actions">
-      <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('author'); if (typeof tbOpenNewExamModal === 'function') tbOpenNewExamModal();">📝 새 탐구형 시험지</button>
-      <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#ffffff;border-color:#d97706;" onclick="switchBankStudioTab('wtupload')">📤 PDF·HWPX 올려서 변형</button>
-      <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('wtauto')">🐱 새 AI 변형 WT</button>
+      <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('author'); if (typeof tbOpenNewExamModal === 'function') tbOpenNewExamModal();">새 탐구형 시험지</button>
+      <button type="button" class="tb-btn" style="background:linear-gradient(135deg,#d97706,#ea580c);color:#ffffff;border-color:#d97706;" onclick="switchBankStudioTab('wtupload')">PDF·HWPX 올리기</button>
+      <button type="button" class="tb-btn tb-btn-soft" onclick="switchBankStudioTab('wtauto')">새 AI 변형 WT</button>
+      <button type="button" class="tb-btn tb-btn-soft" id="epZipAllBtn" onclick="epExportFilteredZip_()" title="현재 필터에 표시된 시험지를 연도/분기/과정 폴더 구조의 ZIP(HWPX+이미지+목록CSV)로 한 번에 내려받습니다">필터 ZIP 백업</button>
       <button type="button" class="tb-btn tb-btn-soft" onclick="epNormalizeAllPapersOnServer_()" title="기존 시험지들의 연도·분기·회차·과정·유형 분류를 한 번에 자동 정리합니다">분류 자동 정리</button>
-      <button type="button" class="tb-btn tb-btn-primary" onclick="epLoadPapers_(true)">보관함 새로고침</button>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="epLoadPapers_(true)">새로고침</button>
     </div>
   </div>
 
-  <!-- 분기 원클릭 칩 -->
-  <div class="ep-q-chips" id="epQuarterChips"></div>
+  <!-- Cloudflare D1 서울 엣지 저장소 상태 스트립 -->
+  <div class="ep-d1-strip" id="epD1StatusStrip">
+    <div class="ep-d1-left">
+      <span class="ep-d1-dot" id="epD1Dot"></span>
+      <span class="ep-d1-tag">Cloudflare D1 · 서울 엣지 DB</span>
+      <span id="epD1StatsText">저장소 상태 확인 중...</span>
+      <span class="ep-d1-bar-wrap" id="epD1BarWrap" style="display:none;">
+        <span class="ep-d1-bar"><span class="ep-d1-bar-fill" id="epD1BarFill" style="width:0%;"></span></span>
+        <span id="epD1PctText" style="font-size:11px; color:#64748b;">0%</span>
+      </span>
+    </div>
+    <div class="ep-d1-right">
+      <button type="button" class="ep-act-btn" id="epMigrateSheetsBtn" onclick="epMigrateSheetsToD1_()" title="구글 시트에 남아 있는 기존 시험지를 Cloudflare D1 창고로 누락 없이 가져옵니다">구글 시트 기존 시험지 동기화</button>
+    </div>
+  </div>
+
+  <!-- 분기 원클릭 칩 + 보기 전환 -->
+  <div class="ep-q-chips">
+    <div id="epQuarterChips" style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;"></div>
+    <div class="ep-view-seg" role="group" aria-label="목록 보기 방식">
+      <button type="button" class="ep-view-btn active" id="epViewCardBtn" onclick="epSetViewMode_('card')">카드 보기</button>
+      <button type="button" class="ep-view-btn" id="epViewTableBtn" onclick="epSetViewMode_('table')">압축 표 (대량 정리)</button>
+    </div>
+  </div>
 
   <!-- 세부 필터 바 -->
   <div class="ep-filter-bar">
+    <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:#334155; cursor:pointer; padding-right:4px;">
+      <input type="checkbox" id="epSelectAllFilteredChk" class="ep-chk" style="margin-top:0;" onchange="epToggleSelectAllFiltered_(this.checked)">
+      <span>전체 선택</span>
+    </label>
     <select id="epYearFilter" class="tb-select" onchange="epRenderArchive_()"></select>
     <select id="epCourseFilter" class="tb-select" onchange="epRenderArchive_()"></select>
     <select id="epRoundFilter" class="tb-select" onchange="epRenderArchive_()"></select>
@@ -12881,35 +13028,77 @@
     <select id="epSortSel" class="tb-select" onchange="epRenderArchive_()">
       <option value="quarter_round">분기 · 회차순 (권장)</option>
       <option value="recent">최근 수정순</option>
+      <option value="size">용량 큰 순</option>
     </select>
-    <input type="text" id="epSearchInp" class="tb-input" style="flex:1; min-width:190px;" placeholder="시험지 제목 · 단원 · 과정 · 메모 검색..." oninput="epRenderArchive_()">
-    <span id="epFilterStatLbl" style="font-size:12px; font-weight:800; color:#1d4ed8; margin-left:auto;"></span>
+    <input type="text" id="epSearchInp" class="tb-input" style="flex:1; min-width:200px;" placeholder="제목 · 단원 · 과정 · 학생명 · 태그 · 문항 키워드 고속 검색..." oninput="epRenderArchive_()">
+    <span id="epFilterStatLbl" style="font-size:12px; font-weight:700; color:#1d4ed8; margin-left:auto; font-variant-numeric:tabular-nums;"></span>
+  </div>
+
+  <!-- 다중 선택 일괄 작업 바 -->
+  <div class="ep-bulk-bar" id="epBulkBar">
+    <div class="ep-bulk-top">
+      <div class="ep-bulk-count">
+        <span id="epBulkCountTxt">0개 선택됨</span>
+        <button type="button" class="ep-bulk-btn" onclick="epClearSelection_()">선택 해제</button>
+      </div>
+      <div class="ep-bulk-actions">
+        <button type="button" class="ep-bulk-btn primary" onclick="epToggleBulkMoveRow_()">일괄 분류 이동</button>
+        <button type="button" class="ep-bulk-btn" id="epBulkZipBtn" onclick="epExportSelectedZip_()">선택 ZIP 묶음 내려받기</button>
+        <button type="button" class="ep-bulk-btn danger" onclick="epBulkDeleteSelected_()">선택 삭제</button>
+      </div>
+    </div>
+    <div class="ep-bulk-move-row" id="epBulkMoveRow">
+      <select id="epBulkYearSel">
+        <option value="">연도 유지</option>
+        <option value="2025">2025년</option>
+        <option value="2026">2026년</option>
+        <option value="2027">2027년</option>
+        <option value="2028">2028년</option>
+      </select>
+      <select id="epBulkQuarterSel">
+        <option value="">분기 유지</option>
+        <option value="1분기">1분기 (봄)</option>
+        <option value="2분기">2분기 (여름)</option>
+        <option value="3분기">3분기 (가을)</option>
+        <option value="4분기">4분기 (겨울)</option>
+      </select>
+      <select id="epBulkCatSel">
+        <option value="">유형 유지</option>
+        <option value="wt">주간테스트 WT</option>
+        <option value="upload">원본 업로드</option>
+        <option value="remedial">학생 약점 보강</option>
+        <option value="bank">탐구형 테스트</option>
+      </select>
+      <input type="text" id="epBulkCourseInp" list="epCourseSuggestList" placeholder="과정 변경 (비우면 유지)" style="width:155px;">
+      <input type="text" id="epBulkTagInp" placeholder="태그 추가 (예: 토요반)" style="width:140px;">
+      <button type="button" class="ep-bulk-btn primary" onclick="epApplyBulkMove_()">선택 항목에 일괄 적용</button>
+    </div>
   </div>
 
   <!-- 공식 완성본 빠른 열기 배너 -->
   <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 14px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a; margin-bottom:14px;">
-    <div style="font-size:12.2px; color:#78350f;">
-      <strong>✨ 기본 탑재 완성본:</strong> STEP물리 WT 2주차 · 힘과 평형 (10문항 · EBS 60%↑ · 고양이 에디션)
+    <div style="font-size:12.2px; color:#78350f; font-weight:500;">
+      <strong style="font-weight:700;">기본 탑재 완성본</strong> · STEP물리 WT 2주차 · 힘과 평형 (10문항 · EBS 60%↑ · 고양이 에디션)
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="ep-act-btn" style="border-color:#f59e0b; color:#92400e;" onclick="epOpenOfficialWeek2AndFocus_(false)">👁️ 열어서 확인·수정</button>
-      <button type="button" class="ep-act-btn remix" onclick="epOpenOfficialWeek2AndRemix_()">✨ 바로 AI 변형하기</button>
-      <button type="button" class="ep-act-btn" style="background:#ffffff; border-color:#d97706; color:#b45309;" onclick="epOpenOfficialWeek2AndFocus_(true)">💾 내 보관함에 복제 저장</button>
+      <button type="button" class="ep-act-btn" style="border-color:#f59e0b; color:#92400e;" onclick="epOpenOfficialWeek2AndFocus_(false)">열어서 확인·수정</button>
+      <button type="button" class="ep-act-btn remix" onclick="epOpenOfficialWeek2AndRemix_()">바로 AI 변형</button>
+      <button type="button" class="ep-act-btn" style="background:#ffffff; border-color:#d97706; color:#b45309;" onclick="epOpenOfficialWeek2AndFocus_(true)">창고에 복제 저장</button>
     </div>
   </div>
 
-  <!-- 분기별 그룹 카드 컨테이너 -->
+  <!-- 분기별 그룹 카드 / 압축 표 컨테이너 -->
   <div class="ep-groups-host" id="epPaperGroupsHost">
-    <div style="padding:36px 16px; text-align:center; color:#64748b; font-size:13px; font-weight:700;">
-      보관함을 불러오는 중입니다...
+    <div style="padding:36px 16px; text-align:center; color:#64748b; font-size:13px; font-weight:600;">
+      Cloudflare D1 시험지 창고를 불러오는 중입니다...
     </div>
   </div>
 
   <!-- 구글 시트 성적표 등록 시험 참고 목록 -->
   <details class="ep-erp-ref" id="epErpRefWrap">
     <summary>
-      <span>📊 구글 시트 성적표에 이미 등록된 시험 목록 참고 (<span id="epErpRefCount">0</span>개)</span>
-      <span style="font-size:11px; font-weight:700; color:#64748b;">펼쳐서 분기별 시트 현황 보기 ▾</span>
+      <span>구글 시트 성적표에 등록된 시험 목록 참고 (<span id="epErpRefCount">0</span>개)</span>
+      <span style="font-size:11.2px; font-weight:600; color:#64748b;">펼쳐서 분기별 현황 보기</span>
     </summary>
     <div class="ep-erp-ref-body" id="epErpRefBody">
       <div style="font-size:12px; color:#64748b;">시험 목록을 불러오는 중입니다...</div>
@@ -12921,8 +13110,8 @@
 <div class="ep-modal-back ep-no-print" id="epSavePaperModal" onclick="if(event.target===this) epCloseSaveModal_()">
   <div class="ep-modal-box">
     <div class="ep-modal-hd">
-      <h3 id="epSaveModalTitle">💾 만든 시험지 보관함에 저장</h3>
-      <button type="button" class="tb-mini-btn" onclick="epCloseSaveModal_()">✕</button>
+      <h3 id="epSaveModalTitle">시험지 창고에 저장</h3>
+      <button type="button" class="tb-mini-btn" onclick="epCloseSaveModal_()">닫기</button>
     </div>
     <div class="ep-modal-body">
       <div class="ep-mode-toggle" id="epSaveModeRow" style="display:none;">
@@ -12932,7 +13121,7 @@
         </label>
         <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
           <input type="radio" name="epSaveMode" value="copy" onchange="epOnSaveModeChange_()">
-          <span>새 회차/사본으로 새로 저장</span>
+          <span>새 회차·사본으로 새로 저장</span>
         </label>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
@@ -12996,34 +13185,83 @@
         <label for="epSaveSubInp">부제목 (단원 · 주제)</label>
         <input type="text" id="epSaveSubInp" class="tb-input" placeholder="예: 2주차 · 힘과 평형 / 전기 표준">
       </div>
-      <div class="tb-field">
-        <label for="epSaveMemoInp">수업 / 반 메모 (선택)</label>
-        <input type="text" id="epSaveMemoInp" class="tb-input" placeholder="예: 토요일 2시 STEP반용 · 난이도 조절 완료">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="tb-field">
+          <label for="epSaveTagsInp">검색 태그 (선택)</label>
+          <input type="text" id="epSaveTagsInp" class="tb-input" placeholder="예: 토요반, 힘과평형, 보강">
+        </div>
+        <div class="tb-field">
+          <label for="epSaveMemoInp">수업 / 반 메모 (선택)</label>
+          <input type="text" id="epSaveMemoInp" class="tb-input" placeholder="예: 토요일 2시 STEP반용">
+        </div>
       </div>
-      <div id="epSaveSummaryPill" style="font-size:11.6px; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:7px 10px;"></div>
+      <div id="epSaveSummaryPill" style="font-size:11.6px; font-weight:600; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:7px 10px;"></div>
     </div>
     <div class="ep-modal-ft">
       <button type="button" class="tb-btn" onclick="epCloseSaveModal_()">취소</button>
-      <button type="button" class="tb-btn tb-btn-primary" id="epConfirmSaveBtn" onclick="epConfirmSaveModal_()">💾 보관함에 저장</button>
+      <button type="button" class="tb-btn tb-btn-primary" id="epConfirmSaveBtn" onclick="epConfirmSaveModal_()">D1 창고에 저장</button>
     </div>
   </div>
 </div>
 
 <script>
 (function() {
-  const EP_CACHE_KEY_ = "CMS_SCI_EXAM_PAPERS_CACHE_V1";
+  const EP_CACHE_KEY_ = "CMS_SCI_EXAM_PAPERS_CACHE_V2";
   const EP_IDB_NAME_ = "CMS_SCI_EXAM_PAPERS_IDB_V1";
   const EP_IDB_STORE_ = "papers";
   let epIdbPromise_ = null;
   const epState = {
     inited: false,
     papers: [],
-    payloadCache: {}, // { paperId: payloadObj }
+    filteredPapers: [],
+    payloadCache: {},
+    selectedIds: {},
     quarterFilter: "ALL",
+    viewMode: "card", // 'card' | 'table'
     editingId: "",
-    pendingSave: null // { kind, draft }
+    pendingSave: null,
+    storage: null,
+    lastEdgeMs: 0
   };
 
+  function epFmtBytes_(bytes) {
+    const b = Number(bytes || 0);
+    if (!b || b < 1024) return b + " B";
+    if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+    return (b / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function epRenderStorageStrip_() {
+    const dot = document.getElementById("epD1Dot");
+    const txt = document.getElementById("epD1StatsText");
+    const barWrap = document.getElementById("epD1BarWrap");
+    const barFill = document.getElementById("epD1BarFill");
+    const pctEl = document.getElementById("epD1PctText");
+    if (!txt) return;
+    const st = epState.storage;
+    const unsyncedCnt = (epState.papers || []).filter(function(p) { return p && p._unsynced; }).length;
+    if (dot) dot.className = "ep-d1-dot" + (unsyncedCnt > 0 ? " warn" : "");
+    if (!st) {
+      txt.textContent = "로컬 캐시 " + epState.papers.length + "건 표시 중" + (unsyncedCnt ? (" · 미동기화 " + unsyncedCnt + "건") : "");
+      if (barWrap) barWrap.style.display = "none";
+      return;
+    }
+    const usedStr = epFmtBytes_(st.totalBytes || 0);
+    const quotaStr = epFmtBytes_(st.quotaBytes || (500 * 1024 * 1024));
+    const msStr = epState.lastEdgeMs ? (" · 응답 " + epState.lastEdgeMs + "ms") : "";
+    const ratioStr = (st.totalRawBytes > 0 && st.totalBytes > 0)
+      ? (" (GZIP " + Math.max(1, Math.round((1 - st.totalBytes / st.totalRawBytes) * 100)) + "% 절감)")
+      : "";
+    txt.textContent = "총 " + (st.totalCount || epState.papers.length) + "건 · " + usedStr + " / " + quotaStr + ratioStr + msStr + (unsyncedCnt ? (" · 미동기화 " + unsyncedCnt + "건") : "");
+    if (barWrap && barFill && pctEl) {
+      const pct = Math.min(100, Math.max(0.5, Number(st.usagePct || 0)));
+      barWrap.style.display = "inline-flex";
+      barFill.style.width = pct + "%";
+      pctEl.textContent = Number(st.usagePct || 0).toFixed(2) + "%";
+    }
+  }
+
+  // ===== IndexedDB 이중 백업 (네트워크 단절·새로고침 유실 방지) =====
   function epIdbOpen_() {
     if (epIdbPromise_) return epIdbPromise_;
     if (typeof indexedDB === "undefined") return Promise.resolve(null);
@@ -13108,6 +13346,7 @@
     });
   }
 
+  // ===== 메타 정규화 (D1 서버와 100% 동일 규칙) =====
   function epNormalizePaperMeta_(raw, payloadObj) {
     const r = raw || {};
     const pl = (payloadObj && typeof payloadObj === "object") ? payloadObj : {};
@@ -13134,16 +13373,19 @@
     const yrFromTxt = combined.match(/(202\d)/);
     const year = /^20\d{2}$/.test(yrRaw) ? yrRaw : (yrFromTxt ? yrFromTxt[1] : examDate.slice(0, 4));
 
-    let quarter = "";
-    const qSrc = String(r.quarter || "") + " " + combined;
-    const qm1 = qSrc.match(/([1-4])\s*분기/);
-    const qm2 = qSrc.match(/(\d{1,2})\s*월분기/);
-    if (qm1) {
-      quarter = qm1[1] + "분기";
-    } else if (qm2) {
-      const mm = Number(qm2[1]);
-      quarter = (mm >= 12 || mm <= 2) ? "4분기" : (mm >= 9 ? "3분기" : (mm >= 6 ? "2분기" : "1분기"));
-    } else {
+    const parseQ_ = function(txt) {
+      const s = String(txt || "");
+      const m1 = s.match(/([1-4])\s*분기/);
+      if (m1) return m1[1] + "분기";
+      const m2 = s.match(/(\d{1,2})\s*월분기/);
+      if (m2) {
+        const mm = Number(m2[1]);
+        return (mm >= 12 || mm <= 2) ? "4분기" : (mm >= 9 ? "3분기" : (mm >= 6 ? "2분기" : "1분기"));
+      }
+      return "";
+    };
+    let quarter = parseQ_(r.quarter) || parseQ_(combined);
+    if (!quarter) {
       const moD = Number(examDate.slice(5, 7)) || (new Date().getMonth() + 1);
       quarter = (moD >= 12 || moD <= 2) ? "4분기" : (moD >= 9 ? "3분기" : (moD >= 6 ? "2분기" : "1분기"));
     }
@@ -13168,29 +13410,30 @@
     } else {
       const fromTxt = normRound_(combined);
       const fromRaw = normRound_(r.round);
-      round = (category === "upload" && fromTxt) ? fromTxt : (fromRaw || fromTxt || (category === "upload" ? "원본시험지" : "1주차"));
+      round = (category === "upload" && fromTxt && !fromRaw) ? fromTxt : (fromRaw || fromTxt || (category === "upload" ? "원본시험지" : "1주차"));
     }
 
     const normCourse_ = function(cStr, fallbackTxt) {
       const rawC = String(cStr || "").trim();
-      const probe = (rawC + " " + String(fallbackTxt || "")).trim();
-      if (/STEP\s*물리\s*초급|스텝\s*물리\s*초급/i.test(probe)) return "STEP물리 초급";
-      if (/STEP\s*물리|스텝\s*물리/i.test(rawC)) return "STEP물리";
-      if (/창의\s*물리.*(?:전자기|파동)/.test(rawC)) return "창의물리(전자기/파동)";
-      if (/창의\s*물리.*역학/.test(rawC)) return "창의물리(역학)";
-      if (/창의\s*물리/.test(rawC)) return "창의물리";
-      if (/물리학\s*\(\s*상\s*\)/.test(probe)) return "물리학(상)";
-      if (/물리학\s*\(\s*하\s*\)/.test(probe)) return "물리학(하)";
-      if (/(?:고등\s*)?물리학?\s*(?:Ⅱ|II|2)(?!\d)/i.test(rawC)) return "고등물리학Ⅱ";
-      if (/(?:고등\s*)?물리학?\s*(?:Ⅰ|I|1)(?!\d)/i.test(rawC)) return "고등물리학Ⅰ";
-      if (/물리\s*FT/i.test(rawC)) return "물리FT";
+      const matchCourse_ = function(s) {
+        if (!s) return "";
+        if (/STEP\s*물리\s*초급|스텝\s*물리\s*초급/i.test(s)) return "STEP물리 초급";
+        if (/STEP\s*물리|스텝\s*물리/i.test(s)) return "STEP물리";
+        if (/창의\s*물리.*(?:전자기|파동)/.test(s)) return "창의물리(전자기/파동)";
+        if (/창의\s*물리.*역학/.test(s)) return "창의물리(역학)";
+        if (/창의\s*물리/.test(s)) return "창의물리";
+        if (/물리학\s*\(\s*상\s*\)/.test(s)) return "물리학(상)";
+        if (/물리학\s*\(\s*하\s*\)/.test(s)) return "물리학(하)";
+        if (/(?:고등\s*)?물리학?\s*(?:Ⅱ|II|2)(?!\d)/i.test(s)) return "고등물리학Ⅱ";
+        if (/(?:고등\s*)?물리학?\s*(?:Ⅰ|I|1)(?!\d)/i.test(s)) return "고등물리학Ⅰ";
+        if (/물리\s*FT/i.test(s)) return "물리FT";
+        return "";
+      };
+      const fromRaw = matchCourse_(rawC);
+      if (fromRaw) return fromRaw;
       if (rawC && !/WT$|약점보강|맞춤\s*보강|원본/i.test(rawC) && rawC.length <= 24) return rawC;
-      if (/STEP\s*물리|스텝\s*물리/i.test(probe)) return "STEP물리";
-      if (/창의\s*물리.*(?:전자기|파동)/.test(probe)) return "창의물리(전자기/파동)";
-      if (/창의\s*물리.*역학/.test(probe)) return "창의물리(역학)";
-      if (/(?:고등\s*)?물리학?\s*(?:Ⅱ|II|2)(?!\d)/i.test(probe)) return "고등물리학Ⅱ";
-      if (/(?:고등\s*)?물리학?\s*(?:Ⅰ|I|1)(?!\d)/i.test(probe)) return "고등물리학Ⅰ";
-      if (/물리\s*FT/i.test(probe)) return "물리FT";
+      const fromFallback = matchCourse_(String(fallbackTxt || ""));
+      if (fromFallback) return fromFallback;
       return (kind === "wt") ? "STEP물리" : "창의물리";
     };
     const course = normCourse_(r.course, combined).slice(0, 48);
@@ -13204,7 +13447,8 @@
       course: course,
       title: title,
       subtitle: subtitle,
-      examDate: examDate
+      examDate: examDate,
+      tags: String(r.tags || "").trim().slice(0, 160)
     });
   }
 
@@ -13222,6 +13466,7 @@
     if (s.indexOf("중간") >= 0) return 500;
     if (s.indexOf("기말") >= 0) return 600;
     if (s.indexOf("총괄") >= 0) return 700;
+    if (s.indexOf("보강") >= 0) return 850;
     return 900;
   }
 
@@ -13234,7 +13479,8 @@
     try {
       const compact = {
         updatedAt: new Date().toISOString(),
-        papers: epState.papers.slice(0, 80)
+        storage: epState.storage || null,
+        papers: epState.papers.slice(0, 300)
       };
       localStorage.setItem(EP_CACHE_KEY_, JSON.stringify(compact));
     } catch (_) {}
@@ -13242,12 +13488,15 @@
 
   function epLoadLocalCache_() {
     try {
-      const raw = localStorage.getItem(EP_CACHE_KEY_) || "";
-      if (!raw) return [];
+      const raw = localStorage.getItem(EP_CACHE_KEY_) || localStorage.getItem("CMS_SCI_EXAM_PAPERS_CACHE_V1") || "";
+      if (!raw) return { papers: [], storage: null };
       const parsed = JSON.parse(raw);
-      return (parsed && Array.isArray(parsed.papers)) ? parsed.papers : [];
+      return {
+        papers: (parsed && Array.isArray(parsed.papers)) ? parsed.papers : [],
+        storage: (parsed && parsed.storage) ? parsed.storage : null
+      };
     } catch (_) {
-      return [];
+      return { papers: [], storage: null };
     }
   }
 
@@ -13256,24 +13505,30 @@
     if (badge) badge.textContent = String(epState.papers.length || 0);
     const totalBadge = document.getElementById("epTotalBadge");
     if (totalBadge) totalBadge.textContent = "총 " + epState.papers.length + "개 시험지";
+    epRenderStorageStrip_();
   }
 
-  function epMergePaperList_(serverPapers) {
+  function epMergePaperList_(serverPapers, optStorage, optEdgeMs) {
     if (!Array.isArray(serverPapers)) return;
     const normServer = serverPapers.map(function(p) { return epNormalizePaperMeta_(p, null); });
     const serverIds = {};
     normServer.forEach(function(p) { if (p && p.paperId) serverIds[p.paperId] = true; });
-    // 서버에 아직 올라가지 못한 로컬 미동기화 시험지는 절대 덮어쓰지 않고 상단에 보존!
     const unsyncedLocal = (epState.papers || []).filter(function(p) {
       return p && p._unsynced && p.paperId && !serverIds[p.paperId];
     });
     epState.papers = unsyncedLocal.concat(normServer);
+    if (optStorage) epState.storage = optStorage;
+    if (optEdgeMs) epState.lastEdgeMs = optEdgeMs;
+    // 삭제된 항목은 선택 목록에서도 정리
+    const liveMap = {};
+    epState.papers.forEach(function(p) { if (p && p.paperId) liveMap[p.paperId] = true; });
+    Object.keys(epState.selectedIds).forEach(function(id) { if (!liveMap[id]) delete epState.selectedIds[id]; });
     epSaveLocalCache_();
     epSyncTabBadge_();
     epRenderArchive_();
   }
 
-  function epUpsertLocalPaperMeta_(meta, optPayload) {
+  function epUpsertLocalPaperMeta_(meta, optPayload, optStorage, optEdgeMs) {
     if (!meta || !meta.paperId) return;
     const normMeta = epNormalizePaperMeta_(meta, optPayload);
     const idx = epState.papers.findIndex(function(p) { return p.paperId === normMeta.paperId; });
@@ -13282,6 +13537,8 @@
     if (optPayload && typeof optPayload === "object") {
       epState.payloadCache[normMeta.paperId] = optPayload;
     }
+    if (optStorage) epState.storage = optStorage;
+    if (optEdgeMs) epState.lastEdgeMs = optEdgeMs;
     epSaveLocalCache_();
     epSyncTabBadge_();
     epRenderArchive_();
@@ -13290,12 +13547,12 @@
   function epLoadPapers_(forceRefresh) {
     if (!epState.papers.length) {
       const cached = epLoadLocalCache_();
-      if (cached.length) {
-        epState.papers = cached.map(function(p) { return epNormalizePaperMeta_(p, null); });
+      if (cached.storage) epState.storage = cached.storage;
+      if (cached.papers.length) {
+        epState.papers = cached.papers.map(function(p) { return epNormalizePaperMeta_(p, null); });
         epSyncTabBadge_();
       }
     }
-    // IndexedDB에 남아있는 미동기화 백업 시험지도 즉시 복원해 유실 방지!
     epIdbGetAll_().then(function(rows) {
       let added = 0;
       const toRetry = [];
@@ -13316,7 +13573,6 @@
         epSyncTabBadge_();
         epRenderArchive_();
       }
-      // 로그인 상태라면 미동기화 시험지 1건씩 백그라운드 자동 재전송
       const pwNow = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
       if (pwNow && toRetry.length) {
         toRetry.slice(0, 3).forEach(function(rec) {
@@ -13327,17 +13583,47 @@
     epRenderArchive_();
     const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
     if (!pw || typeof google === "undefined" || !google.script || !google.script.run) return;
+    const t0 = performance.now ? performance.now() : Date.now();
     google.script.run
       .withSuccessHandler(function(res) {
+        const ms = (res && res.edgeMs) || Math.max(1, Math.round((performance.now ? performance.now() : Date.now()) - t0));
         if (res && res.success && Array.isArray(res.papers)) {
-          epMergePaperList_(res.papers);
-          if (forceRefresh && typeof tbShowToast_ === "function") {
-            tbShowToast_("만든 시험지 보관함을 최신 상태로 동기화했습니다. (" + res.papers.length + "개)");
+          epMergePaperList_(res.papers, res.storage || null, ms);
+          if (res.migratedNow > 0 && typeof tbShowToast_ === "function") {
+            tbShowToast_("구글 시트 기존 시험지 " + res.migratedNow + "건을 Cloudflare D1 창고로 자동 이관했습니다.");
+          } else if (forceRefresh && typeof tbShowToast_ === "function") {
+            tbShowToast_("D1 시험지 창고를 동기화했습니다. (" + res.papers.length + "건 · " + ms + "ms)");
           }
         }
       })
       .withFailureHandler(function() {})
       .listScienceExamPapers(pw, !!forceRefresh);
+  }
+
+  function epMigrateSheetsToD1_() {
+    const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
+    const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
+    if (!pw || typeof google === "undefined" || !google.script || !google.script.run) {
+      if (typeof tbShowToast_ === "function") tbShowToast_("선생님 로그인 후 이용할 수 있습니다.");
+      return;
+    }
+    const btn = document.getElementById("epMigrateSheetsBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "구글 시트 동기화 중..."; }
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btn) { btn.disabled = false; btn.textContent = "구글 시트 기존 시험지 동기화"; }
+        if (res && res.success) {
+          if (Array.isArray(res.papers)) epMergePaperList_(res.papers, res.storage || null, res.edgeMs || 0);
+          if (typeof tbShowToast_ === "function") tbShowToast_(res.msg || "구글 시트 동기화를 완료했습니다.");
+        } else if (typeof tbShowToast_ === "function") {
+          tbShowToast_((res && res.msg) || "시트 동기화 중 오류가 발생했습니다.");
+        }
+      })
+      .withFailureHandler(function(e) {
+        if (btn) { btn.disabled = false; btn.textContent = "구글 시트 기존 시험지 동기화"; }
+        if (typeof tbShowToast_ === "function") tbShowToast_("시트 동기화 오류: " + (e && e.message ? e.message : e));
+      })
+      .migrateScienceExamPapersFromSheets(pw, tr);
   }
 
   function epNormalizeAllPapersOnServer_() {
@@ -13353,7 +13639,7 @@
     google.script.run
       .withSuccessHandler(function(res) {
         if (res && res.success) {
-          if (Array.isArray(res.papers)) epMergePaperList_(res.papers);
+          if (Array.isArray(res.papers)) epMergePaperList_(res.papers, res.storage || null, res.edgeMs || 0);
           if (typeof tbShowToast_ === "function") tbShowToast_(res.msg || "보관함 분류를 정리했습니다.");
         } else if (typeof tbShowToast_ === "function") {
           tbShowToast_((res && res.msg) || "분류 정리 중 오류가 발생했습니다.");
@@ -13374,6 +13660,368 @@
     }
   }
 
+  function epSetViewMode_(mode) {
+    epState.viewMode = (mode === "table") ? "table" : "card";
+    const cBtn = document.getElementById("epViewCardBtn");
+    const tBtn = document.getElementById("epViewTableBtn");
+    if (cBtn) cBtn.classList.toggle("active", epState.viewMode === "card");
+    if (tBtn) tBtn.classList.toggle("active", epState.viewMode === "table");
+    epRenderArchive_();
+  }
+
+  // ===== 다중 선택 · 일괄 분류 이동 · 일괄 삭제 =====
+  function epSyncBulkBar_() {
+    const ids = Object.keys(epState.selectedIds).filter(function(k) { return epState.selectedIds[k]; });
+    const bar = document.getElementById("epBulkBar");
+    const txt = document.getElementById("epBulkCountTxt");
+    const allChk = document.getElementById("epSelectAllFilteredChk");
+    if (bar) bar.classList.toggle("open", ids.length > 0);
+    if (txt) txt.textContent = ids.length + "개 선택됨";
+    if (allChk) {
+      const filt = epState.filteredPapers || [];
+      allChk.checked = filt.length > 0 && filt.every(function(p) { return Boolean(epState.selectedIds[p.paperId]); });
+    }
+  }
+
+  function epToggleSelectOne_(paperId, checked) {
+    if (!paperId) return;
+    if (checked) epState.selectedIds[paperId] = true;
+    else delete epState.selectedIds[paperId];
+    epSyncBulkBar_();
+    epRenderArchive_();
+  }
+
+  function epToggleSelectAllFiltered_(checked) {
+    const filt = epState.filteredPapers || [];
+    filt.forEach(function(p) {
+      if (!p || !p.paperId) return;
+      if (checked) epState.selectedIds[p.paperId] = true;
+      else delete epState.selectedIds[p.paperId];
+    });
+    epSyncBulkBar_();
+    epRenderArchive_();
+  }
+
+  function epClearSelection_() {
+    epState.selectedIds = {};
+    const mv = document.getElementById("epBulkMoveRow");
+    if (mv) mv.classList.remove("open");
+    epSyncBulkBar_();
+    epRenderArchive_();
+  }
+
+  function epToggleBulkMoveRow_() {
+    const mv = document.getElementById("epBulkMoveRow");
+    if (mv) mv.classList.toggle("open");
+  }
+
+  function epApplyBulkMove_() {
+    const ids = Object.keys(epState.selectedIds).filter(function(k) { return epState.selectedIds[k]; });
+    if (!ids.length) return;
+    const patch = {
+      year: (document.getElementById("epBulkYearSel") && document.getElementById("epBulkYearSel").value) || "",
+      quarter: (document.getElementById("epBulkQuarterSel") && document.getElementById("epBulkQuarterSel").value) || "",
+      category: (document.getElementById("epBulkCatSel") && document.getElementById("epBulkCatSel").value) || "",
+      course: (document.getElementById("epBulkCourseInp") && document.getElementById("epBulkCourseInp").value.trim()) || "",
+      addTag: (document.getElementById("epBulkTagInp") && document.getElementById("epBulkTagInp").value.trim()) || ""
+    };
+    if (!patch.year && !patch.quarter && !patch.category && !patch.course && !patch.addTag) {
+      if (typeof tbShowToast_ === "function") tbShowToast_("변경할 연도·분기·유형·과정 또는 추가할 태그를 하나 이상 지정해 주세요.");
+      return;
+    }
+    const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
+    const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
+    if (!pw || typeof google === "undefined" || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          epClearSelection_();
+          if (Array.isArray(res.papers)) epMergePaperList_(res.papers, res.storage || null, res.edgeMs || 0);
+          if (typeof tbShowToast_ === "function") tbShowToast_(res.msg || "선택한 시험지 분류를 일괄 정리했습니다.");
+        } else if (typeof tbShowToast_ === "function") {
+          tbShowToast_((res && res.msg) || "일괄 분류 변경에 실패했습니다.");
+        }
+      })
+      .withFailureHandler(function(e) {
+        if (typeof tbShowToast_ === "function") tbShowToast_("일괄 변경 오류: " + (e && e.message ? e.message : e));
+      })
+      .bulkUpdateScienceExamPapers(pw, ids, patch, tr);
+  }
+
+  function epBulkDeleteSelected_() {
+    const ids = Object.keys(epState.selectedIds).filter(function(k) { return epState.selectedIds[k]; });
+    if (!ids.length) return;
+    if (!confirm("선택한 시험지 " + ids.length + "건을 창고에서 일괄 삭제할까요?\n(구글 시트 성적표의 학생 점수는 삭제되지 않습니다.)")) return;
+    const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
+    const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
+    ids.forEach(function(id) {
+      delete epState.payloadCache[id];
+      epIdbDelete_(id);
+    });
+    epState.papers = epState.papers.filter(function(p) { return !epState.selectedIds[p.paperId]; });
+    epClearSelection_();
+    epSaveLocalCache_();
+    epSyncTabBadge_();
+    epRenderArchive_();
+    if (!pw || typeof google === "undefined" || !google.script || !google.script.run) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.success) {
+          if (Array.isArray(res.papers)) epMergePaperList_(res.papers, res.storage || null, res.edgeMs || 0);
+          if (typeof tbShowToast_ === "function") tbShowToast_(res.msg || (ids.length + "건을 삭제했습니다."));
+        }
+      })
+      .withFailureHandler(function() {})
+      .bulkUpdateScienceExamPapers(pw, ids, { action: "delete" }, tr);
+  }
+
+  // ===== 순수 JS 무의존 UTF-8 ZIP 묶음 생성기 (macOS/Windows 한글 파일명 완벽 호환) =====
+  const EP_CRC32_TBL_ = (function() {
+    const tbl = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      tbl[n] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function epCrc32_(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = EP_CRC32_TBL_[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function epBuildZipBlob_(entries) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    entries.forEach(function(entry) {
+      const nameBytes = enc.encode(String(entry.path || "file.txt").replace(/^\/+/, ""));
+      const dataBytes = entry.bytes instanceof Uint8Array ? entry.bytes : enc.encode(String(entry.bytes || ""));
+      const crc = epCrc32_(dataBytes);
+      const len = dataBytes.length;
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+      lv.setUint16(8, 0, true);      // STORE (already compressed HWPX/JPEG)
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, len, true);
+      lv.setUint32(22, len, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, len, true);
+      cv.setUint32(24, len, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+
+      offset += lh.length + len;
+    });
+
+    const centralSize = centralParts.reduce(function(s, p) { return s + p.length; }, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" });
+  }
+
+  function epSafePathPart_(s, fallback) {
+    const clean = String(s || "").replace(/[\\/:*?"<>|\r\n]+/g, "_").replace(/\s+/g, " ").trim().slice(0, 48);
+    return clean || fallback || "미분류";
+  }
+
+  function epBase64ToBytes_(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function epFetchPapersBatchForExport_(ids) {
+    const out = [];
+    const missing = [];
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      const meta = epState.papers.find(function(p) { return p.paperId === id; });
+      if (meta && epState.payloadCache[id]) {
+        out.push(Object.assign({}, meta, { payload: epState.payloadCache[id] }));
+      } else {
+        missing.push(id);
+      }
+    }
+    const pw = (typeof teacherPwSession !== "undefined" && teacherPwSession) ? teacherPwSession : "";
+    if (missing.length && pw && typeof google !== "undefined" && google.script && google.script.run) {
+      for (let i = 0; i < missing.length; i += 20) {
+        const slice = missing.slice(i, i + 20);
+        const batchPapers = await new Promise(function(resolve) {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              resolve((res && res.success && Array.isArray(res.papers)) ? res.papers : []);
+            })
+            .withFailureHandler(function() { resolve([]); })
+            .getScienceExamPapersBatch(pw, slice);
+        });
+        batchPapers.forEach(function(fp) {
+          if (fp && fp.paperId && fp.payload) {
+            epState.payloadCache[fp.paperId] = fp.payload;
+            out.push(fp);
+          }
+        });
+      }
+    }
+    return out;
+  }
+
+  async function epRunZipExport_(targetIds, zipBaseName, btnEl) {
+    if (!targetIds.length) {
+      if (typeof tbShowToast_ === "function") tbShowToast_("내보낼 시험지가 없습니다.");
+      return;
+    }
+    const origText = btnEl ? btnEl.textContent : "";
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "ZIP 묶음 생성 중 (0/" + targetIds.length + ")..."; }
+    try {
+      const fullList = await epFetchPapersBatchForExport_(targetIds);
+      if (!fullList.length) throw new Error("시험지 본문을 불러오지 못했습니다.");
+
+      const entries = [];
+      const usedPaths = {};
+      const uniqPath_ = function(p) {
+        if (!usedPaths[p]) { usedPaths[p] = 1; return p; }
+        usedPaths[p]++;
+        const dot = p.lastIndexOf(".");
+        return dot > 0 ? (p.slice(0, dot) + "_" + usedPaths[p] + p.slice(dot)) : (p + "_" + usedPaths[p]);
+      };
+
+      const csvRows = [["연도", "분기", "회차", "유형", "과정", "제목", "부제목", "문항수", "총점", "시험일", "태그", "메모", "수정시각", "ID"].join(",")];
+      const csvCell_ = function(v) { return '"' + String(v === undefined || v === null ? "" : v).replace(/"/g, '""') + '"'; };
+
+      for (let i = 0; i < fullList.length; i++) {
+        if (btnEl) btnEl.textContent = "ZIP 묶음 생성 중 (" + (i + 1) + "/" + fullList.length + ")...";
+        const p = fullList[i];
+        const pl = p.payload || {};
+        const folder = [
+          epSafePathPart_((p.year || "2026") + "년", "2026년"),
+          epSafePathPart_(p.quarter || "미분류", "미분류"),
+          epSafePathPart_(p.course || "물리", "물리")
+        ].join("/");
+        const base = epSafePathPart_((p.round ? (p.round + "_") : "") + (p.title || "시험지") + (p.subtitle ? ("_" + p.subtitle) : ""), p.paperId);
+
+        csvRows.push([
+          p.year, p.quarter, p.round, p.category || p.kind, p.course,
+          p.title, p.subtitle, p.qCount, p.totalPts, p.examDate,
+          p.tags || "", p.memo || "", p.updatedAt || "", p.paperId
+        ].map(csvCell_).join(","));
+
+        // 1) 원본 HWPX 바이트가 있으면 무변형 그대로 포함, 아니면 클라이언트 HWPX 생성
+        if (pl.origHwpxB64 && typeof pl.origHwpxB64 === "string" && pl.origHwpxB64.length > 100) {
+          try {
+            entries.push({ path: uniqPath_(folder + "/" + base + ".hwpx"), bytes: epBase64ToBytes_(pl.origHwpxB64) });
+          } catch (_) {}
+        } else if (p.kind === "wt" && Array.isArray(pl.problems) && pl.problems.length && typeof window.wtBuildClientHwpxBytes_ === "function") {
+          try {
+            const hwpxBytes = await window.wtBuildClientHwpxBytes_(pl);
+            if (hwpxBytes && hwpxBytes.length) {
+              entries.push({ path: uniqPath_(folder + "/" + base + ".hwpx"), bytes: hwpxBytes });
+            }
+          } catch (_) {}
+        }
+
+        // 2) 업로드 PDF 원본 페이지 이미지가 있으면 페이지별 JPG로 깔끔하게 동봉
+        if (Array.isArray(pl.rawOriginalPages) && pl.rawOriginalPages.length) {
+          pl.rawOriginalPages.forEach(function(pg, pIdx) {
+            if (!pg || !pg.dataUrl || String(pg.dataUrl).indexOf("base64,") < 0) return;
+            try {
+              const b64 = String(pg.dataUrl).split("base64,")[1];
+              const ext = String(pg.dataUrl).indexOf("image/png") >= 0 ? "png" : "jpg";
+              const pgNo = String(pIdx + 1).padStart(2, "0");
+              entries.push({ path: uniqPath_(folder + "/" + base + "_원본_" + pgNo + "." + ext), bytes: epBase64ToBytes_(b64) });
+            } catch (_) {}
+          });
+        }
+
+        // 3) 100% 무손실 복원용 JSON 파일
+        entries.push({
+          path: uniqPath_(folder + "/" + base + "_데이터.json"),
+          bytes: JSON.stringify(p, null, 2)
+        });
+      }
+
+      // UTF-8 BOM 포함 CSV 인덱스 (엑셀 한글 깨짐 방지)
+      entries.unshift({
+        path: "시험지_전체목록.csv",
+        bytes: "\ufeff" + csvRows.join("\r\n")
+      });
+
+      const blob = epBuildZipBlob_(entries);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const todayTag = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      a.href = url;
+      a.download = epSafePathPart_(zipBaseName || "CMS_시험지창고", "CMS_시험지창고") + "_" + todayTag + ".zip";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+      if (typeof tbShowToast_ === "function") {
+        tbShowToast_("시험지 " + fullList.length + "건(" + entries.length + "개 파일)을 폴더 정리된 ZIP으로 내려받았습니다.");
+      }
+    } catch (e) {
+      alert("ZIP 묶음 생성 오류: " + (e && e.message ? e.message : String(e)));
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+    }
+  }
+
+  function epExportSelectedZip_() {
+    const ids = Object.keys(epState.selectedIds).filter(function(k) { return epState.selectedIds[k]; });
+    const btn = document.getElementById("epBulkZipBtn");
+    epRunZipExport_(ids, "CMS_선택시험지_" + ids.length + "건", btn);
+  }
+
+  function epExportFilteredZip_() {
+    const filt = (epState.filteredPapers || []).slice(0, 40);
+    const ids = filt.map(function(p) { return p.paperId; }).filter(Boolean);
+    const btn = document.getElementById("epZipAllBtn");
+    const qLbl = epState.quarterFilter !== "ALL" ? ("_" + epState.quarterFilter) : "";
+    epRunZipExport_(ids, "CMS_시험지창고" + qLbl, btn);
+  }
+
+  // ===== 필터 및 렌더링 =====
   function epPopulateDynamicSelect_(selId, allLabel, vals, sortFn) {
     const sel = document.getElementById(selId);
     if (!sel) return "ALL";
@@ -13409,8 +14057,16 @@
       const chips = groups[q].map(function(nm) {
         return '<span class="ep-erp-chip">' + epEsc_(nm) + '</span>';
       }).join("");
-      return '<div><div style="font-size:11.6px; font-weight:900; color:#1d4ed8; margin-bottom:5px;">[' + epEsc_(q) + '] (' + groups[q].length + '개)</div><div class="ep-erp-chip-wrap">' + chips + '</div></div>';
+      return '<div><div style="font-size:11.6px; font-weight:700; color:#1d4ed8; margin-bottom:5px;">[' + epEsc_(q) + '] (' + groups[q].length + '개)</div><div class="ep-erp-chip-wrap">' + chips + '</div></div>';
     }).join("");
+  }
+
+  function epCatBadgeHtml_(p) {
+    const cat = p.category || (p.kind === "wt" ? "wt" : "bank");
+    if (cat === "remedial") return '<span class="ep-b remedial">학생 약점 보강</span>';
+    if (cat === "upload") return '<span class="ep-b upload">원본 업로드</span>';
+    if (cat === "wt") return '<span class="ep-b wt">주간테스트 WT</span>';
+    return '<span class="ep-b bank">탐구형 테스트</span>';
   }
 
   function epRenderArchive_() {
@@ -13450,6 +14106,7 @@
     const sortMode = sortSel ? sortSel.value : "quarter_round";
     const searchInp = document.getElementById("epSearchInp");
     const kw = (searchInp ? searchInp.value : "").trim().toLowerCase();
+    const kwTokens = kw ? kw.split(/\s+/).filter(Boolean) : [];
 
     const filtered = all.filter(function(p) {
       const cat = p.category || (p.kind === "wt" ? "wt" : "bank");
@@ -13458,35 +14115,86 @@
       if (wantCourse !== "ALL" && p.course !== wantCourse) return false;
       if (wantRound !== "ALL" && p.round !== wantRound) return false;
       if (wantKind !== "ALL" && cat !== wantKind) return false;
-      if (kw) {
-        const hay = [p.year, p.quarter, p.round, p.course, p.title, p.subtitle, p.memo, cat].join(" ").toLowerCase();
-        if (hay.indexOf(kw) === -1) return false;
+      if (kwTokens.length) {
+        const hay = (p.searchText || [p.year, p.quarter, p.round, p.course, p.title, p.subtitle, p.memo, p.tags || "", cat].join(" ")).toLowerCase();
+        for (let i = 0; i < kwTokens.length; i++) {
+          if (hay.indexOf(kwTokens[i]) === -1) return false;
+        }
       }
       return true;
     });
 
+    epState.filteredPapers = filtered;
+    epSyncBulkBar_();
     if (statLbl) statLbl.textContent = "표시 " + filtered.length + " / " + all.length + "건";
 
     if (!filtered.length) {
       host.innerHTML = all.length === 0
         ? ('<div style="padding:36px 20px; text-align:center; border:1.5px dashed #cbd5e1; border-radius:12px; background:#f8fafc;">' +
-             '<div style="font-size:15px; font-weight:900; color:#0f172a; margin-bottom:6px;">아직 보관함에 저장된 시험지가 없습니다.</div>' +
-             '<div style="font-size:12.5px; color:#475569; margin-bottom:14px;">1번 탭(탐구형) 또는 2번 탭(AI 변형 WT)에서 시험지를 만든 뒤 <strong>[💾 보관함에 저장]</strong>을 누르면 분기·회차별로 깔끔히 저장됩니다.</div>' +
+             '<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px;">아직 D1 창고에 저장된 시험지가 없습니다.</div>' +
+             '<div style="font-size:12.5px; color:#475569; margin-bottom:14px;">1번 탭(탐구형) 또는 2번 탭(AI 변형 WT · 원본 업로드)에서 시험지를 저장하거나, 위 <strong>[구글 시트 기존 시험지 동기화]</strong>를 눌러 기존 시험지를 가져오세요.</div>' +
              '<div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">' +
-               '<button type="button" class="tb-btn tb-btn-primary" onclick="switchBankStudioTab(\'author\')">📝 1번 탭에서 저장해보기</button>' +
-               '<button type="button" class="tb-btn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border-color:#d97706;" onclick="switchBankStudioTab(\'wtauto\')">🐱 2번 탭(WT)으로 이동</button>' +
+               '<button type="button" class="tb-btn tb-btn-primary" onclick="switchBankStudioTab(\'author\')">1번 탭에서 만들기</button>' +
+               '<button type="button" class="tb-btn" style="background:linear-gradient(135deg,#d97706,#ea580c);color:#fff;border-color:#d97706;" onclick="switchBankStudioTab(\'wtauto\')">2번 탭(WT)으로 이동</button>' +
              '</div>' +
            '</div>')
-        : ('<div style="padding:32px 16px; text-align:center; border:1.5px dashed #cbd5e1; border-radius:12px; color:#64748b; font-weight:700;">선택한 분기·회차·검색 조건에 맞는 시험지가 없습니다.</div>');
+        : ('<div style="padding:32px 16px; text-align:center; border:1.5px dashed #cbd5e1; border-radius:12px; color:#64748b; font-weight:600;">선택한 분기·회차·검색 조건에 맞는 시험지가 없습니다.</div>');
       return;
     }
 
-    if (sortMode === "recent") {
-      const sortedRecent = filtered.slice().sort(function(a, b) {
+    // 압축 표 보기 (대량 정리 모드)
+    if (epState.viewMode === "table") {
+      const sorted = filtered.slice().sort(function(a, b) {
+        if (sortMode === "recent") return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+        if (sortMode === "size") return Number(b.payloadBytes || 0) - Number(a.payloadBytes || 0);
+        return String(b.year || "").localeCompare(String(a.year || "")) ||
+          (epQuarterSortVal_(b.quarter) - epQuarterSortVal_(a.quarter)) ||
+          (epRoundSortVal_(a.round) - epRoundSortVal_(b.round)) ||
+          String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+      });
+      host.innerHTML =
+        '<div class="ep-table-wrap"><table class="ep-table">' +
+          '<thead><tr>' +
+            '<th style="width:32px;"></th>' +
+            '<th>연도·분기</th><th>회차</th><th>유형</th><th>과정</th>' +
+            '<th>시험지 제목 · 부제목</th><th>문항</th><th>용량</th><th>수정일</th><th style="text-align:right;">작업</th>' +
+          '</tr></thead><tbody>' +
+          sorted.map(function(p) {
+            const sel = Boolean(epState.selectedIds[p.paperId]);
+            const sz = p.payloadBytes ? epFmtBytes_(p.payloadBytes) : "-";
+            const up = p.updatedAt ? String(p.updatedAt).slice(2, 16) : "-";
+            return '<tr class="' + (sel ? 'selected' : '') + '">' +
+              '<td><input type="checkbox" class="ep-chk" ' + (sel ? 'checked' : '') + ' onchange="epToggleSelectOne_(\'' + epEsc_(p.paperId) + '\', this.checked)"></td>' +
+              '<td style="white-space:nowrap;">' + epEsc_((p.year || "") + " " + (p.quarter || "")) + '</td>' +
+              '<td style="white-space:nowrap; font-weight:600; color:#15803d;">' + epEsc_(p.round || "-") + '</td>' +
+              '<td>' + epCatBadgeHtml_(p) + (p._unsynced ? ' <span class="ep-b unsynced">미동기화</span>' : '') + '</td>' +
+              '<td style="white-space:nowrap;">' + epEsc_(p.course || "-") + '</td>' +
+              '<td><div style="font-weight:700; color:#0f172a;">' + epEsc_(p.title || "제목 없음") + '</div>' +
+                (p.subtitle ? ('<div style="font-size:11.2px; color:#64748b;">' + epEsc_(p.subtitle) + '</div>') : '') +
+              '</td>' +
+              '<td style="white-space:nowrap;">' + (p.qCount || 0) + '문항</td>' +
+              '<td style="white-space:nowrap; color:#64748b;">' + epEsc_(sz) + '</td>' +
+              '<td style="white-space:nowrap; color:#64748b;">' + epEsc_(up) + '</td>' +
+              '<td style="white-space:nowrap; text-align:right;">' +
+                '<button type="button" class="ep-act-btn primary" style="height:26px;padding:0 8px;font-size:11.2px;" onclick="epOpenPaperInEditor_(\'' + epEsc_(p.paperId) + '\')">열기</button> ' +
+                '<button type="button" class="ep-act-btn remix" style="height:26px;padding:0 8px;font-size:11.2px;" onclick="epOpenPaperAndRemix_(\'' + epEsc_(p.paperId) + '\')">변형</button> ' +
+                '<button type="button" class="ep-act-btn dark" style="height:26px;padding:0 8px;font-size:11.2px;" onclick="epOpenPaperAndQrPrint_(\'' + epEsc_(p.paperId) + '\')">QR</button> ' +
+                '<button type="button" class="ep-act-btn danger" style="height:26px;padding:0 7px;font-size:11.2px;margin-left:2px;" onclick="epDeletePaper_(\'' + epEsc_(p.paperId) + '\')">삭제</button>' +
+              '</td>' +
+            '</tr>';
+          }).join("") +
+        '</tbody></table></div>';
+      return;
+    }
+
+    if (sortMode === "recent" || sortMode === "size") {
+      const sortedFlat = filtered.slice().sort(function(a, b) {
+        if (sortMode === "size") return Number(b.payloadBytes || 0) - Number(a.payloadBytes || 0);
         return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
       });
-      host.innerHTML = '<section class="ep-group-sec"><div class="ep-group-hd"><div class="ep-group-title"><span>🕒 최근 수정순 전체</span><span class="ep-group-badge">' + sortedRecent.length + '건</span></div></div><div class="ep-grid">' +
-        sortedRecent.map(epRenderOneCardHtml_).join("") + '</div></section>';
+      const lbl = sortMode === "size" ? "용량 큰 순 전체" : "최근 수정순 전체";
+      host.innerHTML = '<section class="ep-group-sec"><div class="ep-group-hd"><div class="ep-group-title"><span>' + lbl + '</span><span class="ep-group-badge">' + sortedFlat.length + '건</span></div></div><div class="ep-grid">' +
+        sortedFlat.map(epRenderOneCardHtml_).join("") + '</div></section>';
       return;
     }
 
@@ -13511,8 +14219,8 @@
       });
       return '<section class="ep-group-sec">' +
         '<div class="ep-group-hd">' +
-          '<div class="ep-group-title"><span>📅 ' + epEsc_(g.year) + '년 ' + epEsc_(g.quarter) + '</span><span class="ep-group-badge">' + g.items.length + '개 시험지</span></div>' +
-          '<span style="font-size:11.2px; color:#64748b; font-weight:700;">회차순 정렬</span>' +
+          '<div class="ep-group-title"><span>' + epEsc_(g.year) + '년 ' + epEsc_(g.quarter) + '</span><span class="ep-group-badge">' + g.items.length + '개 시험지</span></div>' +
+          '<span style="font-size:11.2px; color:#64748b; font-weight:600;">회차순 정렬</span>' +
         '</div>' +
         '<div class="ep-grid">' + g.items.map(epRenderOneCardHtml_).join("") + '</div>' +
       '</section>';
@@ -13521,20 +14229,18 @@
 
   function epRenderOneCardHtml_(p) {
     const isEd = (epState.editingId === p.paperId);
+    const isSel = Boolean(epState.selectedIds[p.paperId]);
     const cat = p.category || (p.kind === "wt" ? "wt" : "bank");
-    const kindBadge = (cat === "remedial")
-      ? '<span class="ep-b remedial">학생 약점 보강</span>'
-      : (cat === "upload"
-        ? '<span class="ep-b upload">원본 업로드</span>'
-        : (cat === "wt"
-          ? '<span class="ep-b wt">주간테스트 WT</span>'
-          : '<span class="ep-b bank">탐구형 테스트</span>'));
+    const kindBadge = epCatBadgeHtml_(p);
     const unsyncedBadge = p._unsynced
-      ? '<span class="ep-b unsynced">브라우저 임시보관 · 서버 재전송 필요</span>'
+      ? '<span class="ep-b unsynced">임시보관 · 서버 재전송 필요</span>'
       : "";
     const roundBadge = p.round ? ('<span class="ep-b round">' + epEsc_(p.round) + '</span>') : "";
     const courseBadge = p.course ? ('<span class="ep-b course">' + epEsc_(p.course) + '</span>') : "";
+    const tagBadges = (p.tags ? String(p.tags).split(/[,]+/).map(function(t) { return t.trim(); }).filter(Boolean).slice(0, 3) : [])
+      .map(function(t) { return '<span class="ep-b tag">#' + epEsc_(t) + '</span>'; }).join("");
     const upStr = p.updatedAt ? String(p.updatedAt).slice(0, 16) : "";
+    const szStr = p.payloadBytes ? epFmtBytes_(p.payloadBytes) : "";
 
     let inlineForm = "";
     if (isEd) {
@@ -13558,8 +14264,9 @@
             '<div class="tb-field"><label style="font-size:10.6px;">시험지 제목</label><input type="text" id="epEdTitle_' + epEsc_(p.paperId) + '" class="tb-input" style="height:31px;font-size:11.8px;" value="' + epEsc_(p.title || "") + '"></div>' +
             '<div class="tb-field"><label style="font-size:10.6px;">부제목 · 단원</label><input type="text" id="epEdSub_' + epEsc_(p.paperId) + '" class="tb-input" style="height:31px;font-size:11.8px;" value="' + epEsc_(p.subtitle || "") + '"></div>' +
           '</div>' +
-          '<div style="display:grid; grid-template-columns:140px 1fr; gap:7px;">' +
+          '<div style="display:grid; grid-template-columns:130px 1fr 1fr; gap:7px;">' +
             '<div class="tb-field"><label style="font-size:10.6px;">시험일</label><input type="date" id="epEdDate_' + epEsc_(p.paperId) + '" class="tb-input" style="height:31px;font-size:11.8px;" value="' + epEsc_(p.examDate || "") + '"></div>' +
+            '<div class="tb-field"><label style="font-size:10.6px;">검색 태그</label><input type="text" id="epEdTags_' + epEsc_(p.paperId) + '" class="tb-input" style="height:31px;font-size:11.8px;" value="' + epEsc_(p.tags || "") + '" placeholder="예: 토요반, 역학"></div>' +
             '<div class="tb-field"><label style="font-size:10.6px;">수업 메모</label><input type="text" id="epEdMemo_' + epEsc_(p.paperId) + '" class="tb-input" style="height:31px;font-size:11.8px;" value="' + epEsc_(p.memo || "") + '"></div>' +
           '</div>' +
           '<div style="display:flex; justify-content:flex-end; gap:6px;">' +
@@ -13569,10 +14276,13 @@
         '</div>';
     }
 
-    return '<article class="ep-card' + (isEd ? ' editing' : '') + '">' +
-      '<div class="ep-card-badges">' +
-        '<span class="ep-b quarter">' + epEsc_((p.year || "2026") + " · " + (p.quarter || "미분류")) + '</span>' +
-        roundBadge + kindBadge + courseBadge + unsyncedBadge +
+    return '<article class="ep-card' + (isEd ? ' editing' : '') + (isSel ? ' selected' : '') + '">' +
+      '<div class="ep-card-top">' +
+        '<input type="checkbox" class="ep-chk" ' + (isSel ? 'checked' : '') + ' onchange="epToggleSelectOne_(\'' + epEsc_(p.paperId) + '\', this.checked)" title="일괄 분류·ZIP 백업 선택">' +
+        '<div class="ep-card-badges">' +
+          '<span class="ep-b quarter">' + epEsc_((p.year || "2026") + " · " + (p.quarter || "미분류")) + '</span>' +
+          roundBadge + kindBadge + courseBadge + tagBadges + unsyncedBadge +
+        '</div>' +
       '</div>' +
       '<div class="ep-card-title">' + epEsc_(p.title || "제목 없음") + '</div>' +
       (p.subtitle ? ('<div class="ep-card-sub">' + epEsc_(p.subtitle) + '</div>') : '') +
@@ -13580,6 +14290,7 @@
       '<div class="ep-card-meta">' +
         '<span>문항 <strong>' + (p.qCount || 0) + '</strong>개</span>' +
         '<span>총 <strong>' + (p.totalPts || 100) + '</strong>점</span>' +
+        (szStr ? ('<span>' + epEsc_(szStr) + '</span>') : '') +
         (p.examDate ? ('<span>시험일 ' + epEsc_(p.examDate) + '</span>') : '') +
         (upStr ? ('<span>수정 ' + epEsc_(upStr) + '</span>') : '') +
       '</div>' +
@@ -13616,6 +14327,7 @@
       title: (document.getElementById("epEdTitle_" + paperId) && document.getElementById("epEdTitle_" + paperId).value) || "",
       subtitle: (document.getElementById("epEdSub_" + paperId) && document.getElementById("epEdSub_" + paperId).value) || "",
       examDate: (document.getElementById("epEdDate_" + paperId) && document.getElementById("epEdDate_" + paperId).value) || "",
+      tags: (document.getElementById("epEdTags_" + paperId) && document.getElementById("epEdTags_" + paperId).value) || "",
       memo: (document.getElementById("epEdMemo_" + paperId) && document.getElementById("epEdMemo_" + paperId).value) || ""
     };
     const idx = epState.papers.findIndex(function(x) { return x.paperId === paperId; });
@@ -13632,18 +14344,18 @@
       google.script.run
         .withSuccessHandler(function(res) {
           if (res && res.success && res.paper) {
-            epUpsertLocalPaperMeta_(res.paper, null);
-            if (typeof tbShowToast_ === "function") tbShowToast_("✅ 분기·회차 정보가 저장되었습니다.");
+            epUpsertLocalPaperMeta_(res.paper, null, null, res.edgeMs || 0);
+            if (typeof tbShowToast_ === "function") tbShowToast_("분류·회차 정보를 저장했습니다.");
           } else if (res && res.msg && typeof tbShowToast_ === "function") {
-            tbShowToast_("⚠️ " + res.msg);
+            tbShowToast_(res.msg);
           }
         })
         .withFailureHandler(function(e) {
-          if (typeof tbShowToast_ === "function") tbShowToast_("❌ 수정 오류: " + (e && e.message ? e.message : e));
+          if (typeof tbShowToast_ === "function") tbShowToast_("수정 오류: " + (e && e.message ? e.message : e));
         })
         .updateScienceExamPaperMeta(pw, paperId, patch, tr);
     } else if (typeof tbShowToast_ === "function") {
-      tbShowToast_("✅ 분기·회차 정보를 임시 반영했습니다.");
+      tbShowToast_("분류·회차 정보를 임시 반영했습니다.");
     }
   }
 
@@ -13670,7 +14382,7 @@
         .withSuccessHandler(function(res) {
           if (res && res.success && res.paper && res.paper.payload) {
             epState.payloadCache[paperId] = res.paper.payload;
-            epUpsertLocalPaperMeta_(res.paper, res.paper.payload);
+            epUpsertLocalPaperMeta_(res.paper, res.paper.payload, null, res.edgeMs || 0);
             epIdbPut_(paperId, res.paper, res.paper.payload, false);
             resolve(res.paper);
             return;
@@ -13713,11 +14425,11 @@
       if (full.kind === "wt" && typeof window.wtAutoLoadSavedPaperSnapshot_ === "function") {
         window.wtAutoLoadSavedPaperSnapshot_(full);
         if (typeof switchBankStudioTab === "function") switchBankStudioTab("wtauto");
-        if (typeof tbShowToast_ === "function") tbShowToast_("🐱 WT 시험지 [" + full.title + "]를 열었습니다.");
+        if (typeof tbShowToast_ === "function") tbShowToast_("WT 시험지 [" + full.title + "]를 열었습니다.");
       } else if (typeof window.tbLoadSavedPaperSnapshot_ === "function") {
         window.tbLoadSavedPaperSnapshot_(full);
         if (typeof switchBankStudioTab === "function") switchBankStudioTab("author");
-        if (typeof tbShowToast_ === "function") tbShowToast_("📝 탐구형 시험지 [" + full.title + "]를 열었습니다.");
+        if (typeof tbShowToast_ === "function") tbShowToast_("탐구형 시험지 [" + full.title + "]를 열었습니다.");
       }
     } catch (e) {
       alert(e.message || String(e));
@@ -13752,7 +14464,7 @@
         } else if (typeof window.tbLoadSavedPaperSnapshot_ === "function") {
           window.tbLoadSavedPaperSnapshot_(full);
           if (typeof switchBankStudioTab === "function") switchBankStudioTab("author");
-          if (typeof tbShowToast_ === "function") tbShowToast_("📝 시험지를 열었습니다. [슬롯 → AI 변형 WT]로 바로 변형할 수 있습니다.");
+          if (typeof tbShowToast_ === "function") tbShowToast_("시험지를 열었습니다. [슬롯 -> AI 변형 WT]로 바로 변형할 수 있습니다.");
         }
       }
     } catch (e) {
@@ -13828,9 +14540,10 @@
   function epDeletePaper_(paperId) {
     const meta = epState.papers.find(function(x) { return x.paperId === paperId; });
     const title = (meta && meta.title) ? meta.title : paperId;
-    if (!confirm("보관함에서 [" + title + "] 시험지를 삭제할까요?\n(구글 시트 성적표의 기존 학생 점수는 삭제되지 않습니다.)")) return;
+    if (!confirm("창고에서 [" + title + "] 시험지를 삭제할까요?\n(구글 시트 성적표의 기존 학생 점수는 삭제되지 않습니다.)")) return;
     epState.papers = epState.papers.filter(function(x) { return x.paperId !== paperId; });
     delete epState.payloadCache[paperId];
+    delete epState.selectedIds[paperId];
     epIdbDelete_(paperId);
     if (epState.editingId === paperId) epState.editingId = "";
     epSaveLocalCache_();
@@ -13841,7 +14554,8 @@
     if (pw && typeof google !== "undefined" && google.script && google.script.run) {
       google.script.run
         .withSuccessHandler(function(res) {
-          if (typeof tbShowToast_ === "function") tbShowToast_((res && res.msg) || "보관함에서 삭제했습니다.");
+          if (res && res.storage) { epState.storage = res.storage; epRenderStorageStrip_(); }
+          if (typeof tbShowToast_ === "function") tbShowToast_((res && res.msg) || "창고에서 삭제했습니다.");
         })
         .withFailureHandler(function() {})
         .deleteScienceExamPaper(pw, paperId, tr);
@@ -13856,33 +14570,6 @@
         setTimeout(function() { window.wtAutoOpenSavePaperModal_(); }, 150);
       }
     }
-  }
-
-  function epInferMetaFromText_(title, sub, dateStr) {
-    const d = /^\d{4}-\d{2}-\d{2}$/.test(dateStr || "") ? dateStr : new Date().toISOString().slice(0, 10);
-    const yrMatch = String(title || "").match(/(202\d)/);
-    const year = yrMatch ? yrMatch[1] : d.slice(0, 4);
-    const mo = Number(d.slice(5, 7)) || (new Date().getMonth() + 1);
-    const defQ = mo >= 10 ? "4분기" : (mo >= 7 ? "3분기" : (mo >= 4 ? "2분기" : "1분기"));
-    const qMatch = String(title || "").match(/(\d)\s*분기/) || String(title || "").match(/(\d{1,2})\s*월분기/);
-    let quarter = defQ;
-    if (qMatch) {
-      if (String(qMatch[0]).indexOf("월분기") >= 0) {
-        const qm = Number(qMatch[1]);
-        quarter = (qm >= 12 || qm <= 2) ? "4분기" : (qm >= 9 ? "3분기" : (qm >= 6 ? "2분기" : "1분기"));
-      } else {
-        quarter = qMatch[1] + "분기";
-      }
-    }
-    const rMatch = String((sub || "") + " " + (title || "")).match(/(\d{1,2})\s*(?:주차|회차|회|차)/);
-    let round = rMatch ? (rMatch[1] + (String(rMatch[0]).indexOf("주차") >= 0 ? "주차" : "회")) : "";
-    if (!round) {
-      if ((title + sub).indexOf("중간") >= 0) round = "중간평가";
-      else if ((title + sub).indexOf("기말") >= 0) round = "기말평가";
-      else if ((title + sub).indexOf("총괄") >= 0) round = "총괄평가";
-      else round = "1회";
-    }
-    return { year: year, quarter: quarter, round: round, examDate: d };
   }
 
   function epOpenSaveModal_(kind, draftObj) {
@@ -13902,7 +14589,7 @@
 
     const catSel = document.getElementById("epSaveCategorySel");
     if (catSel) catSel.value = norm.category || (kind === "wt" ? "wt" : "bank");
-    document.getElementById("epSaveModalTitle").textContent = (kind === "wt") ? "만든 시험지 보관함에 저장" : "만든 탐구형 시험지 보관함에 저장";
+    document.getElementById("epSaveModalTitle").textContent = (kind === "wt") ? "D1 시험지 창고에 저장" : "탐구형 시험지 D1 창고에 저장";
     document.getElementById("epSaveYearInp").value = norm.year;
     document.getElementById("epSaveQuarterSel").value = norm.quarter;
     document.getElementById("epSaveRoundInp").value = norm.round;
@@ -13910,10 +14597,11 @@
     document.getElementById("epSaveDateInp").value = norm.examDate;
     document.getElementById("epSaveTitleInp").value = norm.title;
     document.getElementById("epSaveSubInp").value = norm.subtitle;
+    if (document.getElementById("epSaveTagsInp")) document.getElementById("epSaveTagsInp").value = d.tags || "";
     document.getElementById("epSaveMemoInp").value = d.memo || "";
     const catLbl = norm.category === "remedial" ? "학생 약점 보강" : (norm.category === "upload" ? "원본 업로드" : (norm.category === "wt" ? "주간테스트 WT" : "탐구형 테스트"));
     document.getElementById("epSaveSummaryPill").textContent =
-      catLbl + " · " + (d.qCount || 0) + "문항 · 총 " + (d.totalPts || 100) + "점";
+      catLbl + " · " + (d.qCount || 0) + "문항 · 총 " + (d.totalPts || 100) + "점 · Cloudflare D1 영구 보관";
 
     modal.classList.add("open");
     setTimeout(function() {
@@ -13995,16 +14683,16 @@
       totalPts: sendObj.totalPts,
       updatedAt: new Date().toISOString().slice(0, 19).replace("T", " "),
       examDate: sendObj.examDate,
+      tags: sendObj.tags || "",
       memo: sendObj.memo,
       _unsynced: true
     }, sendObj.payload);
     epUpsertLocalPaperMeta_(optimisticMeta, sendObj.payload);
-    // IndexedDB에 원본 페이로드까지 즉시 안전 백업 (네트워크 오류·새로고침에도 절대 유실 방지)
     await epIdbPut_(localPaperId, optimisticMeta, sendObj.payload, true);
 
     if (!pw || typeof google === "undefined" || !google.script || !google.script.run) {
       if (typeof tbShowToast_ === "function") {
-        tbShowToast_("브라우저 보관함에 안전 보관했습니다. (로그인 연결 시 서버 자동 동기화)");
+        tbShowToast_("브라우저 임시보관함에 저장했습니다. (로그인 연결 시 D1 창고 자동 동기화)");
       }
       return optimisticMeta;
     }
@@ -14019,11 +14707,10 @@
     };
 
     let attemptPayload = sendObj;
-    // 용량이 큰 원본 PDF 페이지는 전송 전 적정 해상도(1080px, 0.80)로 자동 최적화해 안정적 저장 보장
     try {
       const estLen = JSON.stringify(attemptPayload.payload || {}).length;
-      if (estLen > 1800000 && attemptPayload.payload && Array.isArray(attemptPayload.payload.rawOriginalPages)) {
-        const optPl = await epShrinkRawPagesForSave_(attemptPayload.payload, 0.78, 1080);
+      if (estLen > 2400000 && attemptPayload.payload && Array.isArray(attemptPayload.payload.rawOriginalPages)) {
+        const optPl = await epShrinkRawPagesForSave_(attemptPayload.payload, 0.80, 1180);
         attemptPayload = Object.assign({}, attemptPayload, { payload: optPl });
       }
     } catch (_) {}
@@ -14038,29 +14725,28 @@
           delete epState.payloadCache[localPaperId];
           epIdbDelete_(localPaperId);
         }
-        epUpsertLocalPaperMeta_(savedPaper, attemptPayload.payload);
+        epUpsertLocalPaperMeta_(savedPaper, attemptPayload.payload, r.res.storage || null, r.res.edgeMs || 0);
         await epIdbPut_(savedPaper.paperId, savedPaper, attemptPayload.payload, false);
         if (typeof window.epNotifyActivePaperSaved_ === "function") {
           window.epNotifyActivePaperSaved_(savedPaper);
         }
         if (!isSilent && typeof tbShowToast_ === "function") {
-          tbShowToast_(r.res.msg || "보관함에 영구 저장했습니다.");
+          tbShowToast_(r.res.msg || "D1 시험지 창고에 영구 저장했습니다.");
         }
         return savedPaper;
       }
       lastMsg = (r.res && r.res.msg) || r.err || "서버 응답 실패";
       if (attempt === 1) {
         if (attemptPayload.payload && Array.isArray(attemptPayload.payload.rawOriginalPages)) {
-          const smallerPl = await epShrinkRawPagesForSave_(attemptPayload.payload, 0.68, 920);
+          const smallerPl = await epShrinkRawPagesForSave_(attemptPayload.payload, 0.70, 960);
           attemptPayload = Object.assign({}, attemptPayload, { payload: smallerPl });
         }
-        await new Promise(function(res) { setTimeout(res, 1200); });
+        await new Promise(function(res) { setTimeout(res, 900); });
       }
     }
 
-    // 최종 실패 시에도 절대 조용히 넘기지 않고 임시보관 안내 + 재전송 경로 명확히 표시!
     if (typeof tbShowToast_ === "function") {
-      tbShowToast_("서버 저장 지연(" + lastMsg + ") — 브라우저 보관함에 안전 백업했습니다. [보관함 → 서버 재전송]을 눌러 주세요.");
+      tbShowToast_("서버 저장 지연(" + lastMsg + ") — 브라우저 보관함에 안전 백업했습니다. [서버 재전송]을 눌러 주세요.");
     }
     return optimisticMeta;
   }
@@ -14079,6 +14765,7 @@
     const examDate = document.getElementById("epSaveDateInp").value || "";
     const title = (document.getElementById("epSaveTitleInp").value || "").trim() || (kind === "wt" ? "STEP물리 WT" : "CMS 물리 평가");
     const subtitle = (document.getElementById("epSaveSubInp").value || "").trim();
+    const tags = (document.getElementById("epSaveTagsInp") && document.getElementById("epSaveTagsInp").value || "").trim();
     const memo = (document.getElementById("epSaveMemoInp").value || "").trim();
 
     const payload = Object.assign({}, draft.payload || {});
@@ -14101,6 +14788,7 @@
       title: title,
       subtitle: subtitle,
       examDate: examDate,
+      tags: tags,
       memo: memo,
       qCount: draft.qCount || 0,
       totalPts: draft.totalPts || 100,
@@ -14142,6 +14830,7 @@
       title: norm.title,
       subtitle: norm.subtitle,
       examDate: norm.examDate,
+      tags: d.tags || "",
       memo: d.memo || "",
       qCount: d.qCount,
       totalPts: d.totalPts || 100,
@@ -14153,7 +14842,18 @@
 
   window.epNormalizePaperMeta_ = epNormalizePaperMeta_;
   window.epNormalizeAllPapersOnServer_ = epNormalizeAllPapersOnServer_;
+  window.epMigrateSheetsToD1_ = epMigrateSheetsToD1_;
   window.epRetrySyncOnePaper_ = epRetrySyncOnePaper_;
+  window.epSetViewMode_ = epSetViewMode_;
+  window.epToggleSelectOne_ = epToggleSelectOne_;
+  window.epToggleSelectAllFiltered_ = epToggleSelectAllFiltered_;
+  window.epClearSelection_ = epClearSelection_;
+  window.epToggleBulkMoveRow_ = epToggleBulkMoveRow_;
+  window.epApplyBulkMove_ = epApplyBulkMove_;
+  window.epBulkDeleteSelected_ = epBulkDeleteSelected_;
+  window.epExportSelectedZip_ = epExportSelectedZip_;
+  window.epExportFilteredZip_ = epExportFilteredZip_;
+  window.epBuildZipBlob_ = epBuildZipBlob_;
 
   window.epEnsureInit_ = epEnsureInit_;
   window.epLoadPapers_ = epLoadPapers_;
@@ -19049,7 +19749,7 @@
               '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
                 '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibDetail(\'' + it.id + '\')">' + (isExp ? '▲ 전문 접기' : '👁 전문·풀이') + '</button>' +
                 '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="브릿지 AI로 수식·정답 검수 및 그림(SVG) 새로 그리기">🛡️ AI 검수·그림수정</button>' +
-                '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#b45309; border-color:#fcd34d; background:#fffbeb;" onclick="tbSendSingleItemToWtAuto_(\'' + it.id + '\')" title="이 문항을 AI 변형 WT 대기열로 보내 바로 변형 출제">✨ AI 변형</button>' +
+                '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#b45309; border-color:#fcd34d; background:#fffbeb;" onclick="tbSendSingleItemToWtAuto_(\'' + it.id + '\')" title="이 문항을 AI 변형 WT 대기열로 보내 바로 변형 출제">AI 변형</button>' +
                 (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibEdit(\'' + it.id + '\')">' + (isEd ? '닫기' : '✏ 수정') + '</button>') : '') +
                 (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbDeleteCustomItem(event, \'' + it.id + '\')">🗑</button>') : '') +
               '</div>' +
