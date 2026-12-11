@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211133647"></script>
+    <script src="/sci-edge-shim.js?v=20261211145724"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -255,7 +255,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211133647">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211145724">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -929,15 +929,62 @@
   .tb-ans-ctrl-reset:hover { text-decoration: underline; }
   .tb-compact .tb-ans-space { display: none; }
 
-  /* 마크다운 실험 데이터 표 */
-  #panelTestbank .tb-md-table {
+  /* 마크다운 실험 데이터 표 (#tbQrBatchPrintStage가 body로 이동된 일괄 인쇄에서도 테두리·헤더 유지) */
+  #panelTestbank .tb-md-table,
+  #tbQrBatchPrintStage .tb-md-table {
     width: 100%; border-collapse: collapse; margin: 8px 0 6px; font-size: 11.8px;
     background: #ffffff; white-space: normal;
   }
-  #panelTestbank .tb-md-table th, #panelTestbank .tb-md-table td {
+  #panelTestbank .tb-md-table th, #panelTestbank .tb-md-table td,
+  #tbQrBatchPrintStage .tb-md-table th, #tbQrBatchPrintStage .tb-md-table td {
     border: 1px solid #cbd5e1; padding: 5px 8px; text-align: center; white-space: normal; position: static;
   }
-  #panelTestbank .tb-md-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
+  #panelTestbank .tb-md-table th,
+  #tbQrBatchPrintStage .tb-md-table th { background: #e2e8f0; color: #0f172a; font-weight: 800; }
+
+  /* 인쇄 전용 매 페이지 반복 학생명 · 반 · ERP · 미니 QR 헤더 (화면 미리보기에서는 숨김) */
+  .tb-print-repeat-tbl,
+  .tb-print-repeat-tbody,
+  .tb-print-row,
+  .tb-print-repeat-body-cell {
+    display: block; width: 100%; border: none; padding: 0; margin: 0; background: transparent;
+  }
+  .tb-print-repeat-thead { display: none; }
+  .tb-print-run-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 0 0 6px 0; margin-bottom: 10px; border-bottom: 1.5px solid #0f172a;
+    color: #0f172a; line-height: 1.25;
+  }
+  .tb-print-run-left {
+    display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+    font-size: 11px; font-weight: 700; color: #334155;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tb-print-run-brand { font-weight: 800; color: #0f172a; flex-shrink: 0; }
+  .tb-print-run-sep { color: #94a3b8; flex-shrink: 0; }
+  .tb-print-run-title { font-weight: 800; color: #1e293b; overflow: hidden; text-overflow: ellipsis; }
+  .tb-print-run-right {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .tb-print-run-stu-box {
+    display: inline-flex; align-items: baseline; gap: 5px;
+    padding: 3px 9px; border: 1.2px solid #0f172a; border-radius: 4px; background: #f8fafc;
+    white-space: nowrap;
+  }
+  .tb-print-run-lbl { font-size: 10px; font-weight: 700; color: #475569; }
+  .tb-print-run-nm { font-size: 13.5px; font-weight: 900; color: #09090b; letter-spacing: -0.01em; }
+  .tb-print-run-meta { font-size: 10.5px; font-weight: 700; color: #475569; }
+  .tb-print-run-blank {
+    display: inline-block; width: 78px; border-bottom: 1.2px solid #334155; height: 12px; vertical-align: baseline;
+  }
+  .tb-print-run-qr {
+    width: 30px; height: 30px; padding: 1.5px; border: 1px solid #0f172a; border-radius: 3px;
+    background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-sizing: border-box;
+  }
+  .tb-print-run-qr svg { width: 25px; height: 25px; display: block; }
+  .tb-print-run-hdr.is-teacher { border-bottom-color: #1e40af; }
+  .tb-print-run-hdr.is-teacher .tb-print-run-brand { color: #1d4ed8; }
 
   .tb-sol-meta {
     background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 9px 12px; margin: 7px 0 10px; font-size: 12.2px;
@@ -979,9 +1026,13 @@
   .tb-toast.show { opacity: 1; transform: translateY(0); }
 
   /* ===== A4 인쇄 격리 ===== */
-  @page { size: A4 portrait; margin: 13mm 14mm; }
+  @page { size: A4 portrait; margin: 10mm 13mm 11mm 13mm; }
   @media print {
-    body.tb-printing { background: #ffffff !important; padding: 0 !important; display: block !important; }
+    body.tb-printing,
+    body.tb-qr-batch-printing {
+      background: #ffffff !important; padding: 0 !important; display: block !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
     body.tb-printing #loadingOverlay,
     body.tb-printing #bootCard,
     body.tb-printing #loginBox,
@@ -1003,22 +1054,47 @@
     body.tb-printing .tb-paper-sheet { max-width: none !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
     body.tb-printing .tb-prob-block { break-inside: auto; page-break-inside: auto; }
     body.tb-printing .tb-prob-head { break-after: avoid; page-break-after: avoid; }
-    body.tb-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+    body.tb-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; }
     body.tb-printing .tb-subq { break-inside: avoid; page-break-inside: avoid; }
     body.tb-printing .tb-ans-space { break-inside: avoid; page-break-inside: avoid; }
 
-    body.tb-qr-batch-printing { background: #ffffff !important; padding: 0 !important; display: block !important; }
     body.tb-qr-batch-printing > *:not(#tbQrBatchPrintStage) { display: none !important; }
     body.tb-qr-batch-printing .shell,
     body.tb-qr-batch-printing #panelTestbank > *:not(#tbQrBatchPrintStage) { display: none !important; }
     body.tb-qr-batch-printing #tbQrBatchPrintStage { display: block !important; width: 100% !important; }
-    body.tb-qr-batch-printing .tb-paper-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    body.tb-qr-batch-printing .tb-paper-sheet { max-width: none !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
     body.tb-qr-batch-printing .tb-no-print { display: none !important; }
     body.tb-qr-batch-printing .tb-prob-block { break-inside: auto; page-break-inside: auto; }
     body.tb-qr-batch-printing .tb-prob-head { break-after: avoid; page-break-after: avoid; }
-    body.tb-qr-batch-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+    body.tb-qr-batch-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; }
     body.tb-qr-batch-printing .tb-subq { break-inside: avoid; page-break-inside: avoid; }
     body.tb-qr-batch-printing .tb-ans-space { break-inside: avoid; page-break-inside: avoid; }
+
+    /* 매 페이지 상단 학생명 · 반 · ERP · 미니 QR 자동 반복 (table-header-group) */
+    body.tb-printing .tb-print-repeat-tbl,
+    body.tb-qr-batch-printing .tb-print-repeat-tbl {
+      display: table !important; width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; border: none !important;
+    }
+    body.tb-printing .tb-print-repeat-thead,
+    body.tb-qr-batch-printing .tb-print-repeat-thead {
+      display: table-header-group !important;
+    }
+    body.tb-printing .tb-print-repeat-tbody,
+    body.tb-qr-batch-printing .tb-print-repeat-tbody {
+      display: table-row-group !important;
+    }
+    body.tb-printing .tb-print-repeat-thead tr,
+    body.tb-printing .tb-print-row,
+    body.tb-qr-batch-printing .tb-print-repeat-thead tr,
+    body.tb-qr-batch-printing .tb-print-row {
+      display: table-row !important; break-inside: auto !important; page-break-inside: auto !important;
+    }
+    body.tb-printing .tb-print-repeat-cell,
+    body.tb-printing .tb-print-repeat-body-cell,
+    body.tb-qr-batch-printing .tb-print-repeat-cell,
+    body.tb-qr-batch-printing .tb-print-repeat-body-cell {
+      display: table-cell !important; border: none !important; padding: 0 !important; vertical-align: top !important; text-align: left !important;
+    }
   }
 </style>
 
@@ -3030,7 +3106,7 @@
       if (it && !seenScope[it.majorCat]) { seenScope[it.majorCat] = true; uniqueScope.push(it.majorCat); }
     });
 
-    let bodyHtml = "";
+    const problemRows = [];
     tbSelection.forEach(function(sel, idx) {
       const it = tbGetItem_(sel.id);
       if (!it) return;
@@ -3059,8 +3135,9 @@
         ? (' <span style="font-size:11px; font-weight:700; color:#475569;">[' + tbEsc_(it.eraYear || it.sourceBook || it.historyTag) + ']</span>')
         : "";
 
+      let probArticleHtml = "";
       if (it.isImageCard && safeDiagImg) {
-        bodyHtml += '<article class="tb-prob-block">' +
+        probArticleHtml = '<article class="tb-prob-block">' +
           '<div class="tb-prob-head">' +
             '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
             '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
@@ -3079,7 +3156,7 @@
               figBlockHtml +
             "</div>")
           : "";
-        bodyHtml += '<article class="tb-prob-block">' +
+        probArticleHtml = '<article class="tb-prob-block">' +
           '<div class="tb-prob-head">' +
             '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
             '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
@@ -3091,6 +3168,7 @@
           subHtml +
         "</article>";
       }
+      problemRows.push('<tr class="tb-print-row"><td class="tb-print-repeat-body-cell">' + probArticleHtml + '</td></tr>');
     });
 
     const isPureDrillSheet = tbSelection.length > 0 && tbSelection.every(function(s) {
@@ -3126,6 +3204,36 @@
         '<div class="tb-qr-wrap" title="' + tbEsc_(qrPayload) + '"><div class="tb-qr-box">' + qrSvg + '</div><div class="tb-qr-cap">QR 자동채점</div></div>' +
       '</div>';
 
+    // 인쇄 시 매 페이지 상단에 자동 반복되는 학생명 · 반 · ERP · 미니 QR 헤더
+    const runningBrandText = tbEsc_(appConfig.centerName || "임초롱Tr. 물리");
+    const runningStuRightHtml = hasStuName
+      ? ('<div class="tb-print-run-stu-box">' +
+           '<span class="tb-print-run-lbl">이름</span>' +
+           '<strong class="tb-print-run-nm">' + tbEsc_(stuNameText) + '</strong>' +
+           (metaSubParts.length ? ('<span class="tb-print-run-meta">(' + tbEsc_(metaSubParts.join(" · ")) + ')</span>') : '') +
+         '</div>')
+      : ('<div class="tb-print-run-stu-box is-blank">' +
+           '<span class="tb-print-run-lbl">이름</span>' +
+           '<span class="tb-print-run-blank"></span>' +
+           (stuBanText ? ('<span class="tb-print-run-meta">(' + tbEsc_(stuBanText) + ')</span>') : '') +
+         '</div>');
+    const repeatTheadHtml =
+      '<thead class="tb-print-repeat-thead">' +
+        '<tr><td class="tb-print-repeat-cell">' +
+          '<div class="tb-print-run-hdr">' +
+            '<div class="tb-print-run-left">' +
+              '<span class="tb-print-run-brand">' + runningBrandText + '</span>' +
+              '<span class="tb-print-run-sep">·</span>' +
+              '<span class="tb-print-run-title">' + tbEsc_(title) + '</span>' +
+            '</div>' +
+            '<div class="tb-print-run-right">' +
+              runningStuRightHtml +
+              '<div class="tb-print-run-qr" title="' + tbEsc_(qrPayload) + '">' + qrSvg + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</td></tr>' +
+      '</thead>';
+
     if (sheetStyle === "cms_wt_cat") {
       const catFooterHtml =
         '<div class="tb-wt-cat-footer-wrap">' +
@@ -3139,7 +3247,7 @@
           '</div>' +
         '</div>';
 
-      return '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
+      const catHeadBlock =
         '<div class="tb-wt-cat-hd">' +
           '<div class="tb-fiducial tl"></div><div class="tb-fiducial tr"></div><div class="tb-fiducial bl"></div><div class="tb-fiducial br"></div>' +
           '<div class="tb-wt-cat-hd-grid">' +
@@ -3156,18 +3264,26 @@
             (hasStuName ? ('<div>응시자: <strong>' + tbEsc_(stuNameText) + '</strong>' + stuSchoolDisp + '</div>') : '<div>총 배점: ' + totalPts + '점</div>') +
           '</div>' +
         '</div>' +
-        sheetNoticeHtml +
-        bodyHtml +
-        catFooterHtml +
+        sheetNoticeHtml;
+
+      return '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
+        '<table class="tb-print-repeat-tbl">' +
+          repeatTheadHtml +
+          '<tbody class="tb-print-repeat-tbody">' +
+            '<tr class="tb-print-row"><td class="tb-print-repeat-body-cell">' + catHeadBlock + '</td></tr>' +
+            problemRows.join("") +
+            '<tr class="tb-print-row"><td class="tb-print-repeat-body-cell">' + catFooterHtml + '</td></tr>' +
+          '</tbody>' +
+        '</table>' +
       '</div>';
     }
 
-    return '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
+    const stdHeadBlock =
       '<div class="tb-exam-hd">' +
         '<div class="tb-fiducial tl"></div><div class="tb-fiducial tr"></div><div class="tb-fiducial bl"></div><div class="tb-fiducial br"></div>' +
         '<div class="tb-exam-hd-top">' +
           '<div style="min-width:0; flex:1;">' +
-            '<div class="tb-exam-kicker">' + tbEsc_(appConfig.centerName || "임초롱Tr. 물리") + " · " + tbEsc_(tbBankData.course) + " · " + sheetKickerSuffix + "</div>" +
+            '<div class="tb-exam-kicker">' + runningBrandText + " · " + tbEsc_(tbBankData.course) + " · " + sheetKickerSuffix + "</div>" +
             '<h2 class="tb-exam-h2">' + tbEsc_(title) + "</h2>" +
           "</div>" +
           qrRightHeaderHtml +
@@ -3178,8 +3294,16 @@
           (hasStuName ? ('<div>응시자: <strong>' + tbEsc_(stuNameText) + '</strong>' + stuSchoolDisp + '</div>') : ('<div>총 배점: ' + totalPts + '점</div>')) +
         "</div>" +
       "</div>" +
-      sheetNoticeHtml +
-      bodyHtml +
+      sheetNoticeHtml;
+
+    return '<div class="tb-paper-sheet ' + (layoutMode === "compact" ? "tb-compact" : "") + '">' +
+      '<table class="tb-print-repeat-tbl">' +
+        repeatTheadHtml +
+        '<tbody class="tb-print-repeat-tbody">' +
+          '<tr class="tb-print-row"><td class="tb-print-repeat-body-cell">' + stdHeadBlock + '</td></tr>' +
+          problemRows.join("") +
+        '</tbody>' +
+      '</table>' +
     "</div>";
   }
 
@@ -3246,7 +3370,7 @@
       "</article>";
     });
 
-    return '<div class="tb-paper-sheet">' +
+    const teacherHeadBlock =
       '<div class="tb-exam-hd" style="border-color:#1e40af;">' +
         '<div class="tb-exam-hd-top" style="border-bottom-color:#1e40af;">' +
           '<div>' +
@@ -3263,8 +3387,28 @@
           '<div>시험일: ' + tbEsc_(dateStr) + "</div>" +
           '<div>제한시간: ' + tbEsc_(timeMin) + "분</div>" +
         "</div>" +
-      "</div>" +
-      solsHtml +
+      "</div>";
+
+    return '<div class="tb-paper-sheet">' +
+      '<table class="tb-print-repeat-tbl">' +
+        '<thead class="tb-print-repeat-thead">' +
+          '<tr><td class="tb-print-repeat-cell">' +
+            '<div class="tb-print-run-hdr is-teacher">' +
+              '<div class="tb-print-run-left">' +
+                '<span class="tb-print-run-brand">강사용 해설 · 배포 금지</span>' +
+                '<span class="tb-print-run-sep">·</span>' +
+                '<span class="tb-print-run-title">' + tbEsc_(title) + '</span>' +
+              '</div>' +
+              '<div class="tb-print-run-right">' +
+                '<span class="tb-print-run-meta">' + tbSelection.length + '문항 / ' + totalPts + '점</span>' +
+              '</div>' +
+            '</div>' +
+          '</td></tr>' +
+        '</thead>' +
+        '<tbody class="tb-print-repeat-tbody">' +
+          '<tr class="tb-print-row"><td class="tb-print-repeat-body-cell">' + teacherHeadBlock + solsHtml + '</td></tr>' +
+        '</tbody>' +
+      '</table>' +
     "</div>";
   }
 
