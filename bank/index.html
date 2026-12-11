@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211055134"></script>
+    <script src="/sci-edge-shim.js?v=20261211070917"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211055134">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211070917">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1676,7 +1676,8 @@
     tbCustomLoaded = true;
     tbRebuildMergedBank_();
     if (focusBookName) {
-      tbSourceFilter = focusBookName;
+      tbSourceFilter = "CUSTOM";
+      tbCourseFilter = focusBookName;
       tbUnitFilter = "ALL";
       tbTypeFilter = "ALL";
     }
@@ -1700,8 +1701,15 @@
   }
 
   function tbSetSourceFilter(src) {
-    tbSourceFilter = src || "ALL";
-    tbCourseFilter = "ALL";
+    const knownGroups = { ALL: 1, BUILTIN: 1, CONCEPT: 1, DRILL: 1, SSHS: 1, KICE: 1, HAKPYEONG: 1, OPENSTAX: 1, CUSTOM: 1 };
+    const req = src || "ALL";
+    if (knownGroups[req]) {
+      tbSourceFilter = req;
+      tbCourseFilter = "ALL";
+    } else {
+      tbSourceFilter = "CUSTOM";
+      tbCourseFilter = req;
+    }
     tbYearFilter = "ALL";
     tbTypeFilter = "ALL";
     tbTypeChipsExpanded = false;
@@ -1763,6 +1771,35 @@
     const ySel = document.getElementById("tbYearFilterSel");
     const eSel = document.getElementById("tbEbsRateFilterSel");
     if (!row || !cSel || !ySel || !tbBankData) return;
+    if (tbSourceFilter === "CUSTOM") {
+      const customList = tbCustomItems || [];
+      if (!customList.length) {
+        row.classList.remove("visible");
+        tbCourseFilter = "ALL";
+        tbYearFilter = "ALL";
+        tbEbsRateFilter = "ALL";
+        if (eSel) { eSel.value = "ALL"; eSel.style.display = "none"; }
+        return;
+      }
+      const bookCnt = {};
+      customList.forEach(function(it) {
+        const bn = String(it.sourceBook || "시중교재").trim();
+        bookCnt[bn] = (bookCnt[bn] || 0) + 1;
+      });
+      const books = Object.keys(bookCnt).sort(function(a, b) {
+        return (bookCnt[b] - bookCnt[a]) || a.localeCompare(b, "ko");
+      });
+      cSel.innerHTML = '<option value="ALL">등록교재 전체 (' + customList.length + ')</option>' +
+        books.map(function(bn) { return '<option value="' + tbEsc_(bn) + '">' + tbEsc_(bn) + ' (' + bookCnt[bn] + ')</option>'; }).join("");
+      cSel.value = books.indexOf(tbCourseFilter) >= 0 ? tbCourseFilter : "ALL";
+      tbCourseFilter = cSel.value;
+      ySel.style.display = "none";
+      tbYearFilter = "ALL";
+      if (eSel) { eSel.value = "ALL"; eSel.style.display = "none"; }
+      tbEbsRateFilter = "ALL";
+      row.classList.add("visible");
+      return;
+    }
     if (tbSourceFilter !== "CONCEPT" && tbSourceFilter !== "DRILL" && tbSourceFilter !== "SSHS" && tbSourceFilter !== "KICE" && tbSourceFilter !== "HAKPYEONG" && tbSourceFilter !== "OPENSTAX") {
       row.classList.remove("visible");
       tbCourseFilter = "ALL";
@@ -1855,7 +1892,7 @@
     const todayStr = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
     const period = (typeof getBundangAcademicPeriod_ === "function") ? getBundangAcademicPeriod_(now) : { year: String(now.getFullYear()), quarter: "4분기" };
     const curUnitObj = (tbBankData && tbBankData.majorUnits || []).find(function(u) { return u.code === tbUnitFilter; });
-    const scopeLbl = curUnitObj ? curUnitObj.name : (tbSourceFilter === "CONCEPT" ? "고등·일반물리 개념·증명" : (tbSourceFilter === "DRILL" ? "고등·일반물리 개념연습" : (tbSourceFilter === "SSHS" ? "서울과고 물리 내신" : (tbSourceFilter === "KICE" ? "평가원 수능·모평" : (tbSourceFilter === "HAKPYEONG" ? "교육청 학평" : (tbSourceFilter === "OPENSTAX" ? "일반물리 OpenStax" : (tbSourceFilter !== "ALL" && tbSourceFilter !== "BUILTIN" ? tbSourceFilter : "전 범위")))))));
+    const scopeLbl = curUnitObj ? curUnitObj.name : (tbSourceFilter === "CONCEPT" ? "고등·일반물리 개념·증명" : (tbSourceFilter === "DRILL" ? "고등·일반물리 개념연습" : (tbSourceFilter === "SSHS" ? "서울과고 물리 내신" : (tbSourceFilter === "KICE" ? "평가원 수능·모평" : (tbSourceFilter === "HAKPYEONG" ? "교육청 학평" : (tbSourceFilter === "OPENSTAX" ? "일반물리 OpenStax" : (tbSourceFilter === "CUSTOM" ? (tbCourseFilter !== "ALL" ? tbCourseFilter : "등록교재") : (tbSourceFilter !== "ALL" && tbSourceFilter !== "BUILTIN" ? tbSourceFilter : "전 범위"))))))));
 
     const titleInp = document.getElementById("tbNewTitleInp");
     const dateInp = document.getElementById("tbNewDateInp");
@@ -2226,6 +2263,11 @@
       if (!tbMatchesEbsRate_(it, tbEbsRateFilter)) return false;
       return true;
     }
+    if (tbSourceFilter === "CUSTOM") {
+      if (!it.isCustom) return false;
+      if (tbCourseFilter !== "ALL" && String(it.sourceBook || "시중교재").trim() !== tbCourseFilter) return false;
+      return true;
+    }
     return Boolean(it.isCustom && (it.sourceBook || "") === tbSourceFilter);
   }
 
@@ -2245,36 +2287,30 @@
       wrap.innerHTML = "";
       return;
     }
-    const bookCounts = {};
-    customList.forEach(function(it) {
-      const bn = String(it.sourceBook || "시중교재").trim();
-      bookCounts[bn] = (bookCounts[bn] || 0) + 1;
-    });
-    const books = Object.keys(bookCounts);
     const builtinCnt = (tbSeedBankData && tbSeedBankData.items) ? tbSeedBankData.items.length : 0;
     let html = '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "ALL" ? "active" : "") + '" onclick="tbSetSourceFilter(\'ALL\')">전체 ' + tbBankData.items.length + "</button>" +
-      '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "BUILTIN" ? "active" : "") + '" onclick="tbSetSourceFilter(\'BUILTIN\')">🏛 창의물리 ' + builtinCnt + "</button>";
+      '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "BUILTIN" ? "active" : "") + '" onclick="tbSetSourceFilter(\'BUILTIN\')">창의물리 ' + builtinCnt + "</button>";
     if (conceptCnt > 0) {
-      html += '<button type="button" class="tb-src-pill concept ' + (tbSourceFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetSourceFilter(\'CONCEPT\')">⚡ 개념·증명 ' + conceptCnt + "</button>";
+      html += '<button type="button" class="tb-src-pill concept ' + (tbSourceFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetSourceFilter(\'CONCEPT\')">개념·증명 ' + conceptCnt + "</button>";
     }
     if (drillCnt > 0) {
-      html += '<button type="button" class="tb-src-pill drill ' + (tbSourceFilter === "DRILL" ? "active" : "") + '" onclick="tbSetSourceFilter(\'DRILL\')">✏️ 개념연습 ' + drillCnt + "</button>";
+      html += '<button type="button" class="tb-src-pill drill ' + (tbSourceFilter === "DRILL" ? "active" : "") + '" onclick="tbSetSourceFilter(\'DRILL\')">개념연습 ' + drillCnt + "</button>";
     }
     if (sshsCnt > 0) {
-      html += '<button type="button" class="tb-src-pill sshs ' + (tbSourceFilter === "SSHS" ? "active" : "") + '" onclick="tbSetSourceFilter(\'SSHS\')">🏫 서울과고 내신 ' + sshsCnt + "</button>";
+      html += '<button type="button" class="tb-src-pill sshs ' + (tbSourceFilter === "SSHS" ? "active" : "") + '" onclick="tbSetSourceFilter(\'SSHS\')">서울과고 내신 ' + sshsCnt + "</button>";
     }
     if (kiceCnt > 0) {
-      html += '<button type="button" class="tb-src-pill kice ' + (tbSourceFilter === "KICE" ? "active" : "") + '" onclick="tbSetSourceFilter(\'KICE\')">📝 평가원 수능·모평 ' + kiceCnt + "</button>";
+      html += '<button type="button" class="tb-src-pill kice ' + (tbSourceFilter === "KICE" ? "active" : "") + '" onclick="tbSetSourceFilter(\'KICE\')">평가원 수능·모평 ' + kiceCnt + "</button>";
     }
     if (hakCnt > 0) {
-      html += '<button type="button" class="tb-src-pill hak ' + (tbSourceFilter === "HAKPYEONG" ? "active" : "") + '" onclick="tbSetSourceFilter(\'HAKPYEONG\')">📋 교육청 학평 ' + hakCnt + "</button>";
+      html += '<button type="button" class="tb-src-pill hak ' + (tbSourceFilter === "HAKPYEONG" ? "active" : "") + '" onclick="tbSetSourceFilter(\'HAKPYEONG\')">교육청 학평 ' + hakCnt + "</button>";
     }
     html += '<button type="button" class="tb-src-pill openstax ' + (tbSourceFilter === "OPENSTAX" ? "active" : "") + '" onclick="tbSetSourceFilter(\'OPENSTAX\')">일반물리(OpenStax) ' + (osCnt > 0 ? osCnt : "5,488 · 클릭 로드") + "</button>";
-    books.forEach(function(bn) {
-      const safeArg = bn.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-      html += '<button type="button" class="tb-src-pill ' + (tbSourceFilter === bn ? "active" : "") + '" onclick="tbSetSourceFilter(\'' + safeArg + '\')">📘 ' + tbEsc_(bn) + " " + bookCounts[bn] + "</button>";
-    });
-    // 교재 삭제 버튼은 실수 클릭 방지를 위해 [2. 문제은행 관리] 탭의 안전 격리 구역에만 배치
+    // 개별 업로드 시험지·시중교재·AI 보강은행 칩 난립 방지: 단일 [등록교재] 칩으로 통합(클릭 시 하단 드롭다운에서 교재 선택)
+    if (customList.length > 0) {
+      html += '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "CUSTOM" ? "active" : "") + '" onclick="tbSetSourceFilter(\'CUSTOM\')" title="클릭하면 하단 드롭다운에서 개별 등록교재·업로드 기출을 선택할 수 있습니다">등록교재 ' + customList.length + "</button>";
+    }
+    // 교재 삭제 버튼은 실수 클릭 방지를 위해 [문제은행 관리] 탭의 안전 격리 구역에만 배치
     wrap.classList.add("has-books");
     wrap.innerHTML = html;
   }
@@ -2344,7 +2380,7 @@
     tbPresetId = "";
     tbSelection = chosen.map(function(it) { return { id: it.id, pts: it.defaultPts || 33 }; });
     const uObj = (tbBankData.majorUnits || []).find(function(u) { return u.code === tbUnitFilter; });
-    const uLabel = uObj ? uObj.name : (tbSourceFilter === "ALL" ? "전 범위" : tbSourceFilter);
+    const uLabel = uObj ? uObj.name : (tbSourceFilter === "ALL" ? "전 범위" : (tbSourceFilter === "CUSTOM" ? (tbCourseFilter !== "ALL" ? tbCourseFilter : "등록교재") : tbSourceFilter));
     const modeLbl = mode === "hard" ? "심화" : "표준";
     const est = chosen.reduce(function(a, b) { return a + (b.estMinutes || 10); }, 0);
     document.getElementById("tbExamTimeInput").value = Math.max(20, Math.ceil(est / 5) * 5);
@@ -3655,7 +3691,7 @@
     tbCloseSettingsPop();
     const selTypes = (tbTypeFilter && tbTypeFilter !== "ALL") ? [tbTypeFilter] : [];
     const filterOpts = {
-      source: tbSourceFilter || "ALL",
+      source: (tbSourceFilter === "CUSTOM" && tbCourseFilter && tbCourseFilter !== "ALL") ? tbCourseFilter : (tbSourceFilter || "ALL"),
       unit: tbUnitFilter || "K",
       types: selTypes,
       diff: tbDiffFilterVal || "all",
