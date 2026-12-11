@@ -1,5 +1,5 @@
 /* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
-const CACHE_SHELL = "sci-shell-nf-20261211084550";
+const CACHE_SHELL = "sci-shell-nf-20261211093047";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
@@ -20,13 +20,18 @@ self.addEventListener("activate", (ev) => {
 
 async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
+  let timer = null;
   try {
-    const resp = await fetch(req, { cache: "no-cache" });
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 8000);
+    const resp = await fetch(req, ctrl ? { cache: "no-cache", signal: ctrl.signal } : { cache: "no-cache" });
+    if (timer) clearTimeout(timer);
     if (resp && resp.ok && resp.type === "basic") {
       cache.put(req, resp.clone()).catch(() => {});
     }
     return resp;
   } catch (_) {
+    if (timer) clearTimeout(timer);
     const cached = await cache.match(req);
     return cached || new Response("오프라인 상태입니다. 네트워크 연결 후 다시 시도해 주세요.", { status: 503 });
   }

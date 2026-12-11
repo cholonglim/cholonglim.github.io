@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211084550"></script>
+    <script src="/sci-edge-shim.js?v=20261211093047"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -71,6 +71,15 @@
         border: 1px solid var(--border-subtle); border-radius: 16px; padding: 28px 24px; text-align: center;
         color: var(--slate-600); font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
       }
+      .studio-boot-status {
+        display: none; background: #ffffff; border: 1px solid var(--border-subtle); border-radius: 14px;
+        padding: 36px 24px; margin-bottom: 14px; text-align: center; box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+      }
+      .studio-boot-status.is-error { border-color: #fecaca; background: #fffafa; }
+      .studio-boot-title { font-size: 15px; font-weight: 700; color: var(--navy-950); margin: 0 0 6px; }
+      .studio-boot-status.is-error .studio-boot-title { color: #b91c1c; }
+      .studio-boot-desc { font-size: 13px; font-weight: 500; color: var(--slate-500); margin: 0 0 14px; line-height: 1.55; }
+      .studio-boot-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
       /* 로그인 */
       .login-container {
@@ -246,7 +255,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211084550">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211093047">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -328,6 +337,9 @@
           <span id="tbHeaderMeta" style="font-size:12.5px; font-weight:700; color:var(--slate-500);"></span>
         </div>
       </div>
+
+      <!-- 인라인 로딩 · 오류 복구 배너 (내장 문제은행 로드 대기 또는 오류 시 빈 화면 원천 차단) -->
+      <div class="studio-boot-status" id="tbStudioBootStatus" role="status" aria-live="polite"></div>
 
       <!-- 탭 1: 테스트 만들기 스튜디오 (교사 로그인 인증 후 getScienceBuiltinBanks RPC로 동적 안전 로드) -->
       <!-- =========================================================================
@@ -1994,7 +2006,6 @@
       document.getElementById("tbPreviewContainer").innerHTML = "<div style='padding:24px; color:#dc2626; font-weight:700;'>문제은행 데이터 로드 실패: " + tbEsc_(e.message) + "</div>";
       return;
     }
-    tbInited = true;
     const firstUnit = (tbBankData.majorUnits && tbBankData.majorUnits[0]) ? tbBankData.majorUnits[0].code : "ALL";
     tbUnitFilter = firstUnit;
     if (tbBankData.presets && tbBankData.presets.length > 0) {
@@ -2005,6 +2016,7 @@
     } else {
       tbRenderAll_();
     }
+    tbInited = true;
     tbLoadCustomBankFromSheet_(false);
     tbLoadRemoteArchivePacks_();
   }
@@ -2511,6 +2523,7 @@
       const isSel = selIdx >= 0;
       const isPeek = (tbPeekId === it.id);
       const uCode = it.unitCode || "E";
+      const grp = tbGetSourceGroup_(it);
       const isNoConstBasic = grp === "BUILTIN" && Number(it.difficulty) <= 1;
       const dots = it.difficulty >= 3 ? "●●● 심화" : (it.difficulty <= 1 ? (isNoConstBasic ? "●○○ 기초 · 상수없음" : "●○○ 기본") : "●●○ 실전");
       const dotCls = it.difficulty >= 3 ? "lv3" : (it.difficulty <= 1 ? "lv1" : "lv2");
@@ -2519,7 +2532,6 @@
       }).join("");
       const safeCardImg = tbSanitizeImgSrc_(it.diagramImg);
       const safeCardSvg = tbSanitizeSvg_(it.diagramSvg);
-      const grp = tbGetSourceGroup_(it);
       const thumbHtml = safeCardImg
         ? ('<img loading="lazy" src="' + safeCardImg + '" alt="문항 그림">')
         : (safeCardSvg || (grp === "DRILL"
@@ -19993,26 +20005,90 @@
         return await new Response(stream).text();
       }
 
-      function ensureBuiltinBanksLoaded_(onReady, optSilentHud) {
+      function showStudioBootStatus_(mode, title, desc) {
+        const el = document.getElementById("tbStudioBootStatus");
+        if (!el) return;
+        if (!mode || mode === "hide") {
+          el.style.display = "none";
+          el.classList.remove("is-error");
+          el.innerHTML = "";
+          return;
+        }
+        const isErr = mode === "error";
+        el.classList.toggle("is-error", isErr);
+        const esc_ = function(s) {
+          return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        };
+        const directHref = (window.__CMS_SCI_EDGE__ || (typeof location !== "undefined" && location.hostname === "cholonglim.github.io"))
+          ? "?direct=1"
+          : "";
+        el.innerHTML =
+          '<div class="studio-boot-title">' + esc_(title || (isErr ? "문제은행을 불러오지 못했습니다" : "문제은행 데이터를 불러오는 중입니다...")) + '</div>' +
+          '<div class="studio-boot-desc">' + esc_(desc || (isErr ? "일시적인 네트워크 지연 또는 캐시 충돌이 발생했습니다. 아래 버튼으로 다시 시도해 주세요." : "창의물리 90문항과 기출 문제은행을 안전하게 준비하고 있습니다.")) + '</div>' +
+          (isErr ? (
+            '<div class="studio-boot-actions">' +
+              '<button type="button" class="btn-top" style="background:#0057c2;color:#ffffff;border-color:#004ea8;" onclick="retryOpenBankStudio_()">문제은행 다시 불러오기</button>' +
+              '<button type="button" class="btn-top" onclick="clearCacheAndRetryBank_()">캐시 초기화 후 재접속</button>' +
+              (directHref ? ('<a class="btn-top" style="display:inline-flex;align-items:center;text-decoration:none;" href="' + directHref + '">원본 서버로 바로 열기</a>') : '') +
+            '</div>'
+          ) : '');
+        el.style.display = "block";
+      }
+
+      function retryOpenBankStudio_() {
+        if (!teacherPwSession) {
+          document.getElementById("dashboard").style.display = "none";
+          document.getElementById("loginBox").style.display = "block";
+          return;
+        }
+        clearMountedBuiltinBankSeeds_();
+        showStudioBootStatus_("loading", "문제은행을 다시 불러오는 중입니다...", "최신 데이터를 서버에서 확인하고 있습니다.");
+        verifyAndOpenStudio_(false);
+      }
+
+      function clearCacheAndRetryBank_() {
+        try {
+          if (window.__SCI_UI__ && typeof window.__SCI_UI__.clearCacheAndReload === "function") {
+            window.__SCI_UI__.clearCacheAndReload();
+            return;
+          }
+        } catch (_) {}
+        try { indexedDB.deleteDatabase("CMS_SCI_EDGE_SWR_V1"); } catch (_) {}
+        setTimeout(function() { window.location.reload(); }, 180);
+      }
+
+      function ensureBuiltinBanksLoaded_(onReady, optSilentHud, optOpts) {
+        const opts = optOpts || {};
         if (document.getElementById("tbBankDataSeed")) {
           if (typeof onReady === "function") onReady(true);
           return;
         }
-        const canGz = (typeof DecompressionStream !== "undefined");
+        const canGz = (opts.forceNoGz === true) ? false : (typeof DecompressionStream !== "undefined");
+        const attempt = Number(opts.attempt || 1);
+        const isEdgeHost = Boolean(window.__CMS_SCI_EDGE__ || (typeof location !== "undefined" && location.hostname === "cholonglim.github.io"));
         if (!optSilentHud) showHud("보안 인증 완료 · 내장 문제은행을 안전하게 불러오는 중입니다...");
         google.script.run
           .withSuccessHandler(async function(bres) {
             if (!bres || !bres.success || !bres.packs) {
-              hideHud(false);
               if (bres && bres.authError) {
+                hideHud(false);
                 doTeacherLogout();
                 const errEl = document.getElementById("loginErr");
                 if (errEl) { errEl.textContent = bres.msg || "세션이 만료되었습니다. 다시 로그인해 주세요."; errEl.style.display = "block"; }
-                if (typeof onReady === "function") onReady(false);
+                if (typeof onReady === "function") onReady(false, bres.msg || "인증 만료");
                 return;
               }
-              if (!optSilentHud) alert((bres && bres.msg) || "내장 문제은행을 불러오지 못했습니다.");
-              if (typeof onReady === "function") onReady(false);
+              if (attempt < 2) {
+                setTimeout(function() {
+                  ensureBuiltinBanksLoaded_(onReady, optSilentHud, Object.assign({}, opts, { attempt: attempt + 1 }));
+                }, 900);
+                return;
+              }
+              const errMsg = (bres && bres.msg) || "내장 문제은행을 불러오지 못했습니다.";
+              hideHud(false);
+              if (typeof opts.onError === "function") opts.onError(errMsg);
+              else if (!optSilentHud) alert(errMsg);
+              if (typeof onReady === "function") onReady(false, errMsg);
               return;
             }
             try {
@@ -20024,6 +20100,10 @@
                 const jsonText = bres.compressed ? (await decompressSciBankGzipB64_(rawVal)) : String(rawVal);
                 return { id: id, text: jsonText };
               }));
+              const hasPrimarySeed = decoded.some(function(item) { return item.id === "tbBankDataSeed" && item.text && item.text.length > 20; });
+              if (!hasPrimarySeed) {
+                throw new Error("기본 문제은행 데이터가 비어 있습니다.");
+              }
               decoded.forEach(function(item) {
                 if (!item.text) return;
                 let el = document.getElementById(item.id);
@@ -20038,17 +20118,32 @@
               if (!optSilentHud) hideHud(true);
               if (typeof onReady === "function") onReady(true);
             } catch (err) {
+              // 구형 브라우저 등에서 gzip 복원 실패 시 무압축 평문으로 1회 자동 폴백 재시도
+              if (canGz && attempt < 2) {
+                ensureBuiltinBanksLoaded_(onReady, optSilentHud, Object.assign({}, opts, { attempt: attempt + 1, forceNoGz: true }));
+                return;
+              }
+              const errMsg = "문제은행 데이터 복원 오류: " + (err && err.message ? err.message : String(err));
               hideHud(false);
-              if (!optSilentHud) alert("문제은행 데이터 복원 오류: " + (err && err.message ? err.message : String(err)));
-              if (typeof onReady === "function") onReady(false);
+              if (typeof opts.onError === "function") opts.onError(errMsg);
+              else if (!optSilentHud) alert(errMsg);
+              if (typeof onReady === "function") onReady(false, errMsg);
             }
           })
           .withFailureHandler(function(err) {
+            if (attempt < 2) {
+              setTimeout(function() {
+                ensureBuiltinBanksLoaded_(onReady, optSilentHud, Object.assign({}, opts, { attempt: attempt + 1 }));
+              }, 1100);
+              return;
+            }
+            const errMsg = "내장 문제은행 로드 오류: " + (err && err.message ? err.message : String(err));
             hideHud(false);
-            if (!optSilentHud) alert("내장 문제은행 로드 오류: " + (err && err.message ? err.message : String(err)));
-            if (typeof onReady === "function") onReady(false);
+            if (typeof opts.onError === "function") opts.onError(errMsg);
+            else if (!optSilentHud) alert(errMsg);
+            if (typeof onReady === "function") onReady(false, errMsg);
           })
-          .getScienceBuiltinBanks(teacherPwSession, canGz, Boolean(window.__CMS_SCI_EDGE__ || (typeof location !== "undefined" && location.hostname === "cholonglim.github.io")), "cp90");
+          .getScienceBuiltinBanks(teacherPwSession, canGz, isEdgeHost, "cp90");
       }
 
       function doTeacherLogout() {
@@ -20056,6 +20151,7 @@
         teacherPwSession = "";
         clearTeacherAuth_();
         clearMountedBuiltinBankSeeds_();
+        showStudioBootStatus_("hide");
         try { if (oldTok && String(oldTok).indexOf("STOK_") === 0) google.script.run.revokeScienceTeacherToken(oldTok); } catch (e) {}
         try { if (window.__SCI_UI__ && window.__SCI_UI__.wipeSessionCaches) window.__SCI_UI__.wipeSessionCaches(); } catch (e) {}
         document.getElementById("bootCard").style.display = "none";
@@ -20068,6 +20164,7 @@
         let studioOpened = false;
         let builtinReady = false;
         let customRes = null;
+        let customDone = false;
         let authFailed = false;
 
         function openDashboardChrome_() {
@@ -20082,51 +20179,92 @@
           if (authFailed) return;
           if (builtinReady) {
             openDashboardChrome_();
-            if (typeof tbEnsureInit_ === "function") tbEnsureInit_();
-            if (customRes && typeof tbApplyCustomBankItems_ === "function") {
-              tbApplyCustomBankItems_(customRes.items || [], "");
-            }
-            if (customRes && typeof tbRefreshQrRoster_ === "function") tbRefreshQrRoster_();
-            let consumedWeakDrillNow = false;
-            if (!window.__tbWeakDrillConsumed) {
-              try {
-                const sp = new URLSearchParams(window.location.search || "");
-                if (sp.get("weakDrill") === "1") {
-                  const rawHandoff = localStorage.getItem("sci_weakness_drill_handoff_v1");
-                  if (rawHandoff) {
-                    const h = JSON.parse(rawHandoff);
-                    if (h && (!h.ts || (Date.now() - Number(h.ts)) < 30 * 60 * 1000)) {
-                      window.__tbWeakDrillConsumed = true;
-                      consumedWeakDrillNow = true;
-                      activeBankStudioTab = "wtauto";
-                      switchBankStudioTab("wtauto");
-                      if (typeof window.wtAutoApplyWeaknessDrill_ === "function") {
-                        window.wtAutoApplyWeaknessDrill_(h);
+            showStudioBootStatus_("hide");
+            try {
+              if (typeof tbEnsureInit_ === "function") tbEnsureInit_();
+              if (customRes && typeof tbApplyCustomBankItems_ === "function") {
+                tbApplyCustomBankItems_(customRes.items || [], "");
+              }
+              if (customRes && typeof tbRefreshQrRoster_ === "function") tbRefreshQrRoster_();
+              let consumedWeakDrillNow = false;
+              if (!window.__tbWeakDrillConsumed) {
+                try {
+                  const sp = new URLSearchParams(window.location.search || "");
+                  if (sp.get("weakDrill") === "1") {
+                    const rawHandoff = localStorage.getItem("sci_weakness_drill_handoff_v1");
+                    if (rawHandoff) {
+                      const h = JSON.parse(rawHandoff);
+                      if (h && (!h.ts || (Date.now() - Number(h.ts)) < 30 * 60 * 1000)) {
+                        window.__tbWeakDrillConsumed = true;
+                        consumedWeakDrillNow = true;
+                        activeBankStudioTab = "wtauto";
+                        switchBankStudioTab("wtauto");
+                        if (typeof window.wtAutoApplyWeaknessDrill_ === "function") {
+                          window.wtAutoApplyWeaknessDrill_(h);
+                        }
                       }
                     }
                   }
-                }
-              } catch (_) {}
+                } catch (_) {}
+              }
+              if (!consumedWeakDrillNow) {
+                switchBankStudioTab(activeBankStudioTab);
+              }
+              syncLibBridgePill_();
+            } catch (renderErr) {
+              console.error("[TestBank] Studio init error:", renderErr);
+              hideHud(false);
+              showStudioBootStatus_(
+                "error",
+                "문제은행 화면 초기화 중 오류가 발생했습니다",
+                (renderErr && renderErr.message ? renderErr.message : String(renderErr)) + " — 캐시 초기화 후 다시 접속해 주세요."
+              );
+              return;
             }
-            if (!consumedWeakDrillNow) {
-              switchBankStudioTab(activeBankStudioTab);
-            }
-            syncLibBridgePill_();
-            if (customRes) hideHud(true);
+            if (customDone) hideHud(true);
           } else if (customRes) {
             openDashboardChrome_();
+            showStudioBootStatus_(
+              "loading",
+              "내장 문제은행을 불러오는 중입니다...",
+              "창의물리 90문항과 공식 기출 문제은행을 준비하고 있습니다. 잠시만 기다려 주세요."
+            );
           }
         }
 
         // ★ 1) 내장 문제은행과 2) 등록 교재 DB를 직렬이 아닌 100% 동시 병렬로 발사!
-        ensureBuiltinBanksLoaded_(function(ok) {
-          if (!ok) return;
+        ensureBuiltinBanksLoaded_(function(ok, errMsg) {
+          if (!ok) {
+            if (!authFailed) {
+              openDashboardChrome_();
+              hideHud(false);
+              showStudioBootStatus_(
+                "error",
+                "내장 문제은행을 불러오지 못했습니다",
+                errMsg || "서버 연결이 지연되었습니다. 아래 버튼으로 다시 시도해 주세요."
+              );
+            }
+            return;
+          }
           builtinReady = true;
           syncWhenReady_();
-        }, true);
+        }, true, {
+          onError: function(errMsg) {
+            if (!authFailed) {
+              openDashboardChrome_();
+              hideHud(false);
+              showStudioBootStatus_(
+                "error",
+                "내장 문제은행을 불러오지 못했습니다",
+                errMsg || "서버 연결이 지연되었습니다. 아래 버튼으로 다시 시도해 주세요."
+              );
+            }
+          }
+        });
 
         google.script.run
           .withSuccessHandler(function(res) {
+            customDone = true;
             if (!res || !res.success) {
               hideHud(false);
               document.getElementById("bootCard").style.display = "none";
@@ -20134,6 +20272,7 @@
                 authFailed = true;
                 clearTeacherAuth_();
                 clearMountedBuiltinBankSeeds_();
+                showStudioBootStatus_("hide");
                 document.getElementById("dashboard").style.display = "none";
                 document.getElementById("loginBox").style.display = "block";
                 const errEl = document.getElementById("loginErr");
@@ -20141,7 +20280,12 @@
                 errEl.style.display = "block";
                 return;
               }
-              if (!fromSavedSession) alert((res && res.msg) || "문제은행을 불러오지 못했습니다.");
+              if (builtinReady) {
+                if (typeof tbShowToast_ === "function") tbShowToast_("등록 교재 목록을 불러오지 못해 내장 문제은행만 먼저 표시합니다.");
+              } else {
+                openDashboardChrome_();
+                showStudioBootStatus_("error", "문제은행 정보를 불러오지 못했습니다", (res && res.msg) || "잠시 후 다시 시도해 주세요.");
+              }
               return;
             }
             const authCred = (res && res.sessionToken) ? res.sessionToken : teacherPwSession;
@@ -20160,14 +20304,16 @@
             if (builtinReady) hideHud(true);
           })
           .withFailureHandler(function(e) {
+            customDone = true;
             hideHud(false);
             document.getElementById("bootCard").style.display = "none";
-            if (!studioOpened) {
-              if (fromSavedSession) {
-                document.getElementById("loginBox").style.display = "block";
-              } else {
-                alert("서버 통신 오류: " + (e && e.message ? e.message : String(e)));
-              }
+            if (!studioOpened && !builtinReady) {
+              openDashboardChrome_();
+              showStudioBootStatus_(
+                "error",
+                "서버 통신에 실패했습니다",
+                (e && e.message ? e.message : String(e)) + " — 네트워크 상태를 확인하고 다시 시도해 주세요."
+              );
             }
           })
           .getScienceCustomBank(teacherPwSession);

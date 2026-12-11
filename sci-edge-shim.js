@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261211084550";
+  var BUILD_TAG = "20261211093047";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -234,7 +234,9 @@
     var effArgs = Array.isArray(args) ? args.slice() : [];
     // 쓰기 시 엣지가 sci:v2:gen을 동기 갱신하므로 3분간 GAS 직결 우회 없이 항상 서울 엣지 경유!
     var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]);
-    var p = fetch(isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL, {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timerId = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 35000) : null;
+    var fetchOpts = {
       method: "POST",
       mode: "cors",
       redirect: "follow",
@@ -244,7 +246,10 @@
         method: method,
         args: effArgs
       })
-    }).then(function (resp) {
+    };
+    if (ctrl) fetchOpts.signal = ctrl.signal;
+    var p = fetch(isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL, fetchOpts).then(function (resp) {
+      if (timerId) clearTimeout(timerId);
       var edgeMs = resp.headers.get("X-CMS-Edge-Ms") || "";
       var edgeCache = resp.headers.get("X-CMS-Edge-Cache") || "";
       var totalMs = Math.max(1, Math.round((performance.now ? performance.now() : Date.now()) - tReq0));
@@ -274,7 +279,11 @@
       }
       return result;
     }, function (err) {
+      if (timerId) clearTimeout(timerId);
       if (swrKey) delete inflightMap[swrKey];
+      if (err && err.name === "AbortError") {
+        throw new Error("서버 응답 시간이 초과되었습니다(35초). 잠시 후 다시 시도해 주세요.");
+      }
       throw err;
     });
     if (swrKey) inflightMap[swrKey] = p;
@@ -374,7 +383,7 @@
   })();
 
   // 내부 탭 이동(CMS_SCI_SHELL_NAV) 수신 시 동일 출처 + 허용 내부 경로만 전환 (오픈 리다이렉트 원천 차단)
-  var SAFE_NAV_RE = /^\/(?:(?:teacher(?:\/preview)?|pivot|att|manage|input|bank)\/?)?(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]*)?$/;
+  var SAFE_NAV_RE = /^\/(?:(?:teacher(?:\/preview)?|pivot|att|manage|input|bank|notes)\/?)?(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]*)?$/;
   window.addEventListener("message", function (ev) {
     if (ev.origin !== window.location.origin) return;
     var d = ev && ev.data;
@@ -1099,7 +1108,7 @@
         }).catch(function () {});
       } catch (_) {}
       navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
-        .then(function (reg) { try { reg.update(); } catch (_) {} })
+        .then(function (reg) { if (reg && typeof reg.update === "function") return reg.update().catch(function () {}); })
         .catch(function () {});
     }, { once: true });
   }

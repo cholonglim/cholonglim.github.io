@@ -1,5 +1,5 @@
 /* 학부모·학생 포털 전용 Service Worker (HTML Network-First + CDN 라이브러리 캐시 · API 절대 미캐싱) */
-const CACHE_SHELL = "sci-parent-nf-20261211084550";
+const CACHE_SHELL = "sci-parent-nf-20261211093047";
 const CACHE_CDN = "sci-parent-cdn-v1";
 
 self.addEventListener("install", (ev) => {
@@ -18,13 +18,18 @@ self.addEventListener("activate", (ev) => {
 
 async function networkFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
+  let timer = null;
   try {
-    const resp = await fetch(req, { cache: "no-cache" });
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 8000);
+    const resp = await fetch(req, ctrl ? { cache: "no-cache", signal: ctrl.signal } : { cache: "no-cache" });
+    if (timer) clearTimeout(timer);
     if (resp && resp.ok && resp.type === "basic") {
       cache.put(req, resp.clone()).catch(() => {});
     }
     return resp;
   } catch (_) {
+    if (timer) clearTimeout(timer);
     const cached = await cache.match(req);
     return cached || new Response("오프라인 상태입니다. 네트워크 연결 후 다시 시도해 주세요.", { status: 503 });
   }
