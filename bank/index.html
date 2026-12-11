@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211070917"></script>
+    <script src="/sci-edge-shim.js?v=20261211084550"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211070917">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211084550">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1105,7 +1105,7 @@
       <div class="tb-cat-top">
         <div class="tb-cat-hd">
           <h3>📚 과학 · 물리 통합 문제은행</h3>
-          <span class="tb-cat-count" id="tbBankCountLabel">60문항</span>
+          <span class="tb-cat-count" id="tbBankCountLabel">90문항</span>
         </div>
 
         <!-- 등록 시중교재 출처 필터 바 (교재 등록 시 자동 표시) -->
@@ -1130,9 +1130,9 @@
         <!-- 현재 단원 빠른 프리셋 + 랜덤 3 -->
         <div class="tb-preset-strip">
           <div id="tbPresetBtnWrap" style="display:contents;"></div>
-          <button type="button" class="tb-preset-pill rand" onclick="tbPickRandomThree()">🎲 랜덤 3</button>
-          <button type="button" class="tb-preset-pill" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbOpenWtAutoFromCurrentFilter_(false)">🎯 현재 유형 자동선별 → AI 변형</button>
-          <button type="button" class="tb-preset-pill" style="background:#ecfdf5; color:#166534; border-color:#86efac;" onclick="tbOpenWtAutoFromCurrentFilter_(true)">🌱 초급(입문) → AI 변형</button>
+          <button type="button" class="tb-preset-pill rand" onclick="tbPickRandomThree()">랜덤 3</button>
+          <button type="button" class="tb-preset-pill" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbOpenWtAutoFromCurrentFilter_(false)">현재 유형 자동선별 → AI 변형</button>
+          <button type="button" class="tb-preset-pill" style="background:#ecfdf5; color:#166534; border-color:#86efac;" onclick="tbOpenWtAutoFromCurrentFilter_(true)">초급(입문) → AI 변형</button>
         </div>
 
         <!-- 검색 + 난이도 세그먼트 -->
@@ -1140,9 +1140,9 @@
           <input type="text" id="tbSearchInput" class="tb-input" placeholder="과학자·개념·유형 검색 (예: 쿨롱, 도플러, 렌즈)..." oninput="tbRenderBankList()">
           <div class="tb-diff-seg">
             <button type="button" class="tb-diff-btn active" id="tbDiffAll" onclick="tbSetDiffFilter('all')">전체</button>
-            <button type="button" class="tb-diff-btn" id="tbDiff1" onclick="tbSetDiffFilter('1')">Lv.1</button>
-            <button type="button" class="tb-diff-btn" id="tbDiff2" onclick="tbSetDiffFilter('2')">Lv.2</button>
-            <button type="button" class="tb-diff-btn" id="tbDiff3" onclick="tbSetDiffFilter('3')">Lv.3</button>
+            <button type="button" class="tb-diff-btn" id="tbDiff1" onclick="tbSetDiffFilter('1')">Lv.1 기초</button>
+            <button type="button" class="tb-diff-btn" id="tbDiff2" onclick="tbSetDiffFilter('2')">Lv.2 실전</button>
+            <button type="button" class="tb-diff-btn" id="tbDiff3" onclick="tbSetDiffFilter('3')">Lv.3 심화</button>
           </div>
         </div>
 
@@ -2353,6 +2353,9 @@
     if (mode === "hard") {
       const hard = pool.filter(function(it) { return Number(it.difficulty || 2) >= 3; });
       if (hard.length >= 2) targetPool = hard;
+    } else if (mode === "basic") {
+      const basic = pool.filter(function(it) { return Number(it.difficulty || 2) <= 1; });
+      if (basic.length >= 2) targetPool = basic;
     } else if (mode === "std") {
       const std = pool.filter(function(it) { return Number(it.difficulty || 2) <= 2; });
       if (std.length >= 2) targetPool = std;
@@ -2381,12 +2384,12 @@
     tbSelection = chosen.map(function(it) { return { id: it.id, pts: it.defaultPts || 33 }; });
     const uObj = (tbBankData.majorUnits || []).find(function(u) { return u.code === tbUnitFilter; });
     const uLabel = uObj ? uObj.name : (tbSourceFilter === "ALL" ? "전 범위" : (tbSourceFilter === "CUSTOM" ? (tbCourseFilter !== "ALL" ? tbCourseFilter : "등록교재") : tbSourceFilter));
-    const modeLbl = mode === "hard" ? "심화" : "표준";
+    const modeLbl = mode === "hard" ? "심화" : (mode === "basic" ? "기초" : "표준");
     const est = chosen.reduce(function(a, b) { return a + (b.estMinutes || 10); }, 0);
     document.getElementById("tbExamTimeInput").value = Math.max(20, Math.ceil(est / 5) * 5);
     document.getElementById("tbExamTitleInput").value = "CMS 물리 " + uLabel + " " + modeLbl + " 테스트 (" + chosen.length + "문항)";
     tbAutoBalanceTo100(true);
-    tbShowToast_("⚡ [" + uLabel + " · " + modeLbl + "] " + chosen.length + "문항 세트를 구성했습니다.");
+    tbShowToast_("[" + uLabel + " · " + modeLbl + "] " + chosen.length + "문항 세트를 구성했습니다.");
   }
 
   function tbRenderPresets_() {
@@ -2406,22 +2409,25 @@
       if (!shown.length) shown = allPresets.filter(function(p) { return p.sourceGroup === tbSourceFilter; });
     } else if (tbSourceFilter === "ALL" || tbSourceFilter === "BUILTIN") {
       shown = (tbUnitFilter === "ALL")
-        ? allPresets.filter(function(p) { return !p.sourceGroup && (p.unitCode === "ALL" || p.id === "e_std" || p.id === "m_std"); }).slice(0, 3)
+        ? allPresets.filter(function(p) { return !p.sourceGroup && (p.id === "mid_basic" || p.id === "final_basic" || p.id === "mid_all" || p.id === "final_all"); }).slice(0, 4)
         : allPresets.filter(function(p) { return !p.sourceGroup && p.unitCode === tbUnitFilter; });
     }
     if (shown.length > 0) {
-      const maxPresets = (tbSourceFilter === "CONCEPT" || tbSourceFilter === "DRILL") ? 4 : 3;
+      const maxPresets = (tbSourceFilter === "CONCEPT" || tbSourceFilter === "DRILL" || tbSourceFilter === "ALL" || tbSourceFilter === "BUILTIN") ? 4 : 3;
       wrap.innerHTML = shown.slice(0, maxPresets).map(function(p) {
         const cls = (p.id === tbPresetId) ? "tb-preset-pill active" : "tb-preset-pill";
-        return '<button type="button" class="' + cls + '" title="' + tbEsc_(p.desc) + '" onclick="tbApplyPreset(\'' + p.id + '\', false)">⚡ ' + tbEsc_(p.name) + "</button>";
+        const isBasic = /_basic$/.test(String(p.id || "")) || String(p.name || "").indexOf("기초") >= 0;
+        const styleAttr = (isBasic && p.id !== tbPresetId) ? ' style="background:#ecfdf5; color:#046c4e; border-color:#86efac;"' : "";
+        return '<button type="button" class="' + cls + '"' + styleAttr + ' title="' + tbEsc_(p.desc) + '" onclick="tbApplyPreset(\'' + p.id + '\', false)">' + tbEsc_(p.name) + "</button>";
       }).join("");
     } else {
       // 시중교재·열/역학 등 전용 프리셋이 없는 단원에는 엉뚱한 전기 프리셋 대신 현재 단원 맞춤 동적 추천 제공!
       const uObj = (tbBankData.majorUnits || []).find(function(u) { return u.code === tbUnitFilter; });
       const uLbl = uObj ? uObj.name : "현재 범위";
       wrap.innerHTML =
-        '<button type="button" class="tb-preset-pill" onclick="tbPickDynamicPreset(\'std\')">⚡ ' + tbEsc_(uLbl) + ' 표준 (3문항)</button>' +
-        '<button type="button" class="tb-preset-pill" onclick="tbPickDynamicPreset(\'hard\')">⚡ ' + tbEsc_(uLbl) + ' 심화 (3문항)</button>';
+        '<button type="button" class="tb-preset-pill" style="background:#ecfdf5; color:#046c4e; border-color:#86efac;" onclick="tbPickDynamicPreset(\'basic\')">' + tbEsc_(uLbl) + ' 기초 (3문항)</button>' +
+        '<button type="button" class="tb-preset-pill" onclick="tbPickDynamicPreset(\'std\')">' + tbEsc_(uLbl) + ' 표준 (3문항)</button>' +
+        '<button type="button" class="tb-preset-pill" onclick="tbPickDynamicPreset(\'hard\')">' + tbEsc_(uLbl) + ' 심화 (3문항)</button>';
     }
   }
 
@@ -2505,7 +2511,8 @@
       const isSel = selIdx >= 0;
       const isPeek = (tbPeekId === it.id);
       const uCode = it.unitCode || "E";
-      const dots = it.difficulty >= 3 ? "●●● 심화" : (it.difficulty <= 1 ? "●○○ 기본" : "●●○ 실전");
+      const isNoConstBasic = grp === "BUILTIN" && Number(it.difficulty) <= 1;
+      const dots = it.difficulty >= 3 ? "●●● 심화" : (it.difficulty <= 1 ? (isNoConstBasic ? "●○○ 기초 · 상수없음" : "●○○ 기본") : "●●○ 실전");
       const dotCls = it.difficulty >= 3 ? "lv3" : (it.difficulty <= 1 ? "lv1" : "lv2");
       const subItems = (it.subQuestions || []).map(function(sq) {
         return "<div><strong>" + tbEsc_(sq.label) + "</strong> " + tbEsc_(sq.erpDesc) + "</div>";
@@ -20041,7 +20048,7 @@
             if (!optSilentHud) alert("내장 문제은행 로드 오류: " + (err && err.message ? err.message : String(err)));
             if (typeof onReady === "function") onReady(false);
           })
-          .getScienceBuiltinBanks(teacherPwSession, canGz, Boolean(window.__CMS_SCI_EDGE__ || (typeof location !== "undefined" && location.hostname === "cholonglim.github.io")));
+          .getScienceBuiltinBanks(teacherPwSession, canGz, Boolean(window.__CMS_SCI_EDGE__ || (typeof location !== "undefined" && location.hostname === "cholonglim.github.io")), "cp90");
       }
 
       function doTeacherLogout() {

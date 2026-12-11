@@ -3,13 +3,13 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261211070917";
+  var BUILD_TAG = "20261211084550";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
   var BANK_CUSTOM_IDB_TTL_MS = 6 * 60 * 60 * 1000;
   var BANK_BUILTIN_IDB_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-  var BANK_BUILTIN_DATA_VER = "20261211_lite1";
+  var BANK_BUILTIN_DATA_VER = "20261211_cp90";
   var RAM_TTL_MS = 25000;
   var AUTH_LS_KEY = "sci_teacher_auth_v1";
   var AUTH_TTL_MS = 6 * 60 * 60 * 1000;
@@ -357,7 +357,7 @@
         jobs.push(["getScienceManageInit", [pw]]);
       } else if (p.indexOf("/bank") === 0) {
         var canGzBoot = (typeof DecompressionStream !== "undefined");
-        jobs.push(["getScienceBuiltinBanks", [pw, canGzBoot]]);
+        jobs.push(["getScienceBuiltinBanks", [pw, canGzBoot, true, "cp90"]]);
         jobs.push(["getScienceCustomBank", [pw]]);
       }
       jobs.forEach(function (j) {
@@ -407,7 +407,7 @@
       if (!pw) return;
       var warmList = [[rpcName, rpcName === "getScienceTeacherBundle" ? [pw, false] : [pw]]];
       if (rpcName === "getScienceCustomBank") {
-        warmList.push(["getScienceBuiltinBanks", [pw, typeof DecompressionStream !== "undefined"]]);
+        warmList.push(["getScienceBuiltinBanks", [pw, typeof DecompressionStream !== "undefined", true, "cp90"]]);
       }
       warmList.forEach(function (pair) {
         var rName = pair[0], rArgs = pair[1];
