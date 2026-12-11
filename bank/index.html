@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211145724"></script>
+    <script src="/sci-edge-shim.js?v=20261211151729"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -255,7 +255,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211145724">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211151729">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -4382,6 +4382,37 @@
   }
   .wt-raw-qr-overlay.is-sub-page {
     top: 4.5mm; right: 6mm; padding: 3px 5px 3px 7px; gap: 5px;
+  }
+  /* 원본 PDF·이미지 1쪽 우상단 기존 빈 이름/점수칸 위치에 정확히 덮어쓰는 깔끔한 학생명+QR 치환 영역 */
+  .wt-raw-qr-overlay.is-header-replace {
+    top: auto; right: auto;
+    display: flex; align-items: center; justify-content: flex-end; gap: 7px;
+    padding: 2px 3px;
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 2px;
+    box-shadow: none !important;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .wt-raw-qr-overlay.is-header-replace .wt-raw-qr-stu-pill {
+    display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+    gap: 1.5px; padding: 4px 8px;
+    border: 1.2px solid #0f172a; border-radius: 4px; background: #f8fafc;
+    min-height: 46px; box-sizing: border-box;
+  }
+  .wt-raw-qr-overlay.is-header-replace .wt-raw-qr-stu {
+    font-size: 12.5px; font-weight: 800; color: #09090b; line-height: 1.2; white-space: nowrap;
+  }
+  .wt-raw-qr-overlay.is-header-replace .wt-raw-qr-ban {
+    font-size: 9.4px; font-weight: 700; color: #475569; line-height: 1.2; white-space: nowrap;
+  }
+  .wt-raw-qr-overlay.is-header-replace .wt-raw-qr-code {
+    width: 48px; height: 48px; padding: 1.5px; border: 1.2px solid #0f172a; border-radius: 4px;
+    background: #ffffff; box-sizing: border-box;
+  }
+  .wt-raw-qr-overlay.is-header-replace .wt-raw-qr-code svg {
+    width: 43px; height: 43px; display: block;
   }
   .wt-raw-qr-meta {
     display: flex; flex-direction: column; gap: 1.5px; text-align: right; line-height: 1.2;
@@ -10312,6 +10343,11 @@
     }
 
     if (showStu) {
+      if (sheet && Array.isArray(sheet.rawOriginalPages) && sheet.rawOriginalPages.length && sheet.rawOriginalPages[0] && sheet.rawOriginalPages[0].hdrMask === undefined && (weakPreviewStu || previewQrExamName)) {
+        wtEnsureRawHeaderMasks_(sheet).then(function(changed) {
+          if (changed && wtState.sheet === sheet) wtRenderSheet_();
+        });
+      }
       pagesHtml.push(wtBuildStudentPagesHtml_(sheet, weakPreviewStu, previewQrExamName));
     }
     if (showTea) {
@@ -10390,6 +10426,168 @@
     return ["CMSSCI", cleanExam, erp, nm, ban].join("|");
   }
 
+  // 원본 PDF/이미지 1쪽 상단 헤더의 기존 빈 [이름/점수] 네모칸 좌표를 2ms 만에 자동 감지 (신규 업로드 + 보관함 기저장본 모두 지원)
+  const wtRawHdrMaskCache_ = {};
+  function wtDetectRawHeaderMaskFromDataUrl_(dataUrl) {
+    return new Promise(function(resolve) {
+      const s = String(dataUrl || "");
+      if (!s) { resolve(null); return; }
+      const cKey = s.length + ":" + s.slice(0, 96) + ":" + s.slice(-32);
+      if (Object.prototype.hasOwnProperty.call(wtRawHdrMaskCache_, cKey)) {
+        resolve(wtRawHdrMaskCache_[cKey]);
+        return;
+      }
+      try {
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const natW = img.naturalWidth || 0;
+            const natH = img.naturalHeight || 0;
+            if (natW < 200 || natH < 250) { wtRawHdrMaskCache_[cKey] = null; resolve(null); return; }
+            const scanW = Math.min(600, natW);
+            const scale = scanW / natW;
+            const fullH = Math.round(natH * scale);
+            const stripH = Math.min(fullH, Math.ceil(fullH * 0.24));
+            const cv = document.createElement("canvas");
+            cv.width = scanW;
+            cv.height = stripH;
+            const g = cv.getContext("2d", { willReadFrequently: true });
+            g.fillStyle = "#ffffff";
+            g.fillRect(0, 0, scanW, stripH);
+            g.drawImage(img, 0, 0, natW, Math.ceil(stripH / scale), 0, 0, scanW, stripH);
+            const px = g.getImageData(0, 0, scanW, stripH).data;
+            const isDark = function(x, y) {
+              const off = (y * scanW + x) * 4;
+              return ((px[off] + px[off + 1] + px[off + 2]) / 3) < 185;
+            };
+
+            // 1) 상단 2.5%~22% 구간의 가로 전체 구분선(폭 55% 이상) 탐색
+            const x0 = Math.floor(scanW * 0.08);
+            const x1 = Math.floor(scanW * 0.92);
+            const spanSteps = Math.max(1, Math.floor((x1 - x0) / 2));
+            const ruleYs = [];
+            for (let y = Math.floor(fullH * 0.025); y < Math.min(stripH - 1, Math.floor(fullH * 0.22)); y++) {
+              let dark = 0;
+              for (let x = x0; x < x1; x += 2) {
+                if (isDark(x, y)) dark++;
+              }
+              if ((dark / spanSteps) > 0.56) ruleYs.push(y);
+            }
+            const groups = [];
+            for (let i = 0; i < ruleYs.length; i++) {
+              const y = ruleYs[i];
+              if (groups.length && y <= groups[groups.length - 1].bot + 4) {
+                groups[groups.length - 1].bot = y;
+              } else {
+                groups.push({ top: y, bot: y });
+              }
+            }
+
+            // 2) 첫 번째 유효 헤더 밴드(두 가로 구분선 사이 높이 4.8%~15%) 판별
+            let bandTop = -1;
+            let bandBot = -1;
+            for (let i = 0; i < groups.length - 1; i++) {
+              const g0 = groups[i];
+              const g1 = groups[i + 1];
+              const gapRatio = (g1.top - g0.bot) / fullH;
+              if (gapRatio >= 0.048 && gapRatio <= 0.15) {
+                bandTop = g0.bot + 3;
+                bandBot = g1.top - 3;
+                break;
+              }
+            }
+            // 단일 하단 구분선만 있는 양식 보조 탐색 (y=11%~20% 사이 구분선 위쪽)
+            if (bandTop < 0 && groups.length >= 1) {
+              const gBot = groups[0];
+              const gBotRatio = gBot.top / fullH;
+              if (gBotRatio >= 0.11 && gBotRatio <= 0.20) {
+                bandTop = Math.floor(fullH * 0.035);
+                bandBot = gBot.top - 3;
+              }
+            }
+            if (bandTop < 0 || bandBot <= bandTop + 10) {
+              wtRawHdrMaskCache_[cKey] = null;
+              resolve(null);
+              return;
+            }
+
+            // 3) 헤더 밴드 우측 35% (x=65%~97%) 내 기존 이름/점수칸 외곽선 픽셀 바운딩박스 추출
+            const rx0 = Math.floor(scanW * 0.65);
+            const rx1 = Math.floor(scanW * 0.97);
+            let minX = scanW, maxX = 0, minY = stripH, maxY = 0, darkCnt = 0;
+            for (let y = bandTop; y <= bandBot; y++) {
+              for (let x = rx0; x < rx1; x++) {
+                if (isDark(x, y)) {
+                  darkCnt++;
+                  if (x < minX) minX = x;
+                  if (x > maxX) maxX = x;
+                  if (y < minY) minY = y;
+                  if (y > maxY) maxY = y;
+                }
+              }
+            }
+            const bwRatio = (maxX - minX) / scanW;
+            const bhRatio = (maxY - minY) / fullH;
+            const minXRatio = minX / scanW;
+            if (darkCnt < 120 || minXRatio < 0.655 || bwRatio < 0.08 || bwRatio > 0.31 || bhRatio < 0.030 || bhRatio > 0.125) {
+              wtRawHdrMaskCache_[cKey] = null;
+              resolve(null);
+              return;
+            }
+
+            // 4) object-fit: contain (210x297mm A4 컨테이너) 좌표계로 정확히 매핑
+            const pageRatio = 210 / 297;
+            const imgRatio = natW / natH;
+            let dispW = 100, dispH = 100, offX = 0, offY = 0;
+            if (imgRatio > pageRatio) {
+              dispH = (pageRatio / imgRatio) * 100;
+              offY = (100 - dispH) / 2;
+            } else {
+              dispW = (imgRatio / pageRatio) * 100;
+              offX = (100 - dispW) / 2;
+            }
+            const bandTopPct = offY + (bandTop / fullH) * dispH;
+            const bandBotPct = offY + (bandBot / fullH) * dispH;
+            const rawLeft = offX + (minX / scanW) * dispW;
+            const rawRight = offX + (maxX / scanW) * dispW;
+            const rawTop = offY + (minY / fullH) * dispH;
+            const rawBot = offY + (maxY / fullH) * dispH;
+
+            // 기존 검정 박스 외곽선을 완전히 지우면서 상·하단 가로 구분선 및 중앙 제목은 1px도 침범하지 않도록 패딩 클램프
+            const padLeft = Math.max(offX + 63.5 * (dispW / 100), Math.min(rawLeft - 2.2, rawRight - 27.5));
+            const padRight = Math.min(offX + 97.5 * (dispW / 100), rawRight + 1.0);
+            const padTop = Math.max(bandTopPct + 0.12, Math.min(rawTop - 0.8, rawBot - 7.6));
+            const padBot = Math.min(bandBotPct - 0.12, rawBot + 0.7);
+            const mask = {
+              leftPct: Number(padLeft.toFixed(2)),
+              topPct: Number(padTop.toFixed(2)),
+              widthPct: Number(Math.max(18, padRight - padLeft).toFixed(2)),
+              heightPct: Number(Math.max(5.5, padBot - padTop).toFixed(2))
+            };
+            wtRawHdrMaskCache_[cKey] = mask;
+            resolve(mask);
+          } catch (_) {
+            wtRawHdrMaskCache_[cKey] = null;
+            resolve(null);
+          }
+        };
+        img.onerror = function() { wtRawHdrMaskCache_[cKey] = null; resolve(null); };
+        img.src = s;
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function wtEnsureRawHeaderMasks_(sheet) {
+    if (!sheet || !Array.isArray(sheet.rawOriginalPages) || !sheet.rawOriginalPages.length) return false;
+    const p0 = sheet.rawOriginalPages[0];
+    if (!p0 || !p0.dataUrl || p0.hdrMask !== undefined) return false;
+    const detected = await wtDetectRawHeaderMaskFromDataUrl_(p0.dataUrl);
+    p0.hdrMask = detected || null;
+    return Boolean(detected);
+  }
+
   function wtBuildStudentPagesHtml_(sheet, stuObj, qrExamName) {
     const probs = (sheet && Array.isArray(sheet.problems)) ? sheet.problems : [];
     const okProbs = probs.filter(function(p) { return p && !p._failed; });
@@ -10405,7 +10603,9 @@
     const isCompact = (spaceMode === "compact_4per");
     const hideCatBox = wtShouldHideCatScoreBox_(sheet);
 
-    // 원본 그대로 PDF·이미지 페이지가 있는 경우: 단 1픽셀도 변형하지 않고 원본 페이지 그대로 출력 + (QR 인쇄 시에만 우상단 학생명·QR 스티커 탑재, 빈 이름/점수칸 없음)
+    // 원본 그대로 PDF·이미지 페이지가 있는 경우:
+    // - 1쪽: 기존 빈 [이름/점수] 네모칸 위치가 감지되면 순백색으로 깔끔히 덮어쓰고 그 자리에 학생명+QR을 배치(중복 빈칸 완전 제거!)
+    // - 2쪽~: 우상단에 학생명+미니 QR 스티커 배치
     if (sheet && Array.isArray(sheet.rawOriginalPages) && sheet.rawOriginalPages.length > 0) {
       return sheet.rawOriginalPages.map(function(pgObj, pgIdx) {
         const srcUrl = (pgObj && pgObj.dataUrl) ? String(pgObj.dataUrl) : "";
@@ -10416,17 +10616,39 @@
         let qrOverlayHtml = "";
         if (hasQr || stuNameStr) {
           const isSub = pgIdx > 0;
-          const metaHtml = stuNameStr
-            ? ('<div class="wt-raw-qr-meta">' +
-                '<div class="wt-raw-qr-stu">' + wtEsc_(stuNameStr) + '</div>' +
-                (stuBanStr ? ('<div class="wt-raw-qr-ban">' + wtEsc_(stuBanStr) + '</div>') : '') +
-              '</div>')
-            : '';
-          qrOverlayHtml =
-            '<div class="wt-raw-qr-overlay' + (isSub ? ' is-sub-page' : '') + '">' +
-              metaHtml +
-              (hasQr ? ('<div class="wt-raw-qr-code">' + qrSvg + '</div>') : '') +
-            '</div>';
+          const hdrMask = (!isSub && pgObj && pgObj.hdrMask && typeof pgObj.hdrMask === "object") ? pgObj.hdrMask : null;
+          if (hdrMask) {
+            const boxStyle =
+              "left:" + hdrMask.leftPct + "%;" +
+              "top:" + hdrMask.topPct + "%;" +
+              "width:" + hdrMask.widthPct + "%;" +
+              "height:" + hdrMask.heightPct + "%;";
+            const stuPillHtml = stuNameStr
+              ? ('<div class="wt-raw-qr-stu-pill">' +
+                   '<div class="wt-raw-qr-stu">' + wtEsc_(stuNameStr) + '</div>' +
+                   (stuBanStr ? ('<div class="wt-raw-qr-ban">' + wtEsc_(stuBanStr) + '</div>') : '') +
+                 '</div>')
+              : ('<div class="wt-raw-qr-stu-pill">' +
+                   '<div class="wt-raw-qr-stu" style="font-size:10.5px;color:#475569;">이름 : ________</div>' +
+                 '</div>');
+            qrOverlayHtml =
+              '<div class="wt-raw-qr-overlay is-header-replace" style="' + boxStyle + '">' +
+                stuPillHtml +
+                (hasQr ? ('<div class="wt-raw-qr-code">' + qrSvg + '</div>') : '') +
+              '</div>';
+          } else {
+            const metaHtml = stuNameStr
+              ? ('<div class="wt-raw-qr-meta">' +
+                  '<div class="wt-raw-qr-stu">' + wtEsc_(stuNameStr) + '</div>' +
+                  (stuBanStr ? ('<div class="wt-raw-qr-ban">' + wtEsc_(stuBanStr) + '</div>') : '') +
+                '</div>')
+              : '';
+            qrOverlayHtml =
+              '<div class="wt-raw-qr-overlay' + (isSub ? ' is-sub-page' : '') + '">' +
+                metaHtml +
+                (hasQr ? ('<div class="wt-raw-qr-code">' + qrSvg + '</div>') : '') +
+              '</div>';
+          }
         }
         return '<section class="wt-a4-page is-raw-orig-page">' +
           '<img class="wt-raw-orig-img" src="' + safeSrc + '" alt="원본 시험지 ' + (pgIdx + 1) + '쪽">' +
@@ -10797,6 +11019,8 @@
     const stage = document.getElementById("wtQrBatchPrintStage");
     if (!stage) return;
     if (stage.parentNode !== document.body) document.body.appendChild(stage);
+
+    await wtEnsureRawHeaderMasks_(wtState.sheet);
 
     let html = selected.map(function(st) {
       return wtBuildStudentPagesHtml_(wtState.sheet, st, qrExamName);
@@ -13480,6 +13704,7 @@
       return;
     }
     if (stage.parentNode !== document.body) document.body.appendChild(stage);
+    await wtEnsureRawHeaderMasks_(wtState.sheet);
     stage.innerHTML = wtBuildStudentPagesHtml_(wtState.sheet, stuObj, qrExamName);
     wtSetPrintPageZeroMargin_(true);
     document.body.classList.add("wt-qr-batch-printing");
