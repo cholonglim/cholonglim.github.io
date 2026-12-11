@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261211131144";
+  var BUILD_TAG = "20261211133141";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -875,6 +875,13 @@
       if (bd) bd.classList.remove("is-open");
       if (md) md.classList.remove("is-open");
     },
+    openParentPushCenter: function (optTab) {
+      if (isParentPortalPath_() || isTeacherPreviewPath_()) return;
+      openTeacherParentPushCenter_(optTab || "catalog");
+    },
+    closeParentPushCenter: function () {
+      closeTeacherParentPushCenter_();
+    },
     showToast: showToast_,
     syncSettingsUi: syncSettingsUi_
   };
@@ -890,8 +897,432 @@
     } else if (ev.key === "Escape") {
       SCI_UI.closeCmdK();
       SCI_UI.closeSettings();
+      SCI_UI.closeParentPushCenter();
     }
   });
+
+  // ===== 교사 전용 학부모 PWA 푸시 알림 현황 · 기준표 · 직접 발송 센터 =====
+  var ppState_ = {
+    tab: "catalog",
+    loading: false,
+    sending: false,
+    data: null,
+    err: "",
+    sendMsg: "",
+    sendTone: "",
+    mode: "all",
+    selClass: "",
+    selErps: {},
+    search: ""
+  };
+
+  var PP_DEFAULT_CATALOG_ = [
+    { type: "score", badge: "자동 발송", title: "새 과학 성적표 등록 알림", trigger: "선생님이 성적 입력 또는 AI 자동채점을 저장할 때", target: "해당 시험 성적이 입력된 학생·학부모 기기", openLabel: "과학 성적표", privacyNote: "잠금화면 보호를 위해 점수는 표시하지 않고 등록 안내만 전송합니다." },
+    { type: "video", badge: "자동 발송", title: "결석 보강 영상 · 교안 등록 알림", trigger: "출석부에서 결석·조퇴·영상보강 처리 후 수업 영상·교안을 저장할 때", target: "해당 수업일 결석·조퇴·영상보강 대상 학생 기기만 (출석생 제외)", openLabel: "출석부 · 결석 영상", privacyNote: "수업일로부터 14일(2주) 시청 기한 안내가 함께 전달됩니다." },
+    { type: "note", badge: "자동 발송", title: "학생용 수업 요약 강의노트 공개 알림", trigger: "선생님이 학생용 손필기 요약 강의노트를 공개 저장할 때", target: "전체 공개 노트는 해당 반 학생, 결석생 전용 노트는 해당 결석 학생만", openLabel: "강의노트 요약", privacyNote: "학생용 요약노트 링크만 전송되며 교사용 교안은 포함되지 않습니다." },
+    { type: "comment", badge: "자동 발송", title: "선생님 개별 총평 등록 알림", trigger: "선생님이 학생별 성적표에 개별 학습 총평을 작성·저장할 때", target: "해당 학생·학부모 기기", openLabel: "과학 성적표", privacyNote: "총평 본문 대신 등록 완료 안내만 발송되어 로그인 후 안전하게 확인합니다." },
+    { type: "notice", badge: "선생님 직접 발송", title: "학원 공지 · 직접 안내 알림", trigger: "선생님이 이 [학부모 알림] 센터에서 전체·반·개별 학생 대상으로 직접 발송할 때", target: "선생님이 선택한 구독 기기 (전체 / 특정 반 / 개별 학생)", openLabel: "학부모 포털", privacyNote: "학부모가 항목별 설정에서 언제든 ON/OFF할 수 있습니다." }
+  ];
+
+  function ppEsc_(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function ppReadTeacherName_() {
+    try {
+      var raw = localStorage.getItem(AUTH_LS_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.name) return String(o.name).trim();
+      }
+    } catch (_) {}
+    return "담당 선생님";
+  }
+
+  function ppTypeLabel_(t) {
+    if (t === "score") return "성적표";
+    if (t === "video") return "보강영상";
+    if (t === "note") return "강의노트";
+    if (t === "comment") return "개별총평";
+    return "직접공지";
+  }
+
+  function ensureTeacherParentPushModal_() {
+    if (document.getElementById("sciParentPushModal")) return;
+    var bd = document.createElement("div");
+    bd.id = "sciParentPushBackdrop";
+    bd.className = "sci-pp-backdrop no-print";
+    bd.addEventListener("click", closeTeacherParentPushCenter_);
+
+    var md = document.createElement("aside");
+    md.id = "sciParentPushModal";
+    md.className = "sci-pp-modal no-print";
+    md.setAttribute("role", "dialog");
+    md.setAttribute("aria-modal", "true");
+    md.setAttribute("aria-label", "학부모 실시간 푸시 알림 센터");
+    md.innerHTML =
+      '<div class="sci-pp-head">' +
+        '<div>' +
+          '<h2 class="sci-pp-title">학부모 실시간 푸시 알림 센터</h2>' +
+          '<p class="sci-pp-sub">카톡·문자 비용 0원 PWA 웹푸시 · 자동 4종 + 선생님 직접 발송 1종</p>' +
+        '</div>' +
+        '<div class="sci-pp-head-acts">' +
+          '<button type="button" class="sci-pp-btn" id="sciPpRefreshBtn">새로고침</button>' +
+          '<button type="button" class="sci-pp-btn" id="sciPpCloseBtn">닫기</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sci-pp-body" id="sciPpBody"></div>';
+
+    document.body.appendChild(bd);
+    document.body.appendChild(md);
+
+    var rBtn = document.getElementById("sciPpRefreshBtn");
+    if (rBtn) rBtn.addEventListener("click", function () { fetchTeacherParentPushAdmin_(); });
+    var cBtn = document.getElementById("sciPpCloseBtn");
+    if (cBtn) cBtn.addEventListener("click", closeTeacherParentPushCenter_);
+  }
+
+  function openTeacherParentPushCenter_(tab) {
+    ensureTeacherParentPushModal_();
+    if (tab) ppState_.tab = tab;
+    ppState_.sendMsg = "";
+    var bd = document.getElementById("sciParentPushBackdrop");
+    var md = document.getElementById("sciParentPushModal");
+    if (bd) bd.classList.add("is-open");
+    if (md) md.classList.add("is-open");
+    renderTeacherParentPushCenter_();
+    fetchTeacherParentPushAdmin_();
+  }
+
+  function closeTeacherParentPushCenter_() {
+    var bd = document.getElementById("sciParentPushBackdrop");
+    var md = document.getElementById("sciParentPushModal");
+    if (bd) bd.classList.remove("is-open");
+    if (md) md.classList.remove("is-open");
+  }
+
+  function fetchTeacherParentPushAdmin_() {
+    var pw = readSavedTeacherPw();
+    if (!pw) {
+      ppState_.loading = false;
+      ppState_.err = "선생님 로그인 후 학부모 알림 현황을 조회할 수 있습니다.";
+      renderTeacherParentPushCenter_();
+      return;
+    }
+    ppState_.loading = true;
+    ppState_.err = "";
+    renderTeacherParentPushCenter_();
+    invokeSci(
+      "getScienceParentPushAdmin",
+      [pw],
+      function (res) {
+        ppState_.loading = false;
+        if (res && res.success) {
+          ppState_.data = res;
+          ppState_.err = "";
+        } else {
+          ppState_.err = (res && res.msg) || "알림 현황을 불러오지 못했습니다.";
+        }
+        renderTeacherParentPushCenter_();
+      },
+      function (err) {
+        ppState_.loading = false;
+        ppState_.err = "서버 연결 오류: " + (err && err.message ? err.message : err);
+        renderTeacherParentPushCenter_();
+      }
+    );
+  }
+
+  function sendTeacherParentPushManual_() {
+    var pw = readSavedTeacherPw();
+    if (!pw) {
+      ppState_.sendMsg = "선생님 로그인 세션이 필요합니다.";
+      ppState_.sendTone = "err";
+      renderTeacherParentPushCenter_();
+      return;
+    }
+    var titleEl = document.getElementById("sciPpTitleInput");
+    var bodyEl = document.getElementById("sciPpBodyInput");
+    var urlEl = document.getElementById("sciPpUrlSelect");
+    var clsEl = document.getElementById("sciPpClassSelect");
+    var title = titleEl ? titleEl.value.trim() : "";
+    var body = bodyEl ? bodyEl.value.trim() : "";
+    var openUrl = urlEl ? urlEl.value : "/";
+    var className = clsEl ? clsEl.value : ppState_.selClass;
+    var erps = Object.keys(ppState_.selErps).filter(function (k) { return ppState_.selErps[k]; });
+
+    if (!title || !body) {
+      ppState_.sendMsg = "알림 제목과 내용을 모두 입력해 주세요.";
+      ppState_.sendTone = "err";
+      renderTeacherParentPushCenter_();
+      return;
+    }
+    if (ppState_.mode === "class" && !className) {
+      ppState_.sendMsg = "발송할 반을 선택해 주세요.";
+      ppState_.sendTone = "err";
+      renderTeacherParentPushCenter_();
+      return;
+    }
+    if (ppState_.mode === "erps" && !erps.length) {
+      ppState_.sendMsg = "알림을 보낼 학생을 1명 이상 선택해 주세요.";
+      ppState_.sendTone = "err";
+      renderTeacherParentPushCenter_();
+      return;
+    }
+
+    ppState_.sending = true;
+    ppState_.sendMsg = "";
+    renderTeacherParentPushCenter_();
+
+    invokeSci(
+      "sendScienceParentPushManual",
+      [pw, { mode: ppState_.mode, className: className, erps: erps, title: title, body: body, openUrl: openUrl }, ppReadTeacherName_()],
+      function (res) {
+        ppState_.sending = false;
+        if (res && res.success) {
+          ppState_.sendMsg = res.msg || "학부모 기기로 알림을 발송했습니다.";
+          ppState_.sendTone = "ok";
+          showToast_(ppState_.sendMsg);
+          fetchTeacherParentPushAdmin_();
+        } else {
+          ppState_.sendMsg = (res && res.msg) || "알림 발송에 실패했습니다.";
+          ppState_.sendTone = "err";
+          renderTeacherParentPushCenter_();
+        }
+      },
+      function (err) {
+        ppState_.sending = false;
+        ppState_.sendMsg = "발송 오류: " + (err && err.message ? err.message : err);
+        ppState_.sendTone = "err";
+        renderTeacherParentPushCenter_();
+      }
+    );
+  }
+
+  function renderTeacherParentPushCenter_() {
+    var body = document.getElementById("sciPpBody");
+    if (!body) return;
+    var d = ppState_.data || {};
+    var sum = d.summary || { uniqueStudents: 0, enabledDevices: 0, recentLogCount: 0 };
+    var catalog = Array.isArray(d.catalog) && d.catalog.length ? d.catalog : PP_DEFAULT_CATALOG_;
+    var students = Array.isArray(d.students) ? d.students : [];
+    var classes = Array.isArray(d.classes) ? d.classes : [];
+    var logs = Array.isArray(d.recentLogs) ? d.recentLogs : [];
+    var guidePushUrl = "https://cholonglim.github.io/guide/#sec-push";
+
+    var kpiHtml =
+      '<div class="sci-pp-kpis">' +
+        '<div class="sci-pp-kpi"><div class="sci-pp-kpi-k">알림 켠 학생</div><div class="sci-pp-kpi-v">' + (ppState_.loading && !ppState_.data ? "..." : (sum.uniqueStudents + "명")) + '</div></div>' +
+        '<div class="sci-pp-kpi"><div class="sci-pp-kpi-k">연결된 기기</div><div class="sci-pp-kpi-v">' + (ppState_.loading && !ppState_.data ? "..." : (sum.enabledDevices + "대")) + '</div></div>' +
+        '<div class="sci-pp-kpi"><div class="sci-pp-kpi-k">최근 발송 이력</div><div class="sci-pp-kpi-v">' + (ppState_.loading && !ppState_.data ? "..." : (sum.recentLogCount + "건")) + '</div></div>' +
+      '</div>';
+
+    var guideBarHtml =
+      '<div class="sci-pp-guide-bar">' +
+        '<div class="sci-pp-guide-txt">' +
+          '<strong>학부모 이용 설명서 · 알림 안내 (#sec-push)</strong>' +
+          '<span>받을 수 있는 알림 5종과 아이폰·갤럭시 알림 켜는 법이 정리되어 있습니다.</span>' +
+        '</div>' +
+        '<div class="sci-pp-guide-acts">' +
+          '<a class="sci-pp-btn primary" href="/guide/#sec-push" target="_blank" rel="noopener noreferrer">설명서 열기</a>' +
+          '<button type="button" class="sci-pp-btn" id="sciPpCopyGuideBtn">링크 복사</button>' +
+        '</div>' +
+      '</div>';
+
+    var tabs = [
+      { id: "catalog", label: "알림 기준표 (5종)" },
+      { id: "subs", label: "구독 학생 (" + sum.uniqueStudents + ")" },
+      { id: "send", label: "직접 발송" },
+      { id: "logs", label: "발송 기록 (" + logs.length + ")" }
+    ];
+    var tabsHtml = '<div class="sci-pp-tabs" role="tablist">' + tabs.map(function (t) {
+      return '<button type="button" role="tab" class="sci-pp-tab' + (ppState_.tab === t.id ? " is-active" : "") + '" data-pp-tab="' + t.id + '">' + t.label + '</button>';
+    }).join("") + '</div>';
+
+    var errHtml = ppState_.err ? '<div class="sci-pp-alert is-err">' + ppEsc_(ppState_.err) + '</div>' : "";
+    var panelHtml = "";
+
+    if (ppState_.tab === "catalog") {
+      panelHtml = '<div class="sci-pp-list">' + catalog.map(function (c, idx) {
+        var isManual = c.type === "notice";
+        return (
+          '<div class="sci-pp-card">' +
+            '<div class="sci-pp-card-head">' +
+              '<span class="sci-pp-card-title">' + (idx + 1) + '. ' + ppEsc_(c.title) + '</span>' +
+              '<span class="sci-pp-pill' + (isManual ? " is-manual" : "") + '">' + ppEsc_(c.badge || "자동 발송") + '</span>' +
+            '</div>' +
+            '<div class="sci-pp-kv"><strong>발송 시점</strong><span>' + ppEsc_(c.trigger) + '</span></div>' +
+            '<div class="sci-pp-kv"><strong>받는 대상</strong><span>' + ppEsc_(c.target) + '</span></div>' +
+            '<div class="sci-pp-kv"><strong>이동 화면</strong><span>' + ppEsc_(c.openLabel || "학부모 포털") + '</span></div>' +
+            '<div class="sci-pp-note">' + ppEsc_(c.privacyNote || "") + '</div>' +
+          '</div>'
+        );
+      }).join("") + '</div>';
+    } else if (ppState_.tab === "subs") {
+      var q = String(ppState_.search || "").trim().toLowerCase();
+      var filtered = students.filter(function (s) {
+        if (!q) return true;
+        var hay = (s.studentName + " " + s.erp + " " + (s.classes || []).join(" ")).toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+      var searchHtml = '<input type="search" id="sciPpSubSearch" class="sci-pp-input" placeholder="학생 이름 · 반 · ERP 검색..." value="' + ppEsc_(ppState_.search) + '" style="margin-bottom:10px;" />';
+      if (!filtered.length) {
+        panelHtml = searchHtml +
+          '<div class="sci-pp-empty">' +
+            '<strong>' + (students.length ? "검색 조건에 맞는 구독 학생이 없습니다." : "아직 알림을 켠 학부모 기기가 없습니다.") + '</strong>' +
+            '<p>학부모님이 포털(https://cholonglim.github.io)에 로그인해 홈 화면의 [알림 켜기]를 누르면 이곳에 실시간으로 표시됩니다. 위의 [링크 복사]로 알림 안내 설명서를 공유해 보세요.</p>' +
+          '</div>';
+      } else {
+        panelHtml = searchHtml + '<div class="sci-pp-list">' + filtered.map(function (s) {
+          var clsTxt = (s.classes && s.classes.length) ? s.classes.join(", ") : "반 미지정";
+          var p = s.prefs || {};
+          var prefTags = [
+            p.score ? "성적표" : "",
+            p.video ? "보강영상" : "",
+            p.note ? "강의노트" : "",
+            p.comment ? "총평" : "",
+            p.notice ? "공지" : ""
+          ].filter(Boolean).map(function (lb) { return '<span class="sci-pp-mini-tag">' + lb + '</span>'; }).join("");
+          return (
+            '<div class="sci-pp-card">' +
+              '<div class="sci-pp-card-head">' +
+                '<span class="sci-pp-card-title">' + ppEsc_(s.studentName) + ' <small style="font-weight:500;opacity:0.7;">(' + ppEsc_(s.erp) + ')</small></span>' +
+                '<span class="sci-pp-pill">' + (s.enabledCount || 0) + '대 연결</span>' +
+              '</div>' +
+              '<div class="sci-pp-kv"><strong>소속 반</strong><span>' + ppEsc_(clsTxt) + '</span></div>' +
+              '<div class="sci-pp-kv"><strong>기기</strong><span>' + ppEsc_((s.deviceLabels || []).join(", ") || "브라우저") + '</span></div>' +
+              '<div class="sci-pp-kv"><strong>수신 항목</strong><span class="sci-pp-mini-row">' + (prefTags || "전체 해제") + '</span></div>' +
+              (s.lastPushedAt ? '<div class="sci-pp-note">최근 발송: ' + ppEsc_(s.lastPushedAt) + '</div>' : "") +
+            '</div>'
+          );
+        }).join("") + '</div>';
+      }
+    } else if (ppState_.tab === "send") {
+      var modeBtns = [
+        { id: "all", label: "전체 구독자 (" + sum.uniqueStudents + "명)" },
+        { id: "class", label: "특정 반" },
+        { id: "erps", label: "개별 학생 선택" }
+      ].map(function (m) {
+        return '<button type="button" class="sci-pp-mode-btn' + (ppState_.mode === m.id ? " is-active" : "") + '" data-pp-mode="' + m.id + '">' + m.label + '</button>';
+      }).join("");
+
+      var targetExtra = "";
+      if (ppState_.mode === "class") {
+        var opts = classes.length
+          ? classes.map(function (c) { return '<option value="' + ppEsc_(c) + '"' + (ppState_.selClass === c ? " selected" : "") + '>' + ppEsc_(c) + '</option>'; }).join("")
+          : '<option value="">구독 중인 반이 아직 없습니다</option>';
+        targetExtra = '<label class="sci-pp-label">대상 반 선택<select id="sciPpClassSelect" class="sci-pp-input">' + opts + '</select></label>';
+      } else if (ppState_.mode === "erps") {
+        if (!students.length) {
+          targetExtra = '<div class="sci-pp-alert">구독 중인 학생이 아직 없습니다.</div>';
+        } else {
+          targetExtra = '<div class="sci-pp-stu-picker">' + students.map(function (s) {
+            var chk = ppState_.selErps[s.erp] ? " checked" : "";
+            return '<label class="sci-pp-stu-chk"><input type="checkbox" data-pp-erp="' + ppEsc_(s.erp) + '"' + chk + ' /><span>' + ppEsc_(s.studentName) + ' (' + ppEsc_((s.classes || []).join("/") || s.erp) + ')</span></label>';
+          }).join("") + '</div>';
+        }
+      }
+
+      var sendMsgHtml = ppState_.sendMsg
+        ? '<div class="sci-pp-alert ' + (ppState_.sendTone === "ok" ? "is-ok" : "is-err") + '">' + ppEsc_(ppState_.sendMsg) + '</div>'
+        : "";
+
+      panelHtml =
+        '<div class="sci-pp-form">' +
+          '<div class="sci-pp-label">발송 대상</div>' +
+          '<div class="sci-pp-mode-row">' + modeBtns + '</div>' +
+          targetExtra +
+          '<label class="sci-pp-label">알림 제목 (최대 90자)<input type="text" id="sciPpTitleInput" class="sci-pp-input" maxlength="90" placeholder="예: 이번 주 토요일 보강 수업 시간 안내" /></label>' +
+          '<label class="sci-pp-label">알림 내용 (최대 220자 · 민감 점수 기재 지양)<textarea id="sciPpBodyInput" class="sci-pp-input" rows="3" maxlength="220" placeholder="예: 12월 14일(토) 물리학 수업 안내가 포털에 등록되었습니다. 확인 부탁드립니다."></textarea></label>' +
+          '<label class="sci-pp-label">알림을 눌렀을 때 열리는 화면' +
+            '<select id="sciPpUrlSelect" class="sci-pp-input">' +
+              '<option value="/">학부모 포털 홈</option>' +
+              '<option value="/?view=report">과학 성적표</option>' +
+              '<option value="/?view=attendance">출석부 · 결석 보강 영상</option>' +
+              '<option value="/?view=notes">수업 요약 강의노트</option>' +
+              '<option value="/?view=roadmap">물리학 로드맵</option>' +
+            '</select>' +
+          '</label>' +
+          sendMsgHtml +
+          '<button type="button" class="sci-pp-btn primary is-full" id="sciPpSendNowBtn"' + (ppState_.sending ? " disabled" : "") + '>' + (ppState_.sending ? "발송 중..." : "지금 학부모 기기로 푸시 알림 발송") + '</button>' +
+        '</div>';
+    } else {
+      if (!logs.length) {
+        panelHtml = '<div class="sci-pp-empty"><strong>최근 발송 기록이 아직 없습니다.</strong><p>성적 저장·결석 보강영상 저장·강의노트 공개·총평 저장 또는 직접 발송 시 이곳에 자동 기록됩니다.</p></div>';
+      } else {
+        panelHtml = '<div class="sci-pp-list">' + logs.map(function (l) {
+          return (
+            '<div class="sci-pp-card">' +
+              '<div class="sci-pp-card-head">' +
+                '<span class="sci-pp-card-title">' + ppEsc_(l.title) + '</span>' +
+                '<span class="sci-pp-pill' + (l.pushType === "notice" ? " is-manual" : "") + '">' + ppTypeLabel_(l.pushType) + '</span>' +
+              '</div>' +
+              '<div class="sci-pp-note" style="margin-top:0;margin-bottom:6px;border:none;padding:0;">' + ppEsc_(l.body) + '</div>' +
+              '<div class="sci-pp-log-meta">' +
+                '<span>대상: ' + ppEsc_(l.targetSummary) + '</span>' +
+                '<span>성공: 학생 ' + (l.sentStudents || 0) + '명 · 기기 ' + (l.sentDevices || 0) + '대' + (l.failedDevices ? (" (만료정리 " + l.failedDevices + ")") : "") + '</span>' +
+                '<span>' + ppEsc_(l.actor) + ' · ' + ppEsc_(l.createdAt) + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("") + '</div>';
+      }
+    }
+
+    body.innerHTML = kpiHtml + guideBarHtml + tabsHtml + errHtml + panelHtml;
+
+    var copyBtn = document.getElementById("sciPpCopyGuideBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(guidePushUrl).then(function () {
+            showToast_("학부모 알림 안내 설명서 링크가 복사되었습니다.");
+          }).catch(function () { showToast_(guidePushUrl); });
+        } else {
+          showToast_(guidePushUrl);
+        }
+      });
+    }
+    body.querySelectorAll("[data-pp-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        ppState_.tab = btn.getAttribute("data-pp-tab") || "catalog";
+        renderTeacherParentPushCenter_();
+      });
+    });
+    var searchInp = document.getElementById("sciPpSubSearch");
+    if (searchInp) {
+      searchInp.addEventListener("input", function () {
+        ppState_.search = searchInp.value || "";
+        renderTeacherParentPushCenter_();
+        var nextInp = document.getElementById("sciPpSubSearch");
+        if (nextInp) { nextInp.focus(); nextInp.selectionStart = nextInp.selectionEnd = nextInp.value.length; }
+      });
+    }
+    body.querySelectorAll("[data-pp-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        ppState_.mode = btn.getAttribute("data-pp-mode") || "all";
+        if (ppState_.mode === "class" && !ppState_.selClass && classes.length) ppState_.selClass = classes[0];
+        renderTeacherParentPushCenter_();
+      });
+    });
+    var clsSel = document.getElementById("sciPpClassSelect");
+    if (clsSel) {
+      clsSel.addEventListener("change", function () { ppState_.selClass = clsSel.value || ""; });
+    }
+    body.querySelectorAll("[data-pp-erp]").forEach(function (chk) {
+      chk.addEventListener("change", function () {
+        var e = chk.getAttribute("data-pp-erp") || "";
+        if (e) ppState_.selErps[e] = chk.checked;
+      });
+    });
+    var sendBtn = document.getElementById("sciPpSendNowBtn");
+    if (sendBtn) sendBtn.addEventListener("click", sendTeacherParentPushManual_);
+  }
 
   var lastEdgeState_ = { label: "Edge", title: "Cloudflare 서울 엣지 연결 준비 완료" };
   function updateEdgeBadge_(cacheTag, ms) {
@@ -994,6 +1425,10 @@
         '</a>' +
         '<nav class="sci-gb-nav" aria-label="선생님 도구">' + navHtml + '</nav>' +
         '<div class="sci-global-right" id="sciGlobalRight">' +
+          '<button type="button" id="sciGbParentPush" class="sci-gb-tool-btn" title="학부모 푸시 알림 현황 · 5종 기준표 · 직접 발송" aria-label="학부모 알림 센터">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+            '<span>학부모 알림</span>' +
+          '</button>' +
           '<button type="button" id="sciGbCmdK" class="sci-gb-tool-btn" title="빠른 화면 이동 (Ctrl+K / ⌘K)" aria-label="빠른 화면 이동">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
             '<span>⌘K</span>' +
@@ -1020,6 +1455,8 @@
         }
       });
     });
+    var ppBtn = document.getElementById("sciGbParentPush");
+    if (ppBtn) ppBtn.addEventListener("click", function () { SCI_UI.openParentPushCenter("catalog"); });
     var cmdBtn = document.getElementById("sciGbCmdK");
     if (cmdBtn) cmdBtn.addEventListener("click", function () { SCI_UI.openCmdK(); });
     var setBtn = document.getElementById("sciGbSettings");

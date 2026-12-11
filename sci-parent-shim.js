@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261211131144";
+  var BUILD_TAG = "20261211133141";
   var THEME_LS_KEY = "sci_ui_theme_v1";
   var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
   var FS_LS_KEY = "sci_parent_fs_v1";
@@ -11,8 +11,13 @@
     loginAndGetScienceReport: 1,
     changeScienceStudentKey: 1,
     saveScienceParentPreAbsence: 1,
-    getScienceHandoutFile: 1
+    getScienceHandoutFile: 1,
+    getScienceParentPushStatus: 1,
+    registerScienceParentPushSub: 1,
+    saveScienceParentPushPrefs: 1,
+    unregisterScienceParentPushSub: 1
   };
+  window.__CMS_SCI_PARENT_EDGE__ = true;
   var deferredInstallPrompt_ = null;
   var darkMq_ = null;
 

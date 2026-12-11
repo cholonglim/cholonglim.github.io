@@ -1,5 +1,5 @@
 /* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
-const CACHE_SHELL = "sci-shell-nf-20261211131144";
+const CACHE_SHELL = "sci-shell-nf-20261211133141";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
@@ -90,4 +90,49 @@ self.addEventListener("fetch", (ev) => {
 
   // 4) HTML 문서 및 코어 스크립트 -> Network-First (항상 최신 HTML 보장, 오프라인 시만 캐시 폴백)
   ev.respondWith(networkFirst(req, CACHE_SHELL));
+});
+
+self.addEventListener("push", (ev) => {
+  let data = {};
+  try {
+    data = ev.data ? ev.data.json() : {};
+  } catch (_) {
+    try { data = { body: ev.data ? ev.data.text() : "" }; } catch (__) { data = {}; }
+  }
+  const title = String(data.title || "임초롱Tr. 물리 알림");
+  const body = String(data.body || "새로운 소식이 등록되었습니다. 포털에서 확인해 주세요.");
+  const url = (typeof data.url === "string" && data.url.startsWith("/")) ? data.url : "/";
+  const tag = String(data.tag || ("sci-parent-" + (data.type || "notice")));
+  ev.waitUntil(
+    self.registration.showNotification(title, {
+      body: body,
+      icon: "/icon.svg",
+      badge: "/icon.svg",
+      tag: tag,
+      renotify: true,
+      data: { url: url, type: data.type || "notice", ts: data.ts || Date.now() }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (ev) => {
+  ev.notification.close();
+  const targetUrl = (ev.notification && ev.notification.data && typeof ev.notification.data.url === "string" && ev.notification.data.url.startsWith("/"))
+    ? ev.notification.data.url
+    : "/";
+  const fullTarget = new URL(targetUrl, self.location.origin).href;
+  ev.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientsArr) => {
+      for (let i = 0; i < clientsArr.length; i++) {
+        const c = clientsArr[i];
+        if (c && c.url && c.url.startsWith(self.location.origin)) {
+          if (typeof c.navigate === "function") {
+            return c.navigate(fullTarget).then(() => c.focus()).catch(() => c.focus());
+          }
+          return c.focus();
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(fullTarget);
+    })
+  );
 });

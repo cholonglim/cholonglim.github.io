@@ -7,7 +7,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261211131144"></script>
+    <script src="/sci-parent-shim.js?v=20261211133141"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -829,6 +829,106 @@
         gap: 5px;
       }
 
+      /* 실시간 무료 푸시 알림 5종 기준표 (Zero-Emoji · 커스텀 SVG) */
+      .pg-push-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .pg-push-row {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 13px;
+        align-items: start;
+        padding: 14px 16px;
+        border-radius: 15px;
+        background: var(--g-subtle);
+        border: 1px solid var(--g-border);
+      }
+      .pg-push-ico {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--g-blue-soft);
+        color: var(--g-blue);
+        border: 1px solid var(--g-blue-bd);
+        flex-shrink: 0;
+      }
+      .pg-push-ico.green { background: var(--g-green-soft); color: var(--g-green); border-color: var(--g-green-bd); }
+      .pg-push-ico.indigo { background: var(--g-indigo-soft); color: var(--g-indigo); border-color: var(--g-indigo-bd); }
+      .pg-push-ico.amber { background: var(--g-amber-soft); color: var(--g-amber); border-color: var(--g-amber-bd); }
+      .pg-push-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .pg-push-title {
+        font-size: calc(15px * var(--fs-scale));
+        font-weight: 700;
+        color: var(--g-ink);
+        letter-spacing: -0.02em;
+      }
+      .pg-push-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: var(--g-green-soft);
+        color: var(--g-green);
+        border: 1px solid var(--g-green-bd);
+      }
+      .pg-push-tag.manual {
+        background: var(--g-indigo-soft);
+        color: var(--g-indigo);
+        border-color: var(--g-indigo-bd);
+      }
+      .pg-push-dl {
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 16px;
+        font-size: calc(13px * var(--fs-scale));
+        color: var(--g-ink-2);
+        line-height: 1.54;
+      }
+      .pg-push-dl-item strong {
+        color: var(--g-ink);
+        font-weight: 600;
+        margin-right: 4px;
+      }
+      .pg-push-privacy {
+        margin-top: 7px;
+        padding-top: 7px;
+        border-top: 1px dashed var(--g-border-strong);
+        font-size: calc(12.4px * var(--fs-scale));
+        color: var(--g-muted);
+      }
+      .pg-ico-inline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        background: var(--g-blue-soft);
+        color: var(--g-blue);
+        flex-shrink: 0;
+      }
+      @media screen and (max-width: 720px) {
+        .pg-push-dl { grid-template-columns: 1fr; }
+      }
+      @media print {
+        .pg-push-row { break-inside: avoid; page-break-inside: avoid; padding: 10px 12px; }
+      }
+
       /* 성적표 목업 */
       .mk-score-head {
         display: flex;
@@ -1177,7 +1277,7 @@
         .pg-footer-cta p { color: #334155 !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211131144">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211133141">
   </head>
   <body class="fs-md">
     <!-- 상단 고정 내비게이션 -->
@@ -1194,6 +1294,7 @@
           <a class="pg-toc-link" href="#sec-attendance">결석신청·보강영상</a>
           <a class="pg-toc-link" href="#sec-report">과학 성적표</a>
           <a class="pg-toc-link" href="#sec-roadmap">물리학 로드맵</a>
+          <a class="pg-toc-link" href="#sec-push">실시간 알림</a>
           <a class="pg-toc-link" href="#sec-tips">앱 설치·설정</a>
           <a class="pg-toc-link" href="#sec-faq">FAQ</a>
         </nav>
@@ -1217,8 +1318,9 @@
         <a class="pg-toc-link" href="#sec-attendance">2. 결석신청·영상</a>
         <a class="pg-toc-link" href="#sec-report">3. 성적표</a>
         <a class="pg-toc-link" href="#sec-roadmap">4. 로드맵</a>
-        <a class="pg-toc-link" href="#sec-tips">5. 앱 설치</a>
-        <a class="pg-toc-link" href="#sec-faq">6. FAQ</a>
+        <a class="pg-toc-link" href="#sec-push">5. 알림 안내</a>
+        <a class="pg-toc-link" href="#sec-tips">6. 앱 설치</a>
+        <a class="pg-toc-link" href="#sec-faq">7. FAQ</a>
       </div>
     </header>
 
@@ -1229,7 +1331,7 @@
           <div class="pg-eyebrow" id="pgHeroEyebrow">임초롱Tr. 물리 · CMS분당 주말과학</div>
           <h1 class="pg-hero-title">학부모 · 학생 포털<br>쉬운 이용 안내</h1>
           <p class="pg-hero-sub">
-            <strong>결석 신청 · 보강 영상 · 과학 성적표 · 학생용 강의노트 · 물리학 로드맵</strong>을<br>
+            <strong>결석 신청 · 보강 영상 · 과학 성적표 · 학생용 강의노트 · 물리학 로드맵 · 무료 실시간 알림</strong>을<br>
             스마트폰과 PC에서 1분 만에 편하게 확인해 보세요.
           </p>
           <div class="pg-url-bar">
@@ -1692,11 +1794,148 @@
         </div>
       </section>
 
-      <!-- STEP 5: 앱처럼 쓰기 & 화면 설정 -->
+      <!-- STEP 5: 실시간 무료 푸시 알림 안내 (받을 수 있는 알림 5종 & 설정법) -->
+      <section class="pg-section" id="sec-push">
+        <div class="pg-sec-head">
+          <div>
+            <span class="pg-step-pill green">STEP 5 · 실시간 무료 푸시 알림 (비용 0원)</span>
+            <h2 class="pg-sec-title">받을 수 있는 알림 5가지 &amp; 알림 켜는 법</h2>
+            <p class="pg-sec-lead">별도 앱 설치나 문자 비용 없이, 성적표·보강영상·요약 강의노트·총평 등록 즉시 스마트폰 알림으로 받아보실 수 있어요.</p>
+          </div>
+        </div>
+
+        <div class="pg-push-grid" aria-label="받을 수 있는 알림 5가지 목록">
+          <article class="pg-push-row">
+            <div class="pg-push-ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="3" y1="20" x2="21" y2="20"/></svg>
+            </div>
+            <div>
+              <div class="pg-push-head">
+                <span class="pg-push-title">1. 새 과학 성적표 등록 알림</span>
+                <span class="pg-push-tag">자동 발송</span>
+              </div>
+              <div class="pg-push-dl">
+                <div class="pg-push-dl-item"><strong>발송 시점</strong>선생님이 시험 성적 입력 또는 AI 자동채점을 저장할 때</div>
+                <div class="pg-push-dl-item"><strong>받는 대상</strong>해당 시험에 응시해 성적이 반영된 학생·학부모 기기</div>
+                <div class="pg-push-dl-item"><strong>알림 터치 시</strong><strong>과학 성적표</strong> 화면으로 바로 이동 (로그인 후 확인)</div>
+                <div class="pg-push-dl-item"><strong>중복 방지</strong>연속 수정 시 5분 이내 동일 시험 알림은 중복 발송되지 않음</div>
+              </div>
+              <div class="pg-push-privacy">프라이버시 보호: 스마트폰 잠금화면에 <strong>점수 숫자는 표시되지 않으며</strong>, 성적표 등록 완료 안내만 안전하게 전달됩니다.</div>
+            </div>
+          </article>
+
+          <article class="pg-push-row">
+            <div class="pg-push-ico green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div>
+              <div class="pg-push-head">
+                <span class="pg-push-title">2. 결석 보강 영상 · 교안 등록 알림</span>
+                <span class="pg-push-tag">자동 발송</span>
+              </div>
+              <div class="pg-push-dl">
+                <div class="pg-push-dl-item"><strong>발송 시점</strong>출석부에서 결석·조퇴·영상보강 처리 후 보강 영상·교안을 저장할 때</div>
+                <div class="pg-push-dl-item"><strong>받는 대상</strong>해당 수업일 <strong>결석 · 조퇴 · 영상보강 대상 학생 기기만</strong> (출석생 제외)</div>
+                <div class="pg-push-dl-item"><strong>알림 터치 시</strong><strong>출석부 · 결석 영상</strong> 화면으로 바로 이동</div>
+                <div class="pg-push-dl-item"><strong>시청 기한</strong>수업일로부터 <strong>14일(2주) 이내</strong> 시청 안내 함께 제공</div>
+              </div>
+              <div class="pg-push-privacy">선생님께 따로 보강 링크를 요청하지 않아도 영상이 올라오는 즉시 알림을 받고 바로 시청하실 수 있습니다.</div>
+            </div>
+          </article>
+
+          <article class="pg-push-row">
+            <div class="pg-push-ico green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="pg-push-head">
+                <span class="pg-push-title">3. 학생용 수업 요약 강의노트 공개 알림</span>
+                <span class="pg-push-tag">자동 발송</span>
+              </div>
+              <div class="pg-push-dl">
+                <div class="pg-push-dl-item"><strong>발송 시점</strong>선생님이 학생용 핵심 요약 강의노트를 공개 저장할 때</div>
+                <div class="pg-push-dl-item"><strong>받는 대상</strong>전체 공개 노트는 해당 반 학생, 결석생 전용 노트는 해당 결석 학생만</div>
+                <div class="pg-push-dl-item"><strong>알림 터치 시</strong><strong>강의노트 요약</strong> 화면으로 바로 이동</div>
+                <div class="pg-push-dl-item"><strong>열람 기간</strong>수업일 기준 <strong>14일(2주)</strong> 동안 포털에서 복습 가능</div>
+              </div>
+              <div class="pg-push-privacy">학생 눈높이에 맞춘 요약 강의노트만 공개되며, 교사용 교안은 포함되지 않습니다.</div>
+            </div>
+          </article>
+
+          <article class="pg-push-row">
+            <div class="pg-push-ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div>
+              <div class="pg-push-head">
+                <span class="pg-push-title">4. 선생님 개별 총평 등록 알림</span>
+                <span class="pg-push-tag">자동 발송</span>
+              </div>
+              <div class="pg-push-dl">
+                <div class="pg-push-dl-item"><strong>발송 시점</strong>담당 선생님이 학생별 성적표에 개별 학습 총평을 작성·저장할 때</div>
+                <div class="pg-push-dl-item"><strong>받는 대상</strong>해당 학생 · 학부모 구독 기기</div>
+                <div class="pg-push-dl-item"><strong>알림 터치 시</strong><strong>과학 성적표</strong> 화면으로 바로 이동</div>
+                <div class="pg-push-dl-item"><strong>프라이버시</strong>총평 본문은 잠금화면에 노출하지 않고 등록 안내만 전송</div>
+              </div>
+              <div class="pg-push-privacy">시험 직후 학습 강점·약점 피드백이 작성되면 놓치지 않고 바로 확인하실 수 있습니다.</div>
+            </div>
+          </article>
+
+          <article class="pg-push-row">
+            <div class="pg-push-ico indigo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div>
+              <div class="pg-push-head">
+                <span class="pg-push-title">5. 학원 공지 · 선생님 직접 안내 알림</span>
+                <span class="pg-push-tag manual">선생님 직접 발송</span>
+              </div>
+              <div class="pg-push-dl">
+                <div class="pg-push-dl-item"><strong>발송 시점</strong>담당 선생님이 휴강·시험 일정·보강 안내 등을 직접 보낼 때</div>
+                <div class="pg-push-dl-item"><strong>받는 대상</strong>선택된 전체 · 특정 반 · 개별 학생 구독 기기</div>
+                <div class="pg-push-dl-item"><strong>알림 터치 시</strong>지정된 포털 화면으로 바로 이동</div>
+                <div class="pg-push-dl-item"><strong>항목 제어</strong>원하지 않는 알림 종류는 포털 홈 [항목 설정]에서 언제든 OFF 가능</div>
+              </div>
+              <div class="pg-push-privacy">담당 선생님은 교사용 상단 <strong>[학부모 알림]</strong> 메뉴에서 구독 현황과 위 5종 발송 기록을 실시간으로 확인하실 수 있습니다.</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="pg-sub-grid" style="margin-top:0;">
+          <div class="pg-mini-card">
+            <h3 class="pg-mini-title">
+              <span class="pg-ico-inline" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+              갤럭시 · 안드로이드 · PC에서 알림 켜기
+            </h3>
+            <ol class="pg-mini-list" style="padding-left:18px;">
+              <li>Chrome 또는 삼성 인터넷으로 <strong>https://cholonglim.github.io</strong>에 로그인합니다.</li>
+              <li>포털 홈 화면의 <strong>[실시간 무료 알림 켜기]</strong> 카드에서 <strong>[알림 켜기]</strong> 버튼을 누릅니다.</li>
+              <li>브라우저 상단 팝업에서 <strong>[허용]</strong>을 누르면 즉시 연결 완료 알림이 도착합니다.</li>
+            </ol>
+          </div>
+          <div class="pg-mini-card">
+            <h3 class="pg-mini-title">
+              <span class="pg-ico-inline" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13"/><polyline points="8 6 12 2 16 6"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg></span>
+              아이폰 · 아이패드에서 알림 켜기 (iOS 16.4+)
+            </h3>
+            <ol class="pg-mini-list" style="padding-left:18px;">
+              <li>Safari로 포털 접속 → 하단 <strong>공유(□↑)</strong> → <strong>[홈 화면에 추가]</strong>를 누릅니다.</li>
+              <li>홈 화면에 생긴 <strong>[임초롱Tr. 물리]</strong> 아이콘으로 앱을 실행해 로그인합니다.</li>
+              <li>홈 화면의 <strong>[알림 켜기] → [허용]</strong>을 누르면 아이폰도 동일하게 무료 알림을 받습니다.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="pg-callout amber">
+          <strong>알림이 오지 않을 때 확인할 3가지</strong> · ① 카카오톡 내장 브라우저가 아닌 <strong>Safari / Chrome</strong>에서 설정했는지 확인해 주세요. ② 아이폰은 반드시 <strong>홈 화면에 추가한 아이콘</strong>으로 실행한 상태에서 알림을 켜야 합니다. ③ 포털 홈 <strong>[항목 설정] → [테스트 알림 받기]</strong>로 정상 수신 여부를 1초 만에 점검할 수 있습니다.
+        </div>
+      </section>
+
+      <!-- STEP 6: 앱처럼 쓰기 & 화면 설정 -->
       <section class="pg-section" id="sec-tips">
         <div class="pg-sec-head">
           <div>
-            <span class="pg-step-pill amber">STEP 5 · 꿀팁</span>
+            <span class="pg-step-pill amber">STEP 6 · 앱 설치 · 화면 설정</span>
             <h2 class="pg-sec-title">스마트폰 앱처럼 쓰기 &amp; 글씨 크기 조절</h2>
             <p class="pg-sec-lead">바탕화면에 아이콘을 꺼내 두면 매번 주소를 찾지 않고 1초 만에 열 수 있어요.</p>
           </div>
@@ -1704,14 +1943,20 @@
 
         <div class="pg-sub-grid" style="margin-top:0;">
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">🍎 아이폰 (Safari)</h3>
+            <h3 class="pg-mini-title">
+              <span class="pg-ico-inline" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+              아이폰 (Safari)
+            </h3>
             <ul class="pg-mini-list">
               <li>Safari로 접속 → 하단 <strong>공유(□↑)</strong> 버튼 클릭</li>
               <li><strong>[홈 화면에 추가]</strong> → <strong>[추가]</strong> 누르면 끝!</li>
             </ul>
           </div>
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">🤖 갤럭시 (Chrome · 삼성 인터넷)</h3>
+            <h3 class="pg-mini-title">
+              <span class="pg-ico-inline" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="9" y1="17" x2="15" y2="17"/></svg></span>
+              갤럭시 (Chrome · 삼성 인터넷)
+            </h3>
             <ul class="pg-mini-list">
               <li>우측 상단 <strong>메뉴(⋮)</strong> → <strong>[홈 화면에 추가]</strong> 클릭</li>
               <li>또는 포털 <strong>[설정] → [홈 화면에 앱 추가]</strong> 이용</li>
@@ -1721,23 +1966,29 @@
 
         <div class="pg-sub-grid">
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">⚙️ 글씨 크기 · 다크모드 설정</h3>
+            <h3 class="pg-mini-title">
+              <span class="pg-ico-inline" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
+              글씨 크기 · 다크모드 설정
+            </h3>
             <ul class="pg-mini-list">
               <li>우측 상단 <strong>[설정]</strong>에서 글씨를 <strong>크게 / 아주 크게</strong> 바꿀 수 있어요.</li>
               <li><strong>다크모드</strong>와 <strong>로그인 후 첫 화면</strong>(성적표·출석부)도 지정 가능해요.</li>
             </ul>
           </div>
           <div class="pg-mini-card">
-            <h3 class="pg-mini-title">💬 카톡에서 링크를 여셨다면</h3>
+            <h3 class="pg-mini-title">
+              <span class="pg-ico-inline" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span>
+              카톡에서 링크를 여셨다면
+            </h3>
             <ul class="pg-mini-list">
               <li>우측 하단 <strong><code>⋯</code> → [다른 브라우저로 열기]</strong>를 한 번 눌러 주세요.</li>
-              <li>Safari·Chrome에서 열면 앱 추가와 영상 전체화면이 훨씬 편해요.</li>
+              <li>Safari·Chrome에서 열면 앱 추가·푸시 알림·영상 전체화면이 훨씬 편해요.</li>
             </ul>
           </div>
         </div>
       </section>
 
-      <!-- STEP 6: 자주 묻는 질문 (FAQ) -->
+      <!-- STEP 7: 자주 묻는 질문 (FAQ) -->
       <section class="pg-section" id="sec-faq">
         <div class="pg-sec-head">
           <div>
@@ -1795,6 +2046,26 @@
             </summary>
             <div class="pg-faq-ans">
               보강 영상은 수업을 못 들은 <strong>결석 · 조퇴 · 영상보강</strong> 날짜에 한해 자동으로 제공돼요.
+            </div>
+          </details>
+
+          <details class="pg-faq-item">
+            <summary>
+              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 아이폰에서도 무료 실시간 알림을 받을 수 있나요?</span>
+              <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="pg-faq-ans">
+              네, <strong>iOS 16.4 이상 아이폰·아이패드</strong>에서 무료로 받으실 수 있어요. 먼저 Safari 하단 <strong>[공유] → [홈 화면에 추가]</strong>로 아이콘을 만든 뒤, 홈 화면 아이콘으로 포털에 로그인해서 <strong>[알림 켜기]</strong>를 한 번만 누르시면 됩니다.
+            </div>
+          </details>
+
+          <details class="pg-faq-item">
+            <summary>
+              <span class="pg-faq-q"><span class="pg-faq-badge">Q</span> 원하는 알림만 골라서 받거나 나중에 끌 수 있나요?</span>
+              <svg class="pg-faq-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="pg-faq-ans">
+              네! 로그인 후 포털 홈 화면의 <strong>[실시간 알림 켜짐] → [항목 설정]</strong>에서 성적표 · 결석 보강영상 · 요약 강의노트 · 선생님 총평 · 학원 공지 5가지를 각각 켜고 끌 수 있으며, <strong>[이 기기 알림 끄기]</strong>로 언제든 해제하실 수 있어요.
             </div>
           </details>
 
@@ -1912,7 +2183,7 @@
         };
 
         // 스크롤 위치에 맞춰 상단 목차 활성 표시
-        var secIds = ["sec-login", "sec-attendance", "sec-report", "sec-roadmap", "sec-tips", "sec-faq"];
+        var secIds = ["sec-login", "sec-attendance", "sec-report", "sec-roadmap", "sec-push", "sec-tips", "sec-faq"];
         var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".pg-toc-link"));
         if ("IntersectionObserver" in window && tocLinks.length) {
           var io = new IntersectionObserver(function (entries) {

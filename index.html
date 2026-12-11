@@ -7,7 +7,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261211131144"></script>
+    <script src="/sci-parent-shim.js?v=20261211133141"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -2064,8 +2064,141 @@
           --ct-tpl-bg: #eff6ff; --ct-tpl-bd: #93c5fd;
         }
       }
+
+      /* 학부모 · 학생 무료 실시간 PWA 푸시 알림 카드 (Zero-Emoji · 커스텀 SVG) */
+      .hub-push-card {
+        display: none;
+        width: 100%; max-width: 456px; margin: 0 auto 12px;
+        padding: 13px 15px; border-radius: 16px; text-align: left;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.10);
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      }
+      .hub-push-card.is-on {
+        background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+        border-color: #86efac;
+      }
+      .hub-push-card.is-ios {
+        background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+        border-color: #fcd34d;
+      }
+      .hub-push-card.is-denied {
+        background: linear-gradient(135deg, #fef2f2 0%, #ffffff 100%);
+        border-color: #fca5a5;
+      }
+      .hub-push-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 11px;
+      }
+      .hub-push-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+      .hub-push-ico {
+        width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+        background: #f1f5f9; color: #1e293b;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .hub-push-card.is-on .hub-push-ico {
+        background: linear-gradient(145deg, #059669 0%, #047857 100%);
+        color: #ffffff; box-shadow: 0 5px 12px rgba(5, 150, 105, 0.28);
+      }
+      .hub-push-card.is-ios .hub-push-ico {
+        background: #fef3c7; color: #b45309;
+      }
+      .hub-push-card.is-denied .hub-push-ico {
+        background: #fee2e2; color: #b91c1c;
+      }
+      .hub-push-txt { min-width: 0; flex: 1; }
+      .hub-push-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .hub-push-title { font-size: 14px; font-weight: 700; color: #0f172a; letter-spacing: -0.02em; word-break: keep-all; }
+      .hub-push-pill {
+        display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+        font-size: 11px; font-weight: 600; background: #e2e8f0; color: #334155;
+        font-variant-numeric: tabular-nums lining-nums;
+      }
+      .hub-push-card.is-on .hub-push-pill { background: #dcfce7; color: #166534; }
+      .hub-push-card.is-ios .hub-push-pill { background: #fef3c7; color: #92400e; }
+      .hub-push-card.is-denied .hub-push-pill { background: #fee2e2; color: #991b1b; }
+      .hub-push-sub {
+        margin-top: 3px; font-size: 12px; font-weight: 500; color: #475569;
+        line-height: 1.48; word-break: keep-all;
+      }
+      .hub-push-act-col { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .hub-push-btn-primary {
+        border: none; border-radius: 10px; padding: 8px 13px; cursor: pointer;
+        background: #0f172a; color: #ffffff; font-size: 12.5px; font-weight: 600;
+        font-family: inherit; white-space: nowrap; transition: opacity 0.15s ease, transform 0.12s ease;
+      }
+      .hub-push-btn-primary:hover { opacity: 0.92; }
+      .hub-push-btn-primary:active { transform: scale(0.97); }
+      .hub-push-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+      .hub-push-btn-ghost {
+        border: 1px solid #cbd5e1; border-radius: 9px; padding: 7px 10px; cursor: pointer;
+        background: #ffffff; color: #334155; font-size: 12px; font-weight: 600;
+        font-family: inherit; white-space: nowrap; text-decoration: none;
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      }
+      .hub-push-btn-ghost:hover { background: #f8fafc; color: #0f172a; border-color: #94a3b8; }
+      .hub-push-btn-danger {
+        border: 1px solid #fecaca; border-radius: 9px; padding: 7px 10px; cursor: pointer;
+        background: #ffffff; color: #b91c1c; font-size: 12px; font-weight: 600;
+        font-family: inherit; white-space: nowrap;
+      }
+      .hub-push-btn-danger:hover { background: #fef2f2; }
+      .hub-push-drawer {
+        display: none; margin-top: 12px; padding-top: 12px;
+        border-top: 1px dashed #cbd5e1;
+      }
+      .hub-push-drawer.is-open { display: block; }
+      .hub-push-ios-box {
+        padding: 10px 12px; border-radius: 11px; background: #fffbeb; border: 1px solid #fde68a;
+        font-size: 12.5px; color: #78350f; line-height: 1.58; word-break: keep-all;
+      }
+      .hub-push-ios-box ol { margin: 6px 0 0 18px; padding: 0; }
+      .hub-push-ios-box li { margin-bottom: 4px; }
+      .hub-push-pref-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 11px; }
+      .hub-push-pref-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 8px 10px; border-radius: 10px; background: rgba(248, 250, 252, 0.92);
+        border: 1px solid #e2e8f0;
+      }
+      .hub-push-pref-info { min-width: 0; }
+      .hub-push-pref-name { font-size: 12.5px; font-weight: 600; color: #0f172a; }
+      .hub-push-pref-desc { font-size: 11.5px; font-weight: 450; color: #64748b; margin-top: 1px; word-break: keep-all; }
+      .hub-push-switch {
+        position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0;
+      }
+      .hub-push-switch input { opacity: 0; width: 0; height: 0; }
+      .hub-push-slider {
+        position: absolute; inset: 0; border-radius: 999px; cursor: pointer;
+        background: #cbd5e1; transition: background 0.16s ease;
+      }
+      .hub-push-slider::before {
+        content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px;
+        border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+        transition: transform 0.16s ease;
+      }
+      .hub-push-switch input:checked + .hub-push-slider { background: #059669; }
+      .hub-push-switch input:checked + .hub-push-slider::before { transform: translateX(18px); }
+      .hub-push-foot-actions {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+      }
+      .hub-push-msg {
+        display: none; margin-top: 9px; padding: 8px 10px; border-radius: 9px;
+        font-size: 12px; font-weight: 600; line-height: 1.45; word-break: keep-all;
+        background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;
+      }
+      .hub-push-msg.is-ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+      .hub-push-msg.is-err { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+      [data-sci-theme="dark"] .hub-push-card { background: #1e293b; border-color: #334155; }
+      [data-sci-theme="dark"] .hub-push-card.is-on { background: rgba(6, 78, 59, 0.28); border-color: #059669; }
+      [data-sci-theme="dark"] .hub-push-title, [data-sci-theme="dark"] .hub-push-pref-name { color: #f8fafc; }
+      [data-sci-theme="dark"] .hub-push-sub, [data-sci-theme="dark"] .hub-push-pref-desc { color: #cbd5e1; }
+      [data-sci-theme="dark"] .hub-push-ico { background: #334155; color: #e2e8f0; }
+      [data-sci-theme="dark"] .hub-push-pref-row { background: rgba(15, 23, 42, 0.55); border-color: #334155; }
+      [data-sci-theme="dark"] .hub-push-btn-primary { background: #2563eb; color: #ffffff; }
+      [data-sci-theme="dark"] .hub-push-btn-ghost { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+      @media print { .hub-push-card { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211131144">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211133141">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -2303,6 +2436,8 @@
           </button>
         </div>
 
+        <div class="hub-push-card" id="hubPushBanner" aria-live="polite"></div>
+
         <a class="hub-guide-banner" id="hubHomeGuideBanner" href="/guide/" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event)">
           <div class="hub-guide-left">
             <div class="hub-guide-ico" aria-hidden="true">
@@ -2310,10 +2445,10 @@
             </div>
             <div class="hub-guide-txt">
               <div class="hub-guide-title-row">
-                <span class="hub-guide-title">포털 이용 안내</span>
+                <span class="hub-guide-title">포털 이용 안내 · 알림 가이드</span>
                 <span class="hub-guide-pill">1분 완성</span>
               </div>
-              <div class="hub-guide-sub">결석 신청 · 보강 영상 · 성적표 보는 법을 쉽게 정리했어요</div>
+              <div class="hub-guide-sub">결석 신청 · 보강 영상 · 성적표 · 무료 푸시 알림 안내</div>
             </div>
           </div>
           <span class="hub-guide-cta">보기 →</span>
@@ -2637,14 +2772,15 @@
       }
       applyBrandConfig_(appConfig);
 
-      function openParentGuide_(ev) {
+      function openParentGuide_(ev, optHash) {
         try {
           const host = String(window.location.hostname || "").toLowerCase();
           if (host.indexOf("github.io") !== -1 || host === "localhost" || host === "127.0.0.1") {
             return true;
           }
           if (ev) ev.preventDefault();
-          window.open("?mode=guide", "_blank", "noopener,noreferrer");
+          const hashPart = optHash ? ("#" + String(optHash).replace(/^#/, "")) : "";
+          window.open("?mode=guide" + hashPart, "_blank", "noopener,noreferrer");
           return false;
         } catch (e) {
           return true;
@@ -4744,12 +4880,26 @@
             renderAttendanceView_();
             let prefView = "home";
             try { prefView = localStorage.getItem("sci_parent_default_view_v1") || "home"; } catch (e) {}
-            if (prefView === "report" || prefView === "attendance") {
+            let urlView = "";
+            try {
+              const usp = new URLSearchParams(window.location.search || "");
+              urlView = String(usp.get("view") || "").trim().toLowerCase();
+              if (urlView && window.history && window.history.replaceState) {
+                usp.delete("view");
+                const cleanQ = usp.toString();
+                window.history.replaceState(null, "", window.location.pathname + (cleanQ ? ("?" + cleanQ) : "") + (window.location.hash || ""));
+              }
+            } catch (e) {}
+            const targetView = (urlView === "report" || urlView === "attendance" || urlView === "notes" || urlView === "roadmap")
+              ? urlView
+              : ((prefView === "report" || prefView === "attendance") ? prefView : "home");
+            if (targetView !== "home") {
               updateHubHomeMeta_();
-              openHubApp(prefView);
+              openHubApp(targetView);
             } else {
               openHubHome_();
             }
+            initParentPushUi_();
             hideHud(true);
           })
           .withFailureHandler(function(err) {
@@ -4880,6 +5030,440 @@
         document.getElementById("dashboard").style.display = "none";
         setPublicLandingVisible_(true);
         syncMobTabBar_("login");
+        resetParentPushUi_();
+      }
+
+      // ===== 학부모 · 학생 무료 실시간 PWA 푸시 알림 구독 및 설정 =====
+      let parentPushState_ = {
+        ready: false,
+        loading: false,
+        pushAvailable: false,
+        vapidPublicKey: "",
+        subscribed: false,
+        enabled: false,
+        deviceCount: 0,
+        endpoint: "",
+        drawerOpen: false,
+        msgText: "",
+        msgTone: "",
+        prefs: { score: true, video: true, note: true, comment: true, notice: true }
+      };
+
+      const PARENT_PUSH_PREF_META_ = [
+        { key: "score", name: "새 과학 성적표 등록", desc: "성적 입력·AI 채점 저장 시 안내 (잠금화면 점수 미노출)" },
+        { key: "video", name: "결석 보강 영상 · 교안", desc: "결석·조퇴 수업의 보강 영상·교안 등록 시 (14일 시청)" },
+        { key: "note", name: "수업 요약 강의노트", desc: "학생용 핵심 요약 강의노트가 공개될 때" },
+        { key: "comment", name: "선생님 개별 총평", desc: "학생별 학습 피드백 총평이 등록될 때" },
+        { key: "notice", name: "학원 공지 · 직접 안내", desc: "담당 선생님이 주요 안내를 직접 발송할 때" }
+      ];
+
+      function isParentPushHostEligible_() {
+        try {
+          if (window.__CMS_SCI_PARENT_EDGE__) return true;
+          const h = String(window.location.hostname || "").toLowerCase();
+          return h === "cholonglim.github.io" || h === "localhost" || h === "127.0.0.1";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function detectParentPushEnv_() {
+        const ua = String(navigator.userAgent || "");
+        const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const isStandalone = Boolean(
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          window.navigator.standalone === true
+        );
+        const hasSw = "serviceWorker" in navigator;
+        const hasPush = "PushManager" in window && "Notification" in window;
+        const permission = ("Notification" in window) ? Notification.permission : "unsupported";
+        return { isIos, isStandalone, hasSw, hasPush, permission };
+      }
+
+      function detectParentDeviceLabel_() {
+        const ua = String(navigator.userAgent || "");
+        if (/iPhone/i.test(ua)) return "iPhone 앱";
+        if (/iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "iPad 앱";
+        if (/Android/i.test(ua)) return /SamsungBrowser/i.test(ua) ? "Android 삼성인터넷" : "Android Chrome";
+        if (/Macintosh|Mac OS/i.test(ua)) return "Mac 브라우저";
+        if (/Windows/i.test(ua)) return "Windows 브라우저";
+        return "웹 브라우저";
+      }
+
+      function urlBase64ToUint8Array_(b64Str) {
+        const pad = "=".repeat((4 - (b64Str.length % 4)) % 4);
+        const b64 = (b64Str + pad).replace(/-/g, "+").replace(/_/g, "/");
+        const raw = atob(b64);
+        const out = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+
+      function resetParentPushUi_() {
+        parentPushState_ = {
+          ready: false,
+          loading: false,
+          pushAvailable: false,
+          vapidPublicKey: "",
+          subscribed: false,
+          enabled: false,
+          deviceCount: 0,
+          endpoint: "",
+          drawerOpen: false,
+          msgText: "",
+          msgTone: "",
+          prefs: { score: true, video: true, note: true, comment: true, notice: true }
+        };
+        const box = document.getElementById("hubPushBanner");
+        if (box) { box.style.display = "none"; box.innerHTML = ""; }
+      }
+
+      async function readCurrentBrowserPushEndpoint_() {
+        try {
+          if (!("serviceWorker" in navigator) || !("PushManager" in window)) return "";
+          const reg = await navigator.serviceWorker.getRegistration("/");
+          if (!reg || !reg.pushManager) return "";
+          const sub = await reg.pushManager.getSubscription();
+          return (sub && sub.endpoint) ? String(sub.endpoint) : "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function initParentPushUi_() {
+        const box = document.getElementById("hubPushBanner");
+        if (!box) return;
+        if (!isParentPushHostEligible_() || !currentStudent || !currentStudent.erp || !stuSessionKey_) {
+          box.style.display = "none";
+          return;
+        }
+        parentPushState_.loading = true;
+        renderParentPushBanner_();
+
+        readCurrentBrowserPushEndpoint_().then(function(ep) {
+          parentPushState_.endpoint = ep;
+          if (!currentStudent || !stuSessionKey_) return;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              parentPushState_.loading = false;
+              parentPushState_.ready = true;
+              if (res && res.success) {
+                parentPushState_.pushAvailable = Boolean(res.pushAvailable && res.vapidPublicKey);
+                parentPushState_.vapidPublicKey = String(res.vapidPublicKey || "");
+                parentPushState_.subscribed = Boolean(res.subscribed);
+                parentPushState_.enabled = Boolean(res.enabled);
+                parentPushState_.deviceCount = Number(res.deviceCount || 0);
+                if (res.prefs && typeof res.prefs === "object") {
+                  parentPushState_.prefs = Object.assign({ score: true, video: true, note: true, comment: true, notice: true }, res.prefs);
+                }
+              }
+              renderParentPushBanner_();
+            })
+            .withFailureHandler(function() {
+              parentPushState_.loading = false;
+              parentPushState_.ready = true;
+              renderParentPushBanner_();
+            })
+            .getScienceParentPushStatus(currentStudent.name, currentStudent.erp, stuSessionKey_, ep);
+        });
+      }
+
+      function setParentPushMsg_(text, tone) {
+        parentPushState_.msgText = String(text || "");
+        parentPushState_.msgTone = String(tone || "");
+        renderParentPushBanner_();
+      }
+
+      function toggleParentPushDrawer_() {
+        parentPushState_.drawerOpen = !parentPushState_.drawerOpen;
+        renderParentPushBanner_();
+      }
+
+      async function enableParentPush_() {
+        if (!currentStudent || !stuSessionKey_) return;
+        const env = detectParentPushEnv_();
+        if (env.isIos && !env.isStandalone) {
+          parentPushState_.drawerOpen = true;
+          setParentPushMsg_("아이폰은 먼저 Safari 하단 [공유] → [홈 화면에 추가]로 앱을 설치한 뒤 실행해야 알림을 켤 수 있습니다.", "err");
+          return;
+        }
+        if (!env.hasSw || !env.hasPush) {
+          setParentPushMsg_("현재 브라우저에서는 웹 푸시 알림을 지원하지 않습니다. Chrome 또는 Safari(홈 화면 추가)를 이용해 주세요.", "err");
+          return;
+        }
+        if (!parentPushState_.vapidPublicKey) {
+          setParentPushMsg_("알림 서버 공개키를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.", "err");
+          return;
+        }
+
+        parentPushState_.loading = true;
+        parentPushState_.msgText = "";
+        renderParentPushBanner_();
+
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm !== "granted") {
+            parentPushState_.loading = false;
+            setParentPushMsg_("브라우저 알림 권한이 허용되지 않았습니다. 주소창 자물쇠(사이트 설정)에서 알림을 허용해 주세요.", "err");
+            return;
+          }
+          let reg = await navigator.serviceWorker.getRegistration("/");
+          if (!reg) {
+            reg = await navigator.serviceWorker.register("/sw-parent.js", { scope: "/", updateViaCache: "none" });
+          }
+          const readyReg = await navigator.serviceWorker.ready;
+          const activeReg = (readyReg && readyReg.pushManager) ? readyReg : reg;
+          let sub = await activeReg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await activeReg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array_(parentPushState_.vapidPublicKey)
+            });
+          }
+          const subJson = sub.toJSON ? sub.toJSON() : {};
+          const endpoint = String(sub.endpoint || subJson.endpoint || "");
+          const p256dh = String((subJson.keys && subJson.keys.p256dh) || "");
+          const auth = String((subJson.keys && subJson.keys.auth) || "");
+          if (!endpoint || !p256dh || !auth) {
+            throw new Error("기기 알림 키 생성에 실패했습니다.");
+          }
+          parentPushState_.endpoint = endpoint;
+          google.script.run
+            .withSuccessHandler(function(res) {
+              parentPushState_.loading = false;
+              if (res && res.success) {
+                parentPushState_.subscribed = true;
+                parentPushState_.enabled = true;
+                parentPushState_.deviceCount = Math.max(1, Number(parentPushState_.deviceCount || 0));
+                if (res.prefs) parentPushState_.prefs = Object.assign(parentPushState_.prefs, res.prefs);
+                parentPushState_.drawerOpen = true;
+                setParentPushMsg_(res.msg || "무료 알림이 켜졌습니다.", "ok");
+              } else {
+                setParentPushMsg_((res && res.msg) || "알림 등록에 실패했습니다.", "err");
+              }
+            })
+            .withFailureHandler(function(err) {
+              parentPushState_.loading = false;
+              setParentPushMsg_("알림 등록 오류: " + (err && err.message ? err.message : err), "err");
+            })
+            .registerScienceParentPushSub(currentStudent.name, currentStudent.erp, stuSessionKey_, {
+              endpoint: endpoint,
+              p256dh: p256dh,
+              auth: auth,
+              deviceLabel: detectParentDeviceLabel_(),
+              classes: studentActiveClasses || [],
+              prefs: parentPushState_.prefs,
+              sendWelcomeTest: true
+            });
+        } catch (err) {
+          parentPushState_.loading = false;
+          setParentPushMsg_("알림을 켜지 못했습니다: " + (err && err.message ? err.message : err), "err");
+        }
+      }
+
+      function toggleParentPushPref_(prefKey, checked) {
+        if (!currentStudent || !stuSessionKey_) return;
+        parentPushState_.prefs[prefKey] = Boolean(checked);
+        if (!parentPushState_.subscribed) {
+          renderParentPushBanner_();
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.success) {
+              if (res.prefs) parentPushState_.prefs = Object.assign(parentPushState_.prefs, res.prefs);
+              setParentPushMsg_("알림 수신 항목을 저장했습니다.", "ok");
+            } else {
+              setParentPushMsg_((res && res.msg) || "설정 저장에 실패했습니다.", "err");
+            }
+          })
+          .withFailureHandler(function(err) {
+            setParentPushMsg_("설정 저장 오류: " + (err && err.message ? err.message : err), "err");
+          })
+          .saveScienceParentPushPrefs(currentStudent.name, currentStudent.erp, stuSessionKey_, {
+            endpoint: parentPushState_.endpoint,
+            enabled: true,
+            prefs: parentPushState_.prefs
+          });
+      }
+
+      function sendParentPushSelfTest_() {
+        if (!currentStudent || !stuSessionKey_ || !parentPushState_.endpoint) {
+          setParentPushMsg_("먼저 [알림 켜기]를 눌러 이 기기를 연결해 주세요.", "err");
+          return;
+        }
+        parentPushState_.loading = true;
+        renderParentPushBanner_();
+        google.script.run
+          .withSuccessHandler(function(res) {
+            parentPushState_.loading = false;
+            setParentPushMsg_((res && res.msg) || "테스트 알림 요청을 완료했습니다.", (res && res.success) ? "ok" : "err");
+          })
+          .withFailureHandler(function(err) {
+            parentPushState_.loading = false;
+            setParentPushMsg_("테스트 발송 오류: " + (err && err.message ? err.message : err), "err");
+          })
+          .saveScienceParentPushPrefs(currentStudent.name, currentStudent.erp, stuSessionKey_, {
+            endpoint: parentPushState_.endpoint,
+            sendSelfTest: true
+          });
+      }
+
+      async function disableParentPush_() {
+        if (!currentStudent || !stuSessionKey_) return;
+        parentPushState_.loading = true;
+        renderParentPushBanner_();
+        const ep = parentPushState_.endpoint || (await readCurrentBrowserPushEndpoint_());
+        try {
+          if ("serviceWorker" in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration("/");
+            if (reg && reg.pushManager) {
+              const sub = await reg.pushManager.getSubscription();
+              if (sub) await sub.unsubscribe().catch(function() {});
+            }
+          }
+        } catch (e) {}
+        google.script.run
+          .withSuccessHandler(function(res) {
+            parentPushState_.loading = false;
+            parentPushState_.subscribed = false;
+            parentPushState_.enabled = false;
+            parentPushState_.endpoint = "";
+            parentPushState_.deviceCount = Math.max(0, Number(parentPushState_.deviceCount || 1) - 1);
+            setParentPushMsg_((res && res.msg) || "이 기기의 푸시 알림을 껐습니다.", "ok");
+          })
+          .withFailureHandler(function(err) {
+            parentPushState_.loading = false;
+            setParentPushMsg_("알림 해제 오류: " + (err && err.message ? err.message : err), "err");
+          })
+          .unregisterScienceParentPushSub(currentStudent.name, currentStudent.erp, stuSessionKey_, ep);
+      }
+
+      function renderParentPushBanner_() {
+        const box = document.getElementById("hubPushBanner");
+        if (!box) return;
+        if (!isParentPushHostEligible_() || !currentStudent || !stuSessionKey_) {
+          box.style.display = "none";
+          return;
+        }
+        const env = detectParentPushEnv_();
+        const st = parentPushState_;
+        const isIosInstallNeeded = env.isIos && !env.isStandalone;
+        const isDenied = env.permission === "denied";
+        const isOn = Boolean(st.subscribed && st.enabled && env.permission === "granted");
+        const unsupported = !isIosInstallNeeded && (!env.hasSw || !env.hasPush);
+
+        box.style.display = "block";
+        box.className = "hub-push-card" + (isOn ? " is-on" : (isIosInstallNeeded ? " is-ios" : (isDenied ? " is-denied" : "")));
+
+        const bellSvg = isOn
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M16 3.5a7.5 7.5 0 0 1 3 3.5" opacity="0.9"/></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+
+        let title = "실시간 무료 알림 켜기";
+        let pill = "무료 · 5종";
+        let sub = "성적표 · 결석 보강영상 · 요약 강의노트 · 총평 등록 시 바로 알려드려요";
+        let actionHtml = "";
+
+        if (isOn) {
+          title = "실시간 알림 켜짐";
+          pill = "연결 기기 " + Math.max(1, st.deviceCount) + "대";
+          sub = "새 성적표·보강영상·강의노트·총평 등록 시 이 기기로 무료 알림이 도착합니다";
+          actionHtml = '<button type="button" class="hub-push-btn-ghost" onclick="toggleParentPushDrawer_()">' + (st.drawerOpen ? "닫기" : "항목 설정") + "</button>";
+        } else if (isIosInstallNeeded) {
+          title = "아이폰 실시간 알림 안내";
+          pill = "홈 화면 추가";
+          sub = "Safari [공유 → 홈 화면에 추가]로 앱을 설치하면 아이폰도 무료 알림을 받을 수 있어요";
+          actionHtml = '<button type="button" class="hub-push-btn-ghost" onclick="toggleParentPushDrawer_()">' + (st.drawerOpen ? "닫기" : "방법 보기") + "</button>";
+        } else if (isDenied) {
+          title = "브라우저 알림이 차단됨";
+          pill = "권한 필요";
+          sub = "브라우저 주소창의 사이트 설정에서 알림 권한을 [허용]으로 바꾼 뒤 다시 켜 주세요";
+          actionHtml = '<button type="button" class="hub-push-btn-ghost" onclick="toggleParentPushDrawer_()">' + (st.drawerOpen ? "닫기" : "해결 방법") + "</button>";
+        } else if (unsupported) {
+          title = "모바일 앱 설치로 알림 받기";
+          pill = "안내";
+          sub = "Chrome·삼성인터넷 또는 아이폰 홈 화면 앱에서 열면 무료 실시간 알림을 켤 수 있어요";
+          actionHtml = '<a class="hub-push-btn-ghost" href="/guide/#sec-push" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event, \'sec-push\')">설명서</a>';
+        } else {
+          actionHtml =
+            '<button type="button" class="hub-push-btn-primary" onclick="enableParentPush_()"' + (st.loading ? " disabled" : "") + '>' + (st.loading ? "연결 중..." : "알림 켜기") + "</button>" +
+            '<button type="button" class="hub-push-btn-ghost" onclick="toggleParentPushDrawer_()" title="받을 알림 종류 보기">' + (st.drawerOpen ? "닫기" : "종류") + "</button>";
+        }
+
+        let drawerBody = "";
+        if (isIosInstallNeeded) {
+          drawerBody =
+            '<div class="hub-push-ios-box">' +
+              "<strong>아이폰 · 아이패드 알림 켜는 2단계 (iOS 16.4 이상)</strong>" +
+              "<ol>" +
+                "<li>지금 보고 있는 Safari 하단 <strong>[공유]</strong> 버튼을 누른 뒤 <strong>[홈 화면에 추가]</strong>를 선택하세요.</li>" +
+                "<li>홈 화면에 생긴 <strong>[임초롱Tr. 물리]</strong> 아이콘으로 다시 접속해 로그인한 뒤 <strong>[알림 켜기]</strong>를 누르면 무료 알림이 시작됩니다.</li>" +
+              "</ol>" +
+            "</div>" +
+            '<div class="hub-push-foot-actions" style="margin-top:9px;">' +
+              '<a class="hub-push-btn-ghost" href="/guide/#sec-push" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event, \'sec-push\')">받을 수 있는 알림 5종 설명서 보기 →</a>' +
+            "</div>";
+        } else if (isDenied) {
+          drawerBody =
+            '<div class="hub-push-ios-box" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">' +
+              "<strong>알림 차단 해제 방법</strong>" +
+              "<ol>" +
+                "<li>브라우저 주소창 왼쪽의 <strong>자물쇠(또는 설정) 아이콘</strong>을 누르세요.</li>" +
+                "<li><strong>알림</strong> 항목을 <strong>허용</strong>으로 변경한 뒤 페이지를 새로고침하고 <strong>[알림 켜기]</strong>를 눌러 주세요.</li>" +
+              "</ol>" +
+            "</div>" +
+            '<div class="hub-push-foot-actions" style="margin-top:9px;">' +
+              '<a class="hub-push-btn-ghost" href="/guide/#sec-push" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event, \'sec-push\')">알림 문제 해결 설명서 보기 →</a>' +
+            "</div>";
+        } else {
+          const rowsHtml = PARENT_PUSH_PREF_META_.map(function(m) {
+            const on = st.prefs[m.key] !== false;
+            return (
+              '<label class="hub-push-pref-row">' +
+                '<span class="hub-push-pref-info">' +
+                  '<div class="hub-push-pref-name">' + m.name + "</div>" +
+                  '<div class="hub-push-pref-desc">' + m.desc + "</div>" +
+                "</span>" +
+                '<span class="hub-push-switch">' +
+                  '<input type="checkbox" ' + (on ? "checked" : "") + ' onchange="toggleParentPushPref_(\'' + m.key + '\', this.checked)" />' +
+                  '<span class="hub-push-slider"></span>' +
+                "</span>" +
+              "</label>"
+            );
+          }).join("");
+
+          drawerBody =
+            '<div class="hub-push-pref-list">' + rowsHtml + "</div>" +
+            '<div class="hub-push-foot-actions">' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                (isOn ? '<button type="button" class="hub-push-btn-ghost" onclick="sendParentPushSelfTest_()"' + (st.loading ? " disabled" : "") + ">테스트 알림 받기</button>" : "") +
+                '<a class="hub-push-btn-ghost" href="/guide/#sec-push" target="_blank" rel="noopener noreferrer" onclick="return openParentGuide_(event, \'sec-push\')">알림 안내 설명서</a>' +
+              "</div>" +
+              (isOn ? '<button type="button" class="hub-push-btn-danger" onclick="disableParentPush_()"' + (st.loading ? " disabled" : "") + ">이 기기 알림 끄기</button>' : "") +
+            "</div>";
+        }
+
+        const msgHtml = st.msgText
+          ? '<div class="hub-push-msg ' + (st.msgTone === "ok" ? "is-ok" : (st.msgTone === "err" ? "is-err" : "")) + '" style="display:block;">' + escStuNote_(st.msgText) + "</div>"
+          : "";
+
+        box.innerHTML =
+          '<div class="hub-push-top">' +
+            '<div class="hub-push-left">' +
+              '<div class="hub-push-ico">' + bellSvg + "</div>" +
+              '<div class="hub-push-txt">' +
+                '<div class="hub-push-title-row">' +
+                  '<span class="hub-push-title">' + title + "</span>" +
+                  '<span class="hub-push-pill">' + pill + "</span>" +
+                "</div>" +
+                '<div class="hub-push-sub">' + sub + "</div>" +
+              "</div>" +
+            "</div>" +
+            '<div class="hub-push-act-col">' + actionHtml + "</div>" +
+          "</div>" +
+          msgHtml +
+          '<div class="hub-push-drawer' + (st.drawerOpen ? " is-open" : "") + '">' + drawerBody + "</div>";
       }
 
       function destroyCharts_() {
