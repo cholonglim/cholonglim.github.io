@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211151729"></script>
+    <script src="/sci-edge-shim.js?v=20261211165554"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -622,26 +622,96 @@
       .sn-fig-wrap img { max-width: 100%; max-height: 220px; border-radius: 8px; object-fit: contain; }
       .sn-fig-wrap svg { max-width: 340px; width: 100%; height: auto; display: block; margin: 0 auto; }
 
-      /* Formula Board */
+      /* Formula Board — Textbook-Grade Legibility (No Oldstyle Digits / Smart Wrapping) */
       .sn-formulas {
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
       }
       @media (max-width: 640px) { .sn-formulas { grid-template-columns: 1fr; } }
       .sn-formula-card {
         padding: 15px 18px; border-radius: 15px;
-        background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(17, 19, 24, 0.12);
+        background: rgba(255, 255, 255, 0.98); border: 1px solid rgba(15, 23, 42, 0.11);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
         break-inside: avoid; page-break-inside: avoid;
       }
+      .sn-formula-card.is-wide { grid-column: 1 / -1; }
+      .sn-formula-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        margin-bottom: 8px; flex-wrap: wrap;
+      }
       .sn-formula-name {
-        font-family: 'Pretendard Variable', sans-serif;
-        font-size: 12.5px; font-weight: 800; color: #004ea8; margin-bottom: 6px;
+        font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
+        font-size: 13px; font-weight: 700; color: #004ea8; letter-spacing: -0.01em;
+      }
+      .sn-eq-tag {
+        display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+        background: #e8f1fd; border: 1px solid rgba(0, 87, 194, 0.22);
+        font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
+        font-size: 11.5px; font-weight: 700; color: #004ea8; letter-spacing: -0.01em;
+        white-space: nowrap;
       }
       .sn-formula-eq {
-        font-family: 'Georgia', 'Times New Roman', serif;
-        font-size: 21px; font-weight: 700; color: #111318; letter-spacing: 0.02em;
-        padding: 8px 12px; border-radius: 10px; background: #f4f6f9; text-align: center; margin-bottom: 8px;
+        font-family: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+        font-variant-numeric: tabular-nums lining-nums;
+        font-size: 17.5px; font-weight: 600; line-height: 1.58; color: #0f172a;
+        letter-spacing: -0.01em; word-break: keep-all;
+        padding: 11px 15px; border-radius: 11px;
+        background: #f6f9fd; border: 1px solid rgba(0, 87, 194, 0.14);
+        border-left: 3.5px solid #0057c2;
+        text-align: center; margin-bottom: 9px;
       }
-      .sn-formula-desc { font-size: 14.8px; line-height: 1.62; color: #333842; }
+      .sn-formula-eq.is-short { font-size: 19.5px; padding: 12px 15px; }
+      .sn-formula-eq.is-structured { text-align: left; font-size: 16.5px; }
+      .sn-eq-cond {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 13.5px; font-weight: 600; color: #334155;
+        margin-bottom: 7px; padding-bottom: 6px; width: 100%;
+        border-bottom: 1px dashed rgba(15, 23, 42, 0.14);
+      }
+      .sn-eq-cond-pill {
+        display: inline-block; padding: 1px 7px; border-radius: 6px;
+        background: #e2e8f0; color: #1e293b; font-size: 11px; font-weight: 700;
+        flex-shrink: 0;
+      }
+      .sn-eq-rows { display: flex; flex-direction: column; gap: 6px; }
+      .sn-eq-row {
+        display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px;
+        line-height: 1.55;
+      }
+      .sn-eq-chips {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+      }
+      .sn-eq-chip {
+        display: inline-flex; align-items: baseline; gap: 2px;
+        padding: 4px 11px; border-radius: 8px;
+        background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.12);
+        font-size: 17px; font-weight: 700; color: #0f172a; white-space: nowrap;
+      }
+      .sn-eq-atom { white-space: nowrap; }
+      .sn-mvar {
+        font-family: 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif;
+        font-style: italic; font-weight: 700; font-size: 1.08em;
+        padding-right: 1px; color: #0b1324;
+      }
+      .sn-msub, .sn-msup {
+        font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
+        font-style: normal; font-size: 0.72em; font-weight: 700;
+        line-height: 0; position: relative; vertical-align: baseline;
+      }
+      .sn-msub { bottom: -0.24em; margin-left: 1px; color: #1e3a5f; }
+      .sn-msup { top: -0.46em; margin-left: 1px; }
+      .sn-frac {
+        display: inline-flex; flex-direction: column; align-items: center;
+        vertical-align: middle; margin: 0 3px; line-height: 1.1; font-size: 0.88em;
+      }
+      .sn-frac-n { padding: 0 4px 2px; border-bottom: 1.5px solid #0f172a; }
+      .sn-frac-d { padding: 2px 4px 0; }
+      .sn-sqrt { display: inline-flex; align-items: baseline; }
+      .sn-sqrt-rad { font-weight: 700; margin-right: 1px; }
+      .sn-sqrt-in { border-top: 1.5px solid #0f172a; padding: 1px 3px 0; }
+      .sn-formula-desc {
+        font-size: 14.8px; line-height: 1.66; color: #333842; word-break: keep-all;
+        font-variant-numeric: tabular-nums lining-nums;
+      }
 
       /* Caution Box */
       .sn-cautions { display: flex; flex-direction: column; gap: 9px; }
@@ -799,7 +869,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211151729">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211165554">
   </head>
   <body>
     <div id="loadingHud">
@@ -2678,8 +2748,144 @@
             .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }
 
+        function normalizeMathSymbols_(raw, inFormulaBox) {
+          let t = String(raw == null ? "" : raw);
+          t = t.replace(/\$([^$\n]{1,140})\$/g, "$1");
+          t = t
+            .replace(/\\leq\b|\\le\b/g, "≤")
+            .replace(/\\geq\b|\\ge\b/g, "≥")
+            .replace(/\\neq\b|\\ne\b/g, "≠")
+            .replace(/\\approx\b/g, "≈")
+            .replace(/\\times\b/g, "×")
+            .replace(/\\cdot\b/g, "·")
+            .replace(/\\div\b/g, "÷")
+            .replace(/\\pm\b/g, "±")
+            .replace(/\\rightarrow\b|\\to\b/g, "→")
+            .replace(/\\leftarrow\b/g, "←")
+            .replace(/\\leftrightarrow\b|\\iff\b/g, "↔")
+            .replace(/\\Delta\b/g, "Δ").replace(/\\Sigma\b/g, "Σ").replace(/\\Omega\b/g, "Ω").replace(/\\Phi\b/g, "Φ")
+            .replace(/\\theta\b/g, "θ").replace(/\\omega\b/g, "ω").replace(/\\lambda\b/g, "λ").replace(/\\mu\b/g, "μ")
+            .replace(/\\pi\b/g, "π").replace(/\\rho\b/g, "ρ").replace(/\\alpha\b/g, "α").replace(/\\beta\b/g, "β")
+            .replace(/\\gamma\b/g, "γ").replace(/\\phi\b/g, "φ").replace(/\\tau\b/g, "τ").replace(/\\sigma\b/g, "σ").replace(/\\infty\b/g, "∞")
+            .replace(/\\(?:text|mathrm)\{([^{}]+)\}/g, "$1");
+          if (inFormulaBox) {
+            t = t
+              .replace(/<->/g, "↔").replace(/->/g, "→").replace(/<-/g, "←")
+              .replace(/<=/g, "≤").replace(/>=/g, "≥").replace(/!=/g, "≠")
+              .replace(/([=≤≥:(,\s])-\s*(?=[A-Za-z0-9ΔΣΩΦα-ω])/g, "$1− ");
+          }
+          return t;
+        }
+
+        function formatMathInline_(raw, opts) {
+          const inBox = Boolean(opts && opts.inFormulaBox);
+          let s = esc_(normalizeMathSymbols_(raw, inBox));
+          s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="sn-frac"><span class="sn-frac-n">$1</span><span class="sn-frac-d">$2</span></span>');
+          s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="sn-sqrt"><span class="sn-sqrt-rad">√</span><span class="sn-sqrt-in">$1</span></span>');
+          // Braced subscripts & superscripts
+          s = s.replace(/(^|[\s(\[=+\-−×÷·,≤≥→:;/])([A-Za-z])_\{([^{}]{1,20})\}/g, '$1<var class="sn-mvar">$2</var><sub class="sn-msub">$3</sub>');
+          s = s.replace(/([ΔΣΩΦα-ω0-9)\]])_\{([^{}]{1,20})\}/g, '$1<sub class="sn-msub">$2</sub>');
+          s = s.replace(/([A-Za-z0-9ΔΣΩΦα-ω)\]])\^\{([^{}]{1,20})\}/g, '$1<sup class="sn-msup">$2</sup>');
+          // Unbraced subscripts (single symbol + _ + 1~8 chars: T_c, B_내부, v_0, F_AB)
+          s = s.replace(/(^|[\s(\[=+\-−×÷·,≤≥→:;/])([A-Za-z])_([A-Za-z0-9가-힣]{1,8})/g, '$1<var class="sn-mvar">$2</var><sub class="sn-msub">$3</sub>');
+          s = s.replace(/(^|[\s(\[=+\-−×÷·,≤≥→:;/])([ΔΣΩΦα-ω])_([A-Za-z0-9가-힣]{1,8})/g, '$1$2<sub class="sn-msub">$3</sub>');
+          // Unbraced superscripts (m/s^2, v^2, 10^-6)
+          s = s.replace(/([A-Za-z0-9)\]])\^([+\-−]?[0-9A-Za-z]{1,4})/g, '$1<sup class="sn-msup">$2</sup>');
+          if (inBox) {
+            // Italicize standalone physics variables before operators or superscripts (not N/S poles or units after digits)
+            s = s.replace(/(^|[\s(\[,=+\-−×÷·≤≥:;>])([A-Za-z])(?=\s*(?:=|≤|≥|&lt;|&gt;|:|\+|−|×|·|÷)|<sup\b)/g, function (m, p1, v) {
+              return p1 + '<var class="sn-mvar">' + v + '</var>';
+            });
+            // Italicize trailing single lowercase physics variables after operators/fractions (never after digits!)
+            s = s.replace(/((?:=|≤|≥|\+|−|×|·|÷|<\/span>|<\/var>)\s+)([a-z])(?=$|[\s)\],;.<])/g, '$1<var class="sn-mvar">$2</var>');
+            // Keep magnetic poles & simple arrow pairs non-breaking (N → S, S → N)
+            s = s.replace(/([NS])\s*([→←↔])\s*([NS])/g, '<span class="sn-eq-atom"><strong>$1</strong> $2 <strong>$3</strong></span>');
+            // Keep number + unit together (0 Ω, 0 T, 10 m/s²)
+            s = s.replace(/(\d+(?:\.\d+)?)\s*(Ω|T|N|J|W|V|A|C|Hz|Pa|kg|m\/s(?:<sup[^>]*>[^<]*<\/sup>)?|m|s)(?![A-Za-z가-힣])/g, '<span class="sn-eq-atom">$1 $2</span>');
+          }
+          return s;
+        }
+
         function formatHighlight_(s) {
-          return esc_(s).replace(/==([^=]{1,40})==/g, '<span class="sn-mark">$1</span>');
+          return formatMathInline_(s, { inFormulaBox: false }).replace(/==([^=]{1,40})==/g, '<span class="sn-mark">$1</span>');
+        }
+
+        function buildFormulaCardMeta_(f) {
+          let rawEq = String((f && f.eq) || "").trim();
+          let tagTxt = "";
+          const mTag = rawEq.match(/\s+\(([가-힣][가-힣\s·:/A-Za-z0-9]{0,12})\)$/);
+          if (mTag) {
+            tagTxt = mTag[1].trim();
+            rawEq = rawEq.slice(0, mTag.index).trim();
+          }
+          // Detect condition prefix (e.g., "T ≤ T_c 일 때 R = 0 Ω, B_내부 = 0 T")
+          let condStr = "";
+          let bodyStr = rawEq;
+          const mCond = rawEq.match(/^(.{2,34}?(?:일\s*때|이면|경우))(?:\s+|,\s*)(.+)$/);
+          if (mCond && /[=≤≥:→↔]/.test(mCond[2])) {
+            condStr = mCond[1].trim();
+            bodyStr = mCond[2].trim();
+          }
+          // Detect multi-clause " / " separator (only when clause-like, never math division like v / t)
+          let rows = [bodyStr];
+          if (bodyStr.indexOf(" / ") >= 0) {
+            const parts = bodyStr.split(/\s+\/\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+            if (parts.length >= 2 && parts.some(function (p) { return /[:=→↔]|[가-힣]{2,}/.test(p); })) {
+              rows = parts;
+            }
+          }
+          const isStructured = Boolean(condStr) || rows.length > 1 || (bodyStr.indexOf(",") >= 0 && /[=≤≥]/.test(bodyStr));
+          const plainLen = rawEq.replace(/[_^{}\\]/g, "").length;
+          const isWide = isStructured || plainLen >= 18;
+          const isShort = !isStructured && plainLen <= 14;
+          return { f: f, tagTxt: tagTxt, condStr: condStr, bodyStr: bodyStr, rows: rows, isStructured: isStructured, isWide: isWide, isShort: isShort };
+        }
+
+        function renderFormulaCardsHtml_(formulas) {
+          const metas = (Array.isArray(formulas) ? formulas : []).map(buildFormulaCardMeta_);
+          // Prevent lonely half-width orphan cards sitting between wide cards or at the end of a row
+          let run = [];
+          const flushRun_ = function () {
+            if (run.length % 2 === 1) run[run.length - 1].isWide = true;
+            run = [];
+          };
+          metas.forEach(function (m) {
+            if (m.isWide) flushRun_();
+            else run.push(m);
+          });
+          flushRun_();
+
+          const renderRowBody_ = function (line) {
+            if (line.indexOf(",") >= 0) {
+              const segs = line.split(/\s*,\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+              if (segs.length >= 2 && segs.every(function (seg) { return /[=≤≥→↔:]/.test(seg); })) {
+                return '<div class="sn-eq-chips">' + segs.map(function (seg) {
+                  return '<span class="sn-eq-chip">' + formatMathInline_(seg, { inFormulaBox: true }) + '</span>';
+                }).join("") + '</div>';
+              }
+            }
+            return '<div class="sn-eq-row">' + formatMathInline_(line, { inFormulaBox: true }) + '</div>';
+          };
+
+          return metas.map(function (m) {
+            let eqInner = "";
+            if (m.condStr) {
+              eqInner += '<div class="sn-eq-cond"><span class="sn-eq-cond-pill">조건</span><span>' + formatMathInline_(m.condStr, { inFormulaBox: true }) + '</span></div>';
+            }
+            if (m.isStructured) {
+              eqInner += '<div class="sn-eq-rows">' + m.rows.map(renderRowBody_).join("") + '</div>';
+            } else {
+              eqInner += formatMathInline_(m.bodyStr, { inFormulaBox: true });
+            }
+            return '<div class="sn-formula-card' + (m.isWide ? ' is-wide' : '') + '">' +
+              '<div class="sn-formula-head">' +
+                '<div class="sn-formula-name">' + esc_((m.f && m.f.name) || "") + '</div>' +
+                (m.tagTxt ? ('<span class="sn-eq-tag">' + esc_(m.tagTxt) + '</span>') : '') +
+              '</div>' +
+              '<div class="sn-formula-eq' + (m.isStructured ? ' is-structured' : (m.isShort ? ' is-short' : '')) + '">' + eqInner + '</div>' +
+              '<div class="sn-formula-desc">' + formatMathInline_((m.f && m.f.desc) || "", { inFormulaBox: false }) + '</div>' +
+            '</div>';
+          }).join("");
         }
 
         function showHud_(msg) {
@@ -3615,7 +3821,7 @@
             "   - `teacherNote`: 수업 목표, 시간 배분 타임라인(3~4단계), 칠판 판서 전개 시나리오, 학생 단골 오개념 & 반박 Q&A, 영재고/수능 심화 발문 포인트.",
             "   - `studentNote`: 중고등 학생이 시험 전 3분 만에 복습할 수 있는 담백하고 명쾌한 손필기 요약 정리. " + densityRule,
             "2. **키워드 형광펜 마크업**: 학생용 설명(`desc`)에서 진짜 외워야 할 핵심어 1~2개만 `==키워드==` 로 감싸세요 (예: ==알짜힘이 0==).",
-            "3. **수식 표기**: LaTeX 백슬래시 대신 읽기 쉬운 유니코드(×, ÷, √, ·, Δ, θ, F₁, F₂, m/s², N·m)를 사용하세요.",
+            "3. **수식 표기**: LaTeX 백슬래시와 언더바(`T_c`, `B_내부`) 생노출을 피하고, 읽기 쉬운 유니코드(×, ÷, √, ·, Δ, θ, F₁, F₂, m/s², N·m, ≤, ≥, →)를 사용하며, 공식(`eq`)은 한눈에 들어오도록 간결하게 작성하세요.",
             "4. **간단 물리 도식 SVG (선택)**: 도해가 도움이 되는 1~2개 개념에 한해 `svg` 필드에 깔끔한 무채색(검정 `#111318`·회색 `#4b5262`·포인트 `#0057c2`, `viewBox='0 0 320 140'`, 작은따옴표 속성, 한 줄 문자열) 도식을 넣으세요. 불필요하면 `\"\"`.",
             unitHint ? ("5. 지정 단원/제목 참고: " + unitHint) : "",
             "",
@@ -3714,7 +3920,7 @@
             "2. **군더더기 말버릇 제거**: 자막에 있는 '자 그러면~', '어~', '출석 체크할게요', 잡담 등은 모두 덜어내고, 물리 개념·예시·공식·시험 팁만 알맹이로 남기세요.",
             "3. **분량**: " + densityRule,
             "4. **키워드 형광펜**: 가장 중요한 물리 용어·조건 1~2개만 `==키워드==`로 감싸세요.",
-            "5. **수식**: LaTeX 백슬래시 금지, 읽기 쉬운 유니코드(×, ÷, √, ·, Δ, θ, F₁, F₂, m/s², N·m) 사용.",
+            "5. **수식**: LaTeX 백슬래시 금지, 언더바 대신 아래첨자나 간결한 표기(×, ÷, √, ·, Δ, θ, F₁, F₂, m/s², N·m, ≤, ≥, →)를 사용하고, 공식(`eq`)은 한눈에 읽히게 군더더기 없이 작성하세요.",
             "6. **도식 SVG (선택)**: 힘 화살표·회로·그래프 등 간단한 그림이 도움이 되는 1~2개 개념에 `svg`(검정 `#111318`·회색 `#4b5262`·코발트 `#0057c2`, `viewBox='0 0 320 140'`, 작은따옴표 속성, 한 줄)를 넣으세요.",
             unitHint ? ("7. 지정 단원/제목 참고: " + unitHint) : "",
             extraMemo ? ("8. 선생님 추가 강조 메모(반드시 반영): " + extraMemo) : "",
@@ -4279,16 +4485,14 @@
             return '<article class="sn-concept-card">' +
               '<div class="sn-concept-hd"><div class="sn-concept-hd-l"><span class="sn-num-badge">개념 ' + num + '</span><span class="sn-concept-ttl">' + esc_(c.title || "") + '</span></div>' + timeHtml + '</div>' +
               '<p class="sn-body">' + formatHighlight_(c.desc || "") + '</p>' +
-              (c.analogy ? '<div class="sn-analogy"><strong>쉽게 이해하기:</strong> ' + esc_(c.analogy) + '</div>' : "") +
+              (c.analogy ? '<div class="sn-analogy"><strong>쉽게 이해하기:</strong> ' + formatMathInline_(c.analogy, { inFormulaBox: false }) + '</div>' : "") +
               figHtml +
             '</article>';
           }).join("");
 
           const formulasHtml = formulas.length
             ? ('<div class="sn-sec-head"><span class="sn-sec-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span><span class="sn-sec-ttl">공식 메모장</span></div>' +
-              '<div class="sn-formulas">' + formulas.map(function (f) {
-                return '<div class="sn-formula-card"><div class="sn-formula-name">' + esc_(f.name || "") + '</div><div class="sn-formula-eq">' + esc_(f.eq || "") + '</div><div class="sn-formula-desc">' + esc_(f.desc || "") + '</div></div>';
-              }).join("") + '</div>')
+              '<div class="sn-formulas">' + renderFormulaCardsHtml_(formulas) + '</div>')
             : "";
 
           const cautionsHtml = cautions.length
@@ -4301,9 +4505,9 @@
           const quizHtml = quiz.length
             ? ('<div class="sn-sec-head"><span class="sn-sec-ico" style="background:#046c4e;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="sn-sec-ttl">30초 복습 퀴즈</span></div>' +
               '<div class="sn-quiz-list">' + quiz.map(function (qz) {
-                return '<div class="sn-quiz-item"><div class="sn-quiz-q">' + esc_(qz.q || "") + '</div>' +
+                return '<div class="sn-quiz-item"><div class="sn-quiz-q">' + formatMathInline_(qz.q || "", { inFormulaBox: false }) + '</div>' +
                   '<button type="button" class="sn-quiz-ans-btn" onclick="this.nextElementSibling.classList.toggle(\'show\')">정답 확인</button>' +
-                  '<div class="sn-quiz-ans"><strong>정답:</strong> ' + esc_(qz.a || "") + '</div></div>';
+                  '<div class="sn-quiz-ans"><strong>정답:</strong> ' + formatMathInline_(qz.a || "", { inFormulaBox: false }) + '</div></div>';
               }).join("") + '</div>')
             : "";
 

@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211151729"></script>
+    <script src="/sci-edge-shim.js?v=20261211165554"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -252,10 +252,11 @@
         body.tb-printing #panelBankLibrary,
         body.tb-printing #panelWtAuto,
         body.tb-printing #panelExamPapers,
+        body.tb-printing #panelThemeDrill,
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211151729">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211165554">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -332,6 +333,9 @@
             </button>
             <button type="button" class="vtab-btn" id="tabLibrary" onclick="switchBankStudioTab('library')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>5. 문제은행 · 교재 관리
+            </button>
+            <button type="button" class="vtab-btn" id="tabThemeDrill" onclick="switchBankStudioTab('themedrill')" title="등전위·3D·휘트스톤·키르히호프 등 12개 물리 핵심 테마를 단계별(★1~★5)로 집중 연습합니다">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:5px;vertical-align:-2px;"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>6. 테마 유형 연습 <span class="vtab-cnt" id="tabThemeDrillCntBadge">100</span>
             </button>
           </div>
           <span id="tbHeaderMeta" style="font-size:12.5px; font-weight:700; color:var(--slate-500);"></span>
@@ -1443,6 +1447,7 @@
   let tbActivePaperMeta_ = { paperId: "", year: "", quarter: "", round: "", course: "", subtitle: "", memo: "" };
   // 2단계 고속 로딩 + 대학물리 OpenStax(17.6MB) 온디맨드 지연 로드 (초기 로딩 55% 경량화!)
   const TB_REMOTE_FAST_URLS_ = [
+    { group: "THEME_DRILL", book: "테마 유형 집중연습", url: "https://cholonglim.github.io/bank-data/theme-drills.json" },
     { group: "DRILL", book: "고등·일반물리 개념연습", url: "https://cholonglim.github.io/bank-data/drill-full.json" },
     { group: "CONCEPT", book: "고등·일반물리 개념·증명", url: "https://cholonglim.github.io/bank-data/concept-full.json" }
   ];
@@ -2341,7 +2346,7 @@
     if (tbSourceFilter === "ALL") return true;
     const grp = tbGetSourceGroup_(it);
     if (tbSourceFilter === "BUILTIN") return grp === "BUILTIN";
-    if (tbSourceFilter === "CONCEPT" || tbSourceFilter === "DRILL" || tbSourceFilter === "SSHS" || tbSourceFilter === "KICE" || tbSourceFilter === "HAKPYEONG" || tbSourceFilter === "OPENSTAX") {
+    if (tbSourceFilter === "THEME_DRILL" || tbSourceFilter === "CONCEPT" || tbSourceFilter === "DRILL" || tbSourceFilter === "SSHS" || tbSourceFilter === "KICE" || tbSourceFilter === "HAKPYEONG" || tbSourceFilter === "OPENSTAX") {
       if (grp !== tbSourceFilter) return false;
       if (tbCourseFilter !== "ALL" && String(it.course || "").trim() !== tbCourseFilter) return false;
       if (tbYearFilter !== "ALL") {
@@ -2363,6 +2368,7 @@
     const wrap = document.getElementById("tbSourceFilterWrap");
     if (!wrap || !tbBankData) return;
     const allOfficial = (tbOfficialPackItems || []).concat(tbRemoteArchiveItems || []);
+    const themeDrillCnt = allOfficial.filter(function(it) { return tbGetSourceGroup_(it) === "THEME_DRILL"; }).length;
     const conceptCnt = allOfficial.filter(function(it) { return tbGetSourceGroup_(it) === "CONCEPT"; }).length;
     const drillCnt = allOfficial.filter(function(it) { return tbGetSourceGroup_(it) === "DRILL"; }).length;
     const sshsCnt = allOfficial.filter(function(it) { return tbGetSourceGroup_(it) === "SSHS"; }).length;
@@ -2370,7 +2376,7 @@
     const hakCnt = allOfficial.filter(function(it) { return tbGetSourceGroup_(it) === "HAKPYEONG"; }).length;
     const osCnt = allOfficial.filter(function(it) { return tbGetSourceGroup_(it) === "OPENSTAX"; }).length;
     const customList = tbCustomItems || [];
-    if (!customList.length && !conceptCnt && !drillCnt && !sshsCnt && !kiceCnt && !hakCnt && !osCnt) {
+    if (!customList.length && !themeDrillCnt && !conceptCnt && !drillCnt && !sshsCnt && !kiceCnt && !hakCnt && !osCnt) {
       wrap.classList.remove("has-books");
       wrap.innerHTML = "";
       return;
@@ -2378,6 +2384,9 @@
     const builtinCnt = (tbSeedBankData && tbSeedBankData.items) ? tbSeedBankData.items.length : 0;
     let html = '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "ALL" ? "active" : "") + '" onclick="tbSetSourceFilter(\'ALL\')">전체 ' + tbBankData.items.length + "</button>" +
       '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "BUILTIN" ? "active" : "") + '" onclick="tbSetSourceFilter(\'BUILTIN\')">창의물리 ' + builtinCnt + "</button>";
+    if (themeDrillCnt > 0) {
+      html += '<button type="button" class="tb-src-pill ' + (tbSourceFilter === "THEME_DRILL" ? "active" : "") + '" onclick="tbSetSourceFilter(\'THEME_DRILL\')">테마유형 ' + themeDrillCnt + "</button>";
+    }
     if (conceptCnt > 0) {
       html += '<button type="button" class="tb-src-pill concept ' + (tbSourceFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetSourceFilter(\'CONCEPT\')">개념·증명 ' + conceptCnt + "</button>";
     }
@@ -2485,7 +2494,7 @@
     if (!wrap || !tbBankData) return;
     const allPresets = tbBankData.presets || [];
     let shown = [];
-    if (tbSourceFilter === "CONCEPT" || tbSourceFilter === "DRILL" || tbSourceFilter === "SSHS" || tbSourceFilter === "KICE" || tbSourceFilter === "HAKPYEONG" || tbSourceFilter === "OPENSTAX") {
+    if (tbSourceFilter === "THEME_DRILL" || tbSourceFilter === "CONCEPT" || tbSourceFilter === "DRILL" || tbSourceFilter === "SSHS" || tbSourceFilter === "KICE" || tbSourceFilter === "HAKPYEONG" || tbSourceFilter === "OPENSTAX") {
       shown = allPresets.filter(function(p) {
         return p.sourceGroup === tbSourceFilter && (tbUnitFilter === "ALL" || p.unitCode === tbUnitFilter);
       });
@@ -16095,6 +16104,911 @@
 </script>
 
 
+      <!-- 탭 6: 물리 테마 유형 연습 (12테마 · 100문항 단계별 마스터리) -->
+      <!-- =========================================================================
+     [탭 6] 물리 테마 유형 연습 스튜디오 (12개 테마 · 100문항 단계별 마스터리)
+     - 등전위·3D·휘트스톤·키르히호프 등 전 영역 12테마 점진적 난이도 훈련
+     - 학생용 문제지 / 교사용 해설지(등가회로 SVG 포함) 즉시 전환 · A4 인쇄 · 학생별 QR 일괄 인쇄
+     - Zero OS Emoji (커스텀 인라인 SVG 아이콘 · 별점 SVG 전용)
+     ========================================================================= -->
+<style>
+  #panelThemeDrill {
+    display: none;
+  }
+  .td-studio-grid {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .td-studio-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Left Theme Rail */
+  .td-rail {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    position: sticky;
+    top: 14px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+  }
+  @media (max-width: 1020px) {
+    .td-rail { position: static; max-height: none; }
+  }
+  .td-rail-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .td-rail-ttl {
+    font-size: 14.5px; font-weight: 700; color: #0f172a; margin: 0; letter-spacing: -0.015em;
+  }
+  .td-rail-badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: #eff6ff; color: #004ea8; border: 1px solid rgba(0, 87, 194, 0.2);
+    font-variant-numeric: tabular-nums;
+  }
+  .td-cat-pills {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px;
+  }
+  .td-cat-pill {
+    padding: 4px 9px; border-radius: 999px; border: 1px solid #dbe4f0;
+    background: #f8fafc; color: #334155; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .td-cat-pill:hover { border-color: #93c5fd; color: #004ea8; }
+  .td-cat-pill.active { background: #0057c2; border-color: #0057c2; color: #ffffff; }
+
+  .td-theme-list {
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .td-theme-item {
+    width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px;
+    border: 1.5px solid #e2e8f0; background: #ffffff; cursor: pointer;
+    transition: all 0.14s ease; display: flex; flex-direction: column; gap: 4px;
+  }
+  .td-theme-item:hover { border-color: #93c5fd; background: #f8fbff; }
+  .td-theme-item.active {
+    border-color: #0057c2; background: #eef5ff;
+    box-shadow: 0 3px 10px -4px rgba(0, 87, 194, 0.26);
+  }
+  .td-theme-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .td-theme-code {
+    font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+    background: #0f172a; color: #ffffff; font-variant-numeric: tabular-nums;
+  }
+  .td-theme-item.active .td-theme-code { background: #0057c2; }
+  .td-theme-cat {
+    font-size: 10.5px; font-weight: 600; color: #64748b;
+  }
+  .td-theme-cnt {
+    margin-left: auto; font-size: 11px; font-weight: 700; color: #004ea8;
+    font-variant-numeric: tabular-nums;
+  }
+  .td-theme-name {
+    font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.35; word-break: keep-all;
+  }
+  .td-theme-desc {
+    font-size: 11.3px; font-weight: 450; color: #475569; line-height: 1.45; word-break: keep-all;
+  }
+
+  /* Right Stage */
+  .td-stage {
+    display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .td-toolbar {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 12px 15px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .td-tool-group {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  }
+  .td-mode-seg {
+    display: inline-flex; padding: 3px; border-radius: 10px;
+    background: #f1f5f9; border: 1px solid #dbe4f0;
+  }
+  .td-mode-btn {
+    border: none; background: transparent; padding: 6px 13px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 600; color: #475569; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .td-mode-btn.active {
+    background: #0f172a; color: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  }
+  .td-mode-btn.is-teacher.active {
+    background: #0057c2; color: #ffffff;
+  }
+  .td-pill-select {
+    height: 33px; padding: 0 10px; border-radius: 9px; border: 1px solid #cbd5e1;
+    background: #ffffff; font-size: 12.2px; font-weight: 600; color: #1e293b; cursor: pointer;
+  }
+  .td-btn {
+    height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid #cbd5e1;
+    background: #ffffff; color: #1e293b; font-size: 12.3px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s ease; white-space: nowrap;
+  }
+  .td-btn:hover { border-color: #93c5fd; background: #f8fbff; color: #004ea8; }
+  .td-btn.primary { background: #0057c2; border-color: #0057c2; color: #ffffff; }
+  .td-btn.primary:hover { background: #004ea8; }
+  .td-btn.dark { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+  .td-btn.dark:hover { background: #1e293b; }
+
+  .td-filter-strip {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 9px 14px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .td-diff-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .td-diff-btn {
+    padding: 4px 10px; border-radius: 8px; border: 1px solid #dbe4f0;
+    background: #ffffff; color: #334155; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .td-diff-btn.active { background: #eef5ff; border-color: #0057c2; color: #004ea8; }
+  .td-sel-summary {
+    font-size: 12px; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 8px;
+  }
+
+  /* A4 Worksheet Sheet */
+  .td-sheet {
+    background: #ffffff;
+    border: 1px solid #dbe4f0;
+    border-radius: 16px;
+    padding: 26px 30px 32px;
+    box-shadow: 0 6px 24px -10px rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+  }
+  @media (max-width: 680px) {
+    .td-sheet { padding: 18px 14px 24px; }
+  }
+  .td-sheet-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding-bottom: 14px; border-bottom: 2px solid #0f172a; margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .td-sheet-kicker {
+    font-size: 11.5px; font-weight: 700; color: #004ea8; letter-spacing: 0.02em; margin-bottom: 4px;
+  }
+  .td-sheet-title {
+    font-size: 21px; font-weight: 700; color: #0f172a; margin: 0 0 4px;
+    line-height: 1.3; letter-spacing: -0.02em; word-break: keep-all; text-wrap: balance;
+  }
+  .td-sheet-sub {
+    font-size: 12.8px; font-weight: 450; color: #475569; margin: 0; line-height: 1.5; word-break: keep-all;
+  }
+  .td-stu-meta-box {
+    border: 1.5px solid #334155; border-radius: 8px; padding: 7px 12px;
+    min-width: 215px; font-size: 12px; font-weight: 600; color: #1e293b;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; background: #ffffff;
+  }
+  .td-stu-meta-line {
+    border-bottom: 1px solid #94a3b8; padding-bottom: 2px; min-height: 18px;
+  }
+  .td-notice-bar {
+    padding: 8px 12px; border-radius: 9px; background: #f8fafc; border: 1px solid #e2e8f0;
+    font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 16px; line-height: 1.5;
+  }
+  .td-notice-bar.is-teacher {
+    background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a;
+  }
+
+  /* Problem Cards (matching reference e33336e7_image.jpg structure) */
+  .td-prob-list {
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .td-prob-card {
+    border: 1.2px solid #cbd5e1; border-radius: 13px; padding: 16px 18px;
+    background: #ffffff; break-inside: avoid; page-break-inside: avoid;
+  }
+  .td-prob-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .td-prob-head-l {
+    display: flex; align-items: center; gap: 9px; min-width: 0;
+  }
+  .td-prob-chk {
+    width: 16px; height: 16px; accent-color: #0057c2; cursor: pointer; flex-shrink: 0;
+  }
+  .td-prob-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 3px 11px; border-radius: 8px; background: #0f172a; color: #ffffff;
+    font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .td-prob-title {
+    font-size: 14.5px; font-weight: 700; color: #0f172a; word-break: keep-all;
+  }
+  .td-prob-head-r {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .td-stars {
+    display: inline-flex; align-items: center; gap: 1.5px;
+  }
+  .td-subtype-pill {
+    padding: 3px 10px; border-radius: 999px;
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    font-size: 11.5px; font-weight: 600; color: #1d4ed8; white-space: nowrap;
+  }
+  .td-prob-stem {
+    font-size: 14px; font-weight: 450; line-height: 1.66; color: #1e293b;
+    margin: 0 0 12px; word-break: keep-all;
+  }
+  .td-prob-diagram {
+    padding: 10px 12px; border-radius: 10px; background: #ffffff;
+    border: 1px solid #e2e8f0; margin-bottom: 12px; text-align: center;
+  }
+  .td-prob-diagram svg {
+    max-width: 520px; width: 100%; height: auto; display: block; margin: 0 auto;
+  }
+
+  /* Student Workspace & Answer Blank (NO unit hint pre-printed!) */
+  .td-workspace {
+    border: 1.3px dashed #cbd5e1; border-radius: 10px; background: #fcfdff;
+    padding: 10px 14px; min-height: 115px; display: flex; flex-direction: column;
+    justify-content: space-between;
+  }
+  .td-sheet.ws-generous .td-workspace { min-height: 175px; }
+  .td-sheet.ws-compact .td-workspace { min-height: 76px; }
+  .td-workspace-hint {
+    font-size: 11.5px; font-weight: 500; color: #94a3b8;
+  }
+  .td-answer-row {
+    display: flex; justify-content: flex-end; align-items: baseline; gap: 8px;
+    padding-top: 8px; font-size: 13.5px; font-weight: 700; color: #0f172a;
+  }
+  .td-answer-blank {
+    display: inline-block; width: 150px; border-bottom: 1.8px solid #0f172a; height: 18px;
+  }
+
+  /* Teacher Solution Box */
+  .td-solution-box {
+    border-radius: 11px; background: #f8fbff; border: 1.2px solid #bfdbfe;
+    border-left: 4px solid #0057c2; padding: 13px 16px;
+  }
+  .td-sol-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 9px; padding-bottom: 8px;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .td-sol-ans-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+    border-radius: 999px; background: #0057c2; color: #ffffff;
+    font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .td-sol-svg {
+    margin: 8px 0 10px; padding: 8px; border-radius: 9px; background: #ffffff;
+    border: 1px solid #dbe4f0; text-align: center;
+  }
+  .td-sol-svg svg { max-width: 440px; width: 100%; height: auto; display: block; margin: 0 auto; }
+  .td-sol-steps {
+    display: flex; flex-direction: column; gap: 5px;
+    font-size: 13.2px; line-height: 1.65; color: #1e293b; word-break: keep-all;
+  }
+  .td-sol-tip {
+    margin-top: 10px; padding: 8px 12px; border-radius: 8px;
+    background: #fefce8; border: 1px solid #fde68a;
+    font-size: 12.4px; line-height: 1.58; color: #713f12; word-break: keep-all;
+  }
+
+  /* QR Batch Modal (reuses TestBank modal conventions) */
+  .td-modal-backdrop {
+    position: fixed; inset: 0; z-index: 9500; background: rgba(15, 23, 42, 0.54);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .td-modal-backdrop.open { display: flex; }
+  .td-modal-card {
+    width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto;
+    background: #ffffff; border-radius: 16px; padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  }
+  .td-modal-hd {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .td-modal-ttl { font-size: 16px; font-weight: 700; color: #0f172a; margin: 0; }
+  .td-qr-stu-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+    max-height: 280px; overflow-y: auto; padding: 8px; border-radius: 10px;
+    border: 1px solid #e2e8f0; background: #f8fafc; margin: 10px 0 14px;
+  }
+  .td-qr-stu-chip {
+    display: flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 8px;
+    background: #ffffff; border: 1px solid #dbe4f0; font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Print Stage for Per-Student QR Batch */
+  #tdQrBatchPrintStage { display: none; }
+  .td-print-repeat-tbl { width: 100%; border-collapse: collapse; }
+  .td-print-repeat-thead { display: table-header-group; }
+  .td-print-repeat-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 0 0 6px; margin-bottom: 8px; border-bottom: 1.5px solid #0f172a;
+    font-size: 11px; font-weight: 600; color: #0f172a;
+  }
+  .td-print-repeat-qr svg { width: 32px; height: 32px; display: block; }
+  .td-batch-stu-wrap { page-break-after: always; break-after: page; }
+  .td-batch-stu-wrap:last-child { page-break-after: auto; break-after: auto; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 11mm 12mm; }
+    body.td-printing .header-box,
+    body.td-printing .sci-global-bar,
+    body.td-printing #panelTestbank,
+    body.td-printing #panelBankLibrary,
+    body.td-printing #panelWtAuto,
+    body.td-printing #panelExamPapers,
+    body.td-printing #tbStudioBootStatus,
+    body.td-printing .td-rail,
+    body.td-printing .td-toolbar,
+    body.td-printing .td-filter-strip,
+    body.td-printing .td-prob-chk,
+    body.td-printing .td-modal-backdrop,
+    body.td-printing .no-print { display: none !important; }
+    body.td-printing .shell,
+    body.td-printing #panelThemeDrill,
+    body.td-printing .td-studio-grid,
+    body.td-printing .td-stage {
+      display: block !important; padding: 0 !important; margin: 0 !important;
+      max-width: none !important; border: none !important; box-shadow: none !important;
+    }
+    body.td-printing .td-sheet {
+      border: none !important; box-shadow: none !important; padding: 0 !important;
+      -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+    }
+    body.td-printing.td-printing-batch #panelThemeDrill { display: none !important; }
+    body.td-printing.td-printing-batch #tdQrBatchPrintStage {
+      display: block !important;
+      -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+    }
+  }
+</style>
+
+<div id="panelThemeDrill">
+  <div class="td-studio-grid">
+    <!-- Left Rail: 12 Themes -->
+    <aside class="td-rail">
+      <div class="td-rail-hd">
+        <h2 class="td-rail-ttl">테마 유형 연습 은행</h2>
+        <span class="td-rail-badge" id="tdTotalBadge">12테마 · 100문항</span>
+      </div>
+      <div class="td-cat-pills" id="tdCatPills"></div>
+      <div class="td-theme-list" id="tdThemeList">
+        <div style="padding:20px 10px;text-align:center;font-size:12.5px;color:#64748b;">테마 문제은행을 불러오는 중...</div>
+      </div>
+    </aside>
+
+    <!-- Right Stage: Controls + Printable A4 Sheet -->
+    <section class="td-stage">
+      <div class="td-toolbar">
+        <div class="td-tool-group">
+          <div class="td-mode-seg" role="tablist" aria-label="출력 모드 전환">
+            <button type="button" class="td-mode-btn active" id="tdModeStudentBtn" onclick="tdSetMode_('student')">학생용 문제지</button>
+            <button type="button" class="td-mode-btn is-teacher" id="tdModeTeacherBtn" onclick="tdSetMode_('teacher')">교사용 해설지</button>
+          </div>
+          <select class="td-pill-select" id="tdWorkspaceSel" onchange="tdSetWorkspaceSize_(this.value)" title="학생 풀이 공간 높이">
+            <option value="default" selected>풀이칸 기본</option>
+            <option value="generous">풀이칸 넉넉히</option>
+            <option value="compact">풀이칸 콤팩트</option>
+          </select>
+        </div>
+
+        <div class="td-tool-group">
+          <button type="button" class="td-btn" onclick="tdSendToTab1_()" title="체크한 문항(또는 현재 테마 문항)을 1. 탐구형 시험지 슬롯에 담습니다">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            탐구형 시험지 담기
+          </button>
+          <button type="button" class="td-btn" onclick="tdSendToWtAuto_()" title="체크한 문항을 2. AI 변형 WT 스튜디오로 보내 변형 시험지를 만듭니다">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/></svg>
+            AI 변형 WT 보내기
+          </button>
+          <button type="button" class="td-btn dark" onclick="tdOpenQrBatchModal_()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h7"/></svg>
+            학생별 QR 일괄 인쇄
+          </button>
+          <button type="button" class="td-btn primary" onclick="tdPrintSingle_()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            A4 인쇄 / PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="td-filter-strip">
+        <div class="td-diff-pills" id="tdDiffPills">
+          <button type="button" class="td-diff-btn active" data-td-diff="all" onclick="tdSetDiff_('all')">전체 난이도</button>
+          <button type="button" class="td-diff-btn" data-td-diff="easy" onclick="tdSetDiff_('easy')">기초 (1~2단계)</button>
+          <button type="button" class="td-diff-btn" data-td-diff="mid" onclick="tdSetDiff_('mid')">중급 (3단계)</button>
+          <button type="button" class="td-diff-btn" data-td-diff="hard" onclick="tdSetDiff_('hard')">심화 (4~5단계)</button>
+        </div>
+        <div class="td-sel-summary">
+          <span id="tdShownCountTxt">0문항 표시</span>
+          <button type="button" class="td-diff-btn" onclick="tdToggleSelectAllShown_()" id="tdSelAllBtn">표시 문항 전체 선택</button>
+        </div>
+      </div>
+
+      <div id="tdSheetWrap"></div>
+    </section>
+  </div>
+</div>
+
+<!-- 학생별 QR 일괄 인쇄 모달 -->
+<div class="td-modal-backdrop" id="tdQrModal" onclick="if(event.target===this) tdCloseQrBatchModal_()">
+  <div class="td-modal-card">
+    <div class="td-modal-hd">
+      <h3 class="td-modal-ttl">테마 연습지 학생별 QR 일괄 인쇄</h3>
+      <button type="button" class="td-btn" style="height:30px;padding:0 10px;" onclick="tdCloseQrBatchModal_()">닫기</button>
+    </div>
+    <p style="font-size:12.5px;color:#475569;margin:0 0 12px;line-height:1.55;">
+      반을 고르면 각 학생 이름·반·ERP·자동채점 QR이 모든 쪽 머리글에 인쇄된 개별 테마 연습지가 한 번에 생성됩니다.
+    </p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+      <select id="tdQrClassSel" class="td-pill-select" style="flex:1;min-width:180px;" onchange="tdRenderQrStudents_()"></select>
+      <button type="button" class="td-btn" onclick="tdToggleAllQrStudents_(true)">전체 선택</button>
+      <button type="button" class="td-btn" onclick="tdToggleAllQrStudents_(false)">전체 해제</button>
+    </div>
+    <div class="td-qr-stu-grid" id="tdQrStuGrid"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="td-btn" onclick="tdCloseQrBatchModal_()">취소</button>
+      <button type="button" class="td-btn primary" onclick="tdExecuteQrBatchPrint_()">선택 학생 일괄 인쇄</button>
+    </div>
+  </div>
+</div>
+
+<!-- 인쇄 전용 배치 스테이지 -->
+<div id="tdQrBatchPrintStage"></div>
+
+<script>
+(function () {
+  const TD_DATA_URL_ = "https://cholonglim.github.io/bank-data/theme-drills.json?v=20261212_v1";
+  const tdState_ = {
+    loaded: false,
+    loading: false,
+    themes: [],
+    items: [],
+    catFilter: "ALL",
+    activeThemeId: "T01",
+    mode: "student", // "student" | "teacher"
+    diffFilter: "all", // "all" | "easy" | "mid" | "hard"
+    wsSize: "default", // "default" | "generous" | "compact"
+    selectedIds: {},
+    qrClasses: []
+  };
+
+  function tdEsc_(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function tdFmtRich_(s) {
+    return tdEsc_(s)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br>");
+  }
+
+  function tdStarSvg_(filled) {
+    return filled
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="#d97706" stroke="#d97706" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  }
+
+  function tdRenderStars_(n) {
+    const k = Math.max(1, Math.min(5, Number(n) || 1));
+    let out = '<span class="td-stars" title="난이도 ' + k + '/5" aria-label="난이도 ' + k + '단계">';
+    for (let i = 1; i <= 5; i++) out += tdStarSvg_(i <= k);
+    return out + "</span>";
+  }
+
+  function tdRenderMathInEl_(el) {
+    if (!el || typeof renderMathInElement !== "function") return;
+    try {
+      renderMathInElement(el, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: false
+      });
+    } catch (_) {}
+  }
+
+  function tdGetFilteredItems_() {
+    return (tdState_.items || []).filter(function (it) {
+      if (it.themeId !== tdState_.activeThemeId) return false;
+      const st = Number(it.stars) || 1;
+      if (tdState_.diffFilter === "easy") return st <= 2;
+      if (tdState_.diffFilter === "mid") return st === 3;
+      if (tdState_.diffFilter === "hard") return st >= 4;
+      return true;
+    }).sort(function (a, b) {
+      return (Number(a.themeOrder) || 0) - (Number(b.themeOrder) || 0);
+    });
+  }
+
+  function tdGetChosenItems_() {
+    const shown = tdGetFilteredItems_();
+    const checked = shown.filter(function (it) { return Boolean(tdState_.selectedIds[it.id]); });
+    return checked.length ? checked : shown;
+  }
+
+  function tdRenderCatsAndThemes_() {
+    const catWrap = document.getElementById("tdCatPills");
+    const listWrap = document.getElementById("tdThemeList");
+    const badge = document.getElementById("tdTotalBadge");
+    if (badge) badge.textContent = tdState_.themes.length + "테마 · " + tdState_.items.length + "문항";
+
+    const cats = ["ALL"];
+    tdState_.themes.forEach(function (th) {
+      if (th.majorCat && cats.indexOf(th.majorCat) < 0) cats.push(th.majorCat);
+    });
+    if (catWrap) {
+      catWrap.innerHTML = cats.map(function (c) {
+        const lbl = c === "ALL" ? ("전체 (" + tdState_.themes.length + ")") : c;
+        return '<button type="button" class="td-cat-pill' + (tdState_.catFilter === c ? " active" : "") + '" onclick="tdSetCat_(\'' + tdEsc_(c) + '\')">' + tdEsc_(lbl) + "</button>";
+      }).join("");
+    }
+
+    const visThemes = tdState_.themes.filter(function (th) {
+      return tdState_.catFilter === "ALL" || th.majorCat === tdState_.catFilter;
+    });
+    if (visThemes.length && !visThemes.some(function (t) { return t.id === tdState_.activeThemeId; })) {
+      tdState_.activeThemeId = visThemes[0].id;
+    }
+
+    if (listWrap) {
+      listWrap.innerHTML = visThemes.map(function (th) {
+        const isAct = th.id === tdState_.activeThemeId;
+        return '<button type="button" class="td-theme-item' + (isAct ? " active" : "") + '" onclick="tdSelectTheme_(\'' + tdEsc_(th.id) + '\')">' +
+          '<div class="td-theme-top">' +
+            '<span class="td-theme-code">' + tdEsc_(th.id) + "</span>" +
+            '<span class="td-theme-cat">' + tdEsc_(th.majorCat || "") + "</span>" +
+            '<span class="td-theme-cnt">' + (th.count || 0) + "문항</span>" +
+          "</div>" +
+          '<div class="td-theme-name">' + tdEsc_(th.shortTitle || th.title) + "</div>" +
+          '<div class="td-theme-desc">' + tdEsc_(th.desc || "") + "</div>" +
+        "</button>";
+      }).join("");
+    }
+  }
+
+  function tdBuildWorksheetHtml_(theme, items, mode, wsSize, stuObj) {
+    const isTeacher = mode === "teacher";
+    const wsCls = wsSize === "generous" ? "ws-generous" : (wsSize === "compact" ? "ws-compact" : "");
+    const stuMetaHtml = stuObj
+      ? ('<div class="td-stu-meta-box">' +
+          '<div>이름: <strong>' + tdEsc_(stuObj.name) + '</strong></div>' +
+          '<div>반: <strong>' + tdEsc_(stuObj.className || "") + '</strong></div>' +
+          '<div>ERP: <strong>' + tdEsc_(stuObj.erp || "") + '</strong></div>' +
+          '<div>점수: ______ / ' + (items.length * 10) + '</div>' +
+        '</div>')
+      : ('<div class="td-stu-meta-box">' +
+          '<div class="td-stu-meta-line">반 / 이름 :</div>' +
+          '<div class="td-stu-meta-line">날짜 :</div>' +
+          '<div class="td-stu-meta-line">점수 : &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; / ' + (items.length * 10) + '</div>' +
+          '<div class="td-stu-meta-line">확인 :</div>' +
+        '</div>');
+
+    const cardsHtml = items.map(function (it, idx) {
+      const checkedAttr = tdState_.selectedIds[it.id] ? " checked" : "";
+      const bodyBox = isTeacher
+        ? ('<div class="td-solution-box">' +
+            '<div class="td-sol-top">' +
+              '<span style="font-size:12.5px;font-weight:700;color:#0f172a;">교사용 정해 · 핵심 풀이</span>' +
+              '<span class="td-sol-ans-pill">정답 : ' + tdEsc_(it.answer || "") + '</span>' +
+            '</div>' +
+            (it.solutionSvg ? ('<div class="td-sol-svg">' + it.solutionSvg + '</div>') : '') +
+            '<div class="td-sol-steps">' + (it.solutionSteps || []).map(function (st) {
+              return '<div>' + tdFmtRich_(st) + '</div>';
+            }).join("") + '</div>' +
+            (it.keyTip ? ('<div class="td-sol-tip"><strong>핵심 전략:</strong> ' + tdFmtRich_(it.keyTip) + '</div>') : '') +
+          '</div>')
+        : ('<div class="td-workspace">' +
+            '<div class="td-workspace-hint">' + tdEsc_(it.workspaceHint || "풀이 및 핵심 과정 작성 공간") + '</div>' +
+            '<div class="td-answer-row"><span>정답 :</span><span class="td-answer-blank"></span></div>' +
+          '</div>');
+
+      return '<article class="td-prob-card">' +
+        '<div class="td-prob-head">' +
+          '<div class="td-prob-head-l">' +
+            (!stuObj ? ('<input type="checkbox" class="td-prob-chk" data-td-id="' + tdEsc_(it.id) + '"' + checkedAttr + ' onchange="tdToggleItemSel_(\'' + tdEsc_(it.id) + '\', this.checked)" title="이 문항 선택">') : '') +
+            '<span class="td-prob-num">문제 ' + (idx + 1) + '</span>' +
+            '<span class="td-prob-title">' + tdEsc_(it.title || "") + '</span>' +
+          '</div>' +
+          '<div class="td-prob-head-r">' +
+            tdRenderStars_(it.stars) +
+            '<span class="td-subtype-pill">' + tdEsc_(it.subtype || "") + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="td-prob-stem">' + tdFmtRich_(it.context || "") + '</p>' +
+        (it.diagramSvg ? ('<div class="td-prob-diagram">' + it.diagramSvg + '</div>') : '') +
+        bodyBox +
+      '</article>';
+    }).join("");
+
+    return '<section class="td-sheet ' + wsCls + '">' +
+      '<header class="td-sheet-head">' +
+        '<div>' +
+          '<div class="td-sheet-kicker">임초롱Tr. 물리 · 테마 유형 집중 연습지 (' + tdEsc_(theme.id) + ' · ' + tdEsc_(theme.majorCat || "") + ')</div>' +
+          '<h2 class="td-sheet-title">' + tdEsc_(theme.title || "") + '</h2>' +
+          '<p class="td-sheet-sub">' + tdEsc_(theme.desc || "") + '</p>' +
+        '</div>' +
+        (isTeacher ? '<div class="td-sol-ans-pill" style="align-self:center;">교사용 해설지 (' + items.length + '문항)</div>' : stuMetaHtml) +
+      '</header>' +
+      (isTeacher
+        ? '<div class="td-notice-bar is-teacher">교사용 해설지 — 모든 문항의 수치·회로·공식은 Python 정확 해석기로 전수 검산되었습니다. 학생 배부 시 상단에서 [학생용 문제지]로 전환하세요.</div>'
+        : '<div class="td-notice-bar">유의사항: 풀이 과정(등가회로·힘의 분해·핵심 식)을 빈칸에 차근차근 작성하고, 최종 정답에는 알맞은 단위를 반드시 표기하시오. (단위 누락·오표기 시 문항당 -1점 감점)</div>') +
+      '<div class="td-prob-list">' + (cardsHtml || '<div style="padding:28px;text-align:center;color:#64748b;font-size:13px;">선택한 난이도 조건에 해당하는 문항이 없습니다.</div>') + '</div>' +
+    '</section>';
+  }
+
+  function tdRenderSheet_() {
+    const wrap = document.getElementById("tdSheetWrap");
+    if (!wrap) return;
+    const theme = tdState_.themes.find(function (t) { return t.id === tdState_.activeThemeId; }) || tdState_.themes[0];
+    if (!theme) return;
+    const items = tdGetFilteredItems_();
+    const selCnt = items.filter(function (it) { return Boolean(tdState_.selectedIds[it.id]); }).length;
+    const cntEl = document.getElementById("tdShownCountTxt");
+    if (cntEl) {
+      cntEl.textContent = items.length + "문항 표시" + (selCnt > 0 ? (" · " + selCnt + "문항 선택됨") : "");
+    }
+    const selAllBtn = document.getElementById("tdSelAllBtn");
+    if (selAllBtn) selAllBtn.textContent = (selCnt > 0 && selCnt === items.length) ? "선택 모두 해제" : "표시 문항 전체 선택";
+
+    document.getElementById("tdModeStudentBtn").classList.toggle("active", tdState_.mode === "student");
+    document.getElementById("tdModeTeacherBtn").classList.toggle("active", tdState_.mode === "teacher");
+    document.querySelectorAll("[data-td-diff]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-td-diff") === tdState_.diffFilter);
+    });
+
+    wrap.innerHTML = tdBuildWorksheetHtml_(theme, items, tdState_.mode, tdState_.wsSize, null);
+    tdRenderMathInEl_(wrap);
+  }
+
+  async function tdLoadData_() {
+    if (tdState_.loaded || tdState_.loading) return;
+    tdState_.loading = true;
+    try {
+      const resp = await fetch(TD_DATA_URL_, { cache: "default" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      tdState_.themes = Array.isArray(data.themes) ? data.themes : [];
+      tdState_.items = Array.isArray(data.items) ? data.items : [];
+      if (tdState_.themes.length && !tdState_.themes.some(function (t) { return t.id === tdState_.activeThemeId; })) {
+        tdState_.activeThemeId = tdState_.themes[0].id;
+      }
+      tdState_.loaded = true;
+      const tabBadge = document.getElementById("tabThemeDrillCntBadge");
+      if (tabBadge) tabBadge.textContent = String(tdState_.items.length);
+      tdRenderCatsAndThemes_();
+      tdRenderSheet_();
+    } catch (e) {
+      const wrap = document.getElementById("tdSheetWrap");
+      if (wrap) {
+        wrap.innerHTML = '<div style="padding:28px;border-radius:14px;background:#fff;border:1px solid #fecaca;color:#b91c1c;font-size:13px;">테마 유형 문제은행을 불러오지 못했습니다: ' + tdEsc_(e && e.message ? e.message : String(e)) + '</div>';
+      }
+    } finally {
+      tdState_.loading = false;
+    }
+  }
+
+  window.tdEnsureInit_ = function () {
+    if (!tdState_.loaded) tdLoadData_();
+    else {
+      tdRenderCatsAndThemes_();
+      tdRenderSheet_();
+    }
+  };
+  window.tdSetCat_ = function (cat) {
+    tdState_.catFilter = cat || "ALL";
+    tdRenderCatsAndThemes_();
+    tdRenderSheet_();
+  };
+  window.tdSelectTheme_ = function (tid) {
+    tdState_.activeThemeId = tid;
+    tdState_.selectedIds = {};
+    tdRenderCatsAndThemes_();
+    tdRenderSheet_();
+  };
+  window.tdSetMode_ = function (m) {
+    tdState_.mode = (m === "teacher") ? "teacher" : "student";
+    tdRenderSheet_();
+  };
+  window.tdSetDiff_ = function (d) {
+    tdState_.diffFilter = d || "all";
+    tdRenderSheet_();
+  };
+  window.tdSetWorkspaceSize_ = function (sz) {
+    tdState_.wsSize = sz || "default";
+    tdRenderSheet_();
+  };
+  window.tdToggleItemSel_ = function (id, checked) {
+    if (checked) tdState_.selectedIds[id] = true;
+    else delete tdState_.selectedIds[id];
+    const items = tdGetFilteredItems_();
+    const selCnt = items.filter(function (it) { return Boolean(tdState_.selectedIds[it.id]); }).length;
+    const cntEl = document.getElementById("tdShownCountTxt");
+    if (cntEl) cntEl.textContent = items.length + "문항 표시" + (selCnt > 0 ? (" · " + selCnt + "문항 선택됨") : "");
+  };
+  window.tdToggleSelectAllShown_ = function () {
+    const items = tdGetFilteredItems_();
+    const allSel = items.length > 0 && items.every(function (it) { return Boolean(tdState_.selectedIds[it.id]); });
+    items.forEach(function (it) {
+      if (allSel) delete tdState_.selectedIds[it.id];
+      else tdState_.selectedIds[it.id] = true;
+    });
+    tdRenderSheet_();
+  };
+
+  window.tdPrintSingle_ = function () {
+    const chosen = tdGetChosenItems_();
+    const shown = tdGetFilteredItems_();
+    const theme = tdState_.themes.find(function (t) { return t.id === tdState_.activeThemeId; });
+    if (!theme || !chosen.length) return;
+    const wrap = document.getElementById("tdSheetWrap");
+    const needRestore = chosen.length !== shown.length;
+    if (needRestore && wrap) {
+      wrap.innerHTML = tdBuildWorksheetHtml_(theme, chosen, tdState_.mode, tdState_.wsSize, null);
+      tdRenderMathInEl_(wrap);
+    }
+    document.body.classList.add("td-printing");
+    const cleanup = function () {
+      document.body.classList.remove("td-printing");
+      window.removeEventListener("afterprint", cleanup);
+      if (needRestore) tdRenderSheet_();
+    };
+    window.addEventListener("afterprint", cleanup);
+    setTimeout(function () { window.print(); }, 180);
+  };
+
+  // Send selected/shown items to Tab 1 (PhysicsBankPartial)
+  window.tdSendToTab1_ = function () {
+    const chosen = tdGetChosenItems_();
+    if (!chosen.length) { alert("담을 문항이 없습니다."); return; }
+    if (typeof tbEnsureInit_ === "function") tbEnsureInit_();
+    // Ensure items exist in tbRemoteArchiveItems / tbBankData
+    if (typeof tbRemoteArchiveItems !== "undefined" && Array.isArray(tbRemoteArchiveItems)) {
+      const exists = {};
+      tbRemoteArchiveItems.forEach(function (x) { if (x && x.id) exists[x.id] = true; });
+      chosen.forEach(function (it) { if (!exists[it.id]) tbRemoteArchiveItems.push(it); });
+      if (typeof tbRebuildMergedBank_ === "function") tbRebuildMergedBank_();
+    }
+    if (typeof tbSelection !== "undefined" && Array.isArray(tbSelection)) {
+      const theme = tdState_.themes.find(function (t) { return t.id === tdState_.activeThemeId; });
+      tbSelection = chosen.map(function (it) { return { id: it.id, pts: 10 }; });
+      const titleInp = document.getElementById("tbExamTitleInput");
+      if (titleInp && theme) titleInp.value = "CMS 물리 테마 연습 [" + (theme.shortTitle || theme.title) + "]";
+      if (typeof tbAutoBalanceTo100 === "function") tbAutoBalanceTo100(true);
+      if (typeof tbRenderAll_ === "function") tbRenderAll_();
+    }
+    if (typeof switchBankStudioTab === "function") switchBankStudioTab("author");
+  };
+
+  // Send selected/shown items to Tab 2 (AI 변형 WT)
+  window.tdSendToWtAuto_ = function () {
+    const chosen = tdGetChosenItems_();
+    if (!chosen.length) { alert("보낼 문항이 없습니다."); return; }
+    if (typeof switchBankStudioTab === "function") switchBankStudioTab("wtauto");
+    setTimeout(function () {
+      if (typeof window.wtReceiveCustomSelection_ === "function") {
+        const theme = tdState_.themes.find(function (t) { return t.id === tdState_.activeThemeId; });
+        window.wtReceiveCustomSelection_(chosen, theme ? theme.title : "테마 유형 집중연습");
+      } else if (typeof tbSendLibFilteredToWtAuto_ === "function") {
+        // Fallback: select in bank then jump
+        tdSendToTab1_();
+        if (typeof tbSendSelectionToWtAuto === "function") tbSendSelectionToWtAuto();
+      }
+    }, 150);
+  };
+
+  // Per-Student QR Batch Print (reusing PhysicsBankPartial roster + QR generator)
+  window.tdOpenQrBatchModal_ = function () {
+    const modal = document.getElementById("tdQrModal");
+    if (!modal) return;
+    tdState_.qrClasses = (typeof tbGetRosterClassesForQr_ === "function") ? tbGetRosterClassesForQr_() : [];
+    const sel = document.getElementById("tdQrClassSel");
+    if (!tdState_.qrClasses.length) {
+      if (sel) sel.innerHTML = '<option value="">학생 명부를 불러오는 중이거나 반이 없습니다</option>';
+      const g = document.getElementById("tdQrStuGrid");
+      if (g) g.innerHTML = '<div style="grid-column:1/-1;padding:16px;text-align:center;font-size:12.5px;color:#64748b;">학생 명부가 아직 로드되지 않았습니다. 상단 [문제은행 새로고침] 후 다시 시도하세요.</div>';
+    } else {
+      if (sel) {
+        sel.innerHTML = tdState_.qrClasses.map(function (c, i) {
+          return '<option value="' + i + '">' + tdEsc_(c.className) + " (" + c.students.length + "명)</option>";
+        }).join("");
+      }
+      tdRenderQrStudents_();
+    }
+    modal.classList.add("open");
+  };
+
+  window.tdCloseQrBatchModal_ = function () {
+    const modal = document.getElementById("tdQrModal");
+    if (modal) modal.classList.remove("open");
+  };
+
+  window.tdRenderQrStudents_ = function () {
+    const sel = document.getElementById("tdQrClassSel");
+    const grid = document.getElementById("tdQrStuGrid");
+    if (!sel || !grid) return;
+    const cls = tdState_.qrClasses[Number(sel.value) || 0];
+    if (!cls || !cls.students.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:14px;text-align:center;font-size:12.5px;color:#64748b;">해당 반에 등록된 학생이 없습니다.</div>';
+      return;
+    }
+    grid.innerHTML = cls.students.map(function (st, idx) {
+      return '<label class="td-qr-stu-chip">' +
+        '<input type="checkbox" class="td-qr-stu-cb" data-idx="' + idx + '" checked style="width:15px;height:15px;accent-color:#0057c2;">' +
+        '<span>' + tdEsc_(st.name) + '</span>' +
+        '<span style="margin-left:auto;font-size:11px;color:#64748b;">' + tdEsc_(st.erp || "") + '</span>' +
+      '</label>';
+    }).join("");
+  };
+
+  window.tdToggleAllQrStudents_ = function (flag) {
+    document.querySelectorAll(".td-qr-stu-cb").forEach(function (cb) { cb.checked = Boolean(flag); });
+  };
+
+  window.tdExecuteQrBatchPrint_ = function () {
+    const sel = document.getElementById("tdQrClassSel");
+    const cls = tdState_.qrClasses[Number(sel && sel.value) || 0];
+    const theme = tdState_.themes.find(function (t) { return t.id === tdState_.activeThemeId; });
+    const items = tdGetChosenItems_();
+    if (!cls || !theme || !items.length) return;
+    const picked = [];
+    document.querySelectorAll(".td-qr-stu-cb:checked").forEach(function (cb) {
+      const s = cls.students[Number(cb.getAttribute("data-idx"))];
+      if (s) picked.push(Object.assign({}, s, { className: cls.className }));
+    });
+    if (!picked.length) { alert("인쇄할 학생을 1명 이상 선택하세요."); return; }
+
+    const stage = document.getElementById("tdQrBatchPrintStage");
+    if (!stage) return;
+    const examLabel = "테마연습_" + theme.id + "_" + (theme.shortTitle || theme.title);
+    stage.innerHTML = picked.map(function (st) {
+      const payload = (typeof tbBuildQrPayload_ === "function") ? tbBuildQrPayload_(examLabel, st) : ("SCI|" + examLabel + "|" + (st.erp || "") + "|" + st.name);
+      const qrSvg = (typeof tbMakeQrSvg_ === "function") ? tbMakeQrSvg_(payload, 2) : "";
+      const bodyHtml = tdBuildWorksheetHtml_(theme, items, "student", tdState_.wsSize, st);
+      return '<div class="td-batch-stu-wrap">' +
+        '<table class="td-print-repeat-tbl">' +
+          '<thead class="td-print-repeat-thead"><tr><td>' +
+            '<div class="td-print-repeat-bar">' +
+              '<span>임초롱Tr. 물리 · ' + tdEsc_(theme.shortTitle || theme.title) + '</span>' +
+              '<span style="display:inline-flex;align-items:center;gap:8px;">' +
+                '<span>이름: <strong>' + tdEsc_(st.name) + '</strong> (' + tdEsc_(st.className) + (st.erp ? (' · ' + tdEsc_(st.erp)) : '') + ')</span>' +
+                '<span class="td-print-repeat-qr">' + qrSvg + '</span>' +
+              '</span>' +
+            '</div>' +
+          '</td></tr></thead>' +
+          '<tbody><tr><td>' + bodyHtml + '</td></tr></tbody>' +
+        '</table>' +
+      '</div>';
+    }).join("");
+
+    tdRenderMathInEl_(stage);
+    tdCloseQrBatchModal_();
+    document.body.classList.add("td-printing", "td-printing-batch");
+    const cleanup = function () {
+      document.body.classList.remove("td-printing", "td-printing-batch");
+      stage.innerHTML = "";
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    setTimeout(function () { window.print(); }, 220);
+  };
+})();
+</script>
+
+
       <!-- 시중교재 PDF·HWPX 등록 & 내 브릿지 실시간 AI 검수 모달 -->
       <!-- =========================================================================
      시중교재 PDF · HWPX · 이미지 → 내 Gemini 브릿지 실시간 AI 추출·검수 → 문제은행 영구 저장
@@ -20719,7 +21633,8 @@
         activeBankStudioTab = (tab === "library") ? "library"
           : (tab === "wtupload" ? "wtupload"
           : (tab === "wtauto" ? "wtauto"
-          : (tab === "papers" ? "papers" : "author")));
+          : (tab === "papers" ? "papers"
+          : (tab === "themedrill" ? "themedrill" : "author"))));
         const isWtPanel = (activeBankStudioTab === "wtauto" || activeBankStudioTab === "wtupload");
         document.getElementById("tabAuthor").classList.toggle("active", activeBankStudioTab === "author");
         document.getElementById("tabLibrary").classList.toggle("active", activeBankStudioTab === "library");
@@ -20729,14 +21644,18 @@
         if (tabUp) tabUp.classList.toggle("active", activeBankStudioTab === "wtupload");
         const tabPapers = document.getElementById("tabPapers");
         if (tabPapers) tabPapers.classList.toggle("active", activeBankStudioTab === "papers");
+        const tabTd = document.getElementById("tabThemeDrill");
+        if (tabTd) tabTd.classList.toggle("active", activeBankStudioTab === "themedrill");
         const pAuthor = document.getElementById("panelTestbank");
         const pLib = document.getElementById("panelBankLibrary");
         const pWt = document.getElementById("panelWtAuto");
         const pPapers = document.getElementById("panelExamPapers");
+        const pTd = document.getElementById("panelThemeDrill");
         if (pAuthor) pAuthor.style.display = (activeBankStudioTab === "author") ? "block" : "none";
         if (pLib) pLib.style.display = (activeBankStudioTab === "library") ? "block" : "none";
         if (pWt) pWt.style.display = isWtPanel ? "block" : "none";
         if (pPapers) pPapers.style.display = (activeBankStudioTab === "papers") ? "block" : "none";
+        if (pTd) pTd.style.display = (activeBankStudioTab === "themedrill") ? "block" : "none";
         if (activeBankStudioTab === "author" && typeof tbEnsureInit_ === "function") {
           tbEnsureInit_();
         } else if (activeBankStudioTab === "library") {
@@ -20749,6 +21668,8 @@
           if (typeof wtAutoSetPickMode_ === "function" && window.__wtCurrentPickMode_ === "upload") wtAutoSetPickMode_("type");
         } else if (activeBankStudioTab === "papers" && typeof epEnsureInit_ === "function") {
           epEnsureInit_();
+        } else if (activeBankStudioTab === "themedrill" && typeof window.tdEnsureInit_ === "function") {
+          window.tdEnsureInit_();
         }
         tbUpdateHeaderMeta_();
       }
@@ -20774,9 +21695,11 @@
         const kice = all.filter(function(it) { return typeof tbGetSourceGroup_ === "function" && tbGetSourceGroup_(it) === "KICE"; }).length;
         const hak = all.filter(function(it) { return typeof tbGetSourceGroup_ === "function" && tbGetSourceGroup_(it) === "HAKPYEONG"; }).length;
         const openstax = all.filter(function(it) { return typeof tbGetSourceGroup_ === "function" && tbGetSourceGroup_(it) === "OPENSTAX"; }).length;
-        const builtin = Math.max(0, tot - cust - concept - drill - sshs - kice - hak - openstax);
+        const themeDrill = all.filter(function(it) { return typeof tbGetSourceGroup_ === "function" && tbGetSourceGroup_(it) === "THEME_DRILL"; }).length;
+        const builtin = Math.max(0, tot - cust - concept - drill - sshs - kice - hak - openstax - themeDrill);
         const sel = (typeof tbSelection !== "undefined" && Array.isArray(tbSelection)) ? tbSelection.length : 0;
         const parts = ["창의물리 " + builtin];
+        if (themeDrill > 0) parts.push("테마연습 " + themeDrill);
         if (concept > 0) parts.push("개념·증명 " + concept);
         if (drill > 0) parts.push("개념연습 " + drill);
         if (sshs > 0) parts.push("서울과고 " + sshs);

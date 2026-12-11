@@ -1,5 +1,5 @@
 /* 학부모·학생 포털 전용 Service Worker (HTML Network-First + CDN 라이브러리 캐시 · API 절대 미캐싱) */
-const CACHE_SHELL = "sci-parent-nf-20261211151729";
+const CACHE_SHELL = "sci-parent-nf-20261211165554";
 const CACHE_CDN = "sci-parent-cdn-v1";
 
 self.addEventListener("install", (ev) => {
