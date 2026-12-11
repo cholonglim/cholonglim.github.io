@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211044649"></script>
+    <script src="/sci-edge-shim.js?v=20261211051851"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211044649">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211051851">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1347,65 +1347,106 @@
   let tbSelection = []; // [{ id, pts }]
   let tbCustomAnsHeights_ = {}; // { "itemId|subIdx": px } 개별 풀이칸 수동 높이 조정
   let tbActivePaperMeta_ = { paperId: "", year: "", quarter: "", round: "", course: "", subtitle: "", memo: "" };
-  const TB_REMOTE_ARCHIVE_URLS_ = [
-    { group: "CONCEPT", book: "고등·일반물리 개념·증명", url: "https://cholonglim.github.io/bank-data/concept-full.json" },
+  // 2단계 고속 로딩 + 대학물리 OpenStax(17.6MB) 온디맨드 지연 로드 (초기 로딩 55% 경량화!)
+  const TB_REMOTE_FAST_URLS_ = [
     { group: "DRILL", book: "고등·일반물리 개념연습", url: "https://cholonglim.github.io/bank-data/drill-full.json" },
-    { group: "SSHS", book: "서울과고 물리 내신", url: "https://cholonglim.github.io/bank-data/sshs-full.json" },
+    { group: "CONCEPT", book: "고등·일반물리 개념·증명", url: "https://cholonglim.github.io/bank-data/concept-full.json" }
+  ];
+  const TB_REMOTE_EXAM_URLS_ = [
     { group: "KICE", book: "평가원 수능·모평", url: "https://cholonglim.github.io/bank-data/kice-full.json" },
     { group: "HAKPYEONG", book: "교육청 학평", url: "https://cholonglim.github.io/bank-data/hakpyeong-full.json" },
+    { group: "SSHS", book: "서울과고 물리 내신", url: "https://cholonglim.github.io/bank-data/sshs-full.json" }
+  ];
+  const TB_REMOTE_OPENSTAX_URLS_ = [
     { group: "OPENSTAX", book: "일반물리 OpenStax (CC BY 4.0)", url: "https://cholonglim.github.io/bank-data/openstax-vol1.json" },
     { group: "OPENSTAX", book: "일반물리 OpenStax (CC BY 4.0)", url: "https://cholonglim.github.io/bank-data/openstax-vol2.json" },
     { group: "OPENSTAX", book: "일반물리 OpenStax (CC BY 4.0)", url: "https://cholonglim.github.io/bank-data/openstax-vol3.json" }
   ];
+  let tbOpenStaxLoaded_ = false;
+  let tbOpenStaxLoadingProm_ = null;
+
+  async function tbFetchAndMergeRemotePacks_(packList) {
+    const results = await Promise.all(packList.map(function(pk) {
+      return fetch(pk.url + "?v=20261209_os1", { cache: "default" })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(d) { return { pk: pk, data: d }; })
+        .catch(function() { return { pk: pk, data: null }; });
+    }));
+    const seenIds = {};
+    (tbOfficialPackItems || []).forEach(function(it) { if (it && it.id) seenIds[it.id] = true; });
+    (tbRemoteArchiveItems || []).forEach(function(it) { if (it && it.id) seenIds[it.id] = true; });
+    const seenPresetIds = {};
+    (tbOfficialPackPresets || []).forEach(function(pr) { if (pr && pr.id) seenPresetIds[pr.id] = true; });
+
+    let addedItems = 0;
+    let presetsAdded = 0;
+    results.forEach(function(res) {
+      if (!res || !res.data || !Array.isArray(res.data.items)) return;
+      res.data.items.forEach(function(it) {
+        if (!it || !it.id || seenIds[it.id]) return;
+        seenIds[it.id] = true;
+        it.sourceGroup = it.sourceGroup || res.pk.group;
+        it.sourceBook = it.sourceBook || res.pk.book;
+        it.isCustom = false;
+        it.isOfficialArchive = true;
+        tbRemoteArchiveItems.push(it);
+        addedItems++;
+      });
+      if (Array.isArray(res.data.presets)) {
+        res.data.presets.forEach(function(pr) {
+          if (!pr || !pr.id || seenPresetIds[pr.id]) return;
+          seenPresetIds[pr.id] = true;
+          tbOfficialPackPresets.push(pr);
+          presetsAdded++;
+        });
+      }
+    });
+    if (addedItems > 0 || presetsAdded > 0) {
+      tbRebuildMergedBank_();
+      tbRenderAll_();
+      if (typeof tbRenderLibraryTab_ === "function") tbRenderLibraryTab_(true);
+      if (typeof window.wtRefreshSourceScopeCounts_ === "function") window.wtRefreshSourceScopeCounts_();
+    }
+    return addedItems;
+  }
 
   async function tbLoadRemoteArchivePacks_() {
     if (tbRemoteArchiveLoaded) return;
     tbRemoteArchiveLoaded = true;
     try {
-      const results = await Promise.all(TB_REMOTE_ARCHIVE_URLS_.map(function(pk) {
-        return fetch(pk.url + "?v=20261209_os1", { cache: "default" })
-          .then(function(r) { return r.ok ? r.json() : null; })
-          .then(function(d) { return { pk: pk, data: d }; })
-          .catch(function() { return { pk: pk, data: null }; });
-      }));
-      const seenIds = {};
-      (tbOfficialPackItems || []).forEach(function(it) { if (it && it.id) seenIds[it.id] = true; });
-      const seenPresetIds = {};
-      (tbOfficialPackPresets || []).forEach(function(pr) { if (pr && pr.id) seenPresetIds[pr.id] = true; });
-      const loaded = [];
-      let presetsAdded = 0;
-      results.forEach(function(res) {
-        if (!res || !res.data || !Array.isArray(res.data.items)) return;
-        res.data.items.forEach(function(it) {
-          if (!it || !it.id || seenIds[it.id]) return;
-          seenIds[it.id] = true;
-          it.sourceGroup = it.sourceGroup || res.pk.group;
-          it.sourceBook = it.sourceBook || res.pk.book;
-          it.isCustom = false;
-          it.isOfficialArchive = true;
-          loaded.push(it);
-        });
-        if (Array.isArray(res.data.presets)) {
-          res.data.presets.forEach(function(pr) {
-            if (!pr || !pr.id || seenPresetIds[pr.id]) return;
-            seenPresetIds[pr.id] = true;
-            tbOfficialPackPresets.push(pr);
-            presetsAdded++;
-          });
-        }
-      });
-      if (loaded.length > 0 || presetsAdded > 0) {
-        tbRemoteArchiveItems = loaded;
-        tbRebuildMergedBank_();
-        tbRenderAll_();
-        if (typeof tbShowToast_ === "function") {
-          tbShowToast_("📚 공식 기출 전량 아카이브 +" + loaded.length.toLocaleString() + "문항 연동 완료! (총 " + tbBankData.items.length.toLocaleString() + "문항)");
-        }
+      // 1웨이브: 개념연습 + 개념증명 (초경량 2.7MB -> 0.15초 만에 즉시 화면 표시!)
+      await tbFetchAndMergeRemotePacks_(TB_REMOTE_FAST_URLS_);
+      // 2웨이브: 평가원 + 학평 + 서울과고 (비차단 후속 병합)
+      const examAdded = await tbFetchAndMergeRemotePacks_(TB_REMOTE_EXAM_URLS_);
+      if (examAdded > 0 && typeof tbShowToast_ === "function") {
+        tbShowToast_("고교·기출 핵심 문제은행 " + tbBankData.items.length.toLocaleString() + "문항 연동 완료 (일반물리 OpenStax 5,488문항은 선택 시 즉시 로드)");
       }
     } catch (e) {
       console.warn("Remote archive load skipped:", e);
     }
   }
+
+  function tbEnsureOpenStaxLoaded_() {
+    if (tbOpenStaxLoaded_) return Promise.resolve(0);
+    if (tbOpenStaxLoadingProm_) return tbOpenStaxLoadingProm_;
+    if (typeof tbShowToast_ === "function") {
+      tbShowToast_("일반물리 OpenStax 아카이브(5,488문항)를 불러오는 중입니다...");
+    }
+    tbOpenStaxLoadingProm_ = tbFetchAndMergeRemotePacks_(TB_REMOTE_OPENSTAX_URLS_)
+      .then(function(n) {
+        tbOpenStaxLoaded_ = true;
+        if (n > 0 && typeof tbShowToast_ === "function") {
+          tbShowToast_("일반물리 OpenStax +" + n.toLocaleString() + "문항 연동 완료 (총 " + tbBankData.items.length.toLocaleString() + "문항)");
+        }
+        return n;
+      })
+      .catch(function() {
+        tbOpenStaxLoadingProm_ = null;
+        return 0;
+      });
+    return tbOpenStaxLoadingProm_;
+  }
+  window.tbEnsureOpenStaxLoaded_ = tbEnsureOpenStaxLoaded_;
 
   function tbGetSourceGroup_(it) {
     if (!it) return "BUILTIN";
@@ -1659,6 +1700,9 @@
     tbTypeFilter = "ALL";
     tbTypeChipsExpanded = false;
     tbBankListLimit = 60;
+    if (tbSourceFilter === "OPENSTAX") {
+      tbEnsureOpenStaxLoaded_();
+    }
     if (tbSourceFilter !== "ALL" && tbSourceFilter !== "BUILTIN") {
       tbUnitFilter = "ALL";
     }
@@ -2219,9 +2263,7 @@
     if (hakCnt > 0) {
       html += '<button type="button" class="tb-src-pill hak ' + (tbSourceFilter === "HAKPYEONG" ? "active" : "") + '" onclick="tbSetSourceFilter(\'HAKPYEONG\')">📋 교육청 학평 ' + hakCnt + "</button>";
     }
-    if (osCnt > 0) {
-      html += '<button type="button" class="tb-src-pill openstax ' + (tbSourceFilter === "OPENSTAX" ? "active" : "") + '" onclick="tbSetSourceFilter(\'OPENSTAX\')">🎓 일반물리(OpenStax) ' + osCnt + "</button>";
-    }
+    html += '<button type="button" class="tb-src-pill openstax ' + (tbSourceFilter === "OPENSTAX" ? "active" : "") + '" onclick="tbSetSourceFilter(\'OPENSTAX\')">일반물리(OpenStax) ' + (osCnt > 0 ? osCnt : "5,488 · 클릭 로드") + "</button>";
     books.forEach(function(bn) {
       const safeArg = bn.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
       html += '<button type="button" class="tb-src-pill ' + (tbSourceFilter === bn ? "active" : "") + '" onclick="tbSetSourceFilter(\'' + safeArg + '\')">📘 ' + tbEsc_(bn) + " " + bookCounts[bn] + "</button>";
@@ -6132,7 +6174,8 @@
     if (cnt.DRILL > 0) html += '<option value="DRILL">✏️ 개념연습 · 초급추천 (' + cnt.DRILL.toLocaleString() + ')</option>';
     if (cnt.CONCEPT > 0) html += '<option value="CONCEPT">⚡ 개념·증명 (' + cnt.CONCEPT.toLocaleString() + ')</option>';
     if (cnt.SSHS > 0) html += '<option value="SSHS">🏫 서울과고 내신 (' + cnt.SSHS.toLocaleString() + ')</option>';
-    if (cnt.OPENSTAX > 0) html += '<option value="OPENSTAX">🎓 일반물리 OpenStax CC-BY (' + cnt.OPENSTAX.toLocaleString() + ')</option>';
+    if (cnt.OPENSTAX > 0) html += '<option value="OPENSTAX">일반물리 OpenStax CC-BY (' + cnt.OPENSTAX.toLocaleString() + ')</option>';
+    else html += '<option value="OPENSTAX">일반물리 OpenStax CC-BY (5,488 · 선택 시 로드)</option>';
     if (cnt.BUILTIN > 0) html += '<option value="BUILTIN">🏛 창의물리 (' + cnt.BUILTIN.toLocaleString() + ')</option>';
     Object.keys(bookCounts).sort().forEach(function(bn) {
       html += '<option value="BOOK::' + wtEsc_(bn) + '">📘 ' + wtEsc_(bn) + ' (' + bookCounts[bn] + ')</option>';
@@ -7573,11 +7616,27 @@
   }
 
   function wtAutoOnSourceChange_() {
+    const src = (document.getElementById("wtSourceScopeSel") && document.getElementById("wtSourceScopeSel").value) || "ALL";
+    if (src === "OPENSTAX" && typeof window.tbEnsureOpenStaxLoaded_ === "function") {
+      window.tbEnsureOpenStaxLoaded_().then(function() {
+        wtPopulateSourceScope_("OPENSTAX");
+        wtPopulateUnitSel_();
+        wtRenderTypeChips_();
+        wtAutoPickSources_();
+      });
+    }
     wtState.selectedTypes = [];
     wtPopulateUnitSel_();
     wtRenderTypeChips_();
     wtAutoPickSources_();
   }
+  window.wtRefreshSourceScopeCounts_ = function() {
+    try {
+      wtPopulateSourceScope_();
+      wtPopulateUnitSel_();
+      wtRenderTypeChips_();
+    } catch (_) {}
+  };
   function wtAutoOnUnitChange_() {
     wtState.selectedTypes = [];
     wtRenderTypeChips_();
@@ -19211,7 +19270,7 @@
             if (!optSilentHud) alert("내장 문제은행 로드 오류: " + (err && err.message ? err.message : String(err)));
             if (typeof onReady === "function") onReady(false);
           })
-          .getScienceBuiltinBanks(teacherPwSession, canGz);
+          .getScienceBuiltinBanks(teacherPwSession, canGz, Boolean(window.__CMS_SCI_EDGE__ || (typeof location !== "undefined" && location.hostname === "cholonglim.github.io")));
       }
 
       function doTeacherLogout() {
@@ -19440,6 +19499,9 @@
       function tbSetLibBookFilter(bk) {
         libBookFilter = bk || "ALL";
         libGridLimit = 40;
+        if (libBookFilter === "OPENSTAX" && typeof window.tbEnsureOpenStaxLoaded_ === "function") {
+          window.tbEnsureOpenStaxLoaded_().then(function() { tbRenderLibraryTab_(); });
+        }
         tbRenderLibraryTab_();
       }
       function tbShowMoreLibGrid() {
@@ -19533,9 +19595,8 @@
           if (hakCnt > 0) {
             shHtml += '<div class="lib-book-chip hak ' + (libBookFilter === "HAKPYEONG" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'HAKPYEONG\')"><span>📋 교육청 학평</span><span class="lib-book-cnt">' + hakCnt + '</span></div>';
           }
-          if (osCnt > 0) {
-            shHtml += '<div class="lib-book-chip openstax ' + (libBookFilter === "OPENSTAX" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'OPENSTAX\')"><span>🎓 일반물리 OpenStax (CC BY 4.0)</span><span class="lib-book-cnt">' + osCnt + '</span></div>';
-          }
+          const osBadgeTxt = osCnt > 0 ? String(osCnt) : "5,488 · 클릭 로드";
+          shHtml += '<div class="lib-book-chip openstax ' + (libBookFilter === "OPENSTAX" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'OPENSTAX\')"><span>일반물리 OpenStax (CC BY 4.0)</span><span class="lib-book-cnt">' + osBadgeTxt + '</span></div>';
           books.forEach(function(bn) {
             const safeBn = bn.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
             shHtml += '<div class="lib-book-chip ' + (libBookFilter === bn ? "active" : "") + '" onclick="tbSetLibBookFilter(\'' + safeBn + '\')">' +

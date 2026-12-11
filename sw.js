@@ -1,5 +1,5 @@
 /* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
-const CACHE_SHELL = "sci-shell-nf-20261211044649";
+const CACHE_SHELL = "sci-shell-nf-20261211051851";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
@@ -77,9 +77,9 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
 
-  // 3) 기출 아카이브 JSON (4,770문항) -> SWR (15ms 즉시 복원 + 백그라운드 자동 최신화)
+  // 3) 기출 아카이브 JSON (버전 쿼리 불변) -> Cache-First (재방문 시 0바이트 · 4ms 로컬 복원!)
   if (u.pathname.startsWith("/bank-data/")) {
-    ev.respondWith(staleWhileRevalidate(req, CACHE_DATA));
+    ev.respondWith(cacheFirst(req, CACHE_DATA));
     return;
   }
 

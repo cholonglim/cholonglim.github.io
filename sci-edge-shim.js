@@ -3,13 +3,13 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261211044649";
+  var BUILD_TAG = "20261211051851";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
   var BANK_CUSTOM_IDB_TTL_MS = 6 * 60 * 60 * 1000;
   var BANK_BUILTIN_IDB_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-  var BANK_BUILTIN_DATA_VER = "20261209_1";
+  var BANK_BUILTIN_DATA_VER = "20261211_lite1";
   var RAM_TTL_MS = 25000;
   var AUTH_LS_KEY = "sci_teacher_auth_v1";
   var AUTH_TTL_MS = 6 * 60 * 60 * 1000;
@@ -163,10 +163,11 @@
   }
 
   var LAST_WRITE_LS_KEY = "sci_last_write_ts_v1";
+  // 엣지 워커가 쓰기 시 sci:v2:gen을 동기 갱신하므로 3분간 GAS 직결 우회 불필요! (4초간 로컬 IDB만 스킵)
   function hasRecentSciWrite_() {
     try {
       var ts = Number(localStorage.getItem(LAST_WRITE_LS_KEY) || 0);
-      return ts > 0 && (Date.now() - ts) < 180000;
+      return ts > 0 && (Date.now() - ts) < 4000;
     } catch (_) { return false; }
   }
   function markRecentSciWrite_() {
@@ -208,45 +209,31 @@
     return IDB_TTL_MS;
   }
 
-  var DIRECT_GAS_METHODS = {
-    getSciTeamChatState: 1,
-    sendSciTeamChatMessage: 1,
-    updateSciTeamChatTask: 1,
-    deleteSciTeamChatMessage: 1,
-    saveScienceAnnotatedGrading: 1,
-    getScienceTeacherAnnotatedDetail: 1,
-    getScienceTeacherAnnotatedExamBatch: 1,
-    deleteScienceTeacherAnnotatedDetail: 1,
-    saveScienceWtAnswerKey: 1,
-    getScienceWtAnswerKeys: 1,
-    moveScienceAttendanceDate: 1,
-    updateScienceStudentProfile: 1,
-    listScienceLectureNotes: 1,
-    getScienceLectureNoteDetail: 1,
-    saveScienceLectureNote: 1,
-    deleteScienceLectureNote: 1,
-    listScienceRecordedVideos: 1
-  };
+  // 전 메서드 Cloudflare 서울 엣지 / APAC D1 직결 완료 (GAS 직결 강제 우회 0건!)
+  var DIRECT_GAS_METHODS = {};
 
-  // Cloudflare D1 전용 시험지 창고 쓰기: 구글 시트 성적·출석·문제은행 캐시를 불필요하게 무효화하지 않음
+  // Cloudflare D1 전용 쓰기: 구글 시트 성적·출석·문제은행 캐시를 불필요하게 무효화하지 않음
   var D1_ONLY_WRITE_METHODS = {
     saveScienceExamPaper: 1,
     updateScienceExamPaperMeta: 1,
     bulkUpdateScienceExamPapers: 1,
     deleteScienceExamPaper: 1,
     normalizeAllScienceExamPapers: 1,
-    migrateScienceExamPapersFromSheets: 1
+    migrateScienceExamPapersFromSheets: 1,
+    saveScienceWtAnswerKey: 1,
+    saveScienceLectureNote: 1,
+    deleteScienceLectureNote: 1,
+    sendSciTeamChatMessage: 1,
+    updateSciTeamChatTask: 1,
+    deleteSciTeamChatMessage: 1
   };
 
   function fetchEdgeSci(method, args, swrKey) {
     if (swrKey && inflightMap[swrKey]) return inflightMap[swrKey];
     var tReq0 = performance.now ? performance.now() : Date.now();
     var effArgs = Array.isArray(args) ? args.slice() : [];
-    var forceFreshBundle = (method === "getScienceTeacherBundle" || method === "getScienceAttendanceBundle") && (Boolean(effArgs[1]) || hasRecentSciWrite_());
-    if (forceFreshBundle) effArgs[1] = true;
-    var forceFreshManage = (method === "getScienceManageInit" || method === "getScienceManageStudentList") && hasRecentSciWrite_();
-    // forceRefresh 또는 최근 저장 직후(3분 이내)의 조회는 Cloudflare 엣지 캐시를 건너뛰고 GAS 직결 최신 조회!
-    var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]) || forceFreshBundle || forceFreshManage;
+    // 쓰기 시 엣지가 sci:v2:gen을 동기 갱신하므로 3분간 GAS 직결 우회 없이 항상 서울 엣지 경유!
+    var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]);
     var p = fetch(isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL, {
       method: "POST",
       mode: "cors",
