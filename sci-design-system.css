@@ -2190,8 +2190,8 @@
   html[data-sci-theme="dark"] .tr-gp-bar-track { background: rgba(255, 255, 255, 0.12); }
 
   /* 18. Empirical HCI v4.0 Overhaul — Zero Sub-12px, APCA Lc>=75, Low Color Entropy, Zero Duplicate Headers */
-  /* (1) 한국어 폼 라벨·뱃지·컨트롤 최소 12px~13px 가독성 바닥선 (한국어 속공간 HCI 기준) */
-  body label,
+  /* (1) 한국어 폼 라벨·뱃지·컨트롤 최소 12px~13px 가독성 바닥선 (한국어 속공간 HCI 기준 · A4 시험지 내부 제외) */
+  body label:not(.wt-a4-page label):not(.tb-paper-sheet label),
   body .filter-group label,
   body .wt-field label,
   body .meta-bar-sub,
@@ -2379,11 +2379,12 @@
     border-color: rgba(0, 87, 194, 0.32) !important;
     color: #004ea8 !important;
   }
-  /* A4 미리보기 영역 내부 시험지 폰트는 원본 인쇄 레이아웃 유지 */
-  body .wt-sheet-page *,
-  body .wt-a4-page *,
-  body .tb-a4-paper * {
-    font-size: revert;
+  /* A4 미리보기 영역은 화면(@media screen)과 인쇄(@media print) 1:1 일치를 위해 원본 시험지 타이포그래피·자간 보존
+     (주의: font-size: revert 금지 — author CSS를 브라우저 기본 16px로 덮어써 화면/인쇄 불일치를 유발함!) */
+  body .wt-a4-page,
+  body .tb-paper-sheet {
+    letter-spacing: 0;
+    font-feature-settings: normal;
   }
 
   /* (4) Dark Mode 확장 커버리지 (WT 스튜디오 · 보관함 · 강의노트) */
@@ -2433,6 +2434,10 @@
 
 @media print {
   .sci-global-bar,
+  .sci-edge-badge,
+  #sciEdgeBadge,
+  #sciTeamChatFab,
+  #sciTeamChatDrawer,
   .sci-settings-backdrop,
   .sci-settings-sheet,
   .sci-cmdk-backdrop,

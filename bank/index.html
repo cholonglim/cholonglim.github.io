@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211051851"></script>
+    <script src="/sci-edge-shim.js?v=20261211055134"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -246,7 +246,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211051851">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261211055134">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -721,11 +721,13 @@
   .tb-mini-btn:hover { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
   .tb-mini-btn.del:hover { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
 
-  /* ===== A4 영재학교 실전 시험지 (통합 지문+그림 박스) ===== */
+  /* ===== A4 영재학교 실전 시험지 (통합 지문+그림 박스 · 화면/인쇄 A4 폭·여백 1:1 일치) ===== */
   .tb-paper-sheet {
-    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
-    padding: 28px 32px 34px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    width: 100%; max-width: 210mm; margin: 0 auto; box-sizing: border-box;
+    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 13mm 14mm; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
     line-height: 1.68; color: #0f172a; text-align: left;
+    letter-spacing: 0; font-feature-settings: normal;
   }
   .tb-exam-hd {
     border: 2px solid #0f172a; border-radius: 4px; padding: 12px 15px 10px; margin-bottom: 14px;
@@ -977,12 +979,16 @@
     body.tb-printing #panelStudents,
     body.tb-printing #panelSettings,
     body.tb-printing #panelExamPapers,
+    body.tb-printing #panelWtAuto,
+    body.tb-printing #panelBankLibrary,
     body.tb-printing #epSavePaperModal,
+    body.tb-printing #sciTeamChatFab,
+    body.tb-printing #sciTeamChatDrawer,
     body.tb-printing .tb-no-print { display: none !important; }
     body.tb-printing .shell { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
     body.tb-printing #panelTestbank { display: block !important; border: none !important; padding: 0 !important; box-shadow: none !important; }
     body.tb-printing .tb-studio-grid { display: block !important; }
-    body.tb-printing .tb-paper-sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    body.tb-printing .tb-paper-sheet { max-width: none !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
     body.tb-printing .tb-prob-block { break-inside: auto; page-break-inside: auto; }
     body.tb-printing .tb-prob-head { break-after: avoid; page-break-after: avoid; }
     body.tb-printing .tb-passage-box { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
@@ -4140,16 +4146,23 @@
   .wt-vpill.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1); }
   .wt-sheet-stage {
     background: #e2e8f0; padding: 20px 14px; overflow-x: auto;
-    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
   }
 
-  /* 실제 A4 시험지 페이지 (HWP 원본 CMS 로고 + 아인슈타인 고양이 채점표) */
+  /* 실제 A4 시험지 페이지 (화면 미리보기 = 인쇄 대기 화면 1:1 WYSIWYG 일치) */
+  @page wt-a4-exact { size: A4 portrait; margin: 0; }
   .wt-a4-page {
-    width: 210mm; height: 297mm; background: #ffffff; color: #111827;
+    width: 210mm; min-width: 210mm; height: 297mm; flex-shrink: 0;
+    margin: 0 auto;
+    background: #ffffff; color: #111827;
     padding: 13mm 14mm 12mm 14mm; box-sizing: border-box;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.18);
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
     display: flex; flex-direction: column; position: relative; overflow: hidden;
     font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    letter-spacing: 0; font-feature-settings: normal; font-variant-numeric: tabular-nums lining-nums;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    page: wt-a4-exact;
   }
   .wt-a4-page.wt-sol-page {
     height: auto; min-height: 297mm; overflow: visible;
@@ -4522,45 +4535,46 @@
     font-weight: 900;
   }
 
-  /* 인쇄 전용 완벽 격리 */
+  /* 인쇄 전용 완벽 격리 (화면 미리보기와 210×297mm · 13/14/12/14mm 패딩 1:1 완전 일치) */
   @media print {
-    body.wt-cat-printing .header-box,
-    body.wt-cat-printing #panelTestbank,
-    body.wt-cat-printing #panelBankLibrary,
-    body.wt-cat-printing #panelExamPapers,
-    body.wt-cat-printing #epSavePaperModal,
-    body.wt-cat-printing .wt-hero,
-    body.wt-cat-printing .wt-grid-top,
-    body.wt-cat-printing .wt-ai-hud,
-    body.wt-cat-printing .wt-manual-box,
-    body.wt-cat-printing .wt-preview-toolbar,
-    body.wt-cat-printing .wt-edit-drawer,
+    /* 조상·형제 UI 전부 격리: 약점배너·동기화바·창고바·모달·토스트·글로벌바 누출 0% */
+    body.wt-cat-printing > *:not(.shell) { display: none !important; }
+    body.wt-cat-printing .shell > *:not(#panelWtAuto) { display: none !important; }
+    body.wt-cat-printing #panelWtAuto > *:not(.wt-preview-shell) { display: none !important; }
+    body.wt-cat-printing .wt-preview-shell > *:not(.wt-sheet-stage) { display: none !important; }
     body.wt-cat-printing .wt-no-print,
     body.wt-cat-printing .tb-toast,
     body.wt-cat-printing #tbToast,
     body.wt-cat-printing #sciTeamChatFab,
     body.wt-cat-printing #sciTeamChatDrawer { display: none !important; }
+
+    html:has(body.wt-cat-printing),
+    html:has(body.wt-qr-batch-printing) {
+      margin: 0 !important; padding: 0 !important; width: 210mm !important; background: #ffffff !important;
+    }
     body.wt-cat-printing,
     body.wt-cat-printing .shell,
     body.wt-cat-printing #panelWtAuto,
     body.wt-cat-printing .wt-preview-shell,
     body.wt-cat-printing .wt-sheet-stage {
-      display: block !important; gap: 0 !important;
-      background: #ffffff !important; border: none !important; padding: 0 !important;
+      display: block !important; gap: 0 !important; width: 210mm !important;
+      background: #ffffff !important; border: none !important; border-radius: 0 !important; padding: 0 !important;
       margin: 0 !important; box-shadow: none !important; max-width: none !important; overflow: visible !important;
       -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
     }
-    /* @page 여백(13mm 14mm -> 인쇄가능 182x271mm) 내부에 정확히 안착: 백지 오버플로우 원천 차단 */
+    /* @page margin: 0 + .wt-a4-page 자체 padding(13mm 14mm 12mm 14mm)으로 화면과 인쇄 대기 화면 1:1 동일 구현 */
     body.wt-cat-printing .wt-a4-page {
       display: flex !important; flex-direction: column !important;
-      width: 100% !important; height: 268mm !important; min-height: 268mm !important; max-height: 268mm !important;
-      padding: 0 !important; margin: 0 !important; box-shadow: none !important;
+      width: 210mm !important; min-width: 210mm !important;
+      height: 296.6mm !important; min-height: 296.6mm !important; max-height: 296.6mm !important;
+      padding: 13mm 14mm 12mm 14mm !important; margin: 0 !important;
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
       overflow: hidden !important; box-sizing: border-box !important;
       page-break-after: always !important; break-after: page !important;
     }
     body.wt-cat-printing .wt-a4-page.wt-sol-page {
-      height: auto !important; min-height: 0 !important; max-height: none !important;
-      overflow: visible !important;
+      height: auto !important; min-height: 296.6mm !important; max-height: none !important;
+      overflow: visible !important; padding: 13mm 14mm 12mm 14mm !important;
     }
     body.wt-cat-printing .wt-a4-page.is-raw-orig-page {
       padding: 0 !important; position: relative !important;
@@ -4568,27 +4582,31 @@
     body.wt-cat-printing .wt-raw-orig-img {
       width: 100% !important; height: 100% !important; object-fit: contain !important;
     }
+    body.wt-cat-printing .wt-sol-tbl thead { display: table-header-group; }
     body.wt-cat-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
     body.wt-cat-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
 
-    /* 학생별 QR 일괄 인쇄 전용 완벽 격리 (학생 1명당 정확히 3쪽, 백지 0쪽) */
+    /* 학생별 QR 일괄 인쇄 전용 완벽 격리 (화면 미리보기와 210×297mm 1:1 동일) */
     body.wt-qr-batch-printing {
-      background: #ffffff !important; padding: 0 !important; margin: 0 !important; display: block !important;
+      background: #ffffff !important; width: 210mm !important; padding: 0 !important; margin: 0 !important; display: block !important;
       -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
     }
     body.wt-qr-batch-printing > *:not(#wtQrBatchPrintStage) { display: none !important; }
     body.wt-qr-batch-printing #wtQrBatchPrintStage {
-      display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important;
+      display: block !important; width: 210mm !important; margin: 0 !important; padding: 0 !important;
     }
     body.wt-qr-batch-printing .wt-a4-page {
       display: flex !important; flex-direction: column !important;
-      width: 100% !important; height: 268mm !important; min-height: 268mm !important; max-height: 268mm !important;
-      padding: 0 !important; margin: 0 !important; box-shadow: none !important;
+      width: 210mm !important; min-width: 210mm !important;
+      height: 296.6mm !important; min-height: 296.6mm !important; max-height: 296.6mm !important;
+      padding: 13mm 14mm 12mm 14mm !important; margin: 0 !important;
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
       overflow: hidden !important; box-sizing: border-box !important;
       page-break-after: always !important; break-after: page !important;
     }
     body.wt-qr-batch-printing .wt-a4-page.wt-sol-page {
-      height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important;
+      height: auto !important; min-height: 296.6mm !important; max-height: none !important;
+      overflow: visible !important; padding: 13mm 14mm 12mm 14mm !important;
     }
     body.wt-qr-batch-printing .wt-a4-page.is-raw-orig-page {
       padding: 0 !important; position: relative !important;
@@ -4596,6 +4614,7 @@
     body.wt-qr-batch-printing .wt-raw-orig-img {
       width: 100% !important; height: 100% !important; object-fit: contain !important;
     }
+    body.wt-qr-batch-printing .wt-sol-tbl thead { display: table-header-group; }
     body.wt-qr-batch-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
     body.wt-qr-batch-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
   }
@@ -4698,6 +4717,47 @@
     background: #fff1f2; border: 1px solid #fecdd3; color: #be123c;
     font-size: 11px; font-weight: 600;
   }
+  .wt-src-card.is-ai-synth {
+    border: 1.5px dashed #60a5fa;
+    background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%);
+  }
+  .wt-ai-synth-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1px 7px; border-radius: 999px;
+    background: #dbeafe; border: 1px solid #93c5fd; color: #1d4ed8;
+    font-size: 11px; font-weight: 600;
+  }
+  .wt-weak-shortfall-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 13px; border-radius: 10px; margin-bottom: 10px;
+    background: #eff6ff; border: 1.2px solid #93c5fd; color: #1e3a8a;
+    font-size: 12.2px; font-weight: 500; line-height: 1.5; word-break: keep-all;
+  }
+  .wt-weak-shortfall-bar strong { font-weight: 700; color: #1d4ed8; }
+  .wt-weak-btn-synth {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 9px; border: 1.2px solid #004ea8;
+    background: #0057c2; color: #ffffff; font-size: 12.6px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background 0.14s ease;
+  }
+  .wt-weak-btn-synth:hover { background: #00469e; }
+  .wt-weak-synth-opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.8px; font-weight: 600; color: #334155; cursor: pointer;
+    margin-left: auto;
+  }
+  .wt-weak-synth-opt input { width: 14px; height: 14px; accent-color: #0057c2; cursor: pointer; }
+  html[data-theme="dark"] .wt-src-card.is-ai-synth {
+    background: rgba(37, 99, 235, 0.12); border-color: rgba(96, 165, 250, 0.5);
+  }
+  html[data-theme="dark"] .wt-ai-synth-badge {
+    background: rgba(37, 99, 235, 0.28); border-color: rgba(96, 165, 250, 0.45); color: #bfdbfe;
+  }
+  html[data-theme="dark"] .wt-weak-shortfall-bar {
+    background: rgba(30, 58, 138, 0.24); border-color: rgba(96, 165, 250, 0.45); color: #dbeafe;
+  }
+  html[data-theme="dark"] .wt-weak-shortfall-bar strong { color: #93c5fd; }
+  html[data-theme="dark"] .wt-weak-synth-opt { color: #cbd5e1; }
   html[data-theme="dark"] .wt-weak-banner {
     background: linear-gradient(135deg, rgba(159, 18, 57, 0.22) 0%, #151b26 60%, #111827 100%);
     border-color: rgba(251, 113, 133, 0.45);
@@ -5259,9 +5319,9 @@
     <div class="wt-preview-toolbar">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="wt-view-pills">
-          <button type="button" class="wt-vpill active" id="wtViewBoth" onclick="wtAutoSetView_('both')">📑 전체 (학생+강사)</button>
-          <button type="button" class="wt-vpill" id="wtViewStudent" onclick="wtAutoSetView_('student')">📝 학생용 시험지</button>
-          <button type="button" class="wt-vpill" id="wtViewTeacher" onclick="wtAutoSetView_('teacher')">📘 강사용 정답·해설</button>
+          <button type="button" class="wt-vpill active" id="wtViewBoth" onclick="wtAutoSetView_('both')">전체 (학생+강사)</button>
+          <button type="button" class="wt-vpill" id="wtViewStudent" onclick="wtAutoSetView_('student')">학생용 시험지</button>
+          <button type="button" class="wt-vpill" id="wtViewTeacher" onclick="wtAutoSetView_('teacher')">강사용 정답·해설</button>
         </div>
         <select id="wtSpaceModeSel" onchange="wtAutoOnSpaceModeChange_(this.value)" title="문항 난이도와 길이에 맞춰 페이지당 문항 수와 여백을 조절합니다" style="height:32px; border:1.4px solid #2563eb; border-radius:8px; padding:0 9px; font-size:11.8px; font-weight:800; color:#1e3a8a; background:#eff6ff; font-family:inherit; cursor:pointer;">
           <option value="ultra_2per" selected>여백 최대 · 한 쪽 2문항 (좌 1 · 우 1 · 권장)</option>
@@ -5273,18 +5333,18 @@
           <option value="clean_open" selected>풀이·정답칸 없음 (원본 WT 양식)</option>
           <option value="boxed">풀이·정답칸 박스 표시</option>
         </select>
-        <span id="wtSheetMetaBadge" style="font-size:12px; font-weight:800; color:#334155;"></span>
+        <span id="wtSheetMetaBadge" style="font-size:12px; font-weight:700; color:#334155;"></span>
       </div>
       <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-        <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoOpenSavePaperModal_()">💾 보관함에 저장</button>
-        <button type="button" class="wt-btn wt-btn-cat" style="height:33px; font-size:12px;" onclick="wtAutoOpenRemixModal_()" title="지금 열려 있는 시험지(보관함/완성본 포함)의 전체 또는 일부 문항을 쌍둥이·초급·심화·형식전환·자유지시로 즉시 AI 변형합니다">✨ 이 시험지 변형</button>
-        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#ecfdf5; color:#166534; border-color:#86efac;" onclick="wtAutoDowngradeAllToBeginner_()" title="현재 시험지 문항이 어렵다면 AI로 전 문항을 초급·입문 난이도(공식 1개 · 1단계 정수)로 쉽게 낮춰 재구성합니다">🌱 초급으로 쉽게 낮추기</button>
-        <button type="button" class="wt-btn" style="height:33px; font-size:12px;" onclick="wtAutoToggleEditor_()">✏ 문항 빠른 수정</button>
-        <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoSendToScoreBuilder_()" title="이 WT 시험지의 문항·배점을 [2. 새 과목·시험 만들기]로 전송하고 자동채점 정답 기준을 등록합니다">🚀 ERP 시험 생성</button>
-        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="wtAutoOpenQrPrintModal_()" title="학생별 이름과 자동채점 QR 코드를 모든 페이지에 탑재해 일괄 출력합니다">🏷️ 학생별 QR 인쇄</button>
-        <button type="button" class="wt-btn wt-btn-primary" style="height:33px; font-size:12px;" onclick="wtAutoPrintSheet_()">🖨️ A4 인쇄 / PDF 저장</button>
-        <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoDownloadHwpx_()" id="wtDownloadHwpxBtn">📥 HWPX 다운로드</button>
-        <a class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" id="wtDownloadPdfLink" href="https://cholonglim.github.io/bank-data/wt/STEP_WT_W2_Cat.pdf" target="_blank" rel="noopener">📄 2주차 PDF 열기</a>
+        <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoOpenSavePaperModal_()">보관함에 저장</button>
+        <button type="button" class="wt-btn wt-btn-cat" style="height:33px; font-size:12px;" onclick="wtAutoOpenRemixModal_()" title="지금 열려 있는 시험지(보관함/완성본 포함)의 전체 또는 일부 문항을 쌍둥이·초급·심화·형식전환·자유지시로 즉시 AI 변형합니다">이 시험지 변형</button>
+        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#ecfdf5; color:#166534; border-color:#86efac;" onclick="wtAutoDowngradeAllToBeginner_()" title="현재 시험지 문항이 어렵다면 AI로 전 문항을 초급·입문 난이도(공식 1개 · 1단계 정수)로 쉽게 낮춰 재구성합니다">초급으로 쉽게 낮추기</button>
+        <button type="button" class="wt-btn" style="height:33px; font-size:12px;" onclick="wtAutoToggleEditor_()">문항 빠른 수정</button>
+        <button type="button" class="wt-btn wt-btn-emerald" style="height:33px; font-size:12px;" onclick="wtAutoSendToScoreBuilder_()" title="이 WT 시험지의 문항·배점을 [2. 새 과목·시험 만들기]로 전송하고 자동채점 정답 기준을 등록합니다">ERP 시험 생성</button>
+        <button type="button" class="wt-btn" style="height:33px; font-size:12px; background:#18181b; color:#ffffff; border-color:#18181b;" onclick="wtAutoOpenQrPrintModal_()" title="학생별 이름과 자동채점 QR 코드를 모든 페이지에 탑재해 일괄 출력합니다">학생별 QR 인쇄</button>
+        <button type="button" class="wt-btn wt-btn-primary" id="wtPrintSheetBtn" style="height:33px; font-size:12px;" onclick="wtAutoPrintSheet_()">A4 인쇄 / PDF 저장</button>
+        <button type="button" class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" onclick="wtAutoDownloadHwpx_()" id="wtDownloadHwpxBtn">HWPX 다운로드</button>
+        <a class="wt-btn wt-btn-soft" style="height:33px; font-size:12px;" id="wtDownloadPdfLink" href="https://cholonglim.github.io/bank-data/wt/STEP_WT_W2_Cat.pdf" target="_blank" rel="noopener">2주차 PDF 열기</a>
       </div>
     </div>
 
@@ -6557,6 +6617,29 @@
       return;
     }
     listEl.innerHTML = wtState.picked.map(function(it, idx) {
+      if (it && it._isAiSynthSlot) {
+        const weakTag = it._weakTargetType ? ('<span class="wt-src-weak-tag">보강: ' + wtEsc_(it._weakTargetType) + '</span>') : "";
+        const diffLbl = it._synthTargetDiff === "beginner" ? "Lv.0 초급"
+          : (it._synthTargetDiff === "step_basic" ? "Lv.1 STEP 기본"
+          : (it._synthTargetDiff === "high_std" ? "Lv.2 표준" : "Lv.3 심화"));
+        return '<div class="wt-src-card is-ai-synth">' +
+          '<div class="wt-src-card-top">' +
+            '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
+              '<span class="wt-src-num">' + (idx + 1) + '</span>' + weakTag +
+              '<span class="wt-ai-synth-badge">AI 브릿지 신규 생성 예정</span>' +
+            '</div>' +
+            '<div style="display:flex; gap:4px;">' +
+              '<button type="button" class="wt-mini-btn" style="color:#0057c2; border-color:#93c5fd;" onclick="wtAutoFillWeakShortfallViaBridge_()" title="AI 브릿지로 부족한 쉬운 문항 생성" aria-label="AI 브릿지 생성"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>' +
+              '<button type="button" class="wt-mini-btn" style="color:#b91c1c;" onclick="wtAutoRemoveSource_(' + idx + ')" title="제외" aria-label="제외"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="wt-src-title">' + wtEsc_(it._weakTargetType || it.problemType || "취약 유형") + ' · ' + wtEsc_(diffLbl) + ' 맞춤 보강 문항</div>' +
+          '<div class="wt-src-foot">' +
+            '<span style="font-size:12px; color:#1d4ed8; font-weight:600;">은행 쉬운 문항 부족분 · 어려운 문항 차단됨</span>' +
+            '<span style="font-size:12px; color:#5a6170; font-weight:600;">' + wtEsc_(it.majorCat || "고등 물리학") + '</span>' +
+          '</div>' +
+        '</div>';
+      }
       const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.isCustom ? "CUSTOM" : "BUILTIN");
       const srcTag = grp === "KICE" ? '<span class="tb-kice-badge" style="font-size:12px;padding:1px 7px;">평가원</span>'
         : (grp === "HAKPYEONG" ? '<span class="tb-hak-badge" style="font-size:12px;padding:1px 7px;">학평</span>'
@@ -7666,9 +7749,9 @@
     const curItem = wtState.picked[idx];
     const curWeak = curItem && curItem._weakTargetType ? String(curItem._weakTargetType) : "";
     const curType = wtGetItemTypeInfo_(curItem).code;
-    const alt = (curWeak ? wtState.pool.find(function(x) { return !usedIds[x.id] && String(x._weakTargetType || "") === curWeak; }) : null) ||
-      wtState.pool.find(function(x) { return !usedIds[x.id] && wtGetItemTypeInfo_(x).code === curType; }) ||
-      wtState.pool.find(function(x) { return !usedIds[x.id]; });
+    const alt = (curWeak ? wtState.pool.find(function(x) { return x && !x._isAiSynthSlot && !usedIds[x.id] && String(x._weakTargetType || "") === curWeak; }) : null) ||
+      wtState.pool.find(function(x) { return x && !x._isAiSynthSlot && !usedIds[x.id] && wtGetItemTypeInfo_(x).code === curType; }) ||
+      wtState.pool.find(function(x) { return x && !x._isAiSynthSlot && !usedIds[x.id]; });
     if (!alt) {
       if (typeof tbShowToast_ === "function") tbShowToast_("교체할 추가 후보 문항이 없습니다.");
       return;
@@ -7995,6 +8078,87 @@
       '      "subQuestions": [{"no":"(1)","text":"소질문 (끝에 (단위 포함) 쓰지 말 것)","ans":"10 N"}],',
       '      "answerSummary": "강사용 정답 요약 (단위 포함)",',
       '      "solution": "줄바꿈(\\n)으로 구분된 명쾌한 풀이",',
+      '      "svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'><rect width=\'340\' height=\'165\' fill=\'#ffffff\'/>...</svg>"',
+      '    }',
+      '  ]',
+      '}',
+      "```"
+    ].filter(Boolean).join("\n");
+  }
+
+  function wtBuildEasyRemedialSynthPrompt_(slotItem, no, totalCount, ptsEach, optOverrides) {
+    const ov = optOverrides || {};
+    const examTitle = (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 약점보강 WT";
+    const examSub = (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "취약 유형 맞춤 보강";
+    const fmt = (document.getElementById("wtFormatSel") && document.getElementById("wtFormatSel").value) || "OX_SHORT";
+    const currScope = ov.currScope || wtGetCurrScope_();
+    const targetDiff = ov.targetDiff || (slotItem && slotItem._synthTargetDiff) || wtGetTargetDiff_() || "beginner";
+    const desiredKind = wtPickDesiredKindForIndex_(no - 1, totalCount, fmt);
+    const kindLbl = desiredKind === "ox" ? "5소문항 OX형(kind='ox', 각 소문항 배점 균등)"
+      : (desiredKind === "short_multi" ? "2소문항 단답형(kind='short_multi')"
+      : "단답형(kind='short')");
+    const typeName = String((slotItem && (slotItem._weakTargetType || slotItem.problemType)) || "물리 기본 유형").trim();
+    const majorName = String((slotItem && slotItem.majorCat) || "고등 물리학").trim();
+    const unitCode = String((slotItem && slotItem.unitCode) || "K").trim();
+    const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
+    const existingList = Array.isArray(ov.existingTitles) && ov.existingTitles.length
+      ? ov.existingTitles.slice(0, 12).join(" / ")
+      : "";
+    const habits = Array.isArray(ov.errorHabits) && ov.errorHabits.length
+      ? ov.errorHabits.map(function(hb) { return hb.label || hb; }).filter(Boolean).slice(0, 4).join(", ")
+      : "";
+
+    const diffStrictRule = targetDiff === "beginner"
+      ? "[Lv.0 초급·입문 보강 절대 고정]: 공식 1개 직접 적용 · 단일 물체(또는 저항 2개 직렬/병렬 같은 최소 구조) · 암산 가능한 작은 정수(2, 3, 4, 5, 6, 10, g=10 m/s²) · 1단계 계산으로 학생이 1~2분 안에 자신감 있게 풀 수 있는 순수 기초 보강 문항을 신규 창작하라! 2차원 벡터 분해, 삼각함수(sin/cos), 미지수 2개 연립방정식, 복합 회로망, 킬러 함정 조건은 절대 금지!"
+      : (targetDiff === "step_basic"
+        ? "[Lv.1 STEP 기본 보강]: 핵심 원리 1개를 적용하는 친절한 1~2단계 정수 계산 문항(직각·수평·수직 구조, 깔끔한 정수 정답)으로 신규 창작하라! 복잡한 연립·킬러 함정 금지!"
+        : wtBuildTargetDiffPromptRule_(targetDiff));
+
+    return [
+      "당신은 CMS 평촌 영재관 [" + examTitle + " · " + examSub + "] 전담 물리 출제위원입니다.",
+      "문제은행에 해당 난이도의 쉬운 보강 문항이 부족하여, 학생의 취약 유형에 정확히 맞춘 **신규 보강 문항 1개**를 처음부터 깔끔하게 창작합니다.",
+      "",
+      "## 출제 대상 명세",
+      "- 문항 번호 / 배점: " + no + "번 / " + ptsEach + "점 (전체 " + totalCount + "문항 중 #" + no + ")",
+      "- 집중 보강 취약 유형: **" + typeName + "** (대단원: " + majorName + ", 코드: " + unitCode + ")",
+      "- 목표 형식: " + kindLbl + " (객관식 ①②③④⑤ 전면 금지!)",
+      habits ? ("- 학생 반복 실점 교정 포인트: " + habits) : "",
+      existingList ? ("- 같은 시험지 기존 문항과 상황·수치 중복 금지 참고: " + existingList) : "",
+      "",
+      "## 절대 준수 규칙",
+      "1. " + wtBuildCurrScopePromptRule_(currScope),
+      "2. " + diffStrictRule,
+      "3. [객관식 전면 금지]: `①②③④⑤`나 `'옳은 것은?'` 같은 선다형 발문을 절대 쓰지 말고 단답형(`short`/`short_multi`) 또는 5소문항 OX형(`ox`)으로만 작성하라.",
+      "4. [정확한 물리 검산]: 정답과 풀이 식을 끝까지 검산해 오답·모순이 0%이게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, Ω, ²)를 사용하라.",
+      "5. [정답 단위 힌트 전면 비노출 절대 규칙]: 시험지 1쪽 앞머리에 '단위 누락·오표기 시 문항당 -1점 감점'이 일괄 인쇄된다. 문제 본문(`stem`)·질문(`question`/`subQuestions[].text`)·정답칸(`answerBoxLabel`) 어디에도 구할 답의 단위를 절대 노출하지 마라! (금지: '몇 N인가?', '(N)', '(단위 포함)', '정답 : ( ) m/s' / 허용: '힘의 크기를 구하시오.', '소비 전력을 구하시오.', '정답 :'. 단, 문제 조건의 입력 수치 `2 kg`, `6 V`, `3 Ω`에는 단위를 정상 표기한다.)",
+      "6. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG]: 그림이 이해를 돕는 상황(힘, 회로, 도르래, 막대, 그래프 등)이면 반드시 `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 검정(`#111827`)과 무채색 회색(`#f3f4f6`, `#e5e7eb`, `#4b5563`)만으로 깔끔한 교과서급 도해를 그려라. `<marker>` 금지, 화살표 끝에는 `<polygon>` 삼각형 화살촉을 직접 그리고, 지면/천장에는 45° 대각 해칭을 넣어라. SVG 속성에는 작은따옴표('...')만 쓰고 줄바꿈 없이 한 줄 문자열로 작성하라. (순수 개념 문항이면 `needsDiagram: false, svg: ''`)",
+      customNote ? ("7. 선생님 추가 요청: " + customNote) : "",
+      "",
+      "## 출력 형식 (반드시 순수 JSON 객체 하나만 출력, 설명 문장 절대 금지)",
+      "```json",
+      '{',
+      '  "problems": [',
+      '    {',
+      '      "no": ' + no + ',',
+      '      "kind": "' + (desiredKind === "ox" ? "ox" : (desiredKind === "short_multi" ? "short_multi" : "short")) + '",',
+      '      "pts": ' + ptsEach + ',',
+      '      "ptsBadge": "' + (desiredKind === "ox" ? ("[각 " + Math.max(1, Math.round(ptsEach / 5)) + "점 / " + ptsEach + "점]") : ("[" + ptsEach + "점]")) + '",',
+      '      "difficulty": ' + (targetDiff === "high_adv" ? 3 : (targetDiff === "high_std" ? 2 : 1)) + ',',
+      '      "targetLevel": "' + targetDiff + '",',
+      '      "unitCode": "' + unitCode + '",',
+      '      "majorCat": "' + majorName.replace(/"/g, "") + '",',
+      '      "problemType": "' + typeName.replace(/"/g, "") + '",',
+      '      "sourceLabel": "AI 쉬운 보강 · ' + typeName.replace(/"/g, "") + '",',
+      '      "title": "짧고 명확한 문항 제목",',
+      '      "stem": "상황 설명 제시문 (조건 입력 수치 단위 표기, 단 ~무시한다 포함)",',
+      '      "instruction": "kind=ox일 때: 이에 대한 설명으로 옳은 것은 ○, 옳지 않은 것은 ×로 표시하시오.",',
+      '      "subItems": [{"no":"(1)","text":"진술문","ans":"○"}],',
+      '      "question": "kind=short일 때 핵심 질문 1문장 (답 단위 힌트 절대 금지)",',
+      '      "answerBoxLabel": "정답 :",',
+      '      "subQuestions": [{"no":"(1)","text":"소질문 (답 단위 힌트 금지)","ans":"12 W"}],',
+      '      "answerSummary": "강사용 정답 요약 (단위 포함)",',
+      '      "solution": "줄바꿈(\\n)으로 구분된 친절하고 명쾌한 풀이",',
+      '      "needsDiagram": true,',
       '      "svg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 340 165\'><rect width=\'340\' height=\'165\' fill=\'#ffffff\'/>...</svg>"',
       '    }',
       '  ]',
@@ -8503,8 +8667,9 @@
       wtRenderSlotBar_();
     };
 
+    const isAiSynth = Boolean(srcItem && srcItem._isAiSynthSlot);
     const attachments = [];
-    if (bridgeReady && srcItem) {
+    if (bridgeReady && srcItem && !isAiSynth) {
       const imgUrl = (typeof tbSanitizeImgSrc_ === "function") ? tbSanitizeImgSrc_(srcItem.diagramImg) : "";
       if (imgUrl) {
         const att = await wtFetchImageAsAttachment_(imgUrl, "src_q" + no + "_" + srcItem.id + ".png");
@@ -8512,32 +8677,45 @@
       }
     }
 
-    const promptText = wtBuildVariationPrompt_([srcItem], no, total, meta.testPtsTarget || 90, wtState.lastRunPts, {
-      targetDiff: meta.targetDiff || wtGetTargetDiff_(),
-      currScope: meta.currScope || wtGetCurrScope_()
-    });
+    const effTargetDiff = meta.targetDiff || (srcItem && srcItem._synthTargetDiff) || wtGetTargetDiff_();
+    const existingTitles = (wtState.lastRunItems || []).map(function(x) {
+      return (x && !x._isAiSynthSlot && x.title) ? String(x.title).slice(0, 42) : "";
+    }).concat((wtState.generatedArr || []).map(function(g) {
+      return (g && !g._failed && g.title) ? String(g.title).slice(0, 42) : "";
+    })).filter(Boolean);
+    const promptText = isAiSynth
+      ? wtBuildEasyRemedialSynthPrompt_(srcItem, no, total, ptsEach, {
+          targetDiff: effTargetDiff,
+          currScope: meta.currScope || wtGetCurrScope_(),
+          existingTitles: existingTitles,
+          errorHabits: (wtState.weakDrillTarget && wtState.weakDrillTarget.errorHabits) || []
+        })
+      : wtBuildVariationPrompt_([srcItem], no, total, meta.testPtsTarget || 90, wtState.lastRunPts, {
+          targetDiff: effTargetDiff,
+          currScope: meta.currScope || wtGetCurrScope_()
+        });
     let lastErr = "";
 
     // 최대 2회 시도 (1차 실패 시 자동으로 새 탭에서 1회 재시도!)
     for (let attempt = 1; attempt <= 2; attempt++) {
       if (wtState.cancelReq) return { ok: false, canceled: true };
       const forceNew = (attempt > 1);
-      setSlot(attempt === 1 ? "전송 중..." : "자동 재시도 중...", "run");
+      setSlot(attempt === 1 ? (isAiSynth ? "쉬운 문항 신규 생성 중..." : "전송 중...") : "자동 재시도 중...", "run");
       if (attempt === 2) wtLog_("🔄 " + no + "번 자동 재시도 (새 탭 강제 재연결)...");
 
       let res;
       if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
-        res = await tbiCallBridgeOnce_(promptText, attachments, no + "번 변형", forceNew, {
+        res = await tbiCallBridgeOnce_(promptText, attachments, no + (isAiSynth ? "번 쉬운 보강 신규 생성" : "번 변형"), forceNew, {
           slotKey: slotKey,
           modelTier: modelOpts.modelTier,
           thinkingLevel: modelOpts.thinkingLevel,
           onStatus: function(st) {
             const ch = st && st.chars ? (" " + st.chars + "자") : "";
-            setSlot((st && st.stage ? st.stage : "변형 중") + ch, "run");
+            setSlot((st && st.stage ? st.stage : (isAiSynth ? "생성 중" : "변형 중")) + ch, "run");
           }
         });
       } else {
-        res = await wtOpenManualPrompt_(promptText, no + "번 변형");
+        res = await wtOpenManualPrompt_(promptText, no + (isAiSynth ? "번 쉬운 보강 신규 생성" : "번 변형"));
       }
 
       if (!res || !res.ok || !res.rawText) {
@@ -8565,6 +8743,16 @@
 
       const wantCatHere = wtShouldHaveCatForIndex_(qIdx, total, meta.catDensity || wtGetCatDensity_());
       const norm = wtNormalizeProblem_(rawP, srcItem, no, ptsEach, wantCatHere);
+      if (isAiSynth) {
+        norm._aiSynthesized = true;
+        norm.difficulty = (effTargetDiff === "beginner" || effTargetDiff === "step_basic") ? 1 : (Number(norm.difficulty) || 2);
+        norm.targetLevel = effTargetDiff;
+        norm.problemType = (srcItem && (srcItem._weakTargetType || srcItem.problemType)) || norm.problemType || "";
+        norm.major = (srcItem && srcItem.majorCat) || norm.major || "";
+        norm.unitCode = (srcItem && srcItem.unitCode) || norm.unitCode || "K";
+        norm.sourceLabel = "AI 쉬운 보강 · " + (norm.problemType || norm.major || "물리");
+        norm.sourceId = "AISYNTH_" + Date.now().toString(36).toUpperCase() + "_" + no;
+      }
       // SVG가 누락되었거나 너무 부실하면 자동으로 1회 그림 전용 보강!
       if (bridgeReady && wtProbNeedsDiagram_(norm) && !wtIsQualitySvg_(norm.svg, norm) && !wtState.cancelReq) {
         setSlot("물리 그림 보강 중...", "run");
@@ -8693,31 +8881,61 @@
 
       // 최종 실패 문항 집계 (절대 78%에서 "완료"로 숨기지 않음!)
       const failed = [];
+      const synthToSave = [];
+      let replacedSlotCnt = 0;
       for (let i = 0; i < total; i++) {
-        if (!wtState.generatedArr[i] || wtState.generatedArr[i]._failed) failed.push(i);
+        if (!wtState.generatedArr[i] || wtState.generatedArr[i]._failed) {
+          failed.push(i);
+          continue;
+        }
+        const genP = wtState.generatedArr[i];
+        const origSlot = wtState.lastRunItems[i];
+        if (origSlot && origSlot._isAiSynthSlot && genP._aiSynthesized) {
+          const bankIt = wtConvertExtractedProbToBankItem_(genP, "AI 쉬운 보강은행", i, null);
+          bankIt.id = genP.sourceId || bankIt.id;
+          bankIt.difficulty = (meta.targetDiff === "beginner" || meta.targetDiff === "step_basic") ? 1 : (Number(genP.difficulty) || 2);
+          bankIt.eraYear = "AI 쉬운 보강";
+          bankIt._weakTargetType = origSlot._weakTargetType || genP.problemType || "";
+          bankIt._weakTargetPct = origSlot._weakTargetPct != null ? origSlot._weakTargetPct : null;
+          wtState.lastRunItems[i] = bankIt;
+          if (wtState.picked[i] && wtState.picked[i].id === origSlot.id) {
+            wtState.picked[i] = bankIt;
+          }
+          synthToSave.push(Object.assign({}, genP, { _bankItem: bankIt }));
+          replacedSlotCnt++;
+        }
       }
       wtState.failedIndices = failed;
       const okCnt = updateProgress();
       wtSyncSheetFromGenerated_();
+      if (replacedSlotCnt > 0) {
+        const sumEl = document.getElementById("wtPickedSummary");
+        if (sumEl && wtState.weakDrillTarget) sumEl.textContent = "(" + wtState.picked.length + "문항 · 테스트 100점)";
+        wtRenderPickedList_();
+        wtRenderWeakDrillBanner_(wtState._lastWeakBucketSummary || []);
+      }
+      if (synthToSave.length > 0 && wtShouldSaveEasySynthToBank_()) {
+        wtSaveEasySynthProblemsToBank_(synthToSave, meta.targetDiff || "beginner");
+      }
       if (okCnt > 0 && typeof window.epAutoSavePaperSilently_ === "function") {
         window.epAutoSavePaperSilently_("wt", wtCollectCurrentPaperDraft_());
       }
 
       if (failed.length === 0) {
-        if (ttl) ttl.textContent = "✅ " + okCnt + "/" + total + "문항 100% 자동 변형 완료! (HWP CMS 로고 + 아인슈타인 고양이 시험지)";
+        if (ttl) ttl.textContent = "완료: " + okCnt + "/" + total + "문항 생성 완료" + (replacedSlotCnt > 0 ? (" (AI 브릿지 신규 보강 " + replacedSlotCnt + "문항 포함)") : "");
         if (retryBtn) retryBtn.style.display = "none";
         if (typeof tbShowToast_ === "function") {
-          tbShowToast_("🎉 전 " + okCnt + "문항 변형 완료! CMS 로고 + 아인슈타인 고양이 시험지를 확인하세요.");
+          tbShowToast_("총 " + okCnt + "문항" + (replacedSlotCnt > 0 ? (" (부족분 AI 쉬운 보강 " + replacedSlotCnt + "문항 포함)") : "") + " 시험지가 완성되었습니다.");
         }
       } else {
         const failNums = failed.map(function(i) { return (i + 1) + "번"; }).join(", ");
         if (progBar) progBar.classList.add("warn");
-        if (ttl) ttl.textContent = "⚠️ " + okCnt + "/" + total + "문항 완료 · " + failed.length + "문항 미완료 (" + failNums + ")";
+        if (ttl) ttl.textContent = "부분 완료: " + okCnt + "/" + total + "문항 완료 · " + failed.length + "문항 미완료 (" + failNums + ")";
         if (retryBtn) {
           retryBtn.style.display = "inline-flex";
-          retryBtn.textContent = "🔄 실패한 " + failed.length + "문항만 이어서 생성";
+          retryBtn.textContent = "실패한 " + failed.length + "문항만 이어서 생성";
         }
-        wtLog_("💡 미완료 문항(" + failNums + ")은 위 [🔄 실패한 " + failed.length + "문항만 이어서 생성] 버튼으로 바로 채울 수 있습니다.");
+        wtLog_("미완료 문항(" + failNums + ")은 상단 [실패한 " + failed.length + "문항만 이어서 생성] 버튼으로 바로 채울 수 있습니다.");
       }
     } finally {
       wtState.running = false;
@@ -9866,7 +10084,13 @@
       pdfLink.href = WT_WEEK2_PDF_URL_;
     }
     if (hwpxBtn) {
-      hwpxBtn.textContent = "📥 HWPX 다운로드";
+      hwpxBtn.textContent = "HWPX 다운로드";
+    }
+    const prtBtn = document.getElementById("wtPrintSheetBtn");
+    if (prtBtn) {
+      prtBtn.textContent = wtState.viewMode === "student"
+        ? "A4 인쇄 · 학생용"
+        : (wtState.viewMode === "teacher" ? "A4 인쇄 · 강사용" : "A4 인쇄 · 학생+강사");
     }
 
     const pagesHtml = [];
@@ -9876,8 +10100,20 @@
       ? { name: wtState.weakDrillTarget.studentName, ban: wtState.weakDrillTarget.studentBan || "", erp: wtState.weakDrillTarget.studentErp || "" }
       : null;
 
+    let previewQrExamName = "";
+    if (weakPreviewStu) {
+      previewQrExamName = wtSanitizeQrExamName_(sheetTitle + " (" + weakPreviewStu.name + ")");
+      if (typeof window.qrcode !== "function" && !wtState._qrPreviewLoading) {
+        wtState._qrPreviewLoading = true;
+        wtEnsureQrLibReady_().then(function(ok) {
+          wtState._qrPreviewLoading = false;
+          if (ok && wtState.sheet && wtState.weakDrillTarget) wtRenderSheet_();
+        });
+      }
+    }
+
     if (showStu) {
-      pagesHtml.push(wtBuildStudentPagesHtml_(sheet, weakPreviewStu, ""));
+      pagesHtml.push(wtBuildStudentPagesHtml_(sheet, weakPreviewStu, previewQrExamName));
     }
     if (showTea) {
       pagesHtml.push(wtBuildTeacherPageHtml_(sheet));
@@ -10372,12 +10608,14 @@
     stage.innerHTML = html;
 
     wtAutoCloseQrPrintModal_();
+    wtSetPrintPageZeroMargin_(true);
     document.body.classList.add("wt-qr-batch-printing");
     let cleaned = false;
     const cleanup = function() {
       if (cleaned) return;
       cleaned = true;
       document.body.classList.remove("wt-qr-batch-printing");
+      wtSetPrintPageZeroMargin_(false);
       stage.innerHTML = "";
     };
     window.addEventListener("afterprint", cleanup, { once: true });
@@ -10491,24 +10729,92 @@
     wtRenderSheet_();
   }
 
+  function wtSetPrintPageZeroMargin_(enable) {
+    const styleId = "wtDynamicZeroMarginPage";
+    let el = document.getElementById(styleId);
+    if (enable) {
+      if (!el) {
+        el = document.createElement("style");
+        el.id = styleId;
+        el.textContent = "@media print { @page { size: A4 portrait; margin: 0 !important; } }";
+        document.head.appendChild(el);
+      }
+    } else if (el && el.parentNode) {
+      el.parentNode.removeChild(el);
+    }
+  }
+
   function wtAutoPrintSheet_() {
     if (!wtState.sheet || !wtState.sheet.problems || !wtState.sheet.problems.length) {
       alert("인쇄할 시험지가 없습니다.");
       return;
     }
     wtPersistAnswerKeyForAutoGrade_("", true);
+    wtSetPrintPageZeroMargin_(true);
     document.body.classList.add("wt-cat-printing");
     let cleaned = false;
     const cleanup = function() {
       if (cleaned) return;
       cleaned = true;
       document.body.classList.remove("wt-cat-printing");
+      wtSetPrintPageZeroMargin_(false);
     };
     window.addEventListener("afterprint", cleanup, { once: true });
+    if (window.matchMedia) {
+      try {
+        const mql = window.matchMedia("print");
+        let sawPrint = Boolean(mql.matches);
+        const onChange = function(ev) {
+          if (ev.matches) { sawPrint = true; return; }
+          if (sawPrint) {
+            cleanup();
+            if (mql.removeEventListener) mql.removeEventListener("change", onChange);
+          }
+        };
+        if (mql.addEventListener) mql.addEventListener("change", onChange);
+      } catch (_) {}
+    }
     setTimeout(function() {
       window.print();
-      setTimeout(cleanup, 1200);
-    }, 80);
+    }, 120);
+  }
+
+  // 브라우저 Cmd+P / Ctrl+P 직접 인쇄 시에도 버튼 인쇄와 100% 동일한 화면=인쇄 1:1 격리 자동 적용
+  if (!window.__wtPrintParityHooked_) {
+    window.__wtPrintParityHooked_ = true;
+    window.addEventListener("beforeprint", function() {
+      const b = document.body;
+      if (!b) return;
+      if (b.classList.contains("wt-cat-printing") || b.classList.contains("wt-qr-batch-printing") ||
+          b.classList.contains("tb-printing") || b.classList.contains("tb-qr-batch-printing")) {
+        return;
+      }
+      const panelWt = document.getElementById("panelWtAuto");
+      const panelTb = document.getElementById("panelTestbank");
+      const wtVisible = Boolean(panelWt && panelWt.style.display !== "none" && panelWt.offsetParent !== null);
+      const tbVisible = Boolean(panelTb && panelTb.style.display !== "none" && panelTb.offsetParent !== null);
+      if (wtVisible && document.querySelector("#wtSheetPagesHost .wt-a4-page")) {
+        wtSetPrintPageZeroMargin_(true);
+        b.classList.add("wt-cat-printing");
+        b.setAttribute("data-wt-auto-bp", "wt");
+      } else if (tbVisible && document.getElementById("tbPaperSheet")) {
+        b.classList.add("tb-printing");
+        b.setAttribute("data-wt-auto-bp", "tb");
+      }
+    });
+    window.addEventListener("afterprint", function() {
+      const b = document.body;
+      if (!b) return;
+      const tag = b.getAttribute("data-wt-auto-bp");
+      if (tag === "wt") {
+        b.classList.remove("wt-cat-printing");
+        wtSetPrintPageZeroMargin_(false);
+        b.removeAttribute("data-wt-auto-bp");
+      } else if (tag === "tb") {
+        b.classList.remove("tb-printing");
+        b.removeAttribute("data-wt-auto-bp");
+      }
+    });
   }
 
   // ===== 브라우저 내 네이티브 한컴 HWPX (KS X 6101) 생성기 (Pure JS STORE ZIP) =====
@@ -11595,17 +11901,42 @@
     return "";
   }
 
+  const WT_WEAK_STOP_TOKENS_ = { "연결": 1, "관계": 1, "변화": 1, "크기": 1, "방향": 1, "실험": 1, "탐구": 1, "원리": 1, "법칙": 1, "개념": 1, "기본": 1, "기초": 1, "문제": 1, "유형": 1, "보강": 1, "분석": 1, "이해": 1, "적용": 1 };
+  const WT_UNIT_COMPAT_ = {
+    K: { K: 1 },
+    T: { T: 1 },
+    E: { E: 1, C: 1 },
+    C: { C: 1, E: 1 },
+    M: { M: 1 },
+    W: { W: 1, S: 1, O: 1 },
+    S: { S: 1, W: 1, O: 1 },
+    O: { O: 1, W: 1, S: 1 },
+    P: { P: 1 }
+  };
+
   function wtTokenizeWeakQuery_(typeName, majorName) {
     const raw = String(typeName || "").trim();
-    const parts = raw.split(/[\s·\-_/(),:;+]+/).map(function(x) { return x.trim(); }).filter(function(x) { return x.length >= 2; });
+    const rawParts = raw.split(/[\s·\-_/(),:;+]+/).map(function(x) {
+      let s = x.trim();
+      if (s.length >= 3) s = s.replace(/(?:에서|으로|까지|부터|의|과|와|및|을|를|은|는|이|가|에|로)$/, "");
+      return s;
+    }).filter(function(x) { return x.length >= 2; });
+    const parts = rawParts.filter(function(x) { return !WT_WEAK_STOP_TOKENS_[wtNormWeakStr_(x)]; });
+    const effectiveParts = parts.length ? parts : rawParts;
     const normFull = wtNormWeakStr_(raw);
     const syns = [];
     const seenSyn = {};
     let inferredUnit = wtInferUnitCodeFromMajor_(majorName, raw);
     WT_WEAK_SYNONYMS_.forEach(function(row) {
+      if (inferredUnit && row.unit && WT_UNIT_COMPAT_[inferredUnit] && !WT_UNIT_COMPAT_[inferredUnit][row.unit]) return;
       const hit = row.keys.some(function(k) {
         const nk = wtNormWeakStr_(k);
-        return nk && (normFull.indexOf(nk) >= 0 || parts.some(function(p) { return wtNormWeakStr_(p).indexOf(nk) >= 0 || nk.indexOf(wtNormWeakStr_(p)) >= 0; }));
+        if (!nk) return false;
+        if (normFull.indexOf(nk) >= 0) return true;
+        return effectiveParts.some(function(p) {
+          const np = wtNormWeakStr_(p);
+          return np.length >= 2 && (np.indexOf(nk) >= 0 || (np.length >= 3 && nk.indexOf(np) >= 0));
+        });
       });
       if (hit) {
         if (!inferredUnit && row.unit) inferredUnit = row.unit;
@@ -11621,7 +11952,7 @@
     return {
       raw: raw,
       normFull: normFull,
-      tokens: parts.map(wtNormWeakStr_).filter(Boolean),
+      tokens: effectiveParts.map(wtNormWeakStr_).filter(Boolean),
       syns: syns,
       unit: inferredUnit
     };
@@ -11630,6 +11961,12 @@
   function wtScoreItemForWeakType_(item, targetTypeObj, prefDiff, preParsedQ) {
     if (!item) return 0;
     const q = preParsedQ || wtTokenizeWeakQuery_(targetTypeObj && targetTypeObj.typeName, targetTypeObj && targetTypeObj.major);
+    // 대단원(영역) 도메인 격리: 예) 직류회로(C) 취약유형에 역학(K) 문항, 전기(E)에 파동(W) 문항 혼입 원천 차단!
+    const itemUnit = String(item.unitCode || "").toUpperCase();
+    if (q.unit && itemUnit && WT_UNIT_COMPAT_[q.unit] && !WT_UNIT_COMPAT_[q.unit][itemUnit]) {
+      return 0;
+    }
+
     const pTypeRaw = String(item.problemType || "");
     const pTypeInfo = (typeof wtGetItemTypeInfo_ === "function") ? wtGetItemTypeInfo_(item).name : pTypeRaw;
     const pTypeNorm = wtNormWeakStr_(pTypeRaw + " " + pTypeInfo);
@@ -11665,118 +12002,204 @@
     });
     if (synHits > 5) relScore = Math.min(relScore, 145 + tokHits * 20);
 
-    const unitMatch = Boolean(q.unit && String(item.unitCode || "").toUpperCase() === q.unit);
+    const kwRel = relScore;
+    // 관련 키워드/유형 히트가 약하면(단순 본문 단어 1회 우연 일치 등) 단원 일치 보너스 전에 즉시 제외!
+    if (tokHits === 0 && kwRel < 28) return 0;
+
+    const exactUnitMatch = Boolean(q.unit && itemUnit === q.unit);
     const majorTextMatch = Boolean(targetTypeObj && targetTypeObj.major && majorNorm && majorNorm.indexOf(wtNormWeakStr_(targetTypeObj.major)) >= 0);
-    if (unitMatch || majorTextMatch) relScore += 30;
+    if (exactUnitMatch) relScore += 40;
+    else if (majorTextMatch) relScore += 25;
 
-    // 관련 키워드/유형 히트가 전혀 없으면 단원 일치만으로 1차 버킷에 섞이지 않도록 분리
-    if (relScore < 32 && tokHits === 0 && synHits === 0) return 0;
+    // 난이도 및 교육과정(엄격한 쉬운 보강 게이트 · 킬러/대학/영재/개념카드 원천 차단) 보정
+    const pd = prefDiff || "beginner";
+    const metaLow = (String(item.title || "") + " " + String(item.problemType || "") + " " + String(item.searchText || "").slice(0, 280)).toLowerCase();
+    const queryWantsHard = /(?:이차원|2차원|연립|복합회로|휘트스톤|가우스|rlc|강체|각운동량|상대성)/.test(q.normFull || "");
+    if (!wtIsItemAllowedForWeakDiff_(item, pd, queryWantsHard)) return 0;
 
-    // 난이도 및 교육과정(고등 물리학 · 쉬운 보강 최우선 · 킬러/대학/개념카드 강차단) 보정
     let calScore = 0;
     const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(item) : (item.sourceGroup || "");
     const diffNum = Number(item.difficulty || 2);
     const ebsRate = (typeof item.correctRate === "number" && isFinite(item.correctRate)) ? item.correctRate : null;
     const isHs = (typeof wtMatchesCurriculumScope_ === "function") ? wtMatchesCurriculumScope_(item, "HS_ALL") : true;
-    const pd = prefDiff || "beginner";
-    const metaLow = (String(item.title || "") + " " + String(item.problemType || "") + " " + String(item.searchText || "").slice(0, 260)).toLowerCase();
-    const hasHardKw = /(?:이차원|2차원|연립|복합회로망|휘트스톤|가우스|rlc|키르히호프\s*2|강체.*회전|각운동량|상대성|불확정성|슈뢰딩거)/.test(metaLow);
-    const queryWantsHard = /(?:이차원|2차원|연립|복합회로|휘트스톤|가우스|rlc|강체|각운동량|상대성)/.test(q.normFull || "");
+    const isAiEasyBank = (grp === "CUSTOM" && String(item.sourceBook || "").indexOf("AI 쉬운 보강") >= 0);
     const examNumMatch = String(item.title || "").match(/(\d{1,2})\s*번/);
     const examNum = examNumMatch ? Number(examNumMatch[1]) : 0;
 
     if (pd === "beginner") {
-      // 초급·입문 보강: 개념카드·서울과고·대학물리·난이도3·정답률 50% 미만 준킬러/킬러는 1차 선별에서 원천 배제
-      if (grp === "CONCEPT" || grp === "SSHS" || grp === "OPENSTAX") return 0;
-      if (diffNum >= 3) return 0;
-      if (ebsRate !== null && ebsRate < 50) return 0;
-
       if (grp === "DRILL") {
+        calScore += 100;
+      } else if (isAiEasyBank) {
         calScore += 96;
       } else if (grp === "HAKPYEONG" || grp === "KICE") {
-        if (ebsRate !== null && ebsRate >= 80) calScore += 76;
-        else if (ebsRate !== null && ebsRate >= 70) calScore += 58;
-        else if (ebsRate !== null && ebsRate >= 60) calScore += 32;
-        else if (ebsRate !== null && ebsRate < 60) calScore -= 95;
+        if (ebsRate !== null && ebsRate >= 85) calScore += 84;
+        else if (ebsRate !== null && ebsRate >= 78) calScore += 66;
+        else if (ebsRate !== null && ebsRate >= 72) calScore += 46;
+        else calScore += 20;
+      } else {
+        calScore += 42;
+      }
+      if (diffNum <= 1) calScore += 40;
+      if (isHs) calScore += 36;
+      if (/고2|물리학\s*[Ⅰ1I](?!\s*[Ⅱ2I])|물Ⅰ/.test(String(item.eraYear || "") + " " + String(item.course || ""))) calScore += 18;
+      if (examNum >= 1 && examNum <= 10) calScore += 18;
+    } else if (pd === "step_basic") {
+      if (grp === "DRILL") calScore += 70;
+      else if (isAiEasyBank) calScore += 68;
+      else if (grp === "HAKPYEONG" || grp === "KICE") {
+        if (ebsRate !== null && ebsRate >= 78) calScore += 60;
+        else if (ebsRate !== null && ebsRate >= 70) calScore += 46;
+        else if (ebsRate !== null && ebsRate >= 65) calScore += 30;
         else calScore += 18;
       } else {
-        calScore += 10;
+        calScore += 28;
       }
-      if (diffNum === 1) calScore += 38;
-      else if (diffNum === 2 && grp !== "DRILL" && (ebsRate === null || ebsRate < 70)) calScore -= 48;
-      if (isHs) calScore += 36;
-      if (/고2|물리학\s*[Ⅰ1I](?!\s*[Ⅱ2I])|물Ⅰ/.test(String(item.eraYear || "") + " " + String(item.course || ""))) calScore += 16;
-      if (examNum >= 1 && examNum <= 10) calScore += 16;
-      else if (examNum >= 17) calScore -= 55;
-      if (hasHardKw && !queryWantsHard) calScore -= 70;
-    } else if (pd === "step_basic") {
-      if (grp === "CONCEPT" || grp === "SSHS" || grp === "OPENSTAX") return 0;
-      if (diffNum >= 3) return 0;
-      if (ebsRate !== null && ebsRate < 45) return 0;
-
-      if (grp === "DRILL") calScore += 62;
-      else if (grp === "HAKPYEONG" || grp === "KICE") {
-        if (ebsRate !== null && ebsRate >= 70) calScore += 52;
-        else if (ebsRate !== null && ebsRate >= 58) calScore += 36;
-        else if (ebsRate !== null && ebsRate < 50) calScore -= 110;
-        else calScore += 20;
-      }
-      if (diffNum === 1) calScore += 28;
-      else if (diffNum === 2) calScore += 12;
+      if (diffNum === 1) calScore += 32;
+      else if (diffNum === 2) calScore += 10;
       if (isHs) calScore += 35;
-      if (examNum >= 1 && examNum <= 12) calScore += 10;
-      else if (examNum >= 18) calScore -= 40;
-      if (hasHardKw && !queryWantsHard) calScore -= 55;
+      if (examNum >= 1 && examNum <= 12) calScore += 12;
     } else if (pd === "high_std") {
       if (grp === "KICE" || grp === "HAKPYEONG") calScore += 42;
       else if (grp === "DRILL") calScore += 16;
-      else if (grp === "CONCEPT") calScore -= 95;
-      if (diffNum === 2) calScore += 20;
+      if (diffNum === 2) calScore += 22;
       if (grp === "SSHS") calScore -= 25;
-      if (grp === "OPENSTAX") calScore -= 85;
       if (isHs) calScore += 28;
     } else {
       if (grp === "KICE") calScore += 28;
       else if (grp === "SSHS") calScore += 22;
       else if (grp === "HAKPYEONG") calScore += 20;
-      else if (grp === "CONCEPT") calScore -= 95;
       if (diffNum >= 2) calScore += 16;
     }
 
     if (item.diagramImg || item.diagramSvg) calScore += 7;
-    if ((pd === "beginner" || pd === "step_basic") && !item.isImageCard && grp === "DRILL") calScore += 8;
+    if ((pd === "beginner" || pd === "step_basic") && !item.isImageCard && (grp === "DRILL" || isAiEasyBank)) calScore += 10;
 
     const totalScore = relScore + calScore;
-    if ((pd === "beginner" || pd === "step_basic") && totalScore <= 15) return 0;
+    if ((pd === "beginner" || pd === "step_basic") && totalScore <= 20) return 0;
     return Math.max(1, totalScore);
   }
 
-  function wtEasyRankForWeakFallback_(item) {
+  function wtIsItemAllowedForWeakDiff_(item, prefDiff, queryWantsHard) {
+    if (!item || item._isAiSynthSlot) return false;
+    const pd = prefDiff || "beginner";
+    const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(item) : (item.sourceGroup || "");
+    const diffNum = Number(item.difficulty || 2);
+    const ebsRate = (typeof item.correctRate === "number" && isFinite(item.correctRate)) ? item.correctRate : null;
+    const courseBlob = String(item.course || "") + " " + String(item.eraYear || "") + " " + String(item.title || "");
+    const isPhys2 = /물리학\s*[Ⅱ2]|물Ⅱ|물2/i.test(courseBlob);
+    const examNumMatch = String(item.title || "").match(/(\d{1,2})\s*번/);
+    const examNum = examNumMatch ? Number(examNumMatch[1]) : 0;
+    const metaLow = (String(item.title || "") + " " + String(item.problemType || "") + " " + String(item.searchText || "").slice(0, 280)).toLowerCase();
+    const hasHardKw = /(?:이차원|2차원|연립|복합회로망|다중고리|트랜지스터|전위차계|최대전력전달|휘트스톤|가우스|rlc|키르히호프\s*2|강체.*회전|각운동량|상대성|불확정성|슈뢰딩거|비오사바르|앙페르|맥스웰|편광|최고난도|킬러|서울과고|영재학교|올림피아드|미적분|라그랑|해밀턴)/.test(metaLow);
+    const isHardBook = /하이탑|최고수준|심화|실전|킬러|올림피아드|영재/i.test(String(item.sourceBook || ""));
+    const subCnt = Array.isArray(item.subQuestions) ? item.subQuestions.length : 0;
+
+    if (pd === "beginner") {
+      // Lv.0 초급·입문: 개념카드·서울과고·일반물리·창의물리(3소문항 영재형)·난이도2+·저정답률·후반 킬러번호 원천 차단
+      if (grp === "CONCEPT" || grp === "SSHS" || grp === "OPENSTAX" || grp === "BUILTIN") return false;
+      if (diffNum >= 2) return false;
+      if (hasHardKw && !queryWantsHard) return false;
+      if (grp === "DRILL") return diffNum <= 1;
+      if (grp === "KICE" || grp === "HAKPYEONG") {
+        const minEbs = isPhys2 ? 80 : 72;
+        if (ebsRate === null || ebsRate < minEbs) return false;
+        if (examNum >= 15) return false;
+        return true;
+      }
+      if (grp === "CUSTOM") {
+        if (isHardBook || subCnt > 2) return false;
+        return diffNum <= 1;
+      }
+      return false;
+    }
+
+    if (pd === "step_basic") {
+      // Lv.1 STEP 기본: 개념카드·서울과고·일반물리·창의물리(영재형)·난이도3·정답률65%(물Ⅱ 75%) 미만·16번+ 원천 차단
+      if (grp === "CONCEPT" || grp === "SSHS" || grp === "OPENSTAX" || grp === "BUILTIN") return false;
+      if (diffNum >= 3) return false;
+      if (hasHardKw && !queryWantsHard) return false;
+      if (grp === "DRILL") return diffNum <= 2;
+      if (grp === "KICE" || grp === "HAKPYEONG") {
+        const minEbs = isPhys2 ? 75 : 65;
+        if (ebsRate === null || ebsRate < minEbs) return false;
+        if (examNum >= 16) return false;
+        return true;
+      }
+      if (grp === "CUSTOM") {
+        if ((isHardBook && diffNum >= 2) || subCnt > 3) return false;
+        return diffNum <= 2;
+      }
+      return false;
+    }
+
+    if (pd === "high_std") {
+      if (grp === "CONCEPT" || grp === "OPENSTAX") return false;
+      return true;
+    }
+
+    // high_adv
+    if (grp === "CONCEPT") return false;
+    return true;
+  }
+
+  function wtEasyRankForWeakFallback_(item, prefDiff) {
+    const pd = prefDiff || "beginner";
+    if (!wtIsItemAllowedForWeakDiff_(item, pd, false)) return -100;
     const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(item) : (item.sourceGroup || "");
     const diffNum = Number(item.difficulty || 2);
     const ebsRate = (typeof item.correctRate === "number" && isFinite(item.correctRate)) ? item.correctRate : null;
     const isHs = (typeof wtMatchesCurriculumScope_ === "function") ? wtMatchesCurriculumScope_(item, "HS_ALL") : true;
-    if (grp === "CONCEPT" || grp === "SSHS" || grp === "OPENSTAX") return -100;
-    if (diffNum >= 3) return -60;
-    if (ebsRate !== null && ebsRate < 50) return -80;
+    const isAiEasyBank = (grp === "CUSTOM" && String(item.sourceBook || "").indexOf("AI 쉬운 보강") >= 0);
     let r = 0;
-    if (grp === "DRILL") r += 120;
-    else if (grp === "HAKPYEONG" || grp === "KICE") r += (ebsRate !== null ? Math.round(ebsRate) : 55);
-    else r += 40;
-    if (diffNum === 1) r += 35;
+    if (grp === "DRILL") r += 125;
+    else if (isAiEasyBank) r += 120;
+    else if (grp === "HAKPYEONG" || grp === "KICE") r += (ebsRate !== null ? Math.round(ebsRate) : 65);
+    else r += 50;
+    if (diffNum <= 1) r += 35;
     else if (diffNum === 2) r -= 10;
     if (isHs) r += 25;
     return r;
   }
 
+  function wtBuildAiSynthSlotItem_(wt, prefDiff, seqNo) {
+    const typeName = String((wt && (wt.typeName || wt.major)) || "취약 유형 보강").trim();
+    const majorName = String((wt && wt.major) || "").trim() || "물리학";
+    const uCode = wtInferUnitCodeFromMajor_(majorName, typeName) || "K";
+    const diffLbl = prefDiff === "beginner" ? "Lv.0 초급·입문"
+      : (prefDiff === "step_basic" ? "Lv.1 STEP 기본"
+      : (prefDiff === "high_std" ? "Lv.2 고등 표준" : "Lv.3 심화·실전"));
+    const stamp = Date.now().toString(36).slice(-4).toUpperCase();
+    return {
+      id: "AI_SYNTH_" + uCode + "_" + stamp + "_" + String(seqNo).padStart(2, "0"),
+      _isAiSynthSlot: true,
+      _synthTargetDiff: prefDiff || "beginner",
+      _synthSeq: seqNo,
+      _weakTargetType: typeName,
+      _weakTargetPct: (wt && typeof wt.pct === "number" && isFinite(wt.pct)) ? wt.pct : null,
+      sourceGroup: "AI_SYNTH",
+      sourceBook: "AI 브릿지 신규 보강",
+      course: "고등 물리학",
+      unitCode: uCode,
+      majorCat: majorName,
+      problemType: typeName,
+      difficulty: (prefDiff === "beginner" || prefDiff === "step_basic") ? 1 : (prefDiff === "high_std" ? 2 : 3),
+      eraYear: diffLbl + " · AI 브릿지 신규 생성 예정",
+      title: "[AI 브릿지 신규 생성 예정] " + typeName + " (" + diffLbl + " 보강 #" + seqNo + ")",
+      context: "",
+      subQuestions: []
+    };
+  }
+
   function wtPickItemsForWeaknessDrill_(handoff, offset) {
     const allItems = (typeof tbBankData !== "undefined" && tbBankData && Array.isArray(tbBankData.items)) ? tbBankData.items : [];
-    if (!allItems.length || !handoff) return { picked: [], pool: [], bucketSummary: [] };
+    const targetCount = Math.max(1, Math.min(20, Number((handoff && handoff.targetCount)) || 6));
+    if (!allItems.length || !handoff) {
+      return { picked: [], pool: [], bucketSummary: [], bankPickedCount: 0, shortfallCount: 0, targetCount: targetCount, strictEasyApplied: false };
+    }
 
     const weakTypes = Array.isArray(handoff.weakTypes) && handoff.weakTypes.length
       ? handoff.weakTypes
       : (Array.isArray(handoff.weakMajors) ? handoff.weakMajors.map(function(m) { return { typeName: m, major: m, pct: 0 }; }) : []);
-    const targetCount = Math.max(1, Math.min(20, Number(handoff.targetCount) || 6));
     const prefDiff = handoff.targetDiff || "beginner";
     const isEasyPref = (prefDiff === "beginner" || prefDiff === "step_basic");
     const rotOff = Math.max(0, Number(offset) || 0);
@@ -11793,16 +12216,7 @@
         const sc = wtScoreItemForWeakType_(it, wt, prefDiff, preQ);
         if (sc > 0) scored.push({ item: it, score: sc });
       }
-      // 희귀 세부유형에서 엄격 초급 컷에 0건 걸리면 개념카드/과고/대학물리만 제외한 완화 탐색 1회 수행
-      if (scored.length === 0 && isEasyPref) {
-        for (let i = 0; i < allItems.length; i++) {
-          const it = allItems[i];
-          const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.sourceGroup || "");
-          if (grp === "CONCEPT" || grp === "SSHS" || grp === "OPENSTAX") continue;
-          const sc = wtScoreItemForWeakType_(it, wt, "high_std", preQ);
-          if (sc > 0) scored.push({ item: it, score: sc });
-        }
-      }
+      // 엄격한 난이도 보호: 쉬운 난이도에서 0건이어도 절대 어려운 문항(high_std/킬러)으로 완화하지 않음!
       scored.sort(function(a, b) {
         if (b.score !== a.score) return b.score - a.score;
         const eA = isFinite(Number(a.item.correctRate)) ? Number(a.item.correctRate) : 85;
@@ -11832,19 +12246,28 @@
       });
     });
 
-    // 라운드로빈으로 선택된 약점 유형들을 균등하게 선별
+    // 1단계: 각 취약 유형에 공정한 목표 할당량(quota) 계산 후 엄격 난이도 통과 문항만 선별
+    const K = buckets.length;
+    const quotas = buckets.map(function(_, idx) {
+      if (!K) return 0;
+      return Math.floor(targetCount / K) + (idx < (targetCount % K) ? 1 : 0);
+    });
     const picked = [];
     const pickedIds = {};
+    const pickedPerBucket = buckets.map(function() { return 0; });
     const cursors = buckets.map(function() { return 0; });
-    while (picked.length < targetCount && buckets.length > 0) {
+
+    while (picked.length < targetCount && K > 0) {
       let progressed = false;
-      for (let b = 0; b < buckets.length && picked.length < targetCount; b++) {
+      for (let b = 0; b < K && picked.length < targetCount; b++) {
+        if (pickedPerBucket[b] >= quotas[b]) continue;
         const arr = buckets[b].items;
         while (cursors[b] < arr.length) {
           const cand = arr[cursors[b]++];
           if (!pickedIds[cand.id]) {
             pickedIds[cand.id] = true;
             picked.push(cand);
+            pickedPerBucket[b]++;
             progressed = true;
             break;
           }
@@ -11853,66 +12276,118 @@
       if (!progressed) break;
     }
 
-    // 만약 희귀 세부유형이어서 목표 문항 수에 못 미치면 해당 대단원(weakMajors)에서 가장 쉬운 문항 순으로 보충
-    if (picked.length < targetCount) {
-      const wantUnits = {};
-      weakTypes.forEach(function(wt) {
-        const u = wtInferUnitCodeFromMajor_(wt.major, wt.typeName);
-        if (u) wantUnits[u] = true;
-      });
-      (handoff.weakMajors || []).forEach(function(m) {
-        const u = wtInferUnitCodeFromMajor_(m, "");
-        if (u) wantUnits[u] = true;
-      });
-      const unitFilter = function(it) {
-        if (pickedIds[it.id]) return false;
-        const u = String(it.unitCode || "").toUpperCase();
-        return Object.keys(wantUnits).length ? Boolean(wantUnits[u]) : true;
-      };
-      let fallback = allItems.filter(function(it) {
-        if (!unitFilter(it)) return false;
-        if (!isEasyPref) return true;
-        return wtEasyRankForWeakFallback_(it) > 0;
-      });
-      if (fallback.length < (targetCount - picked.length)) {
-        fallback = allItems.filter(function(it) {
-          if (!unitFilter(it)) return false;
-          const grp = (typeof tbGetSourceGroup_ === "function") ? tbGetSourceGroup_(it) : (it.sourceGroup || "");
-          return grp !== "CONCEPT" && grp !== "SSHS" && grp !== "OPENSTAX";
-        });
+    // 2단계: 표준·심화 모드(!isEasyPref)에서는 같은 단원의 허용 문항으로 추가 보충 (쉬운 모드에서는 절대 난이도 완화·타유형 억지 채우기 금지!)
+    if (!isEasyPref && picked.length < targetCount) {
+      // 먼저 남은 다른 취약 유형 버킷에서 보충
+      while (picked.length < targetCount && K > 0) {
+        let progressed = false;
+        for (let b = 0; b < K && picked.length < targetCount; b++) {
+          const arr = buckets[b].items;
+          while (cursors[b] < arr.length) {
+            const cand = arr[cursors[b]++];
+            if (!pickedIds[cand.id]) {
+              pickedIds[cand.id] = true;
+              picked.push(cand);
+              pickedPerBucket[b]++;
+              progressed = true;
+              break;
+            }
+          }
+        }
+        if (!progressed) break;
       }
-      fallback.sort(function(a, b) {
-        const rDiff = wtEasyRankForWeakFallback_(b) - wtEasyRankForWeakFallback_(a);
-        if (rDiff !== 0) return rDiff;
-        const dDiff = Number(a.difficulty || 2) - Number(b.difficulty || 2);
-        if (dDiff !== 0) return dDiff;
-        const eA = isFinite(Number(a.correctRate)) ? Number(a.correctRate) : 85;
-        const eB = isFinite(Number(b.correctRate)) ? Number(b.correctRate) : 85;
-        if (eB !== eA) return eB - eA;
-        return (Number(b.examYear || 0) - Number(a.examYear || 0)) || String(a.id || "").localeCompare(String(b.id || ""));
-      });
-      const fbWin = Math.min(fallback.length, Math.max(24, targetCount * 3));
-      for (let i = 0; i < fallback.length && picked.length < targetCount; i++) {
-        const idx = (i < fbWin && fbWin > 0) ? ((i + rotOff) % fbWin) : i;
-        const cand = Object.assign({}, fallback[idx], {
-          _weakTargetType: (weakTypes[0] && weakTypes[0].typeName) || "유사 단원 보강"
+      // 그래도 부족하면 같은 대단원의 허용 문항 보충
+      if (picked.length < targetCount) {
+        const wantUnits = {};
+        weakTypes.forEach(function(wt) {
+          const u = wtInferUnitCodeFromMajor_(wt.major, wt.typeName);
+          if (u) wantUnits[u] = true;
         });
-        if (!pickedIds[cand.id]) {
-          pickedIds[cand.id] = true;
-          picked.push(cand);
-          if (!poolSeen[cand.id]) {
-            poolSeen[cand.id] = true;
-            poolAll.push(cand);
+        (handoff.weakMajors || []).forEach(function(m) {
+          const u = wtInferUnitCodeFromMajor_(m, "");
+          if (u) wantUnits[u] = true;
+        });
+        const fallback = allItems.filter(function(it) {
+          if (pickedIds[it.id]) return false;
+          const u = String(it.unitCode || "").toUpperCase();
+          if (Object.keys(wantUnits).length && !wantUnits[u]) return false;
+          return wtIsItemAllowedForWeakDiff_(it, prefDiff, false);
+        });
+        fallback.sort(function(a, b) {
+          return (Number(b.examYear || 0) - Number(a.examYear || 0)) || String(a.id || "").localeCompare(String(b.id || ""));
+        });
+        const fbWin = Math.min(fallback.length, Math.max(24, targetCount * 3));
+        for (let i = 0; i < fallback.length && picked.length < targetCount; i++) {
+          const idx = (i < fbWin && fbWin > 0) ? ((i + rotOff) % fbWin) : i;
+          const cand = Object.assign({}, fallback[idx], {
+            _weakTargetType: (weakTypes[0] && weakTypes[0].typeName) || "유사 단원 보강"
+          });
+          if (!pickedIds[cand.id]) {
+            pickedIds[cand.id] = true;
+            picked.push(cand);
+            if (!poolSeen[cand.id]) {
+              poolSeen[cand.id] = true;
+              poolAll.push(cand);
+            }
           }
         }
       }
     }
 
+    const bankPickedCount = picked.length;
+    let synthSeq = 0;
+
+    // 3단계: 쉬운 난이도(또는 부족한 취약 유형)에서 목표 문항 수에 못 미친 슬롯은 어려운 문항을 끼워 넣는 대신
+    // 정확한 취약 유형 + 목표 난이도의 [AI 브릿지 신규 생성 슬롯]으로 채워 targetCount를 100% 보장!
+    if (picked.length < targetCount) {
+      if (K > 0) {
+        // 먼저 각 취약 유형별 부족분만큼 정확히 배정
+        for (let b = 0; b < K && picked.length < targetCount; b++) {
+          let need = Math.max(0, quotas[b] - pickedPerBucket[b]);
+          while (need > 0 && picked.length < targetCount) {
+            synthSeq++;
+            picked.push(wtBuildAiSynthSlotItem_(buckets[b].target, prefDiff, synthSeq));
+            pickedPerBucket[b]++;
+            need--;
+          }
+        }
+        // 혹시 남은 칸이 있으면 취약 유형을 순환 배정
+        let rr = 0;
+        while (picked.length < targetCount) {
+          synthSeq++;
+          const wt = buckets[rr % K].target;
+          picked.push(wtBuildAiSynthSlotItem_(wt, prefDiff, synthSeq));
+          rr++;
+        }
+      } else {
+        const defWt = { typeName: "취약 유형 집중 보강", major: (handoff.weakMajors && handoff.weakMajors[0]) || "역학", pct: 0 };
+        while (picked.length < targetCount) {
+          synthSeq++;
+          picked.push(wtBuildAiSynthSlotItem_(defWt, prefDiff, synthSeq));
+        }
+      }
+    }
+
+    const shortfallCount = picked.length - bankPickedCount;
+
     return {
       picked: picked,
       pool: poolAll,
-      bucketSummary: buckets.map(function(b) {
-        return { typeName: b.target.typeName || b.target.major || "", matchedCount: b.matchedCount };
+      bankPickedCount: bankPickedCount,
+      shortfallCount: shortfallCount,
+      targetCount: targetCount,
+      strictEasyApplied: isEasyPref,
+      bucketSummary: buckets.map(function(b, idx) {
+        const assignedTotal = pickedPerBucket[idx] || 0;
+        const synthInBucket = picked.filter(function(p) {
+          return p && p._isAiSynthSlot && p._weakTargetType === (b.target.typeName || b.target.major || "");
+        }).length;
+        return {
+          typeName: b.target.typeName || b.target.major || "",
+          matchedCount: b.matchedCount,
+          assignedBank: Math.max(0, assignedTotal - synthInBucket),
+          assignedSynth: synthInBucket
+        };
       })
     };
   }
@@ -12126,6 +12601,153 @@
     };
   }
 
+  function wtShouldSaveEasySynthToBank_() {
+    const chk = document.getElementById("wtWeakSaveSynthToBankChk");
+    if (chk) return Boolean(chk.checked);
+    return wtState.saveSynthToBank !== false;
+  }
+
+  function wtSaveEasySynthProblemsToBank_(synthEntries, targetDiff) {
+    if (!Array.isArray(synthEntries) || !synthEntries.length) return;
+    if (typeof google === "undefined" || !google.script || !google.script.run || typeof teacherPwSession === "undefined" || !teacherPwSession) return;
+    const sourceBook = "AI 쉬운 보강은행";
+    const diffVal = (targetDiff === "beginner" || targetDiff === "step_basic") ? 1 : 2;
+    const cleanPayload = synthEntries.map(function(entry, idx) {
+      const b = (entry && entry._bankItem)
+        ? Object.assign({}, entry._bankItem)
+        : wtConvertExtractedProbToBankItem_(entry, sourceBook, idx, null);
+      b.sourceBook = sourceBook;
+      b.sourceGroup = "CUSTOM";
+      b.isCustom = true;
+      b.difficulty = diffVal;
+      b.eraYear = "AI 쉬운 보강";
+      delete b.wtOrigProblem;
+      delete b._weakTargetType;
+      delete b._weakTargetPct;
+      delete b._isAiSynthSlot;
+      return b;
+    });
+    const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
+    wtLog_("새로 생성한 쉬운 보강 " + cleanPayload.length + "문항을 문제은행([" + sourceBook + "])에도 자동 저장 중...");
+    try {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.success && Array.isArray(res.items) && typeof tbApplyCustomBankItems_ === "function") {
+            tbApplyCustomBankItems_(res.items, sourceBook);
+            wtLog_("문제은행([" + sourceBook + "])에 " + cleanPayload.length + "문항 누적 저장 완료 (다음 보강 시 즉시 재사용 가능)");
+          }
+        })
+        .withFailureHandler(function() {})
+        .saveScienceCustomBankItems(teacherPwSession, cleanPayload, tr, false);
+    } catch (_) {}
+  }
+
+  async function wtAutoFillWeakShortfallViaBridge_(opts) {
+    if (wtState.running) {
+      alert("현재 AI 브릿지 생성 작업이 진행 중입니다. 완료 후 다시 시도해 주세요.");
+      return;
+    }
+    const items = Array.isArray(wtState.picked) ? wtState.picked.filter(Boolean) : [];
+    const synthIndices = [];
+    items.forEach(function(it, idx) {
+      if (it && it._isAiSynthSlot) synthIndices.push(idx);
+    });
+    if (!synthIndices.length) {
+      if (typeof tbShowToast_ === "function") {
+        tbShowToast_("생성 대기 중인 부족 문항 슬롯이 없습니다. 추가 문항이 필요하면 [브릿지로 쉬운 문항 +2개 추가]를 눌러 주세요.");
+      }
+      return;
+    }
+
+    const total = items.length;
+    const isWeak = Boolean(wtState.weakDrillTarget);
+    const cntSpec = wtGetCountSpec_();
+    const testPtsTarget = isWeak ? 100 : (cntSpec.testPts || 100);
+    const basePts = Math.floor(testPtsTarget / total);
+    const remPts = testPtsTarget - basePts * total;
+    const ptsArr = [];
+    for (let i = 0; i < total; i++) ptsArr.push(basePts + (i >= total - remPts ? 1 : 0));
+
+    // 기존 시트에 이미 완성된 문항(sourceId 일치)이 있으면 유지하고, 나머지 은행 문항은 0초 즉시 변환해 보존
+    const existingBySrcId = {};
+    if (wtState.sheet && Array.isArray(wtState.sheet.problems)) {
+      wtState.sheet.problems.forEach(function(p) {
+        if (p && !p._failed && p.sourceId) existingBySrcId[String(p.sourceId)] = p;
+      });
+    }
+    const preGenerated = new Array(total);
+    for (let i = 0; i < total; i++) {
+      const it = items[i];
+      if (it._isAiSynthSlot) continue;
+      const hit = it.id && existingBySrcId[String(it.id)];
+      if (hit) {
+        const cloned = Object.assign({}, hit, {
+          no: i + 1,
+          pts: ptsArr[i],
+          ptsBadge: hit.kind === "ox"
+            ? ("[각 " + Math.max(1, Math.round(ptsArr[i] / Math.max(1, (hit.subItems || []).length || 5))) + "점 / " + ptsArr[i] + "점]")
+            : ("[" + ptsArr[i] + "점]")
+        });
+        preGenerated[i] = cloned;
+      } else {
+        preGenerated[i] = wtConvertBankItemToInstantWtProb_(it, i + 1, ptsArr[i]);
+      }
+    }
+
+    const catDensity = wtGetCatDensity_();
+    wtState.catRunSeed = Math.floor(Math.random() * WT_CAT_BREEDS_.length);
+    wtState.lastRunItems = items.slice();
+    wtState.lastRunPts = ptsArr;
+    wtState.lastRunMeta = {
+      examTitle: (document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "STEP물리 약점보강 WT",
+      examSub: (document.getElementById("wtExamSubInp") && document.getElementById("wtExamSubInp").value) || "취약 유형 맞춤 보강",
+      catDensity: catDensity,
+      catReq: catDensity !== "none",
+      targetDiff: wtState.weakDrillTarget ? (wtState.weakDrillTarget.targetDiff || "beginner") : wtGetTargetDiff_(),
+      currScope: wtGetCurrScope_(),
+      testPtsTarget: testPtsTarget
+    };
+    wtState.generatedArr = preGenerated;
+    wtState.failedIndices = [];
+    return wtAutoRunAiVariation_(synthIndices);
+  }
+
+  async function wtAutoAddMoreEasyViaBridge_(addCount) {
+    if (wtState.running) {
+      alert("현재 AI 브릿지 생성 작업이 진행 중입니다. 완료 후 다시 시도해 주세요.");
+      return;
+    }
+    const h = wtState.weakDrillTarget;
+    if (!h) {
+      alert("약점 보강 모드에서 사용할 수 있습니다.");
+      return;
+    }
+    const curLen = Array.isArray(wtState.picked) ? wtState.picked.length : 0;
+    const toAdd = Math.min(Math.max(1, Math.round(Number(addCount) || 2)), Math.max(0, 20 - curLen));
+    if (toAdd <= 0) {
+      if (typeof tbShowToast_ === "function") tbShowToast_("보강 문항은 최대 20문항까지 추가할 수 있습니다.");
+      return;
+    }
+    const weakList = Array.isArray(h.weakTypes) && h.weakTypes.length
+      ? h.weakTypes
+      : (Array.isArray(h.weakMajors) && h.weakMajors.length
+        ? h.weakMajors.map(function(m) { return { typeName: m, major: m, pct: 0 }; })
+        : [{ typeName: "취약 유형 집중 보강", major: "역학", pct: 0 }]);
+    const prefDiff = h.targetDiff || "beginner";
+    for (let k = 0; k < toAdd; k++) {
+      const wt = weakList[(curLen + k) % weakList.length];
+      wtState.picked.push(wtBuildAiSynthSlotItem_(wt, prefDiff, curLen + k + 1));
+    }
+    h.targetCount = wtState.picked.length;
+    const sideCntEl = document.getElementById("wtWeakSideCountInp");
+    const sumEl = document.getElementById("wtPickedSummary");
+    if (sideCntEl) sideCntEl.value = String(h.targetCount);
+    if (sumEl) sumEl.textContent = "(" + wtState.picked.length + "문항 · 테스트 100점)";
+    wtRenderPickedList_();
+    wtRenderWeakDrillBanner_(wtState._lastWeakBucketSummary || []);
+    return wtAutoFillWeakShortfallViaBridge_();
+  }
+
   function wtRenderWeakDrillBanner_(bucketSummary) {
     const host = document.getElementById("wtWeakDrillBanner");
     if (!host) return;
@@ -12142,18 +12764,33 @@
     const habits = Array.isArray(h.errorHabits) ? h.errorHabits : [];
     const cntVal = Math.max(1, Math.min(20, Number(h.targetCount) || 6));
     const diffVal = String(h.targetDiff || "beginner");
+    const diffShortLbl = diffVal === "beginner" ? "Lv.0 초급·입문"
+      : (diffVal === "step_basic" ? "Lv.1 STEP 기본"
+      : (diffVal === "high_std" ? "Lv.2 고등 표준" : "Lv.3 심화·실전"));
+
+    const allPicked = Array.isArray(wtState.picked) ? wtState.picked.filter(Boolean) : [];
+    const synthPicked = allPicked.filter(function(it) { return Boolean(it && it._isAiSynthSlot); });
+    const bankPickedCnt = allPicked.length - synthPicked.length;
+    const shortfallCnt = synthPicked.length;
+    const saveToBankChecked = wtState.saveSynthToBank !== false;
 
     const pickedCountByType = {};
-    (wtState.picked || []).forEach(function(it) {
+    const synthCountByType = {};
+    allPicked.forEach(function(it) {
       const k = String((it && it._weakTargetType) || "").trim();
-      if (k) pickedCountByType[k] = (pickedCountByType[k] || 0) + 1;
+      if (!k) return;
+      pickedCountByType[k] = (pickedCountByType[k] || 0) + 1;
+      if (it._isAiSynthSlot) synthCountByType[k] = (synthCountByType[k] || 0) + 1;
     });
 
     const chipsHtml = weakList.map(function(wt) {
       const tName = wt.typeName || wt.major || "취약 유형";
       const pctStr = (typeof wt.pct === "number" && isFinite(wt.pct)) ? ('<span class="pct">' + Math.round(wt.pct) + '%</span>') : "";
       const assigned = pickedCountByType[tName] || 0;
-      const qcntStr = assigned > 0 ? ('<span class="qcnt">' + assigned + '문항</span>') : "";
+      const synthN = synthCountByType[tName] || 0;
+      const qcntStr = assigned > 0
+        ? ('<span class="qcnt">' + assigned + '문항' + (synthN > 0 ? (' · AI +' + synthN) : '') + '</span>')
+        : "";
       return '<span class="wt-weak-chip">' + wtEsc_(tName) + (pctStr ? (' · ' + pctStr) : '') + (qcntStr ? (' ' + qcntStr) : '') + '</span>';
     }).join("");
 
@@ -12164,13 +12801,33 @@
       : "";
 
     const matchSumStr = Array.isArray(bucketSummary) && bucketSummary.length
-      ? (" · 유형별 후보 " + bucketSummary.map(function(b) { return b.typeName + "(" + b.matchedCount + ")"; }).join(", "))
+      ? (" · 유형별 통과 후보 " + bucketSummary.map(function(b) { return b.typeName + "(" + b.matchedCount + ")"; }).join(", "))
       : "";
 
     const presetCounts = [3, 4, 5, 6, 8, 10, 12];
     const presetChipsHtml = presetCounts.map(function(n) {
       return '<button type="button" class="wt-weak-cnt-chip' + (cntVal === n ? ' active' : '') + '" onclick="wtAutoUpdateWeakDrillOpt_(\'count\', ' + n + ')">' + n + '문항</button>';
     }).join("");
+
+    const shortfallBannerHtml = shortfallCnt > 0
+      ? ('<div class="wt-weak-shortfall-bar">' +
+           '<div>' +
+             '<strong>난이도 보호 적용 (' + wtEsc_(diffShortLbl) + ')</strong>: 어려운 문항 혼입을 원천 차단하고 은행에서 기준을 통과한 <strong>' + bankPickedCnt + '문항</strong>만 선별했습니다. ' +
+             '요청하신 <strong>' + cntVal + '문항</strong> 중 부족한 <strong>' + shortfallCnt + '문항</strong>은 AI 브릿지로 해당 난이도에 맞춰 바로 새로 생성해 채울 수 있습니다.' +
+           '</div>' +
+         '</div>')
+      : "";
+
+    const synthPrimaryBtnHtml = shortfallCnt > 0
+      ? ('<button type="button" class="wt-weak-btn-synth" onclick="wtAutoFillWeakShortfallViaBridge_()">' +
+           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' +
+           'AI 브릿지로 부족한 ' + shortfallCnt + '문항 쉬운 난이도 생성 (' + cntVal + '문항 완성)' +
+         '</button>')
+      : "";
+
+    const instantBtnLbl = shortfallCnt > 0
+      ? ('은행 선별 ' + bankPickedCnt + '문항 먼저 보기')
+      : ('아래 보강 시험지 바로 보기 (' + bankPickedCnt + '문항 반영됨)');
 
     host.style.display = "block";
     host.innerHTML =
@@ -12183,7 +12840,7 @@
             '</span>' +
             '<h3 class="wt-weak-title">' + wtEsc_(stuName) + (stuBan ? (' (' + wtEsc_(stuBan) + ')') : '') + ' 취약 유형 ' + weakList.length + '개 자동 매칭 완료</h3>' +
           '</div>' +
-          '<div class="wt-weak-sub">' + wtEsc_(scopeLbl) + (h.sourceExamName ? (' · 출처: ' + wtEsc_(h.sourceExamName)) : '') + ' · 선별 ' + wtState.picked.length + '문항' + wtEsc_(matchSumStr) + '</div>' +
+          '<div class="wt-weak-sub">' + wtEsc_(scopeLbl) + (h.sourceExamName ? (' · 출처: ' + wtEsc_(h.sourceExamName)) : '') + ' · 은행 ' + bankPickedCnt + '문항' + (shortfallCnt > 0 ? (' + AI 보충 대기 ' + shortfallCnt + '문항') : '') + ' (총 ' + allPicked.length + '문항)' + wtEsc_(matchSumStr) + '</div>' +
         '</div>' +
         '<div class="wt-weak-controls">' +
           '<select class="wt-weak-sel" aria-label="보강 목표 난이도" onchange="wtAutoUpdateWeakDrillOpt_(\'diff\', this.value)">' +
@@ -12202,18 +12859,27 @@
           '<button type="button" class="wt-weak-step-btn" onclick="wtAutoStepWeakDrillCount_(1)" aria-label="문항 수 1개 늘리기">+</button>' +
         '</div>' +
         '<div class="wt-weak-cnt-presets">' + presetChipsHtml + '</div>' +
+        '<label class="wt-weak-synth-opt" title="AI 브릿지로 새로 만든 쉬운 문항을 문제은행(AI 쉬운 보강은행)에도 저장해 다음에도 재사용합니다">' +
+          '<input type="checkbox" id="wtWeakSaveSynthToBankChk"' + (saveToBankChecked ? ' checked' : '') + ' onchange="wtState.saveSynthToBank=this.checked;">' +
+          '<span>AI 생성 문항을 문제은행(초급 풀)에도 누적 저장</span>' +
+        '</label>' +
       '</div>' +
       '<div class="wt-weak-chips">' + chipsHtml + '</div>' +
       habitsHtml +
+      shortfallBannerHtml +
       '<div class="wt-weak-actions">' +
-        '<button type="button" class="wt-weak-btn-instant" onclick="wtAutoJumpOrBuildWeakSheet_()">' +
-          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="13" y2="11"/></svg>' +
-          '아래 보강 시험지 바로 보기 (' + wtState.picked.length + '문항 자동 반영됨)' +
-        '</button>' +
+        synthPrimaryBtnHtml +
+        (bankPickedCnt > 0 ? (
+          '<button type="button" class="wt-weak-btn-instant" onclick="wtAutoJumpOrBuildWeakSheet_()">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="13" y2="11"/></svg>' +
+            instantBtnLbl +
+          '</button>'
+        ) : '') +
         '<button type="button" class="wt-weak-btn-ai" onclick="wtAutoRunAiVariation_()">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' +
-          'AI 브릿지로 맞춤 변형 보강 시험지 생성' +
+          '전체 ' + allPicked.length + '문항 AI 브릿지 맞춤 보강 생성' +
         '</button>' +
+        '<button type="button" class="wt-weak-btn-ghost" onclick="wtAutoAddMoreEasyViaBridge_(2)" title="현재 난이도에 맞춘 쉬운 보강 문항 2개를 AI 브릿지로 새로 추가합니다">브릿지로 쉬운 문항 +2개 추가</button>' +
         '<button type="button" class="wt-weak-btn-qr" onclick="wtAutoPrintWeakTargetStudentQr_()">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>' +
           wtEsc_(stuName) + ' 전용 QR 인쇄' +
@@ -12233,16 +12899,27 @@
 
   function wtComputePickedVsSheetSync_() {
     const picked = Array.isArray(wtState.picked) ? wtState.picked.filter(Boolean) : [];
+    const realPicked = picked.filter(function(x) { return !x._isAiSynthSlot; });
+    const pendingSynthCount = picked.length - realPicked.length;
     const sheet = wtState.sheet;
     if (!picked.length || !sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) {
-      return { synced: false, pickedCount: picked.length, sheetCount: (sheet && sheet.problems) ? sheet.problems.length : 0, isPreset: Boolean(sheet && sheet.isWeek2OfficialPreset) };
+      return {
+        synced: false,
+        pickedCount: picked.length,
+        realPickedCount: realPicked.length,
+        pendingSynthCount: pendingSynthCount,
+        sheetCount: (sheet && sheet.problems) ? sheet.problems.length : 0,
+        isPreset: Boolean(sheet && sheet.isWeek2OfficialPreset)
+      };
     }
-    const pSig = picked.map(function(x) { return String(x.id || ""); }).filter(Boolean).join("|");
+    const pSig = realPicked.map(function(x) { return String(x.id || ""); }).filter(Boolean).join("|");
     const sSig = sheet._pickedIdSig || sheet.problems.map(function(p) { return String((p && p.sourceId) || ""); }).filter(Boolean).join("|");
-    const synced = Boolean(pSig && sSig && pSig === sSig && !sheet.isWeek2OfficialPreset);
+    const synced = Boolean(pendingSynthCount === 0 && pSig && sSig && pSig === sSig && !sheet.isWeek2OfficialPreset);
     return {
       synced: synced,
       pickedCount: picked.length,
+      realPickedCount: realPicked.length,
+      pendingSynthCount: pendingSynthCount,
       sheetCount: sheet.problems.length,
       isPreset: Boolean(sheet.isWeek2OfficialPreset),
       isAiVaried: Boolean(sheet._isAiVaried)
@@ -12264,7 +12941,18 @@
     const sheet = wtState.sheet || {};
     const sheetName = String(sheet.title || "시험지") + (sheet.subtitle ? (" · " + sheet.subtitle) : "");
     bar.style.display = "flex";
-    if (st.synced) {
+    if (st.pendingSynthCount > 0) {
+      bar.className = "wt-sync-bar is-stale wt-no-print";
+      bar.innerHTML =
+        '<div class="wt-sync-left">' +
+          '<span class="wt-sync-pill">AI 보충 대기</span>' +
+          '<span>쉬운 난이도 기준 통과 <strong>' + st.realPickedCount + '문항</strong>을 선별했고, 부족한 <strong>' + st.pendingSynthCount + '문항</strong>은 AI 브릿지 신규 생성 대기 중입니다 (목표 총 ' + st.pickedCount + '문항).</span>' +
+        '</div>' +
+        '<div class="wt-sync-acts">' +
+          '<button type="button" class="wt-sync-btn ai" onclick="wtAutoFillWeakShortfallViaBridge_()">AI 브릿지로 부족한 ' + st.pendingSynthCount + '문항 생성 (' + st.pickedCount + '문항 완성)</button>' +
+          '<button type="button" class="wt-sync-btn primary" onclick="wtAutoRunAiVariation_()">전체 ' + st.pickedCount + '문항 AI 맞춤 생성</button>' +
+        '</div>';
+    } else if (st.synced) {
       bar.className = "wt-sync-bar is-synced wt-no-print";
       const modeLbl = st.isAiVaried ? "AI 맞춤 변형 완료" : "원본 문항 즉시 반영됨";
       const stuPrefix = (wtState.weakDrillTarget && wtState.weakDrillTarget.studentName)
@@ -12378,12 +13066,20 @@
     const poolEl = document.getElementById("wtPoolInfoBadge");
     const sideCntEl = document.getElementById("wtWeakSideCountInp");
     if (sideCntEl) sideCntEl.value = String(Math.max(1, Math.min(20, Number(wtState.weakDrillTarget.targetCount) || res.picked.length || 6)));
-    if (poolEl) poolEl.textContent = "약점 보강 후보 " + res.pool.length + "문항 중 유형 균형 자동 선별";
-    if (sumEl) sumEl.textContent = "(" + res.picked.length + "문항 · 테스트 100점)";
+    if (poolEl) {
+      poolEl.textContent = res.shortfallCount > 0
+        ? ("쉬운 기준 통과 후보 " + res.pool.length + "문항 · 은행 " + res.bankPickedCount + " + AI 보충 " + res.shortfallCount)
+        : ("약점 보강 후보 " + res.pool.length + "문항 중 유형 균형 자동 선별");
+    }
+    if (sumEl) {
+      sumEl.textContent = res.shortfallCount > 0
+        ? ("(은행 " + res.bankPickedCount + " + AI 보충 " + res.shortfallCount + " = " + res.picked.length + "문항 · 100점)")
+        : ("(" + res.picked.length + "문항 · 테스트 100점)");
+    }
 
     wtRenderWeakDrillBanner_(res.bucketSummary);
     wtRenderPickedList_();
-    // 진입·변경 즉시 하단 A4 미리보기도 선별 문항과 100% 동일하게 자동 조립 (불일치 원천 차단)
+    // 진입·변경 즉시 하단 A4 미리보기도 은행 선별 문항으로 즉시 반영 (부족분은 AI 보충 버튼 안내)
     if (res.picked.length) {
       wtAutoBuildInstantRemedialSheet_({ silentScroll: true, silentToast: true, skipServerSave: true });
     } else {
@@ -12396,7 +13092,11 @@
       setTimeout(function() { bannerEl.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120);
     }
     if (typeof tbShowToast_ === "function" && !o.silentToast) {
-      tbShowToast_((stuNm ? (stuNm + " 학생 ") : "") + "약점 유형 " + weakNames.length + "개에 맞춰 " + res.picked.length + "문항을 선별하고 아래 보강 시험지에 자동 반영했습니다.");
+      if (res.shortfallCount > 0) {
+        tbShowToast_((stuNm ? (stuNm + " 학생 ") : "") + "쉬운 기준 통과 " + res.bankPickedCount + "문항 선별 완료 · 부족한 " + res.shortfallCount + "문항은 AI 브릿지로 생성할 수 있습니다.");
+      } else {
+        tbShowToast_((stuNm ? (stuNm + " 학생 ") : "") + "약점 유형 " + weakNames.length + "개에 맞춰 " + res.picked.length + "문항을 선별하고 아래 보강 시험지에 자동 반영했습니다.");
+      }
     }
   }
 
@@ -12456,9 +13156,26 @@
 
   function wtAutoBuildInstantRemedialSheet_(opts) {
     const o = opts || {};
-    const items = Array.isArray(wtState.picked) ? wtState.picked.filter(Boolean) : [];
-    if (!items.length) {
-      alert("선별된 문항이 없습니다. 먼저 유형을 선택하거나 문항을 선별해 주세요.");
+    const allItems = Array.isArray(wtState.picked) ? wtState.picked.filter(Boolean) : [];
+    const items = allItems.filter(function(it) { return !it._isAiSynthSlot; });
+    const pendingSynthCnt = allItems.length - items.length;
+    if (!allItems.length) {
+      if (!o.silentToast) alert("선별된 문항이 없습니다. 먼저 유형을 선택하거나 문항을 선별해 주세요.");
+      return null;
+    }
+    if (!items.length && pendingSynthCnt > 0) {
+      wtState.sheet = null;
+      const host = document.getElementById("wtSheetPagesHost");
+      if (host) {
+        host.innerHTML =
+          '<div style="max-width:560px; margin:28px auto; padding:26px 24px; background:#ffffff; border:1.5px dashed #93c5fd; border-radius:14px; text-align:center; color:#1e3a8a; line-height:1.65;">' +
+            '<div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px;">선택한 쉬운 난이도 기준을 통과한 은행 문항이 없어 어려운 문제를 차단했습니다</div>' +
+            '<div style="font-size:13px; color:#475569; margin-bottom:14px;">아래 버튼을 누르면 AI 브릿지가 취약 유형과 목표 난이도에 딱 맞춘 <strong>' + pendingSynthCnt + '문항</strong>을 새로 생성해 시험지를 완성합니다.</div>' +
+            '<button type="button" class="wt-weak-btn-synth" onclick="wtAutoFillWeakShortfallViaBridge_()">AI 브릿지로 쉬운 보강 ' + pendingSynthCnt + '문항 바로 생성하기</button>' +
+          '</div>';
+      }
+      wtUpdateActivePaperBar_();
+      wtUpdateSyncStatusBar_();
       return null;
     }
     const isWeak = Boolean(wtState.weakDrillTarget);
@@ -12495,6 +13212,7 @@
       isWeek2OfficialPreset: false,
       _isInstantBuilt: true,
       _isAiVaried: false,
+      _pendingShortfallCount: pendingSynthCnt,
       _pickedIdSig: pickedSig,
       _weakDrillFor: targetKey,
       hideCatScoreBox: isWeak,
@@ -12516,7 +13234,7 @@
       }
     }
     if (!o.silentToast && typeof tbShowToast_ === "function") {
-      tbShowToast_((isWeak ? "약점 보강 " : "") + "시험지(" + probs.length + "문항 · " + targetPts + "점)를 아래 미리보기에 즉시 반영했습니다.");
+      tbShowToast_((isWeak ? "약점 보강 " : "") + "시험지(" + probs.length + "문항 · " + targetPts + "점)를 아래 미리보기에 즉시 반영했습니다." + (pendingSynthCnt > 0 ? (" (부족 " + pendingSynthCnt + "문항은 AI 브릿지 버튼으로 채울 수 있습니다)") : ""));
     }
     return wtState.sheet;
   }
@@ -12526,6 +13244,17 @@
     if (!h) {
       wtAutoOpenQrPrintModal_();
       return;
+    }
+    const pendingSynth = (wtState.picked || []).filter(function(it) { return it && it._isAiSynthSlot; }).length;
+    if (pendingSynth > 0) {
+      const bankReadyCnt = (wtState.picked || []).length - pendingSynth;
+      const askMsg = bankReadyCnt > 0
+        ? ("요청하신 " + (wtState.picked || []).length + "문항 중 AI 브릿지 생성 대기 중인 쉬운 문항 " + pendingSynth + "개가 남아 있습니다.\n[확인]을 누르면 지금 바로 부족한 " + pendingSynth + "문항을 AI 브릿지로 생성합니다.\n[취소]를 누르면 현재 은행 선별 " + bankReadyCnt + "문항만으로 QR 인쇄를 진행합니다.")
+        : ("현재 쉬운 난이도 통과 은행 문항이 없어 AI 브릿지 생성 대기 중인 " + pendingSynth + "문항을 먼저 생성해야 합니다.\n지금 바로 AI 브릿지로 생성할까요?");
+      if (confirm(askMsg)) {
+        return wtAutoFillWeakShortfallViaBridge_();
+      }
+      if (bankReadyCnt === 0) return;
     }
     const targetKey = String(h.studentErp || h.studentName || "weak");
     if (!wtState.sheet || !Array.isArray(wtState.sheet.problems) || !wtState.sheet.problems.length || wtState.sheet._weakDrillFor !== targetKey) {
@@ -12553,12 +13282,14 @@
     }
     if (stage.parentNode !== document.body) document.body.appendChild(stage);
     stage.innerHTML = wtBuildStudentPagesHtml_(wtState.sheet, stuObj, qrExamName);
+    wtSetPrintPageZeroMargin_(true);
     document.body.classList.add("wt-qr-batch-printing");
     let cleaned = false;
     const cleanup = function() {
       if (cleaned) return;
       cleaned = true;
       document.body.classList.remove("wt-qr-batch-printing");
+      wtSetPrintPageZeroMargin_(false);
       stage.innerHTML = "";
     };
     window.addEventListener("afterprint", cleanup, { once: true });
@@ -12726,6 +13457,10 @@
   window.wtAutoJumpOrBuildWeakSheet_ = wtAutoJumpOrBuildWeakSheet_;
   window.wtUpdateSyncStatusBar_ = wtUpdateSyncStatusBar_;
   window.wtAutoPrintWeakTargetStudentQr_ = wtAutoPrintWeakTargetStudentQr_;
+  window.wtIsItemAllowedForWeakDiff_ = wtIsItemAllowedForWeakDiff_;
+  window.wtBuildEasyRemedialSynthPrompt_ = wtBuildEasyRemedialSynthPrompt_;
+  window.wtAutoFillWeakShortfallViaBridge_ = wtAutoFillWeakShortfallViaBridge_;
+  window.wtAutoAddMoreEasyViaBridge_ = wtAutoAddMoreEasyViaBridge_;
   window.wtPickItemsForWeaknessDrill_ = wtPickItemsForWeaknessDrill_;
   window.wtScoreItemForWeakType_ = wtScoreItemForWeakType_;
   window.wtLatexToPlainMath_ = wtLatexToPlainMath_;
