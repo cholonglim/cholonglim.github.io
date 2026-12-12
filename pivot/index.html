@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212142514"></script>
+    <script src="/sci-edge-shim.js?v=20261212154857"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -123,7 +123,34 @@
       }
       .btn-workbook:hover { background: #004ea8; }
 
-      .filter-grid { display: grid; grid-template-columns: 0.78fr 0.88fr 1.65fr 0.76fr 0.86fr 0.92fr 0.96fr; gap: 10px; }
+      .pv-exam-bar {
+        display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+        padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
+      }
+      .pv-exam-bar select {
+        height: 36px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: 8px;
+        background: #ffffff; color: var(--navy-950); font-size: 13px; font-weight: 700; font-family: inherit;
+      }
+      .pv-exam-bar #selQuarter { min-width: 122px; flex: 0 0 auto; }
+      .pv-exam-bar #selExam { flex: 1 1 250px; min-width: 220px; }
+      .course-pill-bar {
+        display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+        background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: 8px; padding: 3px;
+      }
+      .course-pill-btn {
+        height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px;
+        background: transparent; color: var(--slate-600); font-size: 12px; font-weight: 600;
+        cursor: pointer; font-family: inherit; white-space: nowrap;
+        display: inline-flex; align-items: center; gap: 4px; transition: all 0.14s ease;
+      }
+      .course-pill-btn:hover { background: #ffffff; color: var(--navy-950); }
+      .course-pill-btn.active { background: var(--navy-950); color: #ffffff; font-weight: 700; }
+      .course-pill-cnt { font-size: 10.8px; opacity: 0.72; font-variant-numeric: tabular-nums; }
+      html[data-theme="dark"] .course-pill-bar { background: #1e293b; border-color: #334155; }
+      html[data-theme="dark"] .course-pill-btn { color: #cbd5e1; }
+      html[data-theme="dark"] .course-pill-btn:hover { background: #334155; color: #f8fafc; }
+      html[data-theme="dark"] .course-pill-btn.active { background: #2563eb; color: #ffffff; }
+      .filter-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
       .f-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
       .f-field label { font-size: 11.5px; font-weight: 700; color: var(--slate-500); }
       .f-field select, .f-field input {
@@ -208,7 +235,7 @@
         .header-top-row .top-actions, .mode-nav-pills, .filter-grid, .view-tabs, .pivot-wb-inline-actions { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212142514">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -273,19 +300,13 @@
           </div>
         </div>
 
+        <div class="pv-exam-bar">
+          <select id="selQuarter" onchange="onQuarterChange()" title="분기 선택"><option value="">전체 분기</option></select>
+          <div class="course-pill-bar" id="coursePillBar" role="tablist" aria-label="과정별 시험 분류"></div>
+          <select id="selSubject" style="display:none;" onchange="onSubjectChange()" title="과정 필터"><option value="">전체 과정</option></select>
+          <select id="selExam" onchange="onExamChange()" title="시험 선택"></select>
+        </div>
         <div class="filter-grid">
-          <div class="f-field">
-            <label>분기 필터</label>
-            <select id="selQuarter" onchange="onQuarterChange()"><option value="">전체 분기</option></select>
-          </div>
-          <div class="f-field">
-            <label>과정 필터</label>
-            <select id="selSubject" onchange="onSubjectChange()"><option value="">전체 과정</option></select>
-          </div>
-          <div class="f-field f-field-exam">
-            <label>시험 선택</label>
-            <select id="selExam" onchange="onExamChange()"></select>
-          </div>
           <div class="f-field">
             <label>학년 필터</label>
             <select id="selGrade" onchange="renderActiveView()"><option value="">전체 학년</option></select>
@@ -635,9 +656,11 @@
         return { key: key, label: label, yearNum: yearNum, qNum: qNum, rNum: rNum };
       }
 
+      let pvQuarterInitDone_ = false;
+
       function populateSubjectFilter_(wantQ, keepSubj) {
         const selSubj = document.getElementById("selSubject");
-        if (!selSubj) return "";
+        const bar = document.getElementById("coursePillBar");
         const pool = allExams.filter(function(ex) {
           const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
           return !wantQ || q === wantQ;
@@ -653,13 +676,35 @@
         subjects.sort(function(a, b) {
           return (getCourseRank_(a) - getCourseRank_(b)) || a.localeCompare(b, "ko");
         });
-        selSubj.innerHTML = "<option value=\"\">전체 과정 (" + pool.length + ")</option>" +
-          subjects.map(function(sb) {
-            return "<option value=\"" + escHtml_(sb) + "\">" + escHtml_(sb) + " (" + counts[sb] + ")</option>";
-          }).join("");
         const nextVal = (keepSubj && subjects.indexOf(keepSubj) !== -1) ? keepSubj : "";
-        selSubj.value = nextVal;
+        if (selSubj) {
+          selSubj.innerHTML = "<option value=\"\">전체 과정 (" + pool.length + ")</option>" +
+            subjects.map(function(sb) {
+              return "<option value=\"" + escHtml_(sb) + "\">" + escHtml_(sb) + " (" + counts[sb] + ")</option>";
+            }).join("");
+          selSubj.value = nextVal;
+        }
+        if (bar) {
+          bar.innerHTML =
+            "<button type=\"button\" class=\"course-pill-btn" + (nextVal === "" ? " active" : "") + "\" data-subj=\"\" onclick=\"pickCoursePill_('')\">전체 <span class=\"course-pill-cnt\">" + pool.length + "</span></button>" +
+            subjects.map(function(sb) {
+              const safe = sb.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+              return "<button type=\"button\" class=\"course-pill-btn" + (nextVal === sb ? " active" : "") + "\" data-subj=\"" + escHtml_(sb) + "\" onclick=\"pickCoursePill_('" + safe + "')\">" + escHtml_(sb) + " <span class=\"course-pill-cnt\">" + counts[sb] + "</span></button>";
+            }).join("");
+        }
         return nextVal;
+      }
+
+      function pickCoursePill_(subjVal) {
+        const selSubj = document.getElementById("selSubject");
+        if (selSubj) selSubj.value = subjVal || "";
+        const bar = document.getElementById("coursePillBar");
+        if (bar) {
+          bar.querySelectorAll(".course-pill-btn").forEach(function(btn) {
+            btn.classList.toggle("active", (btn.getAttribute("data-subj") || "") === (subjVal || ""));
+          });
+        }
+        onSubjectChange();
       }
 
       function populateExams_() {
@@ -672,6 +717,8 @@
         if (!allExams.length) {
           if (selQ) selQ.innerHTML = "<option value=\"\">전체 분기</option>";
           if (selSubj) selSubj.innerHTML = "<option value=\"\">전체 과정</option>";
+          const bar = document.getElementById("coursePillBar");
+          if (bar) bar.innerHTML = "";
           document.getElementById("selExam").innerHTML = "";
           document.getElementById("kpiGrid").innerHTML = "";
           document.getElementById("pivotStage").innerHTML = "<div class=\"empty-state\">등록된 시험 시트가 없습니다.</div>";
@@ -687,12 +734,18 @@
           });
           // 최신 분기 우선 (4분기 -> 3분기 -> ...)
           quarters.sort(function(a, b) { return parseQuarterOrder_(b) - parseQuarterOrder_(a) || b.localeCompare(a, "ko"); });
-          selQ.innerHTML = "<option value=\"\">전체 분기 (" + allExams.length + ")</option>" +
+          selQ.innerHTML =
             quarters.map(function(q) {
               const cnt = allExams.filter(function(x) { return (x.meta && x.meta.quarter) === q; }).length;
               return "<option value=\"" + escHtml_(q) + "\">" + escHtml_(q) + " (" + cnt + ")</option>";
-            }).join("");
-          selQ.value = (prevQ && quarters.indexOf(prevQ) !== -1) ? prevQ : "";
+            }).join("") +
+            "<option value=\"\">전체 분기 (" + allExams.length + ")</option>";
+          if (!pvQuarterInitDone_ && quarters.length > 0) {
+            selQ.value = quarters[0];
+            pvQuarterInitDone_ = true;
+          } else {
+            selQ.value = (prevQ && quarters.indexOf(prevQ) !== -1) ? prevQ : "";
+          }
         }
         populateSubjectFilter_(selQ ? selQ.value : "", prevSubj);
         renderFilteredExamDropdown_(prevExamName);
@@ -716,37 +769,46 @@
           matched.push({ ex: ex, idx: i, subj: sb, grp: g });
         });
 
-        // 최신 분기·회차 우선, 동일 회차 내 과정 표준순 정렬
-        matched.sort(function(a, b) {
-          return (b.grp.yearNum - a.grp.yearNum)
-            || (b.grp.qNum - a.grp.qNum)
-            || (b.grp.rNum - a.grp.rNum)
-            || (getCourseRank_(a.subj) - getCourseRank_(b.subj))
-            || a.subj.localeCompare(b.subj, "ko");
-        });
-
-        const groupMap = {};
-        const groupOrder = [];
-        matched.forEach(function(item) {
-          if (!groupMap[item.grp.key]) {
-            groupMap[item.grp.key] = { label: item.grp.label, items: [] };
-            groupOrder.push(item.grp.key);
-          }
-          groupMap[item.grp.key].items.push(item);
-        });
-
-        groupOrder.forEach(function(gk) {
-          const gObj = groupMap[gk];
-          const og = document.createElement("optgroup");
-          og.label = gObj.label + " (" + gObj.items.length + "개)";
-          gObj.items.forEach(function(item) {
+        if (wantSubj) {
+          matched.sort(function(a, b) {
+            return (b.grp.yearNum - a.grp.yearNum) || (b.grp.qNum - a.grp.qNum) || (b.grp.rNum - a.grp.rNum);
+          });
+          matched.forEach(function(item) {
             const o = document.createElement("option");
             o.value = String(item.idx);
-            o.textContent = getExamDisplayName_(item.ex) + " · " + item.ex.testedCount + "/" + item.ex.totalStudents + "명 (" + item.ex.questionCount + "문항)";
-            og.appendChild(o);
+            const rLbl = (item.ex.meta && item.ex.meta.round) ? String(item.ex.meta.round).trim() : "";
+            const lead = wantQ && rLbl ? (wantSubj + " · " + rLbl) : getExamDisplayName_(item.ex);
+            o.textContent = lead + " · " + item.ex.testedCount + "/" + item.ex.totalStudents + "명 (" + item.ex.questionCount + "문항)";
+            sel.appendChild(o);
           });
-          sel.appendChild(og);
-        });
+        } else {
+          // 전체 과정 선택 시: 과정(반)별 폴더로 묶고, 각 반 안에서 최신 분기·회차순 정렬!
+          matched.sort(function(a, b) {
+            return (getCourseRank_(a.subj) - getCourseRank_(b.subj))
+              || a.subj.localeCompare(b.subj, "ko")
+              || (b.grp.yearNum - a.grp.yearNum)
+              || (b.grp.qNum - a.grp.qNum)
+              || (b.grp.rNum - a.grp.rNum);
+          });
+          const courseMap = {};
+          const courseOrder = [];
+          matched.forEach(function(item) {
+            if (!courseMap[item.subj]) { courseMap[item.subj] = []; courseOrder.push(item.subj); }
+            courseMap[item.subj].push(item);
+          });
+          courseOrder.forEach(function(cn) {
+            const list = courseMap[cn];
+            const og = document.createElement("optgroup");
+            og.label = cn + " (" + list.length + "개)";
+            list.forEach(function(item) {
+              const o = document.createElement("option");
+              o.value = String(item.idx);
+              o.textContent = getExamDisplayName_(item.ex) + " · " + item.ex.testedCount + "/" + item.ex.totalStudents + "명 (" + item.ex.questionCount + "문항)";
+              og.appendChild(o);
+            });
+            sel.appendChild(og);
+          });
+        }
 
         if (matched.length) {
           let pick = matched[0].idx;
@@ -2820,17 +2882,34 @@
 <!-- 인쇄 + 오프라인 HTML 다운로드 공용 A4 스타일 (100% 동일 레이아웃 유지) -->
 <style id="arwWorkbookPrintCss">
   .arw-sheet-wrap {
-    page-break-after: always; break-after: page; color: #0f172a;
+    page-break-after: always; break-after: page; color: #0f172a; max-width: 100%; box-sizing: border-box;
     font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-    font-variant-numeric: tabular-nums lining-nums;
+    font-variant-numeric: tabular-nums lining-nums; word-break: keep-all; overflow-wrap: anywhere;
   }
   .arw-sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
+  /* Chromium 네이티브 양면 짝수쪽 맞춤 (break-before: right -> 오차 0%, 홀수쪽 끝일 때만 자동 빈 뒷면 삽입) */
+  .arw-duplex-native-right .arw-sheet-wrap { page-break-after: auto !important; break-after: auto !important; }
+  .arw-duplex-native-right .arw-sheet-wrap + .arw-sheet-wrap { page-break-before: right !important; break-before: right !important; }
   .arw-duplex-blank-page {
     break-before: page; page-break-before: always;
-    min-height: 240mm; display: flex; flex-direction: column;
+    height: 210mm; min-height: 190mm; max-height: 235mm; overflow: hidden; box-sizing: border-box;
+    display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     background: #ffffff; color: #94a3b8; text-align: center;
   }
+  .arw-p-compact-concept {
+    margin: 0 0 9px; padding: 7px 11px; border-radius: 7px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3.5px solid #0057c2;
+    font-size: 11.4px; line-height: 1.54; color: #0f172a;
+  }
+  .arw-p-compact-concept strong { color: #004ea8; font-weight: 700; }
+  .arw-p-diff-pill {
+    display: inline-flex; align-items: center; padding: 1.5px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; margin-left: 6px; vertical-align: middle;
+  }
+  .arw-p-diff-pill.easy { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .arw-p-diff-pill.medium { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .arw-p-diff-pill.hard { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
   .arw-duplex-blank-mark {
     border: 1px dashed #e2e8f0; border-radius: 10px; padding: 14px 22px;
     font-size: 11px; font-weight: 600; color: #94a3b8;
@@ -2968,22 +3047,27 @@
   .arw-mark { background: #fef08a; padding: 0 2px; font-weight: 700; }
 
   @media print {
-    @page { size: A4 portrait; margin: 10mm 11mm; }
+    @page { size: A4 portrait; margin: 12mm 14mm 14mm 14mm; }
     body.arw-printing {
       display: block !important;
       padding: 0 !important;
       margin: 0 !important;
       background: #ffffff !important;
       min-height: 0 !important;
-      width: auto !important;
+      width: 100% !important;
     }
     body.arw-printing > *:not(#arwPrintStage) { display: none !important; }
     body.arw-printing #arwPrintStage {
       display: block !important;
       width: 100% !important;
+      max-width: 100% !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    body.arw-printing .arw-rep-tbl,
+    body.arw-printing .arw-p-prob,
+    body.arw-printing .arw-p-svg svg,
+    body.arw-printing .arw-p-svg img { max-width: 100% !important; box-sizing: border-box !important; }
   }
 </style>
 
@@ -3019,6 +3103,22 @@
       <div class="arw-stu-list" id="arwStuList"></div>
 
       <div class="arw-opts-bar">
+        <label>
+          보강 난이도
+          <select id="arwOptDiff" class="arw-opts-sel">
+            <option value="easy" selected>쉬운 난이도 (기초·개념 확인)</option>
+            <option value="medium">중간 난이도 (표준·실전)</option>
+            <option value="hard">어려운 난이도 (심화·고난도)</option>
+          </select>
+        </label>
+        <label>
+          구성 강조
+          <select id="arwOptFocus" class="arw-opts-sel">
+            <option value="balanced" selected>표준 (간단 개념 + 확인·오답)</option>
+            <option value="concept">개념 강조 (개념·공식 집중)</option>
+            <option value="problem">문제 강조 (간단 개념 + 풀이 집중)</option>
+          </select>
+        </label>
         <label>
           PART 1 확인문제
           <select id="arwOptP1Count" class="arw-opts-sel">
@@ -3591,10 +3691,13 @@
     const pw = (typeof teacherPwSession !== "undefined") ? teacherPwSession : "";
     const tName = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
     if (!pw) return;
+    const diffEl = document.getElementById("arwOptDiff");
+    const difficulty = (diffEl && diffEl.value) ? diffEl.value : "easy";
     const opts = {
       className: (arwState_.modalMode === "class") ? arwState_.modalClass : "",
       erps: (arwState_.modalMode === "pivot") ? arwState_.modalStudents.map(function (s) { return s.erp; }).filter(Boolean) : [],
-      force: Boolean(forceAll)
+      force: Boolean(forceAll),
+      difficulty: difficulty
     };
     const res = await callSciRemEdgeRpc_("triggerScienceRemedialBatch", [pw, tName, opts]);
     if (res && res.success) {
@@ -3615,17 +3718,40 @@
     return arwState_.fallbackBank;
   }
 
-  function arwBuildInstantFallbackWorkbook_(stu, bankData, existingWrongs) {
+  function arwNormDiff_(raw) {
+    const s = String(raw || "").toLowerCase().trim();
+    if (s === "hard" || s === "high" || s === "high_adv") return "hard";
+    if (s === "medium" || s === "mid" || s === "high_std") return "medium";
+    return "easy";
+  }
+
+  function arwDiffMeta_(raw) {
+    const d = arwNormDiff_(raw);
+    if (d === "hard") return { key: "hard", label: "어려운 난이도" };
+    if (d === "medium") return { key: "medium", label: "중간 난이도" };
+    return { key: "easy", label: "쉬운 난이도" };
+  }
+
+  function arwPickThemeProblemsByDiff_(stu, bankData, wrongs, difficulty, count) {
     const items = (bankData && Array.isArray(bankData.items)) ? bankData.items : [];
-    const easyItems = items.filter(function (it) { return (Number(it.stars) || 2) <= 3; });
-    const pool = easyItems.length >= 3 ? easyItems : items;
-    const wrongs = Array.isArray(existingWrongs) ? existingWrongs : (Array.isArray(stu.pivotWrongs) ? stu.pivotWrongs : []);
-    // Try matching theme bank to wrong question topics first
-    const topicText = wrongs.map(function (w) { return (w.major || "") + " " + (w.problemType || ""); }).join(" ").toLowerCase();
+    if (!items.length) return [];
+    const diff = arwNormDiff_(difficulty);
+    const filtered = items.filter(function (it) {
+      const st = Number(it.stars) || 2;
+      if (diff === "easy") return st <= 2;
+      if (diff === "medium") return st === 3 || st === 2;
+      return st >= 4;
+    });
+    const pool = filtered.length >= 3 ? filtered : items;
+    const topicText = (wrongs || []).map(function (w) { return (w.major || "") + " " + (w.problemType || ""); }).join(" ").toLowerCase();
     const scoredPool = pool.map(function (it, idx) {
       let sc = 0;
+      const st = Number(it.stars) || 2;
+      if (diff === "easy") sc += (st <= 2 ? 12 : (st === 3 ? 2 : -10));
+      else if (diff === "medium") sc += (st === 3 ? 12 : (st === 2 || st === 4 ? 4 : -6));
+      else sc += (st >= 4 ? 12 : (st === 3 ? 3 : -10));
       const hay = ((it.themeTitle || "") + " " + (it.subtype || "") + " " + (it.majorCat || "") + " " + (it.title || "")).toLowerCase();
-      wrongs.forEach(function (w) {
+      (wrongs || []).forEach(function (w) {
         const kw = String(w.problemType || w.major || "").replace(/\s+/g, "").slice(0, 4).toLowerCase();
         if (kw.length >= 2 && hay.indexOf(kw) >= 0) sc += 10;
       });
@@ -3633,13 +3759,32 @@
       return { it: it, sc: sc, idx: idx };
     });
     let seed = 0;
-    const s = String(stu.erp || stu.name || "1");
+    const s = String(stu.erp || stu.name || "1") + "_" + diff;
     for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 997;
     scoredPool.sort(function (a, b) {
       if (b.sc !== a.sc) return b.sc - a.sc;
       return ((a.idx + seed) % 97) - ((b.idx + seed) % 97);
     });
-    const picked = scoredPool.slice(0, 3).map(function (x) { return x.it; });
+    return scoredPool.slice(0, Math.max(2, count || 3)).map(function (x, idx) {
+      const it = x.it;
+      return {
+        num: idx + 1,
+        title: it.title || "",
+        subtype: it.subtype || it.majorCat || "핵심 보강",
+        stars: Number(it.stars) || 2,
+        prompt: it.context || "",
+        diagramSvg: it.diagramSvg || "",
+        answer: it.answer || "",
+        solutionSteps: Array.isArray(it.solutionSteps) ? it.solutionSteps : [],
+        keyTip: it.keyTip || ""
+      };
+    });
+  }
+
+  function arwBuildInstantFallbackWorkbook_(stu, bankData, existingWrongs, difficulty) {
+    const diff = arwNormDiff_(difficulty);
+    const wrongs = Array.isArray(existingWrongs) ? existingWrongs : (Array.isArray(stu.pivotWrongs) ? stu.pivotWrongs : []);
+    const picked = arwPickThemeProblemsByDiff_(stu, bankData, wrongs, diff, 3);
     return {
       wbId: "INSTANT_" + stu.erp,
       erp: stu.erp,
@@ -3652,7 +3797,8 @@
       }),
       generatedAt: "즉시 자동조합",
       payload: {
-        bigIdea: "PART 1 핵심 개념과 확인 문제 2~3개로 원리를 다진 뒤, PART 2 실제 시험 오답을 처음부터 끝까지 스스로 풀어 보아요!",
+        difficulty: diff,
+        bigIdea: "PART 1 간단 개념과 확인 문제로 원리를 잡은 뒤, PART 2 실제 시험 오답을 스스로 끝까지 풀어 보아요.",
         conceptCards: picked.slice(0, 2).map(function (it) {
           return {
             title: it.subtype || it.title,
@@ -3667,19 +3813,7 @@
           "문제 속 물리량의 방향(+, −)과 기준 조건을 그림에 먼저 표시하세요.",
           "정답 칸에는 숫자와 알맞은 물리 단위를 반드시 함께 적으세요."
         ],
-        problems: picked.map(function (it, idx) {
-          return {
-            num: idx + 1,
-            title: it.title || "",
-            subtype: it.subtype || it.majorCat || "핵심 보강",
-            stars: Number(it.stars) || 2,
-            prompt: it.context || "",
-            diagramSvg: it.diagramSvg || "",
-            answer: it.answer || "",
-            solutionSteps: Array.isArray(it.solutionSteps) ? it.solutionSteps : [],
-            keyTip: it.keyTip || ""
-          };
-        }),
+        problems: picked,
         examWrongItems: wrongs
       }
     };
@@ -3693,8 +3827,10 @@
 
   function arwRenderStudentWorkbookSheet_(wb, dateIso, opt, stuIdx, stuTotal) {
     const pl = wb.payload || {};
+    const focusMode = String((opt && opt.focusMode) || "balanced");
+    const diffInfo = arwDiffMeta_((opt && opt.difficulty) || pl.difficulty || "easy");
     const concepts = Array.isArray(pl.conceptCards) ? pl.conceptCards.slice(0, 2) : [];
-    const formulas = Array.isArray(pl.formulas) ? pl.formulas.slice(0, 3) : [];
+    const formulas = Array.isArray(pl.formulas) ? pl.formulas.slice(0, focusMode === "problem" ? 2 : 3) : [];
     const alerts = Array.isArray(pl.habitAlerts) ? pl.habitAlerts.slice(0, 2) : [];
     const wrongs = Array.isArray(pl.examWrongItems) ? pl.examWrongItems : [];
     const p1Limit = arwResolveP1Count_(wrongs.length, opt && opt.p1Count);
@@ -3711,17 +3847,26 @@
     const qrPayload = "SCIWB|" + (wb.erp || "") + "|" + (wb.studentName || "") + "|" + (dateIso || "");
     const qrSvg = arwMakeQrSvg_(qrPayload);
 
-    const conceptsHtml = concepts.length
-      ? ('<div class="arw-p-sec-ttl"><span>PART 1. 학생별 맞춤 약점 개념노트 · 개념 확인 (' + probs.length + '문항)</span><span style="font-size:10.8px;color:#475569;font-weight:600;">원리 정리 → 디딤돌 연습</span></div>' +
-        '<div class="arw-p-concepts">' + concepts.map(function (c, i) {
-          const isFull = (concepts.length % 2 === 1 && i === concepts.length - 1);
-          return '<div class="arw-p-ccard' + (isFull ? " full" : "") + '">' +
-            '<div class="arw-p-cttl">' + (i + 1) + ". " + arwEsc_(c.title || "") + '</div>' +
-            '<div class="arw-p-ctxt">' + arwFormatText_(c.summary || "") + '</div>' +
-            (c.easyTip ? ('<div class="arw-p-ctip"><strong>풀이 요령:</strong> ' + arwFormatText_(c.easyTip) + '</div>') : '') +
-          '</div>';
-        }).join("") + '</div>')
-      : ('<div class="arw-p-sec-ttl"><span>PART 1. 핵심 개념 확인 문제 (' + probs.length + '문항)</span></div>');
+    // 개념 강조든 문제 강조든 간단 개념 요약은 반드시 포함!
+    const fallbackBrief = (weakTags ? (weakTags + " — ") : "") + "문제 조건·방향을 먼저 표시하고 핵심 법칙과 단위를 정확히 적용하세요.";
+    const briefConceptItems = concepts.length
+      ? concepts.map(function (c) { return "<strong>" + arwEsc_(c.title || "핵심 개념") + ":</strong> " + arwFormatText_(c.summary || ""); })
+      : [arwEsc_(fallbackBrief)];
+    const conceptsHtml = focusMode === "problem"
+      ? ('<div class="arw-p-sec-ttl"><span>PART 1. 간단 개념 요약 · 확인 문제 (' + probs.length + '문항)</span><span style="font-size:10.8px;color:#475569;font-weight:600;">' + arwEsc_(diffInfo.label) + ' · 문제 집중</span></div>' +
+        '<div class="arw-p-compact-concept">' + briefConceptItems.join("<br>") + '</div>')
+      : (concepts.length
+          ? ('<div class="arw-p-sec-ttl"><span>PART 1. 맞춤 약점 간단 개념 · 확인 문제 (' + probs.length + '문항)</span><span style="font-size:10.8px;color:#475569;font-weight:600;">' + arwEsc_(diffInfo.label) + ' · 원리 정리 → 연습</span></div>' +
+            '<div class="arw-p-concepts">' + concepts.map(function (c, i) {
+              const isFull = (concepts.length % 2 === 1 && i === concepts.length - 1);
+              return '<div class="arw-p-ccard' + (isFull ? " full" : "") + '">' +
+                '<div class="arw-p-cttl">' + (i + 1) + ". " + arwEsc_(c.title || "") + '</div>' +
+                '<div class="arw-p-ctxt">' + arwFormatText_(c.summary || "") + '</div>' +
+                (c.easyTip ? ('<div class="arw-p-ctip"><strong>힌트:</strong> ' + arwFormatText_(c.easyTip) + '</div>') : '') +
+              '</div>';
+            }).join("") + '</div>')
+          : ('<div class="arw-p-sec-ttl"><span>PART 1. 간단 개념 · 핵심 확인 문제 (' + probs.length + '문항)</span></div>' +
+            '<div class="arw-p-compact-concept"><strong>간단 개념:</strong> ' + arwEsc_(fallbackBrief) + '</div>'));
 
     const formulasHtml = formulas.length
       ? ('<div class="arw-p-formulas">' + formulas.map(function (f) {
@@ -3807,7 +3952,7 @@
             '<div class="arw-p-hero">' +
               '<div>' +
                 '<div class="arw-p-kicker">CMS 물리 오답 · 약점 보강 · 집중 유형: ' + arwEsc_(weakTags) + '</div>' +
-                '<h2 class="arw-p-title">' + arwEsc_(wb.title || (wb.studentName + " 오답 · 약점 보강 워크북")) + '</h2>' +
+                '<h2 class="arw-p-title">' + arwEsc_(wb.title || (wb.studentName + " 오답 · 약점 보강 워크북")) + '<span class="arw-p-diff-pill ' + arwEsc_(diffInfo.key) + '">' + arwEsc_(diffInfo.label) + '</span></h2>' +
               '</div>' +
               '<div style="font-size:11.2px;text-align:right;color:#475569;white-space:nowrap;">구성: <strong>' + arwEsc_(totalItemLabel) + '</strong><br>생성: ' + arwEsc_(wb.generatedAt || "") + '</div>' +
             '</div>' +
@@ -3878,6 +4023,7 @@
       res.items.forEach(function (it) { if (it && it.erp) d1Map[it.erp] = it; });
     }
 
+    const wantDiff = arwNormDiff_(opt && opt.difficulty);
     let fbBank = null;
     const finalWbs = [];
     for (let i = 0; i < targetStudents.length; i++) {
@@ -3887,32 +4033,50 @@
       const effectiveWrongs = d1Wrongs.length ? d1Wrongs : (Array.isArray(st.pivotWrongs) ? st.pivotWrongs : []);
 
       if (hit && hit.payload && Array.isArray(hit.payload.problems) && hit.payload.problems.length) {
+        const storedDiff = arwNormDiff_(hit.payload.difficulty || "easy");
+        let effProbs = hit.payload.problems;
+        if (storedDiff !== wantDiff) {
+          if (!fbBank) fbBank = await arwLoadFallbackThemeBank_();
+          const swapped = arwPickThemeProblemsByDiff_(st, fbBank, effectiveWrongs, wantDiff, 3);
+          if (swapped.length) effProbs = swapped;
+        }
         const cloned = Object.assign({}, hit, {
           studentName: hit.studentName || st.name,
           className: hit.className || st.className || "물리",
-          payload: Object.assign({}, hit.payload, { examWrongItems: effectiveWrongs })
+          payload: Object.assign({}, hit.payload, { difficulty: wantDiff, problems: effProbs, examWrongItems: effectiveWrongs })
         });
         finalWbs.push(cloned);
       } else {
         if (!fbBank) fbBank = await arwLoadFallbackThemeBank_();
-        finalWbs.push(arwBuildInstantFallbackWorkbook_(st, fbBank, effectiveWrongs));
+        finalWbs.push(arwBuildInstantFallbackWorkbook_(st, fbBank, effectiveWrongs, wantDiff));
       }
     }
     return finalWbs;
   }
 
+  function arwIsChromiumBrowser_() {
+    const ua = String(navigator.userAgent || "");
+    return /(?:Chrome|Chromium|Edg)\/\d+/i.test(ua) && !/OPR\//i.test(ua);
+  }
+
   function arwApplyDuplexBlankPages_(stageEl) {
     if (!stageEl) return;
+    Array.from(stageEl.querySelectorAll(".arw-duplex-blank-page")).forEach(function (el) { el.remove(); });
+    stageEl.classList.remove("arw-duplex-native-right");
+    // Chrome/Edge: CSS Paged Media break-before: right 로 실제 물리 쪽수 기반 100% 정확한 짝수쪽 맞춤 (추정 오차 0건!)
+    if (arwIsChromiumBrowser_()) {
+      stageEl.classList.add("arw-duplex-native-right");
+      return;
+    }
     try {
-      Array.from(stageEl.querySelectorAll(".arw-duplex-blank-page")).forEach(function (el) { el.remove(); });
       const prevStyle = stageEl.getAttribute("style") || "";
-      stageEl.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:188mm;visibility:hidden;background:#fff;");
+      stageEl.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:182mm;visibility:hidden;background:#fff;");
       const ruler = document.createElement("div");
       ruler.style.cssText = "height:100mm;width:1px;position:absolute;top:0;left:0;";
       stageEl.appendChild(ruler);
       const pxPerMm = (ruler.getBoundingClientRect().height || 377.95) / 100;
       stageEl.removeChild(ruler);
-      const a4ContentPx = Math.max(500, (297 - 20) * pxPerMm);
+      const a4ContentPx = Math.max(500, (297 - 26) * pxPerMm);
       const measureSegPages_ = function (sg, perPage) {
         const kids = Array.from(sg.children || []);
         if (!kids.length) return Math.max(1, Math.ceil(((sg.getBoundingClientRect().height || 0) - 4) / perPage));
@@ -4425,7 +4589,11 @@
   function arwReadModalOpts_() {
     const p1El = document.getElementById("arwOptP1Count");
     const stapleEl = document.getElementById("arwOptStapleMode");
+    const diffEl = document.getElementById("arwOptDiff");
+    const focusEl = document.getElementById("arwOptFocus");
     return {
+      difficulty: diffEl ? diffEl.value : "easy",
+      focusMode: focusEl ? focusEl.value : "balanced",
       p1Count: p1El ? p1El.value : "auto",
       stapleMode: stapleEl ? stapleEl.value : "per_student",
       duplex: Boolean(document.getElementById("arwOptDuplex") && document.getElementById("arwOptDuplex").checked),

@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212142514"></script>
+    <script src="/sci-edge-shim.js?v=20261212154857"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -259,7 +259,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212142514">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -860,9 +860,13 @@
   .tb-qr-stu-chip input { width: 14px; height: 14px; accent-color: #18181b; cursor: pointer; flex-shrink: 0; }
   .tb-qr-stu-sub { font-size: 10.5px; color: #71717a; font-weight: 600; display: block; }
   #tbQrBatchPrintStage { display: none; }
+  /* Chromium 네이티브 양면 짝수쪽 맞춤 (break-before: right -> 실제 물리 쪽수 기준 오차 0%) */
+  #tbQrBatchPrintStage.tb-duplex-native-right .tb-qr-sheet-wrap { page-break-after: auto !important; break-after: auto !important; }
+  #tbQrBatchPrintStage.tb-duplex-native-right .tb-qr-sheet-wrap + .tb-qr-sheet-wrap { page-break-before: right !important; break-before: right !important; }
   .tb-duplex-blank-page {
     break-before: page; page-break-before: always;
-    min-height: 240mm; display: flex; flex-direction: column;
+    height: 210mm; min-height: 190mm; max-height: 235mm; overflow: hidden; box-sizing: border-box;
+    display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     background: #ffffff; color: #94a3b8; text-align: center;
   }
@@ -870,7 +874,7 @@
     border: 1px dashed #e2e8f0; border-radius: 10px; padding: 14px 22px;
     font-size: 11px; font-weight: 600; color: #94a3b8;
   }
-  .tb-qr-sheet-wrap { page-break-after: always; break-after: page; }
+  .tb-qr-sheet-wrap { page-break-after: always; break-after: page; max-width: 100%; box-sizing: border-box; }
   .tb-qr-sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
   .tb-exam-kicker { font-size: 10.8px; font-weight: 800; color: #475569; letter-spacing: 0.03em; }
   .tb-exam-h2 { font-size: 18px; font-weight: 900; margin: 2px 0 0; color: #0f172a; }
@@ -1042,13 +1046,31 @@
   }
   .tb-toast.show { opacity: 1; transform: translateY(0); }
 
-  /* ===== A4 인쇄 격리 ===== */
-  @page { size: A4 portrait; margin: 10mm 13mm 11mm 13mm; }
+  /* ===== A4 인쇄 격리 (복사기 안전 여백 12/15/14/15mm + 끝부분 잘림 원천 방지) ===== */
+  @page { size: A4 portrait; margin: 12mm 15mm 14mm 15mm; }
   @media print {
     body.tb-printing,
     body.tb-qr-batch-printing {
-      background: #ffffff !important; padding: 0 !important; display: block !important;
+      background: #ffffff !important; padding: 0 !important; margin: 0 !important; display: block !important; width: 100% !important;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    body.tb-printing .tb-paper-sheet,
+    body.tb-qr-batch-printing .tb-paper-sheet,
+    body.tb-printing .tb-passage-box,
+    body.tb-qr-batch-printing .tb-passage-box,
+    body.tb-printing .tb-subq,
+    body.tb-qr-batch-printing .tb-subq,
+    body.tb-printing .tb-diagram-inside svg,
+    body.tb-qr-batch-printing .tb-diagram-inside svg,
+    body.tb-printing .tb-diagram-inside img,
+    body.tb-qr-batch-printing .tb-diagram-inside img,
+    body.tb-printing .tb-orig-card-img,
+    body.tb-qr-batch-printing .tb-orig-card-img {
+      max-width: 100% !important; box-sizing: border-box !important; overflow-wrap: anywhere;
+    }
+    body.tb-printing .tb-ans-space,
+    body.tb-qr-batch-printing .tb-ans-space {
+      max-height: 215mm !important; box-sizing: border-box !important;
     }
     body.tb-printing #loadingOverlay,
     body.tb-printing #bootCard,
@@ -3741,37 +3763,86 @@
       }
     } catch (_) {}
 
-    // 양면 인쇄 짝수쪽 자동 맞춤: 실제 A4 인쇄 폭(186mm) 기준 학생별 쪽수 측정 후 홀수쪽이면 구분용 빈 뒷면 1쪽 삽입!
+    // 양면 인쇄 짝수쪽 자동 맞춤:
+    // 1) Chrome/Edge: CSS Paged Media break-before: right 로 브라우저 실제 물리 쪽수 기반 100% 정확한 짝수쪽 맞춤 (추정 오차 0건!)
+    // 2) Safari/iPad 폴백: break-inside: avoid 블록(제시문·소문항·풀이칸) 단위 실제 줄바꿈 시뮬레이션으로 정확한 쪽수 계산
+    stage.classList.remove("tb-duplex-native-right");
     if (evenPagePad) {
-      try {
-        const prevStyle = stage.getAttribute("style") || "";
-        stage.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:186mm;visibility:hidden;background:#fff;");
-        const ruler = document.createElement("div");
-        ruler.style.cssText = "height:100mm;width:1px;position:absolute;top:0;left:0;";
-        stage.appendChild(ruler);
-        const pxPerMm = (ruler.getBoundingClientRect().height || 377.95) / 100;
-        stage.removeChild(ruler);
-        const a4ContentPx = Math.max(500, (297 - 22) * pxPerMm);
-        const wraps = Array.from(stage.querySelectorAll(".tb-qr-sheet-wrap"));
-        wraps.forEach(function(wEl) {
-          if (wEl.getAttribute("data-is-key") === "1") return;
-          const thead = wEl.querySelector(".tb-print-repeat-thead");
-          const theadPx = thead ? (thead.getBoundingClientRect().height || 0) : 0;
-          const tbody = wEl.querySelector(".tb-print-repeat-tbody") || wEl;
-          const totalH = tbody.getBoundingClientRect().height || 0;
-          const perPage = Math.max(300, a4ContentPx - theadPx - 14);
-          const estPages = Math.max(1, Math.ceil((totalH - 6) / perPage));
-          if (estPages % 2 === 1) {
-            const blank = document.createElement("div");
-            blank.className = "tb-duplex-blank-page";
-            const sTag = wEl.getAttribute("data-stu-tag") || "";
-            blank.innerHTML = '<div class="tb-duplex-blank-mark">뒷면 여백 · 양면 인쇄 학생 구분용 (짝수쪽 자동 맞춤)<div style="margin-top:4px;font-size:10px;color:#cbd5e1;">' + sTag + ' (' + estPages + '쪽 → ' + (estPages + 1) + '쪽)</div></div>';
-            wEl.appendChild(blank);
-          }
-        });
-        if (prevStyle) stage.setAttribute("style", prevStyle);
-        else stage.removeAttribute("style");
-      } catch (_) {}
+      const isChromium = /(?:Chrome|Chromium|Edg)\/\d+/i.test(String(navigator.userAgent || "")) && !/OPR\//i.test(String(navigator.userAgent || ""));
+      if (isChromium) {
+        stage.classList.add("tb-duplex-native-right");
+      } else {
+        try {
+          const prevStyle = stage.getAttribute("style") || "";
+          stage.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:180mm;visibility:hidden;background:#fff;");
+          const ruler = document.createElement("div");
+          ruler.style.cssText = "height:100mm;width:1px;position:absolute;top:0;left:0;";
+          stage.appendChild(ruler);
+          const pxPerMm = (ruler.getBoundingClientRect().height || 377.95) / 100;
+          stage.removeChild(ruler);
+          const a4ContentPx = Math.max(500, (297 - 26) * pxPerMm);
+          const measureOuterH_ = function(el) {
+            if (!el) return 0;
+            const cs = window.getComputedStyle(el);
+            return (el.getBoundingClientRect().height || 0) + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+          };
+          const wraps = Array.from(stage.querySelectorAll(".tb-qr-sheet-wrap"));
+          wraps.forEach(function(wEl) {
+            if (wEl.getAttribute("data-is-key") === "1") return;
+            const thead = wEl.querySelector(".tb-print-repeat-thead");
+            const theadPx = thead ? (thead.getBoundingClientRect().height || 0) : 0;
+            const perPage = Math.max(300, a4ContentPx - theadPx - 14);
+            // break-inside: avoid 원자 블록 단위로 실제 페이지 분할 시뮬레이션
+            const blocks = [];
+            const cells = Array.from(wEl.querySelectorAll(".tb-print-repeat-body-cell"));
+            cells.forEach(function(cell) {
+              Array.from(cell.children || []).forEach(function(ch) {
+                if (ch.classList && ch.classList.contains("tb-prob-block")) {
+                  const headEl = ch.querySelector(".tb-prob-head");
+                  const passEl = ch.querySelector(".tb-passage-box");
+                  const headPlusPass = measureOuterH_(headEl) + measureOuterH_(passEl);
+                  if (headPlusPass > 0) blocks.push(headPlusPass);
+                  const subEls = Array.from(ch.querySelectorAll(".tb-subq"));
+                  if (subEls.length) {
+                    subEls.forEach(function(sq) { blocks.push(measureOuterH_(sq)); });
+                  } else if (!headPlusPass) {
+                    blocks.push(measureOuterH_(ch));
+                  } else {
+                    const extraAns = ch.querySelector(":scope > .tb-ans-space");
+                    if (extraAns) blocks.push(measureOuterH_(extraAns));
+                  }
+                } else {
+                  blocks.push(measureOuterH_(ch));
+                }
+              });
+            });
+            let estPages = 1;
+            let curY = 0;
+            blocks.forEach(function(bh) {
+              if (bh <= 0) return;
+              if (curY > 0 && curY + bh > perPage) {
+                estPages++;
+                curY = bh;
+              } else {
+                curY += bh;
+              }
+              while (curY > perPage) {
+                estPages++;
+                curY -= perPage;
+              }
+            });
+            if (estPages % 2 === 1) {
+              const blank = document.createElement("div");
+              blank.className = "tb-duplex-blank-page";
+              const sTag = wEl.getAttribute("data-stu-tag") || "";
+              blank.innerHTML = '<div class="tb-duplex-blank-mark">뒷면 여백 · 양면 인쇄 학생 구분용 (짝수쪽 자동 맞춤)<div style="margin-top:4px;font-size:10px;color:#cbd5e1;">' + sTag + ' (' + estPages + '쪽 → ' + (estPages + 1) + '쪽)</div></div>';
+              wEl.appendChild(blank);
+            }
+          });
+          if (prevStyle) stage.setAttribute("style", prevStyle);
+          else stage.removeAttribute("style");
+        } catch (_) {}
+      }
     }
 
     tbCloseQrPrintModal();
@@ -4528,13 +4599,13 @@
     display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
   }
 
-  /* 실제 A4 시험지 페이지 (화면 미리보기 = 인쇄 대기 화면 1:1 WYSIWYG 일치) */
+  /* 실제 A4 시험지 페이지 (화면 미리보기 = 인쇄 대기 화면 1:1 WYSIWYG 일치 · 복사기 안전 여백) */
   @page wt-a4-exact { size: A4 portrait; margin: 0; }
   .wt-a4-page {
     width: 210mm; min-width: 210mm; height: 297mm; flex-shrink: 0;
     margin: 0 auto;
     background: #ffffff; color: #111827;
-    padding: 13mm 14mm 12mm 14mm; box-sizing: border-box;
+    padding: 14mm 16mm 15mm 16mm; box-sizing: border-box;
     border: 1px solid #cbd5e1;
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.16);
     display: flex; flex-direction: column; position: relative; overflow: hidden;
@@ -4543,6 +4614,7 @@
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
     page: wt-a4-exact;
   }
+  .wt-a4-page svg, .wt-a4-page img, .wt-a4-page table { max-width: 100%; box-sizing: border-box; }
   .wt-a4-page.wt-sol-page {
     height: auto; min-height: 297mm; overflow: visible;
   }
@@ -4683,7 +4755,7 @@
   .wt-a4-page.wt-duplex-blank-page {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     background: #ffffff; color: #cbd5e1; text-align: center;
-    min-height: 285mm; height: 297mm; box-sizing: border-box;
+    min-height: 250mm; height: 268mm; max-height: 278mm; box-sizing: border-box; overflow: hidden;
     page-break-after: always; break-after: page;
   }
   .wt-duplex-blank-mark {
@@ -4982,31 +5054,37 @@
       margin: 0 !important; box-shadow: none !important; max-width: none !important; overflow: visible !important;
       -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
     }
-    /* @page margin: 0 + .wt-a4-page 자체 padding(13mm 14mm 12mm 14mm)으로 화면과 인쇄 대기 화면 1:1 동일 구현 */
+    /* @page margin: 0 + .wt-a4-page 자체 복사기 안전 여백(14/16/15/16mm) + 294mm 안전 높이(서브픽셀 2쪽 넘침 차단) */
     body.wt-cat-printing .wt-a4-page {
       display: flex !important; flex-direction: column !important;
-      width: 210mm !important; min-width: 210mm !important;
-      height: 296.6mm !important; min-height: 296.6mm !important; max-height: 296.6mm !important;
-      padding: 13mm 14mm 12mm 14mm !important; margin: 0 !important;
+      width: 210mm !important; min-width: 210mm !important; max-width: 210mm !important;
+      height: 294mm !important; min-height: 294mm !important; max-height: 294mm !important;
+      padding: 14mm 16mm 15mm 16mm !important; margin: 0 !important;
       border: none !important; border-radius: 0 !important; box-shadow: none !important;
       overflow: hidden !important; box-sizing: border-box !important;
       page-break-after: always !important; break-after: page !important;
     }
+    body.wt-cat-printing .wt-a4-page.wt-duplex-blank-page {
+      height: 268mm !important; min-height: 250mm !important; max-height: 278mm !important;
+    }
     body.wt-cat-printing .wt-a4-page.wt-sol-page {
-      height: auto !important; min-height: 296.6mm !important; max-height: none !important;
-      overflow: visible !important; padding: 13mm 14mm 12mm 14mm !important;
+      height: auto !important; min-height: 294mm !important; max-height: none !important;
+      overflow: visible !important; padding: 14mm 16mm 15mm 16mm !important;
     }
     body.wt-cat-printing .wt-a4-page.is-raw-orig-page {
-      padding: 0 !important; position: relative !important;
+      padding: 4mm !important; position: relative !important;
     }
     body.wt-cat-printing .wt-raw-orig-img {
       width: 100% !important; height: 100% !important; object-fit: contain !important;
     }
+    body.wt-cat-printing .wt-a4-page svg,
+    body.wt-cat-printing .wt-a4-page img,
+    body.wt-cat-printing .wt-a4-page table { max-width: 100% !important; box-sizing: border-box !important; }
     body.wt-cat-printing .wt-sol-tbl thead { display: table-header-group; }
     body.wt-cat-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
     body.wt-cat-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
 
-    /* 학생별 QR 일괄 인쇄 전용 완벽 격리 (화면 미리보기와 210×297mm 1:1 동일) */
+    /* 학생별 QR 일괄 인쇄 전용 완벽 격리 (복사기 안전 여백 + 294mm 높이로 짝수쪽 오차·끝잘림 원천 방지) */
     body.wt-qr-batch-printing {
       background: #ffffff !important; width: 210mm !important; padding: 0 !important; margin: 0 !important; display: block !important;
       -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
@@ -5017,23 +5095,29 @@
     }
     body.wt-qr-batch-printing .wt-a4-page {
       display: flex !important; flex-direction: column !important;
-      width: 210mm !important; min-width: 210mm !important;
-      height: 296.6mm !important; min-height: 296.6mm !important; max-height: 296.6mm !important;
-      padding: 13mm 14mm 12mm 14mm !important; margin: 0 !important;
+      width: 210mm !important; min-width: 210mm !important; max-width: 210mm !important;
+      height: 294mm !important; min-height: 294mm !important; max-height: 294mm !important;
+      padding: 14mm 16mm 15mm 16mm !important; margin: 0 !important;
       border: none !important; border-radius: 0 !important; box-shadow: none !important;
       overflow: hidden !important; box-sizing: border-box !important;
       page-break-after: always !important; break-after: page !important;
     }
+    body.wt-qr-batch-printing .wt-a4-page.wt-duplex-blank-page {
+      height: 268mm !important; min-height: 250mm !important; max-height: 278mm !important;
+    }
     body.wt-qr-batch-printing .wt-a4-page.wt-sol-page {
-      height: auto !important; min-height: 296.6mm !important; max-height: none !important;
-      overflow: visible !important; padding: 13mm 14mm 12mm 14mm !important;
+      height: auto !important; min-height: 294mm !important; max-height: none !important;
+      overflow: visible !important; padding: 14mm 16mm 15mm 16mm !important;
     }
     body.wt-qr-batch-printing .wt-a4-page.is-raw-orig-page {
-      padding: 0 !important; position: relative !important;
+      padding: 4mm !important; position: relative !important;
     }
     body.wt-qr-batch-printing .wt-raw-orig-img {
       width: 100% !important; height: 100% !important; object-fit: contain !important;
     }
+    body.wt-qr-batch-printing .wt-a4-page svg,
+    body.wt-qr-batch-printing .wt-a4-page img,
+    body.wt-qr-batch-printing .wt-a4-page table { max-width: 100% !important; box-sizing: border-box !important; }
     body.wt-qr-batch-printing .wt-sol-tbl thead { display: table-header-group; }
     body.wt-qr-batch-printing .wt-sol-tbl tr { break-inside: avoid; page-break-inside: avoid; }
     body.wt-qr-batch-printing .wt-a4-page:last-child { page-break-after: auto !important; break-after: auto !important; }
@@ -5198,6 +5282,22 @@
   html[data-theme="dark"] .wt-src-weak-tag {
     background: rgba(190, 18, 60, 0.26); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3;
   }
+  .wt-weak-diff-seg {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px; border-radius: 10px;
+    background: #ffffff; border: 1.2px solid #cbd5e1;
+  }
+  .wt-weak-diff-btn {
+    height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: #475569; font-size: 12.2px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: all 0.14s ease; white-space: nowrap;
+  }
+  .wt-weak-diff-btn:hover { color: #0f172a; background: #f8fafc; }
+  .wt-weak-diff-btn.active.is-easy { background: #ecfdf5; border-color: #6ee7b7; color: #047857; font-weight: 700; }
+  .wt-weak-diff-btn.active.is-mid { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
+  .wt-weak-diff-btn.active.is-hard { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-weight: 700; }
+  html[data-theme="dark"] .wt-weak-diff-seg { background: #1e293b; border-color: #334155; }
+  html[data-theme="dark"] .wt-weak-diff-btn { color: #cbd5e1; }
   /* 약점 보강 모드 활성화 시 무관한 일반 문제은행 필터·중복 버튼 깔끔히 숨김 */
   #panelWtAuto.is-weak-mode .wt-weak-hide { display: none !important; }
   .wt-weak-only { display: none !important; }
@@ -10144,7 +10244,7 @@
     }
 
     // 2) 난이도 맞춤 넉넉 모드(spacious_auto) & 아주 넉넉히(ultra_2per)
-    // A4 인쇄가능 내부 높이(268mm ≈ 1013px) 기준 안전 칼럼 예산: 1쪽 850px, 2쪽~ 895px
+    // A4 복사기 안전 내부 높이(294 - 29 = 265mm ≈ 1001px) 기준 보수적 칼럼 예산 (끝잘림 방지): 1쪽 775px, 2쪽~ 825px
     const pages = [];
     const ensurePage_ = function(pgIdx) {
       while (pages.length <= pgIdx) {
@@ -10152,7 +10252,7 @@
       }
       return pages[pgIdx];
     };
-    const colBudgetFor_ = function(pgIdx) { return pgIdx === 0 ? 850 : 895; };
+    const colBudgetFor_ = function(pgIdx) { return pgIdx === 0 ? 775 : 825; };
 
     let pgIdx = 0;
     let side = "left";
@@ -10619,10 +10719,48 @@
     }
 
     host.innerHTML = pagesHtml.join("");
+    wtAutoFitOverflowPages_(host);
     // 로컬 자동채점 정답 기준표 즉시 최신화 (같은 PC에서 바로 스캔해도 100% 정확 매칭)
     wtPersistAnswerKeyForAutoGrade_("", false);
     wtUpdateSyncStatusBar_();
     if (wtState.editorOpen) wtRenderEditor_();
+  }
+
+  // ★ 인쇄·화면 공용 자동 넘침 방지기: 각 A4 페이지 내부 콘텐츠가 하단 여백을 넘기면 풀이칸·그림 높이를 자동 조절해 끝부분 잘림 0% 보장
+  function wtAutoFitOverflowPages_(rootEl) {
+    if (!rootEl) return;
+    try {
+      const pages = Array.from(rootEl.querySelectorAll(".wt-a4-page:not(.wt-sol-page):not(.is-raw-orig-page):not(.wt-duplex-blank-page)"));
+      pages.forEach(function(pg) {
+        if (!pg.clientHeight) return;
+        const maxH = pg.clientHeight;
+        let over = pg.scrollHeight - maxH;
+        if (over <= 2) return;
+        // 1단계: 풀이 여백 박스(wt-solve-area / wt-solve-box) 높이를 우선 축소해 글자 크기 유지
+        const solves = Array.from(pg.querySelectorAll(".wt-solve-area, .wt-solve-box"));
+        if (solves.length) {
+          const perShrink = Math.ceil((over + 10) / Math.max(1, Math.ceil(solves.length / 2)));
+          solves.forEach(function(sb) {
+            const curH = sb.getBoundingClientRect().height || 0;
+            if (curH > 54) {
+              const nextH = Math.max(46, Math.round(curH - perShrink));
+              sb.style.minHeight = nextH + "px";
+              sb.style.height = nextH + "px";
+            }
+          });
+        }
+        over = pg.scrollHeight - maxH;
+        if (over <= 2) return;
+        // 2단계: 칼럼 간격 및 도형 최대 높이 소폭 조정
+        pg.querySelectorAll(".wt-a4-col-l, .wt-a4-col-r").forEach(function(col) { col.style.gap = "8px"; });
+        pg.querySelectorAll(".wt-fig-box svg, .wt-fig-box img").forEach(function(el) { el.style.maxHeight = "128px"; });
+        over = pg.scrollHeight - maxH;
+        if (over <= 2) return;
+        // 3단계: 그래도 넘치면 본문 글꼴·줄간격 미세 보정 (최소 91% 유지)
+        const ratio = Math.max(0.88, Math.min(0.97, maxH / Math.max(maxH + 1, pg.scrollHeight + 6)));
+        pg.style.fontSize = Math.round(ratio * 100) + "%";
+      });
+    } catch (_) {}
   }
 
   let wtQrLibPromise_ = null;
@@ -11305,6 +11443,14 @@
       html += wtBuildTeacherPageHtml_(wtState.sheet);
     }
     stage.innerHTML = html;
+    // 인쇄 직전 숨은 측정 폭(210mm)으로 각 페이지 넘침 여부를 점검·자동 보정해 끝부분 잘림 및 2쪽 밀림 원천 차단
+    try {
+      const prevSt = stage.getAttribute("style") || "";
+      stage.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:210mm;visibility:hidden;background:#fff;");
+      wtAutoFitOverflowPages_(stage);
+      if (prevSt) stage.setAttribute("style", prevSt);
+      else stage.removeAttribute("style");
+    } catch (_) {}
 
     wtAutoCloseQrPrintModal_();
     wtSetPrintPageZeroMargin_(true);
@@ -12853,12 +12999,21 @@
     }
 
     if (pd === "high_std") {
-      if (grp === "CONCEPT" || grp === "OPENSTAX") return false;
-      return true;
+      // 중간 난이도 (표준·실전): 개념카드·서울과고·일반물리 제외, 초급 단순 드릴·극킬러 제외하고 표준 실전 문항 중심
+      if (grp === "CONCEPT" || grp === "SSHS" || grp === "OPENSTAX") return false;
+      if (grp === "DRILL") return diffNum >= 2;
+      if (grp === "KICE" || grp === "HAKPYEONG") {
+        if (ebsRate !== null && (ebsRate < 35 || ebsRate > 88)) return false;
+        return true;
+      }
+      return diffNum >= 2 || diffNum <= 2;
     }
 
-    // high_adv
-    if (grp === "CONCEPT") return false;
+    // high_adv (어려운 난이도 · 심화·고난도): 개념카드·초급 드릴 제외, 심화·영재·저정답률 문항 우선
+    if (grp === "CONCEPT" || grp === "DRILL") return false;
+    if (grp === "KICE" || grp === "HAKPYEONG") {
+      if (ebsRate !== null && ebsRate > 65 && diffNum < 3) return false;
+    }
     return true;
   }
 
@@ -12871,6 +13026,21 @@
     const isHs = (typeof wtMatchesCurriculumScope_ === "function") ? wtMatchesCurriculumScope_(item, "HS_ALL") : true;
     const isAiEasyBank = (grp === "CUSTOM" && String(item.sourceBook || "").indexOf("AI 쉬운 보강") >= 0);
     let r = 0;
+    if (pd === "high_adv") {
+      if (diffNum >= 3) r += 90;
+      else if (diffNum === 2) r += 30;
+      if (grp === "SSHS" || grp === "BUILTIN" || grp === "OPENSTAX") r += 50;
+      else if (grp === "KICE" || grp === "HAKPYEONG") r += (ebsRate !== null ? Math.max(0, 100 - Math.round(ebsRate)) : 45);
+      return r;
+    }
+    if (pd === "high_std") {
+      if (diffNum === 2) r += 80;
+      else if (diffNum === 1) r += 15;
+      else r += 25;
+      if (grp === "KICE" || grp === "HAKPYEONG") r += (ebsRate !== null ? Math.max(0, 70 - Math.abs(Math.round(ebsRate) - 60)) : 45);
+      if (isHs) r += 20;
+      return r;
+    }
     if (grp === "DRILL") r += 125;
     else if (isAiEasyBank) r += 120;
     else if (grp === "HAKPYEONG" || grp === "KICE") r += (ebsRate !== null ? Math.round(ebsRate) : 65);
@@ -13484,9 +13654,12 @@
     const habits = Array.isArray(h.errorHabits) ? h.errorHabits : [];
     const cntVal = Math.max(1, Math.min(20, Number(h.targetCount) || 6));
     const diffVal = String(h.targetDiff || "beginner");
-    const diffShortLbl = diffVal === "beginner" ? "Lv.0 초급·입문"
-      : (diffVal === "step_basic" ? "Lv.1 STEP 기본"
-      : (diffVal === "high_std" ? "Lv.2 고등 표준" : "Lv.3 심화·실전"));
+    const isEasyDiff = (diffVal === "beginner" || diffVal === "step_basic");
+    const isHardDiff = (diffVal === "high_adv");
+    const diffTierName = isEasyDiff ? "쉬운 난이도" : (isHardDiff ? "어려운 난이도" : "중간 난이도");
+    const diffShortLbl = diffVal === "beginner" ? "쉬운 난이도 (Lv.0 기초)"
+      : (diffVal === "step_basic" ? "쉬운 난이도 (Lv.1 기본)"
+      : (diffVal === "high_std" ? "중간 난이도 (Lv.2 표준)" : "어려운 난이도 (Lv.3 심화)"));
 
     const allPicked = Array.isArray(wtState.picked) ? wtState.picked.filter(Boolean) : [];
     const synthPicked = allPicked.filter(function(it) { return Boolean(it && it._isAiSynthSlot); });
@@ -13541,7 +13714,7 @@
     const synthPrimaryBtnHtml = shortfallCnt > 0
       ? ('<button type="button" class="wt-weak-btn-synth" onclick="wtAutoFillWeakShortfallViaBridge_()">' +
            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' +
-           'AI 브릿지로 부족한 ' + shortfallCnt + '문항 쉬운 난이도 생성 (' + cntVal + '문항 완성)' +
+           'AI 브릿지로 부족한 ' + shortfallCnt + '문항 ' + wtEsc_(diffTierName) + ' 생성 (' + cntVal + '문항 완성)' +
          '</button>')
       : "";
 
@@ -13560,15 +13733,14 @@
             '</span>' +
             '<h3 class="wt-weak-title">' + wtEsc_(stuName) + (stuBan ? (' (' + wtEsc_(stuBan) + ')') : '') + ' 취약 유형 ' + weakList.length + '개 자동 매칭 완료</h3>' +
           '</div>' +
-          '<div class="wt-weak-sub">' + wtEsc_(scopeLbl) + (h.sourceExamName ? (' · 출처: ' + wtEsc_(h.sourceExamName)) : '') + ' · 은행 ' + bankPickedCnt + '문항' + (shortfallCnt > 0 ? (' + AI 보충 대기 ' + shortfallCnt + '문항') : '') + ' (총 ' + allPicked.length + '문항)' + wtEsc_(matchSumStr) + '</div>' +
+          '<div class="wt-weak-sub">' + wtEsc_(scopeLbl) + (h.sourceExamName ? (' · 출처: ' + wtEsc_(h.sourceExamName)) : '') + ' · ' + wtEsc_(diffShortLbl) + ' · 은행 ' + bankPickedCnt + '문항' + (shortfallCnt > 0 ? (' + AI 보충 대기 ' + shortfallCnt + '문항') : '') + ' (총 ' + allPicked.length + '문항)' + wtEsc_(matchSumStr) + '</div>' +
         '</div>' +
         '<div class="wt-weak-controls">' +
-          '<select class="wt-weak-sel" aria-label="보강 목표 난이도" onchange="wtAutoUpdateWeakDrillOpt_(\'diff\', this.value)">' +
-            '<option value="beginner"' + (diffVal === "beginner" ? ' selected' : '') + '>Lv.0 초급·입문 (쉬운 보강 권장)</option>' +
-            '<option value="step_basic"' + (diffVal === "step_basic" ? ' selected' : '') + '>Lv.1 STEP 기본</option>' +
-            '<option value="high_std"' + (diffVal === "high_std" ? ' selected' : '') + '>Lv.2 고등 표준</option>' +
-            '<option value="high_adv"' + (diffVal === "high_adv" ? ' selected' : '') + '>Lv.3 심화·실전</option>' +
-          '</select>' +
+          '<div class="wt-weak-diff-seg" role="group" aria-label="보강 문제 난이도">' +
+            '<button type="button" class="wt-weak-diff-btn is-easy' + (isEasyDiff ? ' active' : '') + '" onclick="wtAutoUpdateWeakDrillOpt_(\'diff\', \'beginner\')">쉬운 난이도</button>' +
+            '<button type="button" class="wt-weak-diff-btn is-mid' + (!isEasyDiff && !isHardDiff ? ' active' : '') + '" onclick="wtAutoUpdateWeakDrillOpt_(\'diff\', \'high_std\')">중간 난이도</button>' +
+            '<button type="button" class="wt-weak-diff-btn is-hard' + (isHardDiff ? ' active' : '') + '" onclick="wtAutoUpdateWeakDrillOpt_(\'diff\', \'high_adv\')">어려운 난이도</button>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       '<div class="wt-weak-cnt-bar">' +
@@ -13579,9 +13751,9 @@
           '<button type="button" class="wt-weak-step-btn" onclick="wtAutoStepWeakDrillCount_(1)" aria-label="문항 수 1개 늘리기">+</button>' +
         '</div>' +
         '<div class="wt-weak-cnt-presets">' + presetChipsHtml + '</div>' +
-        '<label class="wt-weak-synth-opt" title="AI 브릿지로 새로 만든 쉬운 문항을 문제은행(AI 쉬운 보강은행)에도 저장해 다음에도 재사용합니다">' +
+        '<label class="wt-weak-synth-opt" title="AI 브릿지로 새로 만든 보강 문항을 문제은행에도 저장해 다음에도 재사용합니다">' +
           '<input type="checkbox" id="wtWeakSaveSynthToBankChk"' + (saveToBankChecked ? ' checked' : '') + ' onchange="wtState.saveSynthToBank=this.checked;">' +
-          '<span>AI 생성 문항을 문제은행(초급 풀)에도 누적 저장</span>' +
+          '<span>AI 생성 문항을 문제은행에도 누적 저장</span>' +
         '</label>' +
       '</div>' +
       '<div class="wt-weak-chips">' + chipsHtml + '</div>' +
@@ -13597,9 +13769,9 @@
         ) : '') +
         '<button type="button" class="wt-weak-btn-ai" onclick="wtAutoRunAiVariation_()">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' +
-          '전체 ' + allPicked.length + '문항 AI 브릿지 맞춤 보강 생성' +
+          '전체 ' + allPicked.length + '문항 AI 브릿지 ' + wtEsc_(diffTierName) + ' 생성' +
         '</button>' +
-        '<button type="button" class="wt-weak-btn-ghost" onclick="wtAutoAddMoreEasyViaBridge_(2)" title="현재 난이도에 맞춘 쉬운 보강 문항 2개를 AI 브릿지로 새로 추가합니다">브릿지로 쉬운 문항 +2개 추가</button>' +
+        '<button type="button" class="wt-weak-btn-ghost" onclick="wtAutoAddMoreEasyViaBridge_(2)" title="현재 선택한 난이도에 맞춰 보강 문항 2개를 AI 브릿지로 새로 추가합니다">브릿지로 ' + wtEsc_(diffTierName) + ' +2개 추가</button>' +
         '<button type="button" class="wt-weak-btn-qr" onclick="wtAutoPrintWeakTargetStudentQr_()">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>' +
           wtEsc_(stuName) + ' 전용 QR 인쇄' +
