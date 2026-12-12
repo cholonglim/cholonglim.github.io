@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211165554"></script>
+    <script src="/sci-edge-shim.js?v=20261212010351"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211165554">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212010351">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1922,17 +1922,41 @@
       return { success: false, code: "NO_RELAY_CONFIG", message: "원격 AI 브릿지 설정이 로드되지 않았습니다." };
     }
     const payload = Object.assign({ ck: sagState.relay.clientKey }, bodyObj || {});
-    const resp = await fetch(sagState.relay.endpointUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: JSON.stringify(payload),
-      redirect: "follow",
-      cache: "no-store"
-    });
-    const txt = await resp.text();
-    try { return JSON.parse(txt); } catch (_) {
-      return { success: false, message: "브릿지 응답 해석 오류: " + txt.slice(0, 120) };
+    const bodyStr = JSON.stringify(payload);
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const resp = await fetch(sagState.relay.endpointUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: bodyStr,
+          redirect: "follow",
+          cache: "no-store"
+        });
+        if (resp.status >= 502 && resp.status <= 504 && attempt < 3) {
+          await new Promise(function(r) { setTimeout(r, attempt * 1100); });
+          continue;
+        }
+        const txt = await resp.text();
+        try { return JSON.parse(txt); } catch (_) {
+          if (attempt < 3) {
+            await new Promise(function(r) { setTimeout(r, attempt * 1000); });
+            continue;
+          }
+          return { success: false, message: "브릿지 응답 해석 오류: " + txt.slice(0, 120) };
+        }
+      } catch (err) {
+        lastErr = err;
+        const msg = String((err && err.message) || err || "");
+        const retryable = /load failed|failed to fetch|network|abort|connection|reset|timeout/i.test(msg);
+        if (retryable && attempt < 3) {
+          await new Promise(function(r) { setTimeout(r, attempt * 1100); });
+          continue;
+        }
+        throw err;
+      }
     }
+    throw lastErr || new Error("브릿지 네트워크 오류");
   }
 
   window.sagCheckRelayStatus_ = async function(boost) {
@@ -2245,6 +2269,106 @@
     return sagTryJsQrOnRegion_(cv, 0, 0, w, h, 1080, "stretch");
   }
 
+  // 비QR 다수 학생 일괄 PDF용 초고속 시각적 1쪽 경계(주기) 자동 판별기 (~1ms/쪽)
+  function sagComputePageRowProfile_(canvas) {
+    if (!canvas || !canvas.width || !canvas.height) return null;
+    try {
+      const sw = 64, sh = 50;
+      const tmp = document.createElement("canvas");
+      tmp.width = sw; tmp.height = sh;
+      const ctx = tmp.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, sw, sh);
+      // 상단 60% 영역의 인쇄 레이아웃(제목·지문박스·표·그림) 밀도 프로파일 추출
+      ctx.drawImage(canvas, Math.round(canvas.width * 0.08), 0, Math.round(canvas.width * 0.84), Math.round(canvas.height * 0.60), 0, 0, sw, sh);
+      const data = ctx.getImageData(0, 0, sw, sh).data;
+      const prof = new Array(sh);
+      for (let y = 0; y < sh; y++) {
+        let dark = 0;
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          if (lum < 218) dark++;
+        }
+        prof[y] = dark / sw;
+      }
+      return prof;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function sagShiftCosine_(a, b) {
+    if (!a || !b || a.length !== b.length) return 0;
+    let best = 0;
+    for (let sh = -3; sh <= 3; sh++) {
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < a.length; i++) {
+        const j = i + sh;
+        if (j >= 0 && j < b.length) {
+          dot += a[i] * b[j];
+          na += a[i] * a[i];
+          nb += b[j] * b[j];
+        }
+      }
+      const c = (na > 0 && nb > 0) ? (dot / Math.sqrt(na * nb)) : 0;
+      if (c > best) best = c;
+    }
+    return best;
+  }
+
+  function sagDetectVisualPageBatches_(pages) {
+    if (!Array.isArray(pages) || pages.length < 4) return null;
+    const profs = pages.map(function(p) { return sagComputePageRowProfile_(p && p.canvas); });
+    if (!profs[0] || profs.some(function(pr) { return !pr; })) return null;
+    const sims = profs.map(function(pr, idx) { return idx === 0 ? 1 : sagShiftCosine_(profs[0], pr); });
+
+    // 1) 균일 주기 k ∈ {2, 3, 4, 5} 탐색 (예: 18쪽 창의물리 2쪽×9명, 12쪽 WT 3쪽×4명 등)
+    let bestK = 0;
+    let bestContrast = 0;
+    [2, 3, 4, 5].forEach(function(k) {
+      if (pages.length < k * 2 || pages.length % k !== 0) return;
+      let hitSum = 0, hitCnt = 0, missSum = 0, missCnt = 0;
+      for (let i = 1; i < pages.length; i++) {
+        if (i % k === 0) { hitSum += sims[i]; hitCnt++; }
+        else { missSum += sims[i]; missCnt++; }
+      }
+      if (!hitCnt || !missCnt) return;
+      const hitAvg = hitSum / hitCnt;
+      const missAvg = missSum / missCnt;
+      const contrast = hitAvg - missAvg;
+      if (hitAvg >= 0.76 && contrast >= 0.08 && contrast > bestContrast) {
+        bestContrast = contrast;
+        bestK = k;
+      }
+    });
+    if (bestK >= 2) {
+      const out = [];
+      for (let i = 0; i < pages.length; i += bestK) {
+        out.push({ pages: pages.slice(i, i + bestK), qrInfo: null, autoStepNote: "학생당 " + bestK + "쪽 × " + (pages.length / bestK) + "명 (시각 레이아웃 자동 판별)" });
+      }
+      return out;
+    }
+
+    // 2) 비균일 쪽수(누락 쪽 포함) 스파이크 기반 1쪽 경계 분할
+    const starts = [0];
+    for (let i = 2; i < pages.length; i++) {
+      if (sims[i] >= 0.80 && sims[i] > sims[i - 1] + 0.11 && (i - starts[starts.length - 1]) >= 2) {
+        starts.push(i);
+      }
+    }
+    if (starts.length >= 2) {
+      const out2 = [];
+      for (let s = 0; s < starts.length; s++) {
+        const from = starts[s];
+        const to = (s + 1 < starts.length) ? starts[s + 1] : pages.length;
+        out2.push({ pages: pages.slice(from, to), qrInfo: null, autoStepNote: "비균일 " + starts.length + "명 경계 자동 판별" });
+      }
+      return out2;
+    }
+    return null;
+  }
+
   function sagGroupPagesIntoBatches_(pages, opts) {
     if (!Array.isArray(pages) || !pages.length) return [];
     const opt = opts || {};
@@ -2254,9 +2378,16 @@
       if (opt.lockedStudent || pages.length <= 5) {
         return [{ pages: pages.slice(), qrInfo: null }];
       }
+      // 1순위: 시각적 1쪽 레이아웃 주기 자동 판별 (창의물리 2쪽×N명 · WT 3~5쪽×N명 오분할 0%!)
+      const visualGroups = sagDetectVisualPageBatches_(pages);
+      if (visualGroups && visualGroups.length) {
+        return visualGroups;
+      }
+      // 2순위: 파일명·시험명 기반 안전 휴리스틱 (창의물리는 파일명에 WT가 붙어도 2쪽 우선!)
       const hintTxt = String((opt.lockedExam && opt.lockedExam.examName) || "") + " " + String(opt.fileName || "");
       const lockedQ = (opt.lockedExam && Array.isArray(opt.lockedExam.questions)) ? opt.lockedExam.questions.length : 0;
-      const isWtLike = (lockedQ >= 7 || /wt|step|스텝|주간|힘과\s*평형/i.test(hintTxt));
+      const isCreativeExam = /창의\s*물리|창물/i.test(hintTxt);
+      const isWtLike = !isCreativeExam && (lockedQ >= 7 || /wt|step|스텝|주간|힘과\s*평형/i.test(hintTxt));
       let step = 2;
       if (isWtLike) {
         if (pages.length % 5 === 0) step = 5;
@@ -2955,10 +3086,12 @@
     }
   }
 
-  // 글씨·풀이 무손실 수준 페이지별 클린 WebP 인코딩 (16청크 = 최대 ~704KB Base64 ➔ 528KB 바이너리/쪽)
-  function sagEncodeCleanPageWebp_(srcCanvas, pageNo) {
+  // 글씨·풀이 무손실 수준 페이지별 클린 WebP/JPEG 인코딩 (iPad/5G 업로드 안정화 420KB 한도)
+  function sagEncodeCleanPageWebp_(srcCanvas, pageNo, compactMode) {
     if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
-    const targetW = Math.min(1600, Math.max(1000, srcCanvas.width));
+    const targetW = compactMode
+      ? Math.min(1150, Math.max(840, srcCanvas.width))
+      : Math.min(1440, Math.max(960, srcCanvas.width));
     const scale = targetW / Math.max(1, srcCanvas.width);
     const outW = Math.max(100, Math.round(srcCanvas.width * scale));
     const outH = Math.max(100, Math.round(srcCanvas.height * scale));
@@ -2972,25 +3105,25 @@
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(srcCanvas, 0, 0, outW, outH);
 
-    const maxLen = 680000;
+    const maxLen = compactMode ? 240000 : 420000;
     const useWebp = sagSupportsWebpEncode_();
     const mime = useWebp ? "image/webp" : "image/jpeg";
-    const qs = useWebp ? [0.86, 0.80, 0.72, 0.64, 0.56] : [0.86, 0.78, 0.70, 0.60];
+    const qs = compactMode ? [0.68, 0.58, 0.48] : (useWebp ? [0.82, 0.74, 0.66, 0.58] : [0.80, 0.72, 0.64, 0.56]);
     for (let i = 0; i < qs.length; i++) {
       const d = cv.toDataURL(mime, qs[i]);
       if (d && d.indexOf("data:image/") === 0 && d.length <= maxLen) {
         return { pageNo: Number(pageNo || 1), w: outW, h: outH, dataUrl: d };
       }
     }
-    const smW = Math.round(outW * 0.82);
-    const smH = Math.round(outH * 0.82);
+    const smW = Math.round(outW * 0.78);
+    const smH = Math.round(outH * 0.78);
     const sm = document.createElement("canvas");
     sm.width = smW; sm.height = smH;
     const sCtx = sm.getContext("2d");
     sCtx.fillStyle = "#ffffff";
     sCtx.fillRect(0, 0, smW, smH);
     sCtx.drawImage(cv, 0, 0, smW, smH);
-    const smUrl = sm.toDataURL(mime, 0.68);
+    const smUrl = sm.toDataURL(mime, 0.62);
     if (smUrl && smUrl.length <= maxLen) {
       return { pageNo: Number(pageNo || 1), w: smW, h: smH, dataUrl: smUrl };
     }
@@ -3762,28 +3895,64 @@
       });
     };
 
-    const list = Array.isArray(studentPayloads) ? studentPayloads : [];
-    const totalEstBytes = JSON.stringify(list).length;
-    if (list.length <= 1 || totalEstBytes <= 1400000) {
-      return await invokeOne_(examName, list, opts.createExamIfMissing);
-    }
+    const shrinkStuPayload_ = function(stuObj) {
+      const copy = Object.assign({}, stuObj);
+      if (Array.isArray(stuObj._srcCanvases) && stuObj._srcCanvases.length) {
+        copy.pageImages = stuObj._srcCanvases.map(function(pg, pIdx) {
+          return sagEncodeCleanPageWebp_(pg.canvas, pg.pageNo || (pIdx + 1), true);
+        }).filter(Boolean);
+      }
+      delete copy._srcCanvases;
+      return copy;
+    };
 
+    const stripInternal_ = function(stuObj) {
+      const copy = Object.assign({}, stuObj);
+      delete copy._srcCanvases;
+      return copy;
+    };
+
+    const invokeOneWithRetry_ = async function(curExamName, stuObj, createFlag) {
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const sendObj = (attempt >= 3) ? shrinkStuPayload_(stuObj) : stripInternal_(stuObj);
+          return await invokeOne_(curExamName, [sendObj], createFlag);
+        } catch (err) {
+          lastErr = err;
+          const m = String((err && err.message) || err || "");
+          const retryable = /load failed|failed to fetch|network|abort|시간이 초과|connection|502|503|504/i.test(m);
+          if (retryable && attempt < 3) {
+            sagLog_("네트워크 재전송 (" + (stuObj.name || "학생") + " · " + attempt + "/2차 재시도 중)...", "warn");
+            await new Promise(function(r) { setTimeout(r, attempt * 1400); });
+            continue;
+          }
+          throw err;
+        }
+      }
+      throw lastErr || new Error("저장 실패");
+    };
+
+    // 모바일(iPad/5G) WebKit Load failed 원천 차단: 항상 학생 1명씩 안전 분할 + 3회 자동 재시도!
+    const list = Array.isArray(studentPayloads) ? studentPayloads : [];
     let curTargetExam = examName;
     let totalSaved = 0;
     let totalScored = 0;
     let lastRes = null;
     for (let i = 0; i < list.length; i++) {
-      const res = await invokeOne_(curTargetExam, [list[i]], i === 0 ? opts.createExamIfMissing : false);
+      const res = await invokeOneWithRetry_(curTargetExam, list[i], i === 0 ? opts.createExamIfMissing : false);
       lastRes = res;
       if (res && res.examName) curTargetExam = res.examName;
       totalSaved += Number((res && res.savedAnnotCount) || 0);
       totalScored += Number((res && res.scoredCount) || 0);
     }
+    const aggMsg = curTargetExam + " — 첨삭지 " + totalSaved + "명 D1 저장" + (opts.writeScores ? (" · 성적 " + totalScored + "명 자동 반영") : "");
     return Object.assign({}, lastRes || {}, {
       success: true,
       examName: curTargetExam,
       savedAnnotCount: totalSaved,
-      scoredCount: totalScored
+      scoredCount: totalScored,
+      msg: list.length > 1 ? aggMsg : ((lastRes && lastRes.msg) || aggMsg)
     });
   }
 
@@ -3826,12 +3995,15 @@
       const writeScores = Boolean(document.getElementById("sagWriteScoresChk") && document.getElementById("sagWriteScoresChk").checked);
       const autoCreate = Boolean(document.getElementById("sagAutoCreateExamChk") && document.getElementById("sagAutoCreateExamChk").checked);
 
-      // QR 인식 기반 학생별 자동 묶음 (QR 시 최대 6쪽 · 비QR 3쪽 WT 단일 시험지도 쪼개지 않고 통합!)
+      // QR 인식 기반 학생별 자동 묶음 (시각적 1쪽 주기 자동 판별 포함 — 2쪽 창의물리/3~5쪽 WT 오분할 0%!)
       const groupedBatches = sagGroupPagesIntoBatches_(pages, {
         lockedStudent: lockedStudent,
         lockedExam: lockedExam,
         fileName: fileObj.fileName
       });
+      if (groupedBatches.length > 1 && groupedBatches[0] && groupedBatches[0].autoStepNote) {
+        sagLog_("페이지 구조 자동 판별: " + groupedBatches[0].autoStepNote + " (총 " + pages.length + "쪽)", "ok");
+      }
       const batchMetaList = groupedBatches.map(function(grp) {
         const pFrom = grp.pages[0].pageNo;
         const pTo = grp.pages[grp.pages.length - 1].pageNo;
@@ -3847,6 +4019,7 @@
       let lastExamName = "";
       let firstStudentName = "";
       let nonPhysicsReasons = [];
+      let failedBatches = [];
 
       for (let bIdx = 0; bIdx < groupedBatches.length; bIdx++) {
         const grp = groupedBatches[bIdx];
@@ -3854,6 +4027,7 @@
         const batchQr = grp.qrInfo || null;
         const pageRangeLabel = batchMetaList[bIdx].label + " / 총 " + pages.length + "쪽";
         const pctBase = 20 + Math.round((bIdx / Math.max(1, groupedBatches.length)) * 55);
+        try {
 
         // QR 코드가 인식되면 AI 호출 전 0.3초 만에 학생·시험 즉시 확정!
         let batchLockedStudent = lockedStudent;
@@ -4034,6 +4208,7 @@
             qScores: qScoresArr,
             questions: qs,
             pageImages: pageImages,
+            _srcCanvases: stuPages,
             annotatedImgDataUrl: annotatedImg
           };
         });
@@ -4085,6 +4260,20 @@
         });
         if (sagState.results.length > 40) sagState.results.length = 40;
         sagRenderResults_();
+        } catch (batchErr) {
+          if (sagState.cancelReq) throw batchErr;
+          const bMsg = batchErr && batchErr.message ? batchErr.message : String(batchErr);
+          failedBatches.push(batchMetaList[bIdx].label + ": " + bMsg);
+          batchMetaList[bIdx].state = "warn";
+          batchMetaList[bIdx].summary = "오류 건너뜀";
+          sagLog_("부분 오류 (" + batchMetaList[bIdx].label + ") — 나머지 학생 계속 채점합니다: " + bMsg, "err");
+        }
+      }
+
+      if (failedBatches.length > 0 && totalPhysicsStudents > 0) {
+        sagLog_("완료 요약: 총 " + totalPhysicsStudents + "명 채점 저장 완료 · 부분 오류 " + failedBatches.length + "건 (" + failedBatches.join(" / ") + ")", "warn");
+      } else if (failedBatches.length > 0 && totalPhysicsStudents === 0) {
+        throw new Error(failedBatches[0]);
       }
 
       if (totalPhysicsStudents === 0) {

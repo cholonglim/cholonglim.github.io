@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261211165554";
+  var BUILD_TAG = "20261212010351";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -232,37 +232,56 @@
     if (swrKey && inflightMap[swrKey]) return inflightMap[swrKey];
     var tReq0 = performance.now ? performance.now() : Date.now();
     var effArgs = Array.isArray(args) ? args.slice() : [];
-    // 쓰기 시 엣지가 sci:v2:gen을 동기 갱신하므로 3분간 GAS 직결 우회 없이 항상 서울 엣지 경유!
     var isDirectGas = Boolean(DIRECT_GAS_METHODS[method]);
-    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-    var timerId = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 35000) : null;
-    var fetchOpts = {
-      method: "POST",
-      mode: "cors",
-      redirect: "follow",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: isDirectGas ? "sci_teamchat_web" : "v2_sci_rpc",
-        method: method,
-        args: effArgs
-      })
-    };
-    if (ctrl) fetchOpts.signal = ctrl.signal;
-    var p = fetch(isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL, fetchOpts).then(function (resp) {
-      if (timerId) clearTimeout(timerId);
-      var edgeMs = resp.headers.get("X-CMS-Edge-Ms") || "";
-      var edgeCache = resp.headers.get("X-CMS-Edge-Cache") || "";
-      var totalMs = Math.max(1, Math.round((performance.now ? performance.now() : Date.now()) - tReq0));
-      try { updateEdgeBadge_(edgeCache, edgeMs ? Number(edgeMs) : totalMs); } catch (_) {}
-      return resp.text().then(function (txt) {
-        var json = null;
-        try { json = JSON.parse(txt); } catch (_) { throw new Error("엣지 서버 응답 해석 실패 (HTTP " + resp.status + ")"); }
-        if (!json || !json.success) {
-          throw new Error((json && json.message) || "과학성적표 서버 호출 실패 (" + method + ")");
+    var isHeavyWrite = /^(saveScienceAnnotatedGrading|uploadScienceHandoutChunk|saveScienceExamPaper|saveScienceLectureNote)$/.test(String(method || ""));
+    var timeoutMs = isHeavyWrite ? 55000 : 35000;
+    var bodyStr = JSON.stringify({
+      action: isDirectGas ? "sci_teamchat_web" : "v2_sci_rpc",
+      method: method,
+      args: effArgs
+    });
+    var endpoint = isDirectGas ? SCIENCE_GAS_URL : EDGE_API_URL;
+
+    function runAttempt(attempt) {
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timerId = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, timeoutMs) : null;
+      var fetchOpts = {
+        method: "POST",
+        mode: "cors",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: bodyStr
+      };
+      if (ctrl) fetchOpts.signal = ctrl.signal;
+      return fetch(endpoint, fetchOpts).then(function (resp) {
+        if (timerId) clearTimeout(timerId);
+        if (resp.status >= 502 && resp.status <= 504 && attempt < 3) {
+          return new Promise(function (r) { setTimeout(r, attempt * 1000); }).then(function () { return runAttempt(attempt + 1); });
         }
-        return json.result;
+        var edgeMs = resp.headers.get("X-CMS-Edge-Ms") || "";
+        var edgeCache = resp.headers.get("X-CMS-Edge-Cache") || "";
+        var totalMs = Math.max(1, Math.round((performance.now ? performance.now() : Date.now()) - tReq0));
+        try { updateEdgeBadge_(edgeCache, edgeMs ? Number(edgeMs) : totalMs); } catch (_) {}
+        return resp.text().then(function (txt) {
+          var json = null;
+          try { json = JSON.parse(txt); } catch (_) { throw new Error("엣지 서버 응답 해석 실패 (HTTP " + resp.status + ")"); }
+          if (!json || !json.success) {
+            throw new Error((json && json.message) || "과학성적표 서버 호출 실패 (" + method + ")");
+          }
+          return json.result;
+        });
+      }, function (err) {
+        if (timerId) clearTimeout(timerId);
+        var msg = String((err && err.message) || err || "");
+        var isNetErr = (err && err.name === "AbortError") || /load failed|failed to fetch|network|connection|reset/i.test(msg);
+        if (isNetErr && attempt < 3) {
+          return new Promise(function (r) { setTimeout(r, attempt * 1100); }).then(function () { return runAttempt(attempt + 1); });
+        }
+        throw err;
       });
-    }).then(function (result) {
+    }
+
+    var p = runAttempt(1).then(function (result) {
       if (swrKey) delete inflightMap[swrKey];
       if (result && (result.authError || result.locked)) {
         idbClearAll();
@@ -279,10 +298,9 @@
       }
       return result;
     }, function (err) {
-      if (timerId) clearTimeout(timerId);
       if (swrKey) delete inflightMap[swrKey];
       if (err && err.name === "AbortError") {
-        throw new Error("서버 응답 시간이 초과되었습니다(35초). 잠시 후 다시 시도해 주세요.");
+        throw new Error("서버 응답 시간이 초과되었습니다(" + Math.round(timeoutMs / 1000) + "초). 잠시 후 다시 시도해 주세요.");
       }
       throw err;
     });

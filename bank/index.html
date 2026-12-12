@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211165554"></script>
+    <script src="/sci-edge-shim.js?v=20261212010351"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -256,7 +256,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211165554">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212010351">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -857,6 +857,16 @@
   .tb-qr-stu-chip input { width: 14px; height: 14px; accent-color: #18181b; cursor: pointer; flex-shrink: 0; }
   .tb-qr-stu-sub { font-size: 10.5px; color: #71717a; font-weight: 600; display: block; }
   #tbQrBatchPrintStage { display: none; }
+  .tb-duplex-blank-page {
+    break-before: page; page-break-before: always;
+    min-height: 240mm; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: #ffffff; color: #94a3b8; text-align: center;
+  }
+  .tb-duplex-blank-mark {
+    border: 1px dashed #e2e8f0; border-radius: 10px; padding: 14px 22px;
+    font-size: 11px; font-weight: 600; color: #94a3b8;
+  }
   .tb-qr-sheet-wrap { page-break-after: always; break-after: page; }
   .tb-qr-sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
   .tb-exam-kicker { font-size: 10.8px; font-weight: 800; color: #475569; letter-spacing: 0.03em; }
@@ -1383,6 +1393,10 @@
       </div>
     </div>
 
+    <label style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#1e3a8a; cursor:pointer;">
+      <input type="checkbox" id="tbQrEvenPagePad" checked style="width:15px; height:15px; accent-color:#0057c2;">
+      <span>양면 인쇄 짝수쪽 맞춤 (홀수쪽 시 학생 구분 빈 뒷면 자동 추가)</span>
+    </label>
     <label style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#27272a; cursor:pointer;">
       <input type="checkbox" id="tbQrIncludeTeacherKey" style="width:15px; height:15px; accent-color:#18181b;">
       <span>맨 마지막 장에 교사용 5단 해설지 1부 함께 인쇄</span>
@@ -3581,6 +3595,7 @@
     const title = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 물리 평가";
     const qrExamName = (exSel && exSel.value && exSel.value !== "__TITLE__") ? exSel.value : tbSanitizeQrExamName_(title);
     const includeKey = Boolean(document.getElementById("tbQrIncludeTeacherKey") && document.getElementById("tbQrIncludeTeacherKey").checked);
+    const evenPagePad = !document.getElementById("tbQrEvenPagePad") || Boolean(document.getElementById("tbQrEvenPagePad").checked);
     if (typeof window.epAutoSavePaperSilently_ === "function") {
       window.epAutoSavePaperSilently_("bank", tbCollectCurrentPaperDraft_(qrExamName));
     }
@@ -3589,10 +3604,11 @@
     if (!stage) return;
     if (stage.parentNode !== document.body) document.body.appendChild(stage);
     let html = selected.map(function(st) {
-      return '<div class="tb-qr-sheet-wrap">' + tbBuildStudentSheetHtml_(st, qrExamName) + '</div>';
+      const tag = st && st.name ? (tbEsc_(st.name) + (st.ban ? (" · " + tbEsc_(st.ban)) : "")) : "예비 빈칸";
+      return '<div class="tb-qr-sheet-wrap" data-stu-tag="' + tag + '">' + tbBuildStudentSheetHtml_(st, qrExamName) + '</div>';
     }).join("");
     if (includeKey) {
-      html += '<div class="tb-qr-sheet-wrap">' + tbBuildTeacherSheetHtml_() + '</div>';
+      html += '<div class="tb-qr-sheet-wrap" data-is-key="1">' + tbBuildTeacherSheetHtml_() + '</div>';
     }
     stage.innerHTML = html;
 
@@ -3608,6 +3624,39 @@
         });
       }
     } catch (_) {}
+
+    // 양면 인쇄 짝수쪽 자동 맞춤: 실제 A4 인쇄 폭(186mm) 기준 학생별 쪽수 측정 후 홀수쪽이면 구분용 빈 뒷면 1쪽 삽입!
+    if (evenPagePad) {
+      try {
+        const prevStyle = stage.getAttribute("style") || "";
+        stage.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:186mm;visibility:hidden;background:#fff;");
+        const ruler = document.createElement("div");
+        ruler.style.cssText = "height:100mm;width:1px;position:absolute;top:0;left:0;";
+        stage.appendChild(ruler);
+        const pxPerMm = (ruler.getBoundingClientRect().height || 377.95) / 100;
+        stage.removeChild(ruler);
+        const a4ContentPx = Math.max(500, (297 - 22) * pxPerMm);
+        const wraps = Array.from(stage.querySelectorAll(".tb-qr-sheet-wrap"));
+        wraps.forEach(function(wEl) {
+          if (wEl.getAttribute("data-is-key") === "1") return;
+          const thead = wEl.querySelector(".tb-print-repeat-thead");
+          const theadPx = thead ? (thead.getBoundingClientRect().height || 0) : 0;
+          const tbody = wEl.querySelector(".tb-print-repeat-tbody") || wEl;
+          const totalH = tbody.getBoundingClientRect().height || 0;
+          const perPage = Math.max(300, a4ContentPx - theadPx - 14);
+          const estPages = Math.max(1, Math.ceil((totalH - 6) / perPage));
+          if (estPages % 2 === 1) {
+            const blank = document.createElement("div");
+            blank.className = "tb-duplex-blank-page";
+            const sTag = wEl.getAttribute("data-stu-tag") || "";
+            blank.innerHTML = '<div class="tb-duplex-blank-mark">뒷면 여백 · 양면 인쇄 학생 구분용 (짝수쪽 자동 맞춤)<div style="margin-top:4px;font-size:10px;color:#cbd5e1;">' + sTag + ' (' + estPages + '쪽 → ' + (estPages + 1) + '쪽)</div></div>';
+            wEl.appendChild(blank);
+          }
+        });
+        if (prevStyle) stage.setAttribute("style", prevStyle);
+        else stage.removeAttribute("style");
+      } catch (_) {}
+    }
 
     tbCloseQrPrintModal();
     document.body.classList.add("tb-qr-batch-printing");
@@ -4509,6 +4558,16 @@
     padding: 1.5px; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .wt-a4-sub-qr-mini svg { width: 36px; height: 36px; display: block; }
+  .wt-a4-page.wt-duplex-blank-page {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #ffffff; color: #cbd5e1; text-align: center;
+    min-height: 285mm; height: 297mm; box-sizing: border-box;
+    page-break-after: always; break-after: page;
+  }
+  .wt-duplex-blank-mark {
+    border: 1px dashed #e2e8f0; border-radius: 10px; padding: 14px 24px;
+    font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: 0.02em;
+  }
   #wtQrBatchPrintStage { display: none; }
   .wt-a4-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative; }
   .wt-a4-col-l { padding-right: 14px; border-right: 1px solid #334155; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
@@ -5738,6 +5797,10 @@
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px; font-size:11.2px; color:#1e40af; font-weight:700; line-height:1.5;">
           📌 인쇄 시 이 WT 시험지의 <strong>공식 정답 · 부분배점(OX 각 2점 / 소문항 각 5점) · 해설</strong>이 AI 자동채점 기준표에 자동 저장되어, 스캔 채점 시 오차 없이 채점됩니다.
         </div>
+        <label style="display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#1e3a8a; cursor:pointer;">
+          <input type="checkbox" id="wtQrEvenPagePad" checked style="width:15px; height:15px; accent-color:#0057c2;" onchange="wtAutoUpdateQrPrintBtnLabel_()">
+          <span>양면 인쇄 짝수쪽 맞춤 (홀수쪽 시 학생 구분 빈 뒷면 자동 추가)</span>
+        </label>
         <label style="display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#334155; cursor:pointer;">
           <input type="checkbox" id="wtQrIncludeTeacherKey" style="width:15px; height:15px; accent-color:#18181b;">
           <span>강사용 정답·해설 1부 맨 뒤에 함께 인쇄</span>
@@ -11018,6 +11081,7 @@
     const exSel = document.getElementById("wtQrExamMatchSel");
     const qrExamName = (exSel && exSel.value && exSel.value !== "__AUTO__") ? exSel.value : wtInferDefaultQrExamName_(wtState.sheet);
     const includeKey = Boolean(document.getElementById("wtQrIncludeTeacherKey") && document.getElementById("wtQrIncludeTeacherKey").checked);
+    const evenPagePad = !document.getElementById("wtQrEvenPagePad") || Boolean(document.getElementById("wtQrEvenPagePad").checked);
 
     // 공식 정답·부분배점 기준표를 로컬 + 서버(WT_정답기준)에 자동 등록!
     wtPersistAnswerKeyForAutoGrade_(qrExamName, true);
@@ -11032,7 +11096,17 @@
     await wtEnsureRawHeaderMasks_(wtState.sheet);
 
     let html = selected.map(function(st) {
-      return wtBuildStudentPagesHtml_(wtState.sheet, st, qrExamName);
+      let stuHtml = wtBuildStudentPagesHtml_(wtState.sheet, st, qrExamName);
+      if (evenPagePad) {
+        const pgCnt = (stuHtml.match(/<section\s+class="wt-a4-page/g) || []).length;
+        if (pgCnt % 2 === 1) {
+          const stuTag = st && st.name ? (wtEsc_(st.name) + (st.ban ? (" · " + wtEsc_(st.ban)) : "")) : "예비 빈칸";
+          stuHtml += '<section class="wt-a4-page wt-duplex-blank-page">' +
+            '<div class="wt-duplex-blank-mark">뒷면 여백 · 양면 인쇄 학생 구분용 (짝수쪽 자동 맞춤)<div style="margin-top:4px;font-size:10px;color:#cbd5e1;">' + stuTag + ' (' + pgCnt + '쪽 → ' + (pgCnt + 1) + '쪽)</div></div>' +
+          '</section>';
+        }
+      }
+      return stuHtml;
     }).join("");
     if (includeKey) {
       html += wtBuildTeacherPageHtml_(wtState.sheet);
@@ -16437,6 +16511,16 @@
   .td-print-repeat-qr svg { width: 32px; height: 32px; display: block; }
   .td-batch-stu-wrap { page-break-after: always; break-after: page; }
   .td-batch-stu-wrap:last-child { page-break-after: auto; break-after: auto; }
+  .td-duplex-blank-page {
+    break-before: page; page-break-before: always;
+    min-height: 240mm; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: #ffffff; color: #94a3b8; text-align: center;
+  }
+  .td-duplex-blank-mark {
+    border: 1px dashed #e2e8f0; border-radius: 10px; padding: 14px 22px;
+    font-size: 11px; font-weight: 600; color: #94a3b8;
+  }
 
   @media print {
     @page { size: A4 portrait; margin: 11mm 12mm; }
@@ -16555,6 +16639,10 @@
       <button type="button" class="td-btn" onclick="tdToggleAllQrStudents_(false)">전체 해제</button>
     </div>
     <div class="td-qr-stu-grid" id="tdQrStuGrid"></div>
+    <label style="display:flex;align-items:center;gap:7px;font-size:12.2px;font-weight:600;color:#1e3a8a;margin:0 0 12px;cursor:pointer;">
+      <input type="checkbox" id="tdQrEvenPagePad" checked style="width:15px;height:15px;accent-color:#0057c2;">
+      <span>양면 인쇄 짝수쪽 맞춤 (홀수쪽 시 학생 구분 빈 뒷면 자동 추가)</span>
+    </label>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="td-btn" onclick="tdCloseQrBatchModal_()">취소</button>
       <button type="button" class="td-btn primary" onclick="tdExecuteQrBatchPrint_()">선택 학생 일괄 인쇄</button>
@@ -16973,12 +17061,14 @@
 
     const stage = document.getElementById("tdQrBatchPrintStage");
     if (!stage) return;
+    const evenPagePad = !document.getElementById("tdQrEvenPagePad") || Boolean(document.getElementById("tdQrEvenPagePad").checked);
     const examLabel = "테마연습_" + theme.id + "_" + (theme.shortTitle || theme.title);
     stage.innerHTML = picked.map(function (st) {
       const payload = (typeof tbBuildQrPayload_ === "function") ? tbBuildQrPayload_(examLabel, st) : ("SCI|" + examLabel + "|" + (st.erp || "") + "|" + st.name);
       const qrSvg = (typeof tbMakeQrSvg_ === "function") ? tbMakeQrSvg_(payload, 2) : "";
       const bodyHtml = tdBuildWorksheetHtml_(theme, items, "student", tdState_.wsSize, st);
-      return '<div class="td-batch-stu-wrap">' +
+      const sTag = tdEsc_(st.name) + (st.className ? (" · " + tdEsc_(st.className)) : "");
+      return '<div class="td-batch-stu-wrap" data-stu-tag="' + sTag + '">' +
         '<table class="td-print-repeat-tbl">' +
           '<thead class="td-print-repeat-thead"><tr><td>' +
             '<div class="td-print-repeat-bar">' +
@@ -16995,6 +17085,49 @@
     }).join("");
 
     tdRenderMathInEl_(stage);
+
+    if (evenPagePad) {
+      try {
+        const prevStyle = stage.getAttribute("style") || "";
+        stage.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:186mm;visibility:hidden;background:#fff;");
+        const ruler = document.createElement("div");
+        ruler.style.cssText = "height:100mm;width:1px;position:absolute;top:0;left:0;";
+        stage.appendChild(ruler);
+        const pxPerMm = (ruler.getBoundingClientRect().height || 377.95) / 100;
+        stage.removeChild(ruler);
+        const a4ContentPx = Math.max(500, (297 - 22) * pxPerMm);
+        Array.from(stage.querySelectorAll(".td-batch-stu-wrap")).forEach(function (wEl) {
+          const thead = wEl.querySelector(".td-print-repeat-thead");
+          const theadPx = thead ? (thead.getBoundingClientRect().height || 0) : 0;
+          const tbody = wEl.querySelector("tbody") || wEl;
+          const perPage = Math.max(300, a4ContentPx - theadPx - 14);
+          // break-inside: avoid 카드 기반 실측 쪽수 계산
+          let curY = 0;
+          let estPages = 1;
+          const headEl = tbody.querySelector(".td-sheet-head");
+          const noticeEl = tbody.querySelector(".td-notice-bar");
+          curY += (headEl ? headEl.getBoundingClientRect().height + 12 : 0) + (noticeEl ? noticeEl.getBoundingClientRect().height + 16 : 0);
+          Array.from(tbody.querySelectorAll(".td-prob-card")).forEach(function (card) {
+            const ch = (card.getBoundingClientRect().height || 0) + 18;
+            if (curY > 0 && (curY + ch) > perPage) {
+              estPages++;
+              curY = ch;
+            } else {
+              curY += ch;
+            }
+          });
+          if (estPages % 2 === 1) {
+            const blank = document.createElement("div");
+            blank.className = "td-duplex-blank-page";
+            const sTag = wEl.getAttribute("data-stu-tag") || "";
+            blank.innerHTML = '<div class="td-duplex-blank-mark">뒷면 여백 · 양면 인쇄 학생 구분용 (짝수쪽 자동 맞춤)<div style="margin-top:4px;font-size:10px;color:#cbd5e1;">' + sTag + ' (' + estPages + '쪽 → ' + (estPages + 1) + '쪽)</div></div>';
+            wEl.appendChild(blank);
+          }
+        });
+        if (prevStyle) stage.setAttribute("style", prevStyle);
+        else stage.removeAttribute("style");
+      } catch (_) {}
+    }
     tdCloseQrBatchModal_();
     document.body.classList.add("td-printing", "td-printing-batch");
     const cleanup = function () {

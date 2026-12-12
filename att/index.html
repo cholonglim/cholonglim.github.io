@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261211165554"></script>
+    <script src="/sci-edge-shim.js?v=20261212010351"></script>
     <title>임초롱Tr. 물리 · 출석부 · 보강영상</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1210,7 +1210,7 @@
       html[data-sci-theme="dark"] .att-autonote-msg { color: #a1a1aa; }
       @media print { .att-autonote-toast { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261211165554">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212010351">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5224,9 +5224,17 @@
   /* Print Stage for A4 Per-Student Remedial Workbooks */
   #arwPrintStage { display: none; }
   .arw-sheet-wrap { page-break-after: always; break-after: page; color: #0f172a; }
-  .arw-sheet-wrap.is-duplex-next { break-before: right; page-break-before: right; }
   .arw-sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
-  .arw-blank-duplex { page-break-after: always; break-after: page; height: 10mm; }
+  .arw-duplex-blank-page {
+    break-before: page; page-break-before: always;
+    min-height: 240mm; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: #ffffff; color: #94a3b8; text-align: center;
+  }
+  .arw-duplex-blank-mark {
+    border: 1px dashed #e2e8f0; border-radius: 10px; padding: 14px 22px;
+    font-size: 11px; font-weight: 600; color: #94a3b8;
+  }
   .arw-rep-tbl { width: 100%; border-collapse: collapse; }
   .arw-rep-thead { display: table-header-group; }
   .arw-rep-bar {
@@ -5838,7 +5846,7 @@
         '</div>';
       }).join("");
 
-    return '<section class="arw-sheet-wrap' + (includeDuplexPad ? ' is-duplex-next' : '') + '">' +
+    return '<section class="arw-sheet-wrap" data-stu-tag="' + arwEsc_(wb.studentName || "") + ' · ' + arwEsc_(wb.className || "") + '">' +
       '<table class="arw-rep-tbl">' +
         '<thead class="arw-rep-thead"><tr><td>' +
           '<div class="arw-rep-bar">' +
@@ -5866,7 +5874,7 @@
   }
 
   function arwRenderAnswerKeyPack_(workbooks, dateIso) {
-    return '<section class="arw-sheet-wrap' + (includeDuplexPad ? ' is-duplex-next' : '') + '">' +
+    return '<section class="arw-sheet-wrap" data-stu-tag="' + arwEsc_(wb.studentName || "") + ' · ' + arwEsc_(wb.className || "") + '">' +
       '<div class="arw-p-hero">' +
         '<div>' +
           '<div class="arw-p-kicker">TEACHER ANSWER KEY · 교사 보관용</div>' +
@@ -5919,8 +5927,8 @@
 
     const stage = document.getElementById("arwPrintStage");
     if (!stage) return;
-    stage.innerHTML = finalWbs.map(function (wb, idx) {
-      return arwRenderStudentWorkbookSheet_(wb, dateIso, Boolean(opt.duplex && idx > 0));
+    stage.innerHTML = finalWbs.map(function (wb) {
+      return arwRenderStudentWorkbookSheet_(wb, dateIso, false);
     }).join("") + (opt.answerKey ? arwRenderAnswerKeyPack_(finalWbs, dateIso) : "");
 
     // Render KaTeX inside print stage if loaded
@@ -5930,6 +5938,37 @@
           delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
           throwOnError: false, strict: false
         });
+      } catch (_) {}
+    }
+
+    // 양면 인쇄 짝수쪽 자동 맞춤 (Chrome/Safari/iPadOS 100% 보장 명시적 빈 뒷면 삽입)
+    if (opt.duplex) {
+      try {
+        const prevStyle = stage.getAttribute("style") || "";
+        stage.setAttribute("style", "display:block;position:fixed;left:-14000px;top:0;width:188mm;visibility:hidden;background:#fff;");
+        const ruler = document.createElement("div");
+        ruler.style.cssText = "height:100mm;width:1px;position:absolute;top:0;left:0;";
+        stage.appendChild(ruler);
+        const pxPerMm = (ruler.getBoundingClientRect().height || 377.95) / 100;
+        stage.removeChild(ruler);
+        const a4ContentPx = Math.max(500, (297 - 20) * pxPerMm);
+        Array.from(stage.querySelectorAll(".arw-sheet-wrap[data-stu-tag]")).forEach(function (wEl) {
+          const thead = wEl.querySelector(".arw-rep-thead");
+          const theadPx = thead ? (thead.getBoundingClientRect().height || 0) : 0;
+          const tbody = wEl.querySelector("tbody") || wEl;
+          const totalH = tbody.getBoundingClientRect().height || 0;
+          const perPage = Math.max(300, a4ContentPx - theadPx - 14);
+          const estPages = Math.max(1, Math.ceil((totalH - 6) / perPage));
+          if (estPages % 2 === 1) {
+            const blank = document.createElement("div");
+            blank.className = "arw-duplex-blank-page";
+            const sTag = wEl.getAttribute("data-stu-tag") || "";
+            blank.innerHTML = '<div class="arw-duplex-blank-mark">뒷면 여백 · 양면 인쇄 학생 구분용 (짝수쪽 자동 맞춤)<div style="margin-top:4px;font-size:10px;color:#cbd5e1;">' + sTag + ' (' + estPages + '쪽 → ' + (estPages + 1) + '쪽)</div></div>';
+            wEl.appendChild(blank);
+          }
+        });
+        if (prevStyle) stage.setAttribute("style", prevStyle);
+        else stage.removeAttribute("style");
       } catch (_) {}
     }
 
