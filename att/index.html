@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212032029"></script>
+    <script src="/sci-edge-shim.js?v=20261212033321"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1239,7 +1239,7 @@
       html[data-sci-theme="dark"] .att-autonote-msg { color: #a1a1aa; }
       @media print { .att-autonote-toast { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212032029">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212033321">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5842,6 +5842,7 @@
     if (!stu || stu.isAbsent || !qs.length) return [];
     const out = [];
     qs.forEach(function (q, qi) {
+      if (q && (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim()))) return;
       const mp = Number((q && q.maxPts) || 0);
       const sc = Number(stu.qScores && stu.qScores[qi]);
       if (!isFinite(mp) || mp <= 0 || !isFinite(sc)) return;

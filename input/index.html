@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212032029"></script>
+    <script src="/sci-edge-shim.js?v=20261212033321"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212032029">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212033321">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2730,6 +2730,12 @@
       "  - **복수 소문항(`[각 5점 / 10점]`)**: `(1)`, `(2)` 각각의 `풀이`와 `정답 :` 칸을 독립 채점(각 5점, 단위 누락·오표기 시 일괄 -1점, 풀이 과정 맞고 산술 실수 시 부분점수) 후 합산하세요.",
       "  - **단답+풀이 통합 문항(`[10점]`)**: 문제 바로 아래 `풀이` 칸의 수식·논리와 하단 `정답 :` 칸의 최종 답·단위를 함께 평가하세요(단위 누락·오표기 일괄 -1점, 식 정확+계산 실수 부분점수).",
       "  - **객관식(`①~⑤` 선택지) 문항**: 업로드된 원본 시험지에 객관식 선지가 있는 경우 학생이 표시(동그라미·체크·번호 기입)한 선지 번호와 공식 정답표의 정답을 정확히 대조해 채점하세요(정답 시 만점, 오답 시 0점).",
+      "- **숙제 점수표 판독 · 총점 합산 절대 규칙 (STEP물리 WT · 아인슈타인 고양이 채점표)**:",
+      "  - 시험지 마지막 페이지(또는 각 페이지 하단)에 **`숙제 점수 (총 10점)` 표(`A:10 | B:6 | C:3 | F:0`)** 또는 손글씨 `숙제 점수` 칸이 인쇄되어 있는지 반드시 확인하세요.",
+      "  - 선생님이 동그라미(○)·체크(✓)·밑줄로 표시한 등급(`A:10`→10점, `B:6`→6점, `C:3`→3점, `F:0`→0점) 또는 직접 적은 숫자를 정밀 판독해 학생 객체의 `\"homework\"` 필드에 `{ \"present\": true, \"grade\": \"A\"|\"B\"|\"C\"|\"F\"|\"\", \"score\": 10|6|3|0|null, \"maxPts\": 10, \"pageNo\": <페이지번호>, \"note\": \"판독 근거\" }` 형식으로 반환하세요.",
+      "  - 표는 있으나 표시(동그라미/숫자)가 전혀 없는 경우에는 `\"homework\": { \"present\": true, \"grade\": \"\", \"score\": null, \"maxPts\": 10, \"pageNo\": <페이지번호>, \"note\": \"숙제 점수표 미표시\" }`로 반환하고, 시험지에 숙제 점수표 자체가 없으면 `\"homework\": null`로 반환하세요.",
+      "  - 시험지 하단에 `기본 점수 (+5점)`(예: `기본점수는 5점이다옹~`) 표가 있으면 `\"baseScore\": 5`로 반환하세요(없으면 `0`).",
+      "  - **총점 합산 필수**: `homework.score`가 숫자(0~10)로 판독된 경우 **반드시 `totalScore = (물리 문항 점수 합계) + homework.score + baseScore`**, **`maxTotalScore = (물리 문항 배점 합계) + homework.maxPts + baseScore`**로 합산하세요! (단, 숙제 점수를 `questions` 배열에 중복으로 넣지 말고 `homework` 필드로만 반환하세요.)",
       "- **상세 빨간펜·파란펜 첨삭 (`deductions` 문항당 " + (isLargeQSet ? "2~3개" : "3~5개") + " 필수)**:",
       "  - 각 항목: `{ \"pageNo\": <해당 문항이 인쇄된 스캔 페이지 번호>, \"reason\": \"" + (isLargeQSet ? "40~90자" : "50~115자") + " 구체적인 물리 첨삭 — 학생이 쓴 식·논리·누락 지점을 짚고 올바른 물리 원리·식·방향·단위 교정까지 명확히 서술\", \"delta\": +점수|-점수|0, \"x\": 0.12~0.88, \"y\": 0.10~0.88, \"mark\": \"good\"|\"circle\"|\"underline\"|\"check\"|\"tip\" }`",
       "  - " + (isMultiPage ? "**다중 페이지 필수 규칙**: 각 `questions[i]`와 각 `deductions[j]`에 반드시 해당 문항·필기가 위치한 실제 `pageNo`(첨부 페이지 번호 중 하나)를 적고, `(x, y)`는 **그 `pageNo` 페이지 내 0.0~1.0 정규화 좌표**로 정확히 지정하세요(좌측 단 문항은 `x: 0.14~0.46`, 우측 단 문항은 `x: 0.54~0.86`)." : "좌표 `(x, y)`는 **대표 페이지 전체 기준(0.0~1.0 정규화)** 으로 실제 해당 문항의 학생 필기/오류 위치를 가리키게 고르게 배치하세요(서로 겹치지 않게 `y` 간격 0.08 이상 유지)."),
@@ -2764,6 +2770,8 @@
       "      \"erpId\": \"학생ERP\",",
       "      \"totalScore\": 88,",
       "      \"maxTotalScore\": 100,",
+      "      \"baseScore\": 0,",
+      "      \"homework\": { \"present\": true, \"grade\": \"A\", \"score\": 10, \"maxPts\": 10, \"pageNo\": " + (pageBatch[pageBatch.length - 1] ? pageBatch[pageBatch.length - 1].pageNo : 1) + ", \"note\": \"하단 숙제 점수표 A:10 동그라미 표시\" },",
       "      \"teacherFullNote\": \"실험 조건에서 전하의 이동 원리를 파악하고 핵심 식을 세우는 사고력이 돋보입니다. 다만 접지 해제 단계에서 금속판에 속박된 전하와 자유롭게 이동하는 전하를 구분하는 부분이 부족했으므로, 단계별 전하 분포 그림을 직접 그리며 복습해 보세요. 다음 테스트에서는 하위 질문 번호마다 근거를 먼저 정리한 뒤 결론을 적으면 실점을 크게 줄일 수 있습니다.\",",
       "      \"questions\": [",
       "        {",
@@ -3413,7 +3421,11 @@
 
     ctx.fillStyle = "#7f1d1d";
     ctx.font = "800 " + Math.max(13, Math.round(railW * 0.032)) + "px Pretendard, 'Malgun Gothic', sans-serif";
-    ctx.fillText(centerBrand, railX + railW * 0.5, stampY + stampH * 0.90);
+    const hwObjStamp = stuObj && stuObj.homework;
+    const hwStampTxt = (hwObjStamp && hwObjStamp.score !== null && hwObjStamp.score !== undefined && isFinite(Number(hwObjStamp.score)))
+      ? ("테스트 " + Math.round((totalSc - Number(hwObjStamp.score) - Number((stuObj && stuObj.baseScore) || 0)) * 100) / 100 + " + 숙제 " + (hwObjStamp.grade ? (hwObjStamp.grade + "(" + hwObjStamp.score + ")") : (hwObjStamp.score + "점")))
+      : centerBrand;
+    ctx.fillText(hwStampTxt, railX + railW * 0.5, stampY + stampH * 0.90);
 
     // 5-1) 상단 여백 꽉 채움: 문항별 심층 해설 · 정답 가이드 카드 렌더링
     if (qGuideBlocks.length > 0) {
@@ -3806,6 +3818,27 @@
         : (wbSt === "pending"
           ? '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">오답 워크북 병렬 작성 중</span>'
           : '');
+      const hwObj = rec.homework || null;
+      const hwHasSc = Boolean(hwObj && hwObj.score !== null && hwObj.score !== undefined && isFinite(Number(hwObj.score)));
+      const hwBadge = hwHasSc
+        ? ('<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#166534;border:1px solid #86efac;">숙제 ' + sagEsc_(hwObj.grade ? (hwObj.grade + " +" + hwObj.score + "점") : ("+" + hwObj.score + "점")) + '</span>')
+        : (hwObj && hwObj.present
+          ? '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#fffbeb;color:#92400e;border:1px solid #fcd34d;">숙제 미표시</span>'
+          : '');
+      const showHwQuickBar = Boolean((hwObj && hwObj.present) || hwHasSc || /WT|스텝|STEP/i.test(String(rec.examName || "")));
+      const curHwG = hwHasSc ? String(hwObj.grade || "") : "";
+      const hwQuickHtml = showHwQuickBar
+        ? ('<div style="margin-top:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.2px;color:#334155;">' +
+            '<span style="font-weight:700;color:#475569;">숙제 점수 합산:</span>' +
+            [{ g: "A", s: 10 }, { g: "B", s: 6 }, { g: "C", s: 3 }, { g: "F", s: 0 }].map(function(opt) {
+              const active = hwHasSc && (curHwG === opt.g || (!curHwG && Number(hwObj.score) === opt.s));
+              return '<button type="button" class="sag-mini-btn" style="height:24px;padding:0 8px;font-size:11px;' +
+                (active ? 'background:#166534;color:#ffffff;border-color:#166534;' : 'background:#ffffff;color:#334155;border-color:#cbd5e1;') +
+                '" onclick="sagQuickSetHomework_(' + idx + ',\'' + opt.g + '\',' + opt.s + ')">' + opt.g + ':' + opt.s + '</button>';
+            }).join("") +
+            (hwHasSc ? ('<span style="font-size:11px;color:#166534;font-weight:600;">(테스트 ' + sagEsc_(rec.testScore !== undefined ? rec.testScore : (Number(rec.totalScore || 0) - Number(hwObj.score || 0))) + ' + 숙제 ' + sagEsc_(hwObj.score) + ' = ' + sagEsc_(rec.totalScore) + '점)</span>') : '') +
+          '</div>')
+        : '';
       return '<div class="sag-res-card">' +
         (thumbSrc
           ? ('<img class="sag-res-thumb" src="' + thumbSrc + '" alt="첨삭지" onclick="sagOpenLightbox_(' + idx + ')">')
@@ -3816,11 +3849,13 @@
             '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
               vecBadge +
               autoWbBadge +
+              hwBadge +
               wrongBadge +
               '<span class="sag-res-score">' + sagEsc_(rec.totalScore) + ' / ' + sagEsc_(rec.maxTotalScore) + '점</span>' +
             '</div>' +
           '</div>' +
           '<div class="sag-res-meta">' + sagEsc_(rec.examName) + ' · ' + sagEsc_(rec.sourceFileName || "") + ' · ' + sagEsc_(rec.savedAt || "") + '</div>' +
+          hwQuickHtml +
           weakStripHtml +
           (rec.teacherFullNote ? ('<div class="sag-res-note">' + sagEsc_(rec.teacherFullNote) + '</div>') : '') +
           '<div class="sag-res-actions">' +
@@ -3838,6 +3873,96 @@
       '</div>';
     }).join("");
   }
+
+  function sagIsHomeworkQ_(q) {
+    if (!q) return false;
+    const joined = [q.qNum, q.num, q.sub, q.major, q.problemType]
+      .map(function(v) { return String(v === undefined || v === null ? "" : v).trim(); })
+      .join(" ");
+    return /(?:^|[\s·/(\[])(?:숙제|과제|homework|hw)(?:$|[\s·/)\]]|점수|점)/i.test(joined);
+  }
+
+  function sagNormalizeHomework_(rawHw) {
+    if (!rawHw || typeof rawHw !== "object") return null;
+    const gMap = { A: 10, B: 6, C: 3, F: 0 };
+    const gRaw = String(rawHw.grade || "").trim().toUpperCase();
+    const grade = (gRaw === "A" || gRaw === "B" || gRaw === "C" || gRaw === "F") ? gRaw : "";
+    const maxPts = (isFinite(Number(rawHw.maxPts)) && Number(rawHw.maxPts) > 0) ? Math.round(Number(rawHw.maxPts) * 100) / 100 : 10;
+    let score = null;
+    if (rawHw.score !== null && rawHw.score !== undefined && rawHw.score !== "" && isFinite(Number(rawHw.score))) {
+      score = Math.round(Math.max(0, Math.min(maxPts, Number(rawHw.score))) * 100) / 100;
+    } else if (grade && gMap[grade] !== undefined) {
+      score = Math.min(maxPts, gMap[grade]);
+    }
+    const present = Boolean(rawHw.present || score !== null || grade);
+    if (!present) return null;
+    let finalGrade = grade;
+    if (!finalGrade && score !== null) {
+      if (score >= maxPts) finalGrade = "A";
+      else if (score >= 6) finalGrade = "B";
+      else if (score >= 3) finalGrade = "C";
+      else if (score === 0) finalGrade = "F";
+    }
+    const out = { present: true, grade: finalGrade, score: score, maxPts: maxPts, note: String(rawHw.note || "").trim().slice(0, 120) };
+    const pg = Number(rawHw.pageNo || 0);
+    if (pg >= 1 && isFinite(pg)) out.pageNo = Math.round(pg);
+    return out;
+  }
+
+  window.sagQuickSetHomework_ = async function(idx, grade, scoreVal) {
+    const rec = sagState.results[idx];
+    if (!rec || !rec.examName || !rec.erp) return;
+    const hwObj = sagNormalizeHomework_({ present: true, grade: grade, score: Number(scoreVal), maxPts: 10, note: "교사 빠른 입력 (" + grade + ":" + scoreVal + ")" });
+    const qs = Array.isArray(rec.questions) ? rec.questions.filter(function(q) { return !sagIsHomeworkQ_(q); }) : [];
+    const testSum = Math.round(qs.reduce(function(a, q) { return a + (Number(q && q.score) || 0); }, 0) * 100) / 100;
+    const testMax = Math.round(qs.reduce(function(a, q) { return a + (Number(q && q.maxPts) || 0); }, 0) * 100) / 100;
+    const baseSc = Number(rec.baseScore || 0);
+    const newTotal = Math.round((testSum + Number(hwObj.score || 0) + baseSc) * 100) / 100;
+    const newMax = Math.round(((testMax > 0 ? testMax : Math.max(0, Number(rec.maxTotalScore || 100) - (rec.homework && rec.homework.score !== null ? Number(rec.homework.maxPts || 10) : 0))) + Number(hwObj.maxPts || 10) + baseSc) * 100) / 100;
+
+    rec.homework = hwObj;
+    rec.testScore = testSum;
+    rec.totalScore = newTotal;
+    rec.maxTotalScore = newMax;
+    sagRenderResults_();
+
+    try {
+      const payload = {
+        examName: rec.examName,
+        writeScoresToSheet: true,
+        createExamIfMissing: false,
+        students: [{
+          erp: rec.erp,
+          name: rec.name,
+          school: rec.school || "",
+          grade: rec.grade || "",
+          ban: rec.ban || "",
+          examTitle: rec.examName,
+          sourceFileName: rec.sourceFileName || "",
+          totalScore: newTotal,
+          maxTotalScore: newMax,
+          homework: hwObj,
+          baseScore: baseSc,
+          teacherFullNote: rec.teacherFullNote || "",
+          questions: qs,
+          qScores: [],
+          preserveExistingImages: true
+        }]
+      };
+      await new Promise(function(resolve, reject) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) reject(new Error((res && res.msg) || "숙제 점수 저장 실패"));
+            else resolve(res);
+          })
+          .withFailureHandler(function(err) { reject(new Error((err && err.message) || String(err))); })
+          .saveScienceAnnotatedGrading(teacherPwSession, payload, teacherNameSession || "선생님");
+      });
+      sagLog_("숙제 점수 반영 완료: " + rec.name + " · 숙제 " + grade + "(+" + hwObj.score + "점) → 총점 " + newTotal + "/" + newMax + "점", "ok");
+    } catch (e) {
+      sagLog_("숙제 점수 반영 오류(" + rec.name + "): " + (e && e.message ? e.message : String(e)), "err");
+    }
+  };
 
   window.sagLaunchWeaknessDrill_ = function(idx) {
     const rec = sagState.results[idx];
@@ -3882,21 +4007,30 @@
   };
 
   async function sagSaveGradedBatchToServer_(examName, parsedAi, studentPayloads, opts) {
-    const examSpecObj = (Array.isArray(parsedAi.examQuestions) && parsedAi.examQuestions.length > 0) ? {
+    const anyHwInPayload = (Array.isArray(studentPayloads) ? studentPayloads : []).some(function(sp) {
+      return Boolean(sp && sp.homework && (sp.homework.present || (sp.homework.score !== null && sp.homework.score !== undefined)));
+    });
+    const specQs = (Array.isArray(parsedAi.examQuestions) && parsedAi.examQuestions.length > 0)
+      ? parsedAi.examQuestions.map(function(q, qi) {
+          return {
+            num: sagIsHomeworkQ_(q) ? "숙제" : Number(q.qNum || (qi + 1)),
+            major: String(q.major || (sagIsHomeworkQ_(q) ? "숙제" : "물리학")),
+            sub: String(q.problemType || q.sub || (sagIsHomeworkQ_(q) ? "숙제" : ("문항" + (qi + 1)))),
+            maxPts: Number(q.maxPts || 10)
+          };
+        })
+      : [];
+    if (anyHwInPayload && specQs.length > 0 && !specQs.some(sagIsHomeworkQ_)) {
+      specQs.push({ num: "숙제", major: "숙제", sub: "숙제", maxPts: 10 });
+    }
+    const examSpecObj = specQs.length > 0 ? {
       meta: {
         quarter: parsedAi.quarter || "",
         round: parsedAi.round || "",
         subject: parsedAi.subject || "",
         examDate: parsedAi.examDate || ""
       },
-      questions: parsedAi.examQuestions.map(function(q, qi) {
-        return {
-          num: Number(q.qNum || (qi + 1)),
-          major: String(q.major || "물리학"),
-          sub: String(q.problemType || q.sub || ("문항" + (qi + 1))),
-          maxPts: Number(q.maxPts || 10)
-        };
-      })
+      questions: specQs
     } : null;
 
     const invokeOne_ = function(curExamName, stuChunk, createFlag) {
@@ -4209,10 +4343,45 @@
           const pageImages = stuPages.map(function(pg, pIdx) {
             return sagEncodeCleanPageWebp_(pg.canvas, pg.pageNo || (pIdx + 1));
           }).filter(Boolean);
-          const annotatedImg = pageImages.length > 0 ? "" : sagRenderAnnotatedSheetDataUrl_(stuPages, st);
-          const qs = (Array.isArray(st.questions) ? st.questions.slice() : []).sort(function(a, b) {
+          const rawQsSorted = (Array.isArray(st.questions) ? st.questions.slice() : []).sort(function(a, b) {
             return (Number(a && a.qNum) || 0) - (Number(b && b.qNum) || 0);
           });
+          let hwFromQ = null;
+          const qs = [];
+          rawQsSorted.forEach(function(q) {
+            if (sagIsHomeworkQ_(q)) {
+              if (!hwFromQ) {
+                hwFromQ = sagNormalizeHomework_({
+                  present: true,
+                  score: q && q.score,
+                  maxPts: (q && q.maxPts) || 10,
+                  pageNo: q && q.pageNo,
+                  note: (q && q.feedback) || "숙제 점수"
+                });
+              }
+              return;
+            }
+            qs.push(q);
+          });
+          const hwNorm = sagNormalizeHomework_(st.homework) || hwFromQ;
+          const baseSc = (isFinite(Number(st.baseScore)) && Number(st.baseScore) > 0) ? Math.round(Number(st.baseScore) * 100) / 100 : 0;
+          const testScoreSum = Math.round(qs.reduce(function(a, q) { return a + (Number(q && q.score) || 0); }, 0) * 100) / 100;
+          const testMaxSum = Math.round(qs.reduce(function(a, q) { return a + (Number(q && q.maxPts) || 0); }, 0) * 100) / 100;
+          const hwScoreAdd = (hwNorm && hwNorm.score !== null) ? Number(hwNorm.score) : 0;
+          const hwMaxAdd = (hwNorm && hwNorm.score !== null) ? Number(hwNorm.maxPts || 10) : 0;
+          const finalTotalScore = qs.length > 0
+            ? Math.round((testScoreSum + hwScoreAdd + baseSc) * 100) / 100
+            : (isFinite(Number(st.totalScore)) ? Number(st.totalScore) : hwScoreAdd);
+          const finalMaxScore = testMaxSum > 0
+            ? Math.round((testMaxSum + hwMaxAdd + baseSc) * 100) / 100
+            : (Number(st.maxTotalScore || 100));
+          st.homework = hwNorm;
+          st.baseScore = baseSc;
+          st.totalScore = finalTotalScore;
+          st.maxTotalScore = finalMaxScore;
+          st.questions = qs;
+
+          const annotatedImg = pageImages.length > 0 ? "" : sagRenderAnnotatedSheetDataUrl_(stuPages, st);
           // 문항 번호(qNum) 기준 정확한 열 위치 매핑 (중간 백지 문항 생략 시에도 뒤 문항 밀림 0% 방지)
           let maxQNo = qs.length;
           qs.forEach(function(q, qi) {
@@ -4236,8 +4405,11 @@
             examTitle: resolvedExamName,
             sourceFileName: fileObj.fileName,
             modelLabel: "하이드로젠 · 미디움",
-            totalScore: Number(st.totalScore || 0),
-            maxTotalScore: Number(st.maxTotalScore || 100),
+            testScore: testScoreSum,
+            totalScore: finalTotalScore,
+            maxTotalScore: finalMaxScore,
+            homework: hwNorm,
+            baseScore: baseSc,
             teacherFullNote: String(st.teacherFullNote || "").trim(),
             qScores: qScoresArr,
             questions: qs,
@@ -4295,6 +4467,9 @@
             grade: sp.grade || "",
             totalScore: sp.totalScore,
             maxTotalScore: sp.maxTotalScore,
+            testScore: sp.testScore,
+            homework: sp.homework || null,
+            baseScore: sp.baseScore || 0,
             teacherFullNote: sp.teacherFullNote,
             questions: Array.isArray(sp.questions) ? sp.questions : [],
             sourceFileName: fileObj.fileName,
@@ -4305,7 +4480,10 @@
             pageImages: Array.isArray(sp.pageImages) ? sp.pageImages : [],
             annotatedImgDataUrl: sp.annotatedImgDataUrl
           });
-          sagLog_("✅ 채점 완료: " + sp.name + (sp.ban ? (" (" + sp.ban + ")") : "") + " · " + sp.totalScore + "/" + sp.maxTotalScore + "점 [" + lastExamName + "]", "ok");
+          const hwLogPart = (sp.homework && sp.homework.score !== null)
+            ? (" (테스트 " + sp.testScore + " + 숙제 " + (sp.homework.grade ? (sp.homework.grade + ":" + sp.homework.score) : sp.homework.score) + ")")
+            : "";
+          sagLog_("✅ 채점 완료: " + sp.name + (sp.ban ? (" (" + sp.ban + ")") : "") + " · " + sp.totalScore + "/" + sp.maxTotalScore + "점" + hwLogPart + " [" + lastExamName + "]", "ok");
         });
         if (sagState.results.length > 40) sagState.results.length = 40;
         sagRenderResults_();
@@ -5305,10 +5483,11 @@
         onBuilderMetaFieldChange();
 
         builderQuestions = draft.rows.map(function(r, idx) {
+          const isHw = (String(r.ref || "").trim() === "숙제" || String(r.sub || "").trim() === "숙제" || String(r.major || "").trim() === "숙제");
           return {
-            num: String(idx + 1),
-            major: r.major || "전기",
-            sub: r.sub || "세부유형",
+            num: isHw ? "숙제" : String(idx + 1),
+            major: r.major || (isHw ? "숙제" : "전기"),
+            sub: r.sub || (isHw ? "숙제" : "세부유형"),
             maxPts: Number(r.pts) || 0
           };
         });
@@ -6627,9 +6806,12 @@
         }
         let thead = "<tr><th class=\"sticky-name\">학생 (ERP)</th><th>빠른입력</th><th>미응시</th><th>합계</th>";
         qs.forEach(function(q) {
-          thead += "<th title=\"" + escHtml_(q.major + " > " + q.sub) + "\">" +
-            escHtml_(q.num) + "번<span style=\"display:block; font-size:10px; color:var(--slate-400); font-weight:600;\">" +
-            escHtml_(q.sub.slice(0, 4)) + " (" + q.maxPts + ")</span></th>";
+          const isHw = Boolean(q.isHomework || /^(숙제|과제)$/i.test(String(q.num || q.sub || "").trim()));
+          const qLbl = isHw ? "숙제" : (/^\d+$/.test(String(q.num || "").trim()) ? (String(q.num).trim() + "번") : String(q.num || ""));
+          const subHint = isHw ? ("A:10·B:6·C:3 (" + q.maxPts + ")") : (q.sub.slice(0, 4) + " (" + q.maxPts + ")");
+          thead += "<th title=\"" + escHtml_(isHw ? "숙제 점수 (A:10 · B:6 · C:3 · F:0)" : (q.major + " > " + q.sub)) + "\">" +
+            escHtml_(qLbl) + "<span style=\"display:block; font-size:10px; color:" + (isHw ? "#15803d" : "var(--slate-400)") + "; font-weight:600;\">" +
+            escHtml_(subHint) + "</span></th>";
         });
         thead += "<th style=\"min-width:106px;\">진급 판정<span style=\"display:block; font-size:10px; color:var(--slate-400); font-weight:600;\">기준 " + (appConfig.passCutScore || 70) + "점</span></th><th style=\"min-width:250px;\">선생님 총평 (입력 즉시 자동저장)</th></tr>";
 
@@ -7189,14 +7371,21 @@
       return (Number(a && a.qNum) || 0) - (Number(b && b.qNum) || 0);
     });
 
+    const hwObj = (detail && detail.homework) || meta.homework || null;
+    const baseSc = Number((detail && detail.baseScore) || meta.baseScore || 0);
+    const hwSc = (hwObj && hwObj.score !== null && hwObj.score !== undefined && isFinite(Number(hwObj.score))) ? Number(hwObj.score) : null;
+    const qSumOnly = Math.round(qs.reduce(function(a, q) { return a + (Number(q && q.score) || 0); }, 0) * 100) / 100;
     const totalScore = isFinite(Number(detail && detail.totalScore))
       ? Number(detail.totalScore)
-      : (isFinite(Number(meta.totalScore)) ? Number(meta.totalScore) : qs.reduce(function(a, q) { return a + (Number(q && q.score) || 0); }, 0));
+      : (isFinite(Number(meta.totalScore)) ? Number(meta.totalScore) : Math.round((qSumOnly + (hwSc !== null ? hwSc : 0) + baseSc) * 100) / 100);
     const maxTotalScore = (isFinite(Number(detail && detail.maxTotalScore)) && Number(detail.maxTotalScore) > 0)
       ? Number(detail.maxTotalScore)
       : ((isFinite(Number(meta.maxTotalScore)) && Number(meta.maxTotalScore) > 0)
           ? Number(meta.maxTotalScore)
           : (qs.reduce(function(a, q) { return a + (Number(q && q.maxPts) || 0); }, 0) || 100));
+    const hwSubLine = hwSc !== null
+      ? ("테스트 " + qSumOnly + " + 숙제 " + (hwObj.grade ? (hwObj.grade + "(" + hwSc + ")") : (hwSc + "점")) + (baseSc > 0 ? (" + 기본 " + baseSc) : ""))
+      : (baseSc > 0 ? ("문항 " + qSumOnly + " + 기본 " + baseSc) : "");
     const teacherFullNote = String((detail && detail.teacherFullNote) || meta.teacherFullNote || "").trim();
     const isMultiPage = pages.length > 1;
     const isDenseSet = qs.length >= 7;
@@ -7351,6 +7540,7 @@
       allCards: allCards,
       totalScore: totalScore,
       maxTotalScore: maxTotalScore,
+      hwSubLine: hwSubLine,
       teacherFullNote: teacherFullNote,
       centerBrand: centerBrand
     };
@@ -7510,7 +7700,7 @@
           '<svg viewBox="0 0 180 12" style="width:120px;height:8px;display:block;margin:2px auto 1px;" aria-hidden="true">' +
             '<path d="M 6 4 Q 90 9 174 3 M 14 9 Q 96 13 166 8" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>' +
           '</svg>' +
-          '<div class="sci-va-stamp-sub">' + vaEsc_(model.centerBrand) + '</div>' +
+          '<div class="sci-va-stamp-sub">' + vaEsc_(model.hwSubLine || model.centerBrand) + '</div>' +
         '</div>' +
         (guidesHtml ? ('<div class="sci-va-sec-hdr"><span>📌 문항별 심층 해설 · 핵심 가이드</span></div>' + guidesHtml) : "") +
         (dedsHtml ? ('<div class="sci-va-sec-hdr"><span>🖍 세부 첨삭 (' + model.allCards.length + '건 · 클릭 시 위치 이동)</span></div>' + dedsHtml) : "") +

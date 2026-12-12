@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212032029"></script>
+    <script src="/sci-edge-shim.js?v=20261212033321"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1814,7 +1814,7 @@
       html[data-sci-theme="dark"] .tr-weak-sel,
       html[data-sci-theme="dark"] .tr-weak-btn-ghost { background: #2c2c2e; border-color: rgba(255,255,255,0.16); color: #f4f4f5; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212032029">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212033321">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3912,7 +3912,9 @@
           const extraCls = (isKillerHit ? " is-killer-hit" : "") + (isPriorityMiss ? " is-priority-miss" : "");
           const starHtml = isKillerHit ? "<span class=\"q-chip-star\" title=\"킬러 문항 적중\">★</span>" : "";
           const clickAttr = isBatchPrint ? "" : (" data-q-num=\"" + escHtml_(q.num) + "\" onclick=\"focusTrQuestionCard(this.getAttribute('data-q-num'))\"");
-          return "<button type=\"button\" class=\"q-chip st-" + stCode + extraCls + "\"" + clickAttr + " title=\"" + escHtml_(q.num + "번 · " + q.sub + " · 정답률 " + q.avgRate + "%") + "\">" +
+          const isHwChip = Boolean(q.isHomework || /^(숙제|과제)$/i.test(String(q.num || q.sub || "").trim()));
+          const qTitleLbl = isHwChip ? "숙제 점수" : (q.num + "번 · " + q.sub);
+          return "<button type=\"button\" class=\"q-chip st-" + stCode + extraCls + "\"" + clickAttr + " title=\"" + escHtml_(qTitleLbl + " · 정답률 " + q.avgRate + "%") + "\">" +
             starHtml +
             "<span class=\"q-chip-num\">" + escHtml_(numPad) + "</span>" +
             "<span class=\"q-chip-mark\">" + mark + "</span>" +
@@ -4753,6 +4755,7 @@
           } else {
             const qList = (h.ex && Array.isArray(h.ex.questions)) ? h.ex.questions : [];
             qList.forEach(function(q, qi) {
+              if (q && (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim()))) return;
               const stCode = (h.stu.qStatuses && h.stu.qStatuses[qi]) || "empty";
               if (stCode === "empty") return;
               const maxP = Number(q.maxPts) || 0;
@@ -6250,14 +6253,21 @@
       return (Number(a && a.qNum) || 0) - (Number(b && b.qNum) || 0);
     });
 
+    const hwObj = (detail && detail.homework) || meta.homework || null;
+    const baseSc = Number((detail && detail.baseScore) || meta.baseScore || 0);
+    const hwSc = (hwObj && hwObj.score !== null && hwObj.score !== undefined && isFinite(Number(hwObj.score))) ? Number(hwObj.score) : null;
+    const qSumOnly = Math.round(qs.reduce(function(a, q) { return a + (Number(q && q.score) || 0); }, 0) * 100) / 100;
     const totalScore = isFinite(Number(detail && detail.totalScore))
       ? Number(detail.totalScore)
-      : (isFinite(Number(meta.totalScore)) ? Number(meta.totalScore) : qs.reduce(function(a, q) { return a + (Number(q && q.score) || 0); }, 0));
+      : (isFinite(Number(meta.totalScore)) ? Number(meta.totalScore) : Math.round((qSumOnly + (hwSc !== null ? hwSc : 0) + baseSc) * 100) / 100);
     const maxTotalScore = (isFinite(Number(detail && detail.maxTotalScore)) && Number(detail.maxTotalScore) > 0)
       ? Number(detail.maxTotalScore)
       : ((isFinite(Number(meta.maxTotalScore)) && Number(meta.maxTotalScore) > 0)
           ? Number(meta.maxTotalScore)
           : (qs.reduce(function(a, q) { return a + (Number(q && q.maxPts) || 0); }, 0) || 100));
+    const hwSubLine = hwSc !== null
+      ? ("테스트 " + qSumOnly + " + 숙제 " + (hwObj.grade ? (hwObj.grade + "(" + hwSc + ")") : (hwSc + "점")) + (baseSc > 0 ? (" + 기본 " + baseSc) : ""))
+      : (baseSc > 0 ? ("문항 " + qSumOnly + " + 기본 " + baseSc) : "");
     const teacherFullNote = String((detail && detail.teacherFullNote) || meta.teacherFullNote || "").trim();
     const isMultiPage = pages.length > 1;
     const isDenseSet = qs.length >= 7;
@@ -6412,6 +6422,7 @@
       allCards: allCards,
       totalScore: totalScore,
       maxTotalScore: maxTotalScore,
+      hwSubLine: hwSubLine,
       teacherFullNote: teacherFullNote,
       centerBrand: centerBrand
     };
@@ -6571,7 +6582,7 @@
           '<svg viewBox="0 0 180 12" style="width:120px;height:8px;display:block;margin:2px auto 1px;" aria-hidden="true">' +
             '<path d="M 6 4 Q 90 9 174 3 M 14 9 Q 96 13 166 8" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>' +
           '</svg>' +
-          '<div class="sci-va-stamp-sub">' + vaEsc_(model.centerBrand) + '</div>' +
+          '<div class="sci-va-stamp-sub">' + vaEsc_(model.hwSubLine || model.centerBrand) + '</div>' +
         '</div>' +
         (guidesHtml ? ('<div class="sci-va-sec-hdr"><span>📌 문항별 심층 해설 · 핵심 가이드</span></div>' + guidesHtml) : "") +
         (dedsHtml ? ('<div class="sci-va-sec-hdr"><span>🖍 세부 첨삭 (' + model.allCards.length + '건 · 클릭 시 위치 이동)</span></div>' + dedsHtml) : "") +

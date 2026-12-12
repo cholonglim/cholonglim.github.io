@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212032029"></script>
+    <script src="/sci-edge-shim.js?v=20261212033321"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -204,7 +204,7 @@
         .header-top-row .top-actions, .mode-nav-pills, .filter-grid, .view-tabs, .pivot-wb-inline-actions { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212032029">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212033321">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -698,7 +698,8 @@
           med = (n % 2 === 1) ? vals[mid] : ((vals[mid - 1] + vals[mid]) / 2);
           sd = Math.sqrt(vals.reduce(function(a, v) { return a + Math.pow(v - avg, 2); }, 0) / n);
         }
-        const weakestSub = (ex.subSummary || []).slice().sort(function(a, b) { return a.avgPct - b.avgPct; })[0];
+        const isHwSub_ = function(s) { return Boolean(s && /^(숙제|과제|homework|hw)$/i.test(String(s.name || "").trim())); };
+        const weakestSub = (ex.subSummary || []).filter(function(s) { return !isHwSub_(s); }).slice().sort(function(a, b) { return a.avgPct - b.avgPct; })[0];
         const weakTxt = (ex.testedCount > 0 && weakestSub) ? (weakestSub.name + " (" + weakestSub.avgPct + "%)") : "성적 입력 대기";
 
         document.getElementById("kpiGrid").innerHTML =
@@ -718,11 +719,13 @@
         document.getElementById("tableMetaInfo").textContent =
           getExamDisplayName_(currentExam) + " · 표시 학생 " + list.length + "명 (응시 " + list.filter(function(s) { return !s.isAbsent; }).length + "명)";
 
+        const isHwQ_ = function(q) { return Boolean(q && (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim()))); };
         const qs = Array.isArray(currentExam.questions) ? currentExam.questions : [];
         let wrongStuCnt = 0;
         list.forEach(function(stu) {
           if (!stu || stu.isAbsent || !stu.erp) return;
           for (let qi = 0; qi < qs.length; qi++) {
+            if (isHwQ_(qs[qi])) continue;
             const mp = Number((qs[qi] && qs[qi].maxPts) || 0);
             const sc = Number(stu.qScores && stu.qScores[qi]);
             if (isFinite(mp) && mp > 0 && isFinite(sc) && sc < mp) { wrongStuCnt++; break; }
@@ -770,6 +773,7 @@
         const qs = (ex && Array.isArray(ex.questions)) ? ex.questions : [];
         let wCnt = 0;
         qs.forEach(function(q, qi) {
+          if (q && (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim()))) return;
           const mp = Number((q && q.maxPts) || 0);
           const sc = Number(stu.qScores && stu.qScores[qi]);
           if (isFinite(mp) && mp > 0 && isFinite(sc) && sc < mp) wCnt++;
@@ -848,8 +852,10 @@
         const qs = ex.questions || [];
         let thead = "<tr><th class=\"sticky-col-1\">이름</th><th>총점</th>";
         qs.forEach(function(q) {
+          const isHw = Boolean(q.isHomework || /^(숙제|과제)$/i.test(String(q.num || q.sub || "").trim()));
+          const qLbl = isHw ? "숙제" : (/^\d+$/.test(String(q.num || "").trim()) ? (String(q.num).trim() + "번") : String(q.num || ""));
           thead += "<th title=\"" + escHtml_(q.major + " > " + q.sub + " (" + q.maxPts + "점)") + "\">" +
-            escHtml_(q.num) + "번<span class=\"sub-th\">" + escHtml_(q.sub.slice(0, 4)) + "·" + q.maxPts + "점</span></th>";
+            escHtml_(qLbl) + "<span class=\"sub-th\">" + escHtml_(isHw ? ("A:10·" + q.maxPts + "점") : (q.sub.slice(0, 4) + "·" + q.maxPts + "점")) + "</span></th>";
         });
         thead += "<th>오답 워크북<span class=\"sub-th\">인쇄 · 저장</span></th></tr>";
 
@@ -886,9 +892,10 @@
         const sortedQ = (ex.questions || []).slice().sort(function(a, b) { return a.avgRate - b.avgRate; });
         const qRows = sortedQ.map(function(q, i) {
           const cls = q.avgRate < 45 ? "hm-low" : (q.avgRate < 65 ? "hm-warn" : (q.avgRate >= 85 ? "hm-high" : "hm-mid"));
+          const qLblA = (q.isHomework || /^(숙제|과제)$/i.test(String(q.num || q.sub || "").trim())) ? "숙제" : (/^\d+$/.test(String(q.num || "").trim()) ? (String(q.num).trim() + "번") : String(q.num || ""));
           return "<tr>" +
             "<td style=\"font-weight:800;\">" + (i + 1) + "</td>" +
-            "<td style=\"font-weight:800;\">" + escHtml_(q.num) + "번</td>" +
+            "<td style=\"font-weight:800;\">" + escHtml_(qLblA) + "</td>" +
             "<td style=\"text-align:left;\">" + escHtml_(q.sub) + " <span style=\"font-size:10.5px; color:var(--slate-400);\">(" + escHtml_(q.major) + ")</span></td>" +
             "<td>" + q.maxPts + "점</td>" +
             "<td class=\"" + cls + "\">" + q.avgRate + "%</td>" +
@@ -3172,6 +3179,7 @@
     if (!stu || stu.isAbsent || !qs.length) return [];
     const out = [];
     qs.forEach(function (q, qi) {
+      if (q && (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim()))) return;
       const mp = Number((q && q.maxPts) || 0);
       const sc = Number(stu.qScores && stu.qScores[qi]);
       if (!isFinite(mp) || mp <= 0 || !isFinite(sc)) return;

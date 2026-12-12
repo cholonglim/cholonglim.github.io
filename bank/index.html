@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212032029"></script>
+    <script src="/sci-edge-shim.js?v=20261212033321"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -256,7 +256,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212032029">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212033321">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -11180,6 +11180,19 @@
         desc: (p.ptsBadge || ("[" + (p.pts || 10) + "점]")) + " " + subName
       };
     });
+    const testPtsTotal = rows.reduce(function(acc, r) { return acc + (Number(r.pts) || 0); }, 0);
+    const usesHomeworkBox = !(Number(sheet.baseScore || 0) > 0) && !sheet.isRemedial && testPtsTotal <= 95;
+    if (usesHomeworkBox && !rows.some(function(r) { return r.ref === "숙제" || r.sub === "숙제"; })) {
+      rows.push({
+        no: rows.length + 1,
+        ref: "숙제",
+        id: "WT-HW",
+        major: "숙제",
+        sub: "숙제",
+        pts: 10,
+        desc: "[10점] 숙제 점수 (A:10 · B:6 · C:3 · F:0)"
+      });
+    }
 
     const targetExamName = wtInferDefaultQrExamName_(sheet);
     wtPersistAnswerKeyForAutoGrade_(targetExamName, true);
