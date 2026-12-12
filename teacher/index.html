@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212054025"></script>
+    <script src="/sci-edge-shim.js?v=20261212084431"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1814,7 +1814,7 @@
       html[data-sci-theme="dark"] .tr-weak-sel,
       html[data-sci-theme="dark"] .tr-weak-btn-ghost { background: #2c2c2e; border-color: rgba(255,255,255,0.16); color: #f4f4f5; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212054025">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212084431">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5055,16 +5055,16 @@
         if (hasVecPages) {
           const vecHtml = window.sciRenderVectorAnnotHtml_(detail, {
             compact: true,
-            showRail: true,
+            showNote: true,
             interactiveId: "trInline_" + mKey.replace(/[^a-zA-Z0-9_-]/g, "_")
           });
           html += "<div class=\"tr-annot-img-stage\">" +
             "<div class=\"tr-annot-img-bar\">" +
-              "<span>✨ 고선명 벡터 SVG · 원본 시험지 첨삭 (" + pageImgs.length + "쪽 · 확대해도 글씨 깨짐 없음)</span>" +
+              "<span>시험지 내부 빨간펜 첨삭 (" + pageImgs.length + "쪽 · 확대해도 선명함)</span>" +
               "<div style=\"display:flex; gap:6px; flex-wrap:wrap;\">" +
-                "<button type=\"button\" class=\"tr-annot-btn dark\" onclick=\"openCurrentStudentWrongNote_()\">📝 학생용 오답노트</button>" +
-                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">🔍 고배율 벡터 확대</button>" +
-                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">🖨 벡터 첨삭지·해설 인쇄</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn dark\" onclick=\"openCurrentStudentWrongNote_()\">학생용 오답노트</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">크게 확대</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">첨삭지 인쇄</button>" +
                 "<button type=\"button\" class=\"tr-annot-btn danger\" data-ex=\"" + exEsc + "\" data-erp=\"" + erpEsc + "\" data-key=\"" + mKeyJs + "\" onclick=\"deleteTrAnnotatedSheet_(this)\">삭제</button>" +
               "</div>" +
             "</div>" +
@@ -5073,11 +5073,11 @@
         } else if (imgUrl) {
           html += "<div class=\"tr-annot-img-stage\">" +
             "<div class=\"tr-annot-img-bar\">" +
-              "<span>🖍 상세 첨삭 채점지 (클릭하여 크게 확대)</span>" +
+              "<span>빨간펜 첨삭 채점지 (클릭하여 크게 확대)</span>" +
               "<div style=\"display:flex; gap:6px; flex-wrap:wrap;\">" +
-                "<button type=\"button\" class=\"tr-annot-btn dark\" onclick=\"openCurrentStudentWrongNote_()\">📝 학생용 오답노트</button>" +
-                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">🔍 크게 확대</button>" +
-                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">🖨 첨삭지·오답풀이 인쇄</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn dark\" onclick=\"openCurrentStudentWrongNote_()\">학생용 오답노트</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"openTrAnnotLightbox_(this.getAttribute('data-key'))\">크게 확대</button>" +
+                "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">첨삭지 인쇄</button>" +
                 "<button type=\"button\" class=\"tr-annot-btn danger\" data-ex=\"" + exEsc + "\" data-erp=\"" + erpEsc + "\" data-key=\"" + mKeyJs + "\" onclick=\"deleteTrAnnotatedSheet_(this)\">삭제</button>" +
               "</div>" +
             "</div>" +
@@ -5089,54 +5089,58 @@
           html += "<div class=\"tr-annot-summary\" style=\"display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;\">" +
             "<span>스캔 이미지 없이 문항별 첨삭·모범풀이가 저장된 기록입니다.</span>" +
             "<div style=\"display:flex; gap:6px;\">" +
-              "<button type=\"button\" class=\"tr-annot-btn dark\" onclick=\"openCurrentStudentWrongNote_()\">📝 학생용 오답노트</button>" +
-              "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">🖨 첨삭지 인쇄</button>" +
+              "<button type=\"button\" class=\"tr-annot-btn dark\" onclick=\"openCurrentStudentWrongNote_()\">학생용 오답노트</button>" +
+              "<button type=\"button\" class=\"tr-annot-btn\" data-key=\"" + mKeyJs + "\" onclick=\"printTrAnnotatedSheet_(this.getAttribute('data-key'))\">첨삭지 인쇄</button>" +
               "<button type=\"button\" class=\"tr-annot-btn danger\" data-ex=\"" + exEsc + "\" data-erp=\"" + erpEsc + "\" data-key=\"" + mKeyJs + "\" onclick=\"deleteTrAnnotatedSheet_(this)\">삭제</button>" +
             "</div>" +
           "</div>";
         }
 
-        if (meta.teacherFullNote) {
-          html += "<div class=\"tr-annot-summary\"><strong>선생님 종합 총평:</strong> " + escHtml_(meta.teacherFullNote) + "</div>";
+        if (!hasVecPages && meta.teacherFullNote) {
+          html += "<div class=\"tr-annot-summary\"><strong>선생님 총평:</strong> " + escHtml_(meta.teacherFullNote) + "</div>";
         }
 
         if (qs.length > 0) {
-          html += "<div class=\"tr-annot-q-list\">" + qs.map(function(q, qi) {
+          const qsCardsHtml = qs.map(function(q, qi) {
             const maxP = Number(q.maxPts || 10);
             const hasSc = q.score !== null && q.score !== undefined && q.score !== "";
             const sc = hasSc ? Number(q.score) : 0;
             const isFull = hasSc && sc >= maxP;
             const isZero = hasSc && sc <= 0;
             const scCls = isFull ? "full" : (isZero ? "zero" : "");
-            const mark = isFull ? "만점 O" : (isZero ? "오답 X" : "부분 △");
-            const deds = Array.isArray(q.deductions) ? q.deductions : [];
+            const mark = isFull ? "O" : (isZero ? "X" : "△");
+            const deds = Array.isArray(q.deductions) ? q.deductions.filter(function(d) {
+              if (!d) return false;
+              const dv = Number(d.delta || 0);
+              const mk = String(d.mark || "").toLowerCase();
+              return !(mk === "tip" && dv === 0);
+            }) : [];
             const dedsHtml = deds.length ? ("<div class=\"tr-annot-deds\">" + deds.map(function(d) {
               const dv = Number(d.delta || 0);
               const mk = String(d.mark || "").toLowerCase();
-              const isPos = dv > 0 || (dv === 0 && (mk === "good" || mk === "tip"));
-              const pts = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : (mk === "tip" ? "💡" : "✓"));
+              const isPos = dv > 0 || (dv === 0 && (mk === "good" || mk === "plus" || mk === "check") && !isZero);
+              const pts = dv > 0 ? ("+" + dv) : (dv < 0 ? String(dv) : (isPos ? "✓" : "✕"));
               return "<span class=\"tr-annot-ded-chip " + (isPos ? "pos" : "neg") + "\"><strong>" + escHtml_(pts) + "</strong> " + escHtml_(d.reason || "") + "</span>";
             }).join("") + "</div>") : "";
-            const hasSol = Boolean(q.stem || q.answer || q.solution);
+            const hasSol = Boolean(q.answer || q.solution);
             return "<div class=\"tr-annot-q-card" + (hasSc && !isFull ? " is-wrong" : "") + "\">" +
               "<div class=\"tr-annot-q-top\">" +
-                "<span class=\"tr-annot-q-num\">문항 " + escHtml_(q.qNum || (qi + 1)) +
-                  (q.sub ? (" <span style=\"font-weight:600; color:#71717a;\">· " + escHtml_(q.sub) + "</span>") : "") + "</span>" +
+                "<span class=\"tr-annot-q-num\">" + escHtml_(q.qNum || (qi + 1)) + "번" +
+                  (q.sub ? (" <span style=\"font-weight:500; color:#71717a;\">· " + escHtml_(q.sub) + "</span>") : "") + "</span>" +
                 "<div style=\"display:flex; align-items:center; gap:6px; flex-wrap:wrap;\">" +
-                  (q.recognizedAns ? ("<span style=\"font-size:11.5px; color:#52525b; font-weight:700;\">학생 답: <strong style=\"color:#09090b;\">" + escHtml_(q.recognizedAns) + "</strong></span>") : "") +
+                  (q.recognizedAns ? ("<span style=\"font-size:11.5px; color:#52525b; font-weight:600;\">학생 답: <strong style=\"color:#09090b;\">" + escHtml_(q.recognizedAns) + "</strong></span>") : "") +
                   "<span class=\"tr-annot-sc-pill " + scCls + "\">" + (hasSc ? (sc + " / " + maxP + "점 · " + mark) : ("배점 " + maxP + "점")) + "</span>" +
                 "</div>" +
               "</div>" +
-              (q.studentWork ? ("<div class=\"tr-annot-work\"><strong>학생 풀이 전사:</strong> " + escHtml_(q.studentWork) + "</div>") : "") +
               dedsHtml +
-              (q.feedback ? ("<div class=\"tr-annot-fb\">" + escHtml_(q.feedback) + "</div>") : "") +
-              (hasSol ? ("<details class=\"tr-annot-sol\"><summary>📖 모범 정답 · 풀이 보기</summary><div class=\"tr-annot-sol-inner\">" +
-                (q.stem ? ("<div><strong>[문제]</strong> " + escHtml_(q.stem) + "</div>") : "") +
-                (q.answer ? ("<div><strong>[모범 정답]</strong> " + escHtml_(q.answer) + "</div>") : "") +
-                (q.solution ? ("<div><strong>[모범 풀이]</strong> " + escHtml_(q.solution) + "</div>") : "") +
+              (q.feedback && !isFull ? ("<div class=\"tr-annot-fb\">" + escHtml_(q.feedback) + "</div>") : "") +
+              (hasSol ? ("<details class=\"tr-annot-sol\"><summary>모범 정답 · 풀이 보기</summary><div class=\"tr-annot-sol-inner\">" +
+                (q.answer ? ("<div><strong>[정답]</strong> " + escHtml_(q.answer) + "</div>") : "") +
+                (q.solution ? ("<div><strong>[풀이]</strong> " + escHtml_(q.solution) + "</div>") : "") +
               "</div></details>") : "") +
             "</div>";
-          }).join("") + "</div>";
+          }).join("");
+          html += "<details class=\"tr-annot-sol\" style=\"margin-top:8px;\"><summary style=\"font-weight:600; color:#3f3f46; cursor:pointer; padding:6px 2px;\">문항별 득점·감점 요약 및 모범정답 보기 (" + qs.length + "문항)</summary><div class=\"tr-annot-q-list\" style=\"margin-top:8px;\">" + qsCardsHtml + "</div></details>";
         }
         return html;
       }
@@ -5206,45 +5210,27 @@
         const detail = trAnnotDetailCache_[mKey];
         if (!detail) return;
         const meta = detail.meta || {};
-        const qs = Array.isArray(meta.questions) ? meta.questions : [];
         const title = (detail.name || "학생") + " · " + (detail.examName || "물리 첨삭 채점지");
-        const qsHtml = qs.map(function(q, qi) {
-          const maxP = Number(q.maxPts || 10);
-          const scTxt = (q.score !== null && q.score !== undefined) ? (q.score + " / " + maxP + "점") : "";
-          const deds = Array.isArray(q.deductions) ? q.deductions.map(function(d) {
-            const dv = Number(d.delta || 0);
-            const p = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : "✓");
-            return "<span style=\"margin-right:8px;\"><strong>[" + escHtml_(p) + "]</strong> " + escHtml_(d.reason || "") + "</span>";
-          }).join("") : "";
-          return "<div style=\"border:1px solid #d4d4d8; border-radius:8px; padding:11px 14px; margin-bottom:10px; page-break-inside:avoid;\">" +
-            "<div style=\"display:flex; justify-content:space-between; font-weight:800; font-size:14.5px; margin-bottom:6px;\">" +
-              "<span>문항 " + escHtml_(q.qNum || (qi + 1)) + (q.sub ? (" (" + escHtml_(q.sub) + ")") : "") + "</span>" +
-              "<span>" + escHtml_(scTxt) + "</span>" +
-            "</div>" +
-            (deds ? ("<div style=\"font-size:13px; color:#991b1b; margin-bottom:6px; line-height:1.55;\">" + deds + "</div>") : "") +
-            (q.feedback ? ("<div style=\"font-size:13.5px; margin-bottom:6px; line-height:1.62;\">" + escHtml_(q.feedback) + "</div>") : "") +
-            (q.answer ? ("<div style=\"font-size:13px; font-weight:700; color:#1d4ed8;\">[모범 정답] " + escHtml_(q.answer) + "</div>") : "") +
-            (q.solution ? ("<div style=\"font-size:12.8px; background:#f8fafc; padding:7px 10px; border-radius:6px; margin-top:5px; line-height:1.58;\">[모범 풀이] " + escHtml_(q.solution) + "</div>") : "") +
-          "</div>";
-        }).join("");
-
-        const vecPrintBlock = (Array.isArray(detail.pageImages) && detail.pageImages.length > 0 && typeof window.sciBuildVectorPrintHtml_ === "function")
+        const hasVec = Array.isArray(detail.pageImages) && detail.pageImages.length > 0 && typeof window.sciBuildVectorPrintHtml_ === "function";
+        const vecPrintBlock = hasVec
           ? window.sciBuildVectorPrintHtml_(detail)
-          : (detail.annotatedImgDataUrl ? ("<div class=\"img-box\"><img src=\"" + detail.annotatedImgDataUrl + "\" alt=\"첨삭 채점지\"><\/div>") : "");
+          : (detail.annotatedImgDataUrl
+              ? ("<div class=\"img-box\"><img src=\"" + detail.annotatedImgDataUrl + "\" alt=\"첨삭 채점지\"><\/div>" +
+                 (meta.teacherFullNote ? ("<div style=\"padding:10px 13px;border:1.4px solid rgba(220,38,38,0.75);border-radius:7px;background:#fff5f5;color:#7f1d1d;font-size:13px;line-height:1.56;\"><strong style=\"color:#b91c1c;margin-right:6px;\">선생님 총평<\/strong>" + escHtml_(meta.teacherFullNote) + "<\/div>") : ""))
+              : "");
 
         const w = window.open("", "_blank", "width=960,height=780");
         if (!w) { alert("팝업 차단을 해제해 주세요."); return; }
         w.document.open();
         w.document.write("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + escHtml_(title) + "<\/title>" +
-          "<style>body{font-family:'Pretendard','Malgun Gothic',sans-serif;color:#09090b;margin:16px;line-height:1.52;}" +
-          ".hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #09090b;padding-bottom:8px;margin-bottom:12px;}" +
-          ".img-box{text-align:center;margin-bottom:14px;}.img-box img{max-width:100%;max-height:680px;border:1px solid #d4d4d8;border-radius:6px;}" +
+          "<style>body{font-family:'Pretendard Variable','Pretendard','Malgun Gothic',sans-serif;color:#09090b;margin:14px;line-height:1.52;}" +
+          ".hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #09090b;padding-bottom:7px;margin-bottom:10px;}" +
+          ".img-box{text-align:center;margin-bottom:12px;}.img-box img{max-width:100%;max-height:760px;border:1px solid #d4d4d8;border-radius:6px;}" +
           "@media print{.no-print{display:none !important;}}<\/style><\/head><body>" +
-          "<div class=\"hdr\"><strong style=\"font-size:15.5px;\">" + escHtml_(title) + " (" + escHtml_(detail.totalScore) + " / " + escHtml_(detail.maxTotalScore) + "점)<\/strong>" +
-          "<button class=\"no-print\" onclick=\"window.print()\" style=\"padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:800;cursor:pointer;\">🖨 인쇄 / PDF<\/button><\/div>" +
+          "<div class=\"hdr\"><strong style=\"font-size:15px;\">" + escHtml_(title) + " (" + escHtml_(detail.totalScore) + " / " + escHtml_(detail.maxTotalScore) + "점)<\/strong>" +
+          "<button class=\"no-print\" onclick=\"window.print()\" style=\"padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:700;cursor:pointer;\">인쇄 / PDF<\/button><\/div>" +
           vecPrintBlock +
-          (meta.teacherFullNote ? ("<div style=\"padding:10px 13px;border:1px solid #d4d4d8;border-radius:7px;margin-bottom:10px;font-size:13.5px;line-height:1.6;\"><strong>선생님 종합 총평:<\/strong> " + escHtml_(meta.teacherFullNote) + "<\/div>") : "") +
-          qsHtml + "<\/body><\/html>");
+          "<\/body><\/html>");
         w.document.close();
       }
 
@@ -6029,21 +6015,19 @@
       }
     </script>
     <!-- =========================================================================
-     ★ 교사 전용 고선명 벡터 SVG · HTML 분리 첨삭 채점지 공용 모듈 (SciAnnotVectorPartial.html)
-     - 스캔 원본(고해상도 WebP) + 무한 확대 가능한 순수 SVG 빨간펜/파란펜 오버레이 + 네이티브 HTML 해설 레일
+     ★ 교사 전용 시험지 내부 초간결 빨간펜 벡터 SVG 첨삭 채점지 공용 모듈 (SciAnnotVectorPartial.html)
+     - 번호 미주(①②③) · 우측 장문 해설 레일 전면 제거
+     - 시험지 내부 해당 풀이 위치에 직접 득점(+N · 체크) / 감점(-N · 사유 6~20자) 빨간펜 표기
+     - 하단에 1~2문장 간결한 선생님 총평만 배치 (무한 확대 벡터 SVG + 깔끔 인쇄)
      - ScoreInput.html(AI 자동채점함) · TeacherReport.html(선생님 성적표) 전용 (학부모 페이지 미포함)
      ========================================================================= -->
 <style>
   .sci-va-root { display: flex; flex-direction: column; gap: 10px; font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; }
-  .sci-va-split { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(270px, 0.92fr); gap: 12px; align-items: start; }
-  .sci-va-split.no-rail { grid-template-columns: minmax(0, 1fr); }
-  @media (max-width: 960px) { .sci-va-split { grid-template-columns: minmax(0, 1fr); } }
-
   .sci-va-paper-pane {
     background: #f4f4f5; border: 1px solid #d4d4d8; border-radius: 10px;
     padding: 10px; overflow: auto; position: relative;
   }
-  .sci-va-paper-pane.is-compact { max-height: 580px; }
+  .sci-va-paper-pane.is-compact { max-height: 680px; }
   .sci-va-paper-pane.is-panning { cursor: grabbing; user-select: none; }
   .sci-va-paper-zoom { margin: 0 auto; transition: width 0.12s ease; }
 
@@ -6055,66 +6039,23 @@
   .sci-va-page-frame + .sci-va-page-frame { margin-top: 12px; }
   .sci-va-page-frame img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
   .sci-va-page-tag {
-    position: absolute; top: 8px; right: 8px; z-index: 2;
-    font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-    background: rgba(15, 23, 42, 0.72); color: #ffffff; pointer-events: none;
+    position: absolute; bottom: 8px; right: 8px; z-index: 2;
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65); color: #ffffff; pointer-events: none;
+    font-variant-numeric: tabular-nums lining-nums;
   }
   .sci-va-overlay-svg {
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; overflow: visible; transition: opacity 0.15s ease;
   }
   .sci-va-root.hide-overlay .sci-va-overlay-svg { opacity: 0; }
-  .sci-va-svg-pin.is-active circle.sci-va-pin-halo {
-    stroke: #f59e0b; stroke-width: 5; fill: rgba(245, 158, 11, 0.24); opacity: 1 !important;
-  }
-
-  .sci-va-rail-pane {
-    display: flex; flex-direction: column; gap: 8px;
-    background: #fafafa; border: 1px solid #e4e4e7; border-radius: 10px;
-    padding: 10px; overflow-y: auto;
-  }
-  .sci-va-rail-pane.is-compact { max-height: 580px; }
-
-  .sci-va-stamp {
-    background: #ffffff; border: 2.2px solid rgba(220, 38, 38, 0.88); border-radius: 10px;
-    padding: 8px 12px 7px; text-align: center;
-  }
-  .sci-va-stamp-score { font-size: 25px; font-weight: 900; color: #dc2626; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .sci-va-stamp-sub { font-size: 11px; font-weight: 800; color: #7f1d1d; margin-top: 2px; }
-
-  .sci-va-sec-hdr { font-size: 12px; font-weight: 900; color: #18181b; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; }
-  .sci-va-guide-card {
-    background: #ffffff; border: 1px solid #d4d4d8; border-radius: 8px;
-    padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
-  }
-  .sci-va-guide-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; }
-  .sci-va-guide-title { color: #09090b; }
-  .sci-va-guide-sc { color: #dc2626; font-variant-numeric: tabular-nums; }
-  .sci-va-guide-sc.full { color: #1d4ed8; }
-  .sci-va-guide-fb { font-size: 11.8px; font-weight: 700; color: #27272a; line-height: 1.48; word-break: keep-all; }
-  .sci-va-guide-ans { font-size: 11.6px; font-weight: 800; color: #1d4ed8; line-height: 1.42; }
-  .sci-va-guide-sol { font-size: 11.4px; font-weight: 600; color: #3f3f46; line-height: 1.45; background: #f8fafc; padding: 5px 7px; border-radius: 5px; }
-
-  .sci-va-ded-card {
-    background: #fef2f2; border: 1.4px solid #dc2626; border-radius: 8px;
-    padding: 7px 9px; cursor: pointer; transition: transform 0.1s ease, box-shadow 0.12s ease;
-    display: flex; flex-direction: column; gap: 3px; text-align: left;
-  }
-  .sci-va-ded-card.is-pos { background: #eff6ff; border-color: #1d4ed8; }
-  .sci-va-ded-card.is-tip { background: #f0fdfa; border-color: #0f766e; }
-  .sci-va-ded-card:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08); }
-  .sci-va-ded-card.is-active { box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.72); }
-  .sci-va-ded-hd { display: flex; align-items: center; gap: 6px; font-size: 11.8px; font-weight: 900; }
-  .sci-va-pin-pill {
-    width: 18px; height: 18px; border-radius: 999px; display: inline-flex;
-    align-items: center; justify-content: center; color: #ffffff; font-size: 10.5px; font-weight: 900; flex-shrink: 0;
-  }
-  .sci-va-ded-txt { font-size: 11.8px; font-weight: 700; color: #18181b; line-height: 1.45; }
 
   .sci-va-note-banner {
-    background: #fff5f5; border: 1.6px solid rgba(220, 38, 38, 0.85); border-radius: 8px;
-    padding: 9px 12px; font-size: 12.2px; font-weight: 800; color: #991b1b; line-height: 1.5;
+    background: #fff5f5; border: 1.4px solid rgba(220, 38, 38, 0.72); border-radius: 8px;
+    padding: 9px 13px; font-size: 12.5px; font-weight: 500; color: #7f1d1d;
+    line-height: 1.56; word-break: keep-all;
   }
+  .sci-va-note-banner strong { font-weight: 700; color: #b91c1c; margin-right: 5px; }
 
   /* 통합 고배율 벡터 라이트박스 */
   .sci-va-lb-bg {
@@ -6125,7 +6066,7 @@
   .sci-va-lb-bg.open { display: flex; }
   .sci-va-lb-card {
     background: #ffffff; border: 1px solid #d4d4d8; border-radius: 12px;
-    width: min(1360px, 98vw); height: min(92vh, 960px);
+    width: min(1160px, 98vw); height: min(92vh, 960px);
     display: flex; flex-direction: column; overflow: hidden;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   }
@@ -6133,16 +6074,16 @@
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding: 9px 13px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-shrink: 0;
   }
-  .sci-va-lb-title { font-size: 13.5px; font-weight: 900; color: #09090b; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sci-va-lb-title { font-size: 13.5px; font-weight: 700; color: #09090b; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-variant-numeric: tabular-nums lining-nums; }
   .sci-va-lb-badge {
-    font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
     background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
   }
   .sci-va-lb-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .sci-va-tbtn {
     height: 28px; padding: 0 9px; border-radius: 7px; border: 1px solid #cbd5e1;
-    background: #ffffff; color: #1e293b; font-size: 11.5px; font-weight: 800; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    background: #ffffff; color: #1e293b; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-family: inherit;
   }
   .sci-va-tbtn:hover { background: #f1f5f9; }
   .sci-va-tbtn.active { background: #18181b; color: #ffffff; border-color: #18181b; }
@@ -6150,10 +6091,7 @@
   .sci-va-tsep { width: 1px; height: 18px; background: #cbd5e1; margin: 0 2px; }
   .sci-va-lb-body { flex: 1; min-height: 0; padding: 10px; overflow: hidden; display: flex; flex-direction: column; }
   .sci-va-lb-body .sci-va-root { flex: 1; min-height: 0; }
-  .sci-va-lb-body .sci-va-split { flex: 1; min-height: 0; height: 100%; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.9fr); }
-  .sci-va-lb-body .sci-va-split.no-rail { grid-template-columns: minmax(0, 1fr); }
-  .sci-va-lb-body .sci-va-paper-pane { height: 100%; max-height: none; cursor: grab; }
-  .sci-va-lb-body .sci-va-rail-pane { height: 100%; max-height: none; }
+  .sci-va-lb-body .sci-va-paper-pane { flex: 1; min-height: 0; height: 100%; max-height: none; cursor: grab; }
 </style>
 
 <script>
@@ -6176,13 +6114,39 @@
     return s;
   }
 
-  function vaStripDupPts_(reason, dv) {
-    let s = String(reason || "").replace(/\s+/g, " ").trim();
+  // 기존 장문 첨삭 문구가 남아 있더라도 시험지 내부에 깔끔하게 들어가도록 자동 초간결화
+  function vaShortInlineReason_(raw, dv) {
+    let s = String(raw || "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
     if (dv !== 0) {
-      s = s.replace(/\s*\(\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*\)\s*$/g, "").trim();
+      s = s.replace(/\s*\(\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*\)\s*/g, " ").trim();
       s = s.replace(/^\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*[:\-·]?\s*/g, "").trim();
     }
+    s = s
+      .replace(/시험\s*공통\s*규정에\s*따라\s*-?\d+점\s*감점합니다\.?/g, "")
+      .replace(/감점(합니다|됩니다|함|됨)\.?/g, "")
+      .replace(/(정확하게|깔끔하게|완벽하게|모두)\s*(판별|작성|계산|서술|표현|구|맞혔)(했습니다|하였습니다|함|됨)\.?/g, "정확")
+      .replace(/(했습니다|하였습니다|되었습니다|됩니다|입니다|습니다|바랍니다|하세요)\.?$/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (s.length > 22) {
+      const cut = s.split(/[.,;·—\-]/)[0].trim();
+      if (cut.length >= 4 && cut.length <= 22) s = cut;
+      else s = s.slice(0, 21).trim() + "…";
+    }
     return s;
+  }
+
+  function vaEstTextWidth_(str, fontSize) {
+    let units = 0;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c > 255) units += 0.96;
+      else if (c === 32) units += 0.34;
+      else units += 0.58;
+    }
+    return Math.ceil(units * fontSize);
   }
 
   function vaHandOvalPath_(cx, cy, rx, ry) {
@@ -6242,6 +6206,73 @@
     return valid;
   }
 
+  // 시험지 내부 인라인 빨간펜 라벨 박스 충돌 회피 배치기
+  function vaResolveInlineLabelBoxes_(marks, stamps, W, H, isTwoCol) {
+    const placed = stamps.map(function(st) {
+      const lblW = Math.max(48, vaEstTextWidth_(st.label, st.pFont) + 14);
+      const x1 = Math.max(4, st.mx - Math.max(st.mr, lblW * 0.5) - 3);
+      const y1 = Math.max(4, st.my - st.mr - 3);
+      return { x1: x1, y1: y1, x2: x1 + Math.max(st.mr * 2, lblW) + 6, y2: st.my + st.mr + st.ph + 10 };
+    });
+
+    const overlapsAny = function(x1, y1, x2, y2) {
+      for (let i = 0; i < placed.length; i++) {
+        const b = placed[i];
+        if (x1 < b.x2 + 4 && x2 + 4 > b.x1 && y1 < b.y2 + 3 && y2 + 3 > b.y1) return true;
+      }
+      return false;
+    };
+
+    marks.forEach(function(m) {
+      const bw = m.pillW;
+      const bh = m.pillH;
+      const colMinX = isTwoCol ? (m.cx >= W * 0.50 ? W * 0.505 : 10) : 10;
+      const colMaxX = isTwoCol ? (m.cx >= W * 0.50 ? W - 10 : W * 0.495) : (W - 10);
+      const clampX = function(x) { return Math.max(colMinX, Math.min(colMaxX - bw, x)); };
+      const clampY = function(y) { return Math.max(24, Math.min(H - bh - 14, y)); };
+
+      // 마크 바로 옆(오른쪽 -> 왼쪽 -> 아래 -> 위 -> 소폭 상하 이동) 순으로 빈자리 자동 탐색
+      const cands = [
+        [m.cx + 20, m.cy - bh * 0.5],
+        [m.cx - bw - 20, m.cy - bh * 0.5],
+        [m.cx - bw * 0.35, m.cy + 16],
+        [m.cx - bw * 0.35, m.cy - bh - 16],
+        [m.cx + 20, m.cy + bh * 0.65],
+        [m.cx + 20, m.cy - bh * 1.55],
+        [m.cx - bw - 20, m.cy + bh * 0.65],
+        [m.cx - bw - 20, m.cy - bh * 1.55],
+        [m.cx - bw * 0.5, m.cy + bh + 18],
+        [m.cx - bw * 0.5, m.cy - bh * 2 - 14]
+      ];
+      let bestX = clampX(cands[0][0]);
+      let bestY = clampY(cands[0][1]);
+      let found = false;
+      for (let i = 0; i < cands.length; i++) {
+        const tx = clampX(cands[i][0]);
+        const ty = clampY(cands[i][1]);
+        if (!overlapsAny(tx, ty, tx + bw, ty + bh)) {
+          bestX = tx;
+          bestY = ty;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        for (let step = 1; step <= 8; step++) {
+          const dy = (step % 2 === 1 ? 1 : -1) * Math.ceil(step / 2) * (bh + 6);
+          const ty = clampY(bestY + dy);
+          if (!overlapsAny(bestX, ty, bestX + bw, ty + bh)) {
+            bestY = ty;
+            break;
+          }
+        }
+      }
+      m.boxX = bestX;
+      m.boxY = bestY;
+      placed.push({ x1: bestX, y1: bestY, x2: bestX + bw, y2: bestY + bh });
+    });
+  }
+
   window.sciComputeVectorAnnotModel_ = function(detail) {
     const pages = vaNormalizePages_(detail);
     if (!pages.length) return null;
@@ -6287,11 +6318,35 @@
 
     const pageStampsByIdx = pages.map(function() { return []; });
     const pageMarksByIdx = pages.map(function() { return []; });
-    const guideBlocks = [];
-    const allCards = [];
-
     const prevStampBottomBySlot = {};
-    const maxDedsPerQ = isDenseSet ? 4 : 6;
+
+    // 2단 시험지 여부 자동 추정 (우측 x>=0.48에 속한 문항/첨삭 비율)
+    let rightSideCount = 0;
+    let totalCoordCount = 0;
+    qs.forEach(function(q) {
+      if (q && typeof q.boxX === "number" && isFinite(q.boxX)) {
+        totalCoordCount++;
+        if (q.boxX >= 0.48) rightSideCount++;
+      }
+      (Array.isArray(q && q.deductions) ? q.deductions : []).forEach(function(d) {
+        if (d && typeof d.x === "number") {
+          totalCoordCount++;
+          if (d.x >= 0.50) rightSideCount++;
+        }
+      });
+    });
+    // 2단 시험지 여부 자동 추정 (5문항 이상 2단 WT 시험지만 좌/우 단 분리; 1~4문항 대형 서술형은 항상 1단 좌측 정렬)
+    const isTwoColPaper = qs.length >= 5 && (isDenseSet || (isMultiPage && totalCoordCount >= 3 && rightSideCount >= 1));
+
+    // 페이지별 문항 목록 선그룹화 (boxX/deductions가 비어 있는 만점 문항도 좌/우 칼럼 자동 추론)
+    const pageQLists = pages.map(function() { return []; });
+    qs.forEach(function(q, qi) {
+      if (!q) return;
+      const rawDeds = Array.isArray(q.deductions) ? q.deductions : [];
+      const firstDedPg = (rawDeds[0] && rawDeds[0].pageNo) ? rawDeds[0].pageNo : 0;
+      const qPg = resolvePage_(q.pageNo || firstDedPg, Number(q.qNum || (qi + 1)), qi);
+      pageQLists[qPg.idx].push(Number(q.qNum || (qi + 1)));
+    });
 
     qs.forEach(function(q, qi) {
       if (!q) return;
@@ -6301,41 +6356,44 @@
       const sc = hasSc ? Number(q.score) : 0;
       const isFull = hasSc && sc >= maxP;
       const isZero = hasSc && sc <= 0;
-      const dArr = Array.isArray(q.deductions) ? q.deductions.slice(0, maxDedsPerQ) : [];
-      const firstDedPg = (dArr[0] && dArr[0].pageNo) ? dArr[0].pageNo : 0;
-      const qPg = resolvePage_(q.pageNo || firstDedPg, qNo, qi);
-      const qLabel = qNo + "번" + (isMultiPage ? ("(" + qPg.pageNo + "쪽)") : "");
+      const isEssayBig = maxP >= 20;
 
-      const fbStr = String(q.feedback || "").trim();
-      const ansStr = String(q.answer || "").trim();
-      const solStr = String(q.solution || "").trim();
-      if (fbStr || ansStr || solStr) {
-        guideBlocks.push({
-          qNum: qNo,
-          qTitle: qNo + "번" + (q.sub || q.major ? (" · " + String(q.sub || q.major).trim()) : ""),
-          scoreTxt: sc + " / " + maxP + "점",
-          isFull: isFull,
-          feedback: fbStr,
-          answer: ansStr,
-          solution: solStr
-        });
+      const rawDeds = Array.isArray(q.deductions) ? q.deductions : [];
+      const firstDedPg = (rawDeds[0] && rawDeds[0].pageNo) ? rawDeds[0].pageNo : 0;
+      const qPg = resolvePage_(q.pageNo || firstDedPg, qNo, qi);
+      const pgQs = pageQLists[qPg.idx] || [qNo];
+      const posInPg = Math.max(0, pgQs.indexOf(qNo));
+
+      const xs = rawDeds.map(function(d) { return (d && typeof d.x === "number") ? d.x : NaN; }).filter(isFinite);
+      let colSide = "L";
+      if (isTwoColPaper) {
+        if (typeof q.boxX === "number" && isFinite(q.boxX) && q.boxX > 0.01 && q.boxX < 0.99) {
+          colSide = q.boxX >= 0.48 ? "R" : "L";
+        } else if (xs.length) {
+          const avgX = xs.reduce(function(a, b) { return a + b; }, 0) / xs.length;
+          colSide = avgX >= 0.50 ? "R" : "L";
+        } else {
+          // 2단 시험지 폴백: 페이지 후반 문항은 우측 칼럼 배치
+          const leftCap = Math.ceil(pgQs.length / 2);
+          colSide = posInPg >= leftCap ? "R" : "L";
+        }
       }
 
-      const localSlotIdx = (qNo - 1) % perPageEst;
+      const colSlotIdx = isTwoColPaper
+        ? (colSide === "R" ? Math.max(0, posInPg - Math.ceil(pgQs.length / 2)) : posInPg)
+        : posInPg;
+      const colSlotsTotal = isTwoColPaper ? Math.max(1, Math.ceil(pgQs.length / 2)) : Math.max(1, pgQs.length);
       const baseYRatio = (typeof q.boxY === "number" && q.boxY > 0.06 && q.boxY < 0.94)
         ? q.boxY
-        : (0.14 + (localSlotIdx * 0.72) / Math.max(1, perPageEst));
+        : (0.14 + (colSlotIdx * 0.68) / Math.max(1, colSlotsTotal));
 
-      const xs = dArr.map(function(d) { return (d && typeof d.x === "number") ? d.x : NaN; }).filter(isFinite);
-      const avgX = xs.length ? (xs.reduce(function(a, b) { return a + b; }, 0) / xs.length) : 0.25;
-      const colSide = (isMultiPage && avgX >= 0.52) ? "R" : "L";
       const slotKey = qPg.idx + ":" + colSide;
 
-      const mr = isDenseSet ? 21 : 25;
-      const pFont = isDenseSet ? 15 : 17;
-      const ph = Math.round(pFont * 1.48);
-      const mx = Math.round(qPg.viewW * (colSide === "R" ? 0.535 : 0.064));
-      const prevBot = (prevStampBottomBySlot[slotKey] !== undefined) ? prevStampBottomBySlot[slotKey] : 14;
+      const mr = isDenseSet ? 19 : 23;
+      const pFont = isDenseSet ? 14 : 16;
+      const ph = Math.round(pFont * 1.44);
+      const mx = Math.round(qPg.viewW * (colSide === "R" ? 0.516 : 0.052));
+      const prevBot = (prevStampBottomBySlot[slotKey] !== undefined) ? prevStampBottomBySlot[slotKey] : 18;
       const desiredMy = Math.round(qPg.viewH * baseYRatio);
       const my = Math.max(prevBot + mr + 8, Math.min(qPg.viewH - mr - ph - 12, desiredMy));
       prevStampBottomBySlot[slotKey] = my + mr + ph + 10;
@@ -6352,92 +6410,127 @@
           mr: mr,
           pFont: pFont,
           ph: ph,
-          label: qNo + "번 " + sc + "/" + maxP
+          label: sc + "/" + maxP
         });
       }
 
-      dArr.forEach(function(d, di) {
-        if (!d || !d.reason) return;
+      // ★ 초간결 인라인 첨삭 필터:
+      // - tip(장황한 학습 팁) 전면 제외
+      // - 10점 이하 만점 문항은 빨간 O + 점수 스탬프만으로 깔끔 종결 (불필요한 칭찬 문구 제거!)
+      // - 20점 이상 대형 서술형 만점 문항은 핵심 득점 근거 최대 1건만 표시
+      // - 감점/부분점수/0점 문항은 실제 득점(+N)·감점(-N)·오답 체크만 최대 3건 표시
+      const filteredDeds = rawDeds.filter(function(d) {
+        if (!d) return false;
         const dv = Number(d.delta || 0);
-        const mk = String(d.mark || (dv > 0 ? "good" : "circle")).toLowerCase();
-        const isTip = mk === "tip" && dv === 0;
-        const isPos = !isTip && (dv > 0 || mk === "good" || mk === "plus");
-        const penCol = isTip ? "#0f766e" : (isPos ? "#1d4ed8" : "#dc2626");
+        const mk = String(d.mark || "").toLowerCase();
+        if (mk === "tip" && dv === 0) return false;
+        if (isFull) {
+          if (!isEssayBig) return false;
+          return dv > 0 || mk === "good" || mk === "plus";
+        }
+        // 부분점수/오답 문항: delta != 0 우선, 아니면 핵심 체크/오답만
+        return true;
+      });
+
+      // delta 있는 항목 우선 정렬 (어디서 득점/감점됐는지 최우선)
+      filteredDeds.sort(function(a, b) {
+        const ad = Math.abs(Number(a && a.delta || 0)) > 0 ? 0 : 1;
+        const bd = Math.abs(Number(b && b.delta || 0)) > 0 ? 0 : 1;
+        return ad - bd;
+      });
+
+      const limitCnt = isFull ? (isEssayBig ? 1 : 0) : (isZero ? 1 : (isEssayBig ? 3 : 2));
+      const picked = filteredDeds.slice(0, limitCnt);
+
+      picked.forEach(function(d, di) {
+        const dv = Number(d.delta || 0);
+        const mk = String(d.mark || (dv > 0 ? "plus" : (dv < 0 ? "circle" : "check"))).toLowerCase();
+        const isPos = dv > 0 || (dv === 0 && (mk === "good" || mk === "plus" || mk === "check") && !isZero);
+        const penCol = isPos ? "#1d4ed8" : "#dc2626";
+        const bgCol = isPos ? "rgba(239,246,255,0.92)" : "rgba(254,242,242,0.93)";
         const dPg = resolvePage_(d.pageNo || q.pageNo, qNo, qi);
-        const nx = (typeof d.x === "number" && d.x > 0.06 && d.x < 0.94) ? d.x : (0.34 + (di % 2) * 0.28);
-        const ny = (typeof d.y === "number" && d.y > 0.06 && d.y < 0.94) ? d.y : Math.min(0.88, baseYRatio + 0.02 + di * 0.065);
+        const nx = (typeof d.x === "number" && d.x > 0.06 && d.x < 0.94) ? d.x : (colSide === "R" ? 0.64 : 0.24);
+        const ny = (typeof d.y === "number" && d.y > 0.06 && d.y < 0.94) ? d.y : Math.min(0.88, baseYRatio + 0.03 + di * 0.06);
         const cx = Math.round(nx * dPg.viewW);
         const cy = Math.round(ny * dPg.viewH);
-        const cleanReason = vaStripDupPts_(d.reason, dv);
-        const ptsBadge = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : (isTip ? "풀이 팁" : (isPos ? "핵심 정확" : "체크")));
 
-        allCards.push({
-          pageIdx: dPg.idx,
-          pageNo: dPg.pageNo,
-          qLabel: qLabel,
+        const shortTxt = vaShortInlineReason_(d.reason, dv);
+        const ptsTxt = dv > 0 ? ("+" + dv) : (dv < 0 ? String(dv) : (isPos ? "✓" : "✕"));
+        const inlineLabel = shortTxt ? (ptsTxt + " " + shortTxt) : ptsTxt;
+        const fontPx = isDenseSet ? 13 : 14;
+        const pillH = Math.round(fontPx * 1.66);
+        const pillW = Math.min(isTwoColPaper ? 360 : 440, Math.max(64, vaEstTextWidth_(inlineLabel, fontPx) + 18));
+
+        pageMarksByIdx[dPg.idx].push({
+          qNum: qNo,
           dv: dv,
           mk: mk,
-          isTip: isTip,
           isPos: isPos,
           penCol: penCol,
-          ptsBadge: ptsBadge,
-          reason: cleanReason,
+          bgCol: bgCol,
+          ptsTxt: ptsTxt,
+          shortTxt: shortTxt,
+          inlineLabel: inlineLabel,
+          fontPx: fontPx,
+          pillW: pillW,
+          pillH: pillH,
           cx: cx,
           cy: cy,
-          pinNum: 0
+          boxX: cx,
+          boxY: cy
         });
       });
     });
 
-    allCards.sort(function(a, b) {
-      return a.pageIdx - b.pageIdx || a.cy - b.cy || a.cx - b.cx;
+    // 각 페이지별 인라인 빨간펜 라벨 충돌 회피 계산
+    pages.forEach(function(pg, idx) {
+      vaResolveInlineLabelBoxes_(pageMarksByIdx[idx], pageStampsByIdx[idx], pg.viewW, pg.viewH, isTwoColPaper);
     });
-    allCards.forEach(function(c, idx) { c.pinNum = idx + 1; });
-
-    for (let i = 1; i < allCards.length; i++) {
-      for (let j = 0; j < i; j++) {
-        if (allCards[i].pageIdx !== allCards[j].pageIdx) continue;
-        const dx = allCards[i].cx - allCards[j].cx;
-        const dy = allCards[i].cy - allCards[j].cy;
-        if (Math.hypot(dx, dy) < 30) {
-          const maxY = pages[allCards[i].pageIdx].viewH - 24;
-          allCards[i].cy = Math.min(maxY, allCards[i].cy + 28);
-        }
-      }
-    }
-
-    allCards.forEach(function(c) {
-      pageMarksByIdx[c.pageIdx].push(c);
-    });
-
-    const centerBrand = (typeof appConfig !== "undefined" && appConfig && appConfig.centerName)
-      ? (String(appConfig.centerName).trim() + " · 상세 첨삭")
-      : "물리 상세 첨삭";
 
     return {
       pages: pages,
       pageStampsByIdx: pageStampsByIdx,
       pageMarksByIdx: pageMarksByIdx,
-      guideBlocks: guideBlocks,
-      allCards: allCards,
       totalScore: totalScore,
       maxTotalScore: maxTotalScore,
       hwSubLine: hwSubLine,
-      teacherFullNote: teacherFullNote,
-      centerBrand: centerBrand
+      teacherFullNote: teacherFullNote
     };
   };
 
-  function vaBuildPageOverlaySvg_(page, stamps, marks, interactiveId, forPrint) {
+  function vaBuildPageOverlaySvg_(page, stamps, marks, pageIdx, model) {
     const W = page.viewW;
     const H = page.viewH;
     const fontFamily = "'Pretendard Variable','Pretendard','Malgun Gothic',sans-serif";
     const parts = [];
 
+    // 1) 1쪽 우상단 빨간펜 총점 스탬프 (실제 선생님이 시험지 우상단에 점수 적는 느낌)
+    if (pageIdx === 0 && model) {
+      const scStr = String(model.totalScore) + " / " + String(model.maxTotalScore);
+      const subStr = String(model.hwSubLine || "");
+      const boxW = Math.max(138, Math.max(vaEstTextWidth_(scStr, 25) + 26, subStr ? (vaEstTextWidth_(subStr, 11) + 22) : 0));
+      const boxH = subStr ? 64 : 50;
+      const bx = W - boxW - 14;
+      const by = 12;
+      parts.push(
+        '<g class="sci-va-total-stamp">' +
+          '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH + '" rx="9" fill="rgba(255,255,255,0.92)" stroke="rgba(220,38,38,0.88)" stroke-width="2.2"/>' +
+          '<text x="' + (bx + boxW * 0.5).toFixed(1) + '" y="' + (by + 23).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="25" font-weight="800" fill="#dc2626">' + vaEsc_(scStr) + '</text>' +
+          '<path d="M ' + (bx + 18).toFixed(1) + ' ' + (by + 39).toFixed(1) + ' Q ' + (bx + boxW * 0.5).toFixed(1) + ' ' + (by + 42).toFixed(1) + ' ' + (bx + boxW - 18).toFixed(1) + ' ' + (by + 38).toFixed(1) +
+            ' M ' + (bx + 24).toFixed(1) + ' ' + (by + 44).toFixed(1) + ' Q ' + (bx + boxW * 0.5).toFixed(1) + ' ' + (by + 47).toFixed(1) + ' ' + (bx + boxW - 24).toFixed(1) + ' ' + (by + 43).toFixed(1) +
+            '" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>' +
+          (subStr
+            ? ('<text x="' + (bx + boxW * 0.5).toFixed(1) + '" y="' + (by + 55).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="11" font-weight="700" fill="#991b1b">' + vaEsc_(subStr) + '</text>')
+            : '') +
+        '</g>'
+      );
+    }
+
+    // 2) 문항별 O / △ / X + 점수 스탬프
     stamps.forEach(function(st) {
-      const col = st.isFull ? "rgba(220,38,38,0.93)" : (st.isZero ? "rgba(220,38,38,0.96)" : "rgba(234,88,12,0.93)");
+      const col = st.isFull ? "rgba(220,38,38,0.92)" : (st.isZero ? "rgba(220,38,38,0.95)" : "rgba(234,88,12,0.92)");
       if (st.isFull) {
-        parts.push('<path d="' + vaHandOvalPath_(st.mx, st.my, st.mr, st.mr * 0.92) + '" fill="none" stroke="' + col + '" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>');
+        parts.push('<path d="' + vaHandOvalPath_(st.mx, st.my, st.mr, st.mr * 0.92) + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
       } else if (st.isZero) {
         const d = st.mr * 0.72;
         parts.push(
@@ -6445,85 +6538,69 @@
           ' L ' + (st.mx + d).toFixed(1) + ' ' + (st.my + d).toFixed(1) +
           ' M ' + (st.mx + d).toFixed(1) + ' ' + (st.my - d).toFixed(1) +
           ' L ' + (st.mx - d).toFixed(1) + ' ' + (st.my + d).toFixed(1) +
-          '" fill="none" stroke="' + col + '" stroke-width="4.4" stroke-linecap="round"/>'
+          '" fill="none" stroke="' + col + '" stroke-width="4.2" stroke-linecap="round"/>'
         );
       } else {
         const topY = st.my - st.mr * 0.85;
         const botY = st.my + st.mr * 0.72;
         const dx = st.mr * 0.88;
         parts.push(
-          '<polygon points="' + st.mx.toFixed(1) + ',' + topY.toFixed(1) + ' ' + (st.mx + dx).toFixed(1) + ',' + botY.toFixed(1) + ' ' + (st.mx - dx).toFixed(1) + ',' + botY.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="4.2" stroke-linejoin="round"/>'
+          '<polygon points="' + st.mx.toFixed(1) + ',' + topY.toFixed(1) + ' ' + (st.mx + dx).toFixed(1) + ',' + botY.toFixed(1) + ' ' + (st.mx - dx).toFixed(1) + ',' + botY.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linejoin="round"/>'
         );
       }
-      const lblW = Math.max(58, st.label.length * st.pFont * 0.68 + 16);
+      const lblW = Math.max(48, vaEstTextWidth_(st.label, st.pFont) + 14);
       const boxX = Math.max(4, st.mx - lblW * 0.5);
-      const boxY = st.my + st.mr + 6;
-      const boxBg = st.isFull ? "rgba(254,242,242,0.95)" : "rgba(255,247,237,0.96)";
+      const boxY = st.my + st.mr + 5;
+      const boxBg = st.isFull ? "rgba(254,242,242,0.94)" : "rgba(255,247,237,0.95)";
       parts.push(
-        '<rect x="' + boxX.toFixed(1) + '" y="' + boxY.toFixed(1) + '" width="' + lblW.toFixed(1) + '" height="' + st.ph + '" rx="4" fill="' + boxBg + '" stroke="#dc2626" stroke-width="1.6"/>' +
-        '<text x="' + (boxX + lblW * 0.5).toFixed(1) + '" y="' + (boxY + st.ph * 0.54).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="' + st.pFont + '" font-weight="900" fill="#b91c1c">' + vaEsc_(st.label) + '</text>'
+        '<rect x="' + boxX.toFixed(1) + '" y="' + boxY.toFixed(1) + '" width="' + lblW.toFixed(1) + '" height="' + st.ph + '" rx="4" fill="' + boxBg + '" stroke="#dc2626" stroke-width="1.5"/>' +
+        '<text x="' + (boxX + lblW * 0.5).toFixed(1) + '" y="' + (boxY + st.ph * 0.54).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="' + st.pFont + '" font-weight="800" fill="#b91c1c">' + vaEsc_(st.label) + '</text>'
       );
     });
 
-    marks.forEach(function(c) {
-      const rx = 26;
-      const ry = 13;
-      const pinR = 13.5;
-      const pinX = Math.min(W - pinR - 5, c.cx + rx + pinR + 4);
-      const pinY = c.cy;
-
+    // 3) 시험지 내부 직접 빨간펜/파란펜 득점·감점 체크 + 초간결 인라인 메모 (번호 미주 0개!)
+    marks.forEach(function(m) {
+      const rx = 18;
+      const ry = 10;
       let shapeSvg = "";
-      if (c.isTip || c.mk === "underline") {
-        shapeSvg = '<path d="' + vaHandWavyPath_(c.cx - rx, c.cx + rx, c.cy + ry * 0.55, 3.4) + '" fill="none" stroke="' + c.penCol + '" stroke-width="3.0" stroke-linecap="round"/>';
-      } else if (c.isPos || c.mk === "check") {
-        shapeSvg = '<path d="M ' + (c.cx - rx * 0.42).toFixed(1) + ' ' + c.cy.toFixed(1) +
-          ' L ' + (c.cx - rx * 0.08).toFixed(1) + ' ' + (c.cy + ry * 0.68).toFixed(1) +
-          ' L ' + (c.cx + rx * 0.56).toFixed(1) + ' ' + (c.cy - ry * 0.68).toFixed(1) +
-          '" fill="none" stroke="' + c.penCol + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+      if (m.mk === "underline") {
+        shapeSvg = '<path d="' + vaHandWavyPath_(m.cx - rx, m.cx + rx, m.cy + ry * 0.55, 2.8) + '" fill="none" stroke="' + m.penCol + '" stroke-width="2.6" stroke-linecap="round"/>';
+      } else if (m.isPos) {
+        shapeSvg = '<path d="M ' + (m.cx - 9).toFixed(1) + ' ' + (m.cy + 1).toFixed(1) +
+          ' L ' + (m.cx - 2).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
+          ' L ' + (m.cx + 11).toFixed(1) + ' ' + (m.cy - 8).toFixed(1) +
+          '" fill="none" stroke="' + m.penCol + '" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>';
+      } else if (m.mk === "wrong") {
+        shapeSvg = '<path d="M ' + (m.cx - 8).toFixed(1) + ' ' + (m.cy - 8).toFixed(1) +
+          ' L ' + (m.cx + 8).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
+          ' M ' + (m.cx + 8).toFixed(1) + ' ' + (m.cy - 8).toFixed(1) +
+          ' L ' + (m.cx - 8).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
+          '" fill="none" stroke="' + m.penCol + '" stroke-width="2.8" stroke-linecap="round"/>';
       } else {
-        shapeSvg = '<path d="' + vaHandOvalPath_(c.cx, c.cy, rx, ry) + '" fill="none" stroke="' + c.penCol + '" stroke-width="2.8" stroke-linecap="round"/>';
+        shapeSvg = '<path d="' + vaHandOvalPath_(m.cx, m.cy, rx, ry) + '" fill="none" stroke="' + m.penCol + '" stroke-width="2.5" stroke-linecap="round"/>';
       }
 
-      const gId = (!forPrint && interactiveId) ? (' id="' + vaEsc_(interactiveId) + '_pin_' + c.pinNum + '"') : '';
+      // 마크에서 인라인 라벨까지의 짧은 지시선 (멀리 떨어져 있을 때만 은은하게)
+      const midBoxX = m.boxX + m.pillW * 0.5;
+      const midBoxY = m.boxY + m.pillH * 0.5;
+      const dist = Math.hypot(midBoxX - m.cx, midBoxY - m.cy);
+      const anchorX = midBoxX >= m.cx ? m.boxX : (m.boxX + m.pillW);
+      const leaderSvg = (dist > 34)
+        ? ('<line x1="' + m.cx.toFixed(1) + '" y1="' + m.cy.toFixed(1) + '" x2="' + anchorX.toFixed(1) + '" y2="' + midBoxY.toFixed(1) + '" stroke="' + m.penCol + '" stroke-width="1.4" stroke-dasharray="3,2.5" opacity="0.7"/>')
+        : "";
+
       parts.push(
-        '<g class="sci-va-svg-pin"' + gId + ' data-pin="' + c.pinNum + '">' +
+        '<g class="sci-va-inline-mark">' +
+          leaderSvg +
           shapeSvg +
-          '<circle class="sci-va-pin-halo" cx="' + pinX.toFixed(1) + '" cy="' + pinY.toFixed(1) + '" r="' + (pinR + 6) + '" fill="none" opacity="0"/>' +
-          '<circle cx="' + pinX.toFixed(1) + '" cy="' + pinY.toFixed(1) + '" r="' + pinR + '" fill="' + c.penCol + '" stroke="#ffffff" stroke-width="2.2"/>' +
-          '<text x="' + pinX.toFixed(1) + '" y="' + (pinY + 0.6).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="14" font-weight="900" fill="#ffffff">' + c.pinNum + '</text>' +
+          '<rect x="' + m.boxX.toFixed(1) + '" y="' + m.boxY.toFixed(1) + '" width="' + m.pillW.toFixed(1) + '" height="' + m.pillH + '" rx="5" fill="' + m.bgCol + '" stroke="' + m.penCol + '" stroke-width="1.35"/>' +
+          '<text x="' + (m.boxX + 9).toFixed(1) + '" y="' + (m.boxY + m.pillH * 0.53).toFixed(1) + '" text-anchor="start" dominant-baseline="central" font-family="' + fontFamily + '" font-size="' + m.fontPx + '" font-weight="700" fill="' + m.penCol + '">' + vaEsc_(m.inlineLabel) + '</text>' +
         '</g>'
       );
     });
 
     return '<svg class="sci-va-overlay-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + parts.join("") + '</svg>';
   }
-
-  window.sciFocusVectorPin_ = function(interactiveId, pinNum) {
-    if (!interactiveId || !pinNum) return;
-    const root = document.querySelector('[data-va-id="' + interactiveId + '"]');
-    if (!root) return;
-    root.querySelectorAll(".sci-va-ded-card.is-active, .sci-va-svg-pin.is-active").forEach(function(el) {
-      el.classList.remove("is-active");
-    });
-    const card = root.querySelector('.sci-va-ded-card[data-pin="' + pinNum + '"]');
-    if (card) card.classList.add("is-active");
-    const pinEl = document.getElementById(interactiveId + "_pin_" + pinNum);
-    const pane = root.querySelector(".sci-va-paper-pane");
-    if (pinEl) {
-      pinEl.classList.add("is-active");
-      const frame = pinEl.closest(".sci-va-page-frame");
-      if (pane && frame) {
-        const frameRect = frame.getBoundingClientRect();
-        const paneRect = pane.getBoundingClientRect();
-        const svg = frame.querySelector(".sci-va-overlay-svg");
-        const vbH = svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height ? svg.viewBox.baseVal.height : 1400;
-        const cEl = pinEl.querySelector('circle[r="13.5"]');
-        const cy = cEl ? Number(cEl.getAttribute("cy") || 0) : 0;
-        const targetTop = (frame.offsetTop - pane.offsetTop) + (frame.clientHeight * (cy / Math.max(1, vbH))) - (paneRect.height * 0.35);
-        pane.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-      }
-    }
-  };
 
   window.sciRenderVectorAnnotHtml_ = function(detail, opts) {
     const o = opts || {};
@@ -6535,101 +6612,50 @@
     }
 
     const interactiveId = o.interactiveId || ("sciVa_" + Math.random().toString(36).slice(2, 7));
-    const showRail = o.showRail !== false;
     const showOverlay = o.showOverlay !== false;
+    const showNote = o.showNote !== false;
     const isCompact = Boolean(o.compact);
     const zoomPct = Math.max(50, Math.min(350, Number(o.zoomPct) || 100));
 
     const pagesHtml = model.pages.map(function(pg, idx) {
-      const svg = vaBuildPageOverlaySvg_(pg, model.pageStampsByIdx[idx] || [], model.pageMarksByIdx[idx] || [], interactiveId, Boolean(o.forPrint));
+      const svg = vaBuildPageOverlaySvg_(pg, model.pageStampsByIdx[idx] || [], model.pageMarksByIdx[idx] || [], idx, model);
       const tagHtml = model.pages.length > 1
         ? ('<span class="sci-va-page-tag">' + pg.pageNo + ' / ' + model.pages.length + '쪽</span>')
         : "";
       return '<div class="sci-va-page-frame">' + tagHtml + '<img src="' + pg.dataUrl + '" alt="' + pg.pageNo + '쪽 시험지">' + svg + '</div>';
     }).join("");
 
-    let railHtml = "";
-    if (showRail) {
-      const guidesHtml = model.guideBlocks.map(function(gb) {
-        return '<div class="sci-va-guide-card">' +
-          '<div class="sci-va-guide-top">' +
-            '<span class="sci-va-guide-title">' + vaEsc_(gb.qTitle) + '</span>' +
-            '<span class="sci-va-guide-sc' + (gb.isFull ? " full" : "") + '">' + vaEsc_(gb.scoreTxt) + '</span>' +
-          '</div>' +
-          (gb.feedback ? ('<div class="sci-va-guide-fb">' + vaEsc_(gb.feedback) + '</div>') : "") +
-          (gb.answer ? ('<div class="sci-va-guide-ans">✓ 모범 정답: ' + vaEsc_(gb.answer) + '</div>') : "") +
-          (gb.solution ? ('<div class="sci-va-guide-sol">📖 핵심 풀이: ' + vaEsc_(gb.solution) + '</div>') : "") +
-        '</div>';
-      }).join("");
-
-      const dedsHtml = model.allCards.map(function(c) {
-        const cls = c.isTip ? " is-tip" : (c.isPos ? " is-pos" : "");
-        const clickAttr = (!o.forPrint && interactiveId)
-          ? (' onclick="sciFocusVectorPin_(\'' + vaEsc_(interactiveId) + '\',' + c.pinNum + ')"')
-          : "";
-        return '<div class="sci-va-ded-card' + cls + '" data-pin="' + c.pinNum + '"' + clickAttr + '>' +
-          '<div class="sci-va-ded-hd" style="color:' + c.penCol + ';">' +
-            '<span class="sci-va-pin-pill" style="background:' + c.penCol + ';">' + c.pinNum + '</span>' +
-            '<span>' + vaEsc_(c.qLabel) + ' · ' + vaEsc_(c.ptsBadge) + '</span>' +
-          '</div>' +
-          '<div class="sci-va-ded-txt">' + vaEsc_(c.reason) + '</div>' +
-        '</div>';
-      }).join("");
-
-      railHtml = '<aside class="sci-va-rail-pane' + (isCompact ? " is-compact" : "") + '">' +
-        '<div class="sci-va-stamp">' +
-          '<div class="sci-va-stamp-score">' + vaEsc_(model.totalScore) + ' / ' + vaEsc_(model.maxTotalScore) + '</div>' +
-          '<svg viewBox="0 0 180 12" style="width:120px;height:8px;display:block;margin:2px auto 1px;" aria-hidden="true">' +
-            '<path d="M 6 4 Q 90 9 174 3 M 14 9 Q 96 13 166 8" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>' +
-          '</svg>' +
-          '<div class="sci-va-stamp-sub">' + vaEsc_(model.hwSubLine || model.centerBrand) + '</div>' +
-        '</div>' +
-        (guidesHtml ? ('<div class="sci-va-sec-hdr"><span>📌 문항별 심층 해설 · 핵심 가이드</span></div>' + guidesHtml) : "") +
-        (dedsHtml ? ('<div class="sci-va-sec-hdr"><span>🖍 세부 첨삭 (' + model.allCards.length + '건 · 클릭 시 위치 이동)</span></div>' + dedsHtml) : "") +
-      '</aside>';
-    }
-
-    const noteHtml = model.teacherFullNote
-      ? ('<div class="sci-va-note-banner"><strong>🖍 선생님 종합 총평:</strong> ' + vaEsc_(model.teacherFullNote) + '</div>')
+    const noteHtml = (showNote && model.teacherFullNote)
+      ? ('<div class="sci-va-note-banner"><strong>선생님 총평</strong>' + vaEsc_(model.teacherFullNote) + '</div>')
       : "";
 
     return '<div class="sci-va-root' + (showOverlay ? "" : " hide-overlay") + '" data-va-id="' + vaEsc_(interactiveId) + '">' +
-      '<div class="sci-va-split' + (showRail ? "" : " no-rail") + '">' +
-        '<div class="sci-va-paper-pane' + (isCompact ? " is-compact" : "") + '">' +
-          '<div class="sci-va-paper-zoom" style="width:' + zoomPct + '%;">' + pagesHtml + '</div>' +
-        '</div>' +
-        railHtml +
+      '<div class="sci-va-paper-pane' + (isCompact ? " is-compact" : "") + '">' +
+        '<div class="sci-va-paper-zoom" style="width:' + zoomPct + '%;">' + pagesHtml + '</div>' +
       '</div>' +
       noteHtml +
     '</div>';
   };
 
-  window.sciBuildVectorPrintHtml_ = function(detail, opts) {
+  window.sciBuildVectorPrintHtml_ = function(detail) {
     const model = window.sciComputeVectorAnnotModel_(detail);
     if (!model) return "";
     const pagesHtml = model.pages.map(function(pg, idx) {
-      const svg = vaBuildPageOverlaySvg_(pg, model.pageStampsByIdx[idx] || [], model.pageMarksByIdx[idx] || [], "", true);
-      return '<div style="position:relative;width:100%;border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;margin-bottom:12px;page-break-inside:avoid;background:#fff;">' +
+      const svg = vaBuildPageOverlaySvg_(pg, model.pageStampsByIdx[idx] || [], model.pageMarksByIdx[idx] || [], idx, model);
+      return '<div style="position:relative;width:100%;border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;margin-bottom:10px;page-break-inside:avoid;background:#fff;">' +
         '<img src="' + pg.dataUrl + '" style="display:block;width:100%;height:auto;" alt="' + pg.pageNo + '쪽">' +
         '<div style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">' + svg + '</div>' +
       '</div>';
     }).join("");
-
-    const dedsHtml = model.allCards.length > 0
-      ? ('<div style="margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;page-break-inside:avoid;">' +
-          model.allCards.map(function(c) {
-            return '<div style="border:1.2px solid ' + c.penCol + ';border-radius:7px;padding:6px 9px;background:#fff;font-size:12px;line-height:1.45;">' +
-              '<div style="font-weight:900;color:' + c.penCol + ';margin-bottom:2px;">[' + c.pinNum + '] ' + vaEsc_(c.qLabel) + ' · ' + vaEsc_(c.ptsBadge) + '</div>' +
-              '<div style="color:#18181b;font-weight:700;">' + vaEsc_(c.reason) + '</div>' +
-            '</div>';
-          }).join("") +
+    const noteHtml = model.teacherFullNote
+      ? ('<div style="margin-top:8px;padding:10px 13px;border:1.4px solid rgba(220,38,38,0.75);border-radius:7px;background:#fff5f5;color:#7f1d1d;font-size:13px;line-height:1.56;page-break-inside:avoid;word-break:keep-all;">' +
+          '<strong style="color:#b91c1c;margin-right:6px;">선생님 총평</strong>' + vaEsc_(model.teacherFullNote) +
         '</div>')
       : "";
-
-    return '<div style="margin-bottom:14px;">' + pagesHtml + dedsHtml + '</div>';
+    return '<div style="margin-bottom:12px;">' + pagesHtml + noteHtml + '</div>';
   };
 
-  const VA_LB_STATE = { detail: null, opts: {}, zoom: 100, showOverlay: true, showRail: true };
+  const VA_LB_STATE = { detail: null, opts: {}, zoom: 100, showOverlay: true };
 
   function ensureVaLightboxDom_() {
     let bg = document.getElementById("sciVaLightbox");
@@ -6641,21 +6667,20 @@
     bg.innerHTML =
       '<div class="sci-va-lb-card" onclick="event.stopPropagation()">' +
         '<div class="sci-va-lb-bar">' +
-          '<div class="sci-va-lb-title" id="sciVaLbTitle">빨간펜 자동 첨삭 채점지</div>' +
+          '<div class="sci-va-lb-title" id="sciVaLbTitle">빨간펜 첨삭 채점지</div>' +
           '<div class="sci-va-lb-tools">' +
             '<button type="button" class="sci-va-tbtn" data-zoom="fit" onclick="sciSetVaZoom_(\'fit\')">폭 맞춤</button>' +
             '<button type="button" class="sci-va-tbtn" data-zoom="100" onclick="sciSetVaZoom_(100)">100%</button>' +
             '<button type="button" class="sci-va-tbtn" data-zoom="150" onclick="sciSetVaZoom_(150)">150%</button>' +
             '<button type="button" class="sci-va-tbtn" data-zoom="200" onclick="sciSetVaZoom_(200)">200%</button>' +
             '<button type="button" class="sci-va-tbtn" data-zoom="300" onclick="sciSetVaZoom_(300)">300%</button>' +
-            '<button type="button" class="sci-va-tbtn" onclick="sciStepVaZoom_(-25)" title="축소">−</button>' +
-            '<span id="sciVaZoomLbl" style="font-size:11.5px;font-weight:900;color:#1e293b;min-width:42px;text-align:center;">100%</span>' +
-            '<button type="button" class="sci-va-tbtn" onclick="sciStepVaZoom_(25)" title="확대">＋</button>' +
+            '<button type="button" class="sci-va-tbtn" onclick="sciStepVaZoom_(-25)" title="축소">-</button>' +
+            '<span id="sciVaZoomLbl" style="font-size:11.5px;font-weight:700;color:#1e293b;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;">100%</span>' +
+            '<button type="button" class="sci-va-tbtn" onclick="sciStepVaZoom_(25)" title="확대">+</button>' +
             '<span class="sci-va-tsep"></span>' +
-            '<button type="button" class="sci-va-tbtn red-on" id="sciVaOverlayBtn" onclick="sciToggleVaOverlay_()">🖍 빨간펜 ON</button>' +
-            '<button type="button" class="sci-va-tbtn active" id="sciVaRailBtn" onclick="sciToggleVaRail_()">📋 해설 ON</button>' +
-            '<button type="button" class="sci-va-tbtn" id="sciVaPrintBtn">🖨 벡터 인쇄</button>' +
-            '<button type="button" class="sci-va-tbtn active" onclick="sciCloseVectorAnnotLightbox_()">닫기 ✕</button>' +
+            '<button type="button" class="sci-va-tbtn red-on" id="sciVaOverlayBtn" onclick="sciToggleVaOverlay_()">빨간펜 ON</button>' +
+            '<button type="button" class="sci-va-tbtn" id="sciVaPrintBtn">인쇄 / PDF</button>' +
+            '<button type="button" class="sci-va-tbtn active" onclick="sciCloseVectorAnnotLightbox_()">닫기</button>' +
           '</div>' +
         '</div>' +
         '<div class="sci-va-lb-body" id="sciVaLbBody"></div>' +
@@ -6708,8 +6733,8 @@
     if (isVec) {
       body.innerHTML = window.sciRenderVectorAnnotHtml_(VA_LB_STATE.detail, {
         compact: false,
-        showRail: VA_LB_STATE.showRail,
         showOverlay: VA_LB_STATE.showOverlay,
+        showNote: true,
         zoomPct: VA_LB_STATE.zoom,
         interactiveId: "vaLbMain"
       });
@@ -6727,15 +6752,9 @@
     });
     const ovBtn = document.getElementById("sciVaOverlayBtn");
     if (ovBtn) {
-      ovBtn.textContent = VA_LB_STATE.showOverlay ? "🖍 빨간펜 ON" : "🖍 빨간펜 OFF";
+      ovBtn.textContent = VA_LB_STATE.showOverlay ? "빨간펜 ON" : "빨간펜 OFF";
       ovBtn.classList.toggle("red-on", VA_LB_STATE.showOverlay);
       ovBtn.style.display = isVec ? "inline-flex" : "none";
-    }
-    const rBtn = document.getElementById("sciVaRailBtn");
-    if (rBtn) {
-      rBtn.textContent = VA_LB_STATE.showRail ? "📋 해설 ON" : "📋 해설 OFF";
-      rBtn.classList.toggle("active", VA_LB_STATE.showRail);
-      rBtn.style.display = isVec ? "inline-flex" : "none";
     }
     bindVaViewportInteractions_();
   }
@@ -6766,14 +6785,9 @@
     if (root) root.classList.toggle("hide-overlay", !VA_LB_STATE.showOverlay);
     const ovBtn = document.getElementById("sciVaOverlayBtn");
     if (ovBtn) {
-      ovBtn.textContent = VA_LB_STATE.showOverlay ? "🖍 빨간펜 ON" : "🖍 빨간펜 OFF";
+      ovBtn.textContent = VA_LB_STATE.showOverlay ? "빨간펜 ON" : "빨간펜 OFF";
       ovBtn.classList.toggle("red-on", VA_LB_STATE.showOverlay);
     }
-  };
-
-  window.sciToggleVaRail_ = function() {
-    VA_LB_STATE.showRail = !VA_LB_STATE.showRail;
-    renderVaLightboxBody_();
   };
 
   window.sciOpenVectorAnnotLightbox_ = function(detail, opts) {
@@ -6783,7 +6797,6 @@
     VA_LB_STATE.opts = opts || {};
     VA_LB_STATE.zoom = 100;
     VA_LB_STATE.showOverlay = true;
-    VA_LB_STATE.showRail = true;
 
     const isVec = Boolean(detail.pageImages && detail.pageImages.length > 0);
     const ttl = document.getElementById("sciVaLbTitle");
@@ -6793,7 +6806,7 @@
       const sc = vaEsc_(detail.totalScore !== undefined ? detail.totalScore : ((detail.meta && detail.meta.totalScore) || 0));
       const mx = vaEsc_(detail.maxTotalScore !== undefined ? detail.maxTotalScore : ((detail.meta && detail.meta.maxTotalScore) || 100));
       ttl.innerHTML = nm + (ex ? (" · " + ex) : "") + " (" + sc + " / " + mx + "점)" +
-        '<span class="sci-va-lb-badge">' + (isVec ? ("✨ 벡터 SVG 고해상도 (" + detail.pageImages.length + "쪽)") : "기존 첨삭 이미지") + "</span>";
+        '<span class="sci-va-lb-badge">' + (isVec ? ("시험지 내부 첨삭 (" + detail.pageImages.length + "쪽)") : "기존 첨삭 이미지") + "</span>";
     }
     const prn = document.getElementById("sciVaPrintBtn");
     if (prn) {
@@ -6809,10 +6822,10 @@
           w.document.open();
           w.document.write(
             '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + vaEsc_(title) + '<\/title>' +
-            '<style>body{font-family:"Pretendard","Malgun Gothic",sans-serif;margin:16px;color:#09090b;}@media print{.no-print{display:none!important;}}<\/style></head><body>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #09090b;padding-bottom:8px;margin-bottom:12px;">' +
-              '<strong>' + vaEsc_(title) + '<\/strong>' +
-              '<button class="no-print" onclick="window.print()" style="padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:800;cursor:pointer;">🖨 인쇄 / PDF<\/button>' +
+            '<style>body{font-family:"Pretendard Variable","Pretendard","Malgun Gothic",sans-serif;margin:14px;color:#09090b;}@media print{.no-print{display:none!important;}}<\/style></head><body>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #09090b;padding-bottom:7px;margin-bottom:10px;">' +
+              '<strong style="font-size:15px;">' + vaEsc_(title) + '<\/strong>' +
+              '<button class="no-print" onclick="window.print()" style="padding:6px 14px;border-radius:7px;border:none;background:#18181b;color:#fff;font-weight:700;cursor:pointer;">인쇄 / PDF<\/button>' +
             '<\/div>' +
             window.sciBuildVectorPrintHtml_(detail) +
             '<\/body><\/html>'
