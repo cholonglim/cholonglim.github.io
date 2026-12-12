@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212013836"></script>
+    <script src="/sci-edge-shim.js?v=20261212014314"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -194,7 +194,7 @@
         .header-top-row .top-actions, .mode-nav-pills, .filter-grid, .view-tabs { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212013836">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212014314">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2810,7 +2810,10 @@
   }
 
   function arwFormatText_(raw) {
-    let s = arwEsc_(raw);
+    let cleaned = String(raw == null ? "" : raw)
+      .replace(/\$\$\s*([+-])\s*\$\$/g, "($1)")
+      .replace(/`([^`]{1,24})`/g, "$1");
+    let s = arwEsc_(cleaned);
     s = s.replace(/==([^=]{1,40})==/g, '<span class="arw-mark">$1</span>');
     s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     // Preserve KaTeX ($...$, $$...$$) untouched while gently formatting plain subscript/superscript outside $
@@ -3479,7 +3482,7 @@
   }
 
   function arwRenderAnswerKeyPack_(workbooks, dateIso, opt) {
-    return '<section class="arw-sheet-wrap" data-stu-tag="교사용 정답 · 해설 모음">' +
+    return '<section class="arw-sheet-wrap" data-answer-key="1">' +
       '<div class="arw-part-seg" data-part="key">' +
         '<div class="arw-p-hero">' +
           '<div>' +
@@ -3571,6 +3574,30 @@
       const pxPerMm = (ruler.getBoundingClientRect().height || 377.95) / 100;
       stageEl.removeChild(ruler);
       const a4ContentPx = Math.max(500, (297 - 20) * pxPerMm);
+      const measureSegPages_ = function (sg, perPage) {
+        const kids = Array.from(sg.children || []);
+        if (!kids.length) return Math.max(1, Math.ceil(((sg.getBoundingClientRect().height || 0) - 4) / perPage));
+        let pages = 1;
+        let curY = 0;
+        kids.forEach(function (ch) {
+          const cs = window.getComputedStyle(ch);
+          const mt = parseFloat(cs.marginTop) || 0;
+          const mb = parseFloat(cs.marginBottom) || 0;
+          const h = (ch.getBoundingClientRect().height || 0) + mt + mb;
+          if (h <= 0) return;
+          if (curY > 0 && curY + h > perPage) {
+            pages++;
+            curY = h;
+          } else {
+            curY += h;
+          }
+          while (curY > perPage) {
+            pages++;
+            curY -= perPage;
+          }
+        });
+        return Math.max(1, pages);
+      };
       Array.from(stageEl.querySelectorAll(".arw-sheet-wrap[data-stu-tag]")).forEach(function (wEl) {
         const thead = wEl.querySelector(".arw-rep-thead");
         const theadPx = thead ? (thead.getBoundingClientRect().height || 0) : 0;
@@ -3578,10 +3605,7 @@
         const segs = Array.from(wEl.querySelectorAll(".arw-part-seg"));
         let estPages = 0;
         if (segs.length) {
-          segs.forEach(function (sg) {
-            const h = sg.getBoundingClientRect().height || 0;
-            estPages += Math.max(1, Math.ceil((h - 4) / perPage));
-          });
+          segs.forEach(function (sg) { estPages += measureSegPages_(sg, perPage); });
         } else {
           const tbody = wEl.querySelector("tbody") || wEl;
           estPages = Math.max(1, Math.ceil(((tbody.getBoundingClientRect().height || 0) - 6) / perPage));
@@ -3615,10 +3639,13 @@
          "Array.from(st.querySelectorAll('.arw-duplex-blank-page')).forEach(function(x){x.remove();});" +
          "var r=document.createElement('div');r.style.cssText='height:100mm;width:1px;position:fixed;left:-9999px;top:0;';document.body.appendChild(r);" +
          "var ppm=(r.getBoundingClientRect().height||377.95)/100;document.body.removeChild(r);var a4=Math.max(500,(297-20)*ppm);" +
+         "function segP(sg,pp){var ks=Array.from(sg.children||[]);if(!ks.length)return Math.max(1,Math.ceil(((sg.getBoundingClientRect().height||0)-4)/pp));" +
+           "var p=1,y=0;ks.forEach(function(c){var cs=getComputedStyle(c);var h=(c.getBoundingClientRect().height||0)+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);" +
+           "if(h<=0)return;if(y>0&&y+h>pp){p++;y=h;}else{y+=h;}while(y>pp){p++;y-=pp;}});return Math.max(1,p);}" +
          "Array.from(st.querySelectorAll('.arw-sheet-wrap[data-stu-tag]')).forEach(function(w){" +
            "var th=w.querySelector('.arw-rep-thead');var thH=th?(th.getBoundingClientRect().height||0):0;" +
            "var pp=Math.max(300,a4-thH-14);var sgs=Array.from(w.querySelectorAll('.arw-part-seg'));var p=0;" +
-           "if(sgs.length){sgs.forEach(function(sg){p+=Math.max(1,Math.ceil(((sg.getBoundingClientRect().height||0)-4)/pp));});}" +
+           "if(sgs.length){sgs.forEach(function(sg){p+=segP(sg,pp);});}" +
            "else{var tb=w.querySelector('tbody')||w;p=Math.max(1,Math.ceil(((tb.getBoundingClientRect().height||0)-6)/pp));}" +
            "if(p%2===1){var b=document.createElement('div');b.className='arw-duplex-blank-page';" +
              "b.innerHTML='<div class=\"arw-duplex-blank-mark\">뒷면 여백 · 양면 인쇄 학생 구분용 ('+p+'쪽 → '+(p+1)+'쪽)</div>';w.appendChild(b);}" +
