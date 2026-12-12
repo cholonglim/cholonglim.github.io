@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212015850"></script>
+    <script src="/sci-edge-shim.js?v=20261212025215"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -869,7 +869,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212015850">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212025215">
   </head>
   <body>
     <div id="loadingHud">
@@ -2914,15 +2914,26 @@
         }
 
         // ===== Auth Session =====
+        function redirectViewerHome_() {
+          if (BASE_URL && BASE_URL.indexOf("http") === 0) window.location.replace(BASE_URL + "?mode=preview");
+          else window.location.replace("/teacher/preview/");
+        }
         function readSavedAuth_() {
           try {
             const spw = sessionStorage.getItem("sci_teacher_pw");
+            if (spw && spw.indexOf("SVOK_") === 0) { redirectViewerHome_(); return null; }
             if (spw && spw.indexOf("STOK_") === 0) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
           } catch (_) {}
           try {
             const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
             if (raw) {
               const obj = JSON.parse(raw);
+              if (obj && typeof obj.pw === "string" && obj.pw.indexOf("SVOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+                sessionStorage.setItem("sci_teacher_pw", obj.pw);
+                sessionStorage.setItem("sci_teacher_name", obj.name || "준관리자");
+                redirectViewerHome_();
+                return null;
+              }
               if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
                 sessionStorage.setItem("sci_teacher_pw", obj.pw);
                 sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
@@ -2966,6 +2977,10 @@
               teacherNameSession = name;
               saveAuth_(res.sessionToken, name);
               document.getElementById("tPw").value = "";
+              if ((res && res.role === "viewer") || String(res.sessionToken || "").indexOf("SVOK_") === 0) {
+                redirectViewerHome_();
+                return;
+              }
               openStudio_();
             })
             .withFailureHandler(function (e) {

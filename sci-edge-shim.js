@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261212015850";
+  var BUILD_TAG = "20261212025215";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -120,8 +120,12 @@
     });
   }
 
+  function isViewerTokenStr_(val) {
+    return typeof val === "string" && val.indexOf("SVOK_") === 0 && val.length >= 20;
+  }
+
   function isValidTeacherTokenStr_(val) {
-    return typeof val === "string" && val.indexOf("STOK_") === 0 && val.length >= 20;
+    return typeof val === "string" && (val.indexOf("STOK_") === 0 || val.indexOf("SVOK_") === 0) && val.length >= 20;
   }
 
   function purgeLegacyPlaintextAuth_() {
@@ -161,6 +165,22 @@
     } catch (_) {}
     return "";
   }
+
+  function isCurrentUserViewer_() {
+    return isViewerTokenStr_(readSavedTeacherPw());
+  }
+
+  // 준관리자(열람 전용 · SVOK_) 라우트 격리: 허용 경로(/teacher/preview/, /att/) 외 관리자 페이지 즉시 리다이렉트
+  (function enforceViewerRouteGuard_() {
+    try {
+      if (!isCurrentUserViewer_()) return;
+      var p = (window.location.pathname || "/").toLowerCase();
+      var allowed = (p === "/" || p === "/index.html" || p.indexOf("/guide") === 0 || p.indexOf("/teacher/preview") === 0 || p.indexOf("/att") === 0);
+      if (!allowed) {
+        window.location.replace("/teacher/preview/");
+      }
+    } catch (_) {}
+  })();
 
   var LAST_WRITE_LS_KEY = "sci_last_write_ts_v1";
   // 엣지 워커가 쓰기 시 sci:v2:gen을 동기 갱신하므로 3분간 GAS 직결 우회 불필요! (4초간 로컬 IDB만 스킵)
@@ -534,6 +554,12 @@
   }
 
   function getNavItems_() {
+    if (isCurrentUserViewer_()) {
+      return [
+        { id: "preview", title: "학부모처럼 성적 보기", sub: "전 학생 성적표 · 개별 출결 열람 전용", href: "/teacher/preview/", key: "1" },
+        { id: "board", title: "전체 출결 현황", sub: "실시간 출석 전광판 · 반별/기간별 출결 (읽기 전용)", href: "/att/?tab=board", key: "2" }
+      ];
+    }
     return [
       { id: "teacher", title: "학생별 성적조회", sub: "개별 리포트 · 총평 · 일괄 인쇄", href: "/teacher/", key: "1" },
       { id: "att", title: "출석부 · 보강영상", sub: "출결 체크 · 보강 링크 등록", href: "/att/", key: "2" },
@@ -1403,6 +1429,12 @@
   function syncTeacherGlobalBar_() {
     var bar = document.getElementById("sciGlobalBar");
     if (!bar || !document.body) return;
+    var curViewerFlag = isCurrentUserViewer_() ? "1" : "0";
+    if (bar.dataset && bar.dataset.viewerMode !== curViewerFlag) {
+      try { bar.parentNode.removeChild(bar); } catch (_) {}
+      mountTeacherGlobalBar_();
+      return;
+    }
     var loginBox = document.getElementById("loginBox");
     var bootCard = document.getElementById("bootCard");
     var loginVisible = false;
@@ -1417,36 +1449,51 @@
 
     var rightSlot = document.getElementById("sciGlobalRight");
     var tcBtn = document.getElementById("sciTcHeaderBtn");
-    if (rightSlot && tcBtn && tcBtn.parentNode !== rightSlot) {
+    if (tcBtn && curViewerFlag === "1") {
+      tcBtn.style.display = "none";
+    } else if (rightSlot && tcBtn && tcBtn.parentNode !== rightSlot) {
       rightSlot.insertBefore(tcBtn, rightSlot.firstChild);
     }
   }
 
   function mountTeacherGlobalBar_() {
     if (isParentPortalPath_() || isTeacherPreviewPath_() || !document.body || document.getElementById("sciGlobalBar")) return;
+    var isViewer = isCurrentUserViewer_();
     var activeId = detectActiveTeacherSeg_();
     var bar = document.createElement("header");
     bar.id = "sciGlobalBar";
-    bar.className = "sci-global-bar no-print";
-    bar.setAttribute("aria-label", "교사용 전역 내비게이션");
+    bar.className = "sci-global-bar no-print" + (isViewer ? " is-viewer-bar" : "");
+    bar.dataset.viewerMode = isViewer ? "1" : "0";
+    bar.setAttribute("aria-label", isViewer ? "준관리자 열람 전용 내비게이션" : "교사용 전역 내비게이션");
 
-    var navHtml = TEACHER_NAV_ITEMS.map(function (it) {
-      var cls = "sci-gb-link" + (it.id === activeId ? " active" : "");
+    var navList = isViewer
+      ? [
+          { id: "preview", label: "학부모처럼 성적 보기", href: "/teacher/preview/", rpc: "getScienceParentPreviewForTeacher", icon: PILL_ICONS.navParent },
+          { id: "board", label: "전체 출결 현황", href: "/att/?tab=board", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navBoard }
+        ]
+      : TEACHER_NAV_ITEMS;
+
+    var navHtml = navList.map(function (it) {
+      var isAct = isViewer ? (it.id === "board" && (activeId === "board" || activeId === "att")) : (it.id === activeId);
+      var cls = "sci-gb-link" + (isAct ? " active" : "");
       return '<a class="' + cls + '" href="' + it.href + '" data-gb-rpc="' + it.rpc + '">' + it.icon + '<span>' + it.label + '</span></a>';
     }).join("");
 
     bar.innerHTML = '' +
       '<div class="sci-gb-inner">' +
-        '<a class="sci-gb-brand" href="/teacher/" title="임초롱Tr. 물리 교사용 포털">' +
+        '<a class="sci-gb-brand" href="' + (isViewer ? "/teacher/preview/" : "/teacher/") + '" title="' + (isViewer ? "임초롱Tr. 물리 준관리자 열람 전용" : "임초롱Tr. 물리 교사용 포털") + '">' +
           '<img src="/icon.svg" alt="" width="24" height="24" />' +
           '<span>임초롱Tr. 물리</span>' +
+          (isViewer ? '<span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">준관리자 · 열람 전용</span>' : '') +
         '</a>' +
-        '<nav class="sci-gb-nav" aria-label="선생님 도구">' + navHtml + '</nav>' +
+        '<nav class="sci-gb-nav" aria-label="' + (isViewer ? "열람 메뉴" : "선생님 도구") + '">' + navHtml + '</nav>' +
         '<div class="sci-global-right" id="sciGlobalRight">' +
-          '<button type="button" id="sciGbParentPush" class="sci-gb-tool-btn" title="학부모 푸시 알림 현황 · 5종 기준표 · 직접 발송" aria-label="학부모 알림 센터">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
-            '<span>학부모 알림</span>' +
-          '</button>' +
+          (isViewer ? '' : (
+            '<button type="button" id="sciGbParentPush" class="sci-gb-tool-btn" title="학부모 푸시 알림 현황 · 5종 기준표 · 직접 발송" aria-label="학부모 알림 센터">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+              '<span>학부모 알림</span>' +
+            '</button>'
+          )) +
           '<button type="button" id="sciGbCmdK" class="sci-gb-tool-btn" title="빠른 화면 이동 (Ctrl+K / ⌘K)" aria-label="빠른 화면 이동">' +
             '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
             '<span>⌘K</span>' +

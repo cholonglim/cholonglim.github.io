@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212015850"></script>
+    <script src="/sci-edge-shim.js?v=20261212025215"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -195,6 +195,36 @@
         background: rgba(0, 0, 0, 0.06); color: var(--slate-500);
       }
       .cls-pill.active .cls-pill-cnt { background: rgba(255,255,255,0.2); color: #ffffff; }
+
+      /* 준관리자(열람 전용 · SVOK_) 읽기 전용 UI 격리 */
+      body.is-sci-viewer #btnMoveAttDate,
+      body.is-sci-viewer [data-bd-act="open-date-move"],
+      body.is-sci-viewer [data-bd-act="open-absent-sms"],
+      body.is-sci-viewer [onclick*="openSciAttRemedialModal_"],
+      body.is-sci-viewer [onclick*="markAllStatus"],
+      body.is-sci-viewer #arwDaemonStatusPill,
+      body.is-sci-viewer #autoSaveBadge,
+      body.is-sci-viewer #hoDropZone,
+      body.is-sci-viewer .ho-btn-pick,
+      body.is-sci-viewer #btnAbsentsBatchSms,
+      body.is-sci-viewer .btn-absent-sms-batch,
+      body.is-sci-viewer .btn-daily-sms,
+      body.is-sci-viewer #navTeacher,
+      body.is-sci-viewer #navPivot,
+      body.is-sci-viewer #navManage,
+      body.is-sci-viewer #navInput,
+      body.is-sci-viewer #navTestbank,
+      body.is-sci-viewer #sciTcHeaderBtn { display: none !important; }
+      body.is-sci-viewer .st-btn { pointer-events: none !important; cursor: default !important; }
+      body.is-sci-viewer .cell-input,
+      body.is-sci-viewer #panelDaily input[type="text"],
+      body.is-sci-viewer #panelDaily textarea { pointer-events: none !important; background: #f8fafc !important; color: #475569 !important; }
+      .viewer-ro-pill {
+        display: none; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+        background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+        font-size: 11.5px; font-weight: 700; width: fit-content;
+      }
+      body.is-sci-viewer .viewer-ro-pill { display: inline-flex; }
 
       /* 메인 애플 표면 카드 */
       .card {
@@ -1209,7 +1239,7 @@
       html[data-sci-theme="dark"] .att-autonote-msg { color: #a1a1aa; }
       @media print { .att-autonote-toast { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212015850">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212025215">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1273,7 +1303,10 @@
       <!-- 페이지 히어로 + 깔끔한 4단 세그먼트 탭 -->
       <div class="att-hero-bar">
         <div class="att-hero-left">
-          <h2 class="att-hero-title">출석부 · 보강영상</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 class="att-hero-title">출석부 · 보강영상</h2>
+            <span class="viewer-ro-pill">준관리자 · 열람 전용 (전체 출결 조회)</span>
+          </div>
           <div class="att-hero-sub" id="headerStatTxt">수강명단 자동 연동</div>
         </div>
         <div class="att-hero-right">
@@ -1855,6 +1888,7 @@
       }
 
       function openSciHandoutPicker_(optCls, optDate) {
+        if (isSciViewerMode_()) return;
         if (handoutUploading_) {
           showBoardToast_("교안 파일 업로드가 진행 중입니다. 잠시만 기다려 주세요.");
           return;
@@ -2221,6 +2255,21 @@
         }
       }
 
+      let activeViewerRole_ = "admin";
+      function isSciViewerMode_() {
+        return activeViewerRole_ === "viewer" || String(teacherPwSession || "").indexOf("SVOK_") === 0;
+      }
+      function applySciViewerModeUi_(isViewer) {
+        activeViewerRole_ = isViewer ? "viewer" : "admin";
+        if (document.body) document.body.classList.toggle("is-sci-viewer", isViewer);
+        const navPar = document.getElementById("navParent");
+        if (navPar) navPar.textContent = isViewer ? "학부모처럼 성적 보기" : "학부모 화면";
+        ["vidTeacher", "vidTopic", "vidHomework", "vidUrl", "vidHandout", "vidNote"].forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.readOnly = isViewer;
+        });
+      }
+
       function saveTeacherAuth_(pw, name) {
         try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
         try { localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() })); } catch (e) {}
@@ -2228,17 +2277,19 @@
       function readSavedTeacherAuth_() {
         try {
           const spw = sessionStorage.getItem("sci_teacher_pw");
-          if (spw && spw.indexOf("STOK_") === 0) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
+          if (spw && (spw.indexOf("STOK_") === 0 || spw.indexOf("SVOK_") === 0)) {
+            return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님", role: spw.indexOf("SVOK_") === 0 ? "viewer" : "admin" };
+          }
           if (spw) sessionStorage.removeItem("sci_teacher_pw");
         } catch (e) {}
         try {
           const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
           if (raw) {
             const obj = JSON.parse(raw);
-            if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+            if (obj && typeof obj.pw === "string" && (obj.pw.indexOf("STOK_") === 0 || obj.pw.indexOf("SVOK_") === 0) && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
               sessionStorage.setItem("sci_teacher_pw", obj.pw);
               sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
-              return { pw: obj.pw, name: obj.name || "선생님" };
+              return { pw: obj.pw, name: obj.name || "선생님", role: obj.pw.indexOf("SVOK_") === 0 ? "viewer" : "admin" };
             }
             localStorage.removeItem(TEACHER_AUTH_LS_KEY_);
           }
@@ -2282,6 +2333,7 @@
               return;
             }
             applyBrand_(res.config);
+            applySciViewerModeUi_((res && res.viewerRole === "viewer") || String(teacherPwSession || "").indexOf("SVOK_") === 0);
             attClasses = Array.isArray(res.classes) ? res.classes : [];
             allAttendance = Array.isArray(res.attendanceRecords) ? res.attendanceRecords : [];
             allVideos = Array.isArray(res.videoRecords) ? res.videoRecords : [];
@@ -2346,8 +2398,9 @@
         stopBoardTimers_();
         const oldTok = teacherPwSession;
         teacherPwSession = "";
+        applySciViewerModeUi_(false);
         clearTeacherAuth_();
-        try { if (oldTok && String(oldTok).indexOf("STOK_") === 0) google.script.run.revokeScienceTeacherToken(oldTok); } catch (e) {}
+        try { if (oldTok && (String(oldTok).indexOf("STOK_") === 0 || String(oldTok).indexOf("SVOK_") === 0)) google.script.run.revokeScienceTeacherToken(oldTok); } catch (e) {}
         try { if (window.__SCI_UI__ && window.__SCI_UI__.wipeSessionCaches) window.__SCI_UI__.wipeSessionCaches(); } catch (e) {}
         document.getElementById("bootCard").style.display = "none";
         document.getElementById("dashboard").style.display = "none";
@@ -2501,7 +2554,9 @@
         if (hasUnsavedChanges && activeClassName && activeDateStr) {
           flushDirtyNow_();
         }
-        setTimeout(function() { if (typeof window.refreshSciAttRemedialIndex_ === "function") window.refreshSciAttRemedialIndex_(false); }, 60);
+        if (!isSciViewerMode_()) {
+          setTimeout(function() { if (typeof window.refreshSciAttRemedialIndex_ === "function") window.refreshSciAttRemedialIndex_(false); }, 60);
+        }
 
         const clsName = document.getElementById("selClass").value;
         const dateStr = document.getElementById("inpDate").value || todayDateStr;
@@ -2563,6 +2618,7 @@
       }
 
       function setStudentStatus(idx, stVal) {
+        if (isSciViewerMode_()) return;
         if (!dailyRowStates[idx]) return;
         dailyRowStates[idx].status = (dailyRowStates[idx].status === stVal) ? "" : stVal;
         renderDailyTable_();
@@ -2609,6 +2665,7 @@
       }
 
       function markAllStatus(stVal) {
+        if (isSciViewerMode_()) return;
         if (!stVal) {
           const hasAny = dailyRowStates.some(function(r) { return !!r.status; });
           if (!hasAny) return;
@@ -2641,6 +2698,7 @@
       }
 
       function onDailyFieldChange(idx, field, val) {
+        if (isSciViewerMode_()) return;
         if (dailyRowStates[idx]) {
           dailyRowStates[idx][field] = val;
           markDirtyAndScheduleAutoSave_(950);
@@ -2648,6 +2706,7 @@
       }
 
       function onVideoFieldInput() {
+        if (isSciViewerMode_()) return;
         updateVideoSummaryChip_();
         markDirtyAndScheduleAutoSave_(950);
       }
@@ -2688,9 +2747,11 @@
           document.getElementById("dailyTableWrap").innerHTML = "<div style=\"padding:36px; color:var(--slate-500); font-weight:500;\">선택한 반에 등록된 학생이 없습니다.</div>";
           return;
         }
+        const isRO = isSciViewerMode_();
         let html = "<table><thead><tr>" +
           "<th style=\"width:44px;\">#</th><th class=\"sticky-col\">학생</th><th>학교 · 학년</th>" +
-          "<th>출결 상태</th><th>비고 · 메모</th><th>개별 영상 URL</th><th style=\"width:86px;\">결석 문자</th><th style=\"width:108px;text-align:center;\">약점 워크북</th>" +
+          "<th>출결 상태</th><th>비고 · 메모</th><th>개별 영상 URL</th>" +
+          (isRO ? "" : "<th style=\"width:86px;\">결석 문자</th><th style=\"width:108px;text-align:center;\">약점 워크북</th>") +
           "</tr></thead><tbody>";
 
         dailyRowStates.forEach(function(r, idx) {
@@ -2700,7 +2761,7 @@
 
           const btns = STATUS_LIST.map(function(st) {
             const act = (r.status === st) ? (" active-" + st) : "";
-            return "<button type=\"button\" class=\"st-btn" + act + "\" onclick=\"setStudentStatus(" + idx + ",'" + st + "')\">" + st + "</button>";
+            return "<button type=\"button\" class=\"st-btn" + act + "\"" + (isRO ? " disabled" : (" onclick=\"setStudentStatus(" + idx + ",'" + st + "')\"")) + ">" + st + "</button>";
           }).join("");
 
           const smsBtnHtml = isVidEligible_(r.status)
@@ -2712,10 +2773,9 @@
             "<td class=\"sticky-col\"><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\" title=\"학부모가 달력에서 사전 결석·보강영상 신청함\">📱 사전신청</span>" : "") + "<span style=\"display:block; font-size:10.5px; font-weight:500; color:var(--slate-400);\">" + escHtml_(r.erp) + "</span></td>" +
             "<td style=\"color:var(--slate-500); font-weight:500;\">" + escHtml_((r.school || "-") + (r.grade ? (" " + r.grade) : "")) + "</td>" +
             "<td><div class=\"st-btn-group\">" + btns + "</div></td>" +
-            "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.note) + "\" placeholder=\"결석 사유 · 메모\" oninput=\"onDailyFieldChange(" + idx + ",'note',this.value)\" onblur=\"flushDirtyNow_()\"></td>" +
-            "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.personalVideo) + "\" placeholder=\"별도 영상 있을 때만\" oninput=\"onDailyFieldChange(" + idx + ",'personalVideo',this.value)\" onblur=\"flushDirtyNow_()\"></td>" +
-            "<td>" + smsBtnHtml + "</td>" +
-            "<td style=\"text-align:center;\">" + (typeof window.renderSciAttWorkbookCellHtml_ === "function" ? window.renderSciAttWorkbookCellHtml_(r) : "-") + "</td>" +
+            "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.note) + "\" placeholder=\"결석 사유 · 메모\"" + (isRO ? " readonly" : (" oninput=\"onDailyFieldChange(" + idx + ",'note',this.value)\" onblur=\"flushDirtyNow_()\"")) + "></td>" +
+            "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.personalVideo) + "\" placeholder=\"별도 영상 있을 때만\"" + (isRO ? " readonly" : (" oninput=\"onDailyFieldChange(" + idx + ",'personalVideo',this.value)\" onblur=\"flushDirtyNow_()\"")) + "></td>" +
+            (isRO ? "" : ("<td>" + smsBtnHtml + "</td><td style=\"text-align:center;\">" + (typeof window.renderSciAttWorkbookCellHtml_ === "function" ? window.renderSciAttWorkbookCellHtml_(r) : "-") + "</td>")) +
           "</tr>";
         });
         html += "</tbody></table>";
@@ -2799,6 +2859,7 @@
       }
 
       function flushDirtyNow_() {
+        if (isSciViewerMode_()) { hasUnsavedChanges = false; return; }
         clearTimeout(autoSaveTimer);
         if (!hasUnsavedChanges || !activeClassName || !activeDateStr) return;
         const snap = captureCurrentSnapshot_();
@@ -3756,7 +3817,7 @@
           tab = String(sp.get("tab") || "").toLowerCase();
           wall = String(sp.get("wall") || "");
         } catch (_) {}
-        if (tab === "board" || wall === "1") {
+        if (tab === "board" || wall === "1" || isSciViewerMode_()) {
           switchSubTab("board");
           if (wall === "1") setBoardWallboard_(true);
         } else {
@@ -4795,6 +4856,7 @@
       }
 
       function openDateMoveModal_(opts) {
+        if (isSciViewerMode_()) return;
         if (hasUnsavedChanges) flushDirtyNow_();
         if (saveInFlight || saveQueue.length > 0) {
           showBoardToast_("방금 체크한 출결을 저장 중입니다. 1초 후 다시 눌러 주세요.");

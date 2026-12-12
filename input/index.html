@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212015850"></script>
+    <script src="/sci-edge-shim.js?v=20261212025215"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212015850">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212025215">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -825,8 +825,25 @@
             <input type="text" id="cfgHiddenSheets" placeholder="예: 임시테스트, 백업">
           </div>
           <div class="f-row">
-            <label>새 선생님 비밀번호 변경 (변경 시에만 입력, 4자리 이상)</label>
-            <input type="password" id="cfgNewTeacherPw" placeholder="변경하지 않으려면 비워두세요">
+            <label>새 선생님 비밀번호 변경 (변경 시에만 입력, 8자리 이상)</label>
+            <input type="password" id="cfgNewTeacherPw" autocomplete="new-password" placeholder="변경하지 않으려면 비워두세요">
+          </div>
+          <div style="margin:18px 0 14px; padding:15px 16px; border-radius:12px; border:1px solid #cbd5e1; background:#f8fafc;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+              <strong style="font-size:13.5px; color:#0f172a;">준관리자 (열람 전용) 계정 설정</strong>
+              <span id="cfgViewerStatusBadge" style="font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">미설정 (비활성)</span>
+            </div>
+            <div class="f-help" style="margin:0 0 10px; line-height:1.55;">
+              전체 출결 현황(읽기 전용)과 학부모처럼 학생별 성적 조회만 허용되는 전용 계정입니다. 자동채점·시험지·성적 입력·출석 수정·문제은행·팀채팅·설정은 서버에서 전면 차단됩니다.
+            </div>
+            <div class="f-row" style="margin-bottom:8px;">
+              <label for="cfgNewViewerPw">준관리자 비밀번호 설정 / 변경 (8자리 이상 · 선생님 비밀번호와 다르게 입력)</label>
+              <input type="password" id="cfgNewViewerPw" autocomplete="new-password" placeholder="변경하지 않으려면 비워두세요">
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:7px; font-size:12.3px; font-weight:600; color:#b91c1c; cursor:pointer;">
+              <input type="checkbox" id="cfgDisableViewerPw" style="accent-color:#dc2626;">
+              준관리자 계정 비활성화 (설정된 비밀번호 삭제 및 기존 세션 즉시 만료)
+            </label>
           </div>
           <button type="button" class="btn-save" onclick="submitUpdateSettings()">설정 저장하기</button>
         </div>
@@ -4642,9 +4659,17 @@
         try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
         try { localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() })); } catch (e) {}
       }
+      function redirectSciViewerHome_() {
+        if (IN_SHELL) {
+          try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: "?mode=preview", shellPath: "/teacher/preview/" }, window.location.origin); return; } catch (_) {}
+        }
+        if (BASE_URL && BASE_URL.indexOf("http") === 0) window.location.replace(BASE_URL + "?mode=preview");
+        else window.location.replace("/teacher/preview/");
+      }
       function readSavedTeacherAuth_() {
         try {
           const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw && spw.indexOf("SVOK_") === 0) { redirectSciViewerHome_(); return null; }
           if (spw && spw.indexOf("STOK_") === 0) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
           if (spw) sessionStorage.removeItem("sci_teacher_pw");
         } catch (e) {}
@@ -4652,6 +4677,12 @@
           const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
           if (raw) {
             const obj = JSON.parse(raw);
+            if (obj && typeof obj.pw === "string" && obj.pw.indexOf("SVOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "준관리자");
+              redirectSciViewerHome_();
+              return null;
+            }
             if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
               sessionStorage.setItem("sci_teacher_pw", obj.pw);
               sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
@@ -4688,6 +4719,21 @@
         } catch (e) {}
         return null;
       }
+      function syncViewerAccountStatusBadge_(enabled) {
+        const badge = document.getElementById("cfgViewerStatusBadge");
+        if (!badge) return;
+        if (enabled) {
+          badge.textContent = "활성화됨 (비밀번호 설정 완료)";
+          badge.style.background = "#ecfdf5";
+          badge.style.color = "#047857";
+          badge.style.borderColor = "#6ee7b7";
+        } else {
+          badge.textContent = "미설정 (비활성)";
+          badge.style.background = "#f1f5f9";
+          badge.style.color = "#475569";
+          badge.style.borderColor = "#cbd5e1";
+        }
+      }
       function applyBundleResponse_(res) {
         applyBrand_(res.config);
         allExams = Array.isArray(res.exams) ? res.exams : [];
@@ -4703,6 +4749,11 @@
           document.getElementById("cfgPassCutScore").value = String(res.settingsForAdmin.passCutScore || (res.config && res.config.passCutScore) || 70);
           document.getElementById("cfgHiddenSheets").value = res.settingsForAdmin.hiddenSheets || "";
           document.getElementById("cfgNewTeacherPw").value = "";
+          const vpEl = document.getElementById("cfgNewViewerPw");
+          if (vpEl) vpEl.value = "";
+          const vdEl = document.getElementById("cfgDisableViewerPw");
+          if (vdEl) vdEl.checked = false;
+          syncViewerAccountStatusBadge_(Boolean(res.settingsForAdmin.viewerAccountEnabled));
         }
         document.getElementById("bootCard").style.display = "none";
         document.getElementById("loginBox").style.display = "none";
@@ -4728,6 +4779,11 @@
             teacherNameSession = name;
             saveTeacherAuth_(authCred, name);
             document.getElementById("tPw").value = "";
+            if ((res && res.role === "viewer") || String(authCred).indexOf("SVOK_") === 0) {
+              hideHud(true);
+              redirectSciViewerHome_();
+              return;
+            }
             applyBrand_(res.config);
             loadTeacherData(false);
           })
@@ -6835,6 +6891,10 @@
 
       function submitUpdateSettings() {
         const newPw = document.getElementById("cfgNewTeacherPw").value.trim();
+        const newViewerPwEl = document.getElementById("cfgNewViewerPw");
+        const disableViewerEl = document.getElementById("cfgDisableViewerPw");
+        const newViewerPw = newViewerPwEl ? newViewerPwEl.value.trim() : "";
+        const disableViewer = Boolean(disableViewerEl && disableViewerEl.checked);
         const cutVal = Math.max(1, Math.min(100, parseInt(document.getElementById("cfgPassCutScore").value, 10) || 70));
         const payload = {
           centerName: document.getElementById("cfgCenterName").value.trim(),
@@ -6845,6 +6905,8 @@
           hiddenSheets: document.getElementById("cfgHiddenSheets").value.trim()
         };
         if (newPw) payload.newTeacherPw = newPw;
+        if (disableViewer) payload.disableViewerPw = true;
+        else if (newViewerPw) payload.newViewerPw = newViewerPw;
         showHud("센터 설정을 구글 시트 '설정' 탭에 저장하는 중입니다...");
         google.script.run
           .withSuccessHandler(function(res) {
@@ -6859,6 +6921,11 @@
             applyBrand_(res.config);
             if (currentExam) renderScoreGrid_();
             document.getElementById("cfgNewTeacherPw").value = "";
+            if (newViewerPwEl) newViewerPwEl.value = "";
+            if (disableViewerEl) disableViewerEl.checked = false;
+            if (typeof res.viewerAccountEnabled === "boolean") {
+              syncViewerAccountStatusBadge_(res.viewerAccountEnabled);
+            }
             alert(res.msg || "설정이 저장되었습니다.");
           })
           .withFailureHandler(function(e) { hideHud(false); alert("설정 저장 오류: " + e.message); })

@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212015850"></script>
+    <script src="/sci-edge-shim.js?v=20261212025215"></script>
     <title>임초롱Tr. 물리 · 반 · 학생 관리</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -264,7 +264,7 @@
       .radio-box label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; margin: 0; font-size: 13px; color: var(--ink-primary); }
       .radio-desc { font-size: 12px; color: var(--ink-tertiary); font-weight: 500; margin-top: 4px; line-height: 1.45; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212015850">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212025215">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -815,9 +815,17 @@
         try { sessionStorage.setItem("sci_teacher_pw", pw); sessionStorage.setItem("sci_teacher_name", name || "선생님"); } catch (e) {}
         try { localStorage.setItem(TEACHER_AUTH_LS_KEY_, JSON.stringify({ pw: pw, name: name || "선생님", ts: Date.now() })); } catch (e) {}
       }
+      function redirectSciViewerHome_() {
+        if (IN_SHELL) {
+          try { window.postMessage({ source: "CMS_SCI_SHELL_NAV", query: "?mode=preview", shellPath: "/teacher/preview/" }, window.location.origin); return; } catch (_) {}
+        }
+        if (BASE_URL && BASE_URL.indexOf("http") === 0) window.location.replace(BASE_URL + "?mode=preview");
+        else window.location.replace("/teacher/preview/");
+      }
       function readSavedTeacherAuth_() {
         try {
           const spw = sessionStorage.getItem("sci_teacher_pw");
+          if (spw && spw.indexOf("SVOK_") === 0) { redirectSciViewerHome_(); return null; }
           if (spw && spw.indexOf("STOK_") === 0) return { pw: spw, name: sessionStorage.getItem("sci_teacher_name") || "선생님" };
           if (spw) sessionStorage.removeItem("sci_teacher_pw");
         } catch (e) {}
@@ -825,6 +833,12 @@
           const raw = localStorage.getItem(TEACHER_AUTH_LS_KEY_);
           if (raw) {
             const obj = JSON.parse(raw);
+            if (obj && typeof obj.pw === "string" && obj.pw.indexOf("SVOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
+              sessionStorage.setItem("sci_teacher_pw", obj.pw);
+              sessionStorage.setItem("sci_teacher_name", obj.name || "준관리자");
+              redirectSciViewerHome_();
+              return null;
+            }
             if (obj && typeof obj.pw === "string" && obj.pw.indexOf("STOK_") === 0 && (!obj.ts || (Date.now() - obj.ts) < TEACHER_AUTH_TTL_MS_)) {
               sessionStorage.setItem("sci_teacher_pw", obj.pw);
               sessionStorage.setItem("sci_teacher_name", obj.name || "선생님");
@@ -854,6 +868,11 @@
             teacherNameSession = name;
             saveTeacherAuth_(authCred, name);
             document.getElementById("tPw").value = "";
+            if ((res && res.role === "viewer") || String(authCred).indexOf("SVOK_") === 0) {
+              hideHud(true);
+              redirectSciViewerHome_();
+              return;
+            }
             applyBrand_(res.config);
             initManageData();
           })
