@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212033321"></script>
+    <script src="/sci-edge-shim.js?v=20261212034505"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212033321">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212034505">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2732,7 +2732,7 @@
       "  - **객관식(`①~⑤` 선택지) 문항**: 업로드된 원본 시험지에 객관식 선지가 있는 경우 학생이 표시(동그라미·체크·번호 기입)한 선지 번호와 공식 정답표의 정답을 정확히 대조해 채점하세요(정답 시 만점, 오답 시 0점).",
       "- **숙제 점수표 판독 · 총점 합산 절대 규칙 (STEP물리 WT · 아인슈타인 고양이 채점표)**:",
       "  - 시험지 마지막 페이지(또는 각 페이지 하단)에 **`숙제 점수 (총 10점)` 표(`A:10 | B:6 | C:3 | F:0`)** 또는 손글씨 `숙제 점수` 칸이 인쇄되어 있는지 반드시 확인하세요.",
-      "  - 선생님이 동그라미(○)·체크(✓)·밑줄로 표시한 등급(`A:10`→10점, `B:6`→6점, `C:3`→3점, `F:0`→0점) 또는 직접 적은 숫자를 정밀 판독해 학생 객체의 `\"homework\"` 필드에 `{ \"present\": true, \"grade\": \"A\"|\"B\"|\"C\"|\"F\"|\"\", \"score\": 10|6|3|0|null, \"maxPts\": 10, \"pageNo\": <페이지번호>, \"note\": \"판독 근거\" }` 형식으로 반환하세요.",
+      "  - 선생님이 동그라미(○)·체크(✓)·밑줄로 표시한 등급(`A:10`→10점, `B:6`→6점, `C:3`→3점, `F:0`→0점) 또는 직접 적은 숫자를 정밀 판독해 학생 객체의 `\"homework\"` 필드에 `{ \"present\": true, \"grade\": \"A\"|\"B\"|\"C\"|\"F\"|\"\", \"score\": 10|6|3|0|null, \"maxPts\": 10, \"pageNo\": <페이지번호>, \"note\": \"판독 근거\" }` 형식으로 반환하세요. 단, 물리 문항 배점 합계가 95점이거나 선생님 빨간펜 채점표에서 `총점 - 테스트 점수 = 5`로 숙제 만점을 5점으로 조정한 경우(95+5=100점)에는 `\"maxPts\": 5` 및 실제 반영된 숙제 점수(예: A→5점)를 기록하세요.",
       "  - 표는 있으나 표시(동그라미/숫자)가 전혀 없는 경우에는 `\"homework\": { \"present\": true, \"grade\": \"\", \"score\": null, \"maxPts\": 10, \"pageNo\": <페이지번호>, \"note\": \"숙제 점수표 미표시\" }`로 반환하고, 시험지에 숙제 점수표 자체가 없으면 `\"homework\": null`로 반환하세요.",
       "  - 시험지 하단에 `기본 점수 (+5점)`(예: `기본점수는 5점이다옹~`) 표가 있으면 `\"baseScore\": 5`로 반환하세요(없으면 `0`).",
       "  - **총점 합산 필수**: `homework.score`가 숫자(0~10)로 판독된 경우 **반드시 `totalScore = (물리 문항 점수 합계) + homework.score + baseScore`**, **`maxTotalScore = (물리 문항 배점 합계) + homework.maxPts + baseScore`**로 합산하세요! (단, 숙제 점수를 `questions` 배열에 중복으로 넣지 말고 `homework` 필드로만 반환하세요.)",
