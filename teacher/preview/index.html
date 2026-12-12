@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212134013"></script>
+    <script src="/sci-edge-shim.js?v=20261212142514"></script>
     <title>임초롱Tr. 물리 · 학부모 화면 미리보기</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1938,7 +1938,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212134013">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212142514">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -4082,14 +4082,94 @@
         return /학년$/.test(s) ? s : (s + "학년");
       }
 
+      function canonExamSubject_(ex) {
+        if (!ex) return "";
+        const m = ex.meta || {};
+        let s = String(m.subject || ex.examName || "").trim();
+        s = s
+          .replace(/\[[^\]]*\]/g, " ")
+          .replace(/20\d{2}\s*(?:학년도|년)?/g, " ")
+          .replace(/\d+\s*분기/g, " ")
+          .replace(/\d+\s*(?:회|주차)/g, " ")
+          .replace(/(?:^|[\s_\-])(?:wt|w)\s*[-_.]?\s*0?\d+(?=$|[\s_\-])/gi, " ")
+          .replace(/(?:wt|w)\s*0?\d+$/gi, " ")
+          .replace(/총괄|중간평가|기말평가/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        const c = s.replace(/\s+/g, "").toLowerCase();
+        let base = s;
+        if (/^(?:step물리|스텝물리|step|스텝)$/i.test(c)) base = "STEP물리";
+        else if (/^(?:물리학\(상\)|물리학상|물리상)$/i.test(c)) base = "물리학(상)";
+        else if (/^(?:물리학\(하\)|물리학하|물리하)$/i.test(c)) base = "물리학(하)";
+        else if (/^(?:물리학ft|물리ft)$/i.test(c)) base = "물리학FT";
+        else if (/^(?:창의물리(?:\([^)]*\))?|창물)$/i.test(c)) base = "창의물리";
+        else {
+          base = base
+            .replace(/스텝\s*물리/gi, "STEP물리")
+            .replace(/step\s*물리/gi, "STEP물리")
+            .replace(/물리학\s*\(\s*상\s*\)/g, "물리학(상)")
+            .replace(/물리학\s*\(\s*하\s*\)/g, "물리학(하)")
+            .replace(/창의\s*물리(?:\s*\([^)]*\))?/g, "창의물리")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+        const full = String(ex.examName || "");
+        ["약점보강", "보강", "재시험", "초급", "심화", "모의고사"].forEach(function(q) {
+          if (full.indexOf(q) !== -1 && base.indexOf(q) === -1) {
+            if (q === "보강" && base.indexOf("약점보강") !== -1) return;
+            base = base ? (base + " " + q) : q;
+          }
+        });
+        return base || full;
+      }
+
+      function getCourseRank_(subj) {
+        const s = String(subj || "").replace(/\s+/g, "").toLowerCase();
+        if (s.indexOf("step물리") !== -1 || s.indexOf("스텝물리") !== -1) return 1;
+        if (s.indexOf("물리학(상)") !== -1 || s.indexOf("물리학상") !== -1) return 2;
+        if (s.indexOf("물리학(하)") !== -1 || s.indexOf("물리학하") !== -1) return 3;
+        if (s.indexOf("물리학ft") !== -1) return 4;
+        if (s.indexOf("창의물리") !== -1 || s.indexOf("창물") !== -1) return 5;
+        return 9;
+      }
+
       function getExamDisplayName_(ex) {
         if (!ex) return "";
-        return (ex.meta && ex.meta.displayLabel) ? ex.meta.displayLabel : (ex.examName || "");
+        const m = ex.meta || {};
+        const q = String(m.quarter || "").trim();
+        const r = String(m.round || "").trim();
+        const subj = canonExamSubject_(ex);
+        const tag = [q, r].filter(Boolean).join(" ");
+        if (tag && subj) return "[" + tag + "] " + subj;
+        return m.displayLabel || ex.examName || "";
       }
 
       function parseQuarterOrder_(qStr) {
         const m = String(qStr || "").match(/(\d+)/);
-        return m ? parseInt(m[1], 10) : 99;
+        return m ? parseInt(m[1], 10) : 0;
+      }
+
+      function parseRoundOrder_(rStr) {
+        const s = String(rStr || "").replace(/\s+/g, "").trim();
+        if (!s) return 0;
+        const m = s.match(/(\d+)\s*(?:회|차|주차|강)/) || s.match(/^(\d+)$/);
+        if (m) return parseInt(m[1], 10) || 0;
+        if (s.indexOf("중간") !== -1) return 50;
+        if (s.indexOf("기말") !== -1) return 80;
+        if (s.indexOf("총괄") !== -1 || s.indexOf("종합") !== -1 || s.indexOf("성취") !== -1) return 99;
+        return 90;
+      }
+
+      function getExamGroupInfo_(ex) {
+        const m = (ex && ex.meta) ? ex.meta : {};
+        const yearNum = parseInt(m.year, 10) || 0;
+        const q = String(m.quarter || "").trim();
+        const r = String(m.round || "").trim();
+        const qNum = parseQuarterOrder_(q);
+        const rNum = parseRoundOrder_(r);
+        const label = [q, r].filter(Boolean).join(" · ") || "기타 시험";
+        const key = String(yearNum).padStart(4, "0") + "_" + String(qNum).padStart(2, "0") + "_" + String(rNum).padStart(3, "0") + "_" + label;
+        return { key: key, label: label, yearNum: yearNum, qNum: qNum, rNum: rNum };
       }
 
       function populateExamControls_(renderNow) {
@@ -4129,7 +4209,7 @@
             const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
             if (q && !qSeen[q]) { qSeen[q] = true; quarters.push(q); }
           });
-          quarters.sort(function(a, b) { return parseQuarterOrder_(a) - parseQuarterOrder_(b) || a.localeCompare(b, "ko"); });
+          quarters.sort(function(a, b) { return parseQuarterOrder_(b) - parseQuarterOrder_(a) || b.localeCompare(a, "ko"); });
           if (quarters.length >= 2) {
             selQ.style.display = "block";
             selQ.innerHTML = "<option value=\"\">전체 분기</option>" +
@@ -4146,20 +4226,52 @@
         studentExams.forEach(function(ex, idx) {
           const q = (ex.meta && ex.meta.quarter) ? String(ex.meta.quarter).trim() : "";
           if (selectedParentQuarter && q !== selectedParentQuarter) return;
-          visibleItems.push({ ex: ex, idx: idx });
+          visibleItems.push({ ex: ex, idx: idx, subj: canonExamSubject_(ex), grp: getExamGroupInfo_(ex) });
         });
-        const items = visibleItems.length ? visibleItems : studentExams.map(function(ex, idx) { return { ex: ex, idx: idx }; });
+        const items = visibleItems.length ? visibleItems : studentExams.map(function(ex, idx) {
+          return { ex: ex, idx: idx, subj: canonExamSubject_(ex), grp: getExamGroupInfo_(ex) };
+        });
+        // 최신 분기·회차 우선 정렬 (추이 차트는 studentExams 원본 시간순 유지)
+        items.sort(function(a, b) {
+          return (b.grp.yearNum - a.grp.yearNum)
+            || (b.grp.qNum - a.grp.qNum)
+            || (b.grp.rNum - a.grp.rNum)
+            || (getCourseRank_(a.subj) - getCourseRank_(b.subj))
+            || a.subj.localeCompare(b.subj, "ko");
+        });
 
         let defaultItem = items.find(function(it) { return it.ex.student && !it.ex.student.isAbsent; }) || items[0];
         currentExamIndex = defaultItem.idx;
 
+        const grpMap = {};
+        const grpOrder = [];
         items.forEach(function(it) {
-          const opt = document.createElement("option");
-          opt.value = String(it.idx);
-          const scTxt = (it.ex.student && !it.ex.student.isAbsent) ? (" (" + it.ex.student.score100 + "점)") : " (성적 대기)";
-          opt.textContent = getExamDisplayName_(it.ex) + scTxt;
-          sel.appendChild(opt);
+          if (!grpMap[it.grp.key]) { grpMap[it.grp.key] = { label: it.grp.label, list: [] }; grpOrder.push(it.grp.key); }
+          grpMap[it.grp.key].list.push(it);
         });
+        if (grpOrder.length >= 2) {
+          grpOrder.forEach(function(gk) {
+            const gObj = grpMap[gk];
+            const og = document.createElement("optgroup");
+            og.label = gObj.label;
+            gObj.list.forEach(function(it) {
+              const opt = document.createElement("option");
+              opt.value = String(it.idx);
+              const scTxt = (it.ex.student && !it.ex.student.isAbsent) ? (" (" + it.ex.student.score100 + "점)") : " (성적 대기)";
+              opt.textContent = getExamDisplayName_(it.ex) + scTxt;
+              og.appendChild(opt);
+            });
+            sel.appendChild(og);
+          });
+        } else {
+          items.forEach(function(it) {
+            const opt = document.createElement("option");
+            opt.value = String(it.idx);
+            const scTxt = (it.ex.student && !it.ex.student.isAbsent) ? (" (" + it.ex.student.score100 + "점)") : " (성적 대기)";
+            opt.textContent = getExamDisplayName_(it.ex) + scTxt;
+            sel.appendChild(opt);
+          });
+        }
 
         if (items.length > 1) {
           tabs.classList.add("show");
