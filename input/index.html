@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212093735"></script>
+    <script src="/sci-edge-shim.js?v=20261212134013"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -314,7 +314,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212093735">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212134013">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1223,10 +1223,11 @@
         <div class="sag-panel-head">
           <span>채점 완료 · 빨간펜 첨삭 채점지 (<span id="sagDoneCount">0</span>건)</span>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="sag-mini-btn dark" id="sagBatchWrongNoteBtn" style="height:25px; font-size:11px; display:none;" onclick="sagOpenWrongNoteBatch_()" title="채점 완료된 전체 학생의 오답 클리닉 노트를 한 번에 인쇄합니다">📝 전체 오답노트 일괄 인쇄</button>
+            <button type="button" class="sag-mini-btn dark" id="sagBatchWrongNoteBtn" style="height:25px; font-size:11px; display:none;" onclick="sagOpenWrongNoteBatch_()" title="채점 완료된 전체 학생의 오답 클리닉 노트를 한 번에 인쇄합니다">전체 오답노트 일괄 인쇄</button>
             <span style="font-size:11px; color:#71717a;">교사 성적표(/teacher/) 자동 연동</span>
           </div>
         </div>
+        <div id="sagFailedRetryCard" style="display:none; margin:0 0 10px; padding:10px 12px; border-radius:10px; border:1px solid #fecaca; background:#fef2f2;"></div>
         <div class="sag-results-list" id="sagResultsList">
           <div style="padding:26px 12px; text-align:center; font-size:12.5px; color:#71717a; font-weight:600;">
             아직 처리된 시험지가 없습니다.<br>C:\SCAN 폴더에 스캔하거나 위 영역에 파일을 올려보세요.
@@ -1318,6 +1319,7 @@
     activeLocalReqId: "",
     pollTimer: null,
     results: [],
+    failedRetries: [],
     logs: [],
     livePages: [],
     wtAnswerKeys: [],
@@ -2518,12 +2520,13 @@
 
   function sagTryJsQrOnRegion_(srcCanvas, sx, sy, sw, sh, targetMaxW, enhanceMode) {
     if (typeof window.jsQR !== "function" || sw < 20 || sh < 20) return null;
-    const sc = Math.min(1.5, (targetMaxW || 900) / Math.max(sw, sh));
-    const rw = Math.max(32, Math.round(sw * sc));
-    const rh = Math.max(32, Math.round(sh * sc));
+    const sc = Math.min(3.5, (targetMaxW || 960) / Math.max(sw, sh));
+    const rw = Math.max(48, Math.round(sw * sc));
+    const rh = Math.max(48, Math.round(sh * sc));
     const tmp = document.createElement("canvas");
     tmp.width = rw; tmp.height = rh;
     const tctx = tmp.getContext("2d", { willReadFrequently: true });
+    tctx.imageSmoothingEnabled = sc <= 1.2;
     tctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, rw, rh);
     const imgData = tctx.getImageData(0, 0, rw, rh);
     if (enhanceMode) {
@@ -2535,9 +2538,10 @@
         if (lum > maxL) maxL = lum;
       }
       const span = Math.max(24, maxL - minL);
+      const midCut = enhanceMode === "dark165" ? 165 : 132;
       for (let i = 0; i < d.length; i += 4) {
         const lum = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
-        let v = enhanceMode === "dark" ? (lum < 132 ? 0 : 255) : Math.round(((lum - minL) * 255) / span);
+        let v = (enhanceMode === "dark" || enhanceMode === "dark165") ? (lum < midCut ? 0 : 255) : Math.round(((lum - minL) * 255) / span);
         if (v < 0) v = 0; else if (v > 255) v = 255;
         d[i] = d[i + 1] = d[i + 2] = v;
       }
@@ -2572,13 +2576,14 @@
         if (hit) return hit;
       } catch (_) {}
     }
-    // 2) jsQR 다중 모서리(우상단 우선 · 90/180/270° 회전 대응) + 고대비 이진화
+    // 2) jsQR 다중 모서리(우상단 초밀착 소형 QR 3.5배 업스케일 우선 · 90/180/270° 회전 대응) + 다중 이진화
     await sagEnsureJsQrReady_();
     if (typeof window.jsQR !== "function") return null;
     const w = cv.width, h = cv.height;
     const cw = Math.round(w * 0.36), ch = Math.round(h * 0.32);
     const regions = [
-      { x: Math.round(w * 0.72), y: 0, w: Math.round(w * 0.28), h: Math.round(h * 0.18), maxW: 960 }, // 우상단 밀착 (2~3쪽 소형 QR 고속 판독)
+      { x: Math.round(w * 0.84), y: 0, w: Math.round(w * 0.16), h: Math.round(h * 0.12), maxW: 680 }, // 우상단 초밀착 (반복 헤더 미니 QR 3.5배 확대 판독)
+      { x: Math.round(w * 0.72), y: 0, w: Math.round(w * 0.28), h: Math.round(h * 0.18), maxW: 960 }, // 우상단 밀착 (1~3쪽 QR 고속 판독)
       { x: w - cw, y: 0, w: cw, h: ch, maxW: 880 },                                                  // 우상단 (정방향 시험지)
       { x: 0, y: 0, w: cw, h: ch, maxW: 880 },                                                       // 좌상단 (90° 회전 대응)
       { x: 0, y: h - ch, w: cw, h: ch, maxW: 880 },                                                  // 좌하단 (180° 회전 대응)
@@ -2588,7 +2593,8 @@
     for (let i = 0; i < regions.length; i++) {
       const r = regions[i];
       const hit = sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, false)
-        || sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, "dark");
+        || sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, "dark")
+        || sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, "dark165");
       if (hit) return hit;
     }
     return sagTryJsQrOnRegion_(cv, 0, 0, w, h, 1080, "stretch");
@@ -2648,10 +2654,10 @@
     if (!profs[0] || profs.some(function(pr) { return !pr; })) return null;
     const sims = profs.map(function(pr, idx) { return idx === 0 ? 1 : sagShiftCosine_(profs[0], pr); });
 
-    // 1) 균일 주기 k ∈ {2, 3, 4, 5} 탐색 (예: 18쪽 창의물리 2쪽×9명, 12쪽 WT 3쪽×4명 등)
+    // 1) 균일 주기 k ∈ {2, 3, 4, 5, 6, 8} 탐색 (예: 18쪽 2쪽×9명, 12쪽 3쪽×4명, 24쪽 6쪽×4명 짝수쪽 창의물리 등)
     let bestK = 0;
     let bestContrast = 0;
-    [2, 3, 4, 5].forEach(function(k) {
+    [2, 3, 4, 5, 6, 8].forEach(function(k) {
       if (pages.length < k * 2 || pages.length % k !== 0) return;
       let hitSum = 0, hitCnt = 0, missSum = 0, missCnt = 0;
       for (let i = 1; i < pages.length; i++) {
@@ -2725,7 +2731,8 @@
       }
       return plain;
     }
-    // QR 탑재 시험지: 동일 학생 QR은 최대 10쪽(넉넉한 풀이칸 4~6쪽 WT 포함)까지 100% 단일 배치로 묶고, 타 학생 QR 등장 시 즉시 분리!
+    // QR 탑재 시험지: 동일 학생 QR 및 QR 미인식 후속 페이지(소형 반복헤더·짝수쪽 여백 포함)는
+    // 타 학생 QR이 등장하기 전까지 최대 12쪽까지 단일 배치로 완전 유지! (6쪽 창의물리 5쪽 절단 버그 원천 차단)
     const groups = [];
     let cur = null;
     for (let i = 0; i < pages.length; i++) {
@@ -2736,10 +2743,11 @@
         cur && cur.qrInfo && hasStuQr &&
         ((q.erp && cur.qrInfo.erp && q.erp === cur.qrInfo.erp) || (!q.erp && q.name && cur.qrInfo.name === q.name))
       );
-      if (hasStuQr && (!cur || !sameAsCur || cur.pages.length >= 10)) {
+      if (hasStuQr && (!cur || !sameAsCur || cur.pages.length >= 12)) {
+        // 선두에 QR 없는 페이지가 먼저 쌓였을 때만 새 그룹 시작
         cur = { pages: [p], qrInfo: q };
         groups.push(cur);
-      } else if (cur && ((sameAsCur && cur.pages.length < 10) || (!hasStuQr && cur.pages.length < 5))) {
+      } else if (cur && cur.pages.length < 12) {
         cur.pages.push(p);
         if (!cur.qrInfo && q) cur.qrInfo = q;
       } else {
@@ -2747,7 +2755,22 @@
         groups.push(cur);
       }
     }
-    return groups;
+    // 동일 학생(erp/name)이 간헐적 QR 미인식으로 인접 분리된 경우 안전 병합
+    const merged = [];
+    groups.forEach(function(g) {
+      const prev = merged.length ? merged[merged.length - 1] : null;
+      const gKey = g.qrInfo ? String(g.qrInfo.erp || g.qrInfo.name || "").trim() : "";
+      const pKey = (prev && prev.qrInfo) ? String(prev.qrInfo.erp || prev.qrInfo.name || "").trim() : "";
+      if (prev && gKey && pKey && gKey === pKey && (prev.pages.length + g.pages.length) <= 12) {
+        prev.pages = prev.pages.concat(g.pages);
+      } else if (prev && !prev.qrInfo && gKey && prev.pages.length <= 2 && (prev.pages.length + g.pages.length) <= 12) {
+        g.pages = prev.pages.concat(g.pages);
+        merged[merged.length - 1] = g;
+      } else {
+        merged.push(g);
+      }
+    });
+    return merged;
   }
 
   // =========================================================================
@@ -2775,7 +2798,7 @@
 
   function sagExtractRoundNum_(text) {
     const s = String(text || "");
-    const m = s.match(/(\d{1,2})\s*(?:주차|회차|회|차|강|주)|(?:^|[^0-9])w\s*0?(\d{1,2})(?:[^0-9]|$)/i);
+    const m = s.match(/(\d{1,2})\s*(?:주차|회차|회|차|강|주)|(?:^|[^0-9a-zA-Z])(?:wt|w)\s*[-_.]?\s*0?(\d{1,2})(?:[^0-9]|$)/i);
     return m ? Number(m[1] || m[2] || 0) : 0;
   }
 
@@ -2794,8 +2817,16 @@
     const parsedAi = opts.parsedAi || {};
     const matchedStudents = Array.isArray(opts.matchedStudents) ? opts.matchedStudents : [];
     const fileName = String(opts.fileName || "");
+    const stickyExamName = String(opts.stickyExamName || "").trim();
 
     const norm_ = function(x) { return String(x || "").replace(/[\[\]()\s·\-_]/g, "").toLowerCase(); };
+
+    // 0) 동일 PDF 앞 배치에서 이미 확정된 시험명이 있고 현재 배치 QR 시험명이 없거나 동일하면 그대로 고정 (뒷쪽 페이지 타 시험 오매칭 0%!)
+    if (stickyExamName && (!(qrInfo && qrInfo.examName) || norm_(qrInfo.examName) === norm_(stickyExamName))) {
+      const sNorm = norm_(stickyExamName);
+      const sHit = exams.find(function(ex) { return ex.examName === stickyExamName || norm_(ex.examName) === sNorm; }) || null;
+      return { examName: sHit ? sHit.examName : stickyExamName, matchedExisting: Boolean(sHit), examObj: sHit, matchNote: "동일 파일 시험 통일" };
+    }
 
     // 1) QR 시험명 우선 정확 매칭
     if (qrInfo && qrInfo.examName) {
@@ -2804,12 +2835,28 @@
       if (qrHit) return { examName: qrHit.examName, matchedExisting: true, examObj: qrHit, matchNote: "QR 정확 매칭" };
     }
 
-    // 2) AI가 기존 examName을 정확히 골랐다면 최우선 인정
+    // 2) AI가 기존 examName을 골랐더라도 회차(WT2 vs 1회)·분기가 다르면 절대 오매칭 차단!
+    const defQStrPre = sagGetDefaultQuarter_();
+    const wantRoundPre = sagExtractRoundNum_(
+      [qrInfo && qrInfo.examName, parsedAi.round, parsedAi.suggestedExamName, fileName].filter(Boolean).join(" ")
+    );
+    const wantQPre = sagExtractQuarterNum_(
+      [qrInfo && qrInfo.examName, parsedAi.suggestedExamName, fileName].filter(Boolean).join(" "),
+      parsedAi.quarter || defQStrPre
+    ) || Number(defQStrPre.replace(/\D/g, "")) || 4;
     const aiMatched = String(parsedAi.matchedExamName || "").trim();
     if (aiMatched) {
       const mNorm = norm_(aiMatched);
       const exactHit = exams.find(function(ex) { return ex.examName === aiMatched || norm_(ex.examName) === mNorm; });
-      if (exactHit) return { examName: exactHit.examName, matchedExisting: true, examObj: exactHit, matchNote: "기존 시험 정확 매칭" };
+      if (exactHit) {
+        const hitRound = sagExtractRoundNum_(exactHit.examName + " " + String((exactHit.meta && exactHit.meta.round) || ""));
+        const hitQ = sagExtractQuarterNum_(exactHit.examName, exactHit.meta && exactHit.meta.quarter);
+        const roundConflict = wantRoundPre > 0 && hitRound > 0 && wantRoundPre !== hitRound;
+        const qConflict = wantQPre > 0 && hitQ > 0 && wantQPre !== hitQ;
+        if (!roundConflict && !qConflict) {
+          return { examName: exactHit.examName, matchedExisting: true, examObj: exactHit, matchNote: "기존 시험 정확 매칭" };
+        }
+      }
     }
 
     // 3) 과목 + 이름 + 회차(1주차=1회) 기반 4분기(현재 분기) 기존 시트 정밀 스코어링 매칭
@@ -2845,20 +2892,20 @@
       let sc = 0;
       const exFull = ex.examName + " " + String((ex.meta && ex.meta.subject) || "") + " " + String((ex.meta && ex.meta.round) || "");
       const exQNum = sagExtractQuarterNum_(ex.examName, ex.meta && ex.meta.quarter);
+      if (wantQNum > 0 && exQNum > 0 && exQNum !== wantQNum) return; // 다른 분기 시트 덮어쓰기 절대 차단
       if (exQNum === wantQNum) sc += 30;
-      else if (exQNum > 0 && exQNum !== wantQNum) sc -= 18;
 
       const exFam = sagDetectCourseFamily_(exFull);
       if (wantFam && exFam) {
         if (wantFam === exFam) sc += 38;
         else if ((wantFam === "creative" && exFam.indexOf("creative") === 0) || (exFam === "creative" && wantFam.indexOf("creative") === 0)) sc += 32;
-        else sc -= 28;
+        else return; // 다른 과목 시트 오매칭 차단
       }
 
       const exRound = sagExtractRoundNum_(exFull);
       if (wantRound > 0 && exRound > 0) {
         if (wantRound === exRound) sc += 34;
-        else sc -= 22;
+        else return; // 다른 회차(예: WT2 vs 1회) 덮어쓰기 절대 차단!
       }
 
       // 이 기존 시험 시트에 방금 채점한 학생이 이미 등록돼 있으면 초대형 가점!
@@ -2890,7 +2937,7 @@
       || (wantQNum + "분기 " + (wantRound > 0 ? (wantRound + "회 ") : "") + String(parsedAi.subject || "물리학"));
     let cleanNew = rawNew.replace(/[\[\]]/g, "").replace(/[\\/?*:]/g, " ").replace(/\s{2,}/g, " ").trim();
     if (cleanNew.indexOf("분기") === -1) {
-      cleanNew = wantQNum + "분기 " + cleanNew;
+      cleanNew = wantQNum + "분기 " + (wantRound > 0 && cleanNew.indexOf(wantRound + "회") === -1 ? (wantRound + "회 ") : "") + cleanNew;
     }
     return { examName: cleanNew.slice(0, 76), matchedExisting: false, examObj: null, matchNote: "4분기 신규 시트 자동 생성" };
   }
@@ -4278,31 +4325,49 @@
         throw new Error("원장님 PC AI 브릿지가 오프라인입니다." + extra);
       }
 
-      hb(1, 12, "스캔 파일 페이지 변환 중...");
-      sagLog_("📄 처리 시작: " + fileObj.fileName);
-      const pages = await sagRenderBinaryToPageCanvases_(fileObj.bytes, fileObj.mimeType, fileObj.fileName);
-      if (!pages.length) throw new Error("스캔 페이지를 추출하지 못했습니다.");
+      const isPreRendered = Boolean(Array.isArray(fileObj && fileObj.preRenderedPages) && fileObj.preRenderedPages.length);
+      let pages = [];
+      if (isPreRendered) {
+        pages = fileObj.preRenderedPages;
+        hb(1, 15, "실패 학생 페이지 재채점 준비 완료 (" + pages.length + "쪽)");
+        sagLog_("실패 학생 재채점 시작: " + (fileObj.retryLabel || fileObj.fileName) + " (" + pages.length + "쪽)");
+      } else {
+        hb(1, 12, "스캔 파일 페이지 변환 중...");
+        sagLog_("처리 시작: " + fileObj.fileName);
+        pages = await sagRenderBinaryToPageCanvases_(fileObj.bytes, fileObj.mimeType, fileObj.fileName);
+        if (!pages.length) throw new Error("스캔 페이지를 추출하지 못했습니다.");
+      }
 
       const targetSel = document.getElementById("sagTargetExamSel");
       const targetVal = targetSel ? targetSel.value : "__AUTO__";
-      const lockedExam = (targetVal && targetVal !== "__AUTO__" && typeof allExams !== "undefined")
-        ? allExams.find(function(e) { return e.examName === targetVal; })
-        : null;
+      const lockedExam = fileObj.preLockedExam !== undefined
+        ? fileObj.preLockedExam
+        : ((targetVal && targetVal !== "__AUTO__" && typeof allExams !== "undefined")
+          ? allExams.find(function(e) { return e.examName === targetVal; })
+          : null);
       const rosterDir = sagCollectRosterDirectory_();
       const stuSel = document.getElementById("sagTargetStudentSel");
       const stuVal = stuSel ? stuSel.value : "__AUTO__";
-      const lockedStudent = (stuVal && stuVal !== "__AUTO__")
-        ? rosterDir.find(function(r) { return r.erp === stuVal; }) || null
-        : null;
-      const writeScores = Boolean(document.getElementById("sagWriteScoresChk") && document.getElementById("sagWriteScoresChk").checked);
-      const autoCreate = Boolean(document.getElementById("sagAutoCreateExamChk") && document.getElementById("sagAutoCreateExamChk").checked);
+      const lockedStudent = fileObj.preLockedStudent !== undefined
+        ? fileObj.preLockedStudent
+        : ((stuVal && stuVal !== "__AUTO__")
+          ? rosterDir.find(function(r) { return r.erp === stuVal; }) || null
+          : null);
+      const writeScores = fileObj.preWriteScores !== undefined
+        ? Boolean(fileObj.preWriteScores)
+        : Boolean(document.getElementById("sagWriteScoresChk") && document.getElementById("sagWriteScoresChk").checked);
+      const autoCreate = fileObj.preAutoCreate !== undefined
+        ? Boolean(fileObj.preAutoCreate)
+        : Boolean(document.getElementById("sagAutoCreateExamChk") && document.getElementById("sagAutoCreateExamChk").checked);
 
-      // QR 인식 기반 학생별 자동 묶음 (시각적 1쪽 주기 자동 판별 포함 — 2쪽 창의물리/3~5쪽 WT 오분할 0%!)
-      const groupedBatches = sagGroupPagesIntoBatches_(pages, {
-        lockedStudent: lockedStudent,
-        lockedExam: lockedExam,
-        fileName: fileObj.fileName
-      });
+      // QR 인식 기반 학생별 자동 묶음 (6~12쪽 짝수쪽 여백 포함 오분할 0%!)
+      const groupedBatches = isPreRendered
+        ? [{ pages: pages, qrInfo: fileObj.preQrInfo || null }]
+        : sagGroupPagesIntoBatches_(pages, {
+            lockedStudent: lockedStudent,
+            lockedExam: lockedExam,
+            fileName: fileObj.fileName
+          });
       if (groupedBatches.length > 1 && groupedBatches[0] && groupedBatches[0].autoStepNote) {
         sagLog_("페이지 구조 자동 판별: " + groupedBatches[0].autoStepNote + " (총 " + pages.length + "쪽)", "ok");
       }
@@ -4319,17 +4384,20 @@
 
       let totalPhysicsStudents = 0;
       let lastExamName = "";
+      let fileStickyExamName = String((fileObj && fileObj.preStickyExamName) || "").trim();
       let firstStudentName = "";
       let nonPhysicsReasons = [];
-      let failedBatches = [];
+      let failedEntries = [];
 
-      for (let bIdx = 0; bIdx < groupedBatches.length; bIdx++) {
+      const runOneBatch_ = async function(bIdx, retryPassNum) {
         const grp = groupedBatches[bIdx];
         const slice = grp.pages;
         const batchQr = grp.qrInfo || null;
         const pageRangeLabel = batchMetaList[bIdx].label + " / 총 " + pages.length + "쪽";
-        const pctBase = 20 + Math.round((bIdx / Math.max(1, groupedBatches.length)) * 55);
-        try {
+        const pctBase = retryPassNum > 0
+          ? Math.min(92, 78 + retryPassNum * 6)
+          : (20 + Math.round((bIdx / Math.max(1, groupedBatches.length)) * 55));
+        const retryPrefix = retryPassNum > 0 ? ("[자동 재시도 " + retryPassNum + "/2차] ") : "";
 
         // QR 코드가 인식되면 AI 호출 전 0.3초 만에 학생·시험 즉시 확정!
         let batchLockedStudent = lockedStudent;
@@ -4340,7 +4408,9 @@
             detectedBan: batchQr.ban
           }, rosterDir);
           batchLockedStudent = Object.assign({}, matchedFromQr, { fromQr: true });
-          sagLog_("📱 QR 인식 완료: " + batchLockedStudent.name + " (" + batchLockedStudent.erp + (batchLockedStudent.ban ? (" · " + batchLockedStudent.ban) : "") + ")" + (batchQr.examName ? (" · 시험 [" + batchQr.examName + "]") : ""), "ok");
+          if (retryPassNum === 0) {
+            sagLog_("QR 인식 완료: " + batchLockedStudent.name + " (" + batchLockedStudent.erp + (batchLockedStudent.ban ? (" · " + batchLockedStudent.ban) : "") + ")" + (batchQr.examName ? (" · 시험 [" + batchQr.examName + "]") : ""), "ok");
+          }
         }
         let batchLockedExam = lockedExam;
         if (!batchLockedExam && batchQr && batchQr.examName && typeof allExams !== "undefined" && Array.isArray(allExams)) {
@@ -4350,10 +4420,11 @@
 
         let liveStudents = batchLockedStudent ? [batchLockedStudent] : [];
         let liveExamLabel = (batchLockedExam && (typeof getExamDisplayName_ === "function" ? getExamDisplayName_(batchLockedExam) : batchLockedExam.examName))
+          || fileStickyExamName
           || (batchQr && batchQr.examName) || "";
         const loggedLiveNames = {};
         batchMetaList[bIdx].state = "active";
-        batchMetaList[bIdx].summary = batchLockedStudent ? ((batchLockedStudent.fromQr ? "QR " : "") + batchLockedStudent.name + " 채점 중") : "판독·채점 중";
+        batchMetaList[bIdx].summary = retryPrefix + (batchLockedStudent ? ((batchLockedStudent.fromQr ? "QR " : "") + batchLockedStudent.name + " 채점 중") : "판독·채점 중");
 
         sagUpdateLiveTargetUi_({
           slice: slice,
@@ -4362,15 +4433,16 @@
           examLabel: liveExamLabel,
           batches: batchMetaList
         });
-        hb(2, pctBase, (liveStudents.length ? ("[" + liveStudents.map(function(s) { return s.name; }).join(", ") + "] ") : "") + "하이드로젠·미디움 물리 판별·채점 중 (" + pageRangeLabel + ")...");
+        hb(2, pctBase, retryPrefix + (liveStudents.length ? ("[" + liveStudents.map(function(s) { return s.name; }).join(", ") + "] ") : "") + "하이드로젠·미디움 물리 판별·채점 중 (" + pageRangeLabel + ")...");
 
         const wtAnswerKey = sagLookupWtAnswerKey_([
           batchLockedExam && batchLockedExam.examName,
+          fileStickyExamName,
           batchQr && batchQr.examName,
           fileObj.fileName
         ]);
-        if (wtAnswerKey) {
-          sagLog_("🎯 공식 WT 정답·부분배점 기준표 자동 매칭: " + (wtAnswerKey.examName || wtAnswerKey.title) + " (" + wtAnswerKey.problems.length + "문항)", "ok");
+        if (wtAnswerKey && retryPassNum === 0) {
+          sagLog_("공식 WT 정답·배점 기준표 자동 매칭: " + (wtAnswerKey.examName || wtAnswerKey.title) + " (" + wtAnswerKey.problems.length + "문항)", "ok");
         }
         const prompt = sagBuildPhysicsGradePrompt_(slice, batchLockedExam, rosterDir, fileObj.fileName, batchLockedStudent, batchQr, wtAnswerKey);
         const attachments = slice.map(function(p) {
@@ -4390,17 +4462,17 @@
                 sniff.students.forEach(function(st) {
                   if (!loggedLiveNames[st.name]) {
                     loggedLiveNames[st.name] = true;
-                    sagLog_("👤 학생 판독: " + st.name + (st.ban ? (" (" + st.ban + ")") : "") + " · " + batchMetaList[bIdx].label + " 채점 중...", "ok");
+                    sagLog_("학생 판독: " + st.name + (st.ban ? (" (" + st.ban + ")") : "") + " · " + batchMetaList[bIdx].label + " 채점 중...", "ok");
                   }
                 });
               }
             }
-            if (!batchLockedExam && !(batchQr && batchQr.examName) && sniff.examLabel && sniff.examLabel !== liveExamLabel) {
+            if (!batchLockedExam && !fileStickyExamName && !(batchQr && batchQr.examName) && sniff.examLabel && sniff.examLabel !== liveExamLabel) {
               liveExamLabel = sniff.examLabel;
               changed = true;
             }
             if (changed) {
-              batchMetaList[bIdx].summary = liveStudents.map(function(s) { return s.name; }).join(", ") + " 채점 중";
+              batchMetaList[bIdx].summary = retryPrefix + liveStudents.map(function(s) { return s.name; }).join(", ") + " 채점 중";
               sagUpdateLiveTargetUi_({
                 slice: slice,
                 pageRangeLabel: pageRangeLabel,
@@ -4411,7 +4483,7 @@
             }
           }
           const whoPrefix = liveStudents.length ? ("[" + liveStudents.map(function(s) { return s.name; }).join(", ") + "] ") : "";
-          hb(2, prog.pct, whoPrefix + prog.msg);
+          hb(2, prog.pct, retryPrefix + whoPrefix + prog.msg);
         });
 
         const parsedAi = sagExtractJsonFromRawText_(rawText);
@@ -4421,33 +4493,37 @@
           batchMetaList[bIdx].state = "warn";
           batchMetaList[bIdx].summary = "비물리 문서";
           sagUpdateLiveTargetUi_({ slice: slice, pageRangeLabel: pageRangeLabel, students: [], examLabel: reason, batches: batchMetaList });
-          sagLog_("📁 비물리 문서 판별 (" + batchMetaList[bIdx].label + "): " + reason, "warn");
-          continue;
+          sagLog_("비물리 문서 판별 (" + batchMetaList[bIdx].label + "): " + reason, "warn");
+          return;
         }
 
         const aiStudents = Array.isArray(parsedAi.students) ? parsedAi.students : [];
         if (!aiStudents.length) {
           batchMetaList[bIdx].state = "warn";
           batchMetaList[bIdx].summary = "풀이 없음";
-          sagLog_("⚠️ 물리 시험지이나 학생 풀이 항목이 비어 있습니다 (" + batchMetaList[bIdx].label + ")", "warn");
-          continue;
+          sagLog_("물리 시험지이나 학생 풀이 항목이 비어 있습니다 (" + batchMetaList[bIdx].label + ")", "warn");
+          return;
         }
 
         const matchedPreviewList = aiStudents.map(function(st) {
           return batchLockedStudent || sagMatchStudentFromDir_(st, rosterDir);
         });
 
-        // 과목+이름만 있는 비QR 시험지도 기존 4분기 시트에 최대한 자동 매칭!
+        // 과목+이름만 있는 비QR 시험지도 기존 4분기 시트에 정밀 자동 매칭 (동일 PDF 시험명 고정 + 회차 충돌 원천 차단!)
         const examMatch = sagResolveBestExamMatch_({
           lockedExam: batchLockedExam,
           qrInfo: batchQr,
           parsedAi: parsedAi,
           matchedStudents: matchedPreviewList,
-          fileName: fileObj.fileName
+          fileName: fileObj.fileName,
+          stickyExamName: fileStickyExamName
         });
         const resolvedExamName = examMatch.examName;
+        if (!fileStickyExamName && resolvedExamName) {
+          fileStickyExamName = resolvedExamName;
+        }
         if (examMatch.matchNote) {
-          sagLog_("📌 시험 시트 연결: " + resolvedExamName + " (" + examMatch.matchNote + ")", "ok");
+          sagLog_("시험 시트 연결: " + resolvedExamName + " (" + examMatch.matchNote + ")", "ok");
         }
 
         sagUpdateLiveTargetUi_({
@@ -4459,7 +4535,7 @@
         });
 
         const whoDoneLabel = matchedPreviewList.map(function(m) { return m.name; }).join(", ");
-        hb(3, 84, "[" + whoDoneLabel + "] 빨간펜 자동 첨삭 채점지 렌더링 중...");
+        hb(3, 84, retryPrefix + "[" + whoDoneLabel + "] 빨간펜 자동 첨삭 채점지 렌더링 중...");
         const studentPayloads = aiStudents.map(function(st, si) {
           const matched = matchedPreviewList[si];
           const pNo = Number(st.primaryPageNo || slice[0].pageNo);
@@ -4680,18 +4756,73 @@
         if (saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0) {
           sagStartWorkbookStatusPoll_();
         }
+      };
+
+      for (let bIdx = 0; bIdx < groupedBatches.length; bIdx++) {
+        try {
+          await runOneBatch_(bIdx, 0);
         } catch (batchErr) {
           if (sagState.cancelReq) throw batchErr;
           const bMsg = batchErr && batchErr.message ? batchErr.message : String(batchErr);
-          failedBatches.push(batchMetaList[bIdx].label + ": " + bMsg);
+          const qrNm = (groupedBatches[bIdx].qrInfo && groupedBatches[bIdx].qrInfo.name) ? groupedBatches[bIdx].qrInfo.name : "";
+          const whoTag = qrNm ? (qrNm + " · " + batchMetaList[bIdx].label) : batchMetaList[bIdx].label;
+          failedEntries.push({ bIdx: bIdx, label: whoTag, lastError: bMsg });
           batchMetaList[bIdx].state = "warn";
-          batchMetaList[bIdx].summary = "오류 건너뜀";
-          sagLog_("부분 오류 (" + batchMetaList[bIdx].label + ") — 나머지 학생 계속 채점합니다: " + bMsg, "err");
+          batchMetaList[bIdx].summary = (qrNm ? (qrNm + " ") : "") + "마무리 재시도 대기";
+          sagLog_("일시 오류 (" + whoTag + ") — 나머지 학생 채점 후 마지막에 자동 재시도합니다: " + bMsg, "warn");
         }
       }
 
+      // ★ 마지막 단계: 실패한 학생(배치) 자동 마무리 재시도 (최대 2회: 8초 후 1차, 15초 후 2차)
+      for (let pass = 1; pass <= 2 && failedEntries.length > 0 && !sagState.cancelReq; pass++) {
+        const waitSec = pass === 1 ? 8 : 15;
+        const targets = failedEntries.slice();
+        failedEntries = [];
+        sagLog_("실패 학생 " + targets.length + "명 마지막 자동 재시도 (" + pass + "/2차 · " + waitSec + "초 후 시작): " + targets.map(function(t) { return t.label; }).join(", "), "warn");
+        hb(2, 82 + pass * 4, "실패 학생 " + targets.length + "명 자동 재시도 대기 (" + pass + "/2차 · " + waitSec + "초)...");
+        await new Promise(function(r) { setTimeout(r, waitSec * 1000); });
+        if (sagState.cancelReq) break;
+        for (let ti = 0; ti < targets.length; ti++) {
+          const item = targets[ti];
+          try {
+            await runOneBatch_(item.bIdx, pass);
+            sagLog_("자동 재시도 성공 (" + item.label + " · " + pass + "/2차 마무리 완료)", "ok");
+          } catch (retryErr) {
+            if (sagState.cancelReq) throw retryErr;
+            const rMsg = retryErr && retryErr.message ? retryErr.message : String(retryErr);
+            failedEntries.push({ bIdx: item.bIdx, label: item.label, lastError: rMsg });
+            batchMetaList[item.bIdx].state = "warn";
+            batchMetaList[item.bIdx].summary = pass < 2 ? "2차 재시도 대기" : "재채점 필요";
+            sagLog_("자동 재시도 실패 (" + item.label + " · " + pass + "/2차): " + rMsg, "err");
+          }
+        }
+      }
+
+      const failedBatches = failedEntries.map(function(fe) { return fe.label + ": " + fe.lastError; });
+      if (failedEntries.length > 0) {
+        failedEntries.forEach(function(fe) {
+          const grp = groupedBatches[fe.bIdx];
+          sagState.failedRetries.unshift({
+            id: "retry_" + Date.now() + "_" + fe.bIdx + "_" + Math.random().toString(36).slice(2, 6),
+            fileName: fileObj.fileName,
+            label: fe.label,
+            lastError: fe.lastError,
+            slice: grp.pages,
+            qrInfo: grp.qrInfo || null,
+            lockedExam: lockedExam,
+            lockedStudent: lockedStudent,
+            stickyExamName: fileStickyExamName || lastExamName || "",
+            writeScores: writeScores,
+            autoCreate: autoCreate,
+            failedAt: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
+          });
+        });
+        if (sagState.failedRetries.length > 20) sagState.failedRetries.length = 20;
+        sagRenderFailedRetries_();
+      }
+
       if (failedBatches.length > 0 && totalPhysicsStudents > 0) {
-        sagLog_("완료 요약: 총 " + totalPhysicsStudents + "명 채점 저장 완료 · 부분 오류 " + failedBatches.length + "건 (" + failedBatches.join(" / ") + ")", "warn");
+        sagLog_("완료 요약: 총 " + totalPhysicsStudents + "명 저장 완료 · 2회 자동 재시도 후 미완료 " + failedBatches.length + "건 (화면 [다시 채점] 버튼에서 즉시 재실행 가능)", "warn");
       } else if (failedBatches.length > 0 && totalPhysicsStudents === 0) {
         throw new Error(failedBatches[0]);
       }
@@ -4732,8 +4863,92 @@
       sagState.busy = false;
       sagSetLiveHud_(false);
       sagCheckWatcherStatus_(false);
+      sagRenderFailedRetries_();
     }
   }
+
+  function sagRenderFailedRetries_() {
+    const box = document.getElementById("sagFailedRetryCard");
+    if (!box) return;
+    const list = Array.isArray(sagState.failedRetries) ? sagState.failedRetries : [];
+    if (!list.length) {
+      box.style.display = "none";
+      box.innerHTML = "";
+      return;
+    }
+    box.style.display = "block";
+    const rowsHtml = list.map(function(item) {
+      const safeId = sagEsc_(item.id);
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:6px;background:#ffffff;border:1px solid #fecaca;border-radius:8px;flex-wrap:wrap;">' +
+        '<div style="min-width:0;flex:1;">' +
+          '<div style="font-size:12.2px;font-weight:700;color:#991b1b;">' + sagEsc_(item.label) + ' <span style="font-size:11px;font-weight:500;color:#64748b;">(' + sagEsc_(item.fileName || "") + ' · ' + sagEsc_(item.failedAt || "") + ')</span></div>' +
+          '<div style="font-size:11.2px;color:#7f1d1d;margin-top:2px;word-break:keep-all;">' + sagEsc_(item.lastError || "채점 오류") + '</div>' +
+        '</div>' +
+        '<button type="button" class="sag-mini-btn" style="background:#dc2626;color:#ffffff;border-color:#dc2626;font-weight:600;height:27px;padding:0 10px;" ' + (sagState.busy ? 'disabled ' : '') + 'onclick="sagRetryOneFailed_(\'' + safeId + '\')">다시 채점</button>' +
+      '</div>';
+    }).join("");
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+        '<div style="font-size:12.5px;font-weight:700;color:#991b1b;">자동 재시도 후 미완료 학생 (' + list.length + '건) — 파일 재업로드 없이 해당 학생만 다시 채점</div>' +
+        '<div style="display:flex;gap:6px;align-items:center;">' +
+          '<button type="button" class="sag-mini-btn" style="background:#991b1b;color:#ffffff;border-color:#991b1b;font-weight:600;height:26px;padding:0 10px;" ' + (sagState.busy ? 'disabled ' : '') + 'onclick="sagRetryAllFailed_()">실패 학생 전체 다시 채점</button>' +
+          '<button type="button" class="sag-mini-btn" style="height:26px;padding:0 8px;" onclick="sagClearFailedRetries_()">목록 지우기</button>' +
+        '</div>' +
+      '</div>' +
+      rowsHtml;
+  }
+
+  window.sagRetryOneFailed_ = async function(retryId) {
+    if (sagState.busy) {
+      sagLog_("현재 다른 채점이 진행 중입니다. 완료 후 다시 눌러 주세요.", "warn");
+      return;
+    }
+    const idx = sagState.failedRetries.findIndex(function(x) { return x && x.id === retryId; });
+    if (idx < 0) return;
+    const item = sagState.failedRetries.splice(idx, 1)[0];
+    sagRenderFailedRetries_();
+    await sagProcessSingleScan_({
+      fileName: item.fileName,
+      retryLabel: item.label,
+      preRenderedPages: item.slice,
+      preQrInfo: item.qrInfo,
+      preLockedExam: item.lockedExam,
+      preLockedStudent: item.lockedStudent,
+      preStickyExamName: item.stickyExamName,
+      preWriteScores: item.writeScores,
+      preAutoCreate: item.autoCreate
+    }, "");
+  };
+
+  window.sagRetryAllFailed_ = async function() {
+    if (sagState.busy) {
+      sagLog_("현재 다른 채점이 진행 중입니다. 완료 후 다시 눌러 주세요.", "warn");
+      return;
+    }
+    const queue = sagState.failedRetries.slice();
+    sagState.failedRetries = [];
+    sagRenderFailedRetries_();
+    for (let i = 0; i < queue.length; i++) {
+      if (sagState.cancelReq) break;
+      const item = queue[i];
+      await sagProcessSingleScan_({
+        fileName: item.fileName,
+        retryLabel: item.label,
+        preRenderedPages: item.slice,
+        preQrInfo: item.qrInfo,
+        preLockedExam: item.lockedExam,
+        preLockedStudent: item.lockedStudent,
+        preStickyExamName: item.stickyExamName,
+        preWriteScores: item.writeScores,
+        preAutoCreate: item.autoCreate
+      }, "");
+    }
+  };
+
+  window.sagClearFailedRetries_ = function() {
+    sagState.failedRetries = [];
+    sagRenderFailedRetries_();
+  };
 
   let sagWbPollTimer_ = null;
   let sagWbPollTries_ = 0;

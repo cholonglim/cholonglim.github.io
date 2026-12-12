@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212093735"></script>
+    <script src="/sci-edge-shim.js?v=20261212134013"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -259,7 +259,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212093735">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212134013">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -995,11 +995,11 @@
     display: inline-block; width: 78px; border-bottom: 1.2px solid #334155; height: 12px; vertical-align: baseline;
   }
   .tb-print-run-qr {
-    width: 30px; height: 30px; padding: 1.5px; border: 1px solid #0f172a; border-radius: 3px;
+    width: 48px; height: 48px; padding: 2px; border: 1px solid #0f172a; border-radius: 3px;
     background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     box-sizing: border-box;
   }
-  .tb-print-run-qr svg { width: 25px; height: 25px; display: block; }
+  .tb-print-run-qr svg { width: 44px; height: 44px; display: block; }
   .tb-print-run-hdr.is-teacher { border-bottom-color: #1e40af; }
   .tb-print-run-hdr.is-teacher .tb-print-run-brand { color: #1d4ed8; }
 
@@ -3201,7 +3201,7 @@
         if (window.qrcode.stringToBytesFuncs && window.qrcode.stringToBytesFuncs["UTF-8"]) {
           window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
         }
-        const qr = window.qrcode(0, "H");
+        const qr = window.qrcode(0, "M");
         qr.addData(String(text || ""), "Byte");
         qr.make();
         return qr.createSvgTag({ cellSize: cellSize || 2, margin: 2, scalable: true });
