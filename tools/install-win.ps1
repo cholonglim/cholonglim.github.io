@@ -24,6 +24,7 @@ try {
 }
 New-Item -ItemType Directory -Path (Join-Path $scanDir '채점완료') -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $scanDir '기타(스캔)') -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $scanDir '확인필요') -Force | Out-Null
 
 function Test-GoodNode([string]$exePath) {
   if (-not $exePath -or -not (Test-Path $exePath)) { return $false }
@@ -129,8 +130,9 @@ if ($ok) {
   Write-Host ''
   Write-Host '============================================================' -ForegroundColor Green
   Write-Host '  [설치 및 연결 완료!] C:\SCAN 자동채점이 활성화되었습니다.' -ForegroundColor Green
-  Write-Host "   - 감시 폴더 : $scanDir" -ForegroundColor Green
+  Write-Host "   - 감시 폴더 : $scanDir (하위 폴더 포함)" -ForegroundColor Green
   Write-Host '   - 로컬 주소 : http://127.0.0.1:43822/status' -ForegroundColor Green
+  Write-Host "   - 로그 파일 : $(Join-Path $installDir 'watcher.log')" -ForegroundColor Green
   Write-Host '   - 재부팅 시에도 백그라운드로 자동 실행됩니다.' -ForegroundColor Green
   Write-Host '============================================================' -ForegroundColor Green
   Write-Host ''

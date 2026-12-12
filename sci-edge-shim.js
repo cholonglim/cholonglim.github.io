@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261212035211";
+  var BUILD_TAG = "20261212054025";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -1489,6 +1489,10 @@
         '<nav class="sci-gb-nav" aria-label="' + (isViewer ? "열람 메뉴" : "선생님 도구") + '">' + navHtml + '</nav>' +
         '<div class="sci-global-right" id="sciGlobalRight">' +
           (isViewer ? '' : (
+            '<a id="sciGbScanPill" class="sci-gb-tool-btn sci-gb-scan-pill" href="/input/?tab=autograde&watch=1" style="display:none;" title="C:\SCAN 폴더 실시간 자동채점 상태 확인">' +
+              '<span class="sci-gb-scan-dot" aria-hidden="true"></span>' +
+              '<span id="sciGbScanPillTxt">스캔 감시</span>' +
+            '</a>' +
             '<button type="button" id="sciGbParentPush" class="sci-gb-tool-btn" title="학부모 푸시 알림 현황 · 5종 기준표 · 직접 발송" aria-label="학부모 알림 센터">' +
               '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
               '<span>학부모 알림</span>' +
@@ -1538,6 +1542,132 @@
     setTimeout(syncTeacherGlobalBar_, 250);
     setTimeout(syncTeacherGlobalBar_, 1000);
     setTimeout(syncTeacherGlobalBar_, 2500);
+    if (!isViewer) startGlobalScanWatcherMonitor_();
+  }
+
+  // ===== 교사 전 페이지 전역 C:SCAN 실시간 상태 감지 · 새 스캔 도착 즉시 알림 =====
+  var scanMonStarted_ = false;
+  var scanMonLastBannerKey_ = "";
+  var scanMonDismissedKey_ = "";
+
+  function showGlobalScanBanner_(st) {
+    try {
+      var curPath = (window.location.pathname || "/").toLowerCase();
+      if (curPath.indexOf("/input") === 0) return;
+      var cnt = Number((st && st.pendingCount) || 0);
+      var firstJob = (st && Array.isArray(st.pendingJobs) && st.pendingJobs[0]) || null;
+      var bannerKey = cnt > 0 ? (String(cnt) + "|" + String((firstJob && firstJob.jobId) || "")) : "";
+      var existing = document.getElementById("sciScanAlertBanner");
+      if (!bannerKey || bannerKey === scanMonDismissedKey_) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (bannerKey === scanMonLastBannerKey_ && existing) return;
+      scanMonLastBannerKey_ = bannerKey;
+      if (!existing) {
+        existing = document.createElement("div");
+        existing.id = "sciScanAlertBanner";
+        existing.className = "sci-scan-alert no-print";
+        existing.setAttribute("role", "status");
+        document.body.appendChild(existing);
+      }
+      var fName = (firstJob && (firstJob.relPath || firstJob.fileName)) || "스캔 시험지";
+      var safeName = String(fName).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      var extraTxt = cnt > 1 ? (" 외 " + (cnt - 1) + "건") : "";
+      existing.innerHTML = '' +
+        '<div class="sci-scan-alert-head">' +
+          '<span class="sci-gb-scan-dot is-pending"></span>' +
+          '<strong>C:\SCAN 새 스캔 ' + cnt + '건 도착</strong>' +
+          '<button type="button" class="sci-scan-alert-close" aria-label="알림 닫기">&times;</button>' +
+        '</div>' +
+        '<div class="sci-scan-alert-body">' + safeName + extraTxt + ' 파일이 자동채점을 기다리고 있습니다.</div>' +
+        '<div class="sci-scan-alert-actions">' +
+          '<a class="sci-scan-alert-go" href="/input/?tab=autograde&watch=1">자동채점 바로 시작</a>' +
+          '<a class="sci-scan-alert-tab" href="/input/?tab=autograde&watch=1" target="_blank" rel="noopener">새 탭에서 채점</a>' +
+        '</div>';
+      var clsBtn = existing.querySelector(".sci-scan-alert-close");
+      if (clsBtn) {
+        clsBtn.addEventListener("click", function () {
+          scanMonDismissedKey_ = bannerKey;
+          existing.remove();
+        });
+      }
+    } catch (_) {}
+  }
+
+  function startGlobalScanWatcherMonitor_() {
+    if (scanMonStarted_ || isParentPortalPath_() || isTeacherPreviewPath_() || isCurrentUserViewer_()) return;
+    scanMonStarted_ = true;
+    var nextDelayMs = 12000;
+    var timerId = null;
+
+    function scheduleNext(ms) {
+      if (timerId) clearTimeout(timerId);
+      timerId = setTimeout(pollOnce, ms);
+    }
+
+    function pollOnce() {
+      if (document.hidden || !readSavedTeacherPw() || isCurrentUserViewer_()) {
+        scheduleNext(15000);
+        return;
+      }
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var tm = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 2500) : null;
+      fetch("http://127.0.0.1:43822/status?passive=1", {
+        method: "GET",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        if (tm) clearTimeout(tm);
+        return r.ok ? r.json() : null;
+      }).then(function (st) {
+        var pill = document.getElementById("sciGbScanPill");
+        var txt = document.getElementById("sciGbScanPillTxt");
+        if (!st || !st.ok) {
+          if (pill) pill.style.display = "none";
+          showGlobalScanBanner_(null);
+          nextDelayMs = 45000;
+          scheduleNext(nextDelayMs);
+          return;
+        }
+        nextDelayMs = 12000;
+        if (pill && txt) {
+          pill.style.display = "inline-flex";
+          pill.classList.remove("is-pending", "is-busy", "is-idle");
+          var aj = st.activeJob || null;
+          var pCnt = Number(st.pendingCount || 0);
+          if (aj) {
+            pill.classList.add("is-busy");
+            txt.textContent = "채점 중 " + Number(aj.pct || 10) + "%";
+            pill.title = "자동채점 진행 중: " + (aj.fileName || "") + " — " + (aj.stageText || "");
+          } else if (pCnt > 0) {
+            pill.classList.add("is-pending");
+            txt.textContent = "스캔 대기 " + pCnt + "건";
+            pill.title = (st.watchDir || "C:\SCAN") + "에 대기 파일 " + pCnt + "건 (클릭하여 자동채점 시작)";
+          } else {
+            pill.classList.add("is-idle");
+            txt.textContent = "스캔 ON";
+            pill.title = (st.watchDir || "C:\SCAN") + " 실시간 감시 연결됨 (v" + (st.version || "1.0") + ")";
+          }
+        }
+        showGlobalScanBanner_(st);
+        scheduleNext(nextDelayMs);
+      }).catch(function () {
+        if (tm) clearTimeout(tm);
+        var pill = document.getElementById("sciGbScanPill");
+        if (pill) pill.style.display = "none";
+        showGlobalScanBanner_(null);
+        nextDelayMs = 45000;
+        scheduleNext(nextDelayMs);
+      });
+    }
+
+    setTimeout(pollOnce, 1800);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && readSavedTeacherPw() && !isCurrentUserViewer_()) {
+        scheduleNext(600);
+      }
+    });
   }
 
   function enhanceEnterpriseChrome_() {

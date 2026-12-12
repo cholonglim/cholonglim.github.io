@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822 http://127.0.0.1:43823; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://script.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.gstatic.com; connect-src 'self' https://cholonglim.github.io https://cms-edge-api.cms-edge-api.workers.dev https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://127.0.0.1:43822 http://localhost:43822 http://127.0.0.1:43823; frame-src 'self' blob: https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://docs.google.com https:; media-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <link rel="preconnect" href="https://cms-edge-api.cms-edge-api.workers.dev" crossorigin>
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212035211"></script>
+    <script src="/sci-edge-shim.js?v=20261212054025"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212035211">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212054025">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -338,6 +338,7 @@
       <div class="login-title">CMS 주말 과학(물리) 성적, 과목 관리</div>
       <div class="login-subtitle">선생님 인증 후 새 과목 생성, 성적 입력, 센터 설정</div>
       <div class="login-err" id="loginErr"></div>
+      <div id="loginScanNotice" style="display:none; margin:0 0 12px; padding:10px 12px; border-radius:9px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; font-size:12.5px; font-weight:600; line-height:1.5; text-align:left;"></div>
       <div class="input-group">
         <label for="tName">선생님 성함</label>
         <input type="text" id="tName" placeholder="예: 홍길동 선생님">
@@ -1077,6 +1078,36 @@
   .sag-setup-btn-lg:hover { background: #27272a; }
   .sag-setup-btn-lg.ghost { background: #ffffff; color: #18181b; border-color: #d4d4d8; }
   .sag-setup-btn-lg.ghost:hover { background: #f4f4f5; }
+
+  .sag-queue-card {
+    display: none; padding: 12px 14px; border-radius: 10px;
+    background: #ffffff; border: 1px solid #e4e4e7;
+    flex-direction: column; gap: 9px;
+  }
+  .sag-queue-card.visible { display: flex; }
+  .sag-queue-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 12.5px; font-weight: 700; color: #09090b;
+  }
+  .sag-queue-list { display: flex; flex-direction: column; gap: 6px; }
+  .sag-queue-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 10px; border-radius: 8px; background: #fafafa; border: 1px solid #e4e4e7;
+    font-size: 12px; color: #27272a;
+  }
+  .sag-queue-row.is-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .sag-queue-row.is-err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .sag-queue-row.is-ok { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+  .sag-queue-name { font-weight: 600; color: #09090b; word-break: break-all; }
+  .sag-queue-meta { font-size: 11px; color: #52525b; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; }
+  .sag-diag-bar {
+    padding: 9px 12px; border-radius: 8px; font-size: 12px; line-height: 1.55; font-weight: 500;
+    background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+  }
+  .sag-diag-bar.info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+  .sag-hist-details summary {
+    cursor: pointer; font-size: 11.5px; font-weight: 600; color: #3f3f46; user-select: none;
+  }
 </style>
 
 <!-- 탭 5: AI 스캔 자동채점 (C:\SCAN) -->
@@ -1094,7 +1125,7 @@
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <button type="button" class="sag-mini-btn" onclick="sagCheckWatcherStatus_(true)">새로고침</button>
-          <button type="button" class="sag-mini-btn dark" id="sagInstallBtn" onclick="sagOpenSetupGuide_()">⚡ PC 자동 설치</button>
+          <button type="button" class="sag-mini-btn dark" id="sagInstallBtn" onclick="sagOpenSetupGuide_()">PC 자동 설치</button>
         </div>
       </div>
 
@@ -1111,6 +1142,9 @@
         </div>
       </div>
     </div>
+
+    <!-- C:\SCAN 실시간 대기열 · 안정화 · 폴더 이력 · 진단 스트립 -->
+    <div class="sag-queue-card" id="sagQueueCard"></div>
 
     <!-- 채점 설정 및 타겟 시험 지정 -->
     <div class="sag-ctrl-card">
@@ -1258,9 +1292,25 @@
       lastCode: "",
       lastError: ""
     },
-    watcher: { online: false, watchDir: "C:\\SCAN", pendingCount: 0, activeJob: null },
+    watcher: {
+      online: false,
+      version: "",
+      capabilities: [],
+      watchDir: "C:\\SCAN",
+      pendingCount: 0,
+      activeJob: null,
+      pendingJobs: [],
+      queuedJobs: [],
+      waitingFiles: [],
+      history: [],
+      lastErrorKind: "",
+      lastErrorDetail: "",
+      lnaPermState: ""
+    },
     busy: false,
     cancelReq: false,
+    initialUrlHandled: false,
+    lastPollFailLogAt: 0,
     activeRemoteReqId: "",
     activeLocalReqId: "",
     pollTimer: null,
@@ -2010,9 +2060,23 @@
     return sagUpdateBridgeStatusUi_();
   };
 
-  async function sagWatcherFetch_(pathname, method, bodyObj) {
+  async function sagQueryLnaPermission_() {
+    try {
+      if (navigator && navigator.permissions && typeof navigator.permissions.query === "function") {
+        const st = await navigator.permissions.query({ name: "local-network-access" });
+        if (st && st.state) {
+          sagState.watcher.lnaPermState = String(st.state);
+          return String(st.state);
+        }
+      }
+    } catch (_) {}
+    return "";
+  }
+
+  async function sagWatcherFetch_(pathname, method, bodyObj, optTimeoutMs) {
+    const timeoutMs = Number(optTimeoutMs) > 0 ? Number(optTimeoutMs) : 8000;
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const tm = ctrl ? setTimeout(function() { ctrl.abort(); }, 6000) : null;
+    const tm = ctrl ? setTimeout(function() { try { ctrl.abort(); } catch (_) {} }, timeoutMs) : null;
     try {
       const opts = { method: method || "GET", cache: "no-store", signal: ctrl ? ctrl.signal : undefined };
       if (method === "POST") {
@@ -2020,45 +2084,282 @@
         opts.body = JSON.stringify(bodyObj || {});
       }
       const resp = await fetch(SAG_WATCHER_URL + pathname, opts);
-      if (!resp.ok) return null;
+      if (!resp.ok) {
+        sagState.watcher.lastErrorKind = "http_err";
+        sagState.watcher.lastErrorDetail = "HTTP " + resp.status;
+        return null;
+      }
+      sagState.watcher.lastErrorKind = "";
+      sagState.watcher.lastErrorDetail = "";
       return await resp.json();
-    } catch (_) {
+    } catch (err) {
+      const isAbort = Boolean(err && err.name === "AbortError");
+      if (isAbort) {
+        sagState.watcher.lastErrorKind = "timeout";
+        sagState.watcher.lastErrorDetail = "로컬 워처 응답 시간 초과(" + Math.round(timeoutMs / 1000) + "초)";
+      } else {
+        const perm = await sagQueryLnaPermission_();
+        sagState.watcher.lastErrorKind = (perm === "denied") ? "pna_blocked" : "offline";
+        sagState.watcher.lastErrorDetail = (err && err.message) ? String(err.message) : "로컬 연결 실패";
+      }
       return null;
     } finally {
       if (tm) clearTimeout(tm);
     }
   }
 
+  async function sagWatcherFetchFile_(jobId, fallbackMeta) {
+    // 1) v1.1.0+ 고속 바이너리 스트림(/file-raw/:jobId) 우선 시도 (대용량 PDF Base64 오버헤드 제거, 65초 타임아웃)
+    const rawCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const rawTm = rawCtrl ? setTimeout(function() { try { rawCtrl.abort(); } catch (_) {} }, 65000) : null;
+    try {
+      const resp = await fetch(SAG_WATCHER_URL + "/file-raw/" + encodeURIComponent(jobId), {
+        method: "GET",
+        cache: "no-store",
+        signal: rawCtrl ? rawCtrl.signal : undefined
+      });
+      if (resp.ok) {
+        const buf = new Uint8Array(await resp.arrayBuffer());
+        const rawNameHdr = resp.headers.get("X-File-Name") || "";
+        let fName = (fallbackMeta && fallbackMeta.fileName) || "scan.pdf";
+        if (rawNameHdr) {
+          try { fName = decodeURIComponent(rawNameHdr); } catch (_) { fName = rawNameHdr; }
+        }
+        const mType = resp.headers.get("X-Mime-Type") || resp.headers.get("Content-Type") || (fallbackMeta && fallbackMeta.mimeType) || "application/pdf";
+        if (buf.length > 0) {
+          return { ok: true, fileName: fName, mimeType: mType, bytes: buf };
+        }
+      }
+      // HTTP 404면 구버전(v1.0.0) 워처 -> 기존 /file/:jobId JSON으로 매끄럽게 폴백
+      if (resp.status !== 404) {
+        let errTxt = "HTTP " + resp.status;
+        try { const j = await resp.json(); if (j && j.error) errTxt = j.error; } catch (_) {}
+        return { ok: false, reason: errTxt };
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") {
+        return { ok: false, reason: "파일 수신 시간 초과(65초)" };
+      }
+    } finally {
+      if (rawTm) clearTimeout(rawTm);
+    }
+
+    // 2) v1.0.0 하위호환 폴백 (/file/:jobId Base64 JSON · 65초 타임아웃)
+    const fileData = await sagWatcherFetch_("/file/" + encodeURIComponent(jobId), "GET", null, 65000);
+    if (!fileData || !fileData.ok || !fileData.base64) {
+      return {
+        ok: false,
+        reason: (fileData && fileData.error) || sagState.watcher.lastErrorDetail || "파일 데이터 수신 실패"
+      };
+    }
+    const binStr = atob(fileData.base64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+    return {
+      ok: true,
+      fileName: fileData.fileName || (fallbackMeta && fallbackMeta.fileName) || "scan.pdf",
+      mimeType: fileData.mimeType || (fallbackMeta && fallbackMeta.mimeType) || "application/pdf",
+      bytes: bytes
+    };
+  }
+
+  function sagRenderWatcherQueueCard_() {
+    const card = document.getElementById("sagQueueCard");
+    if (!card) return;
+    const w = sagState.watcher;
+    const hasPending = Array.isArray(w.pendingJobs) && w.pendingJobs.length > 0;
+    const hasWaiting = Array.isArray(w.waitingFiles) && w.waitingFiles.length > 0;
+    const hasHist = Array.isArray(w.history) && w.history.length > 0;
+    const isOldVer = Boolean(w.online && w.version && w.version === "1.0.0");
+    const isPnaDenied = Boolean(!w.online && w.lastErrorKind === "pna_blocked");
+
+    if (!w.online && !isPnaDenied) {
+      card.className = "sag-queue-card";
+      card.innerHTML = "";
+      return;
+    }
+
+    if (!hasPending && !hasWaiting && !hasHist && !isOldVer && !isPnaDenied) {
+      card.className = "sag-queue-card";
+      card.innerHTML = "";
+      return;
+    }
+
+    const parts = [];
+    if (isPnaDenied) {
+      parts.push(
+        '<div class="sag-diag-bar">' +
+          '<strong>크롬 로컬 네트워크 액세스 권한이 차단되어 C:\\SCAN 감시 프로그램과 통신하지 못하고 있습니다.</strong><br>' +
+          '브라우저 주소창 왼쪽의 사이트 설정 아이콘 클릭 → <strong>[로컬 네트워크 액세스]</strong>를 <strong>허용</strong>으로 바꾼 뒤 새로고침(F5)하세요.' +
+        '</div>'
+      );
+    }
+
+    if (w.online) {
+      const canRequeue = Array.isArray(w.capabilities) && w.capabilities.indexOf("requeue") >= 0;
+      const canClearHash = Array.isArray(w.capabilities) && w.capabilities.indexOf("clear-hash") >= 0;
+      parts.push(
+        '<div class="sag-queue-head">' +
+          '<span>폴더 대기열 · 진단 (' + sagEsc_(w.watchDir) + (w.version ? (' · v' + sagEsc_(w.version)) : '') + ')</span>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">' +
+            (hasPending && !sagState.busy ? '<button type="button" class="sag-mini-btn dark" onclick="sagTriggerNextPendingNow_()">대기 파일 즉시 채점</button>' : '') +
+            (canClearHash ? '<button type="button" class="sag-mini-btn" onclick="sagClearWatcherHashes_()" title="이전에 채점·분류된 동일 PDF를 다시 스캔해도 중복 스킵되지 않게 초기화합니다">중복 잠금 초기화</button>' : '') +
+            (isOldVer ? '<button type="button" class="sag-mini-btn" style="border-color:#93c5fd;color:#1d4ed8;background:#eff6ff;" onclick="sagOpenSetupGuide_()">v1.1.0 업데이트 권장</button>' : '') +
+          '</div>' +
+        '</div>'
+      );
+
+      if (isOldVer) {
+        parts.push(
+          '<div class="sag-diag-bar info">' +
+            '현재 PC의 감시 데몬은 <strong>v1.0.0</strong>입니다. 웹 측 타임아웃·수신 개선은 즉시 적용되었으며, <strong>[v1.1.0 업데이트]</strong>를 1회 실행하면 하위 폴더 스캔 감지·대용량 PDF 고속 전송·재채점 복원·영구 로그 기능까지 활성화됩니다.' +
+          '</div>'
+        );
+      }
+
+      if (hasPending) {
+        parts.push('<div class="sag-queue-list">' + w.pendingJobs.map(function(j) {
+          const kb = j.size ? ((j.size / 1024).toFixed(0) + " KB") : "";
+          const label = j.relPath || j.fileName || "scan.pdf";
+          const retryTag = j.retryCount > 0 ? (' · 재시도 ' + j.retryCount + '/3' + (j.lastError ? (' (' + j.lastError + ')') : '')) : '';
+          return '<div class="sag-queue-row is-warn">' +
+            '<div><span class="sag-queue-name">대기 중 · ' + sagEsc_(label) + '</span> ' +
+            '<span class="sag-queue-meta">' + sagEsc_(kb + retryTag) + '</span></div>' +
+            (!sagState.busy
+              ? '<button type="button" class="sag-mini-btn dark" onclick="sagTriggerNextPendingNow_(\'' + sagEsc_(j.jobId) + '\')">지금 채점</button>'
+              : '<span class="sag-queue-meta">현재 다른 파일 채점 진행 중</span>') +
+          '</div>';
+        }).join("") + '</div>');
+      }
+
+      if (hasWaiting) {
+        parts.push('<div class="sag-queue-list">' + w.waitingFiles.slice(0, 6).map(function(wf) {
+          const kb = wf.size ? ((wf.size / 1024).toFixed(0) + " KB") : "0 KB";
+          return '<div class="sag-queue-row">' +
+            '<span class="sag-queue-name">확인 중 · ' + sagEsc_(wf.relPath || wf.fileName) + '</span>' +
+            '<span class="sag-queue-meta">' + sagEsc_(kb + " · " + (wf.reason || "대기")) + '</span>' +
+          '</div>';
+        }).join("") + '</div>');
+      }
+
+      if (hasHist) {
+        const topHist = w.history.slice(0, 8);
+        const statusLabel = {
+          graded: "채점완료",
+          non_target: "기타(스캔)",
+          error: "확인필요(오류)",
+          duplicate_skipped: "중복 스킵"
+        };
+        parts.push(
+          '<details class="sag-hist-details"' + (!hasPending && !hasWaiting ? '' : '') + '>' +
+            '<summary>최근 C:\\SCAN 폴더 자동 처리 이력 (' + topHist.length + '건)</summary>' +
+            '<div class="sag-queue-list" style="margin-top:7px;">' +
+              topHist.map(function(h) {
+                const stKey = String(h.status || "");
+                const rowCls = stKey === "graded" ? "is-ok" : (stKey === "error" ? "is-err" : "is-warn");
+                const canRestore = canRequeue && h.targetSubdir && h.finalName && (stKey === "error" || stKey === "non_target" || stKey === "duplicate_skipped");
+                return '<div class="sag-queue-row ' + rowCls + '">' +
+                  '<div style="min-width:0; flex:1;">' +
+                    '<div class="sag-queue-name">[' + sagEsc_(statusLabel[stKey] || stKey) + '] ' + sagEsc_(h.fileName || h.finalName || "") + '</div>' +
+                    '<div class="sag-queue-meta">' + sagEsc_((h.ts || "") + " · " + (h.summary || "")) + '</div>' +
+                  '</div>' +
+                  (canRestore
+                    ? '<button type="button" class="sag-mini-btn" onclick="sagRequeueWatcherFile_(\'' + sagEsc_(h.targetSubdir) + '\', \'' + sagEsc_(h.finalName) + '\')">다시 채점</button>'
+                    : '') +
+                '</div>';
+              }).join("") +
+            '</div>' +
+          '</details>'
+        );
+      }
+    }
+
+    card.className = "sag-queue-card visible";
+    card.innerHTML = parts.join("");
+  }
+
+  window.sagTriggerNextPendingNow_ = function(optJobId) {
+    if (sagState.busy) {
+      sagLog_("이미 다른 시험지를 채점 중입니다. 완료 후 자동으로 이어집니다.", "warn");
+      return;
+    }
+    sagPollWatcherLoop_(optJobId || "__FORCE__");
+  };
+
+  window.sagClearWatcherHashes_ = async function() {
+    const res = await sagWatcherFetch_("/clear-hash", "POST", { all: true }, 6000);
+    if (res && res.ok) {
+      sagLog_("중복 스캔 잠금 이력 " + Number(res.cleared || 0) + "건을 초기화했습니다. 같은 시험지를 다시 넣어도 채점됩니다.", "ok");
+      sagCheckWatcherStatus_(false);
+    } else {
+      sagLog_("중복 잠금 초기화는 감시 데몬 v1.1.0 이상에서 지원됩니다.", "warn");
+    }
+  };
+
+  window.sagRequeueWatcherFile_ = async function(subdir, fileName) {
+    const res = await sagWatcherFetch_("/requeue", "POST", { subdir: subdir, fileName: fileName }, 8000);
+    if (res && res.ok) {
+      sagLog_("재채점 복원 완료: " + subdir + "/" + fileName + " ➔ C:\\SCAN/" + (res.restoredName || fileName) + " (잠시 후 자동 채점 시작)", "ok");
+      setTimeout(function() { sagCheckWatcherStatus_(false); sagPollWatcherLoop_(); }, 5000);
+    } else {
+      sagLog_("파일 복원 실패: " + ((res && res.error) || "파일을 찾을 수 없습니다."), "err");
+    }
+  };
+
   window.sagCheckWatcherStatus_ = async function(logResult) {
     const dot = document.getElementById("sagWatcherDot");
     const sub = document.getElementById("sagWatcherSub");
     const instBtn = document.getElementById("sagInstallBtn");
-    const st = await sagWatcherFetch_("/status", "GET");
+    const st = await sagWatcherFetch_("/status?passive=1", "GET", null, 5000);
     if (st && st.ok) {
       sagState.watcher.online = true;
+      sagState.watcher.version = String(st.version || "1.0.0");
+      sagState.watcher.capabilities = Array.isArray(st.capabilities) ? st.capabilities : [];
       sagState.watcher.watchDir = st.watchDir || "C:\\SCAN";
       sagState.watcher.pendingCount = Number(st.pendingCount || 0);
       sagState.watcher.activeJob = st.activeJob || null;
+      sagState.watcher.pendingJobs = Array.isArray(st.pendingJobs) ? st.pendingJobs : [];
+      sagState.watcher.queuedJobs = Array.isArray(st.queuedJobs) ? st.queuedJobs : [];
+      sagState.watcher.waitingFiles = Array.isArray(st.waitingFiles) ? st.waitingFiles : [];
+      sagState.watcher.history = Array.isArray(st.history) ? st.history : [];
       if (dot) dot.className = sagState.busy ? "sag-dot busy" : "sag-dot online";
       if (sub) {
-        sub.textContent = "감시 중 · " + sagState.watcher.watchDir +
-          (sagState.watcher.pendingCount > 0 ? (" · 대기 " + sagState.watcher.pendingCount + "건") : " · 대기 없음");
+        const waitCnt = sagState.watcher.waitingFiles.length;
+        sub.textContent = "감시 중(v" + sagState.watcher.version + ") · " + sagState.watcher.watchDir +
+          (sagState.watcher.pendingCount > 0 ? (" · 대기 " + sagState.watcher.pendingCount + "건") : (waitCnt > 0 ? (" · 파일 확인 중 " + waitCnt + "건") : " · 대기 없음"));
       }
       if (instBtn) {
-        instBtn.textContent = "설치 · 관리";
+        instBtn.textContent = sagState.watcher.version === "1.0.0" ? "v1.1.0 업데이트" : "설치 · 관리";
         instBtn.classList.remove("dark");
       }
-      if (logResult) sagLog_("C:\\SCAN 감시 데몬 연결 확인 (" + sagState.watcher.watchDir + ")", "ok");
+      sagRenderWatcherQueueCard_();
+      if (logResult) sagLog_("C:\\SCAN 감시 데몬 연결 확인 (v" + sagState.watcher.version + " · " + sagState.watcher.watchDir + ")", "ok");
       return st;
     }
     sagState.watcher.online = false;
+    sagState.watcher.pendingJobs = [];
+    sagState.watcher.waitingFiles = [];
     if (dot) dot.className = "sag-dot offline";
-    if (sub) sub.textContent = "미연결 · [⚡ PC 자동 설치] 버튼을 누르면 자동으로 연결됩니다";
+    if (sub) {
+      if (sagState.watcher.lastErrorKind === "pna_blocked") {
+        sub.textContent = "크롬 [로컬 네트워크 액세스] 권한 차단됨 · 주소창 왼쪽 아이콘에서 허용 필요";
+      } else {
+        sub.textContent = "미연결 · [PC 자동 설치] 버튼을 누르면 자동으로 연결됩니다";
+      }
+    }
     if (instBtn) {
-      instBtn.textContent = "⚡ PC 자동 설치";
+      instBtn.textContent = "PC 자동 설치";
       instBtn.classList.add("dark");
     }
-    if (logResult) sagLog_("C:\\SCAN 감시 데몬 미실행 (수동 파일 업로드는 바로 사용 가능)", "warn");
+    sagRenderWatcherQueueCard_();
+    if (logResult) {
+      sagLog_(
+        sagState.watcher.lastErrorKind === "pna_blocked"
+          ? "크롬 로컬 네트워크 액세스 차단됨 — 주소창 왼쪽 사이트 설정에서 [로컬 네트워크 액세스]를 허용하세요."
+          : "C:\\SCAN 감시 데몬 미실행 (수동 파일 업로드는 바로 사용 가능)",
+        "warn"
+      );
+    }
     return null;
   };
 
@@ -4137,7 +4438,26 @@
     };
 
     try {
-      const bridgeOk = await sagCheckRelayStatus_(true);
+      let bridgeOk = await sagCheckRelayStatus_(true);
+      // 중계 키가 캐시/미로드 상태면 서버에서 1회 강제 동기화 후 자동 재확인
+      if (!bridgeOk && (!sagState.relay.endpointUrl || !sagState.relay.clientKey || sagState.relay.lastCode === "UNAUTHORIZED" || sagState.relay.lastCode === "NO_RELAY_CONFIG")) {
+        if (typeof google !== "undefined" && google.script && google.script.run && typeof teacherPwSession !== "undefined" && teacherPwSession) {
+          sagLog_("원격 AI 브릿지 중계 키를 최신화하는 중...", "warn");
+          const freshBundle = await new Promise(function(resolve) {
+            try {
+              google.script.run
+                .withSuccessHandler(function(r) { resolve(r || null); })
+                .withFailureHandler(function() { resolve(null); })
+                .getScienceTeacherBundle(teacherPwSession, true);
+            } catch (_) { resolve(null); }
+          });
+          if (freshBundle && freshBundle.relayConfig && freshBundle.relayConfig.endpointUrl) {
+            sagState.relay.endpointUrl = String(freshBundle.relayConfig.endpointUrl).trim();
+            sagState.relay.clientKey = String(freshBundle.relayConfig.clientKey || "").trim();
+            bridgeOk = await sagCheckRelayStatus_(true);
+          }
+        }
+      }
       if (!bridgeOk) {
         const extra = (sagState.relay.lastCode === "UNAUTHORIZED")
           ? " (원격 중계 키가 갱신 중입니다. 페이지를 새로고침(F5)한 뒤 다시 시도해 주세요.)"
@@ -4595,46 +4915,62 @@
     }
   };
 
-  async function sagPollWatcherLoop_() {
+  async function sagPollWatcherLoop_(optForceJobId) {
+    const isManual = Boolean(optForceJobId);
     const chk = document.getElementById("sagAutoWatchChk");
-    if (!chk || !chk.checked) return;
+    if (!isManual && (!chk || !chk.checked)) return;
     if (sagState.busy) return;
     if (typeof teacherPwSession === "undefined" || !teacherPwSession) return;
 
-    const pend = await sagWatcherFetch_("/pending", "GET");
+    const pend = await sagWatcherFetch_("/pending?grader=1", "GET", null, 8000);
     if (!pend || !pend.ok) {
       if (sagState.watcher.online) sagCheckWatcherStatus_(false);
       return;
     }
     if (!sagState.watcher.online) sagCheckWatcherStatus_(false);
-    if (pend.busy || !Array.isArray(pend.jobs) || !pend.jobs.length) return;
-
-    const nextJob = pend.jobs[0];
-    const claim = await sagWatcherFetch_("/claim/" + encodeURIComponent(nextJob.jobId), "POST", {});
-    if (!claim || !claim.ok) return;
-
-    const fileData = await sagWatcherFetch_("/file/" + encodeURIComponent(nextJob.jobId), "GET");
-    if (!fileData || !fileData.ok || !fileData.base64) {
-      await sagWatcherFetch_("/release/" + encodeURIComponent(nextJob.jobId), "POST", { delaySec: 10, reason: "파일 수신 재시도" });
+    if (pend.busy || !Array.isArray(pend.jobs) || !pend.jobs.length) {
+      if (isManual) sagLog_("현재 C:\\SCAN 대기열에 즉시 채점할 파일이 없습니다.", "warn");
       return;
     }
-    const binStr = atob(fileData.base64);
-    const bytes = new Uint8Array(binStr.length);
-    for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+
+    const nextJob = (isManual && optForceJobId !== "__FORCE__")
+      ? (pend.jobs.find(function(j) { return j && j.jobId === optForceJobId; }) || pend.jobs[0])
+      : pend.jobs[0];
+
+    const claim = await sagWatcherFetch_("/claim/" + encodeURIComponent(nextJob.jobId), "POST", {}, 8000);
+    if (!claim || !claim.ok) {
+      const nowMs = Date.now();
+      if (isManual || (nowMs - sagState.lastPollFailLogAt) > 20000) {
+        sagState.lastPollFailLogAt = nowMs;
+        sagLog_("스캔 작업 점유 보류(" + (nextJob.fileName || nextJob.jobId) + "): " + (sagState.watcher.lastErrorDetail || "다른 탭에서 이미 처리 중일 수 있습니다"), "warn");
+      }
+      return;
+    }
+
+    sagLog_("C:\\SCAN 스캔 감지 · 파일 수신 중: " + (nextJob.relPath || nextJob.fileName || nextJob.jobId) + (nextJob.size ? (" (" + (nextJob.size / 1024).toFixed(0) + " KB)") : ""), "ok");
+    const fileRes = await sagWatcherFetchFile_(nextJob.jobId, nextJob);
+    if (!fileRes || !fileRes.ok || !fileRes.bytes || !fileRes.bytes.length) {
+      const reason = (fileRes && fileRes.reason) || "파일 수신 재시도";
+      sagLog_("스캔 파일 수신 실패(" + (nextJob.fileName || nextJob.jobId) + "): " + reason + " — 10초 후 자동 재시도합니다.", "err");
+      await sagWatcherFetch_("/release/" + encodeURIComponent(nextJob.jobId), "POST", { delaySec: 10, reason: reason }, 6000);
+      sagCheckWatcherStatus_(false);
+      return;
+    }
+
     await sagProcessSingleScan_({
-      fileName: fileData.fileName,
-      mimeType: fileData.mimeType || "application/pdf",
-      bytes: bytes
+      fileName: fileRes.fileName,
+      mimeType: fileRes.mimeType || "application/pdf",
+      bytes: fileRes.bytes
     }, nextJob.jobId);
   }
 
   window.sagToggleAutoWatch_ = function() {
     const chk = document.getElementById("sagAutoWatchChk");
     if (chk && chk.checked) {
-      sagLog_("🔄 C:\\SCAN 실시간 자동감시 ON", "ok");
+      sagLog_("C:\\SCAN 실시간 자동감시 ON", "ok");
       sagPollWatcherLoop_();
     } else {
-      sagLog_("⏸ C:\\SCAN 실시간 자동감시 일시정지", "warn");
+      sagLog_("C:\\SCAN 실시간 자동감시 일시정지", "warn");
     }
   };
 
@@ -4652,7 +4988,7 @@
     }
   };
 
-  window.sagOnBundleLoaded_ = function(res) {
+  window.sagSyncBundleMeta_ = function(res) {
     if (res && res.relayConfig && res.relayConfig.endpointUrl) {
       sagState.relay.endpointUrl = String(res.relayConfig.endpointUrl).trim();
       sagState.relay.clientKey = String(res.relayConfig.clientKey || "").trim();
@@ -4660,26 +4996,46 @@
     sagPopulateExamSelect_();
     sagPopulateStudentSelect_();
     sagRefreshWtAnswerKeys_();
+  };
+
+  window.sagOnBundleLoaded_ = function(res) {
+    window.sagSyncBundleMeta_(res);
     sagCheckWatcherStatus_(false);
     sagCheckRelayStatus_(false);
     if (!sagState.pollTimer) {
-      sagState.pollTimer = setInterval(sagPollWatcherLoop_, 4500);
+      sagState.pollTimer = setInterval(function() { sagPollWatcherLoop_(); }, 4500);
     }
-    try {
-      const sp = new URLSearchParams(window.location.search || "");
-      if (sp.get("tab") === "autograde" && typeof switchTab === "function") {
-        switchTab("autograde");
-        setTimeout(sagPollWatcherLoop_, 800);
-        if (sp.get("setup") === "1") {
-          setTimeout(function() {
-            sagCheckWatcherStatus_(false).then(function(st) {
-              if (!st) sagOpenSetupGuide_();
-            });
-          }, 700);
+    if (!sagState.initialUrlHandled) {
+      sagState.initialUrlHandled = true;
+      try {
+        const sp = new URLSearchParams(window.location.search || "");
+        if ((sp.get("tab") === "autograde" || sp.get("watch") === "1") && typeof switchTab === "function") {
+          switchTab("autograde");
+          setTimeout(function() { sagPollWatcherLoop_(); }, 600);
+          if (sp.get("setup") === "1") {
+            setTimeout(function() {
+              sagCheckWatcherStatus_(false).then(function(st) {
+                if (!st) sagOpenSetupGuide_();
+              });
+            }, 700);
+          }
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
   };
+
+  // 크롬 백그라운드 탭 타이머 스로틀링 해소: 탭 복귀/포커스 시 즉시 대기 스캔 확인
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible" && !sagState.busy && typeof teacherPwSession !== "undefined" && teacherPwSession) {
+      sagCheckWatcherStatus_(false);
+      setTimeout(function() { sagPollWatcherLoop_(); }, 250);
+    }
+  });
+  window.addEventListener("focus", function() {
+    if (!sagState.busy && typeof teacherPwSession !== "undefined" && teacherPwSession) {
+      sagPollWatcherLoop_();
+    }
+  });
 
   // 채점 진행 중 페이지 이탈 방지 + 상단 메뉴 클릭 시 자동으로 새 탭에서 열어 채점 중단 원천 차단
   window.addEventListener("beforeunload", function(ev) {
@@ -5039,6 +5395,14 @@
             if (!(silentBg && isUserEditingScores_())) {
               applyBundleResponse_(res);
               if (!silentBg) setScoreAutoSaveUi_("saved", "자동 연동 준비됨 (입력 즉시 자동 저장)");
+            } else {
+              // 자동채점 탭 등 다른 서브탭에 있을 때도 시험 목록·명단·브릿지 중계 키는 최신 상태 유지
+              allExams = Array.isArray(res.exams) ? res.exams : allExams;
+              allRosterClasses = Array.isArray(res.rosterClasses) ? res.rosterClasses : allRosterClasses;
+              if (res.rosterByPeriod && Array.isArray(res.rosterByPeriod.items)) rosterByPeriod = res.rosterByPeriod;
+              if (typeof sagSyncBundleMeta_ === "function") {
+                try { sagSyncBundleMeta_(res); } catch (_) {}
+              }
             }
             if (!silentBg) hideHud(true);
           })
@@ -7129,6 +7493,25 @@
         const auth = readSavedTeacherAuth_();
         if (!auth) {
           document.getElementById("loginBox").style.display = "block";
+          try {
+            const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const tm = ctrl ? setTimeout(function() { ctrl.abort(); }, 2500) : null;
+            fetch("http://127.0.0.1:43822/status?passive=1", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+              .then(function(r) { return r.ok ? r.json() : null; })
+              .then(function(st) {
+                if (tm) clearTimeout(tm);
+                const box = document.getElementById("loginScanNotice");
+                if (!box || !st || !st.ok) return;
+                const cnt = Number(st.pendingCount || 0);
+                const firstName = (Array.isArray(st.pendingJobs) && st.pendingJobs[0] && st.pendingJobs[0].fileName) || "";
+                if (cnt > 0) {
+                  box.textContent = "스캔 폴더(" + (st.watchDir || "C:\\SCAN") + ")에 대기 중인 시험지 " + cnt + "건" +
+                    (firstName ? (" (" + firstName + (cnt > 1 ? (" 외 " + (cnt - 1) + "건") : "") + ")") : "") +
+                    "이 있습니다. 선생님 로그인을 마치면 즉시 AI 자동채점이 시작됩니다.";
+                  box.style.display = "block";
+                }
+              }).catch(function() { if (tm) clearTimeout(tm); });
+          } catch (_) {}
           return;
         }
         teacherPwSession = auth.pw;
