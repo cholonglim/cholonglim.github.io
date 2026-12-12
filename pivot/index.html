@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212025215"></script>
+    <script src="/sci-edge-shim.js?v=20261212032029"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -149,6 +149,16 @@
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
         margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle);
       }
+      .tab-bar-right {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+      }
+      .pivot-wb-inline-actions {
+        display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      }
+      .btn-wb-sm {
+        height: 32px !important; padding: 0 11px !important; font-size: 12px !important;
+        display: inline-flex; align-items: center; gap: 5px;
+      }
       .view-tabs { display: inline-flex; background: #e5e7eb; padding: 3px; border-radius: 9px; gap: 3px; }
       .vtab-btn {
         border: none; background: transparent; padding: 7px 14px; border-radius: 7px;
@@ -191,10 +201,10 @@
       }
       @media print {
         body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .header-top-row .top-actions, .mode-nav-pills, .filter-grid, .view-tabs { display: none !important; }
+        .header-top-row .top-actions, .mode-nav-pills, .filter-grid, .view-tabs, .pivot-wb-inline-actions { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212025215">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212032029">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -248,9 +258,9 @@
             </div>
           </div>
           <div class="top-actions">
-            <button type="button" class="btn-workbook" onclick="openCurrentPivotWrongWorkbookModal_()" title="PART 1(맞춤 개념노트 + 확인문제 2~3문항)과 PART 2(실제 시험 오답 다시 풀기) 워크북을 일괄 인쇄하거나 HTML 파일로 다운로드합니다">
+            <button type="button" class="btn-workbook" onclick="openCurrentPivotWrongWorkbookModal_()" title="PART 1(맞춤 개념노트 + 확인문제 2~3문항)과 PART 2(실제 시험 오답 다시 풀기) 워크북을 개별 스테이플 순차 인쇄하거나 학생별 파일(.zip)로 일괄 저장합니다">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="16" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
-              <span>오답 · 약점 워크북 출력</span>
+              <span>오답 일괄출력 · 스테이플</span>
             </button>
             <button type="button" class="btn-excel" onclick="exportPivotExcel()">엑셀(.xlsx) 다운로드</button>
             <button type="button" class="btn-top" onclick="window.print()">인쇄</button>
@@ -301,7 +311,19 @@
             <button type="button" class="vtab-btn" id="tabMatrix" onclick="switchView('matrix')">학생 × 문항별 득점표</button>
             <button type="button" class="vtab-btn" id="tabAnalysis" onclick="switchView('analysis')">문항별 정답률 · 단원 분석</button>
           </div>
-          <span id="tableMetaInfo" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
+          <div class="tab-bar-right">
+            <span id="tableMetaInfo" style="font-size:12px; font-weight:700; color:var(--slate-500);"></span>
+            <div class="pivot-wb-inline-actions">
+              <button type="button" class="btn-workbook btn-wb-sm" id="btnPivotBatchWbInline" onclick="openCurrentPivotWrongWorkbookModal_()" title="표시된 학생들의 오답·약점 워크북을 한 번에 인쇄(개별 스테이플)하거나 파일로 일괄 저장합니다">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span id="btnPivotBatchWbInlineTxt">오답 일괄출력 · 스테이플</span>
+              </button>
+              <button type="button" class="btn-top btn-wb-sm" id="btnPivotQuickZipInline" onclick="quickDownloadCurrentPivotZip_()" title="학생별 개별 HTML 파일(.zip)을 즉시 다운로드합니다 (복사기 파일별 자동 스테이플 인쇄용)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span id="btnPivotQuickZipInlineTxt">개별파일 (.zip)</span>
+              </button>
+            </div>
+          </div>
         </div>
         <div id="pivotStage"></div>
       </div>
@@ -696,6 +718,23 @@
         document.getElementById("tableMetaInfo").textContent =
           getExamDisplayName_(currentExam) + " · 표시 학생 " + list.length + "명 (응시 " + list.filter(function(s) { return !s.isAbsent; }).length + "명)";
 
+        const qs = Array.isArray(currentExam.questions) ? currentExam.questions : [];
+        let wrongStuCnt = 0;
+        list.forEach(function(stu) {
+          if (!stu || stu.isAbsent || !stu.erp) return;
+          for (let qi = 0; qi < qs.length; qi++) {
+            const mp = Number((qs[qi] && qs[qi].maxPts) || 0);
+            const sc = Number(stu.qScores && stu.qScores[qi]);
+            if (isFinite(mp) && mp > 0 && isFinite(sc) && sc < mp) { wrongStuCnt++; break; }
+          }
+        });
+        const wbInlineTxt = document.getElementById("btnPivotBatchWbInlineTxt");
+        if (wbInlineTxt) {
+          wbInlineTxt.textContent = wrongStuCnt > 0
+            ? ("오답 일괄출력 · " + wrongStuCnt + "명 (스테이플)")
+            : "오답 일괄출력 (스테이플)";
+        }
+
         if (activeView === "summary") renderSummaryTable_(currentExam, list);
         else if (activeView === "matrix") renderMatrixTable_(currentExam, list);
         else renderAnalysisView_(currentExam);
@@ -705,6 +744,24 @@
         if (!currentExam) { alert("시험을 먼저 선택해 주세요."); return; }
         if (typeof window.openSciPivotRemedialModal_ === "function") {
           window.openSciPivotRemedialModal_(currentExam, getFilteredStudents_());
+        }
+      }
+
+      async function quickDownloadCurrentPivotZip_() {
+        if (!currentExam) { alert("시험을 먼저 선택해 주세요."); return; }
+        if (typeof window.quickDownloadSciPivotZip_ !== "function") {
+          openCurrentPivotWrongWorkbookModal_();
+          return;
+        }
+        const btn = document.getElementById("btnPivotQuickZipInline");
+        const txt = document.getElementById("btnPivotQuickZipInlineTxt");
+        if (btn) btn.disabled = true;
+        if (txt) txt.textContent = "ZIP 생성 중...";
+        try {
+          await window.quickDownloadSciPivotZip_(currentExam, getFilteredStudents_());
+        } finally {
+          if (btn) btn.disabled = false;
+          if (txt) txt.textContent = "개별파일 (.zip)";
         }
       }
 
@@ -2567,6 +2624,32 @@
     height: 28px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 8px;
     font-size: 12px; font-weight: 600; color: #0f172a; background: #ffffff; font-family: inherit;
   }
+  .arw-staple-q-box { max-width: 560px; }
+  .arw-staple-banner {
+    padding: 10px 13px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe;
+    color: #1e3a8a; font-size: 12.2px; font-weight: 600; line-height: 1.5; margin-bottom: 12px; word-break: keep-all;
+  }
+  .arw-staple-prog-track {
+    width: 100%; height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-bottom: 10px;
+  }
+  .arw-staple-prog-fill {
+    height: 100%; width: 0%; background: #0057c2; border-radius: 999px; transition: width 0.22s ease;
+  }
+  .arw-staple-list {
+    display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto;
+  }
+  .arw-staple-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 11px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff; font-size: 12.4px;
+  }
+  .arw-staple-item.is-cur { border-color: #2563eb; background: #f8fbff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+  .arw-staple-item.is-done { background: #f8fafc; border-color: #cbd5e1; }
+  .arw-staple-state {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    background: #f1f5f9; color: #475569;
+  }
+  .arw-staple-state.done { background: #ecfdf5; color: #047857; }
+  .arw-staple-state.cur { background: #dbeafe; color: #1d4ed8; }
   #arwPrintStage { display: none; }
 </style>
 
@@ -2594,6 +2677,17 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 0 0 6px; margin-bottom: 9px; border-bottom: 1.8px solid #0f172a;
     font-size: 11.2px; font-weight: 600; color: #0f172a;
+  }
+  .arw-rep-left { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .arw-staple-tick {
+    display: inline-block; width: 10px; height: 10px;
+    border-top: 2px solid #0f172a; border-left: 2px solid #0f172a;
+    opacity: 0.55; flex-shrink: 0; margin-right: 1px;
+  }
+  .arw-staple-pill {
+    display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+    border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a;
+    font-size: 10.2px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
   }
   .arw-rep-qr svg { width: 34px; height: 34px; display: block; }
 
@@ -2769,20 +2863,64 @@
             <option value="3">3문항 (표준)</option>
           </select>
         </label>
-        <label><input type="checkbox" id="arwOptDuplex" checked style="accent-color:#0057c2;"> 양면 인쇄 짝수쪽 맞춤 (학생 구분)</label>
+        <label>
+          스테이플 방식
+          <select id="arwOptStapleMode" class="arw-opts-sel" onchange="arwUpdateSelCount_()">
+            <option value="per_student" selected>개별 스테이플 (1명씩 끊어 인쇄 · 복사기 자동)</option>
+            <option value="combined">통합 일괄 인쇄 (짝수쪽 맞춤 · [1/N] 표식)</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="arwOptDuplex" checked style="accent-color:#0057c2;"> 양면 짝수쪽 맞춤 (통합 인쇄 시)</label>
         <label><input type="checkbox" id="arwOptAnswerKey" checked style="accent-color:#0057c2;"> 교사용 정답·해설 모음 첨부</label>
         <label id="arwOptMarkDistWrap"><input type="checkbox" id="arwOptMarkDist" checked style="accent-color:#0057c2;"> 인쇄 시 출석부 배부 완료 자동 체크</label>
       </div>
     </div>
     <div class="arw-modal-ft">
-      <span id="arwFootHint" style="font-size:12px;color:#475569;">채점 저장 즉시 백그라운드에서 병렬 생성되며, 미생성 학생도 즉시 보완 출력됩니다.</span>
+      <span id="arwFootHint" style="font-size:12px;color:#475569;">개별 스테이플 모드에서는 학생마다 별도 인쇄 작업으로 전송되어 복사기 자동 스테이플이 학생별로 적용됩니다.</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="arw-btn" onclick="closeSciAttRemedialModal_()">취소</button>
-        <button type="button" class="arw-btn" id="arwExecDownloadBtn" onclick="executeSciAttRemedialDownload_()">
+        <button type="button" class="arw-btn" id="arwExecZipBtn" onclick="executeSciAttRemedialZip_()" title="학생별 개별 HTML 파일을 .zip으로 묶어 저장합니다 (복사기 파일별 자동 스테이플 인쇄용)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>워크북 다운로드 (.html)</span>
+          <span>개별 파일 (.zip)</span>
         </button>
-        <button type="button" class="arw-btn primary" id="arwExecPrintBtn" onclick="executeSciAttRemedialPrint_()">선택 학생 워크북 일괄 인쇄</button>
+        <button type="button" class="arw-btn" id="arwExecDownloadBtn" onclick="executeSciAttRemedialDownload_()" title="선택 학생 전체를 짝수쪽 맞춤 단일 HTML 파일로 저장합니다">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>통합 HTML (.html)</span>
+        </button>
+        <button type="button" class="arw-btn primary" id="arwExecPrintBtn" onclick="executeSciAttRemedialPrint_()">개별 스테이플 순차 인쇄</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 개별 스테이플 순차 인쇄 진행 모달 -->
+<div class="arw-modal-bg" id="arwStapleQueueModal">
+  <div class="arw-modal-box arw-staple-q-box">
+    <div class="arw-modal-hd">
+      <div>
+        <h3 class="arw-modal-ttl" id="arwStapleQTitle">개별 스테이플 순차 인쇄</h3>
+        <p class="arw-modal-sub" id="arwStapleQSub">학생 1명씩 별도 인쇄 작업으로 전송합니다.</p>
+      </div>
+      <button type="button" class="arw-btn" style="height:30px;padding:0 10px;" onclick="arwCloseStapleQueue_()">닫기</button>
+    </div>
+    <div class="arw-modal-body">
+      <div class="arw-staple-banner">
+        프린터 설정에서 <strong>[스테이플 ON]</strong>을 켜 두면, 각 학생이 별도 인쇄 작업으로 전송되어 학생마다 자동으로 개별 스테이플됩니다.
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px;font-weight:700;color:#334155;">
+        <span id="arwStapleProgText">0 / 0 완료</span>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="arwStapleAutoNext" style="accent-color:#0057c2;"> 인쇄 창 닫히면 다음 학생 자동 열기
+        </label>
+      </div>
+      <div class="arw-staple-prog-track"><div class="arw-staple-prog-fill" id="arwStapleProgFill"></div></div>
+      <div class="arw-staple-list" id="arwStapleJobList"></div>
+    </div>
+    <div class="arw-modal-ft">
+      <button type="button" class="arw-btn" onclick="arwCloseStapleQueue_()">중단 · 닫기</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="arw-btn" id="arwStapleSkipBtn" onclick="arwSkipStapleJob_()">현재 학생 건너뛰기</button>
+        <button type="button" class="arw-btn primary" id="arwStapleNextBtn" onclick="arwPrintCurStapleJob_()">다음 학생 인쇄</button>
       </div>
     </div>
   </div>
@@ -3241,14 +3379,26 @@
     const cnt = cbs.length;
     const meta = document.getElementById("arwSelCountMeta");
     if (meta) meta.textContent = cnt + "명 선택됨";
+    const modeEl = document.getElementById("arwOptStapleMode");
+    const stapleMode = modeEl ? modeEl.value : "per_student";
     const btn = document.getElementById("arwExecPrintBtn");
-    if (btn) btn.textContent = "선택 학생 워크북 일괄 인쇄 (" + cnt + "명)";
+    if (btn) {
+      if (cnt <= 1) btn.textContent = "선택 학생 워크북 인쇄 (" + cnt + "명)";
+      else if (stapleMode === "per_student") btn.textContent = "개별 스테이플 순차 인쇄 (" + cnt + "명)";
+      else btn.textContent = "통합 일괄 인쇄 · 짝수쪽 (" + cnt + "명)";
+    }
+    const zipBtn = document.getElementById("arwExecZipBtn");
+    if (zipBtn) {
+      const spz = zipBtn.querySelector("span");
+      if (spz) spz.textContent = "개별 파일 (" + cnt + "명 .zip)";
+    }
     const dlBtn = document.getElementById("arwExecDownloadBtn");
     if (dlBtn) {
       const sp = dlBtn.querySelector("span");
-      if (sp) sp.textContent = "워크북 다운로드 (" + cnt + "명 .html)";
+      if (sp) sp.textContent = "통합 HTML (" + cnt + "명 .html)";
     }
   }
+  window.arwUpdateSelCount_ = arwUpdateSelCount_;
 
   window.arwSelectPreset_ = function (preset) {
     document.querySelectorAll(".arw-stu-cb").forEach(function (cb) {
@@ -3376,7 +3526,7 @@
     return wrongsLen >= 3 ? 2 : 3;
   }
 
-  function arwRenderStudentWorkbookSheet_(wb, dateIso, opt) {
+  function arwRenderStudentWorkbookSheet_(wb, dateIso, opt, stuIdx, stuTotal) {
     const pl = wb.payload || {};
     const concepts = Array.isArray(pl.conceptCards) ? pl.conceptCards.slice(0, 2) : [];
     const formulas = Array.isArray(pl.formulas) ? pl.formulas.slice(0, 3) : [];
@@ -3384,6 +3534,11 @@
     const wrongs = Array.isArray(pl.examWrongItems) ? pl.examWrongItems : [];
     const p1Limit = arwResolveP1Count_(wrongs.length, opt && opt.p1Count);
     const probs = (Array.isArray(pl.problems) ? pl.problems : []).slice(0, p1Limit);
+    const hasBatchTag = Number(stuTotal || 0) > 1 && Number(stuIdx || 0) >= 1;
+    const batchBadgeHtml = hasBatchTag
+      ? ('<span class="arw-staple-tick" aria-hidden="true"></span><span class="arw-staple-pill">' + stuIdx + ' / ' + stuTotal + ' · 개별 스테이플</span>')
+      : '';
+    const stuTagText = (hasBatchTag ? ('[' + stuIdx + '/' + stuTotal + '] ') : '') + (wb.studentName || "") + ' · ' + (wb.className || "");
 
     const weakTags = (Array.isArray(wb.weakTypes) && wb.weakTypes.length)
       ? wb.weakTypes.slice(0, 3).map(function (w) { return w.typeName + "(" + w.pct + "%)"; }).join(" · ")
@@ -3471,11 +3626,11 @@
       : "";
 
     const totalItemLabel = "확인 " + probs.length + "문항" + (wrongs.length ? (" + 오답 " + wrongs.length + "문항") : "");
-    return '<section class="arw-sheet-wrap" data-stu-tag="' + arwEsc_(wb.studentName || "") + ' · ' + arwEsc_(wb.className || "") + '">' +
+    return '<section class="arw-sheet-wrap" data-stu-tag="' + arwEsc_(stuTagText) + '">' +
       '<table class="arw-rep-tbl">' +
         '<thead class="arw-rep-thead"><tr><td>' +
           '<div class="arw-rep-bar">' +
-            '<span>임초롱Tr. 물리 · 오답 · 약점 보강 워크북 (' + arwEsc_(dateIso || "") + ')</span>' +
+            '<span class="arw-rep-left">' + batchBadgeHtml + '<span>임초롱Tr. 물리 · 오답 · 약점 보강 워크북 (' + arwEsc_(dateIso || "") + ')</span></span>' +
             '<span style="display:inline-flex;align-items:center;gap:8px;">' +
               '<span>이름: <strong>' + arwEsc_(wb.studentName || "") + '</strong> (' + arwEsc_(wb.className || "") + ' · ' + arwEsc_(wb.erp || "") + ')</span>' +
               '<span class="arw-rep-qr">' + qrSvg + '</span>' +
@@ -3692,6 +3847,324 @@
       '<\/script></body></html>';
   }
 
+  let arwCrcTable_ = null;
+  function arwCrc32_(bytes) {
+    if (!arwCrcTable_) {
+      arwCrcTable_ = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        arwCrcTable_[i] = c >>> 0;
+      }
+    }
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = arwCrcTable_[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function arwBuildZipBlob_(entries) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((Math.floor(now.getSeconds() / 2)) & 31);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    entries.forEach(function (ent) {
+      const nameBytes = enc.encode(String(ent.name || "file.html"));
+      const dataBytes = (ent.content instanceof Uint8Array) ? ent.content : enc.encode(String(ent.content || ""));
+      const crc = arwCrc32_(dataBytes);
+      const lfh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lfh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lfh.set(nameBytes, 30);
+      localParts.push(lfh, dataBytes);
+
+      const cdh = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cdh.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cdh.set(nameBytes, 46);
+      centralParts.push(cdh);
+
+      offset += lfh.length + dataBytes.length;
+    });
+
+    let cdSize = 0;
+    centralParts.forEach(function (p) { cdSize += p.length; });
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" });
+  }
+
+  function arwTriggerBlobDownload_(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 900);
+  }
+
+  const arwStapleQueue_ = {
+    active: false,
+    printing: false,
+    jobs: [],
+    curIdx: 0,
+    autoTimer: null,
+    markDistPending: null
+  };
+
+  function arwRenderStapleQueueModal_() {
+    const jobs = arwStapleQueue_.jobs || [];
+    const total = jobs.length;
+    const doneCnt = jobs.filter(function (j) { return j.done; }).length;
+    const curIdx = arwStapleQueue_.curIdx;
+    const allDone = curIdx >= total;
+    const progTxt = document.getElementById("arwStapleProgText");
+    const progFill = document.getElementById("arwStapleProgFill");
+    const titleEl = document.getElementById("arwStapleQTitle");
+    const subEl = document.getElementById("arwStapleQSub");
+    const listEl = document.getElementById("arwStapleJobList");
+    const nextBtn = document.getElementById("arwStapleNextBtn");
+    const skipBtn = document.getElementById("arwStapleSkipBtn");
+
+    if (progTxt) progTxt.textContent = doneCnt + " / " + total + " 완료";
+    if (progFill) progFill.style.width = (total ? Math.round((doneCnt / total) * 100) : 0) + "%";
+    if (titleEl) titleEl.textContent = allDone ? "개별 스테이플 순차 인쇄 완료" : ("개별 스테이플 순차 인쇄 (" + Math.min(curIdx + 1, total) + " / " + total + ")");
+    if (subEl) {
+      subEl.textContent = allDone
+        ? "모든 학생의 워크북을 개별 인쇄 작업으로 전송했습니다."
+        : (arwStapleQueue_.printing
+          ? (jobs[curIdx].label + " 인쇄 창을 열었습니다. 완료되면 다음 학생으로 이동합니다.")
+          : ("다음 인쇄 대기: " + jobs[curIdx].label + " — 버튼을 누르거나 Enter 키를 누르세요."));
+    }
+    if (listEl) {
+      listEl.innerHTML = jobs.map(function (jb, idx) {
+        const isCur = !allDone && idx === curIdx;
+        const rowCls = jb.done ? " is-done" : (isCur ? " is-cur" : "");
+        const stCls = jb.done ? " done" : (isCur ? " cur" : "");
+        const stTxt = jb.done ? "완료" : (isCur ? (arwStapleQueue_.printing ? "인쇄 중" : "다음 대기") : "대기");
+        return '<div class="arw-staple-item' + rowCls + '">' +
+          '<div><strong>' + arwEsc_(jb.label) + '</strong><div style="font-size:11px;color:#64748b;">' + arwEsc_(jb.sub || "") + '</div></div>' +
+          '<div style="display:inline-flex;align-items:center;gap:6px;">' +
+            '<span class="arw-staple-state' + stCls + '">' + stTxt + '</span>' +
+            '<button type="button" class="arw-btn" style="height:26px;padding:0 8px;font-size:11.2px;" onclick="arwPrintStapleJobAt_(' + idx + ')">' + (jb.done ? "다시 인쇄" : "바로 인쇄") + '</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+    if (skipBtn) skipBtn.style.display = allDone ? "none" : "";
+    if (nextBtn) {
+      if (allDone) {
+        nextBtn.textContent = "완료 · 닫기";
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.textContent = arwStapleQueue_.printing ? "인쇄 창 진행 중..." : (jobs[curIdx].label + " 인쇄");
+        nextBtn.disabled = Boolean(arwStapleQueue_.printing);
+      }
+    }
+  }
+
+  function arwFinishStapleDistMark_() {
+    const pending = arwStapleQueue_.markDistPending;
+    if (!pending) return;
+    arwStapleQueue_.markDistPending = null;
+    callSciRemEdgeRpc_("markScienceRemedialBatchPrinted", [pending.pw, pending.students, pending.dateIso]).then(function () {
+      window.refreshSciAttRemedialIndex_(false);
+    }).catch(function () {});
+  }
+
+  function arwPrintStapleJob_(idx) {
+    const jobs = arwStapleQueue_.jobs || [];
+    if (!arwStapleQueue_.active || idx < 0 || idx >= jobs.length) return;
+    if (arwStapleQueue_.autoTimer) { clearTimeout(arwStapleQueue_.autoTimer); arwStapleQueue_.autoTimer = null; }
+    const stage = document.getElementById("arwPrintStage");
+    if (!stage) return;
+
+    arwStapleQueue_.curIdx = idx;
+    arwStapleQueue_.printing = true;
+    arwRenderStapleQueueModal_();
+
+    stage.innerHTML = jobs[idx].html;
+    if (typeof renderMathInElement === "function") {
+      try {
+        renderMathInElement(stage, {
+          delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }],
+          throwOnError: false, strict: false
+        });
+      } catch (_) {}
+    }
+
+    document.body.classList.add("arw-printing");
+    let finished = false;
+    const onAfter = function () {
+      if (finished) return;
+      finished = true;
+      window.removeEventListener("afterprint", onAfter);
+      document.body.classList.remove("arw-printing");
+      stage.innerHTML = "";
+      arwStapleQueue_.printing = false;
+      jobs[idx].done = true;
+
+      let nextIdx = idx + 1;
+      while (nextIdx < jobs.length && jobs[nextIdx].done) nextIdx++;
+      arwStapleQueue_.curIdx = nextIdx;
+      arwRenderStapleQueueModal_();
+
+      if (nextIdx >= jobs.length) {
+        arwFinishStapleDistMark_();
+      } else {
+        const autoCb = document.getElementById("arwStapleAutoNext");
+        if (autoCb && autoCb.checked && arwStapleQueue_.active) {
+          arwStapleQueue_.autoTimer = setTimeout(function () {
+            arwStapleQueue_.autoTimer = null;
+            if (arwStapleQueue_.active && !arwStapleQueue_.printing) {
+              arwPrintStapleJob_(arwStapleQueue_.curIdx);
+            }
+          }, 420);
+        }
+      }
+    };
+    window.addEventListener("afterprint", onAfter);
+    setTimeout(function () { window.print(); }, 180);
+  }
+
+  function arwStartPerStudentStaplePrint_(finalWbs, dateIso, opt, targetStudents, pw) {
+    const jobs = finalWbs.map(function (wb, idx) {
+      const pl = wb.payload || {};
+      const wCnt = Array.isArray(pl.examWrongItems) ? pl.examWrongItems.length : 0;
+      const p1Cnt = arwResolveP1Count_(wCnt, opt && opt.p1Count);
+      return {
+        label: "[" + (idx + 1) + "/" + finalWbs.length + "] " + (wb.studentName || "학생"),
+        sub: (wb.className || "물리") + " · 확인 " + p1Cnt + "문항" + (wCnt ? (" + 오답 " + wCnt + "문항") : ""),
+        html: arwRenderStudentWorkbookSheet_(wb, dateIso, opt, idx + 1, finalWbs.length),
+        done: false
+      };
+    });
+    if (opt && opt.answerKey) {
+      jobs.push({
+        label: "교사용 정답 · 해설 모음",
+        sub: "총 " + finalWbs.length + "명 (PART 1 + PART 2)",
+        html: arwRenderAnswerKeyPack_(finalWbs, dateIso, opt),
+        done: false,
+        isKey: true
+      });
+    }
+    arwStapleQueue_.active = true;
+    arwStapleQueue_.printing = false;
+    arwStapleQueue_.jobs = jobs;
+    arwStapleQueue_.curIdx = 0;
+    arwStapleQueue_.markDistPending = (opt && opt.markDist && arwState_.modalMode !== "pivot" && dateIso)
+      ? {
+          pw: pw,
+          dateIso: dateIso,
+          students: targetStudents.map(function (s) { return { erp: s.erp, className: s.className, name: s.name }; })
+        }
+      : null;
+
+    const autoCb = document.getElementById("arwStapleAutoNext");
+    if (autoCb) {
+      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      autoCb.checked = !isIos;
+    }
+
+    closeSciAttRemedialModal_();
+    const modal = document.getElementById("arwStapleQueueModal");
+    if (modal) modal.classList.add("open");
+    arwRenderStapleQueueModal_();
+    arwPrintStapleJob_(0);
+  }
+
+  window.arwPrintStapleJobAt_ = function (idx) {
+    if (arwStapleQueue_.printing) return;
+    arwPrintStapleJob_(Number(idx));
+  };
+
+  window.arwPrintCurStapleJob_ = function () {
+    if (arwStapleQueue_.printing) return;
+    if (arwStapleQueue_.curIdx >= (arwStapleQueue_.jobs || []).length) {
+      window.arwCloseStapleQueue_();
+      return;
+    }
+    arwPrintStapleJob_(arwStapleQueue_.curIdx);
+  };
+
+  window.arwSkipStapleJob_ = function () {
+    if (arwStapleQueue_.printing) return;
+    if (arwStapleQueue_.autoTimer) { clearTimeout(arwStapleQueue_.autoTimer); arwStapleQueue_.autoTimer = null; }
+    const jobs = arwStapleQueue_.jobs || [];
+    if (arwStapleQueue_.curIdx < jobs.length) {
+      arwStapleQueue_.curIdx++;
+      while (arwStapleQueue_.curIdx < jobs.length && jobs[arwStapleQueue_.curIdx].done) arwStapleQueue_.curIdx++;
+      arwRenderStapleQueueModal_();
+      if (arwStapleQueue_.curIdx >= jobs.length) arwFinishStapleDistMark_();
+    }
+  };
+
+  window.arwCloseStapleQueue_ = function () {
+    if (arwStapleQueue_.autoTimer) { clearTimeout(arwStapleQueue_.autoTimer); arwStapleQueue_.autoTimer = null; }
+    arwStapleQueue_.active = false;
+    arwStapleQueue_.printing = false;
+    document.body.classList.remove("arw-printing");
+    const stage = document.getElementById("arwPrintStage");
+    if (stage) stage.innerHTML = "";
+    const modal = document.getElementById("arwStapleQueueModal");
+    if (modal) modal.classList.remove("open");
+  };
+
+  document.addEventListener("keydown", function (ev) {
+    if (!arwStapleQueue_.active) return;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      window.arwCloseStapleQueue_();
+    } else if (ev.key === "Enter" && !arwStapleQueue_.printing) {
+      const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : "";
+      if (tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      ev.preventDefault();
+      window.arwPrintCurStapleJob_();
+    }
+  });
+
   async function arwRunWorkbooksOutput_(targetStudents, dateIso, opts, actionMode) {
     const pw = (typeof teacherPwSession !== "undefined") ? teacherPwSession : "";
     if (!pw || !targetStudents.length) return;
@@ -3699,27 +4172,52 @@
     const finalWbs = await arwAssembleWorkbooksForStudents_(targetStudents, opt);
     if (!finalWbs.length) return;
 
-    const bodyHtml = finalWbs.map(function (wb) {
-      return arwRenderStudentWorkbookSheet_(wb, dateIso, opt);
+    const scopeName = opt.scopeLabel || arwState_.modalExamLabel || arwState_.modalClass || "물리";
+    const dtTag = dateIso || arwTodayIso_();
+
+    if (actionMode === "zip") {
+      const entries = [];
+      const usedNames = {};
+      finalWbs.forEach(function (wb, idx) {
+        const num = String(idx + 1).padStart(2, "0");
+        const baseNm = (wb.studentName || ("학생" + num)).replace(/[\\/:*?"<>|\s]+/g, "_");
+        let fileNm = num + "_" + baseNm + "_오답약점워크북.html";
+        if (usedNames[fileNm]) fileNm = num + "_" + baseNm + "_" + (wb.erp || idx) + "_오답약점워크북.html";
+        usedNames[fileNm] = true;
+        const singleBody = arwRenderStudentWorkbookSheet_(wb, dateIso, opt, idx + 1, finalWbs.length);
+        const docTitle = "[" + (idx + 1) + "/" + finalWbs.length + "] " + wb.studentName + " 오답 · 약점 워크북 (" + scopeName + ")";
+        entries.push({
+          name: fileNm,
+          content: arwBuildStandaloneHtmlDoc_(singleBody, docTitle, false)
+        });
+      });
+      if (opt.answerKey) {
+        entries.push({
+          name: "99_교사용_정답해설.html",
+          content: arwBuildStandaloneHtmlDoc_(arwRenderAnswerKeyPack_(finalWbs, dateIso, opt), scopeName + " 교사용 정답 · 해설 모음", false)
+        });
+      }
+      const zipBlob = arwBuildZipBlob_(entries);
+      const zipName = (scopeName + "_개별스테이플_오답워크북_" + finalWbs.length + "명_" + dtTag).replace(/[\\/:*?"<>|\s]+/g, "_") + ".zip";
+      arwTriggerBlobDownload_(zipBlob, zipName);
+      return;
+    }
+
+    if (actionMode === "print" && opt.stapleMode === "per_student" && finalWbs.length > 1) {
+      arwStartPerStudentStaplePrint_(finalWbs, dateIso, opt, targetStudents, pw);
+      return;
+    }
+
+    const bodyHtml = finalWbs.map(function (wb, idx) {
+      return arwRenderStudentWorkbookSheet_(wb, dateIso, opt, idx + 1, finalWbs.length);
     }).join("") + (opt.answerKey ? arwRenderAnswerKeyPack_(finalWbs, dateIso, opt) : "");
 
     if (actionMode === "download") {
-      const scopeName = opt.scopeLabel || arwState_.modalExamLabel || arwState_.modalClass || "물리";
       const whoPart = finalWbs.length === 1 ? finalWbs[0].studentName : (finalWbs.length + "명");
       const titleText = scopeName + " 오답 · 약점 워크북 (" + whoPart + ")";
-      const safeFile = (scopeName + "_오답약점워크북_" + whoPart + "_" + (dateIso || arwTodayIso_())).replace(/[\\/:*?"<>|\s]+/g, "_") + ".html";
-      const htmlStr = arwBuildStandaloneHtmlDoc_(bodyHtml, titleText, Boolean(opt.duplex));
-      const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = safeFile;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 800);
+      const safeFile = (scopeName + "_오답약점워크북_" + whoPart + "_" + dtTag).replace(/[\\/:*?"<>|\s]+/g, "_") + ".html";
+      const htmlStr = arwBuildStandaloneHtmlDoc_(bodyHtml, titleText, Boolean(opt.duplex && finalWbs.length > 1));
+      arwTriggerBlobDownload_(new Blob([htmlStr], { type: "text/html;charset=utf-8" }), safeFile);
       return;
     }
 
@@ -3736,7 +4234,7 @@
       } catch (_) {}
     }
 
-    if (opt.duplex) {
+    if (opt.duplex && finalWbs.length > 1) {
       arwApplyDuplexBlankPages_(stage);
     }
 
@@ -3761,8 +4259,10 @@
 
   function arwReadModalOpts_() {
     const p1El = document.getElementById("arwOptP1Count");
+    const stapleEl = document.getElementById("arwOptStapleMode");
     return {
       p1Count: p1El ? p1El.value : "auto",
+      stapleMode: stapleEl ? stapleEl.value : "per_student",
       duplex: Boolean(document.getElementById("arwOptDuplex") && document.getElementById("arwOptDuplex").checked),
       answerKey: Boolean(document.getElementById("arwOptAnswerKey") && document.getElementById("arwOptAnswerKey").checked),
       markDist: Boolean(document.getElementById("arwOptMarkDist") && document.getElementById("arwOptMarkDist").checked),
@@ -3792,6 +4292,21 @@
     }
   };
 
+  window.executeSciAttRemedialZip_ = async function () {
+    const picked = arwGetCheckedModalStudents_();
+    if (!picked.length) { alert("저장할 학생을 1명 이상 선택하세요."); return; }
+    const btn = document.getElementById("arwExecZipBtn");
+    const sp = btn ? btn.querySelector("span") : null;
+    if (btn) btn.disabled = true;
+    if (sp) sp.textContent = "개별 파일(.zip) 생성 중...";
+    try {
+      await arwRunWorkbooksOutput_(picked, arwState_.modalDate || arwTodayIso_(), arwReadModalOpts_(), "zip");
+    } finally {
+      if (btn) btn.disabled = false;
+      arwUpdateSelCount_();
+    }
+  };
+
   window.executeSciAttRemedialDownload_ = async function () {
     const picked = arwGetCheckedModalStudents_();
     if (!picked.length) { alert("다운로드할 학생을 1명 이상 선택하세요."); return; }
@@ -3805,6 +4320,36 @@
       if (btn) btn.disabled = false;
       arwUpdateSelCount_();
     }
+  };
+
+  window.quickDownloadSciPivotZip_ = async function (examObj, studentList) {
+    if (!examObj) { alert("시험을 먼저 선택해 주세요."); return; }
+    const list = Array.isArray(studentList) ? studentList : (examObj.students || []);
+    const examLabel = (typeof getExamDisplayName_ === "function") ? getExamDisplayName_(examObj) : (examObj.examName || "물리");
+    const mapped = list.filter(function (s) { return s && !s.isAbsent && s.erp; }).map(function (stu) {
+      const wrongs = arwExtractPivotStudentWrongMeta_(examObj, stu);
+      return {
+        erp: String(stu.erp || "").trim(),
+        name: String(stu.name || "").trim(),
+        school: String(stu.school || "").trim(),
+        grade: String(stu.grade || "").trim(),
+        className: String(stu.ban || (examObj.meta && examObj.meta.subject) || "물리").trim(),
+        wrongCount: wrongs.length,
+        pivotWrongs: wrongs
+      };
+    });
+    const wrongOnly = mapped.filter(function (s) { return s.wrongCount > 0; });
+    const targets = wrongOnly.length ? wrongOnly : mapped;
+    if (!targets.length) { alert("응시 학생이 없습니다."); return; }
+    await arwRunWorkbooksOutput_(targets, arwTodayIso_(), {
+      p1Count: "auto",
+      stapleMode: "per_student",
+      duplex: true,
+      answerKey: true,
+      markDist: false,
+      examName: examObj.examName || "",
+      scopeLabel: examLabel
+    }, "zip");
   };
 
   window.printSingleSciAttWorkbook_ = async function (erp, name) {
