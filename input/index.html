@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212010351"></script>
+    <script src="/sci-edge-shim.js?v=20261212013836"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212010351">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212013836">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3779,6 +3779,9 @@
             (Object.keys(errCntMap).length ? (' <span style="color:#64748b;font-weight:600;">(' + sagEsc_(Object.keys(errCntMap).slice(0, 2).join(", ")) + ')</span>') : '') +
           '</div>')
         : '';
+      const autoWbBadge = rec.autoWorkbookQueued
+        ? '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">오답 워크북 병렬 생성</span>'
+        : '';
       return '<div class="sag-res-card">' +
         (thumbSrc
           ? ('<img class="sag-res-thumb" src="' + thumbSrc + '" alt="첨삭지" onclick="sagOpenLightbox_(' + idx + ')">')
@@ -3788,6 +3791,7 @@
             '<span class="sag-res-name">' + sagEsc_(rec.name) + ' <span style="font-size:11.5px;color:#71717a;font-weight:700;">(' + sagEsc_(rec.ban ? (rec.ban + " · " + rec.erp) : rec.erp) + ')</span></span>' +
             '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
               vecBadge +
+              autoWbBadge +
               wrongBadge +
               '<span class="sag-res-score">' + sagEsc_(rec.totalScore) + ' / ' + sagEsc_(rec.maxTotalScore) + '점</span>' +
             '</div>' +
@@ -3938,6 +3942,7 @@
     let curTargetExam = examName;
     let totalSaved = 0;
     let totalScored = 0;
+    let totalAutoWb = 0;
     let lastRes = null;
     for (let i = 0; i < list.length; i++) {
       const res = await invokeOneWithRetry_(curTargetExam, list[i], i === 0 ? opts.createExamIfMissing : false);
@@ -3945,6 +3950,7 @@
       if (res && res.examName) curTargetExam = res.examName;
       totalSaved += Number((res && res.savedAnnotCount) || 0);
       totalScored += Number((res && res.scoredCount) || 0);
+      totalAutoWb += Number((res && res.autoWorkbookQueued) || 0);
     }
     const aggMsg = curTargetExam + " — 첨삭지 " + totalSaved + "명 D1 저장" + (opts.writeScores ? (" · 성적 " + totalScored + "명 자동 반영") : "");
     return Object.assign({}, lastRes || {}, {
@@ -3952,6 +3958,7 @@
       examName: curTargetExam,
       savedAnnotCount: totalSaved,
       scoredCount: totalScored,
+      autoWorkbookQueued: totalAutoWb,
       msg: list.length > 1 ? aggMsg : ((lastRes && lastRes.msg) || aggMsg)
     });
   }
@@ -4219,7 +4226,10 @@
           createExamIfMissing: autoCreate
         });
         if (saveRes && saveRes.msg) {
-          sagLog_("💾 시트 즉시 저장: " + saveRes.msg, (writeScores && Number(saveRes.scoredCount || 0) === 0) ? "warn" : "ok");
+          sagLog_("시트 즉시 저장: " + saveRes.msg, (writeScores && Number(saveRes.scoredCount || 0) === 0) ? "warn" : "ok");
+        }
+        if (saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0) {
+          sagLog_("오답·약점 워크북 병렬 자동 작성 시작 (" + whoDoneLabel + " · 채점과 동시 진행)", "ok");
         }
 
         lastExamName = saveRes.examName || resolvedExamName;
@@ -4253,6 +4263,7 @@
             questions: Array.isArray(sp.questions) ? sp.questions : [],
             sourceFileName: fileObj.fileName,
             savedAt: nowLabel,
+            autoWorkbookQueued: Boolean(saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0),
             pageImages: Array.isArray(sp.pageImages) ? sp.pageImages : [],
             annotatedImgDataUrl: sp.annotatedImgDataUrl
           });
