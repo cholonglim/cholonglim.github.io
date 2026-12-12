@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212091532"></script>
+    <script src="/sci-edge-shim.js?v=20261212093735"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -259,7 +259,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212091532">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212093735">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2228,6 +2228,109 @@
     tbRenderPreview();
   }
 
+  function tbInferSlotGradingType_(sel, it, optTitle) {
+    const raw = String((sel && sel.gradingType) || "").toLowerCase().trim();
+    if (raw === "short" || raw === "단답형") return "short";
+    if (raw === "essay" || raw === "서술형") return "essay";
+    const titleStr = String(optTitle || (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "");
+    if (/창의물리|창물/.test(titleStr)) return "essay";
+    if (it && typeof tbGetSourceGroup_ === "function" && tbGetSourceGroup_(it) === "DRILL") return "short";
+    if (sel && Number(sel.pts || 0) <= 15 && !/창의물리/.test(String((it && it.course) || ""))) return "short";
+    return "essay";
+  }
+
+  function tbUpdateSelectedGradingType(idx, val) {
+    if (!tbSelection[idx]) return;
+    tbSelection[idx].gradingType = (val === "short") ? "short" : "essay";
+    tbRenderAll_();
+    try { tbPersistAnswerKeyForAutoGrade_(null, true); } catch (_) {}
+  }
+
+  function tbPersistAnswerKeyForAutoGrade_(optExamName, syncToServer) {
+    if (!Array.isArray(tbSelection) || !tbSelection.length) return;
+    const title = String(optExamName || (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "CMS 창의물리 평가").trim();
+    const gran = (document.getElementById("tbErpGranularity") && document.getElementById("tbErpGranularity").value) || "sub";
+    const totalPts = tbSelection.reduce(function(a, s) { return a + (Number(s.pts) || 0); }, 0) || 100;
+    const probs = [];
+    let qNo = 1;
+    tbSelection.forEach(function(sel) {
+      const it = tbGetItem_(sel.id);
+      if (!it) return;
+      const gType = tbInferSlotGradingType_(sel, it, title);
+      const gLbl = gType === "short" ? "단답형" : "서술형";
+      const subPts = tbComputeSubPts_(it, sel.pts);
+      const subs = Array.isArray(it.subQuestions) ? it.subQuestions : [];
+      if (gran === "major" || !subs.length) {
+        probs.push({
+          no: qNo++,
+          kind: gType === "essay" ? "essay" : "short",
+          gradingType: gType,
+          pts: Number(sel.pts || 33),
+          ptsBadge: "[" + gLbl + " · " + Number(sel.pts || 33) + "점]",
+          major: String(it.majorCat || "").slice(0, 32),
+          problemType: String(it.problemType || it.title || "").slice(0, 50),
+          unitCode: String(it.unitCode || "").slice(0, 4),
+          title: String(it.title || "").slice(0, 80),
+          stem: String(it.context || "").slice(0, 420),
+          question: subs.map(function(sq) { return (sq.label || "") + " " + (sq.prompt || ""); }).join(" / ").slice(0, 200),
+          answerSummary: subs.map(function(sq) { return (sq.label || "") + " " + String(sq.solution || "").split("\n")[0]; }).join(" / ").slice(0, 200),
+          solution: subs.map(function(sq) { return (sq.label || "") + " " + String(sq.solution || ""); }).join("\n").slice(0, 650),
+          sourceLabel: String(it.eraYear || it.sourceBook || it.course || "창의물리").slice(0, 80),
+          subItems: [],
+          subQuestions: subs.map(function(sq) { return { no: String(sq.label || ""), text: String(sq.prompt || "").slice(0, 160), ans: String(sq.solution || "").split("\n")[0].slice(0, 120) }; })
+        });
+      } else {
+        subs.forEach(function(sq, i) {
+          const sp = Number(subPts[i] || 10);
+          probs.push({
+            no: qNo++,
+            kind: gType === "essay" ? "essay" : "short",
+            gradingType: gType,
+            pts: sp,
+            ptsBadge: "[" + gLbl + " · " + sp + "점]",
+            major: String(it.majorCat || "").slice(0, 32),
+            problemType: String(it.problemType || sq.erpDesc || it.title || "").slice(0, 50),
+            unitCode: String(it.unitCode || "").slice(0, 4),
+            title: String((it.title || "") + " " + (sq.label || "")).trim().slice(0, 80),
+            stem: String(it.context || "").slice(0, 320),
+            question: String(sq.prompt || "").slice(0, 200),
+            answerSummary: String(sq.solution || "").split("\n")[0].slice(0, 200),
+            solution: String(sq.solution || "").slice(0, 650),
+            sourceLabel: String(it.eraYear || it.sourceBook || it.course || "창의물리").slice(0, 80),
+            subItems: [],
+            subQuestions: []
+          });
+        });
+      }
+    });
+    if (!probs.length) return;
+    const payload = {
+      examName: title,
+      title: title,
+      subtitle: "",
+      totalPoints: totalPts,
+      updatedAt: new Date().toISOString(),
+      problems: probs
+    };
+    const norm_ = function(x) { return String(x || "").replace(/[\[\]()\s·\-_|/]/g, "").toLowerCase(); };
+    try {
+      const storeKey = "CMS_SCI_WT_ANSWER_KEYS_V1";
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem(storeKey) || "{}") || {}; } catch (_) { map = {}; }
+      const k1 = norm_(title);
+      if (k1) map[k1] = payload;
+      localStorage.setItem(storeKey, JSON.stringify(map));
+    } catch (_) {}
+    if (syncToServer && typeof google !== "undefined" && google.script && google.script.run) {
+      const pw = (typeof getSavedTeacherPw_ === "function" ? getSavedTeacherPw_() : "") || (sessionStorage.getItem("sci_teacher_pw") || "");
+      if (pw) {
+        try {
+          google.script.run.withFailureHandler(function() {}).saveScienceWtAnswerKey(pw, payload);
+        } catch (_) {}
+      }
+    }
+  }
+
   function tbSetUnitFilter(code) {
     tbUnitFilter = code;
     tbTypeFilter = "ALL";
@@ -2729,6 +2832,7 @@
       if (!it) continue;
       const uCode = it.unitCode || "E";
       const subPts = tbComputeSubPts_(it, sel.pts);
+      const slotGrd = tbInferSlotGradingType_(sel, it);
       html += '<div class="tb-slot-card">' +
         '<div class="tb-slot-top">' +
           '<span class="tb-slot-num"><span class="tb-dot tb-dot-' + uCode + '"></span>문항 ' + (idx + 1) + " · " + tbEsc_(it.majorCat) + "</span>" +
@@ -2736,7 +2840,13 @@
         "</div>" +
         '<div class="tb-slot-title" title="' + tbEsc_(it.title) + '">' + tbEsc_(it.title) + "</div>" +
         '<div class="tb-slot-ctrl">' +
-          '<div class="tb-slot-pts-wrap"><input type="number" class="tb-slot-pts" value="' + sel.pts + '" min="1" max="100" onchange="tbUpdateSelectedPts(' + idx + ', this.value)">점</div>' +
+          '<div class="tb-slot-pts-wrap">' +
+            '<input type="number" class="tb-slot-pts" value="' + sel.pts + '" min="1" max="100" onchange="tbUpdateSelectedPts(' + idx + ', this.value)">점' +
+            '<select style="margin-left:5px;height:22px;font-size:10.5px;border:1px solid ' + (slotGrd === "essay" ? '#818cf8;background:#eef2ff;color:#3730a3;' : '#cbd5e1;background:#f8fafc;color:#0f172a;') + 'border-radius:6px;padding:0 5px;font-weight:700;font-family:inherit;" onchange="tbUpdateSelectedGradingType(' + idx + ', this.value)" title="이 문항의 채점 기준(서술형/단답형) 설정">' +
+              '<option value="essay"' + (slotGrd === "essay" ? ' selected' : '') + '>서술형</option>' +
+              '<option value="short"' + (slotGrd === "short" ? ' selected' : '') + '>단답형</option>' +
+            '</select>' +
+          '</div>' +
           '<div class="tb-slot-btns">' +
             '<button type="button" class="tb-mini-btn" title="앞으로" onclick="tbMoveSelected(' + idx + ', -1)">◀</button>' +
             '<button type="button" class="tb-mini-btn" title="뒤로" onclick="tbMoveSelected(' + idx + ', 1)">▶</button>' +
@@ -3137,13 +3247,15 @@
       const it = tbGetItem_(sel.id);
       if (!it) return;
       const subPts = tbComputeSubPts_(it, sel.pts);
+      const slotGrd = tbInferSlotGradingType_(sel, it, title);
+      const slotGrdLbl = slotGrd === "short" ? "단답형" : "서술형";
       const subSummary = it.subQuestions.map(function(sq, i) { return sq.label + " " + subPts[i] + "점"; }).join(", ");
       const subHtml = it.subQuestions.map(function(sq, i) {
         const autoPx = tbComputeAnsSpacePx_(it, sq, subPts[i], layoutMode);
         const ansBoxHtml = layoutMode === "compact" ? "" : tbBuildAnsSpaceHtml_(it.id + "|" + i, autoPx);
         return '<div class="tb-subq">' +
           '<div class="tb-subq-line">' +
-            '<span class="tb-subq-lbl"><strong>' + tbEsc_(sq.label) + '</strong> <strong style="color:#1d4ed8;">[' + subPts[i] + '점]</strong></span>' +
+            '<span class="tb-subq-lbl"><strong>' + tbEsc_(sq.label) + '</strong> <strong style="color:#1d4ed8;">[' + slotGrdLbl + ' · ' + subPts[i] + '점]</strong></span>' +
             '<span class="tb-subq-txt">' + tbRenderMd_(sq.prompt) + '</span>' +
           '</div>' +
           ansBoxHtml +
@@ -3168,7 +3280,7 @@
             '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
             '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
               '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 원본 문항을 LaTeX·벡터SVG·상세해설로 변환 및 수정">🛡️ AI 검수·수정</button>' +
-              '<div class="tb-prob-pts">총 ' + sel.pts + "점</div>" +
+              '<div class="tb-prob-pts">[' + slotGrdLbl + '] 총 ' + sel.pts + "점</div>" +
             '</div>' +
           "</div>" +
           '<div style="padding:4px 0;"><img class="tb-orig-card-img" src="' + safeDiagImg + '" alt="기출 원본 문항"></div>' +
@@ -3187,7 +3299,7 @@
             '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
             '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
               '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">🛡️ AI 검수·수정</button>' +
-              '<div class="tb-prob-pts">총 ' + sel.pts + "점 (" + tbEsc_(subSummary) + ")</div>" +
+              '<div class="tb-prob-pts">[' + slotGrdLbl + '] 총 ' + sel.pts + "점 (" + tbEsc_(subSummary) + ")</div>" +
             '</div>' +
           "</div>" +
           passageBoxHtml +
@@ -3203,8 +3315,8 @@
     });
     const sheetKickerSuffix = isPureDrillSheet ? "개념 확인 · 기초 연습" : "영재학교 2단계 탐구형";
     const sheetNoticeHtml = isPureDrillSheet
-      ? '<div class="tb-notice"><strong>[응시 안내]</strong> 개념 설명 없이 핵심 개념을 빠르게 확인하는 연습 문제입니다. <strong>모든 서술·단답형 문항은 물리량에 알맞은 단위를 반드시 표기하시오. (단위 누락·오표기 시 문항당 -1점 감점)</strong></div>'
-      : '<div class="tb-notice"><strong>[응시 안내]</strong> 주어진 글과 그림을 차근차근 읽고, 답을 구한 이유·방향·단위를 알기 쉽게 적어 보시오. <strong>모든 서술·단답형 문항은 단위 누락·오표기 시 문항당 -1점 감점</strong>되며, 따로 말이 없으면 공기의 방해나 바깥으로 새어 나가는 손실은 생각하지 않습니다.</div>';
+      ? '<div class="tb-notice"><strong>[응시 안내]</strong> 각 문항의 <strong>[단답형]/[서술형]</strong> 표기를 확인하시오. 단답형은 최종 정답 기준 채점(중간 부분점수 없음), 서술형은 풀이 과정 단계별 채점하며, <strong>물리량 단위 누락·오표기 시 문항당 -1점 감점</strong>됩니다.</div>'
+      : '<div class="tb-notice"><strong>[응시 안내]</strong> 각 문항의 <strong>[서술형]/[단답형]</strong> 표기를 확인하시오. 서술형은 풀이 과정·이유·방향을 단계별 채점하고, 단답형은 최종 정답 기준으로 채점(중간 부분점수 없음)합니다. <strong>물리량 단위 누락·오표기 시 문항당 -1점 감점</strong>되며, 따로 말이 없으면 공기 저항과 손실은 무시합니다.</div>';
 
     const qrExam = optQrExamName || title;
     const qrPayload = tbBuildQrPayload_(qrExam, stuObj);
@@ -3343,9 +3455,10 @@
       const it = tbGetItem_(sel.id);
       if (!it) return;
       const subPts = tbComputeSubPts_(it, sel.pts);
+      const solGrdLbl = tbInferSlotGradingType_(sel, it, title) === "short" ? "단답형" : "서술형";
       const subSolHtml = it.subQuestions.map(function(sq, i) {
         return '<div class="tb-sol-sub">' +
-          '<div style="font-weight:900; color:#1d4ed8; margin-bottom:4px;">' + tbEsc_(sq.label) + " [" + subPts[i] + "점] — " + tbEsc_(sq.erpDesc) + "</div>" +
+          '<div style="font-weight:900; color:#1d4ed8; margin-bottom:4px;">' + tbEsc_(sq.label) + " [" + solGrdLbl + " · " + subPts[i] + "점] — " + tbEsc_(sq.erpDesc) + "</div>" +
           "<div>" + tbRenderMd_(sq.solution) + "</div>" +
           (sq.noCalcSolution ? ('<div class="tb-nocalc-box" style="margin-top:6px;"><div style="font-weight:900; color:#047857; margin-bottom:2px;">💡 [보조 풀이 · 미적분 없는 중고등 풀이]</div><div>' + tbRenderMd_(sq.noCalcSolution) + "</div></div>") : "") +
           '<div class="tb-rubric">✔ 채점 기준: ' + tbEsc_(sq.rubric) + "</div>" +
@@ -3791,6 +3904,7 @@
     if (typeof window.epAutoSavePaperSilently_ === "function") {
       window.epAutoSavePaperSilently_("bank", tbCollectCurrentPaperDraft_(title));
     }
+    try { tbPersistAnswerKeyForAutoGrade_(title, true); } catch (_) {}
 
     // 별도 페이지(TestBank.html)에서 실행 시 성적 입력·설정(?mode=input) 2번 탭으로 초안 전달 후 즉시 이동
     if (typeof setBuilderMode !== "function" || !document.getElementById("bMetaYear")) {
@@ -3989,7 +4103,10 @@
         erpGranularity: erpGranularity,
         showSource: showSource,
         customAnsHeights: Object.assign({}, tbCustomAnsHeights_ || {}),
-        selection: (tbSelection || []).map(function(s) { return { id: s.id, pts: s.pts }; })
+        selection: (tbSelection || []).map(function(s) {
+          const it = tbGetItem_(s.id);
+          return { id: s.id, pts: s.pts, gradingType: tbInferSlotGradingType_(s, it, title) };
+        })
       }
     };
   }
@@ -4042,7 +4159,9 @@
       title: paper.title || ""
     };
     if (Array.isArray(pl.selection) && pl.selection.length) {
-      tbSelection = pl.selection.map(function(s) { return { id: s.id, pts: Number(s.pts) || 33 }; });
+      tbSelection = pl.selection.map(function(s) {
+        return { id: s.id, pts: Number(s.pts) || 33, gradingType: (s.gradingType === "short" || s.gradingType === "essay") ? s.gradingType : undefined };
+      });
     }
     if (pl.customAnsHeights && typeof pl.customAnsHeights === "object") {
       tbCustomAnsHeights_ = Object.assign({}, pl.customAnsHeights);
@@ -5827,7 +5946,7 @@
   const WT_WEEK2_PRESET_URL_ = WT_ASSET_BASE_ + "/step_wt_week2_cat.json?v=20261209_oxfmt1";
   const WT_WEEK2_HWPX_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.hwpx?v=20261209_oxfmt1";
   const WT_WEEK2_PDF_URL_ = WT_ASSET_BASE_ + "/STEP_WT_W2_Cat.pdf?v=20261209_oxfmt1";
-  const WT_UNIT_NOTICE_TEXT_ = "※ 유의사항 : 모든 서술·단답형 문항은 물리량에 알맞은 단위를 반드시 표기하시오. (단위 누락·오표기 시 문항당 -1점 감점)";
+  const WT_UNIT_NOTICE_TEXT_ = "※ 유의사항 : 각 문항의 [단답형]/[서술형] 표기를 확인하시오. 단답형은 최종 정답 기준 채점(중간 부분점수 없음), 서술형은 풀이 과정 단계별 채점하며, 물리량 단위 누락·오표기 시 문항당 -1점 감점합니다.";
 
   // 대한민국 고등 물리학Ⅰ·Ⅱ 공식 목차 기준 대단원 매핑
   const WT_UNIT_LABELS_ = {
@@ -6957,12 +7076,20 @@
       const ebsTag = (typeof tbBuildEbsRateBadge_ === "function") ? tbBuildEbsRateBadge_(it) : "";
       const weakTag = it._weakTargetType ? ('<span class="wt-src-weak-tag">보강: ' + wtEsc_(it._weakTargetType) + '</span>') : "";
       const typeName = wtGetItemTypeInfo_(it).name;
+      const examTitleNow = String((document.getElementById("wtExamTitleInp") && document.getElementById("wtExamTitleInp").value) || "");
+      const defGrd = it._gradingType || (/창의물리|창물/.test(examTitleNow) ? "essay" : "short");
+      const grdSelectHtml =
+        '<select style="height:22px;font-size:10.5px;border:1px solid ' + (defGrd === "essay" ? '#818cf8;background:#eef2ff;color:#3730a3;' : '#cbd5e1;background:#f8fafc;color:#334155;') + 'border-radius:6px;padding:0 5px;font-weight:700;font-family:inherit;" onchange="wtAutoSetPickedGradingType_(' + idx + ', this.value)" title="이 문항의 채점 유형(단답형/서술형) 지정">' +
+          '<option value="short"' + (defGrd === "short" ? ' selected' : '') + '>단답형</option>' +
+          '<option value="essay"' + (defGrd === "essay" ? ' selected' : '') + '>서술형</option>' +
+        '</select>';
       return '<div class="wt-src-card">' +
         '<div class="wt-src-card-top">' +
           '<div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">' +
             '<span class="wt-src-num">' + (idx + 1) + '</span>' + weakTag + srcTag + ebsTag +
           '</div>' +
-          '<div style="display:flex; gap:4px;">' +
+          '<div style="display:flex; gap:4px; align-items:center;">' +
+            grdSelectHtml +
             '<button type="button" class="wt-mini-btn" onclick="wtAutoSwapSource_(' + idx + ')" title="같은 조건의 다른 문항으로 교체" aria-label="문항 교체"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>' +
             '<button type="button" class="wt-mini-btn" style="color:#b91c1c;" onclick="wtAutoRemoveSource_(' + idx + ')" title="제외" aria-label="제외"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
           '</div>' +
@@ -7242,8 +7369,9 @@
         '    {',
         '      "no": 1,',
         '      "kind": "mcq" | "ox" | "short" | "short_multi",',
+        '      "gradingType": "short" | "essay" | "ox" (창의물리·풀이서술 요구 문항만 essay, O/X는 ox, 그 외 단답·보기선택·객관식은 short),',
         '      "pts": 10,',
-        '      "ptsBadge": "[10점]" 또는 "[각 2점 / 10점]",',
+        '      "ptsBadge": "[단답형 · 10점]" 또는 "[서술형 · 20점]" 또는 "[O/X · 각 2점 / 10점]",',
         '      "unitCode": "K",',
         '      "majorCat": "힘과 운동",',
         '      "problemType": "힘의 평형·돌림힘",',
@@ -7299,8 +7427,9 @@
       '    {',
       '      "no": 1,',
       '      "kind": "ox" | "short" | "short_multi",',
+      '      "gradingType": "short" | "essay" | "ox",',
       '      "pts": 10,',
-      '      "ptsBadge": "[10점]" 또는 "[각 2점 / 10점]",',
+      '      "ptsBadge": "[단답형 · 10점]" 또는 "[O/X · 각 2점 / 10점]",',
       '      "unitCode": "K",',
       '      "majorCat": "힘과 운동",',
       '      "problemType": "힘의 평형·돌림힘",',
@@ -8304,12 +8433,14 @@
     const catReq = wtShouldHaveCatForIndex_(startNo - 1, totalCount, catDensity);
     const customNote = (document.getElementById("wtCustomNoteInp") && document.getElementById("wtCustomNoteInp").value || "").trim();
 
-    const kindHints = batchItems.map(function(_, i) {
+    const kindHints = batchItems.map(function(it, i) {
       const no = startNo + i;
-      const k = wtPickDesiredKindForIndex_(no - 1, totalCount, fmt);
-      const lbl = k === "ox" ? "5소문항 OX형(kind='ox')"
-        : (k === "short_multi" ? "2소문항 단답형(kind='short_multi')"
-        : (k === "short" ? "단답형(kind='short')" : "가장 적합한 단답형 또는 OX형"));
+      const wantGrd = (it && it._gradingType) || (/창의물리|창물/.test(examTitle) ? "essay" : "short");
+      const k = wantGrd === "essay" ? "short" : wtPickDesiredKindForIndex_(no - 1, totalCount, fmt);
+      const lbl = k === "ox" ? "5소문항 O/X(kind='ox', gradingType='ox')"
+        : (wantGrd === "essay" ? "서술형(kind='short', gradingType='essay', 풀이과정·이유 서술 요구)"
+        : (k === "short_multi" ? "2소문항 단답형(kind='short_multi', gradingType='short')"
+        : "단답형(kind='short', gradingType='short', 명확한 단일 정답)"));
       return no + "번=" + lbl;
     }).join(", ");
 
@@ -8346,7 +8477,7 @@
       "1. " + wtBuildCurrScopePromptRule_(currScope),
       "2. " + wtBuildTargetDiffPromptRule_(targetDiff),
       isRemedialEasy ? "   - **[약점 보강 프린트 — 쉬운 난이도 절대 고정 규칙]**: 이 시험지는 취약 유형을 부담 없이 처음부터 다지는 학생 맞춤 보강 프린트입니다. 원천 문항이 어려운 수능·학평 기출이라도 반드시 **핵심 원리 1개 + 공식 1개(최대 2단계) + 단일 물체 + 암산 가능한 작은 정수(2, 3, 4, 5, 10)**로 대폭 쉽게 단순화하라! 2차원 벡터 분해, 삼각함수(sin/cos), 미지수 2개 연립방정식, 복합 회로망, 킬러 함정 조건은 절대 금지!" : "",
-      "3. [문항 형식 & 배점 · 객관식 전면 금지]: 객관식 5지선다(`①②③④⑤`)와 `'적절하지 않은 것은?'`/`'옳은 것은?'` 발문 절대 금지! 원천이 객관식이면 보기를 완전히 없애고 값을 구하는 **단답형** 또는 원리·상태·이유를 직접 쓰는 **서술형**(`kind='short'`/`'short_multi'`)으로 전환하라. 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
+      "3. [문항별 단답형·서술형 명시 & 객관식 전면 금지]: 객관식 5지선다(`①②③④⑤`)와 `'적절하지 않은 것은?'`/`'옳은 것은?'` 발문 절대 금지! 모든 문항에 반드시 `gradingType` (`\"short\"` 단답형 / `\"essay\"` 서술형 / `\"ox\"` O/X)을 명시하고, 단답형은 하나의 정확한 답(수치+단위 또는 ㄱ·ㄴ·ㄷ)이 나오게, 서술형은 이유·과정 서술을 요구하게 출제하라. 지정 형식: " + kindHints + ". `pts`는 원천 헤더의 배점 그대로 사용하라.",
       "4. [정확한 물리 검산]: 정답과 풀이 식을 반드시 끝까지 검산해 모순·오답이 없게 하라. LaTeX 대신 유니코드(×, ÷, √, °, ·, F₁, F₂, θ)를 사용하라.",
       "5. [평가원 수능 물리학 정통 흑백·그레이스케일 정밀 SVG 필수]: `svg` 필드를 절대 비워두지 마라! 장난스럽거나 알록달록한 만화풍을 절대 금지하고, 실제 한국교육과정평가원(KICE) 수능·모평 물리학 시험지와 동일한 진지한 과학 기술 도해로 그려라!",
       "   - [엄격한 무채색 팔레트]: `viewBox='0 0 340 165'` 흰 배경(`<rect width='340' height='165' fill='#ffffff'/>`) 위에 오직 검정 잉크(`#111827`)와 차분한 무채색 회색 음영(`#f3f4f6`, `#e5e7eb`, `#d1d5db`, `#4b5563`)만 사용하라! 빨강·파랑·노랑·초록 같은 장난스러운 원색 사용을 절대 금지한다.",
@@ -8367,8 +8498,9 @@
       '    {',
       '      "no": ' + startNo + ',',
       '      "kind": "ox" | "short" | "short_multi",',
+      '      "gradingType": "short" | "essay" | "ox",',
       '      "pts": ' + (ptsArr[startNo - 1] || 10) + ',',
-      '      "ptsBadge": "[10점]" 또는 "[각 2점 / 10점]",',
+      '      "ptsBadge": "[단답형 · 10점]" 또는 "[서술형 · 10점]" 또는 "[O/X · 각 2점 / 10점]",',
       '      "difficulty": ' + (targetDiff === "high_adv" ? 3 : (targetDiff === "high_std" ? 2 : 1)) + ',',
       '      "targetLevel": "' + targetDiff + '",',
       '      "sourceId": "원천ID",',
@@ -8446,8 +8578,9 @@
       '    {',
       '      "no": ' + no + ',',
       '      "kind": "' + (desiredKind === "ox" ? "ox" : (desiredKind === "short_multi" ? "short_multi" : "short")) + '",',
+      '      "gradingType": "' + (desiredKind === "ox" ? "ox" : ((slotItem && slotItem._gradingType === "essay") ? "essay" : "short")) + '",',
       '      "pts": ' + ptsEach + ',',
-      '      "ptsBadge": "' + (desiredKind === "ox" ? ("[각 " + Math.max(1, Math.round(ptsEach / 5)) + "점 / " + ptsEach + "점]") : ("[" + ptsEach + "점]")) + '",',
+      '      "ptsBadge": "' + (desiredKind === "ox" ? ("[O/X · 각 " + Math.max(1, Math.round(ptsEach / 5)) + "점 / " + ptsEach + "점]") : (((slotItem && slotItem._gradingType === "essay") ? "[서술형 · " : "[단답형 · ") + ptsEach + "점]")) + '",',
       '      "difficulty": ' + (targetDiff === "high_adv" ? 3 : (targetDiff === "high_std" ? 2 : 1)) + ',',
       '      "targetLevel": "' + targetDiff + '",',
       '      "unitCode": "' + unitCode + '",',
@@ -8782,6 +8915,62 @@
     }
   }
 
+  function wtInferGradingType_(p, optExamTitle) {
+    if (!p) return "short";
+    const kind = String(p.kind || "").toLowerCase();
+    if (kind === "ox") return "ox";
+    const rawG = String(p.gradingType || "").toLowerCase().trim();
+    if (rawG === "essay" || rawG === "descriptive" || rawG === "서술형") return "essay";
+    if (rawG === "short" || rawG === "short_answer" || rawG === "단답형") return "short";
+    if (rawG === "ox") return "ox";
+    const badgeStr = String(p.ptsBadge || "");
+    if (/서술/.test(badgeStr)) return "essay";
+    if (/단답/.test(badgeStr)) return "short";
+    const boxLbl = String(p.answerBoxLabel || "");
+    if (/서술/.test(boxLbl)) return "essay";
+    const titleStr = String(optExamTitle || (wtState.sheet && (wtState.sheet.title || wtState.sheet.examTitle)) || "");
+    if (/창의물리|창물/.test(titleStr) || Number(p.pts || 0) >= 20) return "essay";
+    return "short";
+  }
+
+  function wtFormatPtsBadgeWithType_(p, optExamTitle) {
+    if (!p) return "[단답형 · 10점]";
+    const gType = wtInferGradingType_(p, optExamTitle);
+    const kind = String(p.kind || "").toLowerCase();
+    const pts = Number(p.pts || 10);
+    let inner = String(p.ptsBadge || "").trim();
+    if (inner.startsWith("[") && inner.endsWith("]")) inner = inner.slice(1, -1).trim();
+    inner = inner.replace(/^(단답형|서술형|O\/X|OX)\s*[·:\-|]\s*/i, "").trim();
+    if (!inner) {
+      if (kind === "ox") inner = "각 " + Math.max(1, Math.round(pts / Math.max(1, (p.subItems || []).length))) + "점 / " + pts + "점";
+      else if (kind === "short_multi") inner = "각 " + Math.max(1, Math.round(pts / Math.max(1, (p.subQuestions || []).length))) + "점 / " + pts + "점";
+      else inner = pts + "점";
+    }
+    const label = gType === "ox" ? "O/X" : (gType === "essay" ? "서술형" : "단답형");
+    return "[" + label + " · " + inner + "]";
+  }
+
+  function wtAutoSetPickedGradingType_(idx, val) {
+    if (!Array.isArray(wtState.picked) || !wtState.picked[idx]) return;
+    wtState.picked[idx]._gradingType = (val === "essay") ? "essay" : "short";
+    wtRenderPickedList_();
+  }
+
+  function wtAutoSetProbGradingType_(idx, val) {
+    if (!wtState.sheet || !Array.isArray(wtState.sheet.problems) || !wtState.sheet.problems[idx]) return;
+    const p = wtState.sheet.problems[idx];
+    const gType = (p.kind === "ox" && val === "ox") ? "ox" : (val === "essay" ? "essay" : "short");
+    p.gradingType = gType;
+    p.ptsBadge = wtFormatPtsBadgeWithType_(p);
+    if (p.kind !== "ox") {
+      p.answerBoxLabel = (gType === "essay") ? "서술 :" : "정답 :";
+    }
+    wtState.sheet.isWeek2OfficialPreset = false;
+    wtRenderSheet_();
+    if (wtState.editorOpen) wtRenderEditor_();
+    try { wtPersistAnswerKeyForAutoGrade_(null, true); } catch (_) {}
+  }
+
   function wtNormalizeProblem_(raw, fallbackSrc, no, ptsEach, catReq) {
     const p = Object.assign({}, raw || {});
     const preserveOrig = Boolean(p.preserveOriginal || (fallbackSrc && fallbackSrc.preserveOriginal));
@@ -8798,11 +8987,11 @@
       else kind = "short";
     }
     p.kind = kind;
-    if (!p.ptsBadge) {
-      if (kind === "ox") p.ptsBadge = "[각 " + Math.max(1, Math.round(p.pts / Math.max(1, (p.subItems || []).length))) + "점 / " + p.pts + "점]";
-      else if (kind === "short_multi") p.ptsBadge = "[각 " + Math.max(1, Math.round(p.pts / Math.max(1, (p.subQuestions || []).length))) + "점 / " + p.pts + "점]";
-      else p.ptsBadge = "[" + p.pts + "점]";
+    if (!p.gradingType && fallbackSrc && fallbackSrc._gradingType) {
+      p.gradingType = kind === "ox" ? "ox" : fallbackSrc._gradingType;
     }
+    p.gradingType = wtInferGradingType_(p);
+    p.ptsBadge = wtFormatPtsBadgeWithType_(p);
     p.sourceId = p.sourceId || (fallbackSrc && fallbackSrc.id) || "";
     p.sourceLabel = p.sourceLabel || (fallbackSrc ? ((fallbackSrc.eraYear || fallbackSrc.sourceBook || "") + " " + (fallbackSrc.title || "")).trim() : "");
     p.problemType = String(p.problemType || (fallbackSrc && (fallbackSrc._weakTargetType || fallbackSrc.problemType)) || "").trim();
@@ -10350,7 +10539,7 @@
     return '<article class="' + clsList.join(" ") + '">' +
       '<div class="wt-q-hdr">' +
         '<span class="wt-q-num">' + p.no + '.</span>' +
-        '<span class="wt-q-pts">' + wtEsc_(p.ptsBadge || ("[" + p.pts + "점]")) + '</span>' +
+        '<span class="wt-q-pts">' + wtEsc_(wtFormatPtsBadgeWithType_(p)) + '</span>' +
       '</div>' +
       contentFlowHtml +
     '</article>';
@@ -10823,7 +11012,7 @@
         ? ('<span class="wt-sol-ebs">EBS 정답률 ' + p.ebsRate.toFixed(1) + '%</span>')
         : "";
       return '<tr>' +
-        '<td style="width:58px; text-align:center; white-space:nowrap;"><strong>' + p.no + '번</strong><br><span style="font-size:9px; color:#64748b;">' + wtEsc_(p.ptsBadge || "") + '</span></td>' +
+        '<td style="width:74px; text-align:center; white-space:nowrap;"><strong>' + p.no + '번</strong><br><span style="font-size:9px; color:#64748b;">' + wtEsc_(wtFormatPtsBadgeWithType_(p, sheetTitle)) + '</span></td>' +
         '<td style="width:142px;"><strong>' + wtEsc_(p.sourceLabel || "-") + '</strong><br>' + ebsStr + '<br><span style="font-size:8.6px; color:#64748b;">' + wtEsc_(p.sourceId || "") + '</span></td>' +
         '<td style="width:116px; color:#1d4ed8;"><strong>' + wtEsc_(p.answerSummary || "-") + '</strong></td>' +
         '<td>' + wtEsc_(p.solution || "").replace(/\n/g, "<br>") + '</td>' +
@@ -10866,8 +11055,9 @@
         return {
           no: Number(p.no || (idx + 1)),
           kind: p.kind || "short",
+          gradingType: wtInferGradingType_(p, title),
           pts: Number(p.pts || 10),
-          ptsBadge: p.ptsBadge || ("[" + (p.pts || 10) + "점]"),
+          ptsBadge: wtFormatPtsBadgeWithType_(p, title),
           major: wtInferMajorUnitName_(p),
           problemType: String(p.problemType || p.sub || p.title || "").slice(0, 60),
           unitCode: String(p.unitCode || "").slice(0, 8),
@@ -11694,7 +11884,7 @@
       const preserveOrigHwpx = Boolean(entry && entry.p && entry.p.preserveOriginal);
       const p = preserveOrigHwpx ? entry.p : wtAutoFixLeakedMcq_(entry.p);
       const lvl = (entry.lay && entry.lay.lvl) || wtComputeProbDifficultyLevel_(p);
-      parts.push(hpProbHdr(p.no + ".", p.ptsBadge || ("[" + p.pts + "점]")));
+      parts.push(hpProbHdr(p.no + ".", wtFormatPtsBadgeWithType_(p, sheetTitle)));
       const cleanHwpxStem = preserveOrigHwpx ? String(p.stem || "") : wtStripInlineUnitNotice_(p.stem || "", false);
       const bmHwpx = cleanHwpxStem.match(/([\s\S]*?)(?:^|\n)\s*\[\s*보\s*기\s*\]\s*\n([\s\S]+)$/);
       const figPosHwpx = String(p.figPos || "below_stem");
@@ -11949,11 +12139,19 @@
         '<div class="wt-field"><label>주차 · 단원 부제목</label><input type="text" value="' + wtEsc_(curSub) + '" oninput="wtAutoEditHeader_(\'subtitle\', this.value)"></div>' +
       '</div>' +
       wtState.sheet.problems.map(function(p, idx) {
+        const curGType = wtInferGradingType_(p);
+        const grdCtrlHtml = p.kind === "ox"
+          ? '<span style="display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:700;background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">O/X 단답</span>'
+          : ('<select style="height:22px;font-size:10.5px;border:1px solid ' + (curGType === "essay" ? '#818cf8;background:#eef2ff;color:#3730a3;' : '#cbd5e1;background:#f8fafc;color:#0f172a;') + 'border-radius:6px;padding:0 6px;font-weight:700;font-family:inherit;" onchange="wtAutoSetProbGradingType_(' + idx + ', this.value)" title="이 문항의 채점 기준(단답형/서술형) 전환 — 자동채점 브릿지에 즉시 반영">' +
+              '<option value="short"' + (curGType === "short" ? ' selected' : '') + '>채점: 단답형 (부분점수 없음)</option>' +
+              '<option value="essay"' + (curGType === "essay" ? ' selected' : '') + '>채점: 서술형 (부분점수 인정)</option>' +
+            '</select>');
         return '<div class="wt-edit-item">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-            '<span style="font-size:11.6px; font-weight:900; color:#1d4ed8;">' + p.no + '번 (' + wtEsc_(p.ptsBadge || "") + ') · ' + wtEsc_(p.sourceLabel || "") + '</span>' +
+            '<span style="font-size:11.6px; font-weight:700; color:#1d4ed8;">' + p.no + '번 (' + wtEsc_(wtFormatPtsBadgeWithType_(p)) + ') · ' + wtEsc_(p.sourceLabel || "") + '</span>' +
             '<span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;">' +
-              '<select style="height:22px;font-size:10.5px;border:1px solid #93c5fd;border-radius:6px;padding:0 5px;background:#eff6ff;color:#1e3a8a;font-weight:800;font-family:inherit;" onchange="wtAutoEditProb_(' + idx + ', \'spaceSize\', this.value)" title="이 문항의 풀이칸 크기 개별 조정">' +
+              grdCtrlHtml +
+              '<select style="height:22px;font-size:10.5px;border:1px solid #93c5fd;border-radius:6px;padding:0 5px;background:#eff6ff;color:#1e3a8a;font-weight:700;font-family:inherit;" onchange="wtAutoEditProb_(' + idx + ', \'spaceSize\', this.value)" title="이 문항의 풀이칸 크기 개별 조정">' +
                 '<option value=""' + (!p.spaceSize ? ' selected' : '') + '>풀이칸: 자동(Lv.' + wtComputeProbDifficultyLevel_(p) + ')</option>' +
                 '<option value="sm"' + (p.spaceSize === "sm" ? ' selected' : '') + '>기본 (보통)</option>' +
                 '<option value="md"' + (p.spaceSize === "md" ? ' selected' : '') + '>실전 (1단 넉넉)</option>' +
