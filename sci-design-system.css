@@ -215,19 +215,19 @@
     margin-top: 6px;
     border-radius: 9999px;
     border: 1px solid var(--sci-blue);
-    background-color: #0057c2;
-    background-image: linear-gradient(180deg, #0062d6 0%, #0057c2 100%);
-    color: #ffffff;
+    background-color: var(--sci-blue);
+    background-image: linear-gradient(180deg, #1b655e 0%, #14534d 100%);
+    color: #fdfcf8;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.015em;
-    box-shadow: 0 8px 20px -6px rgba(0, 87, 194, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    box-shadow: 0 8px 20px -6px rgba(20, 83, 77, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     transition: transform 0.14s var(--sci-ease), box-shadow 0.18s var(--sci-ease), filter 0.14s ease;
   }
   body .btn-login:hover {
-    background-color: #00469e;
-    background-image: linear-gradient(180deg, #0057c2 0%, #00469e 100%);
-    box-shadow: 0 12px 26px -8px rgba(0, 87, 194, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    background-color: var(--sci-blue-hover);
+    background-image: linear-gradient(180deg, #165952 0%, #0d3e3a 100%);
+    box-shadow: 0 12px 26px -8px rgba(20, 83, 77, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.20);
     transform: translateY(-1px);
   }
   body .btn-login:active {
@@ -511,11 +511,11 @@
   body .btn-save,
   body .btn-split-main,
   body .btn-blue-primary {
-    background-color: #0057c2;
-    background-image: linear-gradient(180deg, #0062d6 0%, #0057c2 100%);
-    border-color: #004ea8;
-    color: #ffffff;
-    box-shadow: 0 2px 8px -2px rgba(0, 87, 194, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    background-color: var(--sci-blue);
+    background-image: linear-gradient(180deg, #1b655e 0%, #14534d 100%);
+    border-color: var(--sci-blue-hover);
+    color: #fdfcf8;
+    box-shadow: 0 2px 8px -2px rgba(20, 83, 77, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   body .btn-save:hover,
   body .btn-split-main:hover {
@@ -523,18 +523,18 @@
   }
   body .split-print-group {
     border-radius: 9px;
-    border-color: #004ea8;
-    box-shadow: 0 2px 8px -2px rgba(0, 87, 194, 0.28);
+    border-color: var(--sci-blue-hover);
+    box-shadow: 0 2px 8px -2px rgba(20, 83, 77, 0.26);
   }
-  body .btn-split-caret { background-color: #00469e; }
-  body .btn-split-caret:hover { background-color: #003a82; }
+  body .btn-split-caret { background-color: var(--sci-blue-hover); }
+  body .btn-split-caret:hover { background-color: #092e2b; }
 
   body .btn-preview-ghost,
   body .btn-soft,
   body .btn-blue-soft,
   body .tb-btn-soft {
-    background-color: #eef4fc;
-    border: 1px solid rgba(0, 87, 194, 0.20);
+    background-color: #edf4f2;
+    border: 1px solid rgba(20, 83, 77, 0.22);
     border-radius: 10px;
     color: var(--sci-blue-ink);
     font-weight: 700;
@@ -544,8 +544,8 @@
   body .btn-soft:hover,
   body .btn-blue-soft:hover,
   body .tb-btn-soft:hover {
-    background-color: #e1ecfa;
-    border-color: rgba(0, 87, 194, 0.34);
+    background-color: #e2eeeb;
+    border-color: rgba(20, 83, 77, 0.36);
   }
 
   body .tb-btn-primary,
@@ -2622,6 +2622,23 @@
   body .meta-settings-bar,
   body .toolbar {
     background: var(--sci-surface-muted);
+  }
+  body .btn-hub-guide-highlight,
+  body .sci-public-set-btn.btn-hub-guide-highlight {
+    background: var(--sci-surface) !important;
+    border: 1px solid rgba(20, 83, 77, 0.28) !important;
+    color: var(--sci-blue-ink) !important;
+    box-shadow: var(--sci-shadow-xs) !important;
+  }
+  body .btn-hub-guide-highlight:hover,
+  body .sci-public-set-btn.btn-hub-guide-highlight:hover {
+    background: var(--sci-blue-soft) !important;
+    border-color: var(--sci-blue) !important;
+  }
+  body .sci-public-set-btn {
+    background: var(--sci-surface);
+    border-color: var(--sci-hairline-strong);
+    color: var(--sci-ink-2);
   }
   body .login-container .login-title,
   body .page-h1,
