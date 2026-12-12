@@ -8,7 +8,7 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212014314"></script>
+    <script src="/sci-edge-shim.js?v=20261212015850"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -311,7 +311,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212014314">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261212015850">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -3779,9 +3779,12 @@
             (Object.keys(errCntMap).length ? (' <span style="color:#64748b;font-weight:600;">(' + sagEsc_(Object.keys(errCntMap).slice(0, 2).join(", ")) + ')</span>') : '') +
           '</div>')
         : '';
-      const autoWbBadge = rec.autoWorkbookQueued
-        ? '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;">오답 워크북 병렬 생성</span>'
-        : '';
+      const wbSt = rec.autoWorkbookState || (rec.autoWorkbookQueued ? "pending" : "");
+      const autoWbBadge = wbSt === "done"
+        ? '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;">오답 워크북 완료</span>'
+        : (wbSt === "pending"
+          ? '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">오답 워크북 병렬 작성 중</span>'
+          : '');
       return '<div class="sag-res-card">' +
         (thumbSrc
           ? ('<img class="sag-res-thumb" src="' + thumbSrc + '" alt="첨삭지" onclick="sagOpenLightbox_(' + idx + ')">')
@@ -3943,6 +3946,7 @@
     let totalSaved = 0;
     let totalScored = 0;
     let totalAutoWb = 0;
+    let totalAutoWbSkipped = 0;
     let lastRes = null;
     for (let i = 0; i < list.length; i++) {
       const res = await invokeOneWithRetry_(curTargetExam, list[i], i === 0 ? opts.createExamIfMissing : false);
@@ -3951,6 +3955,7 @@
       totalSaved += Number((res && res.savedAnnotCount) || 0);
       totalScored += Number((res && res.scoredCount) || 0);
       totalAutoWb += Number((res && res.autoWorkbookQueued) || 0);
+      totalAutoWbSkipped += Number((res && res.autoWorkbookSkippedPerfect) || 0);
     }
     const aggMsg = curTargetExam + " — 첨삭지 " + totalSaved + "명 D1 저장" + (opts.writeScores ? (" · 성적 " + totalScored + "명 자동 반영") : "");
     return Object.assign({}, lastRes || {}, {
@@ -3959,6 +3964,7 @@
       savedAnnotCount: totalSaved,
       scoredCount: totalScored,
       autoWorkbookQueued: totalAutoWb,
+      autoWorkbookSkippedPerfect: totalAutoWbSkipped,
       msg: list.length > 1 ? aggMsg : ((lastRes && lastRes.msg) || aggMsg)
     });
   }
@@ -4229,7 +4235,9 @@
           sagLog_("시트 즉시 저장: " + saveRes.msg, (writeScores && Number(saveRes.scoredCount || 0) === 0) ? "warn" : "ok");
         }
         if (saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0) {
-          sagLog_("오답·약점 워크북 병렬 자동 작성 시작 (" + whoDoneLabel + " · 채점과 동시 진행)", "ok");
+          sagLog_("오답·약점 워크북 병렬 고속 작성 시작 (" + whoDoneLabel + " · 채점과 동시 진행)", "ok");
+        } else if (saveRes && Number(saveRes.autoWorkbookSkippedPerfect || 0) > 0) {
+          sagLog_("전 문항 만점(" + whoDoneLabel + ") — 오답 워크북 슬롯 자동 절약", "ok");
         }
 
         lastExamName = saveRes.examName || resolvedExamName;
@@ -4248,7 +4256,14 @@
 
         const nowLabel = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
         const todayDateLabel = new Date().toISOString().slice(0, 10);
+        const queuedNowKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19);
         studentPayloads.forEach(function(sp) {
+          const spWrongCnt = (Array.isArray(sp.questions) ? sp.questions : []).filter(function(q) {
+            const mp = Number((q && q.maxPts) || 0);
+            const sc = Number(q && q.score);
+            return isFinite(mp) && mp > 0 && isFinite(sc) && sc < mp;
+          }).length;
+          const isQueuedOne = Boolean(saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0 && spWrongCnt > 0);
           sagState.results.unshift({
             examName: lastExamName,
             examDate: (parsedAi && parsedAi.examDate) ? String(parsedAi.examDate) : todayDateLabel,
@@ -4263,7 +4278,9 @@
             questions: Array.isArray(sp.questions) ? sp.questions : [],
             sourceFileName: fileObj.fileName,
             savedAt: nowLabel,
-            autoWorkbookQueued: Boolean(saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0),
+            savedKstIso: queuedNowKst,
+            autoWorkbookQueued: isQueuedOne,
+            autoWorkbookState: isQueuedOne ? "pending" : "",
             pageImages: Array.isArray(sp.pageImages) ? sp.pageImages : [],
             annotatedImgDataUrl: sp.annotatedImgDataUrl
           });
@@ -4271,6 +4288,9 @@
         });
         if (sagState.results.length > 40) sagState.results.length = 40;
         sagRenderResults_();
+        if (saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0) {
+          sagStartWorkbookStatusPoll_();
+        }
         } catch (batchErr) {
           if (sagState.cancelReq) throw batchErr;
           const bMsg = batchErr && batchErr.message ? batchErr.message : String(batchErr);
@@ -4324,6 +4344,45 @@
       sagSetLiveHud_(false);
       sagCheckWatcherStatus_(false);
     }
+  }
+
+  let sagWbPollTimer_ = null;
+  let sagWbPollTries_ = 0;
+  function sagStartWorkbookStatusPoll_() {
+    sagWbPollTries_ = 0;
+    if (sagWbPollTimer_) return;
+    const tick_ = async function() {
+      const pending = sagState.results.filter(function(r) { return r && r.autoWorkbookState === "pending" && r.erp; });
+      if (!pending.length || sagWbPollTries_ >= 18) {
+        clearInterval(sagWbPollTimer_);
+        sagWbPollTimer_ = null;
+        return;
+      }
+      sagWbPollTries_++;
+      try {
+        const pw = (typeof teacherPwSession !== "undefined") ? teacherPwSession : "";
+        if (!pw) return;
+        const resp = await fetch("https://cms-edge-api.cms-edge-api.workers.dev", {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "v2_sci_rpc", method: "listScienceRemedialWorkbooks", args: [pw, "", ""] })
+        });
+        const json = await resp.json();
+        const list = (json && json.success && json.result && Array.isArray(json.result.workbooks)) ? json.result.workbooks : [];
+        if (!list.length) return;
+        let changed = false;
+        pending.forEach(function(rec) {
+          const hit = list.find(function(w) { return w && w.erp === rec.erp && w.hasPayload && w.generatedAt && rec.savedKstIso && w.generatedAt >= rec.savedKstIso; });
+          if (hit) {
+            rec.autoWorkbookState = "done";
+            changed = true;
+            sagLog_("오답·약점 워크북 작성 완료 (" + rec.name + " · 피벗/출석부에서 즉시 인쇄·다운로드 가능)", "ok");
+          }
+        });
+        if (changed) sagRenderResults_();
+      } catch (_) {}
+    };
+    sagWbPollTimer_ = setInterval(tick_, 5000);
   }
 
   window.sagCancelCurrentJob_ = function() {
