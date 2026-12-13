@@ -8,14 +8,14 @@
     <link rel="dns-prefetch" href="https://cms-edge-api.cms-edge-api.workers.dev">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
     <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213112827"></script>
+    <script src="/sci-edge-shim.js?v=20261213161149"></script>
     <title>CMS 주말과학 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -263,7 +263,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213112827">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213161149">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -880,9 +880,8 @@
   }
   .tb-qr-sheet-wrap { page-break-after: always; break-after: page; max-width: 100%; box-sizing: border-box; }
   .tb-qr-sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
-  @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap");
   .tb-paper-sheet .katex { font-family: KaTeX_Main, "Times New Roman", serif !important; font-size: 1.03em; }
-  .tb-paper-sheet .katex .hangul_fallback, .tb-paper-sheet .katex .mord.text { font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", serif !important; }
+  .tb-paper-sheet .katex .hangul_fallback, .tb-paper-sheet .katex .mord.text { font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important; }
   .tb-exam-kicker { font-size: 10.5px; font-weight: 700; color: #1e3a8a; letter-spacing: 0.03em; }
   .tb-exam-h2 { font-size: 18px; font-weight: 700; margin: 2px 0 0; color: #0f172a; letter-spacing: -0.02em; }
   .tb-score-box {
@@ -902,12 +901,12 @@
   .tb-prob-title { font-size: 14.8px; font-weight: 700; color: #0f172a; word-break: keep-all; overflow-wrap: break-word; }
   .tb-prob-pts { font-size: 11.5px; font-weight: 700; color: #1e3a8a; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-  /* 통합 지문+그림 박스 (논문형 명조+KaTeX · [제시문] 문구 없이 글·표·도식 일체형 배치) */
+  /* 통합 지문+그림 박스 (고가독성 Pretendard 고딕+KaTeX · 글·표·도식 일체형 배치) */
   .tb-passage-box {
     background: #ffffff; border: 1.1px solid #94a3b8; border-top: 2px solid #0f172a; border-radius: 4px;
     padding: 13px 16px 14px; margin: 0 0 13px 0;
-    font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", "Pretendard Variable", serif;
-    font-size: 12.6px; line-height: 1.74; color: #0f172a;
+    font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 12.6px; font-weight: 450; line-height: 1.74; color: #0f172a;
     word-break: keep-all; overflow-wrap: break-word;
   }
   .tb-diagram-inside {
@@ -919,10 +918,10 @@
   .tb-callout {
     background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #1e3a8a;
     padding: 8px 12px; border-radius: 0 4px 4px 0; margin: 7px 0;
-    font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", serif; font-size: 12.2px; line-height: 1.66;
+    font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: 12.2px; font-weight: 450; line-height: 1.66;
     word-break: keep-all; overflow-wrap: break-word;
   }
-  .tb-subq { margin: 13px 0; font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", serif; font-size: 12.8px; line-height: 1.72; word-break: keep-all; overflow-wrap: break-word; }
+  .tb-subq { margin: 13px 0; font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: 12.8px; font-weight: 450; line-height: 1.72; word-break: keep-all; overflow-wrap: break-word; }
   .tb-subq-line {
     display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6px; align-items: start;
   }
@@ -4610,8 +4609,7 @@
     display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
   }
 
-  /* 실제 A4 시험지 페이지 (화면 미리보기 = 인쇄 대기 화면 1:1 WYSIWYG 일치 · 복사기 안전 여백 · 논문형 명조+KaTeX) */
-  @import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap");
+  /* 실제 A4 시험지 페이지 (화면 미리보기 = 인쇄 대기 화면 1:1 WYSIWYG 일치 · 복사기 안전 여백 · 고가독성 Pretendard 고딕+KaTeX) */
   @page wt-a4-exact { size: A4 portrait; margin: 0; }
   .wt-a4-page {
     width: 210mm; min-width: 210mm; height: 297mm; flex-shrink: 0;
@@ -4627,7 +4625,7 @@
     page: wt-a4-exact;
   }
   .wt-a4-page .katex { font-family: KaTeX_Main, "Times New Roman", serif !important; font-size: 1.03em; }
-  .wt-a4-page .katex .hangul_fallback, .wt-a4-page .katex .mord.text { font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", serif !important; }
+  .wt-a4-page .katex .hangul_fallback, .wt-a4-page .katex .mord.text { font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important; }
   .wt-a4-page svg, .wt-a4-page img, .wt-a4-page table { max-width: 100%; box-sizing: border-box; }
   .wt-a4-page.wt-sol-page {
     height: auto; min-height: 297mm; overflow: visible;
@@ -4793,8 +4791,8 @@
   .wt-q-num { display: inline-flex; align-items: center; justify-content: center; padding: 1px 7px; border-radius: 3px; background: #0f172a; color: #ffffff; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .wt-q-pts { font-size: 10.4px; font-weight: 700; color: #1e3a8a; font-variant-numeric: tabular-nums; }
   .wt-q-stem {
-    font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", "Pretendard Variable", serif;
-    font-size: 11.2px; line-height: 1.64; color: #0f172a;
+    font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 11.2px; font-weight: 450; line-height: 1.64; color: #0f172a;
     word-break: keep-all; overflow-wrap: break-word; text-align: left;
   }
   .wt-bogi-box {
@@ -4807,8 +4805,8 @@
   }
   .wt-bogi-row {
     display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 4px;
-    font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", serif;
-    font-size: 10.7px; line-height: 1.56; color: #0f172a; margin-bottom: 2.5px;
+    font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 10.7px; font-weight: 450; line-height: 1.56; color: #0f172a; margin-bottom: 2.5px;
     word-break: keep-all; overflow-wrap: break-word;
   }
   .wt-bogi-row:last-child { margin-bottom: 0; }
@@ -4860,8 +4858,8 @@
     display: none;
   }
   .wt-q-ask {
-    font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", serif;
-    font-size: 11.2px; font-weight: 700; color: #0f172a; margin-top: 3px;
+    font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 11.2px; font-weight: 600; color: #0f172a; margin-top: 3px;
     line-height: 1.58; word-break: keep-all; overflow-wrap: break-word; text-align: left;
   }
   /* 문제 바로 아래 일체형 풀이 + 정답 카드 (풀이 여백 충분히 확보 · 오버플로 가드와 조화) */
@@ -4899,7 +4897,7 @@
   .wt-sm-row { display: flex; flex-direction: column; gap: 4.5px; font-size: 11px; line-height: 1.58; }
   .wt-sm-q {
     display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 5px;
-    align-items: start; font-family: "KoPubWorldBatang", "Noto Serif KR", "Batang", serif; font-weight: 600; color: #0f172a;
+    align-items: start; font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-weight: 500; color: #0f172a;
   }
   .wt-sm-no { font-family: "Pretendard Variable", "Pretendard", sans-serif; font-weight: 700; white-space: nowrap; }
   .wt-sm-txt { text-align: left; word-break: keep-all; overflow-wrap: break-word; }

@@ -32,8 +32,8 @@
 
 @media screen {
   :root {
-    --sci-font-serif: "Newsreader", "Gowun Batang", "Noto Serif KR", Georgia, serif;
-    --sci-font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    --sci-font-serif: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --sci-font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     --sci-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --sci-canvas: #f6f3ec;
     --sci-canvas-alt: #ede8dd;
