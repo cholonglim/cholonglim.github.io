@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261213074931";
+  var BUILD_TAG = "20261213080035";
   var THEME_LS_KEY = "sci_ui_theme_v1";
   var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
   var FS_LS_KEY = "sci_parent_fs_v1";
@@ -307,24 +307,46 @@
   function enhanceParentChrome_() {
     try {
       var loginBox = document.getElementById("loginBox");
-      if (loginBox && !loginBox.querySelector(".sci-login-art-hd")) {
-        loginBox.classList.add("has-sci-art");
-        var artHd = document.createElement("div");
-        artHd.className = "sci-login-art-hd no-print";
-        artHd.setAttribute("aria-hidden", "true");
-        artHd.innerHTML =
-          '<div class="sci-cms-lockup-inline">' +
-            '<span class="sci-cms-logo-box is-sm"></span>' +
-            '<span class="sci-cms-sep"></span>' +
-            '<span class="sci-cms-lockup-txt">주말과학</span>' +
-          '</div>';
+      if (loginBox && !loginBox.querySelector(".sci-login-split-grid")) {
+        loginBox.classList.add("has-sci-art", "has-sci-split", "is-parent-split");
+        var splitGrid = document.createElement("div");
+        splitGrid.className = "sci-login-split-grid";
+        var artCol = document.createElement("div");
+        artCol.className = "sci-login-art is-parent-art no-print";
+        artCol.setAttribute("aria-hidden", "true");
+        var bodyCol = document.createElement("div");
+        bodyCol.className = "sci-login-body";
 
-        loginBox.insertBefore(artHd, loginBox.firstChild);
+        var brandRow = document.createElement("div");
+        brandRow.className = "sci-login-brand-row no-print";
+        brandRow.innerHTML =
+          '<div class="sci-login-brand-left">' +
+            '<span class="sci-cms-logo-box is-md" role="img" aria-label="CMS"></span>' +
+            '<span class="sci-login-campus-pill">주말과학 · 물리학</span>' +
+          '</div>' +
+          '<img class="sci-login-brand-3d" src="/assets/art/sci-ic-orbit.webp" alt="" width="26" height="26" decoding="async" />';
+        bodyCol.appendChild(brandRow);
+
+        while (loginBox.firstChild) {
+          bodyCol.appendChild(loginBox.firstChild);
+        }
+
+        var physStrip = document.createElement("div");
+        physStrip.className = "sci-login-phys-strip no-print";
+        physStrip.innerHTML =
+          '<span class="sci-login-phys-chip"><img src="/assets/art/sci-ic-report.webp" alt="" width="18" height="18" decoding="async" /><span>성적표</span></span>' +
+          '<span class="sci-login-phys-chip"><img src="/assets/art/sci-ic-attendance.webp" alt="" width="18" height="18" decoding="async" /><span>출석·영상</span></span>' +
+          '<span class="sci-login-phys-chip"><img src="/assets/art/sci-ic-notes.webp" alt="" width="18" height="18" decoding="async" /><span>강의노트</span></span>';
+        bodyCol.appendChild(physStrip);
 
         var foot = document.createElement("div");
         foot.className = "sci-login-foot no-print";
-        foot.innerHTML = '<span class="sci-edge-dot"></span><span>CMS 주말과학 · 임초롱Tr. 물리 학부모 전용 포털</span>';
-        loginBox.appendChild(foot);
+        foot.innerHTML = '<span class="sci-edge-dot"></span><span>CMS 주말과학 · 학부모 · 학생 전용 포털</span>';
+        bodyCol.appendChild(foot);
+
+        splitGrid.appendChild(artCol);
+        splitGrid.appendChild(bodyCol);
+        loginBox.appendChild(splitGrid);
       }
 
       var hubBox = document.getElementById("hubHomeBox");

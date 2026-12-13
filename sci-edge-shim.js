@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261213074931";
+  var BUILD_TAG = "20261213080035";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -1386,15 +1386,15 @@
   }
 
   var PILL_ICONS = {
-    navTeacher: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
-    navPivot: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
-    navAttendance: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-    navBoard: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2.5"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
-    navManage: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>',
-    navInput: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    navTestbank: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
-    navNotes: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
-    navParent: '<svg class="sci-pill-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+    navTeacher: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-report.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navPivot: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-pivot.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navAttendance: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-attendance.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navBoard: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-board.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navManage: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-manage.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navInput: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-input.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navTestbank: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-bank.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navNotes: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-notes.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navParent: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-orbit.webp" alt="" width="18" height="18" decoding="async" /></span>'
   };
 
   var TEACHER_NAV_ITEMS = [
@@ -1681,26 +1681,48 @@
         else if (isTeacherPreviewPath_()) document.documentElement.dataset.sciPage = "preview";
       } catch (_) {}
 
-      // 1) 로그인 카드 상단 미니멀 브랜드 스트립 (컨텐츠 최우선 · 공식 CMS 주말과학 락업) & 하단 푸터
+      // 1) cms-pc 동일 690px 균형형 갤러리 스플릿 로그인 (물리학 나노바나나 순수 아트워크 0.84fr : 폼 1.16fr + 3D 물리 아이콘)
       var loginBox = document.getElementById("loginBox");
-      if (loginBox && !loginBox.querySelector(".sci-login-art-hd")) {
-        loginBox.classList.add("has-sci-art");
-        var artHd = document.createElement("div");
-        artHd.className = "sci-login-art-hd no-print";
-        artHd.setAttribute("aria-hidden", "true");
-        artHd.innerHTML =
-          '<div class="sci-cms-lockup-inline">' +
-            '<span class="sci-cms-logo-box is-sm"></span>' +
-            '<span class="sci-cms-sep"></span>' +
-            '<span class="sci-cms-lockup-txt">주말과학 · 교사용</span>' +
-          '</div>';
+      if (loginBox && !loginBox.querySelector(".sci-login-split-grid")) {
+        loginBox.classList.add("has-sci-art", "has-sci-split", "is-teacher-split");
+        var splitGrid = document.createElement("div");
+        splitGrid.className = "sci-login-split-grid";
+        var artCol = document.createElement("div");
+        artCol.className = "sci-login-art is-teacher-art no-print";
+        artCol.setAttribute("aria-hidden", "true");
+        var bodyCol = document.createElement("div");
+        bodyCol.className = "sci-login-body";
 
-        loginBox.insertBefore(artHd, loginBox.firstChild);
+        var brandRow = document.createElement("div");
+        brandRow.className = "sci-login-brand-row no-print";
+        brandRow.innerHTML =
+          '<div class="sci-login-brand-left">' +
+            '<span class="sci-cms-logo-box is-md" role="img" aria-label="CMS"></span>' +
+            '<span class="sci-login-campus-pill">주말과학 · 교사용</span>' +
+          '</div>' +
+          '<img class="sci-login-brand-3d" src="/assets/art/sci-ic-orbit.webp" alt="" width="26" height="26" decoding="async" />';
+        bodyCol.appendChild(brandRow);
+
+        while (loginBox.firstChild) {
+          bodyCol.appendChild(loginBox.firstChild);
+        }
+
+        var physStrip = document.createElement("div");
+        physStrip.className = "sci-login-phys-strip no-print";
+        physStrip.innerHTML =
+          '<span class="sci-login-phys-chip"><img src="/assets/art/sci-ic-report.webp" alt="" width="18" height="18" decoding="async" /><span>성적조회</span></span>' +
+          '<span class="sci-login-phys-chip"><img src="/assets/art/sci-ic-input.webp" alt="" width="18" height="18" decoding="async" /><span>AI 자동채점</span></span>' +
+          '<span class="sci-login-phys-chip"><img src="/assets/art/sci-ic-bank.webp" alt="" width="18" height="18" decoding="async" /><span>문제은행</span></span>';
+        bodyCol.appendChild(physStrip);
 
         var foot = document.createElement("div");
         foot.className = "sci-login-foot no-print";
-        foot.innerHTML = '<span class="sci-edge-dot"></span><span>CMS 주말과학 · Cloudflare Edge Secure Session</span>';
-        loginBox.appendChild(foot);
+        foot.innerHTML = '<span class="sci-edge-dot"></span><span>CMS 주말과학 · 물리학 교사 포털</span>';
+        bodyCol.appendChild(foot);
+
+        splitGrid.appendChild(artCol);
+        splitGrid.appendChild(bodyCol);
+        loginBox.appendChild(splitGrid);
       }
       if (loginBox && document.body) {
         try {
@@ -1719,7 +1741,8 @@
         lSet.className = "sci-login-set-btn no-print";
         lSet.innerHTML = '화면 테마 · 빠른 이동 설정 ›';
         lSet.addEventListener("click", function () { SCI_UI.openSettings(); });
-        loginBox.appendChild(lSet);
+        var targetHost = loginBox.querySelector(".sci-login-body") || loginBox;
+        targetHost.appendChild(lSet);
       }
 
       ensureSettingsSheet_();

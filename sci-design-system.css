@@ -2827,44 +2827,202 @@
       radial-gradient(ellipse 90% 70% at 50% 0%, rgba(88, 184, 170, 0.06) 0%, transparent 62%);
   }
 
-  /* 15-2. Minimal Quiet Login Card Header (겹친 엠블럼 제거 · 62px 1줄 공식 브랜드 스트립) */
-  body .login-container.has-sci-art {
-    padding-top: 0 !important;
+  /* 15-2. Balanced Gallery Split Login (cms-pc 동일 690px 0.84fr : 1.16fr · 물리학 나노바나나 순수 아트워크 + 3D 물리 아이콘) */
+  body .sci-public-stage {
+    max-width: 720px !important;
+  }
+  body .login-container.has-sci-split {
+    max-width: 690px !important;
+    width: min(690px, 94vw);
+    padding: 0 !important;
     overflow: hidden;
     border-radius: 20px;
-    background: var(--sci-surface);
-    box-shadow: 0 12px 36px rgba(24, 23, 21, 0.065), 0 1px 3px rgba(24, 23, 21, 0.04);
+    background: #ffffff;
+    border: 1px solid rgba(17, 25, 33, 0.085);
+    box-shadow: 0 22px 54px -18px rgba(17, 25, 33, 0.14), 0 4px 14px -4px rgba(17, 25, 33, 0.04);
+    text-align: left;
   }
-  .sci-login-art-hd {
+  .sci-login-split-grid {
+    display: grid;
+    grid-template-columns: 0.84fr 1.16fr;
+    align-items: stretch;
+    width: 100%;
+  }
+  .sci-login-art {
     position: relative;
-    width: calc(100% + 68px);
-    margin: 0 -34px 22px;
-    height: 62px;
-    background-color: #f8f6f0;
-    background-image:
-      linear-gradient(96deg, #faf8f3 0%, #faf8f3 60%, rgba(250, 248, 243, 0.72) 82%, rgba(250, 248, 243, 0.44) 100%),
-      url("/assets/art/sci-login-light.webp");
-    background-size: cover, 115%;
-    background-position: center, right 48%;
-    background-repeat: no-repeat, no-repeat;
-    border-bottom: 1px solid var(--sci-hairline);
+    min-height: 424px;
+    background-color: #f1efe9;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    border-right: 1px solid rgba(17, 25, 33, 0.065);
+  }
+  .sci-login-art.is-parent-art {
+    background-image: url("/assets/art/sci-phys-parent-poster.webp");
+  }
+  .sci-login-art.is-teacher-art {
+    background-image: url("/assets/art/sci-phys-teacher-poster.webp");
+  }
+  html[data-sci-theme="dark"] .sci-login-art.is-parent-art,
+  html[data-sci-theme="dark"] .sci-login-art.is-teacher-art {
+    background-color: #161513;
+    background-image: url("/assets/art/sci-phys-login-dark.webp");
+    border-right-color: rgba(255, 255, 255, 0.08);
+  }
+  .sci-login-body {
+    padding: 28px 30px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--sci-surface);
+    min-width: 0;
+  }
+  .sci-login-brand-row {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sci-login-brand-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .sci-cms-logo-box.is-md {
+    width: 64px;
+    height: 18px;
+  }
+  .sci-login-campus-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: #0e6053;
+    background: rgba(20, 83, 77, 0.08);
+    border: 1px solid rgba(20, 83, 77, 0.20);
+    padding: 2.5px 9px;
+    border-radius: 999px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  html[data-sci-theme="dark"] .sci-login-campus-pill {
+    color: #6ee7d4;
+    background: rgba(88, 184, 170, 0.14);
+    border-color: rgba(88, 184, 170, 0.28);
+  }
+  .sci-login-brand-3d {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid rgba(17, 25, 33, 0.08);
+    box-shadow: 0 2px 6px rgba(17, 25, 33, 0.06);
+    padding: 2px;
+    flex-shrink: 0;
+  }
+  body .login-container.has-sci-split .brand-chip {
+    display: none !important;
+  }
+  body .login-container.has-sci-split .login-title {
+    font-family: var(--sci-font-sans);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.28;
+    margin: 0 0 5px;
+    text-align: left;
+    text-wrap: balance;
+  }
+  body .login-container.has-sci-split .login-subtitle,
+  body .login-container.has-sci-split .login-sub {
+    font-size: 12.8px;
+    line-height: 1.48;
+    margin: 0 0 18px;
+    text-align: left;
+    color: var(--sci-ink-3);
+  }
+  body .login-container.has-sci-split .input-group,
+  body .login-container.has-sci-split .login-field {
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  body .login-container.has-sci-split .input-group label,
+  body .login-container.has-sci-split .login-field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  body .login-container.has-sci-split input {
+    height: 42px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  body .login-container.has-sci-split .login-hint {
+    text-align: left;
+    margin: 2px 0 14px;
+    font-size: 12px;
+  }
+  body .login-container.has-sci-split .btn-login {
+    height: 44px;
+    border-radius: 11px;
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .sci-login-phys-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--sci-hairline);
+  }
+  .sci-login-phys-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: 1 1 0;
+    padding: 5px 7px;
+    border-radius: 9px;
+    background: var(--sci-canvas);
+    border: 1px solid var(--sci-hairline);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sci-ink-2);
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .sci-login-phys-chip img {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: #ffffff;
+    object-fit: contain;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(17, 25, 33, 0.08);
+  }
+  body .login-container.has-sci-split .sci-login-foot {
+    margin-top: 11px;
+    padding-top: 0;
+    border-top: none;
     justify-content: flex-start;
-    padding: 0 24px;
-    box-sizing: border-box;
+    font-size: 11px;
   }
-  html[data-sci-theme="dark"] .sci-login-art-hd {
-    background-color: #191815;
-    background-image:
-      linear-gradient(96deg, #1b1916 0%, #1b1916 62%, rgba(27, 25, 22, 0.76) 84%, rgba(27, 25, 22, 0.48) 100%),
-      url("/assets/art/sci-login-dark.webp");
-    border-bottom-color: var(--sci-hairline);
+  body .login-container.has-sci-split .sci-login-set-btn {
+    margin-top: 10px;
+    align-self: flex-start;
   }
-  html[data-sci-theme="dark"] body .login-container {
+  html[data-sci-theme="dark"] body .login-container.has-sci-split {
     background: var(--sci-surface) !important;
     border-color: rgba(243, 239, 230, 0.11) !important;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+  }
+  html[data-sci-theme="dark"] .sci-login-phys-chip {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: var(--sci-ink-2);
   }
   html[data-sci-theme="dark"] body .login-container input,
   html[data-sci-theme="dark"] body select,
@@ -2880,14 +3038,88 @@
     background: #171614;
     border-color: var(--sci-blue);
   }
-  @media (max-width: 600px) {
-    .sci-login-art-hd {
-      width: calc(100% + 40px);
-      margin: 0 -20px 18px;
-      height: 56px;
-      padding: 0 18px;
+  @media (max-width: 680px) {
+    body .sci-public-stage {
+      max-width: 460px !important;
+    }
+    body .login-container.has-sci-split {
+      max-width: 440px !important;
+      width: 100%;
+    }
+    .sci-login-split-grid {
+      grid-template-columns: 1fr;
+    }
+    .sci-login-art {
+      min-height: 172px;
+      height: 172px;
+      border-right: none;
+      border-bottom: 1px solid rgba(17, 25, 33, 0.07);
+      background-position: center 62%;
+    }
+    .sci-login-body {
+      padding: 22px 20px 20px;
+    }
+    .sci-login-phys-chip {
+      font-size: 11px;
+      padding: 5px 5px;
     }
   }
+
+  /* 15-2B. 3D Physics Studio Nav Icons (교사 글로벌 상단 내비게이션 & 페이지 헤더) */
+  .sci-pill-3d-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid rgba(17, 25, 33, 0.09);
+    box-shadow: 0 1px 3px rgba(17, 25, 33, 0.07);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .sci-pill-3d {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
+  }
+  .sci-gb-link.active .sci-pill-3d-wrap {
+    border-color: rgba(255, 255, 255, 0.36);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  }
+  html[data-sci-page] body.has-sci-global-bar .dashboard-main-title,
+  html[data-sci-page] body.has-sci-global-bar .page-h1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  html[data-sci-page] body.has-sci-global-bar .dashboard-main-title::before,
+  html[data-sci-page] body.has-sci-global-bar .page-h1::before {
+    content: "";
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background-color: #ffffff;
+    background-position: center;
+    background-size: 86% 86%;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(17, 25, 33, 0.09);
+    box-shadow: 0 3px 8px rgba(17, 25, 33, 0.07);
+    flex-shrink: 0;
+  }
+  html[data-sci-page="teacher"] body.has-sci-global-bar .dashboard-main-title::before,
+  html[data-sci-page="teacher"] body.has-sci-global-bar .page-h1::before { background-image: url("/assets/art/sci-ic-report.webp"); }
+  html[data-sci-page="pivot"] body.has-sci-global-bar .page-h1::before   { background-image: url("/assets/art/sci-ic-pivot.webp"); }
+  html[data-sci-page="att"] body.has-sci-global-bar .page-h1::before     { background-image: url("/assets/art/sci-ic-attendance.webp"); }
+  html[data-sci-page="board"] body.has-sci-global-bar .page-h1::before   { background-image: url("/assets/art/sci-ic-board.webp"); }
+  html[data-sci-page="manage"] body.has-sci-global-bar .page-h1::before  { background-image: url("/assets/art/sci-ic-manage.webp"); }
+  html[data-sci-page="input"] body.has-sci-global-bar .page-h1::before   { background-image: url("/assets/art/sci-ic-input.webp"); }
+  html[data-sci-page="bank"] body.has-sci-global-bar .page-h1::before    { background-image: url("/assets/art/sci-ic-bank.webp"); }
+  html[data-sci-page="notes"] body.has-sci-global-bar .page-h1::before   { background-image: url("/assets/art/sci-ic-notes.webp"); }
+  html[data-sci-page="preview"] body.has-sci-global-bar .page-h1::before { background-image: url("/assets/art/sci-ic-orbit.webp"); }
 
   /* 15-3. Global Nav Brand Lockup */
   .sci-gb-emblem {
@@ -3245,59 +3477,44 @@
     box-shadow: var(--sci-shadow-sm) !important;
   }
   body .hub-home-container .ios-squircle {
-    width: 56px !important;
-    height: 56px !important;
-    border-radius: 14px !important;
-    border: 1px solid var(--sci-hairline) !important;
-    box-shadow: 0 4px 12px rgba(24, 23, 21, 0.06) !important;
-    background-size: 165% !important;
-    background-position: 78% center !important;
+    width: 60px !important;
+    height: 60px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(17, 25, 33, 0.09) !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(24, 23, 21, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    background-size: 86% 86% !important;
+    background-position: center center !important;
     background-repeat: no-repeat !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
   }
+  body .hub-home-container .ios-squircle::before {
+    display: none !important;
+  }
   body .hub-home-container .ios-squircle.att {
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.18), rgba(253, 252, 248, 0.30)),
-      url("/assets/art/sci-tile-attendance.webp") !important;
+    background-image: url("/assets/art/sci-ic-attendance.webp") !important;
   }
   body .hub-home-container .ios-squircle.rep {
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.18), rgba(253, 252, 248, 0.30)),
-      url("/assets/art/sci-tile-report.webp") !important;
+    background-image: url("/assets/art/sci-ic-report.webp") !important;
   }
   body .hub-home-container .ios-squircle.notes {
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.18), rgba(253, 252, 248, 0.30)),
-      url("/assets/art/sci-tile-notes.webp") !important;
+    background-image: url("/assets/art/sci-ic-notes.webp") !important;
   }
   body .hub-home-container .ios-squircle.rm {
-    background-position: 92% center !important;
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.12), rgba(253, 252, 248, 0.24)),
-      url("/assets/art/sci-hero-light.webp") !important;
+    background-image: url("/assets/art/sci-ic-orbit.webp") !important;
   }
   html[data-sci-theme="dark"] body .hub-home-container .ios-squircle {
-    border-color: var(--sci-hairline-strong) !important;
-    background-color: #24221e !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    background-color: #ffffff !important;
   }
   html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.rm {
-    background-image: url("/assets/art/sci-orbit-dark.webp") !important;
-    background-position: 82% center !important;
+    background-image: url("/assets/art/sci-ic-orbit.webp") !important;
+    background-position: center center !important;
   }
   body .hub-home-container .ios-squircle svg {
-    width: 22px !important;
-    height: 22px !important;
-    padding: 4px;
-    border-radius: 7px;
-    background: rgba(253, 252, 248, 0.86);
-    color: var(--sci-blue);
-    box-shadow: 0 2px 6px rgba(24, 23, 21, 0.10);
-  }
-  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle svg {
-    background: rgba(24, 23, 20, 0.82);
-    color: var(--sci-blue);
+    display: none !important;
   }
   body .hub-home-container .ios-app-badge {
     background: var(--sci-blue) !important;
@@ -3331,56 +3548,38 @@
     box-shadow: var(--sci-shadow-sm) !important;
   }
   body .pg-ov-card.has-sci-thumb .pg-squircle {
-    width: 46px !important;
-    height: 46px !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--sci-hairline) !important;
-    box-shadow: 0 3px 10px rgba(24, 23, 21, 0.06) !important;
-    background-size: 175% !important;
-    background-position: 78% center !important;
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 13px !important;
+    border: 1px solid rgba(17, 25, 33, 0.09) !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(24, 23, 21, 0.07) !important;
+    background-size: 86% 86% !important;
+    background-position: center center !important;
     background-repeat: no-repeat !important;
   }
   body .pg-ov-card.has-sci-thumb .pg-squircle.att {
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.20), rgba(253, 252, 248, 0.34)),
-      url("/assets/art/sci-tile-attendance.webp") !important;
+    background-image: url("/assets/art/sci-ic-attendance.webp") !important;
   }
   body .pg-ov-card.has-sci-thumb .pg-squircle.rep {
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.20), rgba(253, 252, 248, 0.34)),
-      url("/assets/art/sci-tile-report.webp") !important;
+    background-image: url("/assets/art/sci-ic-report.webp") !important;
   }
   body .pg-ov-card.has-sci-thumb .pg-squircle.notes {
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.20), rgba(253, 252, 248, 0.34)),
-      url("/assets/art/sci-tile-notes.webp") !important;
+    background-image: url("/assets/art/sci-ic-notes.webp") !important;
   }
   body .pg-ov-card.has-sci-thumb .pg-squircle.rm {
-    background-position: 92% center !important;
-    background-image:
-      linear-gradient(180deg, rgba(253, 252, 248, 0.14), rgba(253, 252, 248, 0.26)),
-      url("/assets/art/sci-hero-light.webp") !important;
+    background-image: url("/assets/art/sci-ic-orbit.webp") !important;
   }
   html[data-sci-theme="dark"] body .pg-ov-card.has-sci-thumb .pg-squircle {
-    border-color: var(--sci-hairline-strong) !important;
-    background-color: #24221e !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    background-color: #ffffff !important;
   }
   html[data-sci-theme="dark"] body .pg-ov-card.has-sci-thumb .pg-squircle.rm {
-    background-image: url("/assets/art/sci-orbit-dark.webp") !important;
-    background-position: 82% center !important;
+    background-image: url("/assets/art/sci-ic-orbit.webp") !important;
+    background-position: center center !important;
   }
   body .pg-ov-card.has-sci-thumb .pg-squircle svg {
-    width: 19px !important;
-    height: 19px !important;
-    padding: 3px;
-    border-radius: 6px;
-    background: rgba(253, 252, 248, 0.88);
-    color: var(--sci-blue);
-    box-shadow: 0 2px 6px rgba(24, 23, 21, 0.08);
-  }
-  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-thumb .pg-squircle svg {
-    background: rgba(24, 23, 20, 0.84);
-    color: var(--sci-blue);
+    display: none !important;
   }
   body .pg-footer-cta {
     background-color: #14534d !important;
@@ -3461,6 +3660,12 @@
 
 @media print {
   .sci-global-bar,
+  .sci-login-art,
+  .sci-login-brand-row,
+  .sci-login-phys-strip,
+  .sci-pill-3d-wrap,
+  .dashboard-main-title::before,
+  .page-h1::before,
   .sci-login-art-hd,
   .sci-hub-art-hd,
   .sci-login-emblem,
