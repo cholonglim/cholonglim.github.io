@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261213080445";
+  var BUILD_TAG = "20261213112827";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -26,7 +26,8 @@
     "manage": "/manage/", "반관리": "/manage/",
     "input": "/input/", "성적입력": "/input/",
     "bank": "/bank/", "testbank": "/bank/", "문제은행": "/bank/", "테스트": "/bank/",
-    "notes": "/notes/", "lecturenotes": "/notes/", "강의노트": "/notes/", "교안": "/notes/"
+    "notes": "/notes/", "lecturenotes": "/notes/", "강의노트": "/notes/", "교안": "/notes/",
+    "counsel": "/counsel/", "counseling": "/counsel/", "상담": "/counsel/", "상담관리": "/counsel/"
   };
 
   // ?direct=1 (원본 GAS 긴급 폴백) 또는 루트 ?mode=... 자동 정규 경로 이동
@@ -35,7 +36,7 @@
     if (sp.get("direct") === "1") {
       sp.delete("direct");
       var curSeg = decodeURIComponent(window.location.pathname || "").replace(/^\/+|\/+$/g, "").toLowerCase();
-      var segToMode = { teacher: "teacher", pivot: "pivot", att: "attendance", manage: "manage", input: "input", bank: "testbank", notes: "notes" };
+      var segToMode = { teacher: "teacher", pivot: "pivot", att: "attendance", manage: "manage", input: "input", bank: "testbank", notes: "notes", counsel: "counsel" };
       if (segToMode[curSeg] && !sp.get("mode")) sp.set("mode", segToMode[curSeg]);
       var qStr = sp.toString();
       window.location.replace(SCIENCE_GAS_URL + (qStr ? ("?" + qStr) : ""));
@@ -62,7 +63,8 @@
     getScienceManageStudentList: 1,
     getScienceCustomBank: 1,
     getScienceBuiltinBanks: 1,
-    getScienceParentPreviewForTeacher: 1
+    getScienceParentPreviewForTeacher: 1,
+    listScienceCounselingLogs: 1
   };
   var WRITE_RE = /^(save|add|delete|update|sync|change|clear|create|move|rename|reset|import|revoke|upload)/i;
   var ramCache = {};
@@ -569,6 +571,7 @@
       { id: "input", title: "성적 입력 · 설정", sub: "점수 입력 · 과목 · 센터 설정", href: "/input/", key: "5" },
       { id: "bank", title: "테스트 · 문제은행", sub: "기출 문제은행 · 시험지 출제", href: "/bank/", key: "6" },
       { id: "notes", title: "강의노트 · 교안", sub: "교사용 판서 교안 · 학생용 고양체 요약노트", href: "/notes/", key: "7" },
+      { id: "counsel", title: "학생 상담 관리 · 초안", sub: "성적·약점 기반 상담 초안 · 누적 상담 이력 · 후속 일정", href: "/counsel/", key: "8" },
       { id: "preview", title: "학부모 화면 미리보기", sub: "선생님 권한 학생별 화면 점검", href: "/teacher/preview/", key: "P" }
     ];
   }
@@ -1394,6 +1397,7 @@
     navInput: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-input.webp" alt="" width="18" height="18" decoding="async" /></span>',
     navTestbank: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-bank.webp" alt="" width="18" height="18" decoding="async" /></span>',
     navNotes: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-notes.webp" alt="" width="18" height="18" decoding="async" /></span>',
+    navCounsel: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-counsel.webp" alt="" width="18" height="18" decoding="async" /></span>',
     navParent: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-orbit.webp" alt="" width="18" height="18" decoding="async" /></span>'
   };
 
@@ -1405,7 +1409,8 @@
     { id: "manage", label: "반·학생", href: "/manage/", rpc: "getScienceManageInit", icon: PILL_ICONS.navManage },
     { id: "input", label: "성적 입력", href: "/input/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navInput },
     { id: "bank", label: "문제은행", href: "/bank/", rpc: "getScienceCustomBank", icon: PILL_ICONS.navTestbank },
-    { id: "notes", label: "강의노트", href: "/notes/", rpc: "listScienceLectureNotes", icon: PILL_ICONS.navNotes }
+    { id: "notes", label: "강의노트", href: "/notes/", rpc: "listScienceLectureNotes", icon: PILL_ICONS.navNotes },
+    { id: "counsel", label: "상담 관리", href: "/counsel/", rpc: "listScienceCounselingLogs", icon: PILL_ICONS.navCounsel }
   ];
 
   function detectActiveTeacherSeg_() {
@@ -1423,6 +1428,7 @@
     if (p.indexOf("/input") === 0) return "input";
     if (p.indexOf("/bank") === 0) return "bank";
     if (p.indexOf("/notes") === 0) return "notes";
+    if (p.indexOf("/counsel") === 0) return "counsel";
     return "";
   }
 
@@ -1759,6 +1765,7 @@
       ["navInput", "/input/", "getScienceTeacherBundle"],
       ["navTestbank", "/bank/", "getScienceCustomBank"],
       ["navNotes", "/notes/", "listScienceLectureNotes"],
+      ["navCounsel", "/counsel/", "listScienceCounselingLogs"],
       ["navParent", "/teacher/preview/", ""]
     ];
     navMap.forEach(function (it) {

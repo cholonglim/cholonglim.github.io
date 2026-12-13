@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213080445"></script>
+    <script src="/sci-edge-shim.js?v=20261213112827"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -621,6 +621,156 @@
         font-size: 12.5px; line-height: 1.65; color: #1f2937;
         font-weight: 500; white-space: pre-wrap; word-break: keep-all;
       }
+
+      /* 교사 전용: 학생 상담 기록 · 맞춤 초안 패널 (학부모 100% 비공개 · no-print) */
+      .tr-csl-card {
+        margin-top: 10px; padding: 14px 16px; border-radius: 12px;
+        background: #fdfcf8; border: 1px solid rgba(20, 83, 77, 0.18);
+        border-left: 4px solid #14534d;
+      }
+      .tr-csl-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(17, 25, 33, 0.08);
+      }
+      .tr-csl-head-left { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .tr-csl-title { font-size: 13.5px; font-weight: 700; color: #181715; letter-spacing: -0.02em; }
+      .tr-csl-priv-badge {
+        display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+        background: rgba(20, 83, 77, 0.09); border: 1px solid rgba(20, 83, 77, 0.22);
+        color: #14534d; font-size: 11px; font-weight: 600;
+      }
+      .tr-csl-cnt-pill {
+        display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+        background: #f1efe9; border: 1px solid rgba(17, 25, 33, 0.10);
+        color: #4b4740; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+      }
+      .tr-csl-open-link {
+        display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px;
+        border-radius: 7px; border: 1px solid rgba(20, 83, 77, 0.26); background: #ffffff;
+        color: #14534d; font-size: 11.5px; font-weight: 600; text-decoration: none;
+      }
+      .tr-csl-open-link:hover { background: rgba(20, 83, 77, 0.06); }
+      .tr-csl-tabs {
+        display: inline-flex; align-items: center; gap: 3px; padding: 3px;
+        border-radius: 9px; background: #f1efe9; border: 1px solid rgba(17, 25, 33, 0.08);
+        margin-bottom: 11px; flex-wrap: wrap;
+      }
+      .tr-csl-tab {
+        height: 29px; padding: 0 11px; border-radius: 7px; border: none; background: transparent;
+        color: #5b564e; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+        transition: background-color 0.14s ease, color 0.14s ease;
+      }
+      .tr-csl-tab.active {
+        background: #14534d; color: #fdfcf8; box-shadow: 0 1px 3px rgba(20, 83, 77, 0.22);
+      }
+      .tr-csl-draft-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .tr-csl-kind-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .tr-csl-kind-btn {
+        height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(17, 25, 33, 0.14);
+        background: #ffffff; color: #4b4740; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      }
+      .tr-csl-kind-btn.active {
+        background: rgba(20, 83, 77, 0.11); border-color: rgba(20, 83, 77, 0.36); color: #14534d;
+      }
+      .tr-csl-hint-row {
+        display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;
+      }
+      .tr-csl-hint-inp {
+        flex: 1 1 220px; height: 33px; padding: 0 11px; border-radius: 8px;
+        border: 1px solid rgba(17, 25, 33, 0.14); background: #ffffff; color: #181715;
+        font-family: inherit; font-size: 12.5px;
+      }
+      .tr-csl-hint-inp:focus { outline: none; border-color: #14534d; box-shadow: 0 0 0 3px rgba(20, 83, 77, 0.12); }
+      .tr-csl-btn {
+        height: 33px; padding: 0 11px; border-radius: 8px; border: 1px solid rgba(17, 25, 33, 0.15);
+        background: #ffffff; color: #36332e; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+        white-space: nowrap;
+      }
+      .tr-csl-btn:hover { background: #f6f3ec; }
+      .tr-csl-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .tr-csl-btn.primary { background: #14534d; border-color: #14534d; color: #fdfcf8; }
+      .tr-csl-btn.primary:hover { background: #0f3f3a; }
+      .tr-csl-btn.accent { background: rgba(20, 83, 77, 0.09); border-color: rgba(20, 83, 77, 0.28); color: #14534d; }
+      .tr-csl-btn.danger { color: #b91c1c; border-color: rgba(185, 28, 28, 0.24); }
+      .tr-csl-ta {
+        width: 100%; min-height: 128px; padding: 10px 12px; border-radius: 9px;
+        border: 1px solid rgba(17, 25, 33, 0.15); background: #ffffff; color: #181715;
+        font-family: inherit; font-size: 13px; line-height: 1.65; resize: vertical; word-break: keep-all;
+      }
+      .tr-csl-ta:focus { outline: none; border-color: #14534d; box-shadow: 0 0 0 3px rgba(20, 83, 77, 0.12); }
+      .tr-csl-foot-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .tr-csl-status { font-size: 11.5px; font-weight: 600; color: #6b655c; }
+      .tr-csl-status.ok { color: #14534d; }
+      .tr-csl-status.err { color: #b91c1c; }
+      .tr-csl-form-grid {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px;
+      }
+      @media (max-width: 680px) { .tr-csl-form-grid { grid-template-columns: 1fr; } }
+      .tr-csl-field label {
+        display: block; font-size: 11.5px; font-weight: 600; color: #5b564e; margin-bottom: 4px;
+      }
+      .tr-csl-field input, .tr-csl-field select {
+        width: 100%; height: 34px; padding: 0 10px; border-radius: 8px;
+        border: 1px solid rgba(17, 25, 33, 0.15); background: #ffffff; color: #181715;
+        font-family: inherit; font-size: 12.5px;
+      }
+      .tr-csl-hist-list { display: flex; flex-direction: column; gap: 8px; }
+      .tr-csl-log-item {
+        padding: 11px 13px; border-radius: 10px; background: #ffffff;
+        border: 1px solid rgba(17, 25, 33, 0.10);
+      }
+      .tr-csl-log-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 5px;
+      }
+      .tr-csl-log-meta { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: #5b564e; }
+      .tr-csl-type-tag {
+        padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+        background: rgba(20, 83, 77, 0.09); color: #14534d;
+      }
+      .tr-csl-log-ttl { font-size: 13px; font-weight: 700; color: #181715; margin-bottom: 4px; }
+      .tr-csl-log-body {
+        font-size: 12.6px; line-height: 1.62; color: #2f2c27; white-space: pre-wrap; word-break: keep-all;
+      }
+      .tr-csl-follow-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        margin-top: 8px; padding: 7px 10px; border-radius: 8px;
+        background: #f6f3ec; border: 1px solid rgba(17, 25, 33, 0.08); font-size: 12px; color: #36332e;
+      }
+      .tr-csl-follow-bar.is-done { background: #ecfdf5; border-color: rgba(20, 83, 77, 0.20); color: #14534d; }
+      .tr-csl-empty {
+        padding: 18px 14px; text-align: center; border-radius: 9px;
+        background: #ffffff; border: 1px dashed rgba(17, 25, 33, 0.14);
+        font-size: 12.5px; color: #6b655c; line-height: 1.55;
+      }
+      html[data-sci-theme="dark"] .tr-csl-card {
+        background: var(--sci-surface, #1d1b18); border-color: rgba(88, 184, 170, 0.24); border-left-color: #58b8aa;
+      }
+      html[data-sci-theme="dark"] .tr-csl-title,
+      html[data-sci-theme="dark"] .tr-csl-log-ttl { color: #f3efe6; }
+      html[data-sci-theme="dark"] .tr-csl-tabs { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.09); }
+      html[data-sci-theme="dark"] .tr-csl-tab { color: #b9b2a4; }
+      html[data-sci-theme="dark"] .tr-csl-tab.active { background: #58b8aa; color: #121110; }
+      html[data-sci-theme="dark"] .tr-csl-log-item,
+      html[data-sci-theme="dark"] .tr-csl-ta,
+      html[data-sci-theme="dark"] .tr-csl-hint-inp,
+      html[data-sci-theme="dark"] .tr-csl-field input,
+      html[data-sci-theme="dark"] .tr-csl-field select,
+      html[data-sci-theme="dark"] .tr-csl-btn,
+      html[data-sci-theme="dark"] .tr-csl-kind-btn,
+      html[data-sci-theme="dark"] .tr-csl-open-link,
+      html[data-sci-theme="dark"] .tr-csl-empty {
+        background: #25221e; border-color: rgba(243, 239, 230, 0.13); color: #f3efe6;
+      }
+      html[data-sci-theme="dark"] .tr-csl-log-body { color: #d6d0c4; }
+      html[data-sci-theme="dark"] .tr-csl-follow-bar { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.10); color: #d6d0c4; }
+      html[data-sci-theme="dark"] .tr-csl-priv-badge { background: rgba(88, 184, 170, 0.14); border-color: rgba(88, 184, 170, 0.30); color: #7ad7c8; }
 
       /* =====================================================================
          교사 전용: 영재학교 물리 기출 풀이 역량 진단 스튜디오 (Calm Monochrome · no-print)
@@ -1859,7 +2009,7 @@
       html[data-sci-theme="dark"] .tr-weak-sel,
       html[data-sci-theme="dark"] .tr-weak-btn-ghost { background: #2c2c2e; border-color: rgba(255,255,255,0.16); color: #f4f4f5; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213080445">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213112827">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2674,10 +2824,14 @@
         annotatedIndexMap = (res.annotatedIndex && typeof res.annotatedIndex === "object")
           ? res.annotatedIndex
           : {};
+        if (res.relayConfig && res.relayConfig.clientKey) {
+          trRelayConfig_ = res.relayConfig;
+        }
         document.getElementById("bootCard").style.display = "none";
         document.getElementById("loginBox").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
         populateExams_(keepStuErp);
+        loadTeacherCounselLogsBg_(false);
       }
 
       function doTeacherLogin() {
@@ -2736,8 +2890,12 @@
               return;
             }
             saveBundleCache_(res);
-            // 백그라운드 동기화 시 선생님이 총평을 작성 중이면 화면을 덮어쓰지 않음
-            const isTypingCmt = silentBg && (trCmtDirty || (document.activeElement && document.activeElement.id === "trCmtTextarea"));
+            // 백그라운드 동기화 시 선생님이 총평/상담을 작성 중이면 화면을 덮어쓰지 않음
+            const isTypingCmt = silentBg && (
+              trCmtDirty ||
+              trCslState_.dirty ||
+              (document.activeElement && (document.activeElement.id === "trCmtTextarea" || (document.activeElement.closest && document.activeElement.closest(".tr-csl-card"))))
+            );
             if (!isTypingCmt) {
               const keepErp = (silentBg && filteredStudents[currentStuIdx]) ? filteredStudents[currentStuIdx].erp : "";
               applyBundleResponse_(res, keepErp);
@@ -4060,6 +4218,7 @@
               "<div class=\"osb-desc\">" + sig.desc + "</div>" +
             "</div>" +
             buildTeacherCommentCardHtml_(ex, stu, isBatchPrint) +
+            buildTeacherCounselPanelHtml_(ex, stu, isBatchPrint) +
             buildTeacherGiftedReadinessHtml_(ex, stu, isBatchPrint) +
             buildTeacherTypeWeaknessHtml_(ex, stu, isBatchPrint) +
             buildTeacherAnnotatedSheetSectionHtml_(ex, stu, isBatchPrint) +
@@ -6105,6 +6264,635 @@
         ta.value = buildTeacherCommentDraftText_(currentExam, ctx.stu);
         onTeacherCommentInput();
         ta.focus();
+      }
+
+      // =========================================================================
+      // ★ 교사 전용 학생 상담 기록 · 맞춤 상담 초안 스튜디오 (학부모 100% 비공개)
+      // =========================================================================
+      let trRelayConfig_ = null;
+      let trCounselLogsAll_ = [];
+      const trCslState_ = {
+        loaded: false,
+        loading: false,
+        tab: "draft",       // draft | form | history
+        draftKind: "phone", // phone | sms | face
+        editLogId: "",
+        aiBusy: false,
+        dirty: false,
+        lastErp: ""
+      };
+
+      function trTodayYmd_() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function trGetLogsForErp_(erp) {
+        const key = String(erp || "").trim();
+        if (!key) return [];
+        return trCounselLogsAll_.filter(function(it) { return String(it.erp || "").trim() === key; });
+      }
+
+      function loadTeacherCounselLogsBg_(force) {
+        if (!teacherPwSession || trCslState_.loading) return;
+        if (trCslState_.loaded && !force) return;
+        trCslState_.loading = true;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            trCslState_.loading = false;
+            if (!res || !res.success) return;
+            trCounselLogsAll_ = Array.isArray(res.logs) ? res.logs : [];
+            if (res.relayConfig && res.relayConfig.clientKey) trRelayConfig_ = res.relayConfig;
+            trCslState_.loaded = true;
+            trRefreshCounselPanelOnly_();
+          })
+          .withFailureHandler(function() {
+            trCslState_.loading = false;
+          })
+          .listScienceCounselingLogs(teacherPwSession, "", Boolean(force));
+      }
+
+      function trCollectCounselStudentContext_(ex, stu) {
+        const erp = String((stu && stu.erp) || "").trim();
+        const history = [];
+        for (let i = 0; i < (allExams || []).length; i++) {
+          const itemEx = allExams[i];
+          if (!itemEx || !Array.isArray(itemEx.students)) continue;
+          const found = itemEx.students.find(function(s) { return String(s.erp || "").trim() === erp; });
+          if (!found) continue;
+          history.push({
+            examName: itemEx.examName,
+            dispName: getExamDisplayName_(itemEx),
+            date: String((itemEx.meta && itemEx.meta.examDate) || "").trim(),
+            score100: Number(found.score100 || 0),
+            avg100: Number((itemEx.stats && itemEx.stats.avg100) || 0),
+            diffFromAvg: Number(found.diffFromAvg || 0),
+            percentile: Number(found.percentile || 0),
+            isAbsent: Boolean(found.isAbsent),
+            absentReason: String(found.absentReason || "").trim(),
+            subStats: Array.isArray(found.subStats) ? found.subStats : []
+          });
+        }
+        const tested = history.filter(function(h) { return !h.isAbsent; });
+        const recentTested = tested.slice(-4);
+        let trendTxt = "";
+        if (recentTested.length >= 2) {
+          const first = recentTested[0].score100;
+          const last = recentTested[recentTested.length - 1].score100;
+          const delta = Math.round((last - first) * 10) / 10;
+          if (delta >= 5) trendTxt = "최근 " + recentTested.length + "회 평가에서 +" + trKoFmtNum_(delta) + "점 상승 흐름";
+          else if (delta <= -5) trendTxt = "최근 " + recentTested.length + "회 평가에서 " + trKoFmtNum_(delta) + "점 하락 흐름으로 점검 필요";
+          else trendTxt = "최근 " + recentTested.length + "회 평가에서 안정적인 성취 유지";
+        }
+        const subs = (stu && Array.isArray(stu.subStats) ? stu.subStats : [])
+          .filter(function(s) { return s && s.name && s.name !== "숙제"; })
+          .slice()
+          .sort(function(a, b) { return b.myPct - a.myPct; });
+        const strongUnits = subs.filter(function(s) { return s.myPct >= 85; }).slice(0, 3);
+        const weakUnits = subs.filter(function(s) { return s.myPct < 80; }).slice(-3).reverse();
+        const hwStat = (stu && Array.isArray(stu.subStats) ? stu.subStats : []).find(function(s) { return s && s.name === "숙제"; });
+        const curCourseId = detectStudentCurrentCourseId_(ex, stu);
+        const courseMap = {
+          step: "STEP 물리",
+          phys1: "물리학(상)",
+          physft: "물리학 FT",
+          phys2: "물리학(하)",
+          creative_m: "창의물리(역학)",
+          creative_e: "창의물리(전자기/파동)",
+          hs_adv: "고교 물리 심화"
+        };
+        const nextMap = {
+          step: "물리학(상) · 물리학 FT",
+          phys1: "물리학(하)",
+          physft: "창의물리 · 물리학(하)",
+          phys2: "고교 물리 심화 · 창의물리",
+          creative_m: "창의물리(전자기/파동)",
+          creative_e: "영재학교 기출 실전",
+          hs_adv: "고난도 실전·내신 심화"
+        };
+        const prevLogs = trGetLogsForErp_(erp);
+        return {
+          erp: erp,
+          name: String((stu && stu.name) || "학생").trim(),
+          school: String((stu && stu.school) || "").trim(),
+          grade: String((stu && stu.grade) || "").trim(),
+          className: String((stu && stu.ban) || (ex && ex.meta && ex.meta.subject) || "").trim(),
+          examDisp: ex ? getExamDisplayName_(ex) : "",
+          stu: stu,
+          ex: ex,
+          history: history,
+          testedCount: tested.length,
+          recentTested: recentTested,
+          trendTxt: trendTxt,
+          strongUnits: strongUnits,
+          weakUnits: weakUnits,
+          hwStat: hwStat || null,
+          courseName: courseMap[curCourseId] || (ex && ex.meta && ex.meta.subject) || "주말과학 물리",
+          nextCourse: nextMap[curCourseId] || "다음 심화 과정",
+          prevLogs: prevLogs,
+          lastLog: prevLogs[0] || null
+        };
+      }
+
+      function trBuildCounselDraft_(ctx, kind, focusHint) {
+        if (!ctx || !ctx.stu) return "";
+        const stu = ctx.stu;
+        const ex = ctx.ex;
+        const center = String((appConfig && appConfig.centerName) || "임초롱Tr. 물리").trim() || "임초롱Tr. 물리";
+        const nm = ctx.name;
+        const examPhrase = trKoExamPhrase_(ctx.examDisp);
+        const avg = Number((ex && ex.stats && ex.stats.avg100) || 0);
+        const sc = Number(stu.score100 || 0);
+        const diff = Number(stu.diffFromAvg || (sc - avg));
+        const pct = Number(stu.percentile || 0);
+        const hint = String(focusHint || "").trim();
+
+        const strongStr = ctx.strongUnits.length
+          ? ctx.strongUnits.map(function(u) { return u.name + "(" + u.myPct + "%)"; }).join(", ")
+          : "";
+        const weakStr = ctx.weakUnits.length
+          ? ctx.weakUnits.map(function(u) { return u.name + "(" + u.myPct + "%)"; }).join(", ")
+          : "";
+        const hwPhrase = ctx.hwStat
+          ? (ctx.hwStat.myPct >= 90 ? "숙제 성실도 우수(" + ctx.hwStat.myPct + "%)" : (ctx.hwStat.myPct >= 60 ? "숙제 완료도 보통(" + ctx.hwStat.myPct + "%)" : "숙제 미흡(" + ctx.hwStat.myPct + "%)으로 점검 필요"))
+          : "";
+        const prevRef = ctx.lastLog
+          ? ("지난 " + (ctx.lastLog.date || "이전") + " 상담(" + (ctx.lastLog.title || ctx.lastLog.type) + ")" + (ctx.lastLog.followUp ? (" 후속 사항 [" + ctx.lastLog.followUp + "]") : "") + "과 연계하여 확인했습니다.")
+          : "";
+
+        const scoreLine = stu.isAbsent
+          ? (examPhrase + "은 " + (stu.absentReason || "미응시") + " 상태로, 보강 응시 및 핵심 개념 점검이 필요합니다.")
+          : (examPhrase + "에서 " + trKoFmtNum_(sc) + "점(전체 평균 " + trKoFmtNum_(avg) + "점 대비 " + (diff >= 0 ? "+" : "-") + trKoFmtNum_(Math.abs(diff)) + "점" + (pct > 0 && pct <= 35 ? (", 상위 " + trKoFmtNum_(pct) + "%") : "") + ")을 기록했습니다.");
+
+        if (kind === "sms") {
+          const lines = [
+            "[" + center + " · 학습 상담 안내]",
+            "안녕하세요, " + center + " 담당 교사입니다.",
+            nm + " 학생(" + ctx.courseName + ") 최근 학습 현황과 지도 방향을 안내해 드립니다.",
+            "",
+            "1. 최근 평가 및 추이",
+            "- " + scoreLine
+          ];
+          if (ctx.trendTxt) lines.push("- 누적 추이: " + ctx.trendTxt);
+          if (hwPhrase) lines.push("- 과제 점검: " + hwPhrase);
+          lines.push("");
+          lines.push("2. 강점 및 보완 지도 계획");
+          if (strongStr) lines.push("- 강점 단원: " + strongStr + " 영역에서 개념 이해도가 탄탄합니다.");
+          if (weakStr) lines.push("- 집중 보완: " + weakStr + " 유형은 오답 워크북과 대표 예제로 반복 점검하겠습니다.");
+          else if (!stu.isAbsent) lines.push("- 전 단원 고르게 이해하고 있어 고난도·서술형 응용력을 확장해 나가겠습니다.");
+          if (prevRef) lines.push("- 이전 상담 연계: " + prevRef);
+          if (hint) lines.push("- 추가 안내: " + hint);
+          lines.push("- 다음 연계 과정: " + ctx.nextCourse);
+          lines.push("");
+          lines.push("상세 성적표·출결·보강자료는 학부모 포털(https://cholonglim.github.io/)에서 확인하실 수 있습니다.");
+          lines.push("통화나 대면 상담이 편하신 시간 알려주시면 자세히 말씀드리겠습니다. 감사합니다.");
+          return trKoCleanText_(lines.join("\n"));
+        }
+
+        if (kind === "face") {
+          const histSummary = ctx.recentTested.length
+            ? ctx.recentTested.map(function(h) { return h.dispName + " " + trKoFmtNum_(h.score100) + "점(평균 " + trKoFmtNum_(h.avg100) + ")"; }).join(" -> ")
+            : "누적 평가 집계 중";
+          const lines = [
+            "[대면 · 진급 상담 브리핑] " + nm + (ctx.school ? (" (" + ctx.school + (ctx.grade ? (" " + ctx.grade) : "") + ")") : "") + " · " + ctx.courseName,
+            "",
+            "1) 핵심 지표 요약",
+            "- 최근 평가: " + scoreLine,
+            "- 누적 성적 흐름(" + ctx.testedCount + "회 응시): " + histSummary,
+            ctx.trendTxt ? ("- 추세 판단: " + ctx.trendTxt) : "",
+            hwPhrase ? ("- 과제 수행: " + hwPhrase) : "",
+            "",
+            "2) 단원별 강약점 및 수업 지도안",
+            "- 강점 영역: " + (strongStr || "전반적 개념 안정 구간"),
+            "- 집중 보완 영역: " + (weakStr || "뚜렷한 취약 유형 없음 (심화 문항 확장 권장)"),
+            "",
+            "3) 진급 · 다음 분기 로드맵 제안",
+            "- 현재 과정(" + ctx.courseName + ") 이수 후 권장 연계: " + ctx.nextCourse,
+            prevRef ? ("- 직전 상담 연계: " + prevRef) : "",
+            hint ? ("- 중점 전달 포인트: " + hint) : "",
+            "",
+            "4) 가정 협조 및 확인 질문",
+            "- 주간 오답 워크북 복습 시간(주 1~2회, 30분) 확보 가능 여부 확인",
+            "- 다음 분기 수강 시간표 및 희망 목표(내신 심화 / 영재·과고 대비) 의견 청취"
+          ];
+          return trKoCleanText_(lines.filter(Boolean).join("\n"));
+        }
+
+        // Default: phone (전화 상담 스크립트)
+        const pLines = [
+          "[전화 상담 스크립트] " + nm + " 학생 학부모님 (" + ctx.courseName + ")",
+          "",
+          "1. 인사 및 오프닝",
+          "\"안녕하세요 어머니(아버님), " + center + " 담당 선생님입니다. 잠시 통화 괜찮으실까요? " + nm + " 학생 최근 물리 학습 현황과 앞으로 지도 방향을 말씀드리려고 연락드렸습니다.\"",
+          "",
+          "2. 최근 성취 및 칭찬 포인트",
+          "- " + scoreLine,
+          ctx.trendTxt ? ("- " + ctx.trendTxt + "을 보이고 있습니다.") : "",
+          strongStr ? ("- 특히 " + strongStr + " 영역에서 원리 이해와 문제 적용이 아주 안정적입니다.") : "- 수업 집중도와 기본 개념 이해 흐름이 좋습니다.",
+          "",
+          "3. 보완할 점 및 학원 관리 방안",
+          weakStr ? ("- 다만 " + weakStr + " 유형에서 실수나 개념 혼동이 보여, 학원에서 취약 유형 보강 프린트와 오답 점검으로 집중 보완하겠습니다.") : "- 현재 취약 단원이 크지 않아 서술형·고난도 응용 문항까지 확장 지도할 계획입니다.",
+          hwPhrase ? ("- " + hwPhrase + " 부분도 수업 전후로 꼼꼼히 챙기겠습니다.") : "",
+          prevRef ? ("- " + prevRef) : "",
+          hint ? ("- (중점 전달) " + hint) : "",
+          "",
+          "4. 향후 로드맵 및 마무리 질문",
+          "- 현재 " + ctx.courseName + " 과정 이후에는 [" + ctx.nextCourse + "] 단계로 자연스럽게 이어갈 수 있도록 준비 중입니다.",
+          "- \"가정에서 " + nm + " 학생이 물리 공부하면서 어렵다고 이야기하거나, 선생님께 따로 신경 써주셨으면 하는 부분이 있으실까요?\""
+        ];
+        return trKoCleanText_(pLines.filter(Boolean).join("\n"));
+      }
+
+      async function trCallGeminiBridgeForCounsel_(promptText, onProgress) {
+        // 1) 로컬 크롬 확장 브릿지 우선 시도 (연결되어 있을 경우), 미응답 시 Mac mini 원격 릴레이 사용
+        const rc = trRelayConfig_;
+        if (!rc || !rc.endpointUrl || !rc.clientKey) {
+          throw new Error("원격 AI 브릿지 설정이 로드되지 않았습니다. 새로고침 후 다시 시도해 주세요.");
+        }
+        const postRelay = async function(api, extra) {
+          const r = await fetch(rc.endpointUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(Object.assign({ ck: rc.clientKey, api: api }, extra || {}))
+          });
+          const t = await r.text();
+          return JSON.parse(t);
+        };
+        if (onProgress) onProgress("Mac mini AI 브릿지 연결 확인 중...");
+        const st = await postRelay("bridgeClientStatus", { boost: true });
+        if (!st || !st.online) {
+          throw new Error("AI 브릿지가 현재 오프라인 상태입니다. 즉시 초안 기능을 먼저 활용해 주세요.");
+        }
+        const reqId = "CSL_AI_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+        const sub = await postRelay("bridgeClientSubmit", {
+          job: {
+            reqId: reqId,
+            mode: "science_counsel_draft",
+            modelTier: "hydrogen",
+            thinkingLevel: "low",
+            freshSession: true,
+            forceRecreateTab: false,
+            requester: teacherNameSession || "상담 스튜디오",
+            prompt: promptText,
+            attachments: []
+          }
+        });
+        if (!sub || !sub.success) throw new Error((sub && sub.message) || "AI 브릿지 요청 전송 실패");
+        for (let i = 0; i < 65; i++) {
+          await new Promise(function(res) { setTimeout(res, 1600); });
+          const poll = await postRelay("bridgeClientPoll", { reqId: reqId });
+          if (!poll || !poll.success) continue;
+          if (poll.status === "DONE") return String(poll.rawText || "").trim();
+          if (poll.status === "ERROR" || poll.status === "CANCELED" || poll.status === "CANCELLED") {
+            throw new Error(poll.message || "AI 브릿지 생성 실패");
+          }
+          if (onProgress) {
+            onProgress(poll.chars ? ("AI 상담 초안 다듬는 중... (" + Number(poll.chars).toLocaleString() + "자)") : "AI가 자연스러운 상담 문장으로 다듬고 있습니다...");
+          }
+        }
+        throw new Error("AI 브릿지 응답 시간이 초과되었습니다.");
+      }
+
+      function buildTeacherCounselPanelHtml_(ex, stu, isBatchPrint) {
+        if (isBatchPrint || !stu) return "";
+        const erp = String(stu.erp || "").trim();
+        if (trCslState_.lastErp !== erp) {
+          trCslState_.lastErp = erp;
+          trCslState_.editLogId = "";
+          trCslState_.dirty = false;
+        }
+        const logs = trGetLogsForErp_(erp);
+        const openCnt = logs.filter(function(l) { return l.followStatus === "예정"; }).length;
+        const counselUrl = "/counsel/" + (erp ? ("?erp=" + encodeURIComponent(erp)) : "");
+        const ctx = trCollectCounselStudentContext_(ex, stu);
+        const defaultDraft = trBuildCounselDraft_(ctx, trCslState_.draftKind, "");
+
+        let bodyHtml = "";
+        if (trCslState_.tab === "draft") {
+          bodyHtml =
+            "<div class='tr-csl-draft-bar'>" +
+              "<div class='tr-csl-kind-group'>" +
+                "<button type='button' class='tr-csl-kind-btn" + (trCslState_.draftKind === "phone" ? " active" : "") + "' onclick=\"trSetCounselDraftKind_('phone')\">전화 스크립트</button>" +
+                "<button type='button' class='tr-csl-kind-btn" + (trCslState_.draftKind === "sms" ? " active" : "") + "' onclick=\"trSetCounselDraftKind_('sms')\">학부모 문자·카톡</button>" +
+                "<button type='button' class='tr-csl-kind-btn" + (trCslState_.draftKind === "face" ? " active" : "") + "' onclick=\"trSetCounselDraftKind_('face')\">대면·진급 가이드</button>" +
+              "</div>" +
+              "<div style='display:inline-flex; gap:6px; flex-wrap:wrap;'>" +
+                "<button type='button' class='tr-csl-btn' onclick='trRegenCounselDraft_()'>초안 새로 생성</button>" +
+                "<button type='button' class='tr-csl-btn accent' id='trCslAiBtn' onclick='trRefineCounselDraftWithAi_()'" + (trCslState_.aiBusy ? " disabled" : "") + ">" + (trCslState_.aiBusy ? "AI 다듬는 중..." : "AI 브릿지로 다듬기") + "</button>" +
+              "</div>" +
+            "</div>" +
+            "<div class='tr-csl-hint-row'>" +
+              "<input type='text' id='trCslFocusHint' class='tr-csl-hint-inp' placeholder='상담에 꼭 넣을 키워드 (예: 숙제 제출 독려, 물리학(상) 반 추천, 최근 자신감 칭찬)' />" +
+            "</div>" +
+            "<textarea id='trCslDraftTa' class='tr-csl-ta' oninput='trCslState_.dirty=true'>" + escHtml_(defaultDraft) + "</textarea>" +
+            "<div class='tr-csl-foot-bar'>" +
+              "<span id='trCslDraftStatus' class='tr-csl-status'>누적 성적 " + ctx.testedCount + "회 · 취약유형 · 직전 상담(" + logs.length + "건) 자동 반영됨</span>" +
+              "<div style='display:inline-flex; gap:6px; flex-wrap:wrap;'>" +
+                "<button type='button' class='tr-csl-btn' onclick='trCopyCounselDraft_()'>초안 복사</button>" +
+                "<button type='button' class='tr-csl-btn primary' onclick='trUseDraftForLog_()'>이 내용으로 상담 기록 남기기</button>" +
+              "</div>" +
+            "</div>";
+        } else if (trCslState_.tab === "form") {
+          const editing = trCslState_.editLogId
+            ? logs.find(function(l) { return l.logId === trCslState_.editLogId; })
+            : null;
+          const fDate = (editing && editing.date) || trTodayYmd_();
+          const fType = (editing && editing.type) || "전화상담";
+          const fTarget = (editing && editing.target) || "학부모";
+          const fTitle = (editing && editing.title) || (ctx.examDisp ? (ctx.examDisp + " 학습 상담") : "정기 학습 상담");
+          const fContent = (editing && editing.content) || "";
+          const fFollow = (editing && editing.followUp) || "";
+          const fFollowDate = (editing && editing.followDate) || "";
+          const fStatus = (editing && editing.followStatus) || "없음";
+
+          bodyHtml =
+            "<div class='tr-csl-form-grid'>" +
+              "<div class='tr-csl-field'><label for='trCslDate'>상담일</label><input type='date' id='trCslDate' value='" + escHtml_(fDate) + "'></div>" +
+              "<div class='tr-csl-field'><label for='trCslType'>상담 유형</label><select id='trCslType'>" +
+                ["전화상담", "대면상담", "문자·카톡", "진급·진학", "학습태도·보강"].map(function(tp) {
+                  return "<option value='" + tp + "'" + (fType === tp ? " selected" : "") + ">" + tp + "</option>";
+                }).join("") +
+              "</select></div>" +
+              "<div class='tr-csl-field'><label for='trCslTarget'>상담 대상</label><select id='trCslTarget'>" +
+                ["학부모", "학생", "학부모+학생"].map(function(tg) {
+                  return "<option value='" + tg + "'" + (fTarget === tg ? " selected" : "") + ">" + tg + "</option>";
+                }).join("") +
+              "</select></div>" +
+            "</div>" +
+            "<div class='tr-csl-field' style='margin-bottom:8px;'><label for='trCslTitle'>상담 요약 제목</label><input type='text' id='trCslTitle' value='" + escHtml_(fTitle) + "' placeholder='예: 4분기 2회 성적 점검 및 역학 보강 안내' oninput='trCslState_.dirty=true'></div>" +
+            "<div class='tr-csl-field' style='margin-bottom:8px;'><label for='trCslContent'>상담 내용 (선생님 전용 기록)</label><textarea id='trCslContent' class='tr-csl-ta' placeholder='상담에서 나눈 주요 내용, 학부모 요청사항, 학생 반응 등을 기록하세요.' oninput='trCslState_.dirty=true'>" + escHtml_(fContent) + "</textarea></div>" +
+            "<div class='tr-csl-form-grid'>" +
+              "<div class='tr-csl-field' style='grid-column: span 1;'><label for='trCslFollowUp'>후속 조치 / 약속 (선택)</label><input type='text' id='trCslFollowUp' value='" + escHtml_(fFollow) + "' placeholder='예: 다음주 오답노트 확인 후 재연락'></div>" +
+              "<div class='tr-csl-field'><label for='trCslFollowDate'>후속 예정일 (선택)</label><input type='date' id='trCslFollowDate' value='" + escHtml_(fFollowDate) + "'></div>" +
+              "<div class='tr-csl-field'><label for='trCslFollowStatus'>후속 상태</label><select id='trCslFollowStatus'>" +
+                [["없음", "후속 없음"], ["예정", "연락·조치 예정"], ["완료", "조치 완료"]].map(function(pair) {
+                  return "<option value='" + pair[0] + "'" + (fStatus === pair[0] ? " selected" : "") + ">" + pair[1] + "</option>";
+                }).join("") +
+              "</select></div>" +
+            "</div>" +
+            "<div class='tr-csl-foot-bar'>" +
+              "<span id='trCslFormStatus' class='tr-csl-status'>" + (editing ? "기존 상담 기록 수정 중" : "구글 시트 [학생상담기록]에 학부모 비공개로 영구 저장됩니다.") + "</span>" +
+              "<div style='display:inline-flex; gap:6px;'>" +
+                (editing ? "<button type='button' class='tr-csl-btn' onclick='trCancelEditCounsel_()'>수정 취소</button>" : "") +
+                "<button type='button' class='tr-csl-btn primary' id='trCslSaveBtn' onclick='trSaveCounselLog_()'>" + (editing ? "수정 저장" : "상담 기록 저장") + "</button>" +
+              "</div>" +
+            "</div>";
+        } else {
+          if (!trCslState_.loaded && trCslState_.loading) {
+            bodyHtml = "<div class='tr-csl-empty'>누적 상담 이력을 불러오는 중입니다...</div>";
+          } else if (!logs.length) {
+            bodyHtml = "<div class='tr-csl-empty'>아직 저장된 상담 기록이 없습니다.<br><strong>[상담 초안 생성]</strong>에서 초안을 만든 뒤 바로 기록으로 남겨 보세요.</div>";
+          } else {
+            bodyHtml = "<div class='tr-csl-hist-list'>" + logs.map(function(l) {
+              const hasFollow = Boolean(l.followUp || l.followDate || l.followStatus === "예정" || l.followStatus === "완료");
+              const isDone = l.followStatus === "완료";
+              return "<div class='tr-csl-log-item'>" +
+                "<div class='tr-csl-log-top'>" +
+                  "<div class='tr-csl-log-meta'>" +
+                    "<span class='tr-csl-type-tag'>" + escHtml_(l.type || "전화상담") + "</span>" +
+                    "<strong>" + escHtml_(l.date || "-") + "</strong>" +
+                    "<span>· 대상: " + escHtml_(l.target || "학부모") + "</span>" +
+                    "<span>· 작성: " + escHtml_(l.teacher || "선생님") + "</span>" +
+                  "</div>" +
+                  "<div style='display:inline-flex; gap:5px;'>" +
+                    "<button type='button' class='tr-csl-btn' style='height:26px;padding:0 8px;font-size:11px;' onclick=\"trStartEditCounsel_('" + escHtml_(l.logId) + "')\">수정</button>" +
+                    "<button type='button' class='tr-csl-btn danger' style='height:26px;padding:0 8px;font-size:11px;' onclick=\"trDeleteCounselLog_('" + escHtml_(l.logId) + "')\">삭제</button>" +
+                  "</div>" +
+                "</div>" +
+                (l.title ? ("<div class='tr-csl-log-ttl'>" + escHtml_(l.title) + "</div>") : "") +
+                "<div class='tr-csl-log-body'>" + escHtml_(l.content) + "</div>" +
+                (hasFollow ? (
+                  "<div class='tr-csl-follow-bar" + (isDone ? " is-done" : "") + "'>" +
+                    "<span><strong>후속조치" + (l.followDate ? (" (" + escHtml_(l.followDate) + ")") : "") + ":</strong> " + escHtml_(l.followUp || (isDone ? "조치 완료" : "후속 연락 예정")) + "</span>" +
+                    "<button type='button' class='tr-csl-btn" + (isDone ? "" : " accent") + "' style='height:26px;padding:0 9px;font-size:11px;' onclick=\"trToggleCounselFollow_('" + escHtml_(l.logId) + "','" + (isDone ? "예정" : "완료") + "')\">" + (isDone ? "완료됨 (되돌리기)" : "완료 처리") + "</button>" +
+                  "</div>"
+                ) : "") +
+              "</div>";
+            }).join("") + "</div>";
+          }
+        }
+
+        return "<div id='trCslCard' class='tr-csl-card no-print'>" +
+          "<div class='tr-csl-head'>" +
+            "<div class='tr-csl-head-left'>" +
+              "<span class='tr-csl-title'>학생 상담 기록 · 맞춤 초안</span>" +
+              "<span class='tr-csl-priv-badge'>교사 전용 · 학부모 비공개</span>" +
+              "<span class='tr-csl-cnt-pill'>누적 " + logs.length + "건" + (openCnt ? (" · 후속예정 " + openCnt + "건") : "") + "</span>" +
+            "</div>" +
+            "<a class='tr-csl-open-link' href='" + counselUrl + "'>상담 관리 전체 보기 &rsaquo;</a>" +
+          "</div>" +
+          "<div class='tr-csl-tabs'>" +
+            "<button type='button' class='tr-csl-tab" + (trCslState_.tab === "draft" ? " active" : "") + "' onclick=\"trSetCounselTab_('draft')\">상담 초안 생성</button>" +
+            "<button type='button' class='tr-csl-tab" + (trCslState_.tab === "form" ? " active" : "") + "' onclick=\"trSetCounselTab_('form')\">" + (trCslState_.editLogId ? "상담 기록 수정" : "새 상담 기록 작성") + "</button>" +
+            "<button type='button' class='tr-csl-tab" + (trCslState_.tab === "history" ? " active" : "") + "' onclick=\"trSetCounselTab_('history')\">누적 이력 (" + logs.length + ")</button>" +
+          "</div>" +
+          bodyHtml +
+        "</div>";
+      }
+
+      function trRefreshCounselPanelOnly_() {
+        const card = document.getElementById("trCslCard");
+        if (!card || !trCmtActiveCtx || !trCmtActiveCtx.stu || !currentExam) return;
+        const wrap = document.createElement("div");
+        wrap.innerHTML = buildTeacherCounselPanelHtml_(currentExam, trCmtActiveCtx.stu, false);
+        if (wrap.firstElementChild) card.replaceWith(wrap.firstElementChild);
+      }
+
+      function trSetCounselTab_(tab) {
+        trCslState_.tab = tab;
+        if (tab !== "form") trCslState_.editLogId = "";
+        trRefreshCounselPanelOnly_();
+      }
+
+      function trSetCounselDraftKind_(kind) {
+        trCslState_.draftKind = kind;
+        trRefreshCounselPanelOnly_();
+      }
+
+      function trRegenCounselDraft_() {
+        if (!trCmtActiveCtx || !trCmtActiveCtx.stu || !currentExam) return;
+        const hintEl = document.getElementById("trCslFocusHint");
+        const ta = document.getElementById("trCslDraftTa");
+        const st = document.getElementById("trCslDraftStatus");
+        const ctx = trCollectCounselStudentContext_(currentExam, trCmtActiveCtx.stu);
+        if (ta) ta.value = trBuildCounselDraft_(ctx, trCslState_.draftKind, hintEl ? hintEl.value : "");
+        if (st) { st.className = "tr-csl-status ok"; st.textContent = "최신 성적·유형·키워드 기준으로 초안을 새로 생성했습니다."; }
+      }
+
+      async function trRefineCounselDraftWithAi_() {
+        if (!trCmtActiveCtx || !trCmtActiveCtx.stu || !currentExam || trCslState_.aiBusy) return;
+        const hintEl = document.getElementById("trCslFocusHint");
+        const ta = document.getElementById("trCslDraftTa");
+        const st = document.getElementById("trCslDraftStatus");
+        const btn = document.getElementById("trCslAiBtn");
+        const ctx = trCollectCounselStudentContext_(currentExam, trCmtActiveCtx.stu);
+        const baseDraft = (ta && ta.value.trim()) ? ta.value.trim() : trBuildCounselDraft_(ctx, trCslState_.draftKind, hintEl ? hintEl.value : "");
+        const kindLabel = trCslState_.draftKind === "sms" ? "학부모 문자/카카오톡 안내문" : (trCslState_.draftKind === "face" ? "대면·진급 상담 브리핑 메모" : "자연스러운 전화 상담 스크립트");
+        const prompt = [
+          "당신은 CMS 영재관 주말과학(물리학) 15년 경력의 베테랑 담임 선생님입니다.",
+          "아래 학생 데이터와 기본 초안을 바탕으로, 학부모님께 신뢰감 있고 따뜻하면서도 구체적으로 전달할 수 있는 [" + kindLabel + "] 최종본을 작성해 주세요.",
+          "- 반드시 한국어로 작성하고, 이모지/이모티콘은 절대 쓰지 마세요.",
+          "- 기계적이거나 과장된 AI 말투를 피하고 실제 베테랑 물리 선생님이 정중하고 담백하게 말하는 자연스러운 문장으로 다듬어 주세요.",
+          "- 서론/설명 없이 바로 복사해서 사용할 수 있는 본문만 출력하세요.",
+          "",
+          "[학생 정보]",
+          "- 이름: " + ctx.name + (ctx.school ? (" (" + ctx.school + " " + ctx.grade + ")") : "") + " / 과정: " + ctx.courseName,
+          "- 최근 평가 추이: " + (ctx.trendTxt || "누적 집계 중"),
+          "- 추가 강조 키워드: " + ((hintEl && hintEl.value.trim()) || "없음"),
+          "",
+          "[기본 초안]",
+          baseDraft
+        ].join("\n");
+
+        trCslState_.aiBusy = true;
+        if (btn) { btn.disabled = true; btn.textContent = "AI 다듬는 중..."; }
+        if (st) { st.className = "tr-csl-status"; st.textContent = "AI 브릿지에 연결 중입니다..."; }
+        try {
+          const out = await trCallGeminiBridgeForCounsel_(prompt, function(msg) {
+            if (st) st.textContent = msg;
+          });
+          if (out && ta) {
+            ta.value = trKoCleanText_(out);
+            trCslState_.dirty = true;
+          }
+          if (st) { st.className = "tr-csl-status ok"; st.textContent = "AI 브릿지로 자연스럽게 다듬기 완료!"; }
+        } catch (err) {
+          if (st) { st.className = "tr-csl-status err"; st.textContent = (err && err.message) ? err.message : String(err); }
+        } finally {
+          trCslState_.aiBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = "AI 브릿지로 다듬기"; }
+        }
+      }
+
+      function trCopyCounselDraft_() {
+        const ta = document.getElementById("trCslDraftTa");
+        const txt = ta ? ta.value.trim() : "";
+        if (!txt) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function() {
+            if (window.__SCI_UI__ && window.__SCI_UI__.showToast) window.__SCI_UI__.showToast("학생 상담 초안이 복사되었습니다.");
+            else alert("상담 초안이 복사되었습니다.");
+          }).catch(function() { prompt("아래 상담 초안을 복사해 주세요:", txt); });
+        } else {
+          prompt("아래 상담 초안을 복사해 주세요:", txt);
+        }
+      }
+
+      function trUseDraftForLog_() {
+        const ta = document.getElementById("trCslDraftTa");
+        const draftTxt = ta ? ta.value.trim() : "";
+        const typeMap = { phone: "전화상담", sms: "문자·카톡", face: "대면상담" };
+        const nextType = typeMap[trCslState_.draftKind] || "전화상담";
+        trCslState_.editLogId = "";
+        trCslState_.tab = "form";
+        trRefreshCounselPanelOnly_();
+        const typeEl = document.getElementById("trCslType");
+        const contEl = document.getElementById("trCslContent");
+        if (typeEl) typeEl.value = nextType;
+        if (contEl && draftTxt) {
+          contEl.value = draftTxt;
+          contEl.focus();
+        }
+        trCslState_.dirty = true;
+      }
+
+      function trStartEditCounsel_(logId) {
+        trCslState_.editLogId = String(logId || "");
+        trCslState_.tab = "form";
+        trRefreshCounselPanelOnly_();
+      }
+
+      function trCancelEditCounsel_() {
+        trCslState_.editLogId = "";
+        trCslState_.tab = "history";
+        trCslState_.dirty = false;
+        trRefreshCounselPanelOnly_();
+      }
+
+      function trSaveCounselLog_() {
+        if (!trCmtActiveCtx || !trCmtActiveCtx.stu) return;
+        const stu = trCmtActiveCtx.stu;
+        const content = (document.getElementById("trCslContent") && document.getElementById("trCslContent").value || "").trim();
+        const st = document.getElementById("trCslFormStatus");
+        const btn = document.getElementById("trCslSaveBtn");
+        if (!content) {
+          if (st) { st.className = "tr-csl-status err"; st.textContent = "상담 내용을 입력해 주세요."; }
+          return;
+        }
+        const payload = {
+          logId: trCslState_.editLogId || "",
+          date: (document.getElementById("trCslDate") && document.getElementById("trCslDate").value) || trTodayYmd_(),
+          erp: String(stu.erp || "").trim(),
+          studentName: String(stu.name || "").trim(),
+          className: String(stu.ban || (currentExam && currentExam.meta && currentExam.meta.subject) || "").trim(),
+          schoolGrade: ((stu.school || "") + (stu.grade ? (" " + stu.grade) : "")).trim(),
+          type: (document.getElementById("trCslType") && document.getElementById("trCslType").value) || "전화상담",
+          target: (document.getElementById("trCslTarget") && document.getElementById("trCslTarget").value) || "학부모",
+          title: (document.getElementById("trCslTitle") && document.getElementById("trCslTitle").value || "").trim(),
+          content: content,
+          followUp: (document.getElementById("trCslFollowUp") && document.getElementById("trCslFollowUp").value || "").trim(),
+          followDate: (document.getElementById("trCslFollowDate") && document.getElementById("trCslFollowDate").value) || "",
+          followStatus: (document.getElementById("trCslFollowStatus") && document.getElementById("trCslFollowStatus").value) || "없음"
+        };
+        if (btn) { btn.disabled = true; btn.textContent = "저장 중..."; }
+        if (st) { st.className = "tr-csl-status"; st.textContent = "상담 기록을 안전하게 저장하고 있습니다..."; }
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) {
+              if (btn) { btn.disabled = false; btn.textContent = "상담 기록 저장"; }
+              if (st) { st.className = "tr-csl-status err"; st.textContent = (res && res.msg) || "저장에 실패했습니다."; }
+              return;
+            }
+            const saved = res.log;
+            if (saved && saved.logId) {
+              const idx = trCounselLogsAll_.findIndex(function(x) { return x.logId === saved.logId; });
+              if (idx >= 0) trCounselLogsAll_[idx] = saved;
+              else trCounselLogsAll_.unshift(saved);
+              trCounselLogsAll_.sort(function(a, b) {
+                const dCmp = String(b.date || "").localeCompare(String(a.date || ""));
+                return dCmp !== 0 ? dCmp : String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""));
+              });
+            }
+            trCslState_.loaded = true;
+            trCslState_.editLogId = "";
+            trCslState_.dirty = false;
+            trCslState_.tab = "history";
+            trRefreshCounselPanelOnly_();
+            if (window.__SCI_UI__ && window.__SCI_UI__.showToast) window.__SCI_UI__.showToast(res.msg || "상담 기록이 저장되었습니다.");
+          })
+          .withFailureHandler(function(err) {
+            if (btn) { btn.disabled = false; btn.textContent = "상담 기록 저장"; }
+            if (st) { st.className = "tr-csl-status err"; st.textContent = "저장 오류: " + (err && err.message ? err.message : err); }
+          })
+          .saveScienceCounselingLog(teacherPwSession, payload, teacherNameSession);
+      }
+
+      function trToggleCounselFollow_(logId, nextStatus) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { alert((res && res.msg) || "상태 변경 실패"); return; }
+            if (res.log && res.log.logId) {
+              const idx = trCounselLogsAll_.findIndex(function(x) { return x.logId === res.log.logId; });
+              if (idx >= 0) trCounselLogsAll_[idx] = res.log;
+            }
+            trRefreshCounselPanelOnly_();
+            if (window.__SCI_UI__ && window.__SCI_UI__.showToast) window.__SCI_UI__.showToast(res.msg || "후속 상태가 업데이트되었습니다.");
+          })
+          .withFailureHandler(function(err) { alert("오류: " + (err && err.message ? err.message : err)); })
+          .saveScienceCounselingLog(teacherPwSession, { logId: logId, quickFollowStatus: nextStatus }, teacherNameSession);
+      }
+
+      function trDeleteCounselLog_(logId) {
+        if (!confirm("이 상담 기록을 삭제할까요? 삭제 후에는 복구할 수 없습니다.")) return;
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (!res || !res.success) { alert((res && res.msg) || "삭제 실패"); return; }
+            trCounselLogsAll_ = trCounselLogsAll_.filter(function(x) { return x.logId !== logId; });
+            trRefreshCounselPanelOnly_();
+            if (window.__SCI_UI__ && window.__SCI_UI__.showToast) window.__SCI_UI__.showToast("상담 기록이 삭제되었습니다.");
+          })
+          .withFailureHandler(function(err) { alert("삭제 오류: " + (err && err.message ? err.message : err)); })
+          .deleteScienceCounselingLog(teacherPwSession, logId);
       }
 
       function renderCurrentStudent_() {

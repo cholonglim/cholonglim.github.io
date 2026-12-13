@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213080445"></script>
+    <script src="/sci-edge-shim.js?v=20261213112827"></script>
     <title>CMS 주말과학 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -263,7 +263,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213080445">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213112827">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5678,18 +5678,18 @@
           <div>
             <label for="wtRoundSel" style="display:block;font-size:11.2px;font-weight:800;color:#334155;margin-bottom:3px;">회차 / 주차</label>
             <select id="wtRoundSel" onchange="wtAutoOnQuarterRoundChange_()" style="width:100%;">
-              <option value="1주차">1회 (1주차)</option>
-              <option value="2주차" selected>2회 (2주차)</option>
-              <option value="3주차">3회 (3주차)</option>
-              <option value="4주차">4회 (4주차)</option>
-              <option value="5주차">5회 (5주차)</option>
-              <option value="6주차">6회 (6주차)</option>
-              <option value="7주차">7회 (7주차)</option>
-              <option value="8주차">8회 (8주차)</option>
-              <option value="9주차">9회 (9주차)</option>
-              <option value="10주차">10회 (10주차)</option>
-              <option value="11주차">11회 (11주차)</option>
-              <option value="12주차">12회 (12주차)</option>
+              <option value="1회" selected>1회 (2주차)</option>
+              <option value="2회">2회 (3주차)</option>
+              <option value="3회">3회 (4주차)</option>
+              <option value="4회">4회 (5주차)</option>
+              <option value="5회">5회 (6주차)</option>
+              <option value="6회">6회 (7주차)</option>
+              <option value="7회">7회 (8주차)</option>
+              <option value="8회">8회 (9주차)</option>
+              <option value="9회">9회 (10주차)</option>
+              <option value="10회">10회 (11주차)</option>
+              <option value="11회">11회 (12주차)</option>
+              <option value="12회">12회 (보충)</option>
               <option value="중간평가">중간평가</option>
               <option value="기말평가">기말평가</option>
               <option value="총괄평가">총괄평가</option>
@@ -5701,8 +5701,8 @@
           <input type="text" id="wtExamTitleInp" value="STEP물리 WT" oninput="wtAutoSyncHeaderMeta_()">
         </div>
         <div class="wt-field">
-          <label for="wtExamSubInp">주차 · 단원 부제목</label>
-          <input type="text" id="wtExamSubInp" value="2주차 · 힘과 평형" oninput="wtAutoSyncHeaderMeta_()">
+          <label for="wtExamSubInp">회차 · 단원 부제목</label>
+          <input type="text" id="wtExamSubInp" value="1회(2주차) · 힘과 평형" oninput="wtAutoSyncHeaderMeta_()">
         </div>
         <div class="wt-field wt-bank-only wt-weak-only">
           <label for="wtWeakSideCountInp">보강 문항 수 (1~20문항 · 자동 100점)</label>
@@ -8133,12 +8133,13 @@
         if (ySelUp && upMeta.year && Array.from(ySelUp.options).some(function(o) { return o.value === upMeta.year; })) ySelUp.value = upMeta.year;
         if (qSelUp && upMeta.quarter && Array.from(qSelUp.options).some(function(o) { return o.value === upMeta.quarter; })) qSelUp.value = upMeta.quarter;
         if (rSelUp && upMeta.round) {
-          if (!Array.from(rSelUp.options).some(function(o) { return o.value === upMeta.round; })) {
+          const resolvedUpR = wtResolveRoundSelVal_(upMeta.round);
+          if (!Array.from(rSelUp.options).some(function(o) { return o.value === resolvedUpR; })) {
             const optR = document.createElement("option");
-            optR.value = upMeta.round; optR.textContent = upMeta.round;
+            optR.value = resolvedUpR; optR.textContent = resolvedUpR;
             rSelUp.appendChild(optR);
           }
-          rSelUp.value = upMeta.round;
+          rSelUp.value = resolvedUpR;
         }
       }
       wtRenderSheet_();
@@ -10814,6 +10815,38 @@
     return String(raw || "STEP물리 WT").replace(/\|/g, " ").replace(/[\[\]]/g, "").replace(/[\\/?*:]/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 64);
   }
 
+  function wtResolveRoundSelVal_(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "1회";
+    if (s.indexOf("중간") >= 0) return "중간평가";
+    if (s.indexOf("기말") >= 0) return "기말평가";
+    if (s.indexOf("총괄") >= 0) return "총괄평가";
+    const mr = s.match(/(\d{1,2})\s*(?:회차|회)/) || s.match(/WT\s*(\d{1,2})/i);
+    if (mr) {
+      const rn = Math.max(1, Math.min(12, Number(mr[1]) || 1));
+      return rn + "회";
+    }
+    // 2주차에 1회 평가 (1주차는 첫 수업 -> 1회, n주차(n>=2) -> (n-1)회)
+    const mw = s.match(/(\d{1,2})\s*주차/);
+    if (mw) {
+      const wn = Number(mw[1]) || 2;
+      const rn = Math.max(1, Math.min(12, wn >= 2 ? (wn - 1) : 1));
+      return rn + "회";
+    }
+    return s;
+  }
+
+  function wtRoundToSubPrefix_(roundVal) {
+    const v = wtResolveRoundSelVal_(roundVal);
+    const m = v.match(/^(\d{1,2})회$/);
+    if (m) {
+      const n = Number(m[1]);
+      if (n >= 1 && n <= 11) return n + "회(" + (n + 1) + "주차)";
+      return n + "회";
+    }
+    return v;
+  }
+
   function wtInferDefaultQrExamName_(sheet) {
     const s = sheet || wtState.sheet || {};
     const title = String(s.title || s.examTitle || "STEP물리 WT").trim();
@@ -10822,11 +10855,20 @@
     const rSel = document.getElementById("wtRoundSel");
     const mo = new Date().getMonth() + 1;
     const defQ = (qSel && qSel.value) ? qSel.value : (mo >= 10 ? "4분기" : (mo >= 7 ? "3분기" : (mo >= 4 ? "2분기" : "1분기")));
-    const mRound = sub.match(/(\d{1,2})\s*(?:주차|회차|회|단원)/) || title.match(/(\d{1,2})\s*(?:주차|회차|회)/);
-    let roundTag = mRound ? (mRound[1] + "회") : "";
-    if (!roundTag && rSel && rSel.value) {
-      const mSel = rSel.value.match(/(\d{1,2})/);
-      roundTag = mSel ? (mSel[1] + "회") : rSel.value;
+    let roundTag = "";
+    // 1순위: 선생님이 직접 선택한 회차/주차 드롭다운 (예: '1회 (2주차)' -> '1회')
+    if (rSel && rSel.value) {
+      roundTag = wtResolveRoundSelVal_(rSel.value);
+    }
+    // 2순위: 제목·부제목에서 회차(WT1/1회) 우선 추론, 주차만 있으면 (주차-1)회로 환산
+    if (!roundTag) {
+      const mExplicit = (sub + " " + title).match(/(\d{1,2})\s*(?:회차|회)/) || (title + " " + sub).match(/WT\s*(\d{1,2})/i);
+      if (mExplicit) {
+        roundTag = mExplicit[1] + "회";
+      } else {
+        const mWk = (sub + " " + title).match(/(\d{1,2})\s*주차/);
+        if (mWk) roundTag = Math.max(1, Number(mWk[1]) - 1) + "회";
+      }
     }
     let joined = title;
     if (joined.indexOf("분기") === -1) {
@@ -11518,11 +11560,16 @@
       ? getBundangAcademicPeriod_(today)
       : { year: String(today.getFullYear()), quarter: (today.getMonth() + 1 >= 10 ? "4분기" : (today.getMonth() + 1 >= 7 ? "3분기" : (today.getMonth() + 1 >= 4 ? "2분기" : "1분기"))) };
 
-    let roundStr = "1회";
-    const mRound = (sub + " " + title).match(/(\d{1,2})\s*(?:주차|회차|회|단원)/);
-    if (mRound) roundStr = mRound[1] + "회";
-    else if ((title + sub).indexOf("중간") >= 0) roundStr = "중간평가";
-    else if ((title + sub).indexOf("기말") >= 0) roundStr = "기말평가";
+    const rSelErp = document.getElementById("wtRoundSel");
+    let roundStr = (rSelErp && rSelErp.value) ? wtResolveRoundSelVal_(rSelErp.value) : "1회";
+    if (!rSelErp || !rSelErp.value) {
+      const mRound = (sub + " " + title).match(/(\d{1,2})\s*(?:회차|회)/) || (title + " " + sub).match(/WT\s*(\d{1,2})/i);
+      const mWkErp = (sub + " " + title).match(/(\d{1,2})\s*주차/);
+      if (mRound) roundStr = mRound[1] + "회";
+      else if (mWkErp) roundStr = Math.max(1, Number(mWkErp[1]) - 1) + "회";
+      else if ((title + sub).indexOf("중간") >= 0) roundStr = "중간평가";
+      else if ((title + sub).indexOf("기말") >= 0) roundStr = "기말평가";
+    }
 
     const rows = okProbs.map(function(p, idx) {
       const major = wtInferMajorUnitName_(p);
@@ -12446,7 +12493,7 @@
     }
     const rSel = document.getElementById("wtRoundSel");
     if (rSel && info.week && info.week.weekLabel) {
-      const targetVal = info.week.weekLabel;
+      const targetVal = wtResolveRoundSelVal_(info.week.weekLabel);
       if (Array.from(rSel.options).some(function(o) { return o.value === targetVal; })) rSel.value = targetVal;
     }
     wtSyncSubTitleFromSelection_();
@@ -12458,11 +12505,13 @@
     const subInp = document.getElementById("wtExamSubInp");
     const rVal = rSel ? rSel.value : "";
     if (subInp && rVal) {
+      const prefix = wtRoundToSubPrefix_(rVal);
       const curSub = String(subInp.value || "").trim();
-      if (/^\d{1,2}\s*(?:주차|회차|회)/.test(curSub)) {
-        subInp.value = curSub.replace(/^\d{1,2}\s*(?:주차|회차|회)/, rVal);
+      const leadRe = /^(?:\d{1,2}\s*회\s*\(\s*\d{1,2}\s*주차\s*\)|\d{1,2}\s*(?:주차|회차|회)|중간평가|기말평가|총괄평가)/;
+      if (leadRe.test(curSub)) {
+        subInp.value = curSub.replace(leadRe, prefix);
       } else if (!curSub) {
-        subInp.value = rVal;
+        subInp.value = prefix;
       }
       wtAutoSyncHeaderMeta_();
     }
@@ -12594,12 +12643,13 @@
     if (qSel && paper.quarter && Array.from(qSel.options).some(function(o) { return o.value === paper.quarter; })) qSel.value = paper.quarter;
     const rSel = document.getElementById("wtRoundSel");
     if (rSel && paper.round) {
-      if (!Array.from(rSel.options).some(function(o) { return o.value === paper.round; })) {
+      const resolvedLoadR = wtResolveRoundSelVal_(paper.round);
+      if (!Array.from(rSel.options).some(function(o) { return o.value === resolvedLoadR; })) {
         const opt = document.createElement("option");
-        opt.value = paper.round; opt.textContent = paper.round;
+        opt.value = resolvedLoadR; opt.textContent = resolvedLoadR;
         rSel.appendChild(opt);
       }
-      rSel.value = paper.round;
+      rSel.value = resolvedLoadR;
     }
     wtRenderSheet_();
     wtUpdateActivePaperBar_();
@@ -12619,12 +12669,13 @@
     if (qSel && meta.quarter) qSel.value = meta.quarter;
     const rSel = document.getElementById("wtRoundSel");
     if (rSel && meta.round) {
-      if (!Array.from(rSel.options).some(function(o) { return o.value === meta.round; })) {
+      const resolvedSavedR = wtResolveRoundSelVal_(meta.round);
+      if (!Array.from(rSel.options).some(function(o) { return o.value === resolvedSavedR; })) {
         const opt = document.createElement("option");
-        opt.value = meta.round; opt.textContent = meta.round;
+        opt.value = resolvedSavedR; opt.textContent = resolvedSavedR;
         rSel.appendChild(opt);
       }
-      rSel.value = meta.round;
+      rSel.value = resolvedSavedR;
     }
     if (wtState.sheet) {
       if (meta.title) wtState.sheet.title = meta.title;
@@ -12722,12 +12773,13 @@
     if (m.round) {
       const rSel = document.getElementById("wtRoundSel");
       if (rSel) {
-        if (!Array.from(rSel.options).some(function(o) { return o.value === m.round; })) {
+        const resolvedSelR = wtResolveRoundSelVal_(m.round);
+        if (!Array.from(rSel.options).some(function(o) { return o.value === resolvedSelR; })) {
           const opt = document.createElement("option");
-          opt.value = m.round; opt.textContent = m.round;
+          opt.value = resolvedSelR; opt.textContent = resolvedSelR;
           rSel.appendChild(opt);
         }
-        rSel.value = m.round;
+        rSel.value = resolvedSelR;
       }
     }
     const cntSpec = wtGetCountSpec_();
@@ -14852,10 +14904,9 @@
           <label for="epSaveRoundInp">회차 / 주차</label>
           <input type="text" id="epSaveRoundInp" list="epRoundSuggestList" class="tb-input" placeholder="예: 1회, 2주차, 중간평가">
           <datalist id="epRoundSuggestList">
-            <option value="1회"><option value="2회"><option value="3회"><option value="4회">
-            <option value="5회"><option value="6회"><option value="7회"><option value="8회">
-            <option value="9회"><option value="10회"><option value="11회"><option value="12회">
-            <option value="1주차"><option value="2주차"><option value="3주차"><option value="4주차">
+            <option value="1회 (2주차)"><option value="2회 (3주차)"><option value="3회 (4주차)"><option value="4회 (5주차)">
+            <option value="5회 (6주차)"><option value="6회 (7주차)"><option value="7회 (8주차)"><option value="8회 (9주차)">
+            <option value="9회 (10주차)"><option value="10회 (11주차)"><option value="11회 (12주차)"><option value="12회">
             <option value="중간평가"><option value="기말평가"><option value="총괄평가">
           </datalist>
         </div>
@@ -15098,10 +15149,13 @@
     const normRound_ = function(txt) {
       const s = String(txt || "").trim();
       if (!s) return "";
-      const mw = s.match(/(\d{1,2})\s*주차/);
-      if (mw) return mw[1] + "주차";
-      const mr = s.match(/(\d{1,2})\s*(?:회차|회|차)/);
+      const mr = s.match(/(\d{1,2})\s*(?:회차|회)/) || s.match(/WT\s*(\d{1,2})/i);
       if (mr) return mr[1] + "회";
+      const mw = s.match(/(\d{1,2})\s*주차/);
+      if (mw) {
+        const wn = Number(mw[1]) || 2;
+        return Math.max(1, Math.min(12, wn >= 2 ? (wn - 1) : 1)) + "회";
+      }
       if (s.indexOf("중간") >= 0) return "중간평가";
       if (s.indexOf("기말") >= 0) return "기말평가";
       if (s.indexOf("총괄") >= 0) return "총괄평가";
@@ -15115,7 +15169,7 @@
     } else {
       const fromTxt = normRound_(combined);
       const fromRaw = normRound_(r.round);
-      round = (category === "upload" && fromTxt && !fromRaw) ? fromTxt : (fromRaw || fromTxt || (category === "upload" ? "원본시험지" : "1주차"));
+      round = (category === "upload" && fromTxt && !fromRaw) ? fromTxt : (fromRaw || fromTxt || (category === "upload" ? "원본시험지" : "1회"));
     }
 
     const normCourse_ = function(cStr, fallbackTxt) {
