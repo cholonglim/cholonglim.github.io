@@ -2743,102 +2743,62 @@
   }
 
   /* =========================================================================
-     15. Nano Banana × Principia Atelier v5.0 — Editorial Visuals & Optical Typography
-     - Wallace (CHI 2022) Korean optical weights · APCA Lc ≥ 75 · Chuquichambi (2022)
+     15. Quiet Precision × Nano Banana v6.1 — 컨텐츠 최우선 절제형 에디토리얼
+     - Dieter Rams "Less, but better" · Cheng(2024) 인지부하 감축 · Wallace(CHI 2022)
+     - 비주얼 아트워크는 컨텐츠를 절대 압도하지 않는 15~28% 은은한 질감/소형 썸네일로 절제
      - 100% @media screen 격리 (A4 시험지·성적표·오답노트·강의노트 인쇄 0% 영향)
      ========================================================================= */
 
-  /* 15-1. Full-Bleed Ambient Nano Banana Login Stage (로그인 화면 전용) */
+  /* 15-1. Calm Airy Login Stage (배경 전체 3D 프리즘 제거 · 순수 여백 중심 캔버스) */
   body.sci-is-login-stage {
     background-color: var(--sci-canvas);
     background-image:
-      radial-gradient(ellipse 75% 75% at 22% 48%, rgba(246, 243, 236, 0.90) 0%, rgba(246, 243, 236, 0.66) 56%, rgba(246, 243, 236, 0.34) 100%),
-      url("/assets/art/sci-login-light.webp");
-    background-size: cover, cover;
-    background-position: center, right center;
-    background-repeat: no-repeat, no-repeat;
-    background-attachment: fixed, fixed;
+      radial-gradient(ellipse 90% 70% at 50% 0%, rgba(20, 83, 77, 0.045) 0%, transparent 64%);
   }
   html[data-sci-theme="dark"] body.sci-is-login-stage {
     background-color: var(--sci-canvas);
     background-image:
-      radial-gradient(ellipse 75% 75% at 22% 48%, rgba(18, 17, 16, 0.90) 0%, rgba(18, 17, 16, 0.68) 56%, rgba(18, 17, 16, 0.36) 100%),
-      url("/assets/art/sci-login-dark.webp");
+      radial-gradient(ellipse 90% 70% at 50% 0%, rgba(88, 184, 170, 0.06) 0%, transparent 62%);
   }
 
-  /* 15-2. Login Card Architectural Nano Banana Header Strip & Overlapping Prism Emblem */
+  /* 15-2. Minimal Quiet Login Card Header (겹친 엠블럼 제거 · 62px 1줄 공식 브랜드 스트립) */
   body .login-container.has-sci-art {
     padding-top: 0 !important;
     overflow: hidden;
-    border-radius: 22px;
+    border-radius: 20px;
+    background: var(--sci-surface);
+    box-shadow: 0 12px 36px rgba(24, 23, 21, 0.065), 0 1px 3px rgba(24, 23, 21, 0.04);
   }
   .sci-login-art-hd {
     position: relative;
     width: calc(100% + 68px);
-    margin: 0 -34px 0;
-    height: 118px;
-    background-color: var(--sci-canvas-alt);
+    margin: 0 -34px 22px;
+    height: 62px;
+    background-color: #f8f6f0;
     background-image:
-      linear-gradient(104deg, rgba(253, 252, 248, 0.72) 0%, rgba(253, 252, 248, 0.24) 48%, rgba(253, 252, 248, 0.04) 100%),
+      linear-gradient(96deg, #faf8f3 0%, #faf8f3 60%, rgba(250, 248, 243, 0.72) 82%, rgba(250, 248, 243, 0.44) 100%),
       url("/assets/art/sci-login-light.webp");
-    background-size: cover, cover;
-    background-position: center, right 44%;
+    background-size: cover, 115%;
+    background-position: center, right 48%;
     background-repeat: no-repeat, no-repeat;
     border-bottom: 1px solid var(--sci-hairline);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
-    padding: 13px 18px;
+    padding: 0 24px;
     box-sizing: border-box;
   }
-  .sci-login-art-kicker {
-    font-family: var(--sci-font-mono);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    color: var(--sci-blue-ink);
-    background: rgba(253, 252, 248, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(20, 83, 77, 0.16);
-    border-radius: 999px;
-    padding: 4px 10px;
-    line-height: 1;
-    user-select: none;
-  }
-  body .login-container.has-sci-art .sci-login-emblem {
-    position: relative;
-    z-index: 2;
-    width: 56px;
-    height: 56px;
-    margin: -28px auto 13px;
-    border-radius: 15px;
-    border: 3px solid var(--sci-surface);
-    background: #103936;
-    box-shadow: 0 12px 26px -6px rgba(14, 38, 36, 0.34), 0 0 0 1px var(--sci-hairline);
-  }
-  body .login-container.has-sci-art .sci-login-emblem img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
   html[data-sci-theme="dark"] .sci-login-art-hd {
-    background-color: #161513;
+    background-color: #191815;
     background-image:
-      linear-gradient(104deg, rgba(29, 27, 24, 0.78) 0%, rgba(29, 27, 24, 0.24) 48%, rgba(29, 27, 24, 0.04) 100%),
+      linear-gradient(96deg, #1b1916 0%, #1b1916 62%, rgba(27, 25, 22, 0.76) 84%, rgba(27, 25, 22, 0.48) 100%),
       url("/assets/art/sci-login-dark.webp");
     border-bottom-color: var(--sci-hairline);
   }
-  html[data-sci-theme="dark"] .sci-login-art-kicker {
-    color: #84d5c9;
-    background: rgba(18, 17, 16, 0.72);
-    border-color: rgba(88, 184, 170, 0.26);
-  }
   html[data-sci-theme="dark"] body .login-container {
-    background: rgba(29, 27, 24, 0.92) !important;
-    border-color: rgba(243, 239, 230, 0.13) !important;
-    box-shadow: var(--sci-shadow-lg), inset 0 1px 0 rgba(255, 248, 235, 0.07);
+    background: var(--sci-surface) !important;
+    border-color: rgba(243, 239, 230, 0.11) !important;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
   }
   html[data-sci-theme="dark"] body .login-container input,
   html[data-sci-theme="dark"] body select,
@@ -2857,80 +2817,41 @@
   @media (max-width: 600px) {
     .sci-login-art-hd {
       width: calc(100% + 40px);
-      margin: 0 -20px 0;
-      height: 102px;
-      padding: 11px 14px;
-    }
-    body .login-container.has-sci-art .sci-login-emblem {
-      width: 50px;
-      height: 50px;
-      margin: -25px auto 11px;
+      margin: 0 -20px 18px;
+      height: 56px;
+      padding: 0 18px;
     }
   }
 
-  /* 15-3. Global Nav Emblem Polish */
+  /* 15-3. Global Nav Brand Lockup */
   .sci-gb-emblem {
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
     object-fit: cover;
     display: block;
     flex-shrink: 0;
-    box-shadow: 0 2px 7px rgba(17, 62, 58, 0.28), 0 0 0 1px rgba(24, 23, 21, 0.08);
   }
 
-  /* 15-4. Parent Hub Launcher & Guide & Editorial Headers with Subtle Nano Banana Prism Art */
-  body .hub-home-container.has-sci-hub-art {
-    position: relative;
-    overflow: hidden;
-    background-color: var(--sci-surface);
-    background-image:
-      linear-gradient(108deg, var(--sci-surface) 0%, var(--sci-surface) 58%, rgba(253, 252, 248, 0.68) 80%, rgba(253, 252, 248, 0.26) 100%),
-      url("/assets/art/sci-hero-light.webp");
-    background-size: 100% 180px, cover;
-    background-position: top left, right top;
-    background-repeat: no-repeat, no-repeat;
-  }
-  html[data-sci-theme="dark"] body .hub-home-container.has-sci-hub-art {
-    background-color: var(--sci-surface) !important;
-    background-image:
-      linear-gradient(108deg, #1d1b18 0%, #1d1b18 58%, rgba(29, 27, 24, 0.72) 82%, rgba(29, 27, 24, 0.30) 100%),
-      url("/assets/art/sci-hero-dark.webp") !important;
-  }
-  .sci-hub-art-crest {
-    width: 42px;
-    height: 42px;
-    margin: 0 auto 10px;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid var(--sci-hairline);
-    box-shadow: 0 8px 20px -6px rgba(17, 62, 58, 0.28);
-  }
-  .sci-hub-art-crest img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
+  /* 15-4. Quiet Editorial Hero & Page Headers (80%+ 단색 여백, 우측 끝 20%만 은은한 광학 여운) */
   body .pg-hero {
     position: relative;
     overflow: hidden;
     background-color: var(--sci-surface) !important;
     background-image:
-      linear-gradient(100deg, #fdfcf8 0%, #fdfcf8 54%, rgba(253, 252, 248, 0.72) 76%, rgba(253, 252, 248, 0.20) 100%),
+      linear-gradient(96deg, #fdfcf8 0%, #fdfcf8 68%, rgba(253, 252, 248, 0.86) 86%, rgba(253, 252, 248, 0.62) 100%),
       url("/assets/art/sci-hero-light.webp") !important;
     background-size: cover, cover !important;
     background-position: center, right center !important;
     background-repeat: no-repeat, no-repeat !important;
     border: 1px solid var(--sci-hairline) !important;
-    border-radius: 22px !important;
-    box-shadow: var(--sci-shadow-sm) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--sci-shadow-xs) !important;
   }
   html[data-sci-theme="dark"] body .pg-hero {
     background-color: var(--sci-surface) !important;
     background-image:
-      linear-gradient(100deg, #1d1b18 0%, #1d1b18 54%, rgba(29, 27, 24, 0.76) 78%, rgba(29, 27, 24, 0.24) 100%),
+      linear-gradient(96deg, #1d1b18 0%, #1d1b18 68%, rgba(29, 27, 24, 0.88) 86%, rgba(29, 27, 24, 0.66) 100%),
       url("/assets/art/sci-hero-dark.webp") !important;
     border-color: var(--sci-hairline) !important;
   }
@@ -2951,23 +2872,23 @@
   body .pg-eyebrow {
     font-weight: 600 !important;
     color: var(--sci-copper) !important;
-    background: rgba(156, 90, 34, 0.09) !important;
-    border: 1px solid rgba(156, 90, 34, 0.22) !important;
+    background: rgba(156, 90, 34, 0.08) !important;
+    border: 1px solid rgba(156, 90, 34, 0.18) !important;
   }
   html[data-sci-theme="dark"] body .pg-hero-title { color: var(--sci-ink); }
   html[data-sci-theme="dark"] body .pg-hero-sub { color: var(--sci-ink-2); }
   html[data-sci-theme="dark"] body .pg-eyebrow {
     color: var(--sci-copper) !important;
-    background: rgba(211, 146, 82, 0.14) !important;
-    border-color: rgba(211, 146, 82, 0.30) !important;
+    background: rgba(211, 146, 82, 0.12) !important;
+    border-color: rgba(211, 146, 82, 0.24) !important;
   }
 
-  /* Teacher Editorial Header Boxes & WT Studio Hero (텍스트 좌측 APCA Lc ≥ 90 보호) */
+  /* Teacher Editorial Header Boxes & WT Studio Hero (텍스트·컨트롤 최우선 · 우측 끝만 미세 질감) */
   body.has-sci-global-bar .header-box,
   body .wt-hero {
     background-color: var(--sci-surface) !important;
     background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.94) 60%, rgba(253, 252, 248, 0.62) 82%, rgba(253, 252, 248, 0.24) 100%),
+      linear-gradient(96deg, rgba(253, 252, 248, 0.99) 0%, rgba(253, 252, 248, 0.97) 72%, rgba(253, 252, 248, 0.84) 90%, rgba(253, 252, 248, 0.64) 100%),
       url("/assets/art/sci-hero-light.webp") !important;
     background-size: cover, cover !important;
     background-position: center, right center !important;
@@ -2977,23 +2898,22 @@
   html[data-sci-theme="dark"] body .wt-hero {
     background-color: var(--sci-surface) !important;
     background-image:
-      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.94) 60%, rgba(29, 27, 24, 0.66) 82%, rgba(29, 27, 24, 0.26) 100%),
+      linear-gradient(96deg, rgba(29, 27, 24, 0.99) 0%, rgba(29, 27, 24, 0.97) 72%, rgba(29, 27, 24, 0.86) 90%, rgba(29, 27, 24, 0.68) 100%),
       url("/assets/art/sci-hero-dark.webp") !important;
   }
-  /* 출석부는 .att-hero-bar가 제목을 담당하므로 상단 축약 .header-box는 투명 유지 */
   body.has-sci-global-bar #dashboard.shell:has(.att-hero-bar) > .header-box {
     background-image: none !important;
   }
 
-  /* 15-5. Serene Architectural Empty States (나노바나나 스팟 일러스트) */
+  /* 15-5. Quiet Empty States (부담 없는 미니멀 일러스트) */
   body .empty-state:not(.wt-a4-page *):not(.tb-paper-sheet *) {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 40px 24px;
-    border-radius: 16px;
+    padding: 36px 22px;
+    border-radius: 14px;
     background: var(--sci-surface);
     border: 1px dashed var(--sci-hairline-strong);
     color: var(--sci-ink-3);
@@ -3004,18 +2924,16 @@
   body .empty-state:not(.wt-a4-page *):not(.tb-paper-sheet *)::before {
     content: "";
     display: block;
-    width: 152px;
-    height: 86px;
-    margin: 0 auto 10px;
-    border-radius: 12px;
-    border: 1px solid var(--sci-hairline);
+    width: 96px;
+    height: 54px;
+    margin: 0 auto 8px;
+    border-radius: 10px;
     background: var(--sci-canvas-alt) url("/assets/art/sci-empty-calm.webp") center / cover no-repeat;
-    box-shadow: var(--sci-shadow-xs);
-    opacity: 0.94;
+    opacity: 0.78;
   }
   html[data-sci-theme="dark"] body .empty-state:not(.wt-a4-page *):not(.tb-paper-sheet *)::before {
-    filter: brightness(0.82) contrast(1.06);
-    border-color: var(--sci-hairline-strong);
+    opacity: 0.56;
+    filter: brightness(0.75) contrast(1.04);
   }
 
   /* 15-6. Wallace (CHI 2022) Korean Optical Typography Ceiling & Micro-Readability
@@ -3106,61 +3024,45 @@
   }
 
   /* =========================================================================
-     16. CMS 주말과학 공식 로고 락업 & 전 10페이지 풀-나노바나나 비주얼 시스템 (v6.0)
-     - 공식 CMS 최신 로고(cms-logo-light/dark.webp) + "주말과학" 전역 통일
-     - 학부모 홈 4대 카드 · 이용안내 4대 카드 · 학부모 4개 뷰 · 교사 8개 워크스페이스 전수 적용
+     16. CMS 주말과학 공식 로고 락업 & 절제형 나노바나나 썸네일 시스템 (v6.1 Quiet Precision)
+     - 컨텐츠(글씨·입력·성적·출결)가 100% 주인공 · 아트워크는 48px 정밀 아이콘 & 은은한 여운으로만 배치
      ========================================================================= */
 
   /* 16-1. Official CMS Latest Logo Lockup (라이트/다크 자동 전환 · 3x Retina 무손실) */
   .sci-cms-logo-box {
     display: inline-block;
-    width: 68px;
+    width: 66px;
     height: 18px;
     background: url("/assets/art/cms-logo-light.webp") left center / contain no-repeat;
     flex-shrink: 0;
     vertical-align: middle;
   }
-  .sci-cms-logo-box.is-sm { width: 62px; height: 17px; }
-  .sci-cms-logo-box.is-xs { width: 54px; height: 15px; }
+  .sci-cms-logo-box.is-sm { width: 58px; height: 16px; }
+  .sci-cms-logo-box.is-xs { width: 52px; height: 14.5px; }
   html[data-sci-theme="dark"] .sci-cms-logo-box {
     background-image: url("/assets/art/cms-logo-dark.webp");
   }
   .sci-cms-sep {
     display: inline-block;
     width: 1px;
-    height: 13px;
+    height: 12px;
     background: var(--sci-hairline-strong);
     flex-shrink: 0;
   }
-  .sci-cms-lockup-pill {
+  .sci-cms-lockup-inline {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 12px 5px 11px;
-    border-radius: 999px;
-    background: rgba(253, 252, 248, 0.86);
-    backdrop-filter: saturate(170%) blur(12px);
-    -webkit-backdrop-filter: saturate(170%) blur(12px);
-    border: 1px solid rgba(20, 83, 77, 0.16);
-    box-shadow: 0 4px 14px rgba(24, 23, 21, 0.07);
     line-height: 1;
     user-select: none;
   }
   .sci-cms-lockup-txt {
     font-family: var(--sci-font-sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--sci-ink);
     letter-spacing: -0.02em;
     white-space: nowrap;
-  }
-  html[data-sci-theme="dark"] .sci-cms-lockup-pill {
-    background: rgba(24, 23, 20, 0.80);
-    border-color: rgba(88, 184, 170, 0.28);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
-  }
-  html[data-sci-theme="dark"] .sci-cms-lockup-txt {
-    color: var(--sci-ink);
   }
   .sci-gb-brand {
     gap: 7px !important;
@@ -3172,56 +3074,44 @@
     letter-spacing: -0.02em;
   }
   @media (max-width: 1080px) {
-    .sci-gb-brand .sci-cms-logo-box,
     .sci-gb-brand .sci-cms-sep,
     .sci-gb-brand .sci-gb-brand-txt {
       display: none !important;
     }
   }
 
-  /* 16-2. Parent Hub Masthead & 4 Full-Bleed Nano Banana Showcase App Cards */
+  /* 16-2. Quiet Parent Hub Header & Refined 52px Nano Banana App Icon Tiles */
   body .hub-home-container.has-sci-hub-art {
-    max-width: 580px;
+    max-width: 540px;
     padding: 0 24px 26px !important;
     overflow: hidden;
-    border-radius: 22px;
+    border-radius: 20px;
     background-image: none !important;
   }
   .sci-hub-art-hd {
     position: relative;
     width: calc(100% + 48px);
-    margin: 0 -24px 0;
-    height: 112px;
-    background-color: var(--sci-canvas-alt);
+    margin: 0 -24px 20px;
+    height: 58px;
+    background-color: #f8f6f0;
     background-image:
-      linear-gradient(104deg, rgba(253, 252, 248, 0.72) 0%, rgba(253, 252, 248, 0.22) 52%, rgba(253, 252, 248, 0.04) 100%),
+      linear-gradient(96deg, #faf8f3 0%, #faf8f3 66%, rgba(250, 248, 243, 0.78) 86%, rgba(250, 248, 243, 0.52) 100%),
       url("/assets/art/sci-hero-light.webp");
     background-size: cover, cover;
     background-position: center, right center;
     background-repeat: no-repeat, no-repeat;
     border-bottom: 1px solid var(--sci-hairline);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
-    padding: 14px 20px;
+    padding: 0 22px;
     box-sizing: border-box;
   }
   html[data-sci-theme="dark"] .sci-hub-art-hd {
-    background-color: #161513;
+    background-color: #191815;
     background-image:
-      linear-gradient(104deg, rgba(29, 27, 24, 0.76) 0%, rgba(29, 27, 24, 0.22) 52%, rgba(29, 27, 24, 0.04) 100%),
-      url("/assets/art/sci-orbit-dark.webp");
-  }
-  body .hub-home-container.has-sci-hub-art .sci-hub-art-crest {
-    position: relative;
-    z-index: 2;
-    width: 52px;
-    height: 52px;
-    margin: -26px auto 12px;
-    border-radius: 14px;
-    border: 3px solid var(--sci-surface);
-    background: #0d322e;
-    box-shadow: 0 10px 24px -6px rgba(14, 38, 36, 0.34), 0 0 0 1px var(--sci-hairline);
+      linear-gradient(96deg, #1b1916 0%, #1b1916 66%, rgba(27, 25, 22, 0.80) 86%, rgba(27, 25, 22, 0.56) 100%),
+      url("/assets/art/sci-hero-dark.webp");
   }
   @media (max-width: 600px) {
     body .hub-home-container.has-sci-hub-art {
@@ -3229,245 +3119,204 @@
     }
     .sci-hub-art-hd {
       width: calc(100% + 32px);
-      margin: 0 -16px 0;
-      height: 96px;
-      padding: 12px 14px;
+      margin: 0 -16px 16px;
+      height: 52px;
+      padding: 0 16px;
     }
   }
 
-  /* Transform 4 Parent Hub tiles (.ios-app-item) into Full-Bleed Nano Banana Studio Cards */
+  /* Clean Paper Menu Cards with Compact 52px Nano Banana Studio Icon Medallions */
   body .hub-home-container .ios-app-grid {
-    gap: 14px !important;
+    gap: 12px !important;
   }
   body .hub-home-container .ios-app-item {
-    padding: 0 0 16px !important;
+    padding: 18px 14px 16px !important;
     border-radius: 16px !important;
-    overflow: hidden !important;
     background: var(--sci-surface) !important;
     border: 1px solid var(--sci-hairline) !important;
     box-shadow: var(--sci-shadow-xs) !important;
-    text-align: left !important;
-    align-items: stretch !important;
-    transition: transform 0.2s var(--sci-ease), box-shadow 0.2s var(--sci-ease), border-color 0.2s ease !important;
+    transition: transform 0.16s var(--sci-ease), box-shadow 0.16s var(--sci-ease), border-color 0.16s ease !important;
   }
   body .hub-home-container .ios-app-item:hover {
-    transform: translateY(-3px) !important;
-    border-color: rgba(20, 83, 77, 0.34) !important;
-    box-shadow: var(--sci-shadow-md) !important;
-  }
-  body .hub-home-container .ios-squircle-wrap {
-    position: relative !important;
-    width: 100% !important;
-    height: 112px !important;
-    margin: 0 0 12px !important;
-    overflow: hidden !important;
-    border-bottom: 1px solid var(--sci-hairline);
-    background-color: var(--sci-canvas-alt);
+    transform: translateY(-2px) !important;
+    border-color: rgba(20, 83, 77, 0.28) !important;
+    box-shadow: var(--sci-shadow-sm) !important;
   }
   body .hub-home-container .ios-squircle {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    background-size: cover !important;
-    background-position: right center !important;
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 14px !important;
+    border: 1px solid var(--sci-hairline) !important;
+    box-shadow: 0 4px 12px rgba(24, 23, 21, 0.06) !important;
+    background-size: 165% !important;
+    background-position: 78% center !important;
     background-repeat: no-repeat !important;
     display: flex !important;
-    align-items: flex-end !important;
-    justify-content: flex-start !important;
-    padding: 10px 12px !important;
-    transition: transform 0.38s var(--sci-ease) !important;
-  }
-  body .hub-home-container .ios-app-item:hover .ios-squircle {
-    transform: scale(1.035);
+    align-items: center !important;
+    justify-content: center !important;
   }
   body .hub-home-container .ios-squircle.att {
     background-image:
-      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      linear-gradient(180deg, rgba(253, 252, 248, 0.18), rgba(253, 252, 248, 0.30)),
       url("/assets/art/sci-tile-attendance.webp") !important;
   }
   body .hub-home-container .ios-squircle.rep {
     background-image:
-      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      linear-gradient(180deg, rgba(253, 252, 248, 0.18), rgba(253, 252, 248, 0.30)),
       url("/assets/art/sci-tile-report.webp") !important;
   }
   body .hub-home-container .ios-squircle.notes {
     background-image:
-      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      linear-gradient(180deg, rgba(253, 252, 248, 0.18), rgba(253, 252, 248, 0.30)),
       url("/assets/art/sci-tile-notes.webp") !important;
   }
   body .hub-home-container .ios-squircle.rm {
+    background-position: 92% center !important;
     background-image:
-      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      linear-gradient(180deg, rgba(253, 252, 248, 0.12), rgba(253, 252, 248, 0.24)),
       url("/assets/art/sci-hero-light.webp") !important;
   }
-  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.att,
-  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.rep,
-  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.notes {
-    filter: brightness(0.76) contrast(1.08) saturate(0.92);
+  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle {
+    border-color: var(--sci-hairline-strong) !important;
+    background-color: #24221e !important;
   }
   html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.rm {
-    background-image:
-      linear-gradient(180deg, rgba(18, 17, 16, 0.08) 40%, rgba(18, 17, 16, 0.32) 100%),
-      url("/assets/art/sci-orbit-dark.webp") !important;
+    background-image: url("/assets/art/sci-orbit-dark.webp") !important;
+    background-position: 82% center !important;
   }
   body .hub-home-container .ios-squircle svg {
-    width: 28px !important;
-    height: 28px !important;
-    padding: 5px;
-    border-radius: 9px;
-    background: rgba(253, 252, 248, 0.88);
+    width: 22px !important;
+    height: 22px !important;
+    padding: 4px;
+    border-radius: 7px;
+    background: rgba(253, 252, 248, 0.86);
     color: var(--sci-blue);
-    border: 1px solid rgba(20, 83, 77, 0.16);
-    box-shadow: 0 4px 12px rgba(24, 23, 21, 0.12);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 2px 6px rgba(24, 23, 21, 0.10);
+  }
+  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle svg {
+    background: rgba(24, 23, 20, 0.82);
+    color: var(--sci-blue);
   }
   body .hub-home-container .ios-app-badge {
-    top: 9px !important;
-    right: 9px !important;
-    background: rgba(20, 83, 77, 0.92) !important;
+    background: var(--sci-blue) !important;
     color: #fdfcf8 !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
-    box-shadow: 0 4px 12px rgba(20, 83, 77, 0.26) !important;
     font-weight: 600 !important;
   }
   body .hub-home-container .ios-app-badge.indigo {
-    background: rgba(156, 90, 34, 0.92) !important;
+    background: var(--sci-copper) !important;
   }
   body .hub-home-container .ios-app-label {
-    padding: 0 14px !important;
-    font-size: 15px !important;
+    font-size: 14.5px !important;
     font-weight: 700 !important;
     color: var(--sci-ink) !important;
-    letter-spacing: -0.02em;
   }
   body .hub-home-container .ios-app-desc {
-    padding: 3px 14px 0 !important;
     font-size: 12.5px !important;
     color: var(--sci-ink-3) !important;
-    line-height: 1.5 !important;
   }
 
-  /* 16-3. Parent Guide (/guide/) 4 Full-Bleed Nano Banana Showcase Cards */
-  body .pg-ov-card.has-sci-art {
-    padding: 0 0 16px !important;
-    overflow: hidden !important;
-    border-radius: 16px !important;
+  /* 16-3. Parent Guide (/guide/) Clean Cards with Compact 44px Nano Banana Studio Icons (Zero Black Slabs!) */
+  body .pg-ov-card.has-sci-thumb {
     background: var(--sci-surface) !important;
     border: 1px solid var(--sci-hairline) !important;
+    border-radius: 16px !important;
     box-shadow: var(--sci-shadow-xs) !important;
-    gap: 0 !important;
+    transition: transform 0.16s var(--sci-ease), border-color 0.16s ease, box-shadow 0.16s ease !important;
   }
-  body .pg-ov-card.has-sci-art:hover {
-    border-color: rgba(20, 83, 77, 0.34) !important;
-    box-shadow: var(--sci-shadow-md) !important;
+  body .pg-ov-card.has-sci-thumb:hover {
+    transform: translateY(-2px);
+    border-color: rgba(20, 83, 77, 0.28) !important;
+    box-shadow: var(--sci-shadow-sm) !important;
   }
-  body .pg-ov-card.has-sci-art .pg-ov-art {
-    width: 100%;
-    height: 98px;
-    background-color: var(--sci-canvas-alt);
-    background-size: cover;
-    background-position: right center;
-    background-repeat: no-repeat;
-    border-bottom: 1px solid var(--sci-hairline);
-    transition: transform 0.36s var(--sci-ease);
+  body .pg-ov-card.has-sci-thumb .pg-squircle {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--sci-hairline) !important;
+    box-shadow: 0 3px 10px rgba(24, 23, 21, 0.06) !important;
+    background-size: 175% !important;
+    background-position: 78% center !important;
+    background-repeat: no-repeat !important;
   }
-  body .pg-ov-card.has-sci-art:hover .pg-ov-art {
-    transform: scale(1.035);
+  body .pg-ov-card.has-sci-thumb .pg-squircle.att {
+    background-image:
+      linear-gradient(180deg, rgba(253, 252, 248, 0.20), rgba(253, 252, 248, 0.34)),
+      url("/assets/art/sci-tile-attendance.webp") !important;
   }
-  body .pg-ov-card.has-sci-art .pg-ov-art.att {
-    background-image: url("/assets/art/sci-tile-attendance.webp");
+  body .pg-ov-card.has-sci-thumb .pg-squircle.rep {
+    background-image:
+      linear-gradient(180deg, rgba(253, 252, 248, 0.20), rgba(253, 252, 248, 0.34)),
+      url("/assets/art/sci-tile-report.webp") !important;
   }
-  body .pg-ov-card.has-sci-art .pg-ov-art.rep {
-    background-image: url("/assets/art/sci-tile-report.webp");
+  body .pg-ov-card.has-sci-thumb .pg-squircle.notes {
+    background-image:
+      linear-gradient(180deg, rgba(253, 252, 248, 0.20), rgba(253, 252, 248, 0.34)),
+      url("/assets/art/sci-tile-notes.webp") !important;
   }
-  body .pg-ov-card.has-sci-art .pg-ov-art.notes {
-    background-image: url("/assets/art/sci-tile-notes.webp");
+  body .pg-ov-card.has-sci-thumb .pg-squircle.rm {
+    background-position: 92% center !important;
+    background-image:
+      linear-gradient(180deg, rgba(253, 252, 248, 0.14), rgba(253, 252, 248, 0.26)),
+      url("/assets/art/sci-hero-light.webp") !important;
   }
-  body .pg-ov-card.has-sci-art .pg-ov-art.rm {
-    background-image: url("/assets/art/sci-hero-light.webp");
+  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-thumb .pg-squircle {
+    border-color: var(--sci-hairline-strong) !important;
+    background-color: #24221e !important;
   }
-  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.att,
-  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.rep,
-  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.notes {
-    filter: brightness(0.76) contrast(1.08) saturate(0.92);
+  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-thumb .pg-squircle.rm {
+    background-image: url("/assets/art/sci-orbit-dark.webp") !important;
+    background-position: 82% center !important;
   }
-  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.rm {
-    background-image: url("/assets/art/sci-orbit-dark.webp");
+  body .pg-ov-card.has-sci-thumb .pg-squircle svg {
+    width: 19px !important;
+    height: 19px !important;
+    padding: 3px;
+    border-radius: 6px;
+    background: rgba(253, 252, 248, 0.88);
+    color: var(--sci-blue);
+    box-shadow: 0 2px 6px rgba(24, 23, 21, 0.08);
   }
-  body .pg-ov-card.has-sci-art .pg-ov-top {
-    padding: 12px 15px 6px;
-  }
-  body .pg-ov-card.has-sci-art .pg-ov-desc {
-    padding: 0 15px;
-    margin: 0;
+  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-thumb .pg-squircle svg {
+    background: rgba(24, 23, 20, 0.84);
+    color: var(--sci-blue);
   }
   body .pg-footer-cta {
-    background-color: #103c37 !important;
+    background-color: #14534d !important;
     background-image:
-      linear-gradient(102deg, rgba(11, 51, 46, 0.94) 0%, rgba(20, 83, 77, 0.84) 58%, rgba(16, 60, 55, 0.42) 100%),
+      linear-gradient(96deg, rgba(16, 61, 56, 0.97) 0%, rgba(20, 83, 77, 0.92) 72%, rgba(20, 83, 77, 0.74) 100%),
       url("/assets/art/sci-orbit-dark.webp") !important;
     background-size: cover, cover !important;
     background-position: center, right center !important;
   }
 
-  /* 16-4. Parent Authenticated Sub-Views Dedicated Nano Banana Editorial Banners */
-  body .attendance-container > .att-header-bar,
-  body .attendance-container > .view-header-bar,
-  body .roadmap-view-container > .roadmap-hero-card,
-  body #parentNotesBox > .pnotes-hero {
-    background-color: var(--sci-surface);
-    background-size: cover, cover;
-    background-position: center, right center;
-    background-repeat: no-repeat, no-repeat;
-    border-radius: 16px;
-  }
-  body .attendance-container > .att-header-bar,
-  body .attendance-container > .view-header-bar {
-    background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 60%, rgba(253, 252, 248, 0.45) 100%),
-      url("/assets/art/sci-tile-attendance.webp");
-  }
-  body .roadmap-view-container > .roadmap-hero-card {
-    background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.36) 100%),
-      url("/assets/art/sci-hero-light.webp");
-  }
-  html[data-sci-theme="dark"] body .roadmap-view-container > .roadmap-hero-card {
-    background-image:
-      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.92) 58%, rgba(29, 27, 24, 0.38) 100%),
-      url("/assets/art/sci-orbit-dark.webp");
-  }
-
-  /* 16-5. Teacher 8 Workspaces Dedicated Per-Module Nano Banana Studio Headers */
+  /* 16-4. Quiet Sub-View & Teacher Module Accents (우측 20% 끝자락만 미세 광학 여운 · 컨텐츠 가독성 100% 보호) */
   html[data-sci-page="teacher"] body.has-sci-global-bar .dashboard-top-header {
     background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.93) 64%, rgba(253, 252, 248, 0.56) 86%, rgba(253, 252, 248, 0.28) 100%),
+      linear-gradient(96deg, rgba(253, 252, 248, 0.99) 0%, rgba(253, 252, 248, 0.97) 74%, rgba(253, 252, 248, 0.84) 92%, rgba(253, 252, 248, 0.68) 100%),
       url("/assets/art/sci-tile-report.webp") !important;
     background-size: cover, cover !important;
     background-position: center, right center !important;
   }
   html[data-sci-theme="dark"][data-sci-page="teacher"] body.has-sci-global-bar .dashboard-top-header {
     background-image:
-      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.94) 64%, rgba(29, 27, 24, 0.62) 86%, rgba(29, 27, 24, 0.30) 100%),
-      url("/assets/art/sci-orbit-dark.webp") !important;
+      linear-gradient(96deg, rgba(29, 27, 24, 0.99) 0%, rgba(29, 27, 24, 0.97) 74%, rgba(29, 27, 24, 0.86) 92%, rgba(29, 27, 24, 0.72) 100%),
+      url("/assets/art/sci-hero-dark.webp") !important;
   }
   html[data-sci-page="pivot"] body.has-sci-global-bar .header-box {
     background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 60%, rgba(253, 252, 248, 0.54) 84%, rgba(253, 252, 248, 0.22) 100%),
+      linear-gradient(96deg, rgba(253, 252, 248, 0.99) 0%, rgba(253, 252, 248, 0.97) 72%, rgba(253, 252, 248, 0.82) 90%, rgba(253, 252, 248, 0.64) 100%),
       url("/assets/art/sci-tile-report.webp") !important;
   }
   html[data-sci-page="att"] body.has-sci-global-bar .att-hero-bar,
   html[data-sci-page="board"] body.has-sci-global-bar .att-hero-bar {
-    padding: 16px 22px !important;
-    margin: 0 0 14px !important;
-    border-radius: 18px;
+    padding: 14px 20px !important;
+    margin: 0 0 12px !important;
+    border-radius: 16px;
     border: 1px solid var(--sci-hairline);
-    box-shadow: var(--sci-shadow-sm);
+    box-shadow: var(--sci-shadow-xs);
     background-color: var(--sci-surface);
     background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.52) 82%, rgba(253, 252, 248, 0.20) 100%),
+      linear-gradient(96deg, rgba(253, 252, 248, 0.99) 0%, rgba(253, 252, 248, 0.97) 72%, rgba(253, 252, 248, 0.84) 90%, rgba(253, 252, 248, 0.66) 100%),
       url("/assets/art/sci-tile-attendance.webp");
     background-size: cover, cover;
     background-position: center, right center;
@@ -3476,32 +3325,35 @@
   html[data-sci-theme="dark"][data-sci-page="board"] body.has-sci-global-bar .att-hero-bar {
     background-color: var(--sci-surface);
     background-image:
-      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.92) 58%, rgba(29, 27, 24, 0.60) 82%, rgba(29, 27, 24, 0.28) 100%),
+      linear-gradient(96deg, rgba(29, 27, 24, 0.99) 0%, rgba(29, 27, 24, 0.97) 72%, rgba(29, 27, 24, 0.86) 90%, rgba(29, 27, 24, 0.70) 100%),
       url("/assets/art/sci-hero-dark.webp");
   }
   html[data-sci-page="manage"] body.has-sci-global-bar .header-box {
     background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 60%, rgba(253, 252, 248, 0.56) 84%, rgba(253, 252, 248, 0.24) 100%),
+      linear-gradient(96deg, rgba(253, 252, 248, 0.99) 0%, rgba(253, 252, 248, 0.97) 74%, rgba(253, 252, 248, 0.84) 92%, rgba(253, 252, 248, 0.66) 100%),
       url("/assets/art/sci-empty-calm.webp") !important;
   }
   html[data-sci-page="input"] body.has-sci-global-bar .header-box,
   html[data-sci-page="notes"] body.has-sci-global-bar .header-box {
     background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.52) 82%, rgba(253, 252, 248, 0.22) 100%),
+      linear-gradient(96deg, rgba(253, 252, 248, 0.99) 0%, rgba(253, 252, 248, 0.97) 72%, rgba(253, 252, 248, 0.82) 90%, rgba(253, 252, 248, 0.64) 100%),
       url("/assets/art/sci-tile-notes.webp") !important;
   }
   html[data-sci-page="bank"] body.has-sci-global-bar .header-box,
   html[data-sci-page="bank"] body .wt-hero {
     background-image:
-      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.54) 82%, rgba(253, 252, 248, 0.22) 100%),
+      linear-gradient(96deg, rgba(253, 252, 248, 0.99) 0%, rgba(253, 252, 248, 0.97) 72%, rgba(253, 252, 248, 0.84) 90%, rgba(253, 252, 248, 0.64) 100%),
       url("/assets/art/sci-hero-light.webp") !important;
   }
   html[data-sci-theme="dark"][data-sci-page="bank"] body.has-sci-global-bar .header-box,
   html[data-sci-theme="dark"][data-sci-page="bank"] body .wt-hero,
-  html[data-sci-theme="dark"][data-sci-page="manage"] body.has-sci-global-bar .header-box {
+  html[data-sci-theme="dark"][data-sci-page="manage"] body.has-sci-global-bar .header-box,
+  html[data-sci-theme="dark"][data-sci-page="pivot"] body.has-sci-global-bar .header-box,
+  html[data-sci-theme="dark"][data-sci-page="input"] body.has-sci-global-bar .header-box,
+  html[data-sci-theme="dark"][data-sci-page="notes"] body.has-sci-global-bar .header-box {
     background-image:
-      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.93) 58%, rgba(29, 27, 24, 0.62) 82%, rgba(29, 27, 24, 0.26) 100%),
-      url("/assets/art/sci-orbit-dark.webp") !important;
+      linear-gradient(96deg, rgba(29, 27, 24, 0.99) 0%, rgba(29, 27, 24, 0.97) 72%, rgba(29, 27, 24, 0.86) 90%, rgba(29, 27, 24, 0.70) 100%),
+      url("/assets/art/sci-hero-dark.webp") !important;
   }
 }
 

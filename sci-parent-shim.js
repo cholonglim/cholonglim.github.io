@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261213034753";
+  var BUILD_TAG = "20261213034832";
   var THEME_LS_KEY = "sci_ui_theme_v1";
   var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
   var FS_LS_KEY = "sci_parent_fs_v1";
@@ -307,24 +307,18 @@
   function enhanceParentChrome_() {
     try {
       var loginBox = document.getElementById("loginBox");
-      if (loginBox && !loginBox.querySelector(".sci-login-emblem")) {
+      if (loginBox && !loginBox.querySelector(".sci-login-art-hd")) {
         loginBox.classList.add("has-sci-art");
         var artHd = document.createElement("div");
         artHd.className = "sci-login-art-hd no-print";
         artHd.setAttribute("aria-hidden", "true");
         artHd.innerHTML =
-          '<div class="sci-cms-lockup-pill">' +
-            '<span class="sci-cms-logo-box is-xs"></span>' +
+          '<div class="sci-cms-lockup-inline">' +
+            '<span class="sci-cms-logo-box is-sm"></span>' +
             '<span class="sci-cms-sep"></span>' +
             '<span class="sci-cms-lockup-txt">주말과학</span>' +
           '</div>';
 
-        var emb = document.createElement("div");
-        emb.className = "sci-login-emblem no-print";
-        emb.setAttribute("aria-hidden", "true");
-        emb.innerHTML = '<img src="/assets/art/sci-emblem-cms.webp" alt="" width="58" height="58" decoding="async" />';
-
-        loginBox.insertBefore(emb, loginBox.firstChild);
         loginBox.insertBefore(artHd, loginBox.firstChild);
 
         var foot = document.createElement("div");
@@ -340,16 +334,11 @@
         hubHd.className = "sci-hub-art-hd no-print";
         hubHd.setAttribute("aria-hidden", "true");
         hubHd.innerHTML =
-          '<div class="sci-cms-lockup-pill">' +
-            '<span class="sci-cms-logo-box is-xs"></span>' +
+          '<div class="sci-cms-lockup-inline">' +
+            '<span class="sci-cms-logo-box is-sm"></span>' +
             '<span class="sci-cms-sep"></span>' +
             '<span class="sci-cms-lockup-txt">주말과학</span>' +
           '</div>';
-        var crest = document.createElement("div");
-        crest.className = "sci-hub-art-crest no-print";
-        crest.setAttribute("aria-hidden", "true");
-        crest.innerHTML = '<img src="/assets/art/sci-emblem-cms.webp" alt="" width="48" height="48" decoding="async" />';
-        hubBox.insertBefore(crest, hubBox.firstChild);
         hubBox.insertBefore(hubHd, hubBox.firstChild);
       }
 
