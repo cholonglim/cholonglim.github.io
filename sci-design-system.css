@@ -1,9 +1,12 @@
 /* =========================================================================
-   임초롱Tr. 물리 · CMS 주말과학 통합 디자인 시스템 v4.0
-   "Calm Precision Editorial" — Empirical HCI & Typography Research Edition
-   - APCA(WCAG 3) 지각 대비 Lc ≥ 75 · Reinecke(CHI'13) 저엔트로피 색채 ·
-     Chuquichambi(2022) 곡률 계층 · Cheng(2024) 인지부하 감축 · Fitts's Law
-   - @media screen 격리 (A4 시험지·성적표·강의노트 @media print 100% 무손실)
+   임초롱Tr. 물리 · CMS 주말과학 통합 디자인 시스템 v5.0
+   "Principia Atelier × Nano Banana" — 2022–2026 Empirical HCI & Typography Edition
+   - Wallace et al. (CHI 2022): 한글 광학 웨이트 계층 (700/600/450 · 소형 800~900 억제)
+   - APCA (WCAG 3.0): 지각 대비 Lc ≥ 75 본문 · Lc ≥ 90 제목 · Warm Alabaster / Obsidian
+   - Reinecke et al. (CHI 2013): 저엔트로피 2색상 (Observatory Teal + Architectural Copper)
+   - Chuquichambi et al. (2022): 동심 곡률 계층 (22px → 14px → 10px → 7px)
+   - Moshagen & Thielsch (VisAWI) · Lindgaard (50ms) · WCAG 2.2 터치/모션 접근성
+   - @media screen 완전 격리 (A4 시험지·성적표·오답노트·강의노트 @media print 100% 무손실)
    ========================================================================= */
 @font-face {
   font-family: 'Goyang';
@@ -2244,26 +2247,26 @@
   body .btn-soft,
   body .btn-blue-soft,
   body .tb-btn-soft {
-    background-color: #eef4fc !important;
-    color: #004ea8 !important;
-    border-color: rgba(0, 87, 194, 0.22) !important;
+    background-color: #ebf3f1 !important;
+    color: var(--sci-blue-ink) !important;
+    border-color: rgba(20, 83, 77, 0.24) !important;
   }
   body .btn-soft:hover,
   body .btn-blue-soft:hover,
   body .tb-btn-soft:hover {
-    background-color: #e0ecfc !important;
-    color: #003d85 !important;
+    background-color: #dfece9 !important;
+    color: #0d3e3a !important;
   }
   body .btn-emerald,
   body .tb-btn-emerald {
-    background-color: #046c4e !important;
-    color: #ffffff !important;
+    background-color: #175c43 !important;
+    color: #fdfcf8 !important;
   }
   body .btn-dark,
   body .tb-btn-primary,
   body .wt-btn-primary {
-    background-color: #111318 !important;
-    color: #ffffff !important;
+    background-color: #181715 !important;
+    color: #fdfcf8 !important;
   }
 
   /* (2) 출석부 스튜디오 중복 헤더 제거 — .att-hero-bar가 제목을 담당하므로 상단 카드 압축 */
@@ -2333,57 +2336,57 @@
   }
   body .wt-btn-cat,
   body .ep-act-btn.remix {
-    background-color: #0057c2 !important;
-    background-image: linear-gradient(180deg, #0062d6 0%, #0057c2 100%) !important;
-    border: 1px solid #004ea8 !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 12px -4px rgba(0, 87, 194, 0.36) !important;
+    background-color: var(--sci-blue) !important;
+    background-image: linear-gradient(180deg, #1b655e 0%, #14534d 100%) !important;
+    border: 1px solid var(--sci-blue-hover) !important;
+    color: #fdfcf8 !important;
+    box-shadow: 0 4px 12px -4px rgba(20, 83, 77, 0.36) !important;
   }
   body .wt-btn-cat:hover,
   body .ep-act-btn.remix:hover {
-    background-color: #00469e !important;
-    background-image: linear-gradient(180deg, #0057c2 0%, #00469e 100%) !important;
+    background-color: var(--sci-blue-hover) !important;
+    background-image: linear-gradient(180deg, #14534d 0%, #0d3e3a 100%) !important;
   }
   body #tabWtUpload.vtab-btn.vtab-upload {
-    background-color: #eef4fc !important;
+    background-color: #ebf3f1 !important;
     background-image: none !important;
-    border: 1px solid rgba(0, 87, 194, 0.24) !important;
-    color: #004ea8 !important;
+    border: 1px solid rgba(20, 83, 77, 0.24) !important;
+    color: var(--sci-blue-ink) !important;
   }
   body #tabWtUpload.vtab-btn.vtab-upload.active {
-    background-color: #0057c2 !important;
+    background-color: var(--sci-blue) !important;
     background-image: none !important;
-    border-color: #004ea8 !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 12px -4px rgba(0, 87, 194, 0.38) !important;
+    border-color: var(--sci-blue-hover) !important;
+    color: #fdfcf8 !important;
+    box-shadow: 0 4px 12px -4px rgba(20, 83, 77, 0.36) !important;
   }
   body .wt-upload-drop {
-    background: #f8fafc !important;
-    border: 1.5px dashed rgba(0, 87, 194, 0.38) !important;
+    background: var(--sci-surface-muted) !important;
+    border: 1.5px dashed rgba(20, 83, 77, 0.36) !important;
     border-radius: 16px !important;
   }
   body .wt-upload-drop:hover {
-    background: #eef4fc !important;
-    border-color: #0057c2 !important;
+    background: #ebf3f1 !important;
+    border-color: var(--sci-blue) !important;
   }
   body .wt-panel,
   body .wt-card {
-    border-radius: 16px !important;
+    border-radius: 14px !important;
     border-color: var(--sci-hairline) !important;
     box-shadow: var(--sci-shadow-xs) !important;
   }
   body .tb-preset-pill {
-    background: #ffffff !important;
+    background: var(--sci-surface) !important;
     border: 1px solid var(--sci-hairline-strong) !important;
     color: var(--sci-ink-2) !important;
     min-height: 32px;
     padding: 0 11px !important;
-    font-weight: 700;
+    font-weight: 600;
   }
   body .tb-preset-pill:hover {
-    background: #eef4fc !important;
-    border-color: rgba(0, 87, 194, 0.32) !important;
-    color: #004ea8 !important;
+    background: #ebf3f1 !important;
+    border-color: rgba(20, 83, 77, 0.34) !important;
+    color: var(--sci-blue-ink) !important;
   }
   /* A4 미리보기 영역은 화면(@media screen)과 인쇄(@media print) 1:1 일치를 위해 원본 시험지 타이포그래피·자간 보존
      (주의: font-size: revert 금지 — author CSS를 브라우저 기본 16px로 덮어써 화면/인쇄 불일치를 유발함!) */
@@ -2393,7 +2396,7 @@
     font-feature-settings: normal;
   }
 
-  /* (4) Dark Mode 확장 커버리지 (WT 스튜디오 · 보관함 · 강의노트) */
+  /* (4) Warm Obsidian Dark Mode 확장 커버리지 (WT 스튜디오 · 보관함 · 강의노트 · APCA Lc ≥ 75) */
   html[data-sci-theme="dark"] body .wt-hero,
   html[data-sci-theme="dark"] body .wt-panel,
   html[data-sci-theme="dark"] body .wt-card,
@@ -2402,26 +2405,26 @@
   html[data-sci-theme="dark"] body .tb-slot-dock,
   html[data-sci-theme="dark"] body .tb-catalog,
   html[data-sci-theme="dark"] body .tb-cat-top {
-    background: #1c1c1e !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
-    color: #f5f5f7 !important;
+    background: var(--sci-surface) !important;
+    border-color: var(--sci-hairline) !important;
+    color: var(--sci-ink) !important;
   }
   html[data-sci-theme="dark"] body .wt-upload-drop {
-    background: #242428 !important;
-    border-color: rgba(41, 151, 255, 0.42) !important;
-    color: #e5e5ea !important;
+    background: var(--sci-surface-muted) !important;
+    border-color: rgba(88, 184, 170, 0.42) !important;
+    color: var(--sci-ink-2) !important;
   }
   html[data-sci-theme="dark"] body .wt-cat-badge {
-    background: #2c2c2e !important;
-    color: #e5e5ea !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
+    background: var(--sci-surface-muted) !important;
+    color: var(--sci-ink-2) !important;
+    border-color: var(--sci-hairline-strong) !important;
   }
   html[data-sci-theme="dark"] body .btn-soft,
   html[data-sci-theme="dark"] body .btn-blue-soft,
   html[data-sci-theme="dark"] body .tb-btn-soft {
-    background-color: rgba(41, 151, 255, 0.16) !important;
-    color: #7cc4ff !important;
-    border-color: rgba(41, 151, 255, 0.32) !important;
+    background-color: rgba(88, 184, 170, 0.16) !important;
+    color: #84d5c9 !important;
+    border-color: rgba(88, 184, 170, 0.32) !important;
   }
 
   @media (max-width: 980px) {
@@ -2524,7 +2527,7 @@
     font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   }
   .sci-pp-btn:hover { background: #f8fafc; }
-  .sci-pp-btn.primary { background: #0057c2; border-color: #0057c2; color: #ffffff; }
+  .sci-pp-btn.primary { background: var(--sci-blue); border-color: var(--sci-blue); color: #fdfcf8; }
   .sci-pp-btn.primary:hover { filter: brightness(1.06); }
   .sci-pp-btn.is-full { width: 100%; height: 42px; font-size: 13.5px; margin-top: 6px; }
   .sci-pp-btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -2560,16 +2563,16 @@
     display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: #64748b;
     font-variant-numeric: tabular-nums lining-nums;
   }
-  html[data-sci-theme="dark"] .sci-pp-modal { background: #141821; color: #f8fafc; border-left-color: rgba(255, 255, 255, 0.12); }
-  html[data-sci-theme="dark"] .sci-pp-head { background: #1a202c; border-bottom-color: rgba(255, 255, 255, 0.10); }
-  html[data-sci-theme="dark"] .sci-pp-title, html[data-sci-theme="dark"] .sci-pp-kpi-v, html[data-sci-theme="dark"] .sci-pp-card-title { color: #f8fafc; }
-  html[data-sci-theme="dark"] .sci-pp-kpi, html[data-sci-theme="dark"] .sci-pp-card, html[data-sci-theme="dark"] .sci-pp-empty { background: #1c2230; border-color: rgba(255, 255, 255, 0.12); }
-  html[data-sci-theme="dark"] .sci-pp-tabs { background: #1a202c; border-color: rgba(255, 255, 255, 0.10); }
-  html[data-sci-theme="dark"] .sci-pp-tab.is-active { background: #2d3748; color: #f8fafc; }
-  html[data-sci-theme="dark"] .sci-pp-input, html[data-sci-theme="dark"] .sci-pp-btn { background: #0f172a; color: #f8fafc; border-color: #334155; }
-  html[data-sci-theme="dark"] .sci-pp-guide-bar { background: rgba(37, 99, 235, 0.16); border-color: rgba(96, 165, 250, 0.35); }
-  html[data-sci-theme="dark"] .sci-pp-guide-txt strong { color: #93c5fd; }
-  html[data-sci-theme="dark"] .sci-pp-guide-txt span, html[data-sci-theme="dark"] .sci-pp-kv, html[data-sci-theme="dark"] .sci-pp-note { color: #cbd5e1; }
+  html[data-sci-theme="dark"] .sci-pp-modal { background: var(--sci-surface); color: var(--sci-ink); border-left-color: var(--sci-hairline); }
+  html[data-sci-theme="dark"] .sci-pp-head { background: var(--sci-surface-muted); border-bottom-color: var(--sci-hairline); }
+  html[data-sci-theme="dark"] .sci-pp-title, html[data-sci-theme="dark"] .sci-pp-kpi-v, html[data-sci-theme="dark"] .sci-pp-card-title { color: var(--sci-ink); }
+  html[data-sci-theme="dark"] .sci-pp-kpi, html[data-sci-theme="dark"] .sci-pp-card, html[data-sci-theme="dark"] .sci-pp-empty { background: var(--sci-surface-muted); border-color: var(--sci-hairline); }
+  html[data-sci-theme="dark"] .sci-pp-tabs { background: var(--sci-canvas-alt); border-color: var(--sci-hairline); }
+  html[data-sci-theme="dark"] .sci-pp-tab.is-active { background: var(--sci-surface-muted); color: var(--sci-ink); }
+  html[data-sci-theme="dark"] .sci-pp-input, html[data-sci-theme="dark"] .sci-pp-btn { background: var(--sci-canvas); color: var(--sci-ink); border-color: var(--sci-hairline-strong); }
+  html[data-sci-theme="dark"] .sci-pp-guide-bar { background: rgba(88, 184, 170, 0.14); border-color: rgba(88, 184, 170, 0.34); }
+  html[data-sci-theme="dark"] .sci-pp-guide-txt strong { color: #84d5c9; }
+  html[data-sci-theme="dark"] .sci-pp-guide-txt span, html[data-sci-theme="dark"] .sci-pp-kv, html[data-sci-theme="dark"] .sci-pp-note { color: var(--sci-ink-2); }
 
   .sci-gb-scan-pill { gap: 6px; text-decoration: none; font-variant-numeric: tabular-nums lining-nums; }
   .sci-gb-scan-dot { width: 7px; height: 7px; border-radius: 999px; background: #16a34a; flex-shrink: 0; }
@@ -2738,10 +2741,379 @@
     background: var(--sci-blue);
     color: #121110;
   }
+
+  /* =========================================================================
+     15. Nano Banana × Principia Atelier v5.0 — Editorial Visuals & Optical Typography
+     - Wallace (CHI 2022) Korean optical weights · APCA Lc ≥ 75 · Chuquichambi (2022)
+     - 100% @media screen 격리 (A4 시험지·성적표·오답노트·강의노트 인쇄 0% 영향)
+     ========================================================================= */
+
+  /* 15-1. Full-Bleed Ambient Nano Banana Login Stage (로그인 화면 전용) */
+  body.sci-is-login-stage {
+    background-color: var(--sci-canvas);
+    background-image:
+      radial-gradient(ellipse 75% 75% at 22% 48%, rgba(246, 243, 236, 0.90) 0%, rgba(246, 243, 236, 0.66) 56%, rgba(246, 243, 236, 0.34) 100%),
+      url("/assets/art/sci-login-light.webp");
+    background-size: cover, cover;
+    background-position: center, right center;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+  }
+  html[data-sci-theme="dark"] body.sci-is-login-stage {
+    background-color: var(--sci-canvas);
+    background-image:
+      radial-gradient(ellipse 75% 75% at 22% 48%, rgba(18, 17, 16, 0.90) 0%, rgba(18, 17, 16, 0.68) 56%, rgba(18, 17, 16, 0.36) 100%),
+      url("/assets/art/sci-login-dark.webp");
+  }
+
+  /* 15-2. Login Card Architectural Nano Banana Header Strip & Overlapping Prism Emblem */
+  body .login-container.has-sci-art {
+    padding-top: 0 !important;
+    overflow: hidden;
+    border-radius: 22px;
+  }
+  .sci-login-art-hd {
+    position: relative;
+    width: calc(100% + 68px);
+    margin: 0 -34px 0;
+    height: 118px;
+    background-color: var(--sci-canvas-alt);
+    background-image:
+      linear-gradient(104deg, rgba(253, 252, 248, 0.72) 0%, rgba(253, 252, 248, 0.24) 48%, rgba(253, 252, 248, 0.04) 100%),
+      url("/assets/art/sci-login-light.webp");
+    background-size: cover, cover;
+    background-position: center, right 44%;
+    background-repeat: no-repeat, no-repeat;
+    border-bottom: 1px solid var(--sci-hairline);
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 13px 18px;
+    box-sizing: border-box;
+  }
+  .sci-login-art-kicker {
+    font-family: var(--sci-font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--sci-blue-ink);
+    background: rgba(253, 252, 248, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(20, 83, 77, 0.16);
+    border-radius: 999px;
+    padding: 4px 10px;
+    line-height: 1;
+    user-select: none;
+  }
+  body .login-container.has-sci-art .sci-login-emblem {
+    position: relative;
+    z-index: 2;
+    width: 56px;
+    height: 56px;
+    margin: -28px auto 13px;
+    border-radius: 15px;
+    border: 3px solid var(--sci-surface);
+    background: #103936;
+    box-shadow: 0 12px 26px -6px rgba(14, 38, 36, 0.34), 0 0 0 1px var(--sci-hairline);
+  }
+  body .login-container.has-sci-art .sci-login-emblem img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  html[data-sci-theme="dark"] .sci-login-art-hd {
+    background-color: #161513;
+    background-image:
+      linear-gradient(104deg, rgba(29, 27, 24, 0.78) 0%, rgba(29, 27, 24, 0.24) 48%, rgba(29, 27, 24, 0.04) 100%),
+      url("/assets/art/sci-login-dark.webp");
+    border-bottom-color: var(--sci-hairline);
+  }
+  html[data-sci-theme="dark"] .sci-login-art-kicker {
+    color: #84d5c9;
+    background: rgba(18, 17, 16, 0.72);
+    border-color: rgba(88, 184, 170, 0.26);
+  }
+  html[data-sci-theme="dark"] body .login-container {
+    background: rgba(29, 27, 24, 0.92) !important;
+    border-color: rgba(243, 239, 230, 0.13) !important;
+    box-shadow: var(--sci-shadow-lg), inset 0 1px 0 rgba(255, 248, 235, 0.07);
+  }
+  html[data-sci-theme="dark"] body .login-container input,
+  html[data-sci-theme="dark"] body select,
+  html[data-sci-theme="dark"] body input[type="text"]:not(.tb-a4-paper input),
+  html[data-sci-theme="dark"] body input[type="search"],
+  html[data-sci-theme="dark"] body input[type="date"],
+  html[data-sci-theme="dark"] body input[type="number"] {
+    background: var(--sci-surface-muted);
+    color: var(--sci-ink);
+    border-color: var(--sci-hairline-strong);
+  }
+  html[data-sci-theme="dark"] body .login-container input:focus {
+    background: #171614;
+    border-color: var(--sci-blue);
+  }
+  @media (max-width: 600px) {
+    .sci-login-art-hd {
+      width: calc(100% + 40px);
+      margin: 0 -20px 0;
+      height: 102px;
+      padding: 11px 14px;
+    }
+    body .login-container.has-sci-art .sci-login-emblem {
+      width: 50px;
+      height: 50px;
+      margin: -25px auto 11px;
+    }
+  }
+
+  /* 15-3. Global Nav Emblem Polish */
+  .sci-gb-emblem {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+    box-shadow: 0 2px 7px rgba(17, 62, 58, 0.28), 0 0 0 1px rgba(24, 23, 21, 0.08);
+  }
+
+  /* 15-4. Parent Hub Launcher & Guide & Editorial Headers with Subtle Nano Banana Prism Art */
+  body .hub-home-container.has-sci-hub-art {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--sci-surface);
+    background-image:
+      linear-gradient(108deg, var(--sci-surface) 0%, var(--sci-surface) 58%, rgba(253, 252, 248, 0.68) 80%, rgba(253, 252, 248, 0.26) 100%),
+      url("/assets/art/sci-hero-light.webp");
+    background-size: 100% 180px, cover;
+    background-position: top left, right top;
+    background-repeat: no-repeat, no-repeat;
+  }
+  html[data-sci-theme="dark"] body .hub-home-container.has-sci-hub-art {
+    background-color: var(--sci-surface) !important;
+    background-image:
+      linear-gradient(108deg, #1d1b18 0%, #1d1b18 58%, rgba(29, 27, 24, 0.72) 82%, rgba(29, 27, 24, 0.30) 100%),
+      url("/assets/art/sci-hero-dark.webp") !important;
+  }
+  .sci-hub-art-crest {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--sci-hairline);
+    box-shadow: 0 8px 20px -6px rgba(17, 62, 58, 0.28);
+  }
+  .sci-hub-art-crest img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  body .pg-hero {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--sci-surface) !important;
+    background-image:
+      linear-gradient(100deg, #fdfcf8 0%, #fdfcf8 54%, rgba(253, 252, 248, 0.72) 76%, rgba(253, 252, 248, 0.20) 100%),
+      url("/assets/art/sci-hero-light.webp") !important;
+    background-size: cover, cover !important;
+    background-position: center, right center !important;
+    background-repeat: no-repeat, no-repeat !important;
+    border: 1px solid var(--sci-hairline) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--sci-shadow-sm) !important;
+  }
+  html[data-sci-theme="dark"] body .pg-hero {
+    background-color: var(--sci-surface) !important;
+    background-image:
+      linear-gradient(100deg, #1d1b18 0%, #1d1b18 54%, rgba(29, 27, 24, 0.76) 78%, rgba(29, 27, 24, 0.24) 100%),
+      url("/assets/art/sci-hero-dark.webp") !important;
+    border-color: var(--sci-hairline) !important;
+  }
+  body .pg-hero-title {
+    font-family: var(--sci-font-serif);
+    font-weight: 700 !important;
+    letter-spacing: -0.028em;
+    line-height: 1.26;
+    text-wrap: balance;
+    color: var(--sci-ink);
+  }
+  body .pg-hero-sub {
+    font-weight: 450;
+    line-height: 1.65;
+    text-wrap: pretty;
+    color: var(--sci-ink-2);
+  }
+  body .pg-eyebrow {
+    font-weight: 600 !important;
+    color: var(--sci-copper) !important;
+    background: rgba(156, 90, 34, 0.09) !important;
+    border: 1px solid rgba(156, 90, 34, 0.22) !important;
+  }
+  html[data-sci-theme="dark"] body .pg-hero-title { color: var(--sci-ink); }
+  html[data-sci-theme="dark"] body .pg-hero-sub { color: var(--sci-ink-2); }
+  html[data-sci-theme="dark"] body .pg-eyebrow {
+    color: var(--sci-copper) !important;
+    background: rgba(211, 146, 82, 0.14) !important;
+    border-color: rgba(211, 146, 82, 0.30) !important;
+  }
+
+  /* Teacher Editorial Header Boxes & WT Studio Hero (텍스트 좌측 APCA Lc ≥ 90 보호) */
+  body.has-sci-global-bar .header-box,
+  body .wt-hero {
+    background-color: var(--sci-surface) !important;
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.94) 60%, rgba(253, 252, 248, 0.62) 82%, rgba(253, 252, 248, 0.24) 100%),
+      url("/assets/art/sci-hero-light.webp") !important;
+    background-size: cover, cover !important;
+    background-position: center, right center !important;
+    background-repeat: no-repeat, no-repeat !important;
+  }
+  html[data-sci-theme="dark"] body.has-sci-global-bar .header-box,
+  html[data-sci-theme="dark"] body .wt-hero {
+    background-color: var(--sci-surface) !important;
+    background-image:
+      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.94) 60%, rgba(29, 27, 24, 0.66) 82%, rgba(29, 27, 24, 0.26) 100%),
+      url("/assets/art/sci-hero-dark.webp") !important;
+  }
+  /* 출석부는 .att-hero-bar가 제목을 담당하므로 상단 축약 .header-box는 투명 유지 */
+  body.has-sci-global-bar #dashboard.shell:has(.att-hero-bar) > .header-box {
+    background-image: none !important;
+  }
+
+  /* 15-5. Serene Architectural Empty States (나노바나나 스팟 일러스트) */
+  body .empty-state:not(.wt-a4-page *):not(.tb-paper-sheet *) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 40px 24px;
+    border-radius: 16px;
+    background: var(--sci-surface);
+    border: 1px dashed var(--sci-hairline-strong);
+    color: var(--sci-ink-3);
+    font-weight: 500;
+    line-height: 1.62;
+    text-wrap: pretty;
+  }
+  body .empty-state:not(.wt-a4-page *):not(.tb-paper-sheet *)::before {
+    content: "";
+    display: block;
+    width: 152px;
+    height: 86px;
+    margin: 0 auto 10px;
+    border-radius: 12px;
+    border: 1px solid var(--sci-hairline);
+    background: var(--sci-canvas-alt) url("/assets/art/sci-empty-calm.webp") center / cover no-repeat;
+    box-shadow: var(--sci-shadow-xs);
+    opacity: 0.94;
+  }
+  html[data-sci-theme="dark"] body .empty-state:not(.wt-a4-page *):not(.tb-paper-sheet *)::before {
+    filter: brightness(0.82) contrast(1.06);
+    border-color: var(--sci-hairline-strong);
+  }
+
+  /* 15-6. Wallace (CHI 2022) Korean Optical Typography Ceiling & Micro-Readability
+     (소형 한글 800~900 속공간 뭉개짐 방지 · A4 인쇄 시트 및 학생 고양체 노트 100% 제외) */
+  body h1:not(.wt-a4-page *):not(.tb-paper-sheet *):not(.tb-a4-paper *):not(.ln-sheet *),
+  body h2:not(.wt-a4-page *):not(.tb-paper-sheet *):not(.tb-a4-paper *):not(.ln-sheet *),
+  body h3:not(.wt-a4-page *):not(.tb-paper-sheet *):not(.tb-a4-paper *):not(.ln-sheet *),
+  body .login-title,
+  body .hub-stu-greeting,
+  body .att-hero-title,
+  body .wt-hero-title {
+    font-weight: 700 !important;
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+  body .login-container .login-title {
+    font-size: clamp(22px, 2.2vw, 26px);
+    line-height: 1.28;
+  }
+  body .hub-stu-greeting {
+    font-family: var(--sci-font-serif);
+    font-size: clamp(21px, 2.4vw, 26px);
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+  body .login-container .input-group label,
+  body .login-container .login-field label,
+  body .filter-group label,
+  body .wt-field label,
+  body .mg-field label,
+  body .brand-chip,
+  body .mode-pill,
+  body .vtab-btn,
+  body .sci-gb-link,
+  body .btn-top,
+  body .btn-soft,
+  body .btn-blue-soft,
+  body .tb-btn,
+  body .tb-btn-soft,
+  body .tb-preset-pill,
+  body .wt-cat-badge,
+  body table:not(.wt-a4-page table):not(.tb-paper-sheet table):not(.tb-a4-paper table) thead th {
+    font-weight: 600 !important;
+  }
+  body .btn-login,
+  body .btn-save,
+  body .btn-split-main,
+  body .tb-btn-primary,
+  body .wt-btn-primary,
+  body .wt-btn-cat,
+  body .mode-pill.active,
+  body .sci-gb-link.active,
+  body .vtab-btn.active {
+    font-weight: 600 !important;
+    letter-spacing: -0.012em;
+  }
+  body p:not(.wt-a4-page *):not(.tb-paper-sheet *):not(.tb-a4-paper *):not(.ln-sheet *),
+  body .login-subtitle,
+  body .login-sub,
+  body .wt-hero-sub,
+  body .att-hero-sub,
+  body .ios-app-desc,
+  body .pg-ov-desc {
+    font-weight: 450;
+    line-height: 1.62;
+    text-wrap: pretty;
+    word-break: keep-all;
+  }
+  body table:not(.wt-a4-page table):not(.tb-paper-sheet table) td,
+  body .kpi-value,
+  body .stat-val,
+  body .score-num,
+  body .rank-badge,
+  body .lib-stat-num,
+  body .att-stat-val {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1, "ss01" 1;
+  }
+
+  /* 15-7. WCAG 2.2 Motion Accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @media print {
   .sci-global-bar,
+  .sci-login-art-hd,
+  .sci-login-emblem,
+  .sci-hub-art-crest,
+  .sci-login-foot,
+  .sci-login-set-btn,
+  .empty-state::before,
   .sci-scan-alert,
   .sci-pp-backdrop,
   .sci-pp-modal,

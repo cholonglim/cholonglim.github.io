@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261212154857";
+  var BUILD_TAG = "20261213032952";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -1446,6 +1446,7 @@
     var showBar = !loginVisible && !bootVisible;
     bar.classList.toggle("is-visible", showBar);
     document.body.classList.toggle("has-sci-global-bar", showBar);
+    document.body.classList.toggle("sci-is-login-stage", loginVisible);
 
     var rightSlot = document.getElementById("sciGlobalRight");
     var tcBtn = document.getElementById("sciTcHeaderBtn");
@@ -1482,7 +1483,7 @@
     bar.innerHTML = '' +
       '<div class="sci-gb-inner">' +
         '<a class="sci-gb-brand" href="' + (isViewer ? "/teacher/preview/" : "/teacher/") + '" title="' + (isViewer ? "임초롱Tr. 물리 준관리자 열람 전용" : "임초롱Tr. 물리 교사용 포털") + '">' +
-          '<img src="/icon.svg" alt="" width="24" height="24" />' +
+          '<img class="sci-gb-emblem" src="/assets/art/sci-emblem-physics.webp" alt="" width="26" height="26" decoding="async" />' +
           '<span>임초롱Tr. 물리</span>' +
           (isViewer ? '<span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">준관리자 · 열람 전용</span>' : '') +
         '</a>' +
@@ -1672,19 +1673,32 @@
 
   function enhanceEnterpriseChrome_() {
     try {
-      // 1) 로그인 카드 상단 미니멀 브랜드 엠블럼 & 하단 신뢰 푸터
+      // 1) 로그인 카드 상단 나노바나나 에디토리얼 배너 + 물리 프리즘 엠블럼 & 하단 신뢰 푸터
       var loginBox = document.getElementById("loginBox");
       if (loginBox && !loginBox.querySelector(".sci-login-emblem")) {
+        loginBox.classList.add("has-sci-art");
+        var artHd = document.createElement("div");
+        artHd.className = "sci-login-art-hd no-print";
+        artHd.setAttribute("aria-hidden", "true");
+        artHd.innerHTML = '<div class="sci-login-art-kicker">PRINCIPIA ATELIER · PHYSICS</div>';
+
         var emb = document.createElement("div");
-        emb.className = "sci-login-emblem";
+        emb.className = "sci-login-emblem no-print";
         emb.setAttribute("aria-hidden", "true");
-        emb.innerHTML = '<img src="/icon.svg" alt="" width="46" height="46" />';
+        emb.innerHTML = '<img src="/assets/art/sci-emblem-physics.webp" alt="" width="56" height="56" decoding="async" />';
+
         loginBox.insertBefore(emb, loginBox.firstChild);
+        loginBox.insertBefore(artHd, loginBox.firstChild);
 
         var foot = document.createElement("div");
-        foot.className = "sci-login-foot";
+        foot.className = "sci-login-foot no-print";
         foot.innerHTML = '<span class="sci-edge-dot"></span><span>Cloudflare Edge Accelerated · Secure Session</span>';
         loginBox.appendChild(foot);
+      }
+      if (loginBox && document.body) {
+        try {
+          document.body.classList.toggle("sci-is-login-stage", window.getComputedStyle(loginBox).display !== "none");
+        } catch (_) {}
       }
 
       // 2) 교사 6개 페이지 전역 2단 Apple 내비게이션 바 마운트 (1줄 과밀·잘림 원천 차단)

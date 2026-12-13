@@ -9,9 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212154857"></script>
+    <script src="/sci-edge-shim.js?v=20261213032952"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -872,7 +876,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213032952">
   </head>
   <body>
     <div id="loadingHud">
@@ -2086,9 +2090,9 @@
     </div>
 
     <div class="sci-tc-seg" role="tablist">
-      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">💬 팀채팅</button>
+      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">팀채팅</button>
       <button type="button" class="sci-tc-seg-btn" id="sciTcTabTasks" onclick="window.SciTeamChat && window.SciTeamChat.setTab('tasks')">
-        <span>⚡ AI 작업함</span>
+        <span>AI 작업함</span>
         <span class="sci-tc-seg-cnt" id="sciTcTaskCnt">0</span>
       </button>
     </div>
@@ -2098,10 +2102,9 @@
 
   <div class="sci-tc-foot">
     <div class="sci-tc-opt-row">
-      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">
-        🤖 Antigravity 자동작업 ON
+      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">Antigravity 자동작업 ON
       </button>
-      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">📍 과학성적표</span>
+      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">과학성적표</span>
     </div>
 
     <div class="sci-tc-img-preview" id="sciTcImgPreview">
@@ -2114,7 +2117,7 @@
 
     <div class="sci-tc-composer">
       <input type="file" id="sciTcFileInput" accept="image/*" style="display:none;" onchange="window.SciTeamChat && window.SciTeamChat.onFileChange(event)" />
-      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" onclick="document.getElementById('sciTcFileInput').click()">📎</button>
+      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" aria-label="이미지 첨부" onclick="document.getElementById('sciTcFileInput').click()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
       <textarea class="sci-tc-input" id="sciTcInput" rows="1" placeholder="요청을 입력하면 내 Antigravity에 바로 전달됩니다 (캡처 Ctrl+V 가능)" onkeydown="window.SciTeamChat && window.SciTeamChat.onKeyDown(event)" oninput="window.SciTeamChat && window.SciTeamChat.autoResize()" onpaste="window.SciTeamChat && window.SciTeamChat.onPaste(event)"></textarea>
       <button type="button" class="sci-tc-send-btn" id="sciTcSendBtn" title="전송 (Enter)" onclick="window.SciTeamChat && window.SciTeamChat.send()">↑</button>
     </div>
@@ -2207,10 +2210,10 @@
   }
 
   function statusLabel_(st) {
-    if (st === "queued") return "⏳ 작업 대기";
-    if (st === "working") return "⚡ Antigravity 작업중";
-    if (st === "done") return "✅ 완료";
-    if (st === "failed") return "⚠️ 확인 필요";
+    if (st === "queued") return "작업 대기";
+    if (st === "working") return "Antigravity 작업중";
+    if (st === "done") return "완료";
+    if (st === "failed") return "확인 필요";
     return "";
   }
 
@@ -2234,7 +2237,7 @@
       document.querySelector(".header-top-row > div:last-child");
 
     var ctxEl = document.getElementById("sciTcCtxLabel");
-    if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+    if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
 
     if (host && host !== document.querySelector(".header-brand-wrap")) {
       var btn = document.createElement("button");
@@ -2337,7 +2340,7 @@
       if (!tasks.length) {
         body.innerHTML =
           '<div class="sci-tc-empty">' +
-            '<div class="sci-tc-empty-ico">⚡</div>' +
+            '<div class="sci-tc-empty-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>' +
             '<div class="sci-tc-empty-title">아직 등록된 AI 작업이 없습니다</div>' +
             '<div class="sci-tc-empty-desc">채팅창에 수정 요청을 올리면 티켓이 자동 생성되어<br>내 PC의 Antigravity로 즉시 전달됩니다.</div>' +
           '</div>';
@@ -2352,7 +2355,7 @@
               '<span class="sci-tc-pill ' + esc_(st) + '">' + esc_(statusLabel_(st) || st) + '</span>' +
             '</div>' +
             '<div class="sci-tc-task-title">' + esc_(t.title || t.detail) + '</div>' +
-            '<div style="font-size:11px;color:#6e6e73;">📍 ' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
+            '<div style="font-size:11px;color:#6e6e73;">' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
             (t.aiSummary ? ('<div class="sci-tc-task-summary">' + formatBubbleText_(t.aiSummary) + '</div>') : '') +
             '<div class="sci-tc-task-foot">' +
               '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
@@ -2376,9 +2379,9 @@
           '<div class="sci-tc-empty-title">Antigravity AI 팀채팅</div>' +
           '<div class="sci-tc-empty-desc">여기에 수정·디자인·데이터 요청을 올리면<br>내 PC의 Antigravity가 자동으로 수신해 작업하고 결과를 회신합니다.</div>' +
           '<div class="sci-tc-prompts">' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">📋 12월 출석부 반별 인원 점검 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">✨ 현재 화면 Apple 스타일 UI 개선 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">🧪 문제은행 신규 문항 출제 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">12월 출석부 반별 인원 점검 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">현재 화면 Apple 스타일 UI 개선 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">문제은행 신규 문항 출제 요청</button>' +
           '</div>' +
         '</div>';
       return;
@@ -2405,7 +2408,7 @@
           '</div>' +
           '<div class="sci-tc-msg-tags">' +
             (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
-            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
+            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">' + esc_(m.pageCtx) + '</span>') : '') +
             (!isAi ? ('<button type="button" class="sci-tc-del-btn" data-mid="' + esc_(m.id) + '" onclick="window.SciTeamChat.deleteMsg(this.getAttribute(\'data-mid\'))">삭제</button>') : '') +
           '</div>' +
         '</div>'
@@ -2528,7 +2531,7 @@
       }
       state.open = true;
       var ctxEl = document.getElementById("sciTcCtxLabel");
-      if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+      if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
       document.getElementById("sciTcBackdrop").classList.add("open");
       document.getElementById("sciTcDrawer").classList.add("open");
       markSeen_();
@@ -2557,7 +2560,7 @@
       var btn = document.getElementById("sciTcAutoAiBtn");
       if (btn) {
         btn.classList.toggle("off", !state.autoAi);
-        btn.textContent = state.autoAi ? "🤖 Antigravity 자동작업 ON" : "💬 일반 메모 모드 (AI 호출 안함)";
+        btn.textContent = state.autoAi ? "Antigravity 자동작업 ON" : "일반 메모 모드 (AI 호출 안함)";
       }
     },
     refresh: function (force) {
@@ -3816,7 +3819,7 @@
             "- **제3자 관찰자 말투 금지**: '영상에서 ~라고 설명합니다' 대신, 선생님이 학생에게 직접 말하듯 바로 개념을 설명하세요 (예: '줄이 두 가닥이면 힘도 반씩 나눠서 걸려요.').",
             "- **문장 리듬 변화**: 모든 문장을 똑같은 길이와 종결어미('~합니다. ~합니다.')로 끝내지 말고, 짧은 핵심 문장(25~40자)과 메모형 한 줄을 자연스럽게 섞으세요.",
             "- **수업 현장감 살리기**: 원문/자막에 등장한 실제 예시·숫자·주의사항을 억지로 바꾸지 말고 그대로 살려 '방금 수업에서 들은 내용'처럼 느껴지게 쓰세요.",
-            "- **이모지 절대 금지**: 본문·제목 어디에도 유니코드 이모티콘(😀🎯✨🔥📚 등)을 넣지 마세요."
+            "- **이모지 절대 금지**: 본문·제목 어디에도 유니코드 이모티콘을 넣지 마세요."
           ].join("\n");
         }
 
@@ -3917,8 +3920,7 @@
           const lessonDateVal = (document.getElementById("lnLessonDateInp") && document.getElementById("lnLessonDateInp").value || "").trim();
           const lessonDateInfo = formatLessonDateKo_(lessonDateVal);
           const classNameVal = (document.getElementById("lnClassSel") && document.getElementById("lnClassSel").value || "").trim();
-          const lessonMetaLines = [
-            lessonDateInfo.valid ? ("- 수업일: " + lessonDateInfo.full + " (" + lessonDateVal + ")") : "",
+          const lessonMetaLines = [lessonDateInfo.valid ? ("- 수업일: " + lessonDateInfo.full + " (" + lessonDateVal + ")") : "",
             (classNameVal && classNameVal !== "전체") ? ("- 과목/반: " + classNameVal) : ""
           ].filter(Boolean).join("\n");
 

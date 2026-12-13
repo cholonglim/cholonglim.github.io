@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261212154857";
+  var BUILD_TAG = "20261213032952";
   var THEME_LS_KEY = "sci_ui_theme_v1";
   var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
   var FS_LS_KEY = "sci_parent_fs_v1";
@@ -304,8 +304,66 @@
     if (ev.key === "Escape") SCI_UI.closeSettings();
   });
 
+  function enhanceParentChrome_() {
+    try {
+      var loginBox = document.getElementById("loginBox");
+      if (loginBox && !loginBox.querySelector(".sci-login-emblem")) {
+        loginBox.classList.add("has-sci-art");
+        var artHd = document.createElement("div");
+        artHd.className = "sci-login-art-hd no-print";
+        artHd.setAttribute("aria-hidden", "true");
+        artHd.innerHTML = '<div class="sci-login-art-kicker">PHYSICS · PARENT PORTAL</div>';
+
+        var emb = document.createElement("div");
+        emb.className = "sci-login-emblem no-print";
+        emb.setAttribute("aria-hidden", "true");
+        emb.innerHTML = '<img src="/assets/art/sci-emblem-physics.webp" alt="" width="56" height="56" decoding="async" />';
+
+        loginBox.insertBefore(emb, loginBox.firstChild);
+        loginBox.insertBefore(artHd, loginBox.firstChild);
+
+        var foot = document.createElement("div");
+        foot.className = "sci-login-foot no-print";
+        foot.innerHTML = '<span class="sci-edge-dot"></span><span>임초롱Tr. 물리 · 암호화 학부모 전용 포털</span>';
+        loginBox.appendChild(foot);
+      }
+
+      var hubBox = document.getElementById("hubHomeBox");
+      if (hubBox && !hubBox.querySelector(".sci-hub-art-crest")) {
+        hubBox.classList.add("has-sci-hub-art");
+        var crest = document.createElement("div");
+        crest.className = "sci-hub-art-crest no-print";
+        crest.setAttribute("aria-hidden", "true");
+        crest.innerHTML = '<img src="/assets/art/sci-emblem-physics.webp" alt="" width="34" height="34" decoding="async" />';
+        hubBox.insertBefore(crest, hubBox.firstChild);
+      }
+
+      var syncLoginStage = function () {
+        if (!document.body) return;
+        var lb = document.getElementById("loginBox");
+        var isVis = false;
+        try {
+          if (lb) {
+            var cs = window.getComputedStyle(lb);
+            var wrap = lb.closest ? lb.closest(".public-login-shell") : null;
+            var wrapVis = !wrap || window.getComputedStyle(wrap).display !== "none";
+            isVis = cs.display !== "none" && wrapVis && !document.body.classList.contains("is-logged-in");
+          }
+        } catch (_) {}
+        document.body.classList.toggle("sci-is-login-stage", isVis);
+      };
+      syncLoginStage();
+      try {
+        var mo = new MutationObserver(syncLoginStage);
+        if (loginBox) mo.observe(loginBox, { attributes: true, attributeFilter: ["style", "class"] });
+        if (document.body) mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      } catch (_) {}
+    } catch (_) {}
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     ensureSettingsSheet_();
+    enhanceParentChrome_();
   }, { once: true });
 
   // 학부모 전용 경량 Service Worker 등록 (HTML Network-First + CDN 폰트/차트 캐시만 담당)

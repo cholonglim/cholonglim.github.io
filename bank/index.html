@@ -9,9 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212154857"></script>
+    <script src="/sci-edge-shim.js?v=20261213032952"></script>
     <title>임초롱Tr. 물리 · 테스트 · 문제은행</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -259,7 +263,7 @@
         body.tb-printing .header-box { display: none !important; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213032952">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1143,9 +1147,9 @@
   <div class="tb-ribbon tb-no-print">
     <div class="tb-ribbon-left">
       <div class="tb-seg-tabs">
-        <button type="button" class="tb-seg-btn active" id="tbViewStudent" onclick="tbSetViewTab('student')">📝 수업용 시험지</button>
-        <button type="button" class="tb-seg-btn" id="tbViewTeacher" onclick="tbSetViewTab('teacher')">📘 강사용 해설</button>
-        <button type="button" class="tb-seg-btn" id="tbViewErp" onclick="tbSetViewTab('erp')">📊 ERP 문항표</button>
+        <button type="button" class="tb-seg-btn active" id="tbViewStudent" onclick="tbSetViewTab('student')">수업용 시험지</button>
+        <button type="button" class="tb-seg-btn" id="tbViewTeacher" onclick="tbSetViewTab('teacher')">강사용 해설</button>
+        <button type="button" class="tb-seg-btn" id="tbViewErp" onclick="tbSetViewTab('erp')">ERP 문항표</button>
       </div>
       <div class="tb-ring-pill" id="tbLiveStatPill">
         <svg class="tb-ring-svg" viewBox="0 0 24 24">
@@ -1160,16 +1164,16 @@
       <button type="button" class="tb-bridge-pill" id="tbBridgeStatusPill" onclick="tbiPingBridge(true)" title="내 Gemini 크롬 확장 브릿지 연결 상태 확인">
         <span class="b-dot"></span><span id="tbBridgeStatusTxt">브릿지 확인</span>
       </button>
-      <button type="button" class="tb-btn tb-btn-indigo" onclick="tbOpenSavePaperModal_()" title="만든 시험지를 연도·분기·회차별로 보관함에 저장합니다">💾 보관함에 저장</button>
-      <button type="button" class="tb-btn" id="tbSettingsToggleBtn" onclick="tbToggleSettingsPop(event)">⚙ 시험지 설정</button>
-      <button type="button" class="tb-btn tb-btn-emerald" onclick="tbSendToScoreBuilder()" title="선택한 문항을 [2. 새 과목·시험 만들기]에 자동 입력">🚀 ERP 시험 생성</button>
-      <button type="button" class="tb-btn" style="background:#18181b; color:#ffffff; border-color:#18181b;" onclick="tbOpenQrPrintModal()" title="반 학생별 이름과 자동채점 QR 코드가 인쇄된 맞춤 시험지 일괄 출력">🏷️ 학생별 QR 인쇄</button>
-      <button type="button" class="tb-btn tb-btn-primary" onclick="tbPrintActiveSheet()">🖨 인쇄 / PDF</button>
+      <button type="button" class="tb-btn tb-btn-indigo" onclick="tbOpenSavePaperModal_()" title="만든 시험지를 연도·분기·회차별로 보관함에 저장합니다">보관함에 저장</button>
+      <button type="button" class="tb-btn" id="tbSettingsToggleBtn" onclick="tbToggleSettingsPop(event)">시험지 설정</button>
+      <button type="button" class="tb-btn tb-btn-emerald" onclick="tbSendToScoreBuilder()" title="선택한 문항을 [2. 새 과목·시험 만들기]에 자동 입력">ERP 시험 생성</button>
+      <button type="button" class="tb-btn" style="background:#18181b; color:#ffffff; border-color:#18181b;" onclick="tbOpenQrPrintModal()" title="반 학생별 이름과 자동채점 QR 코드가 인쇄된 맞춤 시험지 일괄 출력">학생별 QR 인쇄</button>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="tbPrintActiveSheet()">인쇄 / PDF</button>
 
       <!-- 접이식 시험지 설정 팝오버 -->
       <div class="tb-settings-pop" id="tbSettingsPop" onclick="event.stopPropagation()">
         <div class="tb-pop-title">
-          <span>⚙ 시험지 및 ERP 연동 설정</span>
+          <span>시험지 및 ERP 연동 설정</span>
           <button type="button" class="tb-mini-btn" onclick="tbCloseSettingsPop()">✕</button>
         </div>
         <div class="tb-pop-grid">
@@ -1204,7 +1208,7 @@
             <label for="tbSheetStyleSel">시험지 헤더 · 하단 양식</label>
             <select id="tbSheetStyleSel" class="tb-select" onchange="tbRenderPreview()">
               <option value="standard">CMS 표준 탐구형 (QR 자동채점)</option>
-              <option value="cms_wt_cat">🐱 CMS STEP물리 WT 양식 (HWP CMS 로고 + 아인슈타인 고양이 채점표)</option>
+              <option value="cms_wt_cat">CMS STEP물리 WT 양식 (HWP CMS 로고 + 아인슈타인 고양이 채점표)</option>
             </select>
           </div>
           <div class="tb-field full" style="margin-top:2px;">
@@ -1215,10 +1219,10 @@
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:11px; padding-top:10px; border-top:1px solid #e2e8f0;">
-          <button type="button" class="tb-btn tb-btn-indigo" style="width:100%; justify-content:center;" onclick="tbCloseSettingsPop(); openTbIngestModal()">📥 시중교재 PDF · HWPX 문제은행 등록</button>
-          <button type="button" class="tb-btn tb-btn-soft" style="flex:1; justify-content:center;" onclick="tbCopyErpTable()">📋 ERP표 복사</button>
-          <button type="button" class="tb-btn" style="flex:1; justify-content:center;" onclick="tbDownloadErpCsv()">📥 CSV 저장</button>
-          <button type="button" class="tb-btn" style="width:100%; justify-content:center;" onclick="tbTriggerImportJson()">📂 외부 문제은행 JSON 불러오기</button>
+          <button type="button" class="tb-btn tb-btn-indigo" style="width:100%; justify-content:center;" onclick="tbCloseSettingsPop(); openTbIngestModal()">시중교재 PDF · HWPX 문제은행 등록</button>
+          <button type="button" class="tb-btn tb-btn-soft" style="flex:1; justify-content:center;" onclick="tbCopyErpTable()">ERP표 복사</button>
+          <button type="button" class="tb-btn" style="flex:1; justify-content:center;" onclick="tbDownloadErpCsv()">CSV 저장</button>
+          <button type="button" class="tb-btn" style="width:100%; justify-content:center;" onclick="tbTriggerImportJson()">외부 문제은행 JSON 불러오기</button>
           <input type="file" id="tbJsonFileInput" accept=".json" style="display:none" onchange="tbHandleImportJson(event)">
         </div>
       </div>
@@ -1231,7 +1235,7 @@
     <aside class="tb-catalog tb-no-print">
       <div class="tb-cat-top">
         <div class="tb-cat-hd">
-          <h3>📚 과학 · 물리 통합 문제은행</h3>
+          <h3>과학 · 물리 통합 문제은행</h3>
           <span class="tb-cat-count" id="tbBankCountLabel">90문항</span>
         </div>
 
@@ -1296,13 +1300,13 @@
       <div class="tb-slot-tray tb-no-print">
         <div class="tb-slot-tray-hd">
           <span class="tb-slot-tray-title">
-            <span>🧩 3문항 시험지 슬롯</span>
+            <span>3문항 시험지 슬롯</span>
             <span style="font-size:11px; font-weight:700; color:#64748b;" id="tbSlotSubHint">클릭으로 문항 담기 · 배점 자동 100점 분배</span>
           </span>
           <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-            <button type="button" class="tb-btn tb-btn-soft" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbOpenNewExamModal()">✨ 새 시험지 만들기</button>
-            <button type="button" class="tb-btn tb-btn-soft" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbAutoBalanceTo100(false)">⚖ 100점 맞춤</button>
-            <button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 9px; background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbSendSlotsToWtAuto_()">🐱 슬롯 → AI 변형 WT</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbOpenNewExamModal()">새 시험지 만들기</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:26px; font-size:11px; padding:0 9px;" onclick="tbAutoBalanceTo100(false)">100점 맞춤</button>
+            <button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 9px; background:#fffbeb; color:#b45309; border-color:#fcd34d;" onclick="tbSendSlotsToWtAuto_()">슬롯 → AI 변형 WT</button>
             <button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbClearSelection()">슬롯 비우기</button>
           </div>
         </div>
@@ -1318,7 +1322,7 @@
 <div class="tb-new-modal-back tb-no-print" id="tbNewExamModal" onclick="tbCloseNewExamModal()">
   <div class="tb-new-modal" onclick="event.stopPropagation()">
     <div class="tb-new-modal-hd">
-      <h3>✨ 새 시험지 만들기</h3>
+      <h3>새 시험지 만들기</h3>
       <button type="button" class="tb-mini-btn" onclick="tbCloseNewExamModal()">✕</button>
     </div>
     <div class="tb-new-modal-body">
@@ -1361,7 +1365,7 @@
     </div>
     <div class="tb-new-modal-ft">
       <button type="button" class="tb-btn" onclick="tbCloseNewExamModal()">취소</button>
-      <button type="button" class="tb-btn tb-btn-primary" onclick="tbConfirmNewExam()">✨ 새 시험지 시작하기</button>
+      <button type="button" class="tb-btn tb-btn-primary" onclick="tbConfirmNewExam()">새 시험지 시작하기</button>
     </div>
   </div>
 </div>
@@ -1373,7 +1377,7 @@
   <div class="tb-qr-modal-box">
     <div class="tb-qr-modal-hd">
       <div>
-        <h3>🏷️ 학생별 QR · 이름 탑재 시험지 일괄 인쇄</h3>
+        <h3>학생별 QR · 이름 탑재 시험지 일괄 인쇄</h3>
         <div style="font-size:12px; color:#52525b; margin-top:3px;">각 학생 시험지 우상단에 <strong>이름 · 소속반 · ERP · 고대비 QR 코드</strong>가 인쇄되어, C:\SCAN 스캔 시 해당 학생 성적이 자동 입력됩니다.</div>
       </div>
       <button type="button" class="tb-mini-btn" onclick="tbCloseQrPrintModal()">✕</button>
@@ -1429,7 +1433,7 @@
 
     <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-top:8px; border-top:1px solid #e4e4e7;">
       <button type="button" class="tb-btn" onclick="tbCloseQrPrintModal()">닫기</button>
-      <button type="button" class="tb-btn tb-btn-primary" id="tbQrRunPrintBtn" style="background:#18181b; border-color:#18181b;" onclick="tbRunBatchQrPrint()">🖨 학생별 QR 시험지 인쇄 / PDF</button>
+      <button type="button" class="tb-btn tb-btn-primary" id="tbQrRunPrintBtn" style="background:#18181b; border-color:#18181b;" onclick="tbRunBatchQrPrint()">학생별 QR 시험지 인쇄 / PDF</button>
     </div>
   </div>
 </div>
@@ -1879,7 +1883,7 @@
     const tip = "공식 EBSi 정답률 " + cr.toFixed(1) + "% · 오답률 " + (100 - cr).toFixed(1) + "%" +
       (it.ebsPoint ? (" · " + it.ebsPoint + "점") : "") +
       (it.ebsWrongRank ? (" · 오답률 " + it.ebsWrongRank + "위") : "");
-    return '<span class="tb-ebs-badge ' + cls + '" title="' + tbEsc_(tip) + '">📊 EBS ' + Math.round(cr) + "%</span>";
+    return '<span class="tb-ebs-badge ' + cls + '" title="' + tbEsc_(tip) + '">EBS ' + Math.round(cr) + "%</span>";
   }
 
   function tbSetSubSourceFilter() {
@@ -1994,7 +1998,7 @@
     if (!bookName) return;
     const ids = (tbCustomItems || []).filter(function(it) { return it.sourceBook === bookName; }).map(function(it) { return it.id; });
     if (!ids.length) return;
-    if (!confirm("⚠️ [영구 삭제 주의]\n[" + bookName + "] 교재의 등록 문항 " + ids.length + "개를 모두 삭제하시겠습니까?\n(삭제 후 복구할 수 없습니다.)")) return;
+    if (!confirm("[영구 삭제 주의]\n[" + bookName + "] 교재의 등록 문항 " + ids.length + "개를 모두 삭제하시겠습니까?\n(삭제 후 복구할 수 없습니다.)")) return;
     const typed = prompt("실수 삭제 방지를 위해 아래 칸에 '삭제' 두 글자를 정확히 입력해 주세요.\n\n대상 교재: " + bookName + " (" + ids.length + "문항)", "");
     if (String(typed || "").trim() !== "삭제") {
       tbShowToast_("삭제 확인 문구가 일치하지 않아 취소했습니다.");
@@ -2033,8 +2037,7 @@
     const showSrcChk = document.getElementById("tbNewShowSrcChk");
     const startModeSel = document.getElementById("tbNewStartMode");
 
-    const suggestions = [
-      period.year + "년 " + period.quarter + " CMS 물리 주간평가 [" + scopeLbl + "]",
+    const suggestions = [period.year + "년 " + period.quarter + " CMS 물리 주간평가 [" + scopeLbl + "]",
       period.year + "년 " + period.quarter + " 서울과고 물리 내신 실전대비",
       period.year + "년 " + period.quarter + " 평가원·수능 물리 핵심 모의고사",
       period.year + "년 " + period.quarter + " 시중교재 단원평가 [" + scopeLbl + "]"
@@ -2096,16 +2099,16 @@
       tbCloseNewExamModal();
       if (tbSelection.length) {
         tbAutoBalanceTo100(true);
-        tbShowToast_("✨ 새 시험지 [" + title + "]에 " + tbSelection.length + "문항을 채워 시작합니다!");
+        tbShowToast_("새 시험지 [" + title + "]에 " + tbSelection.length + "문항을 채워 시작합니다!");
       } else {
         tbRenderAll_();
-        tbShowToast_("✨ 새 시험지를 빈 슬롯으로 시작했습니다. 왼쪽에서 문항을 골라 담아 주세요.");
+        tbShowToast_("새 시험지를 빈 슬롯으로 시작했습니다. 왼쪽에서 문항을 골라 담아 주세요.");
       }
     } else {
       tbSelection = [];
       tbCloseNewExamModal();
       tbRenderAll_();
-      tbShowToast_("✨ 새 시험지 [" + title + "] 준비 완료! 왼쪽 문제은행에서 원하는 문항을 클릭해 담으세요.");
+      tbShowToast_("새 시험지 [" + title + "] 준비 완료! 왼쪽 문제은행에서 원하는 문항을 클릭해 담으세요.");
     }
   }
 
@@ -2762,29 +2765,29 @@
       const thumbHtml = safeCardImg
         ? ('<img loading="lazy" src="' + safeCardImg + '" alt="문항 그림">')
         : (safeCardSvg || (grp === "DRILL"
-          ? '<div style="text-align:center;line-height:1.3;"><div style="font-size:10.5px;font-weight:900;color:#0f766e;">✏️ 개념연습</div><div style="font-size:9px;font-weight:700;color:#0d9488;">Lv.1 확인</div></div>'
+          ? '<div style="text-align:center;line-height:1.3;"><div style="font-size:10.5px;font-weight:900;color:#0f766e;">개념연습</div><div style="font-size:9px;font-weight:700;color:#0d9488;">Lv.1 확인</div></div>'
           : '<span style="font-size:10px; color:#94a3b8; font-weight:700;">텍스트</span>'));
       const revBadge = (it.aiReviewStatus === "pass" || it.aiReviewStatus === "fixed")
-        ? ('<span class="tb-ai-ok-badge" title="' + tbEsc_(it.aiReviewNote || "AI 검수 완료") + '">' + (String(it.aiReviewNote || "").indexOf("네온") >= 0 ? "🌟 네온X검수" : "✓ AI검수") + "</span>")
+        ? ('<span class="tb-ai-ok-badge" title="' + tbEsc_(it.aiReviewNote || "AI 검수 완료") + '">' + (String(it.aiReviewNote || "").indexOf("네온") >= 0 ? "네온X검수" : "✓ AI검수") + "</span>")
         : "";
       const ebsBadge = tbBuildEbsRateBadge_(it);
       const sourceBadge = grp === "CONCEPT"
         ? ((it.course === "일반물리"
-          ? '<span class="tb-genphy-badge">🎓 일반물리 · 중등증명</span>'
-          : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + " · 개념·증명</span>")) + revBadge)
+          ? '<span class="tb-genphy-badge">일반물리 · 중등증명</span>'
+          : ('<span class="tb-concept-badge">' + tbEsc_(it.course || "고등물리") + " · 개념·증명</span>")) + revBadge)
         : (grp === "DRILL"
-          ? ('<span class="tb-drill-badge">✏️ ' + tbEsc_(it.course || "고등물리") + " · 개념연습</span>" + revBadge)
+          ? ('<span class="tb-drill-badge">' + tbEsc_(it.course || "고등물리") + " · 개념연습</span>" + revBadge)
           : (grp === "SSHS"
-            ? ('<span class="tb-sshs-badge">🏫 ' + tbEsc_(it.eraYear || "서울과고 내신") + "</span>" + revBadge)
+            ? ('<span class="tb-sshs-badge">' + tbEsc_(it.eraYear || "서울과고 내신") + "</span>" + revBadge)
             : (grp === "KICE"
-              ? ('<span class="tb-kice-badge">📝 ' + tbEsc_(it.eraYear || "평가원 기출") + "</span>" + ebsBadge + revBadge)
+              ? ('<span class="tb-kice-badge">' + tbEsc_(it.eraYear || "평가원 기출") + "</span>" + ebsBadge + revBadge)
               : (grp === "HAKPYEONG"
-                ? ('<span class="tb-hak-badge">📋 ' + tbEsc_(it.eraYear || "교육청 학평") + "</span>" + ebsBadge + revBadge)
+                ? ('<span class="tb-hak-badge">' + tbEsc_(it.eraYear || "교육청 학평") + "</span>" + ebsBadge + revBadge)
                 : (grp === "OPENSTAX"
-                  ? ('<span class="tb-openstax-badge">🎓 ' + tbEsc_(it.eraYear || "일반물리 OpenStax") + "</span>" + revBadge)
+                  ? ('<span class="tb-openstax-badge">' + tbEsc_(it.eraYear || "일반물리 OpenStax") + "</span>" + revBadge)
                   : (it.isCustom
-                    ? ('<span class="tb-custom-badge">📘 ' + tbEsc_(it.sourceBook || "등록교재") + "</span>" + revBadge)
-                    : ('<span class="tb-era-pill">🏛 ' + tbEsc_(it.eraYear || "") + "</span>")))))));
+                    ? ('<span class="tb-custom-badge">' + tbEsc_(it.sourceBook || "등록교재") + "</span>" + revBadge)
+                    : ('<span class="tb-era-pill">' + tbEsc_(it.eraYear || "") + "</span>")))))));
 
       const dispType = tbCanonicalTypeForItem_(it).name;
       return '<div class="tb-card ' + (isSel ? "selected" : "") + '" onclick="tbToggleSelectItem(\'' + it.id + '\')">' +
@@ -2805,12 +2808,12 @@
         "</div>" +
         '<div class="tb-card-actions">' +
           '<div style="display:flex; align-items:center; gap:4px;">' +
-            '<button type="button" class="tb-peek-btn" onclick="tbTogglePeek(event, \'' + it.id + '\')">' + (isPeek ? "▲ 요약 접기" : "👁 요약") + "</button>" +
-            '<button type="button" class="tb-peek-btn" style="color:#4338ca;" onclick="event.stopPropagation(); openTbAiReviewModal(\'' + it.id + '\')" title="AI로 수식·정답·풀이 검수 또는 그림(SVG) 새로 그리기">🛡️ AI 검수·수정</button>' +
+            '<button type="button" class="tb-peek-btn" onclick="tbTogglePeek(event, \'' + it.id + '\')">' + (isPeek ? "▲ 요약 접기" : "요약") + "</button>" +
+            '<button type="button" class="tb-peek-btn" style="color:#4338ca;" onclick="event.stopPropagation(); openTbAiReviewModal(\'' + it.id + '\')" title="AI로 수식·정답·풀이 검수 또는 그림(SVG) 새로 그리기">AI 검수·수정</button>' +
           "</div>" +
           '<span class="tb-pick-pill">' + (isSel ? ("✓ 슬롯 #" + (selIdx + 1)) : "+ 슬롯 담기") + "</span>" +
         "</div>" +
-        (isPeek ? ('<div class="tb-peek-drawer" onclick="event.stopPropagation()"><div style="font-weight:800; color:#92400e; margin-bottom:4px;">' + (grp === "CONCEPT" ? "⚡ " : (grp === "DRILL" ? "✏️ " : (grp === "SSHS" ? "🏫 " : (grp === "KICE" ? "📝 " : (grp === "HAKPYEONG" ? "📋 " : (grp === "OPENSTAX" ? "🎓 " : (it.isCustom ? "📘 " : "🏛 "))))))) + tbEsc_(it.historyTag || it.sourceBook || "") + "</div>" + subItems + (it.noCalcSolution ? ('<div style="margin-top:6px; padding:5px 8px; border-radius:6px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-size:11.2px;"><strong>💡 미적분 없는 중고등 풀이:</strong> ' + tbEsc_(String(it.noCalcSolution).slice(0, 180)) + (String(it.noCalcSolution).length > 180 ? "…" : "") + "</div>") : "") + "</div>") : "") +
+        (isPeek ? ('<div class="tb-peek-drawer" onclick="event.stopPropagation()"><div style="font-weight:800; color:#92400e; margin-bottom:4px;">' + (grp === "CONCEPT" ? "" : (grp === "DRILL" ? "" : (grp === "SSHS" ? "" : (grp === "KICE" ? "" : (grp === "HAKPYEONG" ? "" : (grp === "OPENSTAX" ? "" : (it.isCustom ? "" : ""))))))) + tbEsc_(it.historyTag || it.sourceBook || "") + "</div>" + subItems + (it.noCalcSolution ? ('<div style="margin-top:6px; padding:5px 8px; border-radius:6px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-size:11.2px;"><strong>미적분 없는 중고등 풀이:</strong> ' + tbEsc_(String(it.noCalcSolution).slice(0, 180)) + (String(it.noCalcSolution).length > 180 ? "…" : "") + "</div>") : "") + "</div>") : "") +
       "</div>";
     }).join("") + (remainCnt > 0 ? ('<button type="button" class="tb-load-more-btn" onclick="tbShowMoreBankList()">+ 60문항 더 보기 (남은 ' + remainCnt.toLocaleString() + '문항)</button>') : "");
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(function() { tbAutoFitSvgTexts_(wrap); });
@@ -3160,8 +3163,8 @@
     if (!tbSelection.length) {
       const emptyTitle = (document.getElementById("tbExamTitleInput") && document.getElementById("tbExamTitleInput").value) || "새 시험지";
       container.innerHTML = '<div class="tb-paper-sheet" style="text-align:center; padding:54px 20px; color:#475569;">' +
-        '<div style="font-size:15px; font-weight:900; color:#0f172a; margin-bottom:8px;">📄 ' + tbEsc_(emptyTitle) + '</div>' +
-        '<div style="font-size:12.8px; line-height:1.7;">시험지 슬롯이 비어 있습니다.<br>왼쪽 통합 문제은행(창의물리 · 서울과고 내신 · 평가원 · 학평 · 시중교재)에서 원하는 문항을 클릭해 담거나 <strong>⚡ 프리셋 · 🎲 랜덤 3</strong>을 눌러 보세요.</div>' +
+        '<div style="font-size:15px; font-weight:900; color:#0f172a; margin-bottom:8px;">' + tbEsc_(emptyTitle) + '</div>' +
+        '<div style="font-size:12.8px; line-height:1.7;">시험지 슬롯이 비어 있습니다.<br>왼쪽 통합 문제은행(창의물리 · 서울과고 내신 · 평가원 · 학평 · 시중교재)에서 원하는 문항을 클릭해 담거나 <strong>프리셋 · 랜덤 3</strong>을 눌러 보세요.</div>' +
       '</div>';
       return;
     }
@@ -3189,15 +3192,15 @@
       }).join("");
       container.innerHTML =
         '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:11px 14px; margin-bottom:12px; font-size:12.2px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">' +
-          '<div><strong style="color:#1d4ed8;">📊 과학성적표 ERP 즉시 연동표</strong> — <code>창의물리(전자기·파동)</code> · 4분기 · ' + rows.length + "문항 · 총 " + totalPts + "점</div>" +
+          '<div><strong style="color:#1d4ed8;">과학성적표 ERP 즉시 연동표</strong> — <code>창의물리(전자기·파동)</code> · 4분기 · ' + rows.length + "문항 · 총 " + totalPts + "점</div>" +
           '<div style="display:flex; gap:6px;">' +
-            '<button type="button" class="tb-btn tb-btn-soft" style="height:29px;" onclick="tbCopyErpTable()">📋 표 복사</button>' +
-            '<button type="button" class="tb-btn tb-btn-emerald" style="height:29px;" onclick="tbSendToScoreBuilder()">🚀 2번 탭으로 바로 보내기</button>' +
+            '<button type="button" class="tb-btn tb-btn-soft" style="height:29px;" onclick="tbCopyErpTable()">표 복사</button>' +
+            '<button type="button" class="tb-btn tb-btn-emerald" style="height:29px;" onclick="tbSendToScoreBuilder()">2번 탭으로 바로 보내기</button>' +
           "</div>" +
         "</div>" +
         '<table class="tb-erp-table"><thead><tr><th style="width:62px;">ERP번호</th><th style="width:72px;">시험지</th><th style="width:88px;">문항코드</th><th style="width:76px;">대단원</th><th style="width:136px;">소단원(세부유형)</th><th style="width:58px;">배점</th><th>핵심 평가 요소</th></tr></thead><tbody>' +
         rowsHtml +
-        '</tbody><tfoot><tr style="background:#f8fafc; font-weight:900;"><td colspan="5">합계 (' + rows.length + "문항)</td><td>" + totalPts + '</td><td class="left">상단 [🚀 ERP 시험 생성] 클릭 시 [2. 새 과목·시험 만들기]에 자동 채워집니다.</td></tr></tfoot></table>';
+        '</tbody><tfoot><tr style="background:#f8fafc; font-weight:900;"><td colspan="5">합계 (' + rows.length + "문항)</td><td>" + totalPts + '</td><td class="left">상단 [ERP 시험 생성] 클릭 시 [2. 새 과목·시험 만들기]에 자동 채워집니다.</td></tr></tfoot></table>';
     }
 
     tbRenderMathInPreview_();
@@ -3301,7 +3304,7 @@
           '<div class="tb-prob-head">' +
             '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
             '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
-              '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 원본 문항을 LaTeX·벡터SVG·상세해설로 변환 및 수정">🛡️ AI 검수·수정</button>' +
+              '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 원본 문항을 LaTeX·벡터SVG·상세해설로 변환 및 수정">AI 검수·수정</button>' +
               '<div class="tb-prob-pts">[' + slotGrdLbl + '] 총 ' + sel.pts + "점</div>" +
             '</div>' +
           "</div>" +
@@ -3320,7 +3323,7 @@
           '<div class="tb-prob-head">' +
             '<div class="tb-prob-title">[문항 ' + (idx + 1) + "] " + tbEsc_(it.title) + stuSrcTag + "</div>" +
             '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
-              '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">🛡️ AI 검수·수정</button>' +
+              '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">AI 검수·수정</button>' +
               '<div class="tb-prob-pts">[' + slotGrdLbl + '] 총 ' + sel.pts + "점 (" + tbEsc_(subSummary) + ")</div>" +
             '</div>' +
           "</div>" +
@@ -3482,21 +3485,21 @@
         return '<div class="tb-sol-sub">' +
           '<div style="font-weight:900; color:#1d4ed8; margin-bottom:4px;">' + tbEsc_(sq.label) + " [" + solGrdLbl + " · " + subPts[i] + "점] — " + tbEsc_(sq.erpDesc) + "</div>" +
           "<div>" + tbRenderMd_(sq.solution) + "</div>" +
-          (sq.noCalcSolution ? ('<div class="tb-nocalc-box" style="margin-top:6px;"><div style="font-weight:900; color:#047857; margin-bottom:2px;">💡 [보조 풀이 · 미적분 없는 중고등 풀이]</div><div>' + tbRenderMd_(sq.noCalcSolution) + "</div></div>") : "") +
+          (sq.noCalcSolution ? ('<div class="tb-nocalc-box" style="margin-top:6px;"><div style="font-weight:900; color:#047857; margin-bottom:2px;">[보조 풀이 · 미적분 없는 중고등 풀이]</div><div>' + tbRenderMd_(sq.noCalcSolution) + "</div></div>") : "") +
           '<div class="tb-rubric">✔ 채점 기준: ' + tbEsc_(sq.rubric) + "</div>" +
         "</div>";
       }).join("");
 
       const grpSol = tbGetSourceGroup_(it);
-      const solOriginLabel = grpSol === "CONCEPT" ? "⚡ 개념·증명 (고등·일반물리 · 중등 눈높이):"
-        : (grpSol === "DRILL" ? "✏️ 개념연습 (개념확인 기초):"
-        : (grpSol === "SSHS" ? "🏫 기출 출처 (서울과고 내신):"
-        : (grpSol === "KICE" ? "📝 기출 출처 (평가원 수능·모평):"
-        : (grpSol === "HAKPYEONG" ? "📋 기출 출처 (교육청 학평):"
-        : (grpSol === "OPENSTAX" ? "🎓 일반물리 출처 (OpenStax CC BY 4.0):"
-        : (it.isCustom ? "📘 교재 출처:" : "🏛 과학사 배경:"))))));
+      const solOriginLabel = grpSol === "CONCEPT" ? "개념·증명 (고등·일반물리 · 중등 눈높이):"
+        : (grpSol === "DRILL" ? "개념연습 (개념확인 기초):"
+        : (grpSol === "SSHS" ? "기출 출처 (서울과고 내신):"
+        : (grpSol === "KICE" ? "기출 출처 (평가원 수능·모평):"
+        : (grpSol === "HAKPYEONG" ? "기출 출처 (교육청 학평):"
+        : (grpSol === "OPENSTAX" ? "일반물리 출처 (OpenStax CC BY 4.0):"
+        : (it.isCustom ? "교재 출처:" : "과학사 배경:"))))));
       const noCalcBoxHtml = (it.noCalcSolution && String(it.noCalcSolution).trim())
-        ? ('<div class="tb-nocalc-box"><div style="font-weight:900; color:#047857; margin-bottom:3px;">💡 [보조 풀이] 미적분 없는 중고등 풀이</div><div>' + tbRenderMd_(it.noCalcSolution) + "</div></div>")
+        ? ('<div class="tb-nocalc-box"><div style="font-weight:900; color:#047857; margin-bottom:3px;">[보조 풀이] 미적분 없는 중고등 풀이</div><div>' + tbRenderMd_(it.noCalcSolution) + "</div></div>")
         : "";
       const proTitle = grpSol === "CONCEPT" ? "④ [★ 개념 핵심 암기 · 실전 팁]"
         : (grpSol === "DRILL" ? "④ [★ 핵심 개념 체크 포인트]"
@@ -3505,14 +3508,14 @@
         ? ('<div class="tb-pro-box"><div style="font-weight:900; color:#b45309; margin-bottom:3px;">' + proTitle + '</div><div>' + tbRenderMd_(it.proShortcut) + "</div></div>")
         : "";
       const licenseBoxHtml = (grpSol === "OPENSTAX" || it.licenseNote)
-        ? ('<div class="tb-ccby-note">⚖️ ' + tbEsc_(it.licenseNote || "OpenStax University Physics Vol. 1–3 (Samuel J. Ling, Jeff Sanny, William Moebs, Rice University), CC BY 4.0 (openstax.org) — 한국어 번역 · 간결 해설 · 미적분 없는 중고등 보조 풀이 추가") + "</div>")
+        ? ('<div class="tb-ccby-note">' + tbEsc_(it.licenseNote || "OpenStax University Physics Vol. 1–3 (Samuel J. Ling, Jeff Sanny, William Moebs, Rice University), CC BY 4.0 (openstax.org) — 한국어 번역 · 간결 해설 · 미적분 없는 중고등 보조 풀이 추가") + "</div>")
         : "";
 
       solsHtml += '<article class="tb-prob-block">' +
         '<div class="tb-prob-head">' +
           '<div class="tb-prob-title">[문항 ' + (idx + 1) + " 해설] " + tbEsc_(it.title) + ' <span style="font-size:11.5px; color:#64748b;">(' + tbEsc_(it.id) + ")</span></div>" +
           '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
-            '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">🛡️ AI 검수·수정</button>' +
+            '<button type="button" class="tb-mini-btn tb-no-print" style="width:auto; padding:0 8px; height:24px; font-size:10.8px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="AI로 이 문항의 그림(SVG)·수식·정답·풀이를 검수 및 수정">AI 검수·수정</button>' +
             '<div class="tb-prob-pts">' + sel.pts + "점 · " + tbEsc_(it.difficultyLabel || "실전") + "</div>" +
           '</div>' +
         "</div>" +
@@ -3523,7 +3526,7 @@
         "</div>" +
         '<div style="font-size:12.8px; font-weight:900; margin-bottom:4px;">③ [정해] (교육과정 완결 풀이 & 채점 기준)</div>' +
         subSolHtml +
-        (tbSanitizeImgSrc_(it.solutionImg) ? ('<div style="margin:8px 0;"><div style="font-size:11.2px; font-weight:800; color:#1e40af; margin-bottom:4px;">📄 공식 모범답안 · 해설 원본</div><img class="tb-sol-orig-img" src="' + tbSanitizeImgSrc_(it.solutionImg) + '" alt="공식 모범답안 원본"></div>') : "") +
+        (tbSanitizeImgSrc_(it.solutionImg) ? ('<div style="margin:8px 0;"><div style="font-size:11.2px; font-weight:800; color:#1e40af; margin-bottom:4px;">공식 모범답안 · 해설 원본</div><img class="tb-sol-orig-img" src="' + tbSanitizeImgSrc_(it.solutionImg) + '" alt="공식 모범답안 원본"></div>') : "") +
         noCalcBoxHtml +
         proBoxHtml +
         licenseBoxHtml +
@@ -3694,7 +3697,7 @@
     const lbl = document.getElementById("tbQrStuCountLbl");
     const btn = document.getElementById("tbQrRunPrintBtn");
     if (lbl) lbl.textContent = "학생 명단 (" + chks.length + "명 선택" + (blankCnt > 0 ? (" + 예비 " + blankCnt + "부") : "") + ")";
-    if (btn) btn.textContent = total > 0 ? ("🖨 총 " + total + "부 학생별 QR 시험지 인쇄 / PDF") : "🖨 학생을 선택해 주세요";
+    if (btn) btn.textContent = total > 0 ? ("총 " + total + "부 학생별 QR 시험지 인쇄 / PDF") : "학생을 선택해 주세요";
   }
 
   async function tbOpenQrPrintModal() {
@@ -3992,7 +3995,7 @@
       };
       try { localStorage.setItem("CMS_SCI_PENDING_BUILDER_EXAM_V1", JSON.stringify(draftPayload)); } catch (_) {}
       try { sessionStorage.setItem("CMS_SCI_PENDING_BUILDER_EXAM_V1", JSON.stringify(draftPayload)); } catch (_) {}
-      tbShowToast_("🚀 성적 입력 → [2. 새 과목·시험 만들기]로 문항(" + rows.length + "개)을 전송합니다...");
+      tbShowToast_("성적 입력 → [2. 새 과목·시험 만들기]로 문항(" + rows.length + "개)을 전송합니다...");
       if (typeof sciShellNav_ === "function") {
         sciShellNav_("?mode=input&fromBank=1", "/input/?fromBank=1");
       } else if (typeof BASE_URL !== "undefined" && BASE_URL) {
@@ -4327,8 +4330,7 @@
       </div>
 
       <!-- 탭 2: 진도맞춤 기출 자동변형 WT 스튜디오 (AI 브릿지 · 고양이 필수 에디션) -->
-      <!-- =========================================================================
-     🐱 CMS 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오
+      <!-- ========================================================================= CMS 유형별 자동선택 · AI 브릿지 자동변형 WT 스튜디오
      - 문제은행 전 문항(5,730+ · 창의물리/개념증명/개념연습/서울과고/평가원/학평/등록교재)
        대단원(K,T,E,C,M,W,S,O,P) & 세부유형 다중 선택 -> 균형 자동 선별
      - Gemini AI 브릿지(원격 서버 릴레이 / 로컬 크롬 확장 / 반자동 복사·붙여넣기) 자동 변형
@@ -5717,9 +5719,9 @@
         <div class="wt-field">
           <label for="wtAiSpeedSel">AI 브릿지 병렬 속도 · 품질</label>
           <select id="wtAiSpeedSel">
-            <option value="fast" selected>⚡ 빠름 · 안정 권장 (3병렬 · 정체 방지)</option>
-            <option value="std">⚖ 표준 정밀 (3병렬 · 추론 강화)</option>
-            <option value="pro">🌟 최고 정밀 (2병렬 · 심화 도해)</option>
+            <option value="fast" selected>빠름 · 안정 권장 (3병렬 · 정체 방지)</option>
+            <option value="std">표준 정밀 (3병렬 · 추론 강화)</option>
+            <option value="pro">최고 정밀 (2병렬 · 심화 도해)</option>
           </select>
         </div>
         <div class="wt-field wt-remix-filter-only">
@@ -5729,28 +5731,28 @@
       </div>
 
       <div class="wt-template-lock-bar wt-weak-hide">
-        <span>✅ 시험지 고정 양식: <strong>HWP 원본 CMS 로고</strong>(상단) + <strong>아인슈타인 고양이(E=mc²) 채점표</strong>(하단)</span>
+        <span>시험지 고정 양식: <strong>HWP 원본 CMS 로고</strong>(상단) + <strong>아인슈타인 고양이(E=mc²) 채점표</strong>(하단)</span>
         <span style="font-size:10.6px; color:#2563eb;">HTML · A4 PDF · 네이티브 HWPX 일괄 탑재</span>
       </div>
 
       <div class="wt-cat-toggle-bar wt-bank-only">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <label for="wtCatDensitySel" style="font-size:11.8px;font-weight:800;color:#78350f;">🐱 문항 내 고양이 비중</label>
+          <label for="wtCatDensitySel" style="font-size:11.8px;font-weight:800;color:#78350f;">문항 내 고양이 비중</label>
           <select id="wtCatDensitySel" onchange="wtAutoOnCatToggleChange_()" style="height:28px;border:1.3px solid #f59e0b;border-radius:8px;padding:0 8px;font-size:11.6px;font-weight:800;color:#78350f;background:#ffffff;font-family:inherit;">
-            <option value="moderate" selected>🐾 적당히 포인트 배치 (3~4문항 · 권장)</option>
-            <option value="light">🌱 가볍게 포인트 (2문항)</option>
-            <option value="none">📐 순수 물리만 (문항 내 고양이 없음)</option>
-            <option value="all">🐱 전 문항에 넣기</option>
+            <option value="moderate" selected>적당히 포인트 배치 (3~4문항 · 권장)</option>
+            <option value="light">가볍게 포인트 (2문항)</option>
+            <option value="none">순수 물리만 (문항 내 고양이 없음)</option>
+            <option value="all">전 문항에 넣기</option>
           </select>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="wt-mini-btn" style="background:#ffffff;border-color:#f59e0b;color:#b45309;font-weight:800;" onclick="wtAutoToggleCatPalette_()">🐾 16종 고양이 도감 <span id="wtCatPoolBadge">(16종 순환)</span></button>
+          <button type="button" class="wt-mini-btn" style="background:#ffffff;border-color:#f59e0b;color:#b45309;font-weight:800;" onclick="wtAutoToggleCatPalette_()">16종 고양이 도감 <span id="wtCatPoolBadge">(16종 순환)</span></button>
         </div>
       </div>
 
       <div class="wt-cat-palette-box wt-bank-only" id="wtCatPaletteBox">
         <div class="wt-cat-palette-hdr">
-          <span>🐾 문항에 등장할 말랑 카와이 고양이 16종 (수능 모노톤 선화 기본 · 클릭해 품종 선택)</span>
+          <span>문항에 등장할 말랑 카와이 고양이 16종 (수능 모노톤 선화 기본 · 클릭해 품종 선택)</span>
           <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
             <button type="button" class="wt-mini-btn" id="wtCatInkKiceBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatInk_('kice')">수능 흑백선화</button>
             <button type="button" class="wt-mini-btn" id="wtCatInkColorBtn" style="height:22px;font-size:10.4px;" onclick="wtAutoSetCatInk_('color')">파스텔 컬러</button>
@@ -5778,7 +5780,7 @@
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <span id="wtPoolInfoBadge" style="font-size:11px; font-weight:700; color:#64748b;">후보 풀 집계 중...</span>
-          <button type="button" class="wt-mini-btn" id="wtShuffleBtn" onclick="wtAutoShuffleSources_()">🔀 다른 문제 뽑기</button>
+          <button type="button" class="wt-mini-btn" id="wtShuffleBtn" onclick="wtAutoShuffleSources_()">다른 문제 뽑기</button>
         </div>
       </div>
       <div class="wt-src-list" id="wtPickedList">
@@ -5792,9 +5794,9 @@
   <!-- AI 브릿지 실행 진행률 HUD -->
   <div class="wt-ai-hud" id="wtAiHud">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-      <strong style="font-size:13.2px; color:#fde68a;" id="wtAiHudTitle">⚡ AI 브릿지 고속 병렬 변형 실행 중...</strong>
+      <strong style="font-size:13.2px; color:#fde68a;" id="wtAiHudTitle">AI 브릿지 고속 병렬 변형 실행 중...</strong>
       <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="wt-btn wt-btn-cat" id="wtRetryFailedBtn" style="display:none; height:28px; font-size:11.5px; padding:0 10px;" onclick="wtAutoRetryFailed_()">🔄 실패한 문항만 이어서 생성</button>
+        <button type="button" class="wt-btn wt-btn-cat" id="wtRetryFailedBtn" style="display:none; height:28px; font-size:11.5px; padding:0 10px;" onclick="wtAutoRetryFailed_()">실패한 문항만 이어서 생성</button>
         <span style="font-size:12px; font-weight:800; color:#38bdf8;" id="wtAiHudPct">0%</span>
       </div>
     </div>
@@ -5806,19 +5808,19 @@
   <!-- 브릿지 오프라인 시 반자동 프롬프트 복사 · JSON 붙여넣기 -->
   <div class="wt-manual-box" id="wtManualBox">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-      <strong style="font-size:13.5px; color:#92400e;">📋 AI 브릿지 미연결 — 반자동 Gemini 복사/붙여넣기 모드 (<span id="wtManualBatchLabel"></span>)</strong>
+      <strong style="font-size:13.5px; color:#92400e;">AI 브릿지 미연결 — 반자동 Gemini 복사/붙여넣기 모드 (<span id="wtManualBatchLabel"></span>)</strong>
       <div style="display:flex; gap:6px;">
-        <button type="button" class="wt-mini-btn" style="height:28px; background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="wtAutoCopyManualPrompt_()">📋 프롬프트 다시 복사</button>
+        <button type="button" class="wt-mini-btn" style="height:28px; background:#fef3c7; color:#92400e; border-color:#f59e0b;" onclick="wtAutoCopyManualPrompt_()">프롬프트 다시 복사</button>
         <button type="button" class="wt-mini-btn" style="height:28px;" onclick="wtAutoCloseManual_()">닫기</button>
       </div>
     </div>
     <div style="font-size:12px; color:#78350f; margin-bottom:7px;">
       1) 자동 변형 프롬프트가 클립보드에 복사되었습니다. Gemini에 붙여넣어 실행한 뒤,<br>
-      2) 반환된 JSON 응답을 아래 칸에 붙여넣고 <strong>[✅ 적용하기]</strong>를 눌러 주세요.
+      2) 반환된 JSON 응답을 아래 칸에 붙여넣고 <strong>[적용하기]</strong>를 눌러 주세요.
     </div>
     <textarea id="wtManualJsonTa" rows="6" style="width:100%; border:1.5px solid #f59e0b; border-radius:8px; padding:8px; font-family:monospace; font-size:11.6px; box-sizing:border-box;" placeholder='{"problems":[ ... ]}'></textarea>
     <div style="display:flex; justify-content:flex-end; gap:7px; margin-top:8px;">
-      <button type="button" class="wt-btn wt-btn-emerald" style="height:32px;" onclick="wtAutoSubmitManualJson_()">✅ JSON 적용하기</button>
+      <button type="button" class="wt-btn wt-btn-emerald" style="height:32px;" onclick="wtAutoSubmitManualJson_()">JSON 적용하기</button>
     </div>
   </div>
 
@@ -5873,8 +5875,7 @@
 
     <!-- 실제 CMS A4 2단 시험지 렌더 무대 -->
     <div class="wt-sheet-stage" id="wtSheetPagesHost">
-      <div style="padding:42px 16px; text-align:center; color:#475569; font-weight:700;">
-        🐱 HWP 원본 CMS 로고 & 아인슈타인 고양이 채점표 시험지를 불러오는 중입니다...
+      <div style="padding:42px 16px; text-align:center; color:#475569; font-weight:700;">HWP 원본 CMS 로고 & 아인슈타인 고양이 채점표 시험지를 불러오는 중입니다...
       </div>
     </div>
   </div>
@@ -5885,7 +5886,7 @@
     <div class="tb-qr-modal-box" style="width:min(660px, 100%); max-height:92vh; overflow-y:auto;">
       <div class="tb-qr-modal-hd">
         <div>
-          <h3>✨ 만들어둔 시험지 즉시 AI 변형 스튜디오</h3>
+          <h3>만들어둔 시험지 즉시 AI 변형 스튜디오</h3>
           <div id="wtRemixSourceMeta" style="font-size:12px; color:#475569; margin-top:3px; font-weight:700;">현재 시험지의 전체 또는 원하는 문항만 골라 그때그때 변형합니다.</div>
         </div>
         <button type="button" class="wt-mini-btn" style="height:28px;" onclick="wtAutoCloseRemixModal_()">✕ 닫기</button>
@@ -5895,27 +5896,27 @@
           <div style="font-size:11.8px; font-weight:900; color:#0f172a; margin-bottom:6px;">1) 변형 방식 선택</div>
           <div class="wt-remix-grid" id="wtRemixModeGrid">
             <button type="button" class="wt-remix-card active" data-mode="twin" onclick="wtAutoSelectRemixMode_('twin')">
-              <span class="wt-remix-card-ttl">👯 쌍둥이 변형</span>
+              <span class="wt-remix-card-ttl">쌍둥이 변형</span>
               <span class="wt-remix-card-desc">같은 원리·난이도 유지, 숫자·상황만 새로 교체 (재시험·보강·분반)</span>
             </button>
             <button type="button" class="wt-remix-card" data-mode="easier" onclick="wtAutoSelectRemixMode_('easier')">
-              <span class="wt-remix-card-ttl">🌱 초급·입문 하향</span>
+              <span class="wt-remix-card-ttl">초급·입문 하향</span>
               <span class="wt-remix-card-desc">공식 1개·단일 물체·작은 정수 1단계 문제로 대폭 쉽게</span>
             </button>
             <button type="button" class="wt-remix-card" data-mode="step_basic" onclick="wtAutoSelectRemixMode_('step_basic')">
-              <span class="wt-remix-card-ttl">📘 STEP 기본 다듬기</span>
+              <span class="wt-remix-card-ttl">STEP 기본 다듬기</span>
               <span class="wt-remix-card-desc">복잡한 조건을 친절한 1~2단계 정수 구조로 정리</span>
             </button>
             <button type="button" class="wt-remix-card" data-mode="harder" onclick="wtAutoSelectRemixMode_('harder')">
-              <span class="wt-remix-card-ttl">📙 심화 상향</span>
+              <span class="wt-remix-card-ttl">심화 상향</span>
               <span class="wt-remix-card-desc">고등 물리학 목차 안에서 정량 추론·응용 조건 한 단계 강화</span>
             </button>
             <button type="button" class="wt-remix-card" data-mode="format_flip" onclick="wtAutoSelectRemixMode_('format_flip')">
-              <span class="wt-remix-card-ttl">🔁 OX ↔ 단답 전환</span>
+              <span class="wt-remix-card-ttl">OX ↔ 단답 전환</span>
               <span class="wt-remix-card-desc">단답형은 5지 O/X로, O/X는 단답 계산으로 형식 전환</span>
             </button>
             <button type="button" class="wt-remix-card" data-mode="custom" onclick="wtAutoSelectRemixMode_('custom')">
-              <span class="wt-remix-card-ttl">💬 자유 맞춤 변형</span>
+              <span class="wt-remix-card-ttl">자유 맞춤 변형</span>
               <span class="wt-remix-card-desc">아래 선생님 지시사항을 최우선으로 반영해 맞춤 재구성</span>
             </button>
           </div>
@@ -5962,13 +5963,12 @@
           </div>
         </div>
 
-        <div style="font-size:11.2px; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:7px 10px; font-weight:700;">
-          📌 변형 시에도 <strong>고등 물리학 목차 엄수 · 1쪽 앞머리 단위 -1점 공지 · 단위 없는 정답칸 · 평가원 흑백 정밀 도해 · 넉넉한 풀이칸</strong>이 자동 유지됩니다.
+        <div style="font-size:11.2px; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:7px 10px; font-weight:700;">변형 시에도 <strong>고등 물리학 목차 엄수 · 1쪽 앞머리 단위 -1점 공지 · 단위 없는 정답칸 · 평가원 흑백 정밀 도해 · 넉넉한 풀이칸</strong>이 자동 유지됩니다.
         </div>
 
         <div style="display:flex; justify-content:flex-end; gap:7px; padding-top:4px; border-top:1px solid #e2e8f0;">
           <button type="button" class="wt-btn" style="height:36px;" onclick="wtAutoCloseRemixModal_()">취소</button>
-          <button type="button" class="wt-btn wt-btn-cat" id="wtRemixRunBtn" style="height:36px;" onclick="wtAutoRunRemixFromModal_()">✨ 선택한 문항 AI 변형 실행</button>
+          <button type="button" class="wt-btn wt-btn-cat" id="wtRemixRunBtn" style="height:36px;" onclick="wtAutoRunRemixFromModal_()">선택한 문항 AI 변형 실행</button>
         </div>
       </div>
     </div>
@@ -5979,7 +5979,7 @@
     <div class="tb-qr-modal-box">
       <div class="tb-qr-modal-hd">
         <div>
-          <h3>🏷️ WT 학생별 QR · 이름 탑재 일괄 인쇄 (자동채점 최적화)</h3>
+          <h3>WT 학생별 QR · 이름 탑재 일괄 인쇄 (자동채점 최적화)</h3>
           <div style="font-size:12px; color:#52525b; margin-top:3px;">각 학생 시험지 <strong>모든 페이지(1~N쪽) 우상단</strong>에 고대비 자동채점 QR과 이름이 인쇄되어, 페이지 수가 늘어나도 반 전체 스캔 시 100% 정확히 분리·자동 채점됩니다.</div>
         </div>
         <button type="button" class="wt-mini-btn" style="height:28px;" onclick="wtAutoCloseQrPrintModal_()">✕ 닫기</button>
@@ -6016,8 +6016,7 @@
         <div class="tb-qr-stu-grid" id="wtQrStuGrid">
           <div style="font-size:12px; color:#71717a; padding:12px; grid-column:1/-1;">반 명단을 불러오는 중입니다...</div>
         </div>
-        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px; font-size:11.2px; color:#1e40af; font-weight:700; line-height:1.5;">
-          📌 인쇄 시 이 WT 시험지의 <strong>공식 정답 · 부분배점(OX 각 2점 / 소문항 각 5점) · 해설</strong>이 AI 자동채점 기준표에 자동 저장되어, 스캔 채점 시 오차 없이 채점됩니다.
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 10px; font-size:11.2px; color:#1e40af; font-weight:700; line-height:1.5;">인쇄 시 이 WT 시험지의 <strong>공식 정답 · 부분배점(OX 각 2점 / 소문항 각 5점) · 해설</strong>이 AI 자동채점 기준표에 자동 저장되어, 스캔 채점 시 오차 없이 채점됩니다.
         </div>
         <label style="display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:700; color:#1e3a8a; cursor:pointer;">
           <input type="checkbox" id="wtQrEvenPagePad" checked style="width:15px; height:15px; accent-color:#0057c2;" onchange="wtAutoUpdateQrPrintBtnLabel_()">
@@ -6029,7 +6028,7 @@
         </label>
         <div style="display:flex; justify-content:flex-end; gap:7px; padding-top:4px; border-top:1px solid #e4e4e7;">
           <button type="button" class="wt-btn" style="height:35px;" onclick="wtAutoCloseQrPrintModal_()">취소</button>
-          <button type="button" class="wt-btn wt-btn-primary" id="wtQrRunPrintBtn" style="height:35px; background:#18181b; border-color:#18181b;" onclick="wtAutoRunBatchQrPrint_()">🖨 학생별 QR 시험지 인쇄 / PDF</button>
+          <button type="button" class="wt-btn wt-btn-primary" id="wtQrRunPrintBtn" style="height:35px; background:#18181b; border-color:#18181b;" onclick="wtAutoRunBatchQrPrint_()">학생별 QR 시험지 인쇄 / PDF</button>
         </div>
       </div>
     </div>
@@ -6589,12 +6588,12 @@
     }).join("");
     pop.innerHTML =
       "<div class='wt-cat-pop-hdr'>" +
-        "<span>🐱 " + p.no + "번 고양이 고르기 (16종)</span>" +
+        "<span>" + p.no + "번 고양이 고르기 (16종)</span>" +
         "<button type='button' class='wt-mini-btn' style='height:21px;padding:0 7px;' onclick='wtAutoCloseCatPicker_()'>✕</button>" +
       "</div>" +
       "<div class='wt-cat-pop-opts'>" +
         poseBtns +
-        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;color:#dc2626;border-color:#fca5a5;' onclick=\"wtAutoApplyCatToProb_(" + idx + ",'none')\">🚫 숨기기</button>" +
+        "<button type='button' class='wt-mini-btn' style='height:21px;font-size:10px;color:#dc2626;border-color:#fca5a5;' onclick=\"wtAutoApplyCatToProb_(" + idx + ",'none')\">숨기기</button>" +
       "</div>" +
       "<div class='wt-cat-pop-grid'>" + gridHtml + "</div>";
   }
@@ -6640,8 +6639,8 @@
     wtAutoCloseCatPicker_();
     wtRenderSheet_();
     if (typeof tbShowToast_ === "function") {
-      if (breedKey === "none") tbShowToast_("🚫 " + p.no + "번 문항의 고양이 아이콘을 숨겼습니다.");
-      else tbShowToast_("🐱 " + p.no + "번 문항에 [" + wtGetCatBreedCfg_(breedKey).name + "] 고양이를 적용했습니다!");
+      if (breedKey === "none") tbShowToast_("" + p.no + "번 문항의 고양이 아이콘을 숨겼습니다.");
+      else tbShowToast_("" + p.no + "번 문항에 [" + wtGetCatBreedCfg_(breedKey).name + "] 고양이를 적용했습니다!");
     }
   }
 
@@ -6753,16 +6752,16 @@
     let html =
       '<option value="ALL">전체 문제은행 (' + cnt.ALL.toLocaleString() + ')</option>' +
       '<option value="ALL_EXAM">수능·모평 + 학평 (' + cnt.ALL_EXAM.toLocaleString() + ')</option>' +
-      '<option value="KICE">📝 평가원 수능·모평 (' + cnt.KICE.toLocaleString() + ')</option>' +
-      '<option value="HAKPYEONG">📋 교육청 학평 (' + cnt.HAKPYEONG.toLocaleString() + ')</option>';
-    if (cnt.DRILL > 0) html += '<option value="DRILL">✏️ 개념연습 · 초급추천 (' + cnt.DRILL.toLocaleString() + ')</option>';
-    if (cnt.CONCEPT > 0) html += '<option value="CONCEPT">⚡ 개념·증명 (' + cnt.CONCEPT.toLocaleString() + ')</option>';
-    if (cnt.SSHS > 0) html += '<option value="SSHS">🏫 서울과고 내신 (' + cnt.SSHS.toLocaleString() + ')</option>';
+      '<option value="KICE">평가원 수능·모평 (' + cnt.KICE.toLocaleString() + ')</option>' +
+      '<option value="HAKPYEONG">교육청 학평 (' + cnt.HAKPYEONG.toLocaleString() + ')</option>';
+    if (cnt.DRILL > 0) html += '<option value="DRILL">개념연습 · 초급추천 (' + cnt.DRILL.toLocaleString() + ')</option>';
+    if (cnt.CONCEPT > 0) html += '<option value="CONCEPT">개념·증명 (' + cnt.CONCEPT.toLocaleString() + ')</option>';
+    if (cnt.SSHS > 0) html += '<option value="SSHS">서울과고 내신 (' + cnt.SSHS.toLocaleString() + ')</option>';
     if (cnt.OPENSTAX > 0) html += '<option value="OPENSTAX">일반물리 OpenStax CC-BY (' + cnt.OPENSTAX.toLocaleString() + ')</option>';
     else html += '<option value="OPENSTAX">일반물리 OpenStax CC-BY (5,488 · 선택 시 로드)</option>';
-    if (cnt.BUILTIN > 0) html += '<option value="BUILTIN">🏛 창의물리 (' + cnt.BUILTIN.toLocaleString() + ')</option>';
+    if (cnt.BUILTIN > 0) html += '<option value="BUILTIN">창의물리 (' + cnt.BUILTIN.toLocaleString() + ')</option>';
     Object.keys(bookCounts).sort().forEach(function(bn) {
-      html += '<option value="BOOK::' + wtEsc_(bn) + '">📘 ' + wtEsc_(bn) + ' (' + bookCounts[bn] + ')</option>';
+      html += '<option value="BOOK::' + wtEsc_(bn) + '">' + wtEsc_(bn) + ' (' + bookCounts[bn] + ')</option>';
     });
     sel.innerHTML = html;
     sel.value = Array.from(sel.options).some(function(o) { return o.value === prev; }) ? prev : "ALL";
@@ -6925,7 +6924,7 @@
         if (it.correctRate >= 60) ge60++;
       }
     });
-    el.textContent = "📊 총 " + items.length.toLocaleString() + "문항 연동" +
+    el.textContent = "총 " + items.length.toLocaleString() + "문항 연동" +
       (matched > 0 ? (" · EBS 정답률 " + matched.toLocaleString() + "문항 (60%↑ " + ge60.toLocaleString() + ")") : "");
   }
 
@@ -7339,11 +7338,11 @@
     } else {
       detailHtml = '<span>스캔 이미지 <strong>' + (st.imagePages ? st.imagePages.length : 0) + '장</strong> 준비 완료</span>';
     }
-    const kindIcon = st.kind === "hwpx" ? "📘 HWPX" : (st.kind === "pdf" ? "📕 PDF" : "🖼️ 이미지");
+    const kindIcon = st.kind === "hwpx" ? "HWPX" : (st.kind === "pdf" ? "PDF" : "이미지");
     box.innerHTML =
       '<div class="wt-upload-staged">' +
         '<div class="wt-upload-staged-hd">' +
-          '<span>✅ ' + kindIcon + ' · ' + wtEsc_(st.fileName) + '</span>' +
+          '<span>' + kindIcon + ' · ' + wtEsc_(st.fileName) + '</span>' +
           '<button type="button" class="wt-mini-btn" style="color:#dc2626;" onclick="wtAutoClearUploadExam_()">✕ 제거</button>' +
         '</div>' +
         '<div>' + detailHtml + '</div>' +
@@ -7386,7 +7385,7 @@
     const box = document.getElementById("wtUploadStagedBox");
     if (box) {
       box.style.display = "block";
-      box.innerHTML = '<div class="wt-upload-staged">⏳ <strong>' + wtEsc_(name) + '</strong> 파일을 분석하는 중입니다...</div>';
+      box.innerHTML = '<div class="wt-upload-staged"><strong>' + wtEsc_(name) + '</strong> 파일을 분석하는 중입니다...</div>';
     }
 
     try {
@@ -7653,8 +7652,8 @@
     if (hud) hud.classList.add("active");
     if (logBox) logBox.innerHTML = "";
     if (progBar) { progBar.classList.remove("warn"); progBar.style.width = "6%"; }
-    if (ttl) ttl.textContent = "📤 업로드 시험지 [" + st.fileName + "] 문항 분석·추출 중...";
-    wtLog_("📤 [" + st.fileName + "] 1단계: 시험지 문항·그림·배점 AI 추출 시작...");
+    if (ttl) ttl.textContent = "업로드 시험지 [" + st.fileName + "] 문항 분석·추출 중...";
+    wtLog_("[" + st.fileName + "] 1단계: 시험지 문항·그림·배점 AI 추출 시작...");
 
     let extractedProblems = [];
     let extractedTitle = "";
@@ -7709,7 +7708,7 @@
         const rendered = [];
         for (let pno = st.startPage; pno <= st.endPage; pno++) {
           if (wtState.cancelReq) break;
-          wtLog_("📄 PDF " + pno + "/" + st.endPage + "쪽 렌더링 중...");
+          wtLog_("PDF " + pno + "/" + st.endPage + "쪽 렌더링 중...");
           const page = await st.pdfDoc.getPage(pno);
           const vp = page.getViewport({ scale: 1.8 });
           const canvas = document.createElement("canvas");
@@ -7840,10 +7839,10 @@
             }
             batchResults[bIdx] = Array.isArray(arr) ? arr : [];
             setSlot(batchResults[bIdx].length + "문항 ✓", "done");
-            wtLog_("✅ [" + b.label + "] " + batchResults[bIdx].length + "문항 추출 완료!");
+            wtLog_("[" + b.label + "] " + batchResults[bIdx].length + "문항 추출 완료!");
             break;
           } catch (pe) {
-            wtLog_("⚠️ [" + b.label + "] JSON 파싱 재시도: " + pe.message);
+            wtLog_("[" + b.label + "] JSON 파싱 재시도: " + pe.message);
           }
         }
         doneBatch++;
@@ -8054,11 +8053,11 @@
       wtRenderPickedList_();
       const poolEl = document.getElementById("wtPoolInfoBadge");
       const sumEl = document.getElementById("wtPickedSummary");
-      if (poolEl) poolEl.textContent = "📤 올린 시험지 [" + sourceBook + "]에서 " + bankItems.length + "문항 추출 완료";
+      if (poolEl) poolEl.textContent = "올린 시험지 [" + sourceBook + "]에서 " + bankItems.length + "문항 추출 완료";
       if (sumEl) sumEl.textContent = "(" + bankItems.length + "문항 · 총 " + totalPtsSum + "점)";
 
       if (saveToBank && typeof google !== "undefined" && google.script && google.script.run && typeof teacherPwSession !== "undefined" && teacherPwSession) {
-        wtLog_("📚 추출된 " + bankItems.length + "문항을 문제은행([" + sourceBook + "])에 자동 저장 중...");
+        wtLog_("추출된 " + bankItems.length + "문항을 문제은행([" + sourceBook + "])에 자동 저장 중...");
         const tr = (typeof teacherNameSession !== "undefined" && teacherNameSession) ? teacherNameSession : "선생님";
         const cleanPayload = bankItems.map(function(b) {
           const c = Object.assign({}, b);
@@ -8069,7 +8068,7 @@
           .withSuccessHandler(function(res) {
             if (res && res.success && Array.isArray(res.items) && typeof tbApplyCustomBankItems_ === "function") {
               tbApplyCustomBankItems_(res.items, sourceBook);
-              wtLog_("✅ 문제은행([" + sourceBook + "])에 " + cleanPayload.length + "문항 영구 등록 완료!");
+              wtLog_("문제은행([" + sourceBook + "])에 " + cleanPayload.length + "문항 영구 등록 완료!");
             }
           })
           .withFailureHandler(function() {})
@@ -8168,8 +8167,8 @@
       if (runBtn) runBtn.disabled = false;
       if (canBtn) canBtn.style.display = "none";
       if (progBar) progBar.classList.add("warn");
-      if (ttl) ttl.textContent = "⚠️ 시험지 추출 오류: " + (err && err.message ? err.message : String(err));
-      wtLog_("❌ 오류: " + (err && err.message ? err.message : String(err)));
+      if (ttl) ttl.textContent = "시험지 추출 오류: " + (err && err.message ? err.message : String(err));
+      wtLog_("오류: " + (err && err.message ? err.message : String(err)));
     }
   }
 
@@ -8228,7 +8227,7 @@
     wtRenderTypeChips_();
     wtAutoOnTargetDiffChange_();
     if (typeof tbShowToast_ === "function") {
-      tbShowToast_("🌱 고등 물리학 목차 기준 [초급 · 입문] 모드로 세팅했습니다! (개념연습·Lv.1 우선 + AI 1단계 하향)");
+      tbShowToast_("고등 물리학 목차 기준 [초급 · 입문] 모드로 세팅했습니다! (개념연습·Lv.1 우선 + AI 1단계 하향)");
     }
   }
 
@@ -8505,7 +8504,7 @@
   function wtBuildTargetDiffPromptRule_(targetDiff) {
     if (targetDiff === "beginner") {
       return [
-        "[🌱 Lv.0 초급 · 입문 난이도 대폭 하향 절대 규칙 (최우선)]",
+        "[Lv.0 초급 · 입문 난이도 대폭 하향 절대 규칙 (최우선)]",
         "   - 원천 문항이 중상·고난도여도 **절대 그대로 내지 말고 핵심 물리 개념 1개만 남겨 대폭 쉽게 재설계**하라! STEP물리를 처음 접하는 학생도 자신 있게 풀 수 있어야 한다.",
         "   - **단일 물체 · 공식 1개 · 1단계 계산 원칙**: 물체는 최대 1개(또는 단순 비교 2개)만 쓰고, 기본 공식 1개(예: v=s/t, a=Δv/Δt, F=ma, W=Fs, Ep=mgh, Ek=½mv², p=mv, I=Ft, V=IR, v=fλ, 단일 평형 F위=F아래, 단순 시소 F₁d₁=F₂d₂)에 숫자를 바로 대입하면 1~2줄 만에 답이 나오게 구성하라.",
         "   - **고난도 장치 전면 금지**: 2단 복합 막대, 도르래+저울 복합, 마찰+경사면 복합, 연립방정식, 2단계 이상 비례 추론, 30°/60° 삼각함수 분해, 부등식 구간(이동 구간 최대·최소), 복잡한 그래프 역추적은 **절대 금지**한다!",
@@ -8514,12 +8513,12 @@
       ].join("\n");
     }
     if (targetDiff === "high_std") {
-      return "[📙 Lv.2 고등 물리학 표준]: 고등 물리학Ⅰ·Ⅱ 학교 내신·교육청 학평 기본 3점 수준으로 핵심 원리 1~2개를 연결한 명쾌한 정수/간단 분수 계산 문항으로 설계하라. JSON에 `\"difficulty\": 2, \"targetLevel\": \"high_std\"`를 기록하라.";
+      return "[Lv.2 고등 물리학 표준]: 고등 물리학Ⅰ·Ⅱ 학교 내신·교육청 학평 기본 3점 수준으로 핵심 원리 1~2개를 연결한 명쾌한 정수/간단 분수 계산 문항으로 설계하라. JSON에 `\"difficulty\": 2, \"targetLevel\": \"high_std\"`를 기록하라.";
     }
     if (targetDiff === "high_adv") {
-      return "[📕 Lv.3 심화 · 실전]: 고등 물리학 목차 내에서 수능·모평·영재고 대비 다단계 추론과 정량 분석이 포함된 실전 심화 문항으로 설계하라. JSON에 `\"difficulty\": 3, \"targetLevel\": \"high_adv\"`를 기록하라.";
+      return "[Lv.3 심화 · 실전]: 고등 물리학 목차 내에서 수능·모평·영재고 대비 다단계 추론과 정량 분석이 포함된 실전 심화 문항으로 설계하라. JSON에 `\"difficulty\": 3, \"targetLevel\": \"high_adv\"`를 기록하라.";
     }
-    return "[📘 Lv.1 STEP 기본 눈높이 단순화]: 원천 문항이 2단 복합 막대·30°/60° 삼각함수·연립 킬러처럼 지나치게 복잡하면, 반드시 1단 수평 구조·직각(90°)·수직/수평 힘·깔끔한 정수(예: 2 kg, 4 m, 10 N, g=10 m/s²)의 친절한 1~2단계 계산으로 단순화하여 STEP물리 학생이 정확히 풀 수 있게 재설계하라. JSON에 `\"difficulty\": 1, \"targetLevel\": \"step_basic\"`를 기록하라.";
+    return "[Lv.1 STEP 기본 눈높이 단순화]: 원천 문항이 2단 복합 막대·30°/60° 삼각함수·연립 킬러처럼 지나치게 복잡하면, 반드시 1단 수평 구조·직각(90°)·수직/수평 힘·깔끔한 정수(예: 2 kg, 4 m, 10 N, g=10 m/s²)의 친절한 1~2단계 계산으로 단순화하여 STEP물리 학생이 정확히 풀 수 있게 재설계하라. JSON에 `\"difficulty\": 1, \"targetLevel\": \"step_basic\"`를 기록하라.";
   }
 
   function wtBuildVariationPrompt_(batchItems, startNo, totalCount, testPtsTotal, ptsArr, optOverrides) {
@@ -8708,42 +8707,42 @@
   const WT_REMIX_MODES_ = {
     twin: {
       label: "쌍둥이 변형",
-      badge: "👯 쌍둥이",
+      badge: "쌍둥이",
       titleSuffix: "(쌍둥이)",
-      rule: "[👯 쌍둥이 변형 (수치·상황 교체 · 동난이도)]: 기존 문항과 동일한 핵심 물리 원리·풀이 단계·난이도를 그대로 유지하되, **수치(질량·힘·거리·속력·시간 등)와 실험 상황·물체 구성을 완전히 새로운 깔끔한 정수로 교체**하여 기존 답을 외운 학생이 그대로 적을 수 없는 새 시험지 문항으로 만들어라! 정답이 기존 문항과 달라지도록 수치를 바꾸고 끝까지 검산하라."
+      rule: "[쌍둥이 변형 (수치·상황 교체 · 동난이도)]: 기존 문항과 동일한 핵심 물리 원리·풀이 단계·난이도를 그대로 유지하되, **수치(질량·힘·거리·속력·시간 등)와 실험 상황·물체 구성을 완전히 새로운 깔끔한 정수로 교체**하여 기존 답을 외운 학생이 그대로 적을 수 없는 새 시험지 문항으로 만들어라! 정답이 기존 문항과 달라지도록 수치를 바꾸고 끝까지 검산하라."
     },
     easier: {
       label: "초급·입문 하향",
-      badge: "🌱 초급 하향",
+      badge: "초급 하향",
       titleSuffix: "(초급)",
       targetDiff: "beginner",
       rule: ""
     },
     step_basic: {
       label: "STEP 기본 다듬기",
-      badge: "📘 STEP 기본",
+      badge: "STEP 기본",
       titleSuffix: "(STEP 기본)",
       targetDiff: "step_basic",
       rule: ""
     },
     harder: {
       label: "심화 상향",
-      badge: "📙 심화 상향",
+      badge: "심화 상향",
       titleSuffix: "(심화)",
       targetDiff: "high_adv",
-      rule: "[📙 한 단계 심화 상향 (고등 물리학 목차 내)]: 기존 문항의 핵심 원리를 바탕으로 조건을 1단계 확장(예: 두 상황 비교, 미지수 1개 추가, 힘·에너지·돌림힘 연결 추론)하여 상위권 반 학생이 깊이 사고할 수 있게 난이도를 높이되, 반드시 고등 물리학Ⅰ·Ⅱ 목차와 깔끔한 계산 범위를 지켜라."
+      rule: "[한 단계 심화 상향 (고등 물리학 목차 내)]: 기존 문항의 핵심 원리를 바탕으로 조건을 1단계 확장(예: 두 상황 비교, 미지수 1개 추가, 힘·에너지·돌림힘 연결 추론)하여 상위권 반 학생이 깊이 사고할 수 있게 난이도를 높이되, 반드시 고등 물리학Ⅰ·Ⅱ 목차와 깔끔한 계산 범위를 지켜라."
     },
     format_flip: {
       label: "OX ↔ 단답 전환",
-      badge: "🔁 형식 전환",
+      badge: "형식 전환",
       titleSuffix: "(형식전환)",
-      rule: "[🔁 문항 형식 전환 (OX ↔ 단답형)]: 기존 문항의 핵심 물리 원리를 살리면서 **문항 형식을 완전히 전환**하라! 기존이 단답형(`short`/`short_multi`)이면 핵심 개념·크기·방향·계산 판단 5소문항 O/X형(`kind='ox'`, 각 2점)으로, 기존이 O/X형(`ox`)이면 핵심 물리량을 직접 구하는 깔끔한 단답형(`kind='short'`)으로 바꾸고 수치도 새롭게 설정하라."
+      rule: "[문항 형식 전환 (OX ↔ 단답형)]: 기존 문항의 핵심 물리 원리를 살리면서 **문항 형식을 완전히 전환**하라! 기존이 단답형(`short`/`short_multi`)이면 핵심 개념·크기·방향·계산 판단 5소문항 O/X형(`kind='ox'`, 각 2점)으로, 기존이 O/X형(`ox`)이면 핵심 물리량을 직접 구하는 깔끔한 단답형(`kind='short'`)으로 바꾸고 수치도 새롭게 설정하라."
     },
     custom: {
       label: "맞춤 변형",
-      badge: "💬 맞춤 변형",
+      badge: "맞춤 변형",
       titleSuffix: "(변형)",
-      rule: "[💬 선생님 맞춤 변형]: 아래 [선생님 추가 요청사항]을 최우선으로 충실히 반영하여 기존 문항을 새롭게 재설계하라. 별도 형식 지정이 없으면 기존 형식을 유지하고 수치·상황을 깔끔하게 갱신하라."
+      rule: "[선생님 맞춤 변형]: 아래 [선생님 추가 요청사항]을 최우선으로 충실히 반영하여 기존 문항을 새롭게 재설계하라. 별도 형식 지정이 없으면 기존 형식을 유지하고 수치·상황을 깔끔하게 갱신하라."
     }
   };
 
@@ -9295,7 +9294,7 @@
       if (wtState.cancelReq) return { ok: false, canceled: true };
       const forceNew = (attempt > 1);
       setSlot(attempt === 1 ? (isAiSynth ? "쉬운 문항 신규 생성 중..." : "전송 중...") : "자동 재시도 중...", "run");
-      if (attempt === 2) wtLog_("🔄 " + no + "번 자동 재시도 (새 탭 강제 재연결)...");
+      if (attempt === 2) wtLog_("" + no + "번 자동 재시도 (새 탭 강제 재연결)...");
 
       let res;
       if (bridgeReady && typeof tbiCallBridgeOnce_ === "function") {
@@ -9315,7 +9314,7 @@
       if (!res || !res.ok || !res.rawText) {
         lastErr = (res && res.error) || "응답 없음";
         if (res && res.canceled) return { ok: false, canceled: true };
-        wtLog_("⚠️ " + no + "번 (" + attempt + "차) 실패: " + lastErr);
+        wtLog_("" + no + "번 (" + attempt + "차) 실패: " + lastErr);
         if (!bridgeReady) break;
         continue;
       }
@@ -9324,14 +9323,14 @@
       try { probs = wtParseProblemsFromRaw_(res.rawText); }
       catch (parseErr) {
         lastErr = "JSON 파싱 오류: " + parseErr.message;
-        wtLog_("⚠️ " + no + "번 (" + attempt + "차) " + lastErr);
+        wtLog_("" + no + "번 (" + attempt + "차) " + lastErr);
         continue;
       }
 
       const rawP = probs[0];
       if (!rawP || (!rawP.stem && !rawP.title)) {
         lastErr = "AI 응답에 문항 본문이 비어 있음";
-        wtLog_("⚠️ " + no + "번 (" + attempt + "차) " + lastErr);
+        wtLog_("" + no + "번 (" + attempt + "차) " + lastErr);
         continue;
       }
 
@@ -9350,18 +9349,18 @@
       // SVG가 누락되었거나 너무 부실하면 자동으로 1회 그림 전용 보강!
       if (bridgeReady && wtProbNeedsDiagram_(norm) && !wtIsQualitySvg_(norm.svg, norm) && !wtState.cancelReq) {
         setSlot("물리 그림 보강 중...", "run");
-        wtLog_("🎨 " + no + "번 물리 도해 자동 보강 생성 중...");
+        wtLog_("" + no + "번 물리 도해 자동 보강 생성 중...");
         const fixedSvg = await wtRedrawQuestionSvgInternal_(norm, slotKey, modelOpts);
         if (fixedSvg) {
           norm.svg = fixedSvg;
-          wtLog_("✨ " + no + "번 물리 도해 보강 완료!");
+          wtLog_("" + no + "번 물리 도해 보강 완료!");
         }
       }
       setSlot("완료 ✓", "done");
       return { ok: true, problem: norm };
     }
 
-    setSlot("실패 ⚠️", "err");
+    setSlot("실패", "err");
     return { ok: false, error: lastErr || "변형 실패" };
   }
 
@@ -9433,7 +9432,7 @@
     if (hud) hud.classList.add("active");
     if (!isRetryOnly && logBox) logBox.innerHTML = "";
     if (progBar) progBar.classList.remove("warn");
-    if (ttl) ttl.textContent = "⚡ AI 브릿지 " + conc + "병렬 자동 변형 실행 중... (" + targetIndices.length + "문항)";
+    if (ttl) ttl.textContent = "AI 브릿지 " + conc + "병렬 자동 변형 실행 중... (" + targetIndices.length + "문항)";
 
     const updateProgress = function() {
       let okCnt = 0;
@@ -9447,7 +9446,7 @@
     };
     updateProgress();
 
-    wtLog_("🚀 [" + meta.examTitle + " · " + meta.examSub + "] " + (isRetryOnly ? ("실패 " + targetIndices.length + "문항 이어서 재변형") : (total + "문항 고속 병렬 변형 시작")) + " (경로: " + (bridgeReady ? (route.toUpperCase() + " " + conc + "병렬 · " + modelOpts.modelTier + "/" + modelOpts.thinkingLevel) : "반자동") + ")");
+    wtLog_("[" + meta.examTitle + " · " + meta.examSub + "] " + (isRetryOnly ? ("실패 " + targetIndices.length + "문항 이어서 재변형") : (total + "문항 고속 병렬 변형 시작")) + " (경로: " + (bridgeReady ? (route.toUpperCase() + " " + conc + "병렬 · " + modelOpts.modelTier + "/" + modelOpts.thinkingLevel) : "반자동") + ")");
 
     try {
       const workerFn = async function(qIdx, _pos, slotIdx) {
@@ -9455,10 +9454,10 @@
         const res = await wtRunOneQuestionVariation_(qIdx, slotIdx, bridgeReady, modelOpts);
         if (res && res.ok && res.problem) {
           wtState.generatedArr[qIdx] = res.problem;
-          wtLog_("✅ " + (qIdx + 1) + "번 변형 완료! (도해: " + (wtIsQualitySvg_(res.problem.svg) ? "벡터 SVG ✓" : "없음") + ")");
+          wtLog_("" + (qIdx + 1) + "번 변형 완료! (도해: " + (wtIsQualitySvg_(res.problem.svg) ? "벡터 SVG ✓" : "없음") + ")");
         } else if (!res || !res.canceled) {
           wtState.generatedArr[qIdx] = wtBuildFailedPlaceholder_(wtState.lastRunItems[qIdx], qIdx + 1, wtState.lastRunPts[qIdx] || 10, res && res.error);
-          wtLog_("❌ " + (qIdx + 1) + "번 최종 실패 (자동 재시도 후) — 하단 [🔄 이어서 생성]으로 복구 가능");
+          wtLog_("" + (qIdx + 1) + "번 최종 실패 (자동 재시도 후) — 하단 [이어서 생성]으로 복구 가능");
         }
         updateProgress();
         wtSyncSheetFromGenerated_();
@@ -9550,8 +9549,8 @@
     const hud = document.getElementById("wtAiHud");
     const ttl = document.getElementById("wtAiHudTitle");
     if (hud) hud.classList.add("active");
-    if (ttl) ttl.textContent = "🎨 " + p.no + "번 물리 도해 SVG만 다시 그리는 중...";
-    wtLog_("🎨 " + p.no + "번 [" + p.title + "] 물리 도해 재생성 요청...");
+    if (ttl) ttl.textContent = "" + p.no + "번 물리 도해 SVG만 다시 그리는 중...";
+    wtLog_("" + p.no + "번 [" + p.title + "] 물리 도해 재생성 요청...");
     wtState.running = true;
     try {
       const modelOpts = wtGetAiModelOpts_();
@@ -9563,12 +9562,12 @@
         wtState.sheet.isWeek2OfficialPreset = false;
         wtRenderSheet_();
         if (wtState.editorOpen) wtRenderEditor_();
-        wtLog_("✅ " + p.no + "번 물리 도해 교체 완료!");
-        if (ttl) ttl.textContent = "✅ " + p.no + "번 물리 도해 재생성 완료!";
-        if (typeof tbShowToast_ === "function") tbShowToast_("🎨 " + p.no + "번 물리 그림을 새로 그렸습니다!");
+        wtLog_("" + p.no + "번 물리 도해 교체 완료!");
+        if (ttl) ttl.textContent = "" + p.no + "번 물리 도해 재생성 완료!";
+        if (typeof tbShowToast_ === "function") tbShowToast_("" + p.no + "번 물리 그림을 새로 그렸습니다!");
       } else {
-        wtLog_("⚠️ " + p.no + "번 그림 생성에 실패했습니다. 다시 시도해 주세요.");
-        if (ttl) ttl.textContent = "⚠️ " + p.no + "번 그림 재생성 실패";
+        wtLog_("" + p.no + "번 그림 생성에 실패했습니다. 다시 시도해 주세요.");
+        if (ttl) ttl.textContent = "" + p.no + "번 그림 재생성 실패";
       }
     } finally {
       wtState.running = false;
@@ -9682,7 +9681,7 @@
     if (lbl) lbl.textContent = "(" + chks.length + "문항 선택)";
     if (btn) {
       btn.disabled = chks.length === 0;
-      btn.textContent = chks.length > 0 ? ("✨ 선택한 " + chks.length + "문항 AI 변형 실행") : "변형할 문항을 선택해 주세요";
+      btn.textContent = chks.length > 0 ? ("선택한 " + chks.length + "문항 AI 변형 실행") : "변형할 문항을 선택해 주세요";
     }
   }
 
@@ -9768,7 +9767,7 @@
     if (hud) hud.classList.add("active");
     if (progBar) { progBar.classList.remove("warn"); progBar.style.width = "6%"; }
     if (ttl) ttl.textContent = modeCfg.badge + " AI 시험지 변형 실행 중... (" + indices.length + "문항)";
-    wtLog_("✨ [" + modeCfg.label + "] " + indices.map(function(i) { return (i + 1) + "번"; }).join(", ") + " 문항 변형 시작" + (opts.keepOriginalCopy ? " (원본 유지 · 새 사본 생성)" : "") + "...");
+    wtLog_("[" + modeCfg.label + "] " + indices.map(function(i) { return (i + 1) + "번"; }).join(", ") + " 문항 변형 시작" + (opts.keepOriginalCopy ? " (원본 유지 · 새 사본 생성)" : "") + "...");
 
     let doneCnt = 0;
     try {
@@ -9838,7 +9837,7 @@
               okThis = true;
               doneCnt++;
               setSlot("완료 ✓", "done");
-              wtLog_("✅ " + no + "번 [" + modeCfg.label + "] 완료!");
+              wtLog_("" + no + "번 [" + modeCfg.label + "] 완료!");
               wtRenderSheet_();
             } else {
               lastErr = "응답 문항 본문 비어 있음";
@@ -9849,7 +9848,7 @@
         }
         if (!okThis) {
           setSlot("실패", "err");
-          wtLog_("⚠️ " + no + "번 [" + modeCfg.label + "] 실패: " + (lastErr || "응답 없음"));
+          wtLog_("" + no + "번 [" + modeCfg.label + "] 실패: " + (lastErr || "응답 없음"));
         }
         const pct = Math.max(8, Math.min(100, Math.round((doneCnt / Math.max(1, indices.length)) * 100)));
         if (progBar) progBar.style.width = pct + "%";
@@ -9876,13 +9875,13 @@
         if (typeof window.epAutoSavePaperSilently_ === "function") {
           window.epAutoSavePaperSilently_("wt", wtCollectCurrentPaperDraft_());
         }
-        if (ttl) ttl.textContent = "✅ " + doneCnt + "/" + indices.length + "문항 [" + modeCfg.label + "] 완료!" + (opts.keepOriginalCopy ? " (보관함에 새 사본 자동 저장)" : "");
+        if (ttl) ttl.textContent = "" + doneCnt + "/" + indices.length + "문항 [" + modeCfg.label + "] 완료!" + (opts.keepOriginalCopy ? " (보관함에 새 사본 자동 저장)" : "");
         if (typeof tbShowToast_ === "function") {
-          tbShowToast_("✨ " + doneCnt + "문항 [" + modeCfg.label + "] 완료! " + (opts.keepOriginalCopy ? "원본은 유지하고 새 사본을 보관함에 저장했습니다." : "즉시 반영되었습니다."));
+          tbShowToast_("" + doneCnt + "문항 [" + modeCfg.label + "] 완료! " + (opts.keepOriginalCopy ? "원본은 유지하고 새 사본을 보관함에 저장했습니다." : "즉시 반영되었습니다."));
         }
       } else {
         if (progBar) progBar.classList.add("warn");
-        if (ttl) ttl.textContent = "⚠️ 시험지 변형에 실패했습니다. 브릿지 상태를 확인해 주세요.";
+        if (ttl) ttl.textContent = "시험지 변형에 실패했습니다. 브릿지 상태를 확인해 주세요.";
       }
     } finally {
       wtState.running = false;
@@ -9905,7 +9904,7 @@
       return;
     }
     const cnt = wtState.sheet.problems.filter(function(p) { return p && !p._failed; }).length;
-    if (!confirm("현재 시험지의 " + cnt + "문항을 모두 [🌱 Lv.0 초급 · 입문] 난이도(고등 물리학 목차 내 · 공식 1개 · 1단계 정수)로 쉽게 재구성할까요?\n(원본 시험지는 보관함에 그대로 유지되고 새 사본으로 저장됩니다.)")) return;
+    if (!confirm("현재 시험지의 " + cnt + "문항을 모두 [Lv.0 초급 · 입문] 난이도(고등 물리학 목차 내 · 공식 1개 · 1단계 정수)로 쉽게 재구성할까요?\n(원본 시험지는 보관함에 그대로 유지되고 새 사본으로 저장됩니다.)")) return;
     const allIdx = wtState.sheet.problems.map(function(_, i) { return i; });
     return wtRunRemixOnIndices_(allIdx, {
       mode: "easier",
@@ -10470,8 +10469,8 @@
       return '<article class="wt-q-blk wt-no-print">' +
         '<div class="wt-q-hdr"><span class="wt-q-num">' + p.no + '.</span><span class="wt-q-pts" style="color:#dc2626;">생성 미완료</span></div>' +
         '<div class="wt-q-failed-box">' +
-          '<div>⚠️ ' + p.no + '번 문항 AI 응답이 정체되어 아직 생성되지 않았습니다.<br><span style="font-size:10.4px;font-weight:600;color:#b91c1c;">(' + wtEsc_(p._failMsg || "") + ')</span></div>' +
-          '<button type="button" class="wt-q-act-btn" style="height:26px;padding:0 10px;background:#ffffff;color:#dc2626;border-color:#fca5a5;" onclick="wtAutoRegenOneProblem_(' + idx + ')">🔄 ' + p.no + '번만 다시 생성하기</button>' +
+          '<div>' + p.no + '번 문항 AI 응답이 정체되어 아직 생성되지 않았습니다.<br><span style="font-size:10.4px;font-weight:600;color:#b91c1c;">(' + wtEsc_(p._failMsg || "") + ')</span></div>' +
+          '<button type="button" class="wt-q-act-btn" style="height:26px;padding:0 10px;background:#ffffff;color:#dc2626;border-color:#fca5a5;" onclick="wtAutoRegenOneProblem_(' + idx + ')">' + p.no + '번만 다시 생성하기</button>' +
         '</div>' +
       '</article>';
     }
@@ -10555,7 +10554,7 @@
       : (safeSvg
         ? ('<div class="wt-q-fig' + alignCls + '">' + safeSvg + '</div>')
         : (needFig
-          ? ('<div class="wt-fig-empty-cta wt-no-print"><span>⚠️ 그림이 누락되었습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">🎨 AI로 물리 그림 그리기</button></div>')
+          ? ('<div class="wt-fig-empty-cta wt-no-print"><span>그림이 누락되었습니다</span><button type="button" class="wt-q-act-btn" onclick="wtAutoRedrawOneSvg_(' + idx + ')">AI로 물리 그림 그리기</button></div>')
           : ''));
 
     const clsList = ["wt-q-blk"];
@@ -10653,7 +10652,7 @@
     if (!host) return;
     const sheet = wtState.sheet;
     if (!sheet || !Array.isArray(sheet.problems) || !sheet.problems.length) {
-      host.innerHTML = '<div style="padding:36px; text-align:center; color:#475569;">아직 생성된 시험지가 없습니다. 위에서 문항을 자동 선택하고 <strong>[🐱 AI 브릿지로 자동 변형]</strong>을 눌러 주세요.</div>';
+      host.innerHTML = '<div style="padding:36px; text-align:center; color:#475569;">아직 생성된 시험지가 없습니다. 위에서 문항을 자동 선택하고 <strong>[AI 브릿지로 자동 변형]</strong>을 눌러 주세요.</div>';
       return;
     }
 
@@ -11158,7 +11157,7 @@
     }).join("");
     return '<section class="wt-a4-page wt-sol-page">' +
       '<div class="wt-sol-hdr">' +
-        '<span>📘 [강사용] ' + wtEsc_(sheetTitle) + ' ' + wtEsc_(sheetSub) + ' 정답 및 해설</span>' +
+        '<span>[강사용] ' + wtEsc_(sheetTitle) + ' ' + wtEsc_(sheetSub) + ' 정답 및 해설</span>' +
         '<span class="wt-sol-sub">' + probs.length + '문항' + avgEbsLabel + ' · ' + wtEsc_(sheet.theme || "HWP CMS 로고 + 아인슈타인 고양이") + '</span>' +
       '</div>' +
       '<table class="wt-sol-tbl"><thead><tr><th>번호</th><th>원천 기출 · 출처</th><th>정답</th><th>핵심 풀이</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
@@ -11369,7 +11368,7 @@
     const lbl = document.getElementById("wtQrStuCountLbl");
     const btn = document.getElementById("wtQrRunPrintBtn");
     if (lbl) lbl.textContent = "학생 명단 (" + chks.length + "명 선택" + (blankCnt > 0 ? (" + 예비 " + blankCnt + "부") : "") + ")";
-    if (btn) btn.textContent = total > 0 ? ("🖨 총 " + total + "부 학생별 QR 시험지 인쇄 / PDF") : "🖨 학생을 선택해 주세요";
+    if (btn) btn.textContent = total > 0 ? ("총 " + total + "부 학생별 QR 시험지 인쇄 / PDF") : "학생을 선택해 주세요";
   }
 
   async function wtAutoOpenQrPrintModal_() {
@@ -11554,7 +11553,7 @@
     try { sessionStorage.setItem("CMS_SCI_PENDING_BUILDER_EXAM_V1", JSON.stringify(draftPayload)); } catch (_) {}
 
     if (typeof tbShowToast_ === "function") {
-      tbShowToast_("🚀 WT " + rows.length + "문항 + 공식 정답 기준을 [2. 새 과목·시험 만들기]로 전송합니다...");
+      tbShowToast_("WT " + rows.length + "문항 + 공식 정답 기준을 [2. 새 과목·시험 만들기]로 전송합니다...");
     }
     if (typeof sciShellNav_ === "function") {
       sciShellNav_("?mode=input&fromBank=1", "/input/?fromBank=1");
@@ -12239,7 +12238,7 @@
     }
     const btn = document.getElementById("wtDownloadHwpxBtn");
     const prevTxt = btn ? btn.textContent : "";
-    if (btn) { btn.disabled = true; btn.textContent = "⏳ 네이티브 HWPX 생성 중..."; }
+    if (btn) { btn.disabled = true; btn.textContent = "네이티브 HWPX 생성 중..."; }
     try {
       const bytes = await wtBuildClientHwpxBytes_(sheet);
       const blob = new Blob([bytes], { type: "application/hwp+zip" });
@@ -12251,7 +12250,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
-      if (typeof tbShowToast_ === "function") tbShowToast_("📥 HWP 원본 CMS 로고+아인슈타인 고양이 .hwpx 파일을 저장했습니다!");
+      if (typeof tbShowToast_ === "function") tbShowToast_("HWP 원본 CMS 로고+아인슈타인 고양이 .hwpx 파일을 저장했습니다!");
     } catch (e) {
       alert("HWPX 생성 오류: " + e.message);
     } finally {
@@ -12273,10 +12272,10 @@
     const curSub = wtState.sheet.subtitle || wtState.sheet.examSubtitle || "";
     dr.innerHTML =
       '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">' +
-        '<strong style="font-size:13px; color:#0f172a;">✏ 시험지 제목 · 문항 빠른 수정 (수정 즉시 아래 A4 시험지에 반영)</strong>' +
+        '<strong style="font-size:13px; color:#0f172a;">시험지 제목 · 문항 빠른 수정 (수정 즉시 아래 A4 시험지에 반영)</strong>' +
         '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">' +
-          '<button type="button" class="wt-mini-btn" style="background:#fffbeb; color:#b45309; border-color:#f59e0b; font-weight:900;" onclick="wtAutoOpenRemixModal_()">✨ 시험지 전체·부분 변형</button>' +
-          '<button type="button" class="wt-mini-btn" style="background:#ecfdf5; color:#166534; border-color:#86efac; font-weight:900;" onclick="wtAutoDowngradeAllToBeginner_()">🌱 전체 초급 하향</button>' +
+          '<button type="button" class="wt-mini-btn" style="background:#fffbeb; color:#b45309; border-color:#f59e0b; font-weight:900;" onclick="wtAutoOpenRemixModal_()">시험지 전체·부분 변형</button>' +
+          '<button type="button" class="wt-mini-btn" style="background:#ecfdf5; color:#166534; border-color:#86efac; font-weight:900;" onclick="wtAutoDowngradeAllToBeginner_()">전체 초급 하향</button>' +
           '<button type="button" class="wt-mini-btn" onclick="wtAutoToggleEditor_()">접기</button>' +
         '</div>' +
       '</div>' +
@@ -12303,9 +12302,9 @@
                 '<option value="md"' + (p.spaceSize === "md" ? ' selected' : '') + '>실전 (1단 넉넉)</option>' +
                 '<option value="lg"' + (p.spaceSize === "lg" ? ' selected' : '') + '>심화 (1단 통풀이)</option>' +
               '</select>' +
-              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#fffbeb;color:#b45309;border-color:#fcd34d;" onclick="wtAutoTwinOneProblem_(' + idx + ')" title="같은 원리·난이도로 숫자와 상황만 바꾼 쌍둥이 문항으로 즉시 교체">👯 쌍둥이</button>' +
-              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#ecfdf5;color:#166534;border-color:#86efac;" onclick="wtAutoDowngradeOneProblem_(' + idx + ')" title="이 문항의 핵심 개념만 남기고 초급·입문 난이도(공식 1개·1단계 정수)로 쉽게 재구성">🌱 더 쉽게</button>' +
-              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="wtAutoOpenRemixModal_([' + idx + '])" title="이 문항만 자유 지시·형식전환·심화 등으로 맞춤 변형">✨ 맞춤 변형</button>' +
+              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#fffbeb;color:#b45309;border-color:#fcd34d;" onclick="wtAutoTwinOneProblem_(' + idx + ')" title="같은 원리·난이도로 숫자와 상황만 바꾼 쌍둥이 문항으로 즉시 교체">쌍둥이</button>' +
+              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#ecfdf5;color:#166534;border-color:#86efac;" onclick="wtAutoDowngradeOneProblem_(' + idx + ')" title="이 문항의 핵심 개념만 남기고 초급·입문 난이도(공식 1개·1단계 정수)로 쉽게 재구성">더 쉽게</button>' +
+              '<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="wtAutoOpenRemixModal_([' + idx + '])" title="이 문항만 자유 지시·형식전환·심화 등으로 맞춤 변형">맞춤 변형</button>' +
               (p.origFigImg ? ('<button type="button" class="wt-mini-btn" style="height:22px;font-size:10.5px;background:' + (p.figDisplayMode === "orig" ? '#dbeafe;color:#1d4ed8;border-color:#93c5fd;' : '#f8fafc;color:#475569;') + '" onclick="wtAutoToggleFigMode_(' + idx + ')" title="업로드한 원본 그림과 AI 벡터 그림 사이를 즉시 전환합니다">' + (p.figDisplayMode === "orig" ? '원본그림 사용중' : '원본그림으로') + '</button>') : '') +
               ((p.origFigImg || p.svg) ? (
                 '<select style="height:22px;font-size:10.5px;border:1px solid #cbd5e1;border-radius:6px;padding:0 5px;background:#ffffff;color:#334155;font-weight:700;font-family:inherit;" onchange="wtAutoEditProb_(' + idx + ', \'figPos\', this.value)" title="문항 그림 위치 지정">' +
@@ -12674,7 +12673,7 @@
     wtRenderTypeChips_();
     wtAutoPickSources_();
     if (typeof tbShowToast_ === "function") {
-      tbShowToast_("🎯 선택한 단원·유형 기준으로 " + wtState.picked.length + "문항을 자동 선별했습니다. [🐱 AI 브릿지로 자동 변형]을 눌러 보세요!");
+      tbShowToast_("선택한 단원·유형 기준으로 " + wtState.picked.length + "문항을 자동 선별했습니다. [AI 브릿지로 자동 변형]을 눌러 보세요!");
     }
   }
 
@@ -12721,8 +12720,8 @@
     wtUpdateActivePaperBar_();
     if (typeof tbShowToast_ === "function") {
       tbShowToast_(m.fromArchive
-        ? ("✨ 보관함 시험지 문항 " + list.length + "개를 AI 변형 대기열로 불러왔습니다. 난이도 선택 후 [⚡ AI 브릿지 고속 병렬 변형]을 눌러 주세요!")
-        : ("🐱 슬롯 문항 " + list.length + "개를 AI 변형 대기열로 가져왔습니다!"));
+        ? ("보관함 시험지 문항 " + list.length + "개를 AI 변형 대기열로 불러왔습니다. 난이도 선택 후 [AI 브릿지 고속 병렬 변형]을 눌러 주세요!")
+        : ("슬롯 문항 " + list.length + "개를 AI 변형 대기열로 가져왔습니다!"));
     }
   }
 
@@ -17850,13 +17849,13 @@
   <div class="tbi-modal" onclick="event.stopPropagation()">
     <div class="tbi-head">
       <div class="tbi-head-left">
-        <h3 class="tbi-title">📚 시중교재 PDF · HWPX 문제은행화 &amp; AI 검수 스튜디오</h3>
+        <h3 class="tbi-title">시중교재 PDF · HWPX 문제은행화 &amp; AI 검수 스튜디오</h3>
         <button type="button" class="tb-bridge-pill" id="tbiBridgeBadge" onclick="tbiPingBridge(true)" title="클릭하여 내 Gemini 브릿지 연결 재확인">
           <span class="b-dot"></span><span id="tbiBridgeBadgeTxt">브릿지 확인 중...</span>
         </button>
       </div>
       <div class="tbi-head-right">
-        <button type="button" class="tb-btn" style="height:30px; font-size:11.5px;" onclick="tbiShowBridgeTab_()" title="백그라운드 Gemini 창 열기">👁 Gemini 탭</button>
+        <button type="button" class="tb-btn" style="height:30px; font-size:11.5px;" onclick="tbiShowBridgeTab_()" title="백그라운드 Gemini 창 열기">Gemini 탭</button>
         <button type="button" class="tbi-close" onclick="closeTbIngestModal()" title="닫기">✕</button>
       </div>
     </div>
@@ -17876,7 +17875,7 @@
              ondragover="tbiOnDragOver(event)"
              ondragleave="tbiOnDragLeave(event)"
              ondrop="tbiOnDrop(event)">
-          <div class="tbi-drop-title">📂 시중교재 PDF · 한글(.hwpx) · 문제 이미지 파일을 드래그하거나 클릭하세요</div>
+          <div class="tbi-drop-title">시중교재 PDF · 한글(.hwpx) · 문제 이미지 파일을 드래그하거나 클릭하세요</div>
           <div class="tbi-drop-sub">하이탑 · 완자 · 오투 · 자이스토리 · 자체 프린트 등 — 텍스트·수식·실험그림까지 자동 분리해 문제은행화합니다</div>
           <div class="tbi-fmt-pills">
             <span class="tbi-fmt-pill">PDF (페이지 구간 선택)</span>
@@ -17888,7 +17887,7 @@
         </div>
         <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-top:7px;">
           <span style="font-size:11.3px; color:#64748b; font-weight:700;">이전 추출본이 있다면:</span>
-          <button type="button" class="tb-btn tb-btn-soft" style="height:29px; font-size:11.5px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="document.getElementById('tbiBackupJsonInput').click()">📂 백업 JSON 불러와 4병렬 이어서 검수/저장</button>
+          <button type="button" class="tb-btn tb-btn-soft" style="height:29px; font-size:11.5px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="document.getElementById('tbiBackupJsonInput').click()">백업 JSON 불러와 4병렬 이어서 검수/저장</button>
           <input type="file" id="tbiBackupJsonInput" accept=".json,application/json" style="display:none;" onchange="tbiImportBackupJson(event)">
         </div>
 
@@ -17934,25 +17933,25 @@
             <div class="tb-field" style="min-width:148px;">
               <label for="tbiModelTier">브릿지 AI 모델</label>
               <select id="tbiModelTier" class="tb-select">
-                <option value="hydrogen">⚡ 하이드로젠 (빠름·추천)</option>
-                <option value="neon">🌟 네온 (정밀 심화)</option>
-                <option value="argon">⚖️ 아르곤 (균형)</option>
+                <option value="hydrogen">하이드로젠 (빠름·추천)</option>
+                <option value="neon">네온 (정밀 심화)</option>
+                <option value="argon">아르곤 (균형)</option>
               </select>
             </div>
             <div class="tb-field" style="min-width:136px;">
               <label for="tbiThinkLevel">추론 강도</label>
               <select id="tbiThinkLevel" class="tb-select">
-                <option value="medium">⚖️ 미디움 (추천)</option>
-                <option value="high">🔼 하이 (정밀 검산)</option>
-                <option value="xhigh">🔥 엑스트라 (최고 정밀)</option>
-                <option value="low">⚡ 로우 (초고속)</option>
+                <option value="medium">미디움 (추천)</option>
+                <option value="high">하이 (정밀 검산)</option>
+                <option value="xhigh">엑스트라 (최고 정밀)</option>
+                <option value="low">로우 (초고속)</option>
               </select>
             </div>
             <div class="tb-field" style="min-width:168px;">
               <label for="tbiFigMode">그림 · 그래프 처리 방식</label>
               <select id="tbiFigMode" class="tb-select">
-                <option value="crop">✂ 원본 그림 자동 크롭 (추천)</option>
-                <option value="svg">📐 AI SVG 도식 재작도</option>
+                <option value="crop">원본 그림 자동 크롭 (추천)</option>
+                <option value="svg">AI SVG 도식 재작도</option>
                 <option value="none">그림 생략 (텍스트·수식만)</option>
               </select>
             </div>
@@ -17965,9 +17964,9 @@
               </select>
             </div>
             <div class="tb-field" style="min-width:136px;">
-              <label for="tbiConcurrency">⚡ 동시 병렬 가속</label>
+              <label for="tbiConcurrency">동시 병렬 가속</label>
               <select id="tbiConcurrency" class="tb-select" onchange="tbiSaveConcPref_()">
-                <option value="4" selected>⚡ 4병렬 (초고속·추천)</option>
+                <option value="4" selected>4병렬 (초고속·추천)</option>
                 <option value="3">3병렬 (빠름)</option>
                 <option value="2">2병렬 (안정)</option>
                 <option value="1">1병렬 (순차)</option>
@@ -17976,16 +17975,16 @@
             <div class="tb-field" style="min-width:176px;">
               <label for="tbiRouteMode">AI 처리 서버 경로</label>
               <select id="tbiRouteMode" class="tb-select" onchange="tbiUpdateBridgeBadges_()">
-                <option value="auto" selected>🌐 자동 (AI 서버 우선 · 모바일/타PC OK)</option>
-                <option value="remote">🖥️ 원격 AI 서버(맥미니) 전용</option>
-                <option value="local">⚡ 이 PC 로컬 크롬 브릿지</option>
+                <option value="auto" selected>자동 (AI 서버 우선 · 모바일/타PC OK)</option>
+                <option value="remote">원격 AI 서버(맥미니) 전용</option>
+                <option value="local">이 PC 로컬 크롬 브릿지</option>
               </select>
             </div>
           </div>
           <div class="tbi-opt-row" style="padding-top:4px; border-top:1px dashed #cbd5e1;">
             <label class="tbi-check-lbl">
               <input type="checkbox" id="tbiOptAiReview" checked>
-              <span>🛡️ 추출 완료 후 <strong>내 브릿지로 AI 2차 자동 검수</strong> 실행 (물리 법칙·수치 계산·정답/풀이 정합성·수식 오류 자동 보정)</span>
+              <span>추출 완료 후 <strong>내 브릿지로 AI 2차 자동 검수</strong> 실행 (물리 법칙·수치 계산·정답/풀이 정합성·수식 오류 자동 보정)</span>
             </label>
           </div>
         </div>
@@ -18014,14 +18013,14 @@
         <div class="tbi-console-grid">
           <div class="tbi-console-pane">
             <div class="tbi-console-pane-hd">
-              <span>🤖 Gemini 실시간 사고 · 응답 스트리밍</span>
+              <span>Gemini 실시간 사고 · 응답 스트리밍</span>
               <span id="tbiStreamStage" style="color:#2563eb;">대기 중</span>
             </div>
             <div class="tbi-stream-box" id="tbiStreamBox">브릿지 연결 신호를 기다리는 중입니다...</div>
           </div>
           <div class="tbi-console-pane">
             <div class="tbi-console-pane-hd">
-              <span>📋 단계별 처리 로그</span>
+              <span>단계별 처리 로그</span>
               <span id="tbiLogCount" style="color:#64748b;">0건</span>
             </div>
             <div class="tbi-log-box" id="tbiLogBox"></div>
@@ -18031,10 +18030,10 @@
         <!-- 크롬 확장 미연결 시 반자동 수동 브릿지 폴백 패널 -->
         <div class="tbi-manual-box" id="tbiManualFallback" style="display:none;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:12.8px; color:#92400e;">📋 반자동 수동 브릿지 대기 — <span id="tbiManualLabel"></span></strong>
+            <strong style="font-size:12.8px; color:#92400e;">반자동 수동 브릿지 대기 — <span id="tbiManualLabel"></span></strong>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="tb-btn tb-btn-soft" style="height:28px;" onclick="tbiCopyManualPrompt()">📋 프롬프트 다시 복사</button>
-              <a class="tb-btn" style="height:28px; text-decoration:none;" href="https://gemini.google.com/app" target="_blank" rel="noopener">🌐 Gemini 열기 ↗</a>
+              <button type="button" class="tb-btn tb-btn-soft" style="height:28px;" onclick="tbiCopyManualPrompt()">프롬프트 다시 복사</button>
+              <a class="tb-btn" style="height:28px; text-decoration:none;" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기 ↗</a>
             </div>
           </div>
           <div style="font-size:11.6px; color:#78350f; margin-top:4px;">
@@ -18044,7 +18043,7 @@
           <textarea id="tbiManualJsonInput" class="tbi-manual-ta" placeholder="Gemini가 출력한 JSON 응답 전체를 그대로 붙여넣으세요..."></textarea>
           <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
             <button type="button" class="tb-btn" onclick="tbiSkipManualBatch()">이 배치 건너뛰기</button>
-            <button type="button" class="tb-btn tb-btn-emerald" onclick="tbiSubmitManualJson()">✅ JSON 적용하고 계속 진행</button>
+            <button type="button" class="tb-btn tb-btn-emerald" onclick="tbiSubmitManualJson()">JSON 적용하고 계속 진행</button>
           </div>
         </div>
       </div>
@@ -18056,9 +18055,9 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="tb-btn" style="height:29px;" onclick="tbiToggleAllReviewCheck(true)">☑ 전체 선택</button>
             <button type="button" class="tb-btn" style="height:29px;" onclick="tbiToggleAllReviewCheck(false)">☐ 전체 해제</button>
-            <button type="button" class="tb-btn" style="height:29px; color:#0369a1; border-color:#bae6fd; background:#f0f9ff;" onclick="tbiExportBackupJson()" title="추출·검수된 현재 전체 문항을 JSON 파일로 PC에 안전 백업">💾 JSON 임시 백업</button>
-            <button type="button" class="tb-btn tb-btn-soft" style="height:29px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="tbiRunAiReviewOnUnverifiedOnly()" id="tbiRunUnverifiedBtn">⚡ 미검수만 4병렬 이어서 검수</button>
-            <button type="button" class="tb-btn tb-btn-soft" style="height:29px;" onclick="tbiRunAiReviewOnAllPending()" id="tbiRunReviewAgainBtn">🛡️ 선택 전체 재검수</button>
+            <button type="button" class="tb-btn" style="height:29px; color:#0369a1; border-color:#bae6fd; background:#f0f9ff;" onclick="tbiExportBackupJson()" title="추출·검수된 현재 전체 문항을 JSON 파일로 PC에 안전 백업">JSON 임시 백업</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:29px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;" onclick="tbiRunAiReviewOnUnverifiedOnly()" id="tbiRunUnverifiedBtn">미검수만 4병렬 이어서 검수</button>
+            <button type="button" class="tb-btn tb-btn-soft" style="height:29px;" onclick="tbiRunAiReviewOnAllPending()" id="tbiRunReviewAgainBtn">선택 전체 재검수</button>
           </div>
         </div>
         <div id="tbiReviewListWrap"></div>
@@ -18071,10 +18070,10 @@
       </div>
       <div id="tbiFootRight" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <button type="button" class="tb-btn" id="tbiBtnBack" style="display:none;" onclick="tbiGoStepUpload()">◀ 파일 다시 선택</button>
-        <button type="button" class="tb-btn" id="tbiBtnCancelRun" style="display:none; color:#dc2626; border-color:#fca5a5;" onclick="tbiCancelPipeline()">⏹ 작업 중지</button>
-        <button type="button" class="tb-btn tb-btn-indigo" id="tbiBtnStart" onclick="tbiStartPipeline()" disabled>🚀 브릿지로 문제은행 추출 시작</button>
-        <button type="button" class="tb-btn tb-btn-emerald" id="tbiBtnSaveBank" style="display:none;" onclick="tbiSaveSelectedToBank(false)">💾 선택한 문항 문제은행에 영구 저장</button>
-        <button type="button" class="tb-btn" id="tbiBtnSaveAndVary" style="display:none; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbiSaveSelectedToBank(true)" title="선택한 문항을 문제은행에 저장한 뒤 바로 AI 변형 WT 스튜디오로 넘깁니다">✨ 저장 + 바로 AI 변형 WT</button>
+        <button type="button" class="tb-btn" id="tbiBtnCancelRun" style="display:none; color:#dc2626; border-color:#fca5a5;" onclick="tbiCancelPipeline()">작업 중지</button>
+        <button type="button" class="tb-btn tb-btn-indigo" id="tbiBtnStart" onclick="tbiStartPipeline()" disabled>브릿지로 문제은행 추출 시작</button>
+        <button type="button" class="tb-btn tb-btn-emerald" id="tbiBtnSaveBank" style="display:none;" onclick="tbiSaveSelectedToBank(false)">선택한 문항 문제은행에 영구 저장</button>
+        <button type="button" class="tb-btn" id="tbiBtnSaveAndVary" style="display:none; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbiSaveSelectedToBank(true)" title="선택한 문항을 문제은행에 저장한 뒤 바로 AI 변형 WT 스튜디오로 넘깁니다">저장 + 바로 AI 변형 WT</button>
       </div>
     </div>
   </div>
@@ -18229,7 +18228,7 @@
         route: "remote",
         shortLabel: "AI 서버 (" + hLbl + ")",
         longLabel: "원격 AI 서버 연결됨 (" + hLbl + qInfo + ")",
-        toastMsg: "🖥️ 원격 AI 서버(" + hLbl + ")가 온라인입니다! 어느 PC·태블릿·폰에서도 바로 실행됩니다."
+        toastMsg: "원격 AI 서버(" + hLbl + ")가 온라인입니다! 어느 PC·태블릿·폰에서도 바로 실행됩니다."
       };
     }
     if (route === "local") {
@@ -18240,7 +18239,7 @@
         route: "local",
         shortLabel: tbiBridge.isHostEnabled ? "AI 서버 본체" : ("로컬 브릿지 v" + vStr),
         longLabel: "로컬 브릿지 연결됨 v" + vStr + hostTag,
-        toastMsg: "⚡ 이 PC의 Gemini 크롬 브릿지(v" + vStr + hostTag + ")가 정상 연결되어 있습니다!"
+        toastMsg: "이 PC의 Gemini 크롬 브릿지(v" + vStr + hostTag + ")가 정상 연결되어 있습니다!"
       };
     }
     return {
@@ -18451,13 +18450,13 @@
         const s = tbiState.pdfStartPage || 1;
         const e = tbiState.pdfEndPage || (tbiState.pdfTotalPages || 1);
         const cnt = Math.max(1, e - s + 1);
-        footLeft.innerHTML = '<span style="color:#1d4ed8;">📌 추출 예정 구간: <strong>' + s + '쪽 ~ ' + e + '쪽</strong> (총 ' + cnt + '쪽 / 전체 ' + (tbiState.pdfTotalPages || 1) + '쪽)</span>';
+        footLeft.innerHTML = '<span style="color:#1d4ed8;">추출 예정 구간: <strong>' + s + '쪽 ~ ' + e + '쪽</strong> (총 ' + cnt + '쪽 / 전체 ' + (tbiState.pdfTotalPages || 1) + '쪽)</span>';
       } else if (tbiState.fileMode === "hwpx") {
-        footLeft.innerHTML = '<span style="color:#047857;">📘 HWPX 전체 본문 추출 준비 완료</span>';
+        footLeft.innerHTML = '<span style="color:#047857;">HWPX 전체 본문 추출 준비 완료</span>';
       } else if (tbiState.fileMode === "images") {
-        footLeft.innerHTML = '<span style="color:#1d4ed8;">🖼️ 이미지 ' + tbiState.imageFiles.length + '장 추출 준비 완료</span>';
+        footLeft.innerHTML = '<span style="color:#1d4ed8;">이미지 ' + tbiState.imageFiles.length + '장 추출 준비 완료</span>';
       } else if (tbiState.fileMode === "text") {
-        footLeft.innerHTML = '<span style="color:#1d4ed8;">📝 텍스트 추출 준비 완료</span>';
+        footLeft.innerHTML = '<span style="color:#1d4ed8;">텍스트 추출 준비 완료</span>';
       } else {
         footLeft.textContent = "PDF · HWPX · 이미지를 선택하면 내 Gemini 브릿지로 자동 추출·검수합니다.";
       }
@@ -18789,7 +18788,7 @@
 
     const stagedWrap = document.getElementById("tbiStagedWrap");
     stagedWrap.style.display = "block";
-    stagedWrap.innerHTML = '<div class="tbi-file-bar"><span>⏳ 파일 분석 중... (' + tbEsc_(name) + ")</span></div>";
+    stagedWrap.innerHTML = '<div class="tbi-file-bar"><span>파일 분석 중... (' + tbEsc_(name) + ")</span></div>";
 
     try {
       if (lower.endsWith(".pdf")) {
@@ -18821,7 +18820,7 @@
         tbiRenderStagedUi_();
       } else if (lower.endsWith(".hwp")) {
         stagedWrap.innerHTML = '<div class="tbi-file-bar" style="background:#fffbeb; border-color:#fcd34d; color:#92400e;">' +
-          '<span>⚠️ 구버전 <strong>.hwp</strong> 파일은 한글에서 <strong>[다른 이름으로 저장 → .hwpx 또는 .pdf]</strong>로 변환해 올려주시면 수식·그림까지 100% 정확하게 추출됩니다!</span></div>';
+          '<span>구버전 <strong>.hwp</strong> 파일은 한글에서 <strong>[다른 이름으로 저장 → .hwpx 또는 .pdf]</strong>로 변환해 올려주시면 수식·그림까지 100% 정확하게 추출됩니다!</span></div>';
         tbiSyncStepUi_();
         return;
       } else if (/\.(png|jpe?g|webp)$/i.test(lower)) {
@@ -18843,7 +18842,7 @@
         tbiRenderStagedUi_();
       }
     } catch (err) {
-      stagedWrap.innerHTML = '<div class="tbi-file-bar" style="background:#fef2f2; border-color:#fca5a5; color:#dc2626;"><span>❌ 파일 분석 오류: ' + tbEsc_(err.message || String(err)) + "</span></div>";
+      stagedWrap.innerHTML = '<div class="tbi-file-bar" style="background:#fef2f2; border-color:#fca5a5; color:#dc2626;"><span>파일 분석 오류: ' + tbEsc_(err.message || String(err)) + "</span></div>";
     }
     tbiSyncStepUi_();
   }
@@ -18887,7 +18886,7 @@
         '<div class="tbi-range-panel">' +
           '<div class="tbi-range-head">' +
             '<div class="tbi-range-summary">' +
-              '<span>📄 ' + tbEsc_(tbiState.fileName) + '</span>' +
+              '<span>' + tbEsc_(tbiState.fileName) + '</span>' +
               '<span class="tbi-range-badge" id="tbiRangeSummaryBadge">추출 구간: ' + s + '쪽 ~ ' + e + '쪽 (총 ' + selCnt + '쪽)</span>' +
               '<span class="tbi-range-pct" id="tbiRangePctBadge">전체 ' + tot + '쪽 중 ' + pct + '%</span>' +
             '</div>' +
@@ -18909,13 +18908,13 @@
           '</div>' +
           '<div class="tbi-range-quick-row">' +
             '<div class="tbi-quick-pills">' +
-              '<button type="button" class="tbi-qpill' + (isFull ? ' active' : '') + '" onclick="tbiSetPdfRange(1, ' + tot + ')">📌 전체 최대 (1~' + tot + '쪽)</button>' +
+              '<button type="button" class="tbi-qpill' + (isFull ? ' active' : '') + '" onclick="tbiSetPdfRange(1, ' + tot + ')">전체 최대 (1~' + tot + '쪽)</button>' +
               (tot > 6 ? ('<button type="button" class="tbi-qpill' + (isNoCover ? ' active' : '') + '" onclick="tbiSetPdfRange(5, ' + tot + ')">표지·목차 제외 (5~' + tot + '쪽)</button>') : '') +
               (tot > 10 ? '<button type="button" class="tbi-qpill" onclick="tbiSetPdfRange(1, 10)">앞 10쪽</button>' : '') +
               (tot > 30 ? '<button type="button" class="tbi-qpill" onclick="tbiSetPdfRange(1, 30)">앞 30쪽</button>' : '') +
               '<button type="button" class="tbi-qpill" onclick="tbiSetPdfRange(' + tStart + ', ' + tEnd + ')">보고 있는 구간 (' + tStart + '~' + tEnd + '쪽)</button>' +
             '</div>' +
-            '<span style="font-size:11px; font-weight:700; color:#334155;">💡 썸네일 아래 <strong>[시작]</strong>·<strong>[끝]</strong> 버튼 또는 위 숫자로 바로 지정</span>' +
+            '<span style="font-size:11px; font-weight:700; color:#334155;">썸네일 아래 <strong>[시작]</strong>·<strong>[끝]</strong> 버튼 또는 위 숫자로 바로 지정</span>' +
           '</div>' +
         '</div>' +
         '<div class="tbi-thumb-nav">' +
@@ -18934,7 +18933,7 @@
       const p = tbiState.hwpxParsed;
       wrap.innerHTML =
         '<div class="tbi-file-bar" style="background:#ecfdf5; border-color:#a7f3d0;">' +
-          '<div><strong style="color:#047857;">📘 HWPX 분석 완료: ' + tbEsc_(tbiState.fileName) + '</strong>' +
+          '<div><strong style="color:#047857;">HWPX 분석 완료: ' + tbEsc_(tbiState.fileName) + '</strong>' +
           '<div style="font-size:11.5px; color:#065f46; margin-top:2px;">문단 ' + p.paras.length + '개 · 한글 수식→LaTeX ' + p.eqCount + '개 · 내장 그림 ' + p.figCount + '개 자동 추출 완료!</div></div>' +
           '<span class="tbi-rev-pill pass">브릿지 구조화 준비됨</span>' +
         '</div>';
@@ -18943,11 +18942,11 @@
         return '<div class="tbi-thumb-card in-range"><img src="' + im.dataUrl + '" alt="img"><div class="tbi-thumb-pno">' + (idx + 1) + '번</div></div>';
       }).join("");
       wrap.innerHTML =
-        '<div class="tbi-file-bar"><div><strong>🖼️ 이미지 ' + tbiState.imageFiles.length + '장 준비됨</strong> (' + tbEsc_(tbiState.fileName) + ')</div></div>' +
+        '<div class="tbi-file-bar"><div><strong>이미지 ' + tbiState.imageFiles.length + '장 준비됨</strong> (' + tbEsc_(tbiState.fileName) + ')</div></div>' +
         '<div class="tbi-thumb-strip">' + thumbs + '</div>';
     } else if (tbiState.fileMode === "text") {
       wrap.innerHTML =
-        '<div class="tbi-file-bar"><div><strong>📝 텍스트 파일 준비됨: ' + tbEsc_(tbiState.fileName) + '</strong> (' + tbiState.textRaw.length.toLocaleString() + '자)</div></div>';
+        '<div class="tbi-file-bar"><div><strong>텍스트 파일 준비됨: ' + tbEsc_(tbiState.fileName) + '</strong> (' + tbiState.textRaw.length.toLocaleString() + '자)</div></div>';
     }
   }
 
@@ -19129,7 +19128,7 @@
         const stTxt = opts.stage || stEl.dataset.lastStage || "AI 검수 중";
         stEl.dataset.lastStage = stTxt;
         const chTxt = opts.chars !== undefined ? (" · " + Number(opts.chars).toLocaleString() + "자 수신") : "";
-        stEl.textContent = "⏳ " + stTxt + chTxt;
+        stEl.textContent = "" + stTxt + chTxt;
       }
       if (sbEl && opts.stream !== undefined) {
         sbEl.textContent = opts.stream || "(응답 대기 중...)";
@@ -19164,7 +19163,7 @@
     } else {
       tbiUpdateProgressHud_({
         stage: "서버 대기열 전송",
-        stream: "🖥️ 원격 관리자 PC AI 서버(" + (tbiRelay.hostLabel || "관리자 PC") + ")로 작업 패킷을 전송 중입니다..."
+        stream: "원격 관리자 PC AI 서버(" + (tbiRelay.hostLabel || "관리자 PC") + ")로 작업 패킷을 전송 중입니다..."
       });
     }
 
@@ -19202,7 +19201,7 @@
     tbiRelay.activeRemoteReqId = activeId;
     tbiRelay.activeRemoteReqIds[activeId] = true;
     if (!customOnStatus) {
-      tbiAppendLog_("🖥️ 원격 AI 서버(" + (subRes.hostLabel || tbiRelay.hostLabel) + ") 접수 완료" + (subRes.queuePos > 1 ? (" · 대기 " + subRes.queuePos + "번") : ""));
+      tbiAppendLog_("원격 AI 서버(" + (subRes.hostLabel || tbiRelay.hostLabel) + ") 접수 완료" + (subRes.queuePos > 1 ? (" · 대기 " + subRes.queuePos + "번") : ""));
     } else {
       customOnStatus({ stage: "queued", chars: 0, message: "접수 완료" + (subRes.queuePos > 1 ? (" (대기 " + subRes.queuePos + ")") : "") });
     }
@@ -19290,10 +19289,9 @@
           message: pRes.message || stageKo
         });
       } else {
-        const streamCombined = [
-          pRes.message ? ("[" + pRes.message + "]") : "",
-          pRes.thoughtText ? ("💭 사고 과정:\n" + pRes.thoughtText) : "",
-          pRes.preview ? ("📄 응답 미리보기:\n" + pRes.preview) : ""
+        const streamCombined = [pRes.message ? ("[" + pRes.message + "]") : "",
+          pRes.thoughtText ? ("사고 과정:\n" + pRes.thoughtText) : "",
+          pRes.preview ? ("응답 미리보기:\n" + pRes.preview) : ""
         ].filter(Boolean).join("\n\n");
 
         tbiUpdateProgressHud_({
@@ -19377,10 +19375,9 @@
                 message: d.message || stageKo
               });
             } else {
-              const streamCombined = [
-                d.message ? ("[" + d.message + "]") : "",
-                d.thoughtText ? ("💭 사고 과정:\n" + d.thoughtText) : "",
-                d.preview ? ("📄 응답 미리보기:\n" + d.preview) : ""
+              const streamCombined = [d.message ? ("[" + d.message + "]") : "",
+                d.thoughtText ? ("사고 과정:\n" + d.thoughtText) : "",
+                d.preview ? ("응답 미리보기:\n" + d.preview) : ""
               ].filter(Boolean).join("\n\n");
               tbiUpdateProgressHud_({
                 chars: Number(d.chars || 0),
@@ -19442,7 +19439,7 @@
       document.getElementById("tbiManualJsonInput").value = "";
       const attWrap = document.getElementById("tbiManualAttStrip");
       attWrap.innerHTML = (attachments || []).map(function(a) {
-        return '<a href="' + a.dataUrl + '" download="' + tbEsc_(a.name) + '" class="tb-btn" style="height:26px; font-size:11px; text-decoration:none;">📥 ' + tbEsc_(a.name) + '</a>';
+        return '<a href="' + a.dataUrl + '" download="' + tbEsc_(a.name) + '" class="tb-btn" style="height:26px; font-size:11px; text-decoration:none;">' + tbEsc_(a.name) + '</a>';
       }).join("");
       document.getElementById("tbiManualFallback").style.display = "block";
       tbiUpdateProgressHud_({ stage: "수동 입력 대기", stream: "프롬프트가 클립보드에 복사되었습니다. Gemini 응답 JSON을 아래 창에 붙여넣어 주세요." });
@@ -19993,8 +19990,8 @@
     }
     const chosenRoute = tbiResolveEffectiveRoute_();
     const routeLabel = chosenRoute === "remote"
-      ? ("🖥️ 원격 AI 서버 (" + (tbiRelay.hostLabel || "관리자 PC") + ")")
-      : (chosenRoute === "local" ? ("⚡ 로컬 크롬 브릿지 v" + (tbiBridge.version || "2.2")) : "📋 수동 복사 모드");
+      ? ("원격 AI 서버 (" + (tbiRelay.hostLabel || "관리자 PC") + ")")
+      : (chosenRoute === "local" ? ("로컬 크롬 브릿지 v" + (tbiBridge.version || "2.2")) : "수동 복사 모드");
 
     const bookName = (document.getElementById("tbiBookName").value || tbiState.fileName || "시중교재").trim();
     const courseName = (document.getElementById("tbiCourseName").value || "물리학(상)").trim();
@@ -20148,9 +20145,9 @@
       let lastRawDiagnostic = "";
       const effConc = tbiResolveConcurrency_(chosenRoute);
       if (chosenRoute === "local" && effConc === 1 && parseInt((document.getElementById("tbiConcurrency") && document.getElementById("tbiConcurrency").value) || "4", 10) > 1) {
-        tbiAppendLog_("💡 크롬 확장을 v2.2.8로 새로고침하면 로컬 PC에서도 4병렬 가속이 즉시 활성화됩니다.", "warn");
+        tbiAppendLog_("크롬 확장을 v2.2.8로 새로고침하면 로컬 PC에서도 4병렬 가속이 즉시 활성화됩니다.", "warn");
       } else if (effConc > 1 && batches.length > 1) {
-        tbiAppendLog_("⚡ " + effConc + "병렬 가속 엔진 가동! (" + batches.length + "개 배치를 최대 " + effConc + "개 동시 처리)", "ok");
+        tbiAppendLog_("" + effConc + "병렬 가속 엔진 가동! (" + batches.length + "개 배치를 최대 " + effConc + "개 동시 처리)", "ok");
       }
 
       const batchResultsByIdx = new Array(batches.length);
@@ -20175,7 +20172,7 @@
             pct: 10 + (doneBatchCount / Math.max(1, batches.length)) * extractWeight,
             chars: sumChars,
             stage: effConc + "병렬 가동",
-            stream: tbiFormatSlotBoard_(extractSlotStates, "⚡ " + effConc + "병렬 AI 문항 추출 실시간 현황 (" + doneBatchCount + "/" + batches.length + " 배치 완료)")
+            stream: tbiFormatSlotBoard_(extractSlotStates, "" + effConc + "병렬 AI 문항 추출 실시간 현황 (" + doneBatchCount + "/" + batches.length + " 배치 완료)")
           });
         };
 
@@ -20206,7 +20203,7 @@
           tbiAppendLog_("[" + bLabel + "] 브릿지 오류: " + res.error, "err");
           lastRawDiagnostic = "브릿지 오류: " + res.error;
           if (allowRetry && res.recoverable) {
-            tbiAppendLog_("[" + bLabel + "] 🔄 새 Gemini 탭으로 1회 자동 재시도 중...", "warn");
+            tbiAppendLog_("[" + bLabel + "] 새 Gemini 탭으로 1회 자동 재시도 중...", "warn");
             return await runOneBatchExtract(batch, bLabel + " 재시도", pctBase, false, slotIdx, collectorArr);
           }
           return { failed: true };
@@ -20241,12 +20238,12 @@
           if (effConc <= 1) {
             tbiUpdateProgressHud_({
               stage: "파싱 오류",
-              stream: "⚠️ JSON 파싱 오류: " + parseErr.message + "\n\n[Gemini 실제 응답 원문 일부]\n" + String(res.rawText || "").slice(0, 1200)
+              stream: "JSON 파싱 오류: " + parseErr.message + "\n\n[Gemini 실제 응답 원문 일부]\n" + String(res.rawText || "").slice(0, 1200)
             });
           }
           // 다중 페이지 묶음에서 파싱 실패 시 자동으로 1쪽씩 분할 재시도!
           if (allowRetry && batch.pageSpecs && batch.pageSpecs.length > 1) {
-            tbiAppendLog_("[" + bLabel + "] 🔄 묶음 크기를 1쪽씩 자동 분할하여 재추출합니다...", "warn");
+            tbiAppendLog_("[" + bLabel + "] 묶음 크기를 1쪽씩 자동 분할하여 재추출합니다...", "warn");
             for (let k = 0; k < batch.pageSpecs.length; k++) {
               if (tbiState.cancelReq) return { canceled: true };
               const sp = batch.pageSpecs[k];
@@ -20263,7 +20260,7 @@
             return { splitRetried: true };
           }
           if (allowRetry) {
-            tbiAppendLog_("[" + bLabel + "] 🔄 새 Gemini 탭으로 1회 재시도합니다...", "warn");
+            tbiAppendLog_("[" + bLabel + "] 새 Gemini 탭으로 1회 재시도합니다...", "warn");
             return await runOneBatchExtract(batch, bLabel + " 재시도", pctBase, false, slotIdx, collectorArr);
           }
           return { failed: true };
@@ -20277,12 +20274,12 @@
         await runOneBatchExtract(batch, "추출 " + (bIdx + 1) + "/" + batches.length, pctBase, true, slotIdx, bucket);
         doneBatchCount++;
         if (effConc > 1) {
-          extractSlotStates["슬롯" + (slotIdx + 1)] = { label: batch.label, stage: "✅ 완료", chars: 0 };
+          extractSlotStates["슬롯" + (slotIdx + 1)] = { label: batch.label, stage: "완료", chars: 0 };
           tbiUpdateProgressHud_({
             title: "② 브릿지 AI 문항 추출 중 (" + effConc + "병렬 · " + doneBatchCount + "/" + batches.length + " 완료)",
             batch: "추출 " + doneBatchCount + "/" + batches.length + " (" + effConc + "병렬)",
             pct: 10 + (doneBatchCount / Math.max(1, batches.length)) * extractWeight,
-            stream: tbiFormatSlotBoard_(extractSlotStates, "⚡ " + effConc + "병렬 AI 문항 추출 실시간 현황 (" + doneBatchCount + "/" + batches.length + " 배치 완료)")
+            stream: tbiFormatSlotBoard_(extractSlotStates, "" + effConc + "병렬 AI 문항 추출 실시간 현황 (" + doneBatchCount + "/" + batches.length + " 배치 완료)")
           });
         }
       });
@@ -20307,8 +20304,8 @@
       tbiUpdateProgressHud_({
         title: tbiState.cancelReq ? "작업이 중지되었습니다."
           : (tbiState.extractedItems.length > 0
-            ? ("✅ 완료! 총 " + tbiState.extractedItems.length + "문항 추출·검수 완료")
-            : "⚠️ 추출된 문항이 0개입니다 (아래 원인 및 Gemini 응답 확인)"),
+            ? ("완료! 총 " + tbiState.extractedItems.length + "문항 추출·검수 완료")
+            : "추출된 문항이 0개입니다 (아래 원인 및 Gemini 응답 확인)"),
         pct: 100,
         stage: tbiState.extractedItems.length > 0 ? "완료" : "0문항"
       });
@@ -20320,7 +20317,7 @@
         tbiAppendLog_("추출된 문항이 0개입니다. 선택한 페이지가 표지·목차·개념 요약인지 또는 Gemini 탭 로그인·한도 상태를 확인해 주세요.", "warn");
         if (lastRawDiagnostic) {
           tbiUpdateProgressHud_({
-            stream: "⚠️ 추출된 문항이 0개입니다.\n[최근 Gemini 응답 / 오류 진단]\n" + lastRawDiagnostic
+            stream: "추출된 문항이 0개입니다.\n[최근 Gemini 응답 / 오류 진단]\n" + lastRawDiagnostic
           });
         }
       }
@@ -20432,9 +20429,9 @@
     const totalChunks = chunks.length;
     const route = tbiResolveEffectiveRoute_();
     const effConc = Math.min(totalChunks, tbiResolveConcurrency_(route));
-    tbiAppendLog_("🛡️ AI 2차 자동 검수 시작 (총 " + targetItems.length + "문항 · " + totalChunks + "회 배치 · ⚡ " + effConc + "병렬 가속)", "ok");
+    tbiAppendLog_("AI 2차 자동 검수 시작 (총 " + targetItems.length + "문항 · " + totalChunks + "회 배치 ·" + effConc + "병렬 가속)", "ok");
     if (route === "local" && effConc === 1 && totalChunks > 1 && parseInt((document.getElementById("tbiConcurrency") && document.getElementById("tbiConcurrency").value) || "4", 10) > 1) {
-      tbiAppendLog_("💡 크롬 확장을 v2.2.8로 새로고침하면 로컬 PC에서도 4병렬 검수가 즉시 활성화됩니다.", "warn");
+      tbiAppendLog_("크롬 확장을 v2.2.8로 새로고침하면 로컬 PC에서도 4병렬 검수가 즉시 활성화됩니다.", "warn");
     }
 
     let doneChunks = 0;
@@ -20465,7 +20462,7 @@
           stage: effConc + "병렬 검수",
           stream: tbiFormatSlotBoard_(
             slotStates,
-            "⚡ " + effConc + "병렬 AI 자동 검수 현황 — 누적 통과 " + totalPass + " · 보정 " + totalFix + " · 확인필요 " + totalWarn
+            "" + effConc + "병렬 AI 자동 검수 현황 — 누적 통과 " + totalPass + " · 보정 " + totalFix + " · 확인필요 " + totalWarn
           )
         });
       };
@@ -20496,7 +20493,7 @@
         doneChunks++;
         if (res.canceled) return;
         tbiAppendLog_("[AI " + chunkLabel + "] 오류: " + res.error, "warn");
-        if (effConc > 1) updateHud({ stage: "⚠️ 오류", chars: 0 });
+        if (effConc > 1) updateHud({ stage: "오류", chars: 0 });
         return;
       }
 
@@ -20544,11 +20541,11 @@
         totalWarn += warnC;
         doneChunks++;
         tbiAppendLog_("[AI " + chunkLabel + "] 통과 " + passC + " · 자동보정 " + fixC + " · 확인필요 " + warnC, warnC > 0 ? "warn" : "ok");
-        if (effConc > 1) updateHud({ stage: "✅ 완료 (통과 " + passC + "·보정 " + fixC + ")", chars: res.rawText ? res.rawText.length : 0 });
+        if (effConc > 1) updateHud({ stage: "완료 (통과 " + passC + "·보정 " + fixC + ")", chars: res.rawText ? res.rawText.length : 0 });
       } catch (e) {
         doneChunks++;
         tbiAppendLog_("[AI " + chunkLabel + "] 결과 파싱 실패: " + e.message, "warn");
-        if (effConc > 1) updateHud({ stage: "⚠️ 파싱 실패", chars: 0 });
+        if (effConc > 1) updateHud({ stage: "파싱 실패", chars: 0 });
       }
     });
   }
@@ -20594,10 +20591,10 @@
     tbiStartElapsedTimer_();
 
     try {
-      tbiAppendLog_("📚 문제은행 일괄 AI 검수 시작 — [" + (scopeLabel || "현재 필터") + "] " + clones.length + "문항", "ok");
+      tbiAppendLog_("문제은행 일괄 AI 검수 시작 — [" + (scopeLabel || "현재 필터") + "] " + clones.length + "문항", "ok");
       await tbiExecuteAiReviewBatches_(tbiState.extractedItems, 8, 98);
       tbiUpdateProgressHud_({
-        title: tbiState.cancelReq ? "일괄 검수가 중지되었습니다." : ("✅ " + clones.length + "문항 4병렬 일괄 AI 검수 완료!"),
+        title: tbiState.cancelReq ? "일괄 검수가 중지되었습니다." : ("" + clones.length + "문항 4병렬 일괄 AI 검수 완료!"),
         pct: 100,
         stage: "검수 완료"
       });
@@ -20633,20 +20630,20 @@
 
     document.getElementById("tbiRevSummaryPills").innerHTML =
       '<span class="tbi-rev-pill">총 ' + items.length + '문항 (저장 선택 ' + chkC + ')</span>' +
-      (passC ? '<span class="tbi-rev-pill pass">✅ 검수 통과 ' + passC + '</span>' : '') +
-      (fixC ? '<span class="tbi-rev-pill fixed">🔧 AI 자동보정 ' + fixC + '</span>' : '') +
-      (warnC ? '<span class="tbi-rev-pill warn">⚠️ 확인 필요 ' + warnC + '</span>' : '') +
-      (unvC ? '<span class="tbi-rev-pill">⚪ 미검수 ' + unvC + '</span>' : '');
+      (passC ? '<span class="tbi-rev-pill pass">검수 통과 ' + passC + '</span>' : '') +
+      (fixC ? '<span class="tbi-rev-pill fixed">AI 자동보정 ' + fixC + '</span>' : '') +
+      (warnC ? '<span class="tbi-rev-pill warn">확인 필요 ' + warnC + '</span>' : '') +
+      (unvC ? '<span class="tbi-rev-pill">미검수 ' + unvC + '</span>' : '');
 
     const unvBtn = document.getElementById("tbiRunUnverifiedBtn");
     if (unvBtn) {
       unvBtn.style.display = unvC > 0 ? "inline-flex" : "none";
-      unvBtn.textContent = "⚡ 미검수 " + unvC + "문항 4병렬 이어서 검수";
+      unvBtn.textContent = "미검수 " + unvC + "문항 4병렬 이어서 검수";
     }
 
     const saveBtn = document.getElementById("tbiBtnSaveBank");
     if (saveBtn) {
-      saveBtn.textContent = "💾 선택한 " + chkC + "문항 문제은행에 영구 저장";
+      saveBtn.textContent = "선택한 " + chkC + "문항 문제은행에 영구 저장";
       saveBtn.disabled = (chkC === 0);
     }
 
@@ -20661,9 +20658,9 @@
     wrap.innerHTML = shownItems.map(function(it, idx) {
       const checked = it._checked !== false;
       const st = it.aiReviewStatus || "none";
-      const badgeTxt = st === "pass" ? "✅ AI 검수 통과"
-        : (st === "fixed" ? "🔧 AI 자동 보정됨"
-        : (st === "warn" ? "⚠️ 선생님 확인 필요" : "⚪ 미검수"));
+      const badgeTxt = st === "pass" ? "AI 검수 통과"
+        : (st === "fixed" ? "AI 자동 보정됨"
+        : (st === "warn" ? "선생님 확인 필요" : "미검수"));
       const isEditing = (tbiState.editingIdx === idx);
 
       const figHtml = it.diagramImg
@@ -20696,7 +20693,7 @@
           '<div class="tb-field"><label>제시문 / 배경 (Markdown · $LaTeX$)</label><textarea class="tbi-edit-ta" id="tbiEdCtx_' + idx + '">' + tbEsc_(it.context) + '</textarea></div>' +
           subEditHtml +
           '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-            ((it.diagramImg || it.diagramSvg) ? '<button type="button" class="tb-btn" style="height:28px; color:#dc2626;" onclick="tbiRemoveItemFigure(' + idx + ')">🖼 그림 제거</button>' : '<span></span>') +
+            ((it.diagramImg || it.diagramSvg) ? '<button type="button" class="tb-btn" style="height:28px; color:#dc2626;" onclick="tbiRemoveItemFigure(' + idx + ')">그림 제거</button>' : '<span></span>') +
             '<div style="display:flex; gap:6px;">' +
               '<button type="button" class="tb-btn" style="height:28px;" onclick="tbiCancelEditItem()">취소</button>' +
               '<button type="button" class="tb-btn tb-btn-indigo" style="height:28px;" onclick="tbiApplyEditItem(' + idx + ')">✓ 수정 반영</button>' +
@@ -20714,9 +20711,9 @@
             '<span class="tbi-ai-badge ' + st + '">' + badgeTxt + '</span>' +
           '</div>' +
           '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
-            '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px;" onclick="tbiToggleEditItem(' + idx + ')">' + (isEditing ? '접기' : '✏ 편집') + '</button>' +
-            '<button type="button" class="tb-btn tb-btn-soft" style="height:27px; font-size:11px; padding:0 8px;" onclick="tbiReverifySingleItem(' + idx + ')">🔍 AI 재검수</button>' +
-            '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbiRemoveReviewItem(' + idx + ')">🗑</button>' +
+            '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px;" onclick="tbiToggleEditItem(' + idx + ')">' + (isEditing ? '접기' : '편집') + '</button>' +
+            '<button type="button" class="tb-btn tb-btn-soft" style="height:27px; font-size:11px; padding:0 8px;" onclick="tbiReverifySingleItem(' + idx + ')">AI 재검수</button>' +
+            '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbiRemoveReviewItem(' + idx + ')">삭제</button>' +
           '</div>' +
         '</div>' +
         (it.aiReviewNote ? ('<div class="tbi-ai-note"><strong>AI 검수 소견:</strong> ' + tbEsc_(it.aiReviewNote) + '</div>') : '') +
@@ -20817,7 +20814,7 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(function() { URL.revokeObjectURL(url); a.remove(); }, 1000);
-    if (typeof tbShowToast_ === "function") tbShowToast_("💾 " + items.length + "문항을 JSON 파일로 안전 백업했습니다!");
+    if (typeof tbShowToast_ === "function") tbShowToast_("" + items.length + "문항을 JSON 파일로 안전 백업했습니다!");
   }
 
   async function tbiImportBackupJson(ev) {
@@ -20839,7 +20836,7 @@
       tbiRenderReviewStage_();
       const unvCnt = arr.filter(function(it) { return it.aiReviewStatus !== "pass" && it.aiReviewStatus !== "fixed" && it.aiReviewStatus !== "warn"; }).length;
       if (typeof tbShowToast_ === "function") {
-        tbShowToast_("📂 " + arr.length + "문항 불러오기 완료! (미검수 " + unvCnt + "문항 — [⚡ 미검수만 4병렬 이어서 검수]를 눌러 바로 가속하세요)");
+        tbShowToast_("" + arr.length + "문항 불러오기 완료! (미검수 " + unvCnt + "문항 — [미검수만 4병렬 이어서 검수]를 눌러 바로 가속하세요)");
       }
     } catch (err) {
       alert("백업 JSON 읽기 오류: " + (err && err.message ? err.message : String(err)));
@@ -20940,8 +20937,8 @@
         const isLast = (i === totalChunks - 1);
         if (btn) {
           btn.textContent = totalChunks > 1
-            ? ("⏳ 분할 저장 중 (" + savedTotal + "/" + payload.length + "문항 · " + (i + 1) + "/" + totalChunks + ")...")
-            : "⏳ 시트(문제은행_DB) 저장 중...";
+            ? ("분할 저장 중 (" + savedTotal + "/" + payload.length + "문항 · " + (i + 1) + "/" + totalChunks + ")...")
+            : "시트(문제은행_DB) 저장 중...";
         }
         const res = await callSaveChunk(chunk, !isLast);
         if (!res || !res.success) {
@@ -20967,15 +20964,15 @@
           subtitle: srcBookName || "신규 추가 문항 변형"
         });
         if (typeof tbShowToast_ === "function") {
-          tbShowToast_("✨ " + savedTotal.toLocaleString() + "문항 저장 완료! 선두 " + maxSend + "문항을 AI 변형 대기열로 넘겼습니다. [⚡ AI 브릿지 고속 병렬 변형]을 눌러 주세요!");
+          tbShowToast_("" + savedTotal.toLocaleString() + "문항 저장 완료! 선두 " + maxSend + "문항을 AI 변형 대기열로 넘겼습니다. [AI 브릿지 고속 병렬 변형]을 눌러 주세요!");
         }
       } else if (typeof tbShowToast_ === "function") {
-        tbShowToast_("✅ 교재 문항 " + savedTotal.toLocaleString() + "개를 문제은행에 영구 저장했습니다!");
+        tbShowToast_("교재 문항 " + savedTotal.toLocaleString() + "개를 문제은행에 영구 저장했습니다!");
       }
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = origTxt; }
       if (otherBtn) otherBtn.disabled = false;
-      alert("저장 중 오류 (" + savedTotal + "/" + payload.length + "문항 저장됨): " + (err && err.message ? err.message : String(err)) + "\n\n[💾 JSON 임시 백업]을 먼저 눌러 보관하신 뒤 다시 시도하실 수 있습니다.");
+      alert("저장 중 오류 (" + savedTotal + "/" + payload.length + "문항 저장됨): " + (err && err.message ? err.message : String(err)) + "\n\n[JSON 임시 백업]을 먼저 눌러 보관하신 뒤 다시 시도하실 수 있습니다.");
     }
   }
 
@@ -21022,7 +21019,7 @@
     div.innerHTML =
       '<div class="tb-aifix-dlg" onclick="event.stopPropagation()">' +
         '<div class="tb-aifix-hd">' +
-          '<h3 id="tbAiFixHeading">🛡️ AI 문항 정밀 검수 · 그림(SVG) & 수식 수정 스튜디오</h3>' +
+          '<h3 id="tbAiFixHeading">AI 문항 정밀 검수 · 그림(SVG) & 수식 수정 스튜디오</h3>' +
           '<div style="display:flex; align-items:center; gap:7px;">' +
             '<span class="tbi-metric-chip" id="tbAiFixRouteChip" style="background:#eef2ff; color:#3730a3; border-color:#c7d2fe;">AI 서버 준비</span>' +
             '<button type="button" class="tb-mini-btn" onclick="closeTbAiReviewModal()">✕</button>' +
@@ -21031,7 +21028,7 @@
         '<div class="tb-aifix-body">' +
           '<!-- 좌측: 현재 문항 미리보기 / (추가 모드일 때는 교재·단원 설정) -->' +
           '<div class="tb-aifix-pane">' +
-            '<div class="tb-aifix-sec-title"><span id="tbAiFixLeftTitle">📄 현재 문항 미리보기</span><span id="tbAiFixItemBadge" style="font-size:11px; color:#4338ca; font-weight:800;"></span></div>' +
+            '<div class="tb-aifix-sec-title"><span id="tbAiFixLeftTitle">현재 문항 미리보기</span><span id="tbAiFixItemBadge" style="font-size:11px; color:#4338ca; font-weight:800;"></span></div>' +
             '<div id="tbAiFixAddMetaBox" style="display:none; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px;">' +
               '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">' +
                 '<div class="tb-field"><label>추가할 교재명 / 출처</label><input type="text" id="tbAiFixAddBook" class="tb-input" placeholder="예: [22개정] 하이탑-역학과 에너지"></div>' +
@@ -21044,28 +21041,28 @@
                   '<option value="S|소리·빛">소리·빛</option><option value="O|기하광학">기하광학</option>' +
                   '<option value="P|현대물리">현대물리</option>' +
                 '</select></div>' +
-                '<div class="tb-field"><label>PDF로 여러 쪽 보충하려면</label><button type="button" class="tb-btn tb-btn-soft" style="height:32px; justify-content:center;" onclick="tbJumpMissingPdfIngest()">📄 PDF·HWPX 추출창 열기</button></div>' +
+                '<div class="tb-field"><label>PDF로 여러 쪽 보충하려면</label><button type="button" class="tb-btn tb-btn-soft" style="height:32px; justify-content:center;" onclick="tbJumpMissingPdfIngest()">PDF·HWPX 추출창 열기</button></div>' +
               '</div>' +
-              '<div style="font-size:11.3px; color:#475569; margin-top:7px;">💡 누락된 문항 1~2개를 화면 캡처해 아래 <strong>Ctrl+V</strong>로 붙여넣거나 조건을 입력하면, AI가 <strong>그림(SVG)·수식·정답·풀이</strong>까지 완성해 선택한 교재에 바로 이어 붙입니다.</div>' +
+              '<div style="font-size:11.3px; color:#475569; margin-top:7px;">누락된 문항 1~2개를 화면 캡처해 아래 <strong>Ctrl+V</strong>로 붙여넣거나 조건을 입력하면, AI가 <strong>그림(SVG)·수식·정답·풀이</strong>까지 완성해 선택한 교재에 바로 이어 붙입니다.</div>' +
             '</div>' +
             '<div class="tb-aifix-preview" id="tbAiFixOrigPreview"></div>' +
           '</div>' +
           '<!-- 우측: AI 검수·수정 지시 & 결과 비교·편집 -->' +
           '<div class="tb-aifix-pane">' +
-            '<div class="tb-aifix-sec-title"><span>🤖 브릿지 AI 검수 · 그림/수식 재생성 지시</span></div>' +
+            '<div class="tb-aifix-sec-title"><span>브릿지 AI 검수 · 그림/수식 재생성 지시</span></div>' +
             '<div style="display:flex; flex-direction:column; gap:6px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">' +
-              '<label class="tbi-check-lbl"><input type="checkbox" id="tbAiFixChkVerify" checked style="width:15px; height:15px;"> 🔍 물리 개념 · 수식(LaTeX) · 정답 · 풀이 전면 검산 및 오류 수정</label>' +
-              '<label class="tbi-check-lbl"><input type="checkbox" id="tbAiFixChkRedraw" checked style="width:15px; height:15px;"> 🎨 문제 그림(SVG 도식 · 그래프 · 회로) AI 새로 그리기 / 보완</label>' +
+              '<label class="tbi-check-lbl"><input type="checkbox" id="tbAiFixChkVerify" checked style="width:15px; height:15px;">물리 개념 · 수식(LaTeX) · 정답 · 풀이 전면 검산 및 오류 수정</label>' +
+              '<label class="tbi-check-lbl"><input type="checkbox" id="tbAiFixChkRedraw" checked style="width:15px; height:15px;">문제 그림(SVG 도식 · 그래프 · 회로) AI 새로 그리기 / 보완</label>' +
               '<div class="tb-aifix-chips" style="margin-top:2px;">' +
-                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'문제 상황에 맞는 깔끔한 벡터 그림(SVG)을 수치·화살표·기호까지 정확히 새로 그려주세요.\')">🎨 그림 새로 그리기</button>' +
-                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'정답과 수치 계산, 보기 ㄱ·ㄴ·ㄷ 진위를 처음부터 재검산하고 틀린 부분을 수정해주세요.\')">🔍 정답·수식 재검산</button>' +
-                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'빠진 조건이나 보기(①~⑤)를 첨부 이미지 기준으로 빠짐없이 복원해주세요.\')">📋 누락 보기 복원</button>' +
-                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'강사용 해설에 핵심 풀이 단계, 채점기준, ★초고속 별해를 풍부하게 보강해주세요.\')">📝 해설·별해 보강</button>' +
-                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'대단원 코드와 표준 물리 세부유형명을 내용에 맞게 정확히 재분류해주세요.\')">🏷 유형 재분류</button>' +
+                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'문제 상황에 맞는 깔끔한 벡터 그림(SVG)을 수치·화살표·기호까지 정확히 새로 그려주세요.\')">그림 새로 그리기</button>' +
+                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'정답과 수치 계산, 보기 ㄱ·ㄴ·ㄷ 진위를 처음부터 재검산하고 틀린 부분을 수정해주세요.\')">정답·수식 재검산</button>' +
+                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'빠진 조건이나 보기(①~⑤)를 첨부 이미지 기준으로 빠짐없이 복원해주세요.\')">누락 보기 복원</button>' +
+                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'강사용 해설에 핵심 풀이 단계, 채점기준, ★초고속 별해를 풍부하게 보강해주세요.\')">해설·별해 보강</button>' +
+                '<button type="button" class="tb-aifix-chip" onclick="tbAiFixAppendHint(\'대단원 코드와 표준 물리 세부유형명을 내용에 맞게 정확히 재분류해주세요.\')">유형 재분류</button>' +
               '</div>' +
               '<textarea id="tbAiFixPromptInp" class="tbi-edit-ta" style="min-height:74px;" placeholder="수정하거나 새로 만들고 싶은 내용을 자유롭게 적어주세요. (예: 경사면 30도 위의 물체 A, B와 도르래 그림을 새로 그려줘 / ㄴ 보기 오답 수정해줘)"></textarea>' +
               '<div class="tb-aifix-drop">' +
-                '<span id="tbAiFixAttachLbl">📷 <strong>원본 문제 캡처 첨부 (선택):</strong> 이 창에서 바로 <code>Ctrl+V</code>(또는 <code>⌘V</code>) 붙여넣기 가능</span>' +
+                '<span id="tbAiFixAttachLbl"><strong>원본 문제 캡처 첨부 (선택):</strong> 이 창에서 바로 <code>Ctrl+V</code>(또는 <code>⌘V</code>) 붙여넣기 가능</span>' +
                 '<div style="display:flex; gap:5px;">' +
                   '<button type="button" class="tb-btn" style="height:26px; font-size:11px; padding:0 8px;" onclick="document.getElementById(\'tbAiFixFileInp\').click()">파일 선택</button>' +
                   '<button type="button" class="tb-btn" id="tbAiFixClearImgBtn" style="display:none; height:26px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbAiFixClearAttach()">제거</button>' +
@@ -21076,43 +21073,43 @@
               '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px;">' +
                 '<div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">' +
                   '<select id="tbAiFixModelTier" class="tb-select" style="height:29px; font-size:11.3px;" onchange="tbAiFixSavePref_()">' +
-                    '<option value="neon" selected>🌟 네온 (정밀검수·추천)</option>' +
-                    '<option value="hydrogen">⚡ 하이드로젠 (초고속)</option>' +
-                    '<option value="argon">⚖️ 아르곤</option>' +
+                    '<option value="neon" selected>네온 (정밀검수·추천)</option>' +
+                    '<option value="hydrogen">하이드로젠 (초고속)</option>' +
+                    '<option value="argon">아르곤</option>' +
                   '</select>' +
                   '<select id="tbAiFixThinkLevel" class="tb-select" style="height:29px; font-size:11.3px;" onchange="tbAiFixSavePref_()">' +
-                    '<option value="medium" selected>⚖️ 미디움 (고속·추천 ~20초)</option>' +
-                    '<option value="low">⚡ 로우 (최고속 ~10초)</option>' +
-                    '<option value="high">🔼 하이 (정밀 검산)</option>' +
-                    '<option value="xhigh">🔥 엑스트라 (초정밀·느림)</option>' +
+                    '<option value="medium" selected>미디움 (고속·추천 ~20초)</option>' +
+                    '<option value="low">로우 (최고속 ~10초)</option>' +
+                    '<option value="high">하이 (정밀 검산)</option>' +
+                    '<option value="xhigh">엑스트라 (초정밀·느림)</option>' +
                   '</select>' +
-                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'fast\')" title="하이드로젠 + 미디움 (~10초)">⚡ 초고속</button>' +
-                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'balanced\')" title="네온 + 미디움 (~20초·추천)">🌟 정밀·고속</button>' +
-                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'deep\')" title="네온 + 엑스트라 (심층)">🔥 초정밀</button>' +
+                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'fast\')" title="하이드로젠 + 미디움 (~10초)">초고속</button>' +
+                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'balanced\')" title="네온 + 미디움 (~20초·추천)">정밀·고속</button>' +
+                  '<button type="button" class="tb-aifix-chip" onclick="tbAiFixApplySpeedPreset(\'deep\')" title="네온 + 엑스트라 (심층)">초정밀</button>' +
                 '</div>' +
                 '<div style="display:flex; gap:6px;">' +
-                  '<button type="button" class="tb-btn" id="tbAiFixCancelBtn" style="display:none; height:32px; color:#dc2626; border-color:#fca5a5;" onclick="tbAiFixCancelRun()">⏹ 중지</button>' +
-                  '<button type="button" class="tb-btn tb-btn-indigo" id="tbAiFixRunBtn" style="height:33px; padding:0 14px;" onclick="tbAiFixExecute()">🚀 AI 검수 · 수정 실행</button>' +
+                  '<button type="button" class="tb-btn" id="tbAiFixCancelBtn" style="display:none; height:32px; color:#dc2626; border-color:#fca5a5;" onclick="tbAiFixCancelRun()">중지</button>' +
+                  '<button type="button" class="tb-btn tb-btn-indigo" id="tbAiFixRunBtn" style="height:33px; padding:0 14px;" onclick="tbAiFixExecute()">AI 검수 · 수정 실행</button>' +
                 '</div>' +
               '</div>' +
-              '<div id="tbAiFixRunStatus" style="font-size:11.4px; font-weight:800; color:#4338ca;">준비됨 (🌟 네온 · ⚖️ 미디움 고속 기본 설정)</div>' +
+              '<div id="tbAiFixRunStatus" style="font-size:11.4px; font-weight:800; color:#4338ca;">준비됨 (네온 · 미디움 고속 기본 설정)</div>' +
               '<div id="tbAiFixStreamWrap" style="display:none;"><div class="tb-aifix-stream" id="tbAiFixStreamBox"></div></div>' +
             '</div>' +
             '<!-- AI 수정 결과 비교 & 미세 편집 -->' +
             '<div id="tbAiFixResultBox" style="display:none; background:#ffffff; border:1.5px solid #6ee7b7; border-radius:11px; padding:11px 13px; flex-direction:column; gap:9px;">' +
               '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
-                '<strong style="font-size:12.6px; color:#065f46;">✅ AI 검수 · 수정 결과 미리보기</strong>' +
+                '<strong style="font-size:12.6px; color:#065f46;">AI 검수 · 수정 결과 미리보기</strong>' +
                 '<span id="tbAiFixChangeNote" style="font-size:11.2px; font-weight:700; color:#047857;"></span>' +
               '</div>' +
               '<div id="tbAiFixFigChoiceRow" style="display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px; font-weight:800; color:#334155; background:#f8fafc; padding:7px 10px; border-radius:8px; border:1px solid #e2e8f0;">' +
-                '<label style="cursor:pointer;"><input type="radio" name="tbAiFixFigMode" value="new_svg" checked onchange="tbAiFixChangeFigMode(this.value)"> 🎨 새 AI 그림(SVG) 적용</label>' +
-                '<label style="cursor:pointer;"><input type="radio" name="tbAiFixFigMode" value="keep_orig" onchange="tbAiFixChangeFigMode(this.value)"> 🖼 기존 그림 유지</label>' +
-                '<label style="cursor:pointer; display:none;" id="tbAiFixUseAttachLbl"><input type="radio" name="tbAiFixFigMode" value="use_attach" onchange="tbAiFixChangeFigMode(this.value)"> 📷 첨부 원본 이미지 사용</label>' +
+                '<label style="cursor:pointer;"><input type="radio" name="tbAiFixFigMode" value="new_svg" checked onchange="tbAiFixChangeFigMode(this.value)">새 AI 그림(SVG) 적용</label>' +
+                '<label style="cursor:pointer;"><input type="radio" name="tbAiFixFigMode" value="keep_orig" onchange="tbAiFixChangeFigMode(this.value)">기존 그림 유지</label>' +
+                '<label style="cursor:pointer; display:none;" id="tbAiFixUseAttachLbl"><input type="radio" name="tbAiFixFigMode" value="use_attach" onchange="tbAiFixChangeFigMode(this.value)">첨부 원본 이미지 사용</label>' +
                 '<label style="cursor:pointer;"><input type="radio" name="tbAiFixFigMode" value="none" onchange="tbAiFixChangeFigMode(this.value)"> 그림 없음</label>' +
               '</div>' +
               '<div class="tb-aifix-preview" id="tbAiFixAfterPreview" style="max-height:280px;"></div>' +
               '<details style="font-size:11.5px; color:#334155;">' +
-                '<summary style="cursor:pointer; font-weight:800; color:#1d4ed8;">✏ 결과 텍스트 · SVG 코드 직접 미세 편집</summary>' +
+                '<summary style="cursor:pointer; font-weight:800; color:#1d4ed8;">결과 텍스트 · SVG 코드 직접 미세 편집</summary>' +
                 '<div style="display:grid; grid-template-columns:1.4fr 1fr; gap:6px; margin-top:7px;">' +
                   '<div class="tb-field"><label>제목</label><input type="text" id="tbAiFixEdTitle" class="tb-input" oninput="tbAiFixSyncManualEdits_()"></div>' +
                   '<div class="tb-field"><label>세부유형</label><input type="text" id="tbAiFixEdType" class="tb-input" oninput="tbAiFixSyncManualEdits_()"></div>' +
@@ -21125,11 +21122,11 @@
           '</div>' +
         '</div>' +
         '<div class="tb-aifix-ft">' +
-          '<span id="tbAiFixFootHint" style="font-size:11.5px; color:#475569; font-weight:700;">수정 전/후를 비교한 뒤 [💾 문제은행에 저장]을 눌러 반영하세요.</span>' +
+          '<span id="tbAiFixFootHint" style="font-size:11.5px; color:#475569; font-weight:700;">수정 전/후를 비교한 뒤 [문제은행에 저장]을 눌러 반영하세요.</span>' +
           '<div style="display:flex; gap:8px;">' +
             '<button type="button" class="tb-btn" onclick="closeTbAiReviewModal()">닫기</button>' +
-            '<button type="button" class="tb-btn tb-btn-emerald" id="tbAiFixSaveBtn" style="display:none; padding:0 16px;" onclick="tbAiFixSaveToBank(false)">💾 문제은행에 저장 적용</button>' +
-            '<button type="button" class="tb-btn" id="tbAiFixSaveVaryBtn" style="display:none; padding:0 14px; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbAiFixSaveToBank(true)">✨ 저장 + 바로 AI 변형 WT</button>' +
+            '<button type="button" class="tb-btn tb-btn-emerald" id="tbAiFixSaveBtn" style="display:none; padding:0 16px;" onclick="tbAiFixSaveToBank(false)">문제은행에 저장 적용</button>' +
+            '<button type="button" class="tb-btn" id="tbAiFixSaveVaryBtn" style="display:none; padding:0 14px; background:linear-gradient(135deg,#f59e0b,#ea580c); color:#ffffff; border-color:#d97706;" onclick="tbAiFixSaveToBank(true)">저장 + 바로 AI 변형 WT</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -21166,12 +21163,12 @@
     if (dataUrl) {
       if (thumb) { thumb.style.display = "block"; thumb.innerHTML = '<img src="' + dataUrl + '" style="max-height:130px; max-width:100%; border-radius:7px; border:1px solid #cbd5e1;">'; }
       if (clrBtn) clrBtn.style.display = "inline-flex";
-      if (lbl) lbl.innerHTML = '✅ <strong>첨부됨:</strong> ' + tbEsc_(label || "이미지") + ' (AI가 이 이미지를 직접 보고 검수·복원합니다)';
+      if (lbl) lbl.innerHTML = '<strong>첨부됨:</strong> ' + tbEsc_(label || "이미지") + ' (AI가 이 이미지를 직접 보고 검수·복원합니다)';
       if (useLbl) useLbl.style.display = "inline-flex";
     } else {
       if (thumb) { thumb.style.display = "none"; thumb.innerHTML = ""; }
       if (clrBtn) clrBtn.style.display = "none";
-      if (lbl) lbl.innerHTML = '📷 <strong>원본 문제 캡처 첨부 (선택):</strong> 이 창에서 바로 <code>Ctrl+V</code>(또는 <code>⌘V</code>) 붙여넣기 가능';
+      if (lbl) lbl.innerHTML = '<strong>원본 문제 캡처 첨부 (선택):</strong> 이 창에서 바로 <code>Ctrl+V</code>(또는 <code>⌘V</code>) 붙여넣기 가능';
       if (useLbl) useLbl.style.display = "none";
     }
   }
@@ -21206,7 +21203,7 @@
     } else if (figModeOverride === "none") {
       figHtml = "";
     } else {
-      figHtml = it.diagramSvg ? ('<div class="tb-aifix-figbox">' + it.diagramSvg + '</div>') : (it.diagramImg ? ('<div class="tb-aifix-figbox"><img src="' + it.diagramImg + '"></div>') : '<div style="font-size:11px; color:#94a3b8; margin:6px 0;">(그림 없음 — [🎨 문제 그림 AI 새로 그리기]로 생성 가능)</div>');
+      figHtml = it.diagramSvg ? ('<div class="tb-aifix-figbox">' + it.diagramSvg + '</div>') : (it.diagramImg ? ('<div class="tb-aifix-figbox"><img src="' + it.diagramImg + '"></div>') : '<div style="font-size:11px; color:#94a3b8; margin:6px 0;">(그림 없음 — [문제 그림 AI 새로 그리기]로 생성 가능)</div>');
     }
     const subs = (it.subQuestions || []).map(function(sq) {
       return '<div style="margin-top:7px; padding-top:6px; border-top:1px dashed #cbd5e1;">' +
@@ -21218,7 +21215,7 @@
       '<div style="font-size:11px; color:#475569; margin-bottom:6px;">' + tbEsc_((it.majorCat || "") + " · " + (it.problemType || "") + (it.sourceBook ? (" | " + it.sourceBook) : "")) + '</div>' +
       (it.context ? ('<div>' + tbRenderMd_(it.context) + '</div>') : '') +
       figHtml + subs +
-      (it.noCalcSolution ? ('<div style="margin-top:7px; padding:6px 9px; border-radius:6px; background:#ecfdf5; border:1px solid #a7f3d0; font-size:11.4px; color:#065f46;"><strong>💡 보조 풀이(미적분 없는 중고등):</strong> ' + tbRenderMd_(it.noCalcSolution) + '</div>') : '') +
+      (it.noCalcSolution ? ('<div style="margin-top:7px; padding:6px 9px; border-radius:6px; background:#ecfdf5; border:1px solid #a7f3d0; font-size:11.4px; color:#065f46;"><strong>보조 풀이(미적분 없는 중고등):</strong> ' + tbRenderMd_(it.noCalcSolution) + '</div>') : '') +
       (it.proShortcut ? ('<div style="margin-top:7px; padding:6px 9px; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; font-size:11.4px; color:#92400e;"><strong>★ 초고속 별해:</strong> ' + tbRenderMd_(it.proShortcut) + '</div>') : '');
   }
 
@@ -21234,8 +21231,8 @@
     tbAiFixState.figChoice = "new_svg";
     tbAiFixClearAttach();
 
-    document.getElementById("tbAiFixHeading").textContent = "🛡️ AI 문항 정밀 검수 · 그림(SVG) & 수식 수정 스튜디오";
-    document.getElementById("tbAiFixLeftTitle").textContent = "📄 현재 문항 원본 미리보기";
+    document.getElementById("tbAiFixHeading").textContent = "AI 문항 정밀 검수 · 그림(SVG) & 수식 수정 스튜디오";
+    document.getElementById("tbAiFixLeftTitle").textContent = "현재 문항 원본 미리보기";
     document.getElementById("tbAiFixItemBadge").textContent = it.id + (it.isCustom ? " · 등록교재" : " · 공식기출(수정 시 사본 저장)");
     document.getElementById("tbAiFixAddMetaBox").style.display = "none";
     document.getElementById("tbAiFixChkVerify").checked = true;
@@ -21278,8 +21275,8 @@
       defaultBook = "자체 보충 문제은행";
     }
 
-    document.getElementById("tbAiFixHeading").textContent = "➕ 빠진 문항 AI 보충 추가 (캡처 붙여넣기 · 조건 입력)";
-    document.getElementById("tbAiFixLeftTitle").textContent = "📘 보충할 교재 · 단원 지정";
+    document.getElementById("tbAiFixHeading").textContent = "빠진 문항 AI 보충 추가 (캡처 붙여넣기 · 조건 입력)";
+    document.getElementById("tbAiFixLeftTitle").textContent = "보충할 교재 · 단원 지정";
     document.getElementById("tbAiFixItemBadge").textContent = "신규 문항 보충";
     document.getElementById("tbAiFixAddMetaBox").style.display = "block";
     document.getElementById("tbAiFixAddBook").value = defaultBook;
@@ -21349,8 +21346,8 @@
     const st = document.getElementById("tbAiFixRunStatus");
     if (st && !tbAiFixState.running) {
       st.textContent = preset === "fast"
-        ? "⚡ 초고속 모드 설정됨 (하이드로젠 · 미디움 · ~10초)"
-        : (preset === "deep" ? "🔥 초정밀 모드 설정됨 (네온 · 엑스트라)" : "🌟 정밀·고속 모드 설정됨 (네온 · 미디움 · ~20초)");
+        ? "초고속 모드 설정됨 (하이드로젠 · 미디움 · ~10초)"
+        : (preset === "deep" ? "초정밀 모드 설정됨 (네온 · 엑스트라)" : "정밀·고속 모드 설정됨 (네온 · 미디움 · ~20초)");
     }
   }
 
@@ -21382,7 +21379,7 @@
     document.getElementById("tbAiFixCancelBtn").style.display = "inline-flex";
     document.getElementById("tbAiFixStreamWrap").style.display = "block";
     document.getElementById("tbAiFixStreamBox").textContent = "AI 서버에 요청을 전달하는 중...";
-    document.getElementById("tbAiFixRunStatus").textContent = "⏳ 브릿지 AI 연결 중...";
+    document.getElementById("tbAiFixRunStatus").textContent = "브릿지 AI 연결 중...";
 
     try {
       const attachments = [];
@@ -21447,7 +21444,7 @@
         '    "inquiryType": "핵심 역량", "context": "제시문($LaTeX$)",',
         '    "diagramSvg": "<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 380 200\'>...</svg>",',
         '    "subQuestions": [{"label":"(1)","pts":15,"erpDesc":"핵심평가요소","prompt":"발문($LaTeX$)","solution":"정답 및 단계별 풀이($LaTeX$)","rubric":"채점기준"}],',
-        '    "intent": "출제의도", "noCalcSolution": "💡 미적분 없는 중고등 보조 풀이 (선택)", "proShortcut": "★ 초고속 별해"',
+        '    "intent": "출제의도", "noCalcSolution": "미적분 없는 중고등 보조 풀이 (선택)", "proShortcut": "★ 초고속 별해"',
         "  }",
         "}",
         "```"
@@ -21458,14 +21455,14 @@
       tbAiFixSavePref_();
       const res = await tbiCallBridgeOnce_(promptLines.filter(Boolean).join("\n"), attachments, "AI 문항 검수·수정", false, { modelTier: fixModel, thinkingLevel: fixThink });
       if (!res || !res.ok) {
-        document.getElementById("tbAiFixRunStatus").textContent = "⚠️ " + ((res && res.error) || "AI 응답을 받지 못했습니다.");
+        document.getElementById("tbAiFixRunStatus").textContent = "" + ((res && res.error) || "AI 응답을 받지 못했습니다.");
         return;
       }
 
       const parsed = tbiParseJsonFromRaw_(res.rawText || res.text || "");
       const rawItem = (parsed && parsed.item) ? parsed.item : (parsed && Array.isArray(parsed.items) && parsed.items[0] ? parsed.items[0] : (parsed && parsed.title ? parsed : null));
       if (!rawItem) {
-        document.getElementById("tbAiFixRunStatus").textContent = "⚠️ AI 응답에서 문항 JSON을 파싱하지 못했습니다. 다시 시도해 주세요.";
+        document.getElementById("tbAiFixRunStatus").textContent = "AI 응답에서 문항 JSON을 파싱하지 못했습니다. 다시 시도해 주세요.";
         return;
       }
 
@@ -21524,10 +21521,10 @@
       document.getElementById("tbAiFixResultBox").style.display = "flex";
       document.getElementById("tbAiFixSaveBtn").style.display = "inline-flex";
       const _sv3 = document.getElementById("tbAiFixSaveVaryBtn"); if (_sv3) _sv3.style.display = "inline-flex";
-      document.getElementById("tbAiFixRunStatus").textContent = "✅ AI 검수·수정 완료! 아래 결과를 확인하고 저장하세요.";
+      document.getElementById("tbAiFixRunStatus").textContent = "AI 검수·수정 완료! 아래 결과를 확인하고 저장하세요.";
       tbAiFixRefreshAfterPreview_();
     } catch (err) {
-      document.getElementById("tbAiFixRunStatus").textContent = "❌ 오류: " + (err && err.message ? err.message : String(err));
+      document.getElementById("tbAiFixRunStatus").textContent = "오류: " + (err && err.message ? err.message : String(err));
     } finally {
       tbAiFixState.running = false;
       document.getElementById("tbAiFixRunBtn").disabled = false;
@@ -21587,7 +21584,7 @@
     const btn = document.getElementById(openWtAutoAfter ? "tbAiFixSaveVaryBtn" : "tbAiFixSaveBtn");
     const otherBtn = document.getElementById(openWtAutoAfter ? "tbAiFixSaveBtn" : "tbAiFixSaveVaryBtn");
     const origTxt = btn ? btn.textContent : "";
-    if (btn) { btn.disabled = true; btn.textContent = "⏳ 저장 중..."; }
+    if (btn) { btn.disabled = true; btn.textContent = "저장 중..."; }
     if (otherBtn) otherBtn.disabled = true;
 
     google.script.run
@@ -21613,7 +21610,7 @@
             subtitle: String(copy.title || "").slice(0, 28)
           });
         } else if (typeof tbShowToast_ === "function") {
-          tbShowToast_(tbAiFixState.mode === "add" ? ("✅ 빠진 문항을 [" + copy.sourceBook + "]에 추가했습니다!") : "✅ AI 검수·수정 결과를 문제은행에 반영했습니다!");
+          tbShowToast_(tbAiFixState.mode === "add" ? ("빠진 문항을 [" + copy.sourceBook + "]에 추가했습니다!") : "AI 검수·수정 결과를 문제은행에 반영했습니다!");
         }
       })
       .withFailureHandler(function(err) {
@@ -22333,28 +22330,28 @@
         if (shelfEl) {
           let shHtml =
             '<div class="lib-book-chip ' + (libBookFilter === "ALL" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'ALL\')"><span>전체 문항</span><span class="lib-book-cnt">' + allItems.length + '</span></div>' +
-            '<div class="lib-book-chip ' + (libBookFilter === "BUILTIN" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'BUILTIN\')"><span>🏛 기본 창의물리</span><span class="lib-book-cnt">' + builtinCnt + '</span></div>';
+            '<div class="lib-book-chip ' + (libBookFilter === "BUILTIN" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'BUILTIN\')"><span>기본 창의물리</span><span class="lib-book-cnt">' + builtinCnt + '</span></div>';
           if (conceptCnt > 0) {
-            shHtml += '<div class="lib-book-chip concept ' + (libBookFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'CONCEPT\')"><span>⚡ 개념·증명 (고등·일반물리)</span><span class="lib-book-cnt">' + conceptCnt + '</span></div>';
+            shHtml += '<div class="lib-book-chip concept ' + (libBookFilter === "CONCEPT" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'CONCEPT\')"><span>개념·증명 (고등·일반물리)</span><span class="lib-book-cnt">' + conceptCnt + '</span></div>';
           }
           if (drillCnt > 0) {
-            shHtml += '<div class="lib-book-chip drill ' + (libBookFilter === "DRILL" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'DRILL\')"><span>✏️ 개념연습 (개념확인)</span><span class="lib-book-cnt">' + drillCnt + '</span></div>';
+            shHtml += '<div class="lib-book-chip drill ' + (libBookFilter === "DRILL" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'DRILL\')"><span>개념연습 (개념확인)</span><span class="lib-book-cnt">' + drillCnt + '</span></div>';
           }
           if (sshsCnt > 0) {
-            shHtml += '<div class="lib-book-chip sshs ' + (libBookFilter === "SSHS" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'SSHS\')"><span>🏫 서울과고 물리 내신</span><span class="lib-book-cnt">' + sshsCnt + '</span></div>';
+            shHtml += '<div class="lib-book-chip sshs ' + (libBookFilter === "SSHS" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'SSHS\')"><span>서울과고 물리 내신</span><span class="lib-book-cnt">' + sshsCnt + '</span></div>';
           }
           if (kiceCnt > 0) {
-            shHtml += '<div class="lib-book-chip kice ' + (libBookFilter === "KICE" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'KICE\')"><span>📝 평가원 수능·모평</span><span class="lib-book-cnt">' + kiceCnt + '</span></div>';
+            shHtml += '<div class="lib-book-chip kice ' + (libBookFilter === "KICE" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'KICE\')"><span>평가원 수능·모평</span><span class="lib-book-cnt">' + kiceCnt + '</span></div>';
           }
           if (hakCnt > 0) {
-            shHtml += '<div class="lib-book-chip hak ' + (libBookFilter === "HAKPYEONG" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'HAKPYEONG\')"><span>📋 교육청 학평</span><span class="lib-book-cnt">' + hakCnt + '</span></div>';
+            shHtml += '<div class="lib-book-chip hak ' + (libBookFilter === "HAKPYEONG" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'HAKPYEONG\')"><span>교육청 학평</span><span class="lib-book-cnt">' + hakCnt + '</span></div>';
           }
           const osBadgeTxt = osCnt > 0 ? String(osCnt) : "5,488 · 클릭 로드";
           shHtml += '<div class="lib-book-chip openstax ' + (libBookFilter === "OPENSTAX" ? "active" : "") + '" onclick="tbSetLibBookFilter(\'OPENSTAX\')"><span>일반물리 OpenStax (CC BY 4.0)</span><span class="lib-book-cnt">' + osBadgeTxt + '</span></div>';
           books.forEach(function(bn) {
             const safeBn = bn.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
             shHtml += '<div class="lib-book-chip ' + (libBookFilter === bn ? "active" : "") + '" onclick="tbSetLibBookFilter(\'' + safeBn + '\')">' +
-              '<span>📘 ' + tbEsc_(bn) + '</span>' +
+              '<span>' + tbEsc_(bn) + '</span>' +
               '<span class="lib-book-cnt">' + bookCounts[bn] + '</span>' +
             '</div>';
           });
@@ -22368,8 +22365,8 @@
             const safeCur = libBookFilter.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
             dangerBar.classList.add("visible");
             dangerBar.innerHTML =
-              '<div style="font-size:12px; color:#991b1b; font-weight:700;">🔒 <strong>교재 삭제 안전 구역</strong> — 현재 보고 있는 등록 교재 <strong>[' + tbEsc_(libBookFilter) + ']</strong> (' + bookCounts[libBookFilter] + '문항)를 영구 삭제하려면 오른쪽 버튼을 누른 뒤 확인 문구(<code>삭제</code>)를 입력해야 합니다.</div>' +
-              '<button type="button" class="tb-btn" style="border-color:#fca5a5; color:#dc2626; background:#ffffff; height:32px; font-weight:800;" onclick="tbDeleteCustomBook(\'' + safeCur + '\')">🗑 선택한 교재 전체 삭제...</button>';
+              '<div style="font-size:12px; color:#991b1b; font-weight:700;"><strong>교재 삭제 안전 구역</strong> — 현재 보고 있는 등록 교재 <strong>[' + tbEsc_(libBookFilter) + ']</strong> (' + bookCounts[libBookFilter] + '문항)를 영구 삭제하려면 오른쪽 버튼을 누른 뒤 확인 문구(<code>삭제</code>)를 입력해야 합니다.</div>' +
+              '<button type="button" class="tb-btn" style="border-color:#fca5a5; color:#dc2626; background:#ffffff; height:32px; font-weight:800;" onclick="tbDeleteCustomBook(\'' + safeCur + '\')">선택한 교재 전체 삭제...</button>';
           } else {
             dangerBar.classList.remove("visible");
             dangerBar.innerHTML = "";
@@ -22438,7 +22435,7 @@
         window.__tbLastLibFiltered = filtered;
         const grid = document.getElementById("libGridWrap");
         if (!filtered.length) {
-          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:42px 14px; color:#64748b; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">조건에 맞는 문항이 없습니다. 상단 <strong>[📥 시중교재 PDF · HWPX 등록]</strong> 버튼으로 새 교재 문항을 추가해 보세요!</div>';
+          grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:42px 14px; color:#64748b; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1;">조건에 맞는 문항이 없습니다. 상단 <strong>[시중교재 PDF · HWPX 등록]</strong> 버튼으로 새 교재 문항을 추가해 보세요!</div>';
           return;
         }
 
@@ -22458,32 +22455,32 @@
           const thumbHtml = safeThumbImg
             ? ('<img src="' + safeThumbImg + '" alt="문항 그림">')
             : (safeThumbSvg || (grpCard === "DRILL"
-              ? '<div style="text-align:center;line-height:1.35;"><div style="font-size:11px;font-weight:900;color:#0f766e;">✏️ 개념연습</div><div style="font-size:9.5px;font-weight:700;color:#0d9488;">Lv.1 기초확인</div></div>'
+              ? '<div style="text-align:center;line-height:1.35;"><div style="font-size:11px;font-weight:900;color:#0f766e;">개념연습</div><div style="font-size:9.5px;font-weight:700;color:#0d9488;">Lv.1 기초확인</div></div>'
               : '<span style="font-size:10.5px; color:#94a3b8; font-weight:700;">텍스트</span>'));
 
           const aiSt = it.aiReviewStatus || "";
-          const aiPill = aiSt === "pass" ? '<span class="tb-ai-ok-badge">✅ AI검수 통과</span>'
-            : (aiSt === "fixed" ? '<span class="tb-custom-badge" style="background:#eef2ff; color:#4338ca;">🔧 AI 자동보정</span>'
-            : (aiSt === "warn" ? '<span class="tb-era-pill" style="background:#fffbeb; color:#b45309;">⚠️ 확인필요</span>' : ''));
+          const aiPill = aiSt === "pass" ? '<span class="tb-ai-ok-badge">AI검수 통과</span>'
+            : (aiSt === "fixed" ? '<span class="tb-custom-badge" style="background:#eef2ff; color:#4338ca;">AI 자동보정</span>'
+            : (aiSt === "warn" ? '<span class="tb-era-pill" style="background:#fffbeb; color:#b45309;">확인필요</span>' : ''));
 
           const ebsPill = (typeof tbBuildEbsRateBadge_ === "function") ? tbBuildEbsRateBadge_(it) : "";
           const srcPill = grpCard === "CONCEPT"
             ? (it.course === "일반물리"
-              ? '<span class="tb-genphy-badge">🎓 일반물리 · 중등증명</span>'
-              : ('<span class="tb-concept-badge">⚡ ' + tbEsc_(it.course || "고등물리") + ' · 개념·증명</span>'))
+              ? '<span class="tb-genphy-badge">일반물리 · 중등증명</span>'
+              : ('<span class="tb-concept-badge">' + tbEsc_(it.course || "고등물리") + ' · 개념·증명</span>'))
             : (grpCard === "DRILL"
-              ? ('<span class="tb-drill-badge">✏️ ' + tbEsc_(it.course || "고등물리") + ' · 개념연습</span>')
+              ? ('<span class="tb-drill-badge">' + tbEsc_(it.course || "고등물리") + ' · 개념연습</span>')
               : (grpCard === "SSHS"
-                ? ('<span class="tb-sshs-badge">🏫 서울과고 · ' + tbEsc_(it.eraYear || "") + '</span>')
+                ? ('<span class="tb-sshs-badge">서울과고 · ' + tbEsc_(it.eraYear || "") + '</span>')
                 : (grpCard === "KICE"
-                  ? ('<span class="tb-kice-badge">📝 평가원 · ' + tbEsc_(it.eraYear || "") + '</span>' + ebsPill)
+                  ? ('<span class="tb-kice-badge">평가원 · ' + tbEsc_(it.eraYear || "") + '</span>' + ebsPill)
                   : (grpCard === "HAKPYEONG"
-                    ? ('<span class="tb-hak-badge">📋 학평 · ' + tbEsc_(it.eraYear || "") + '</span>' + ebsPill)
+                    ? ('<span class="tb-hak-badge">학평 · ' + tbEsc_(it.eraYear || "") + '</span>' + ebsPill)
                     : (grpCard === "OPENSTAX"
-                      ? ('<span class="tb-openstax-badge">🎓 ' + tbEsc_(it.eraYear || "일반물리 OpenStax") + '</span>')
+                      ? ('<span class="tb-openstax-badge">' + tbEsc_(it.eraYear || "일반물리 OpenStax") + '</span>')
                       : (it.isCustom
-                        ? ('<span class="tb-custom-badge">📘 ' + tbEsc_(it.sourceBook || "시중교재") + (it.course ? (" · " + tbEsc_(it.course)) : "") + '</span>')
-                        : ('<span class="tb-era-pill">🏛 기본 · ' + tbEsc_(it.eraYear || "") + '</span>')))))));
+                        ? ('<span class="tb-custom-badge">' + tbEsc_(it.sourceBook || "시중교재") + (it.course ? (" · " + tbEsc_(it.course)) : "") + '</span>')
+                        : ('<span class="tb-era-pill">기본 · ' + tbEsc_(it.eraYear || "") + '</span>')))))));
 
           let detailHtml = "";
           if (isExp) {
@@ -22494,26 +22491,26 @@
               ? ('<div class="lib-detail-fig"><img loading="lazy" src="' + safeFigImg + '" alt="그림" style="max-height:540px;"></div>')
               : (safeFigSvg ? ('<div class="lib-detail-fig">' + safeFigSvg + '</div>') : "");
             const solImgFull = safeSolImg
-              ? ('<div class="lib-detail-fig" style="border-top:1px dashed #cbd5e1; padding-top:8px;"><div style="font-size:11px; font-weight:800; color:#1d4ed8; margin-bottom:4px;">📄 공식 모범답안 · 해설 원본</div><img loading="lazy" src="' + safeSolImg + '" alt="공식 해설" style="max-height:540px;"></div>')
+              ? ('<div class="lib-detail-fig" style="border-top:1px dashed #cbd5e1; padding-top:8px;"><div style="font-size:11px; font-weight:800; color:#1d4ed8; margin-bottom:4px;">공식 모범답안 · 해설 원본</div><img loading="lazy" src="' + safeSolImg + '" alt="공식 해설" style="max-height:540px;"></div>')
               : "";
             const subs = (it.subQuestions || []).map(function(sq) {
               return '<div style="margin-top:8px; padding-top:7px; border-top:1px dashed #cbd5e1;">' +
                 '<div><strong>' + tbEsc_(sq.label) + '</strong> <strong style="color:#1d4ed8;">[' + sq.pts + '점]</strong> ' + tbRenderMd_(sq.prompt) + '</div>' +
                 '<div style="margin-top:5px; padding:6px 9px; border-radius:6px; background:#eff6ff; color:#1e3a8a; font-size:11.6px;"><strong>[간결 해설]</strong> ' + tbRenderMd_(sq.solution) + '</div>' +
-                (sq.noCalcSolution ? ('<div style="margin-top:5px; padding:6px 9px; border-radius:6px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-size:11.5px;"><strong>💡 [보조 풀이 · 미적분 없는 중고등 풀이]</strong> ' + tbRenderMd_(sq.noCalcSolution) + '</div>') : '') +
+                (sq.noCalcSolution ? ('<div style="margin-top:5px; padding:6px 9px; border-radius:6px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-size:11.5px;"><strong>[보조 풀이 · 미적분 없는 중고등 풀이]</strong> ' + tbRenderMd_(sq.noCalcSolution) + '</div>') : '') +
               '</div>';
             }).join("");
             const noCalcFull = (it.noCalcSolution && String(it.noCalcSolution).trim())
-              ? ('<div style="margin-top:8px; padding:7px 10px; border-radius:7px; background:#ecfdf5; border:1px solid #6ee7b7; border-left:4px solid #059669; color:#064e3b; font-size:11.7px;"><strong>💡 [보조 풀이 · 미적분 없는 중고등 풀이]</strong><div style="margin-top:3px;">' + tbRenderMd_(it.noCalcSolution) + '</div></div>')
+              ? ('<div style="margin-top:8px; padding:7px 10px; border-radius:7px; background:#ecfdf5; border:1px solid #6ee7b7; border-left:4px solid #059669; color:#064e3b; font-size:11.7px;"><strong>[보조 풀이 · 미적분 없는 중고등 풀이]</strong><div style="margin-top:3px;">' + tbRenderMd_(it.noCalcSolution) + '</div></div>')
               : "";
             const proFull = (it.proShortcut && String(it.proShortcut).trim())
               ? ('<div style="margin-top:7px; padding:6px 9px; border-radius:6px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:11.4px;"><strong>★ 핵심 팁 · 별해:</strong> ' + tbRenderMd_(it.proShortcut) + '</div>')
               : "";
             const licFull = (grpCard === "OPENSTAX" || it.licenseNote)
-              ? ('<div class="tb-ccby-note">⚖️ ' + tbEsc_(it.licenseNote || "OpenStax University Physics Vol. 1–3 (Rice University), CC BY 4.0 — 한국어 번역 · 간결 해설 · 미적분 없는 중고등 보조 풀이") + '</div>')
+              ? ('<div class="tb-ccby-note">' + tbEsc_(it.licenseNote || "OpenStax University Physics Vol. 1–3 (Rice University), CC BY 4.0 — 한국어 번역 · 간결 해설 · 미적분 없는 중고등 보조 풀이") + '</div>')
               : "";
             detailHtml = '<div class="lib-detail-drawer">' +
-              (it.aiReviewNote ? ('<div style="margin-bottom:7px; font-size:11.3px; color:#4338ca; font-weight:700;">🛡️ AI 검수 소견: ' + tbEsc_(it.aiReviewNote) + '</div>') : '') +
+              (it.aiReviewNote ? ('<div style="margin-bottom:7px; font-size:11.3px; color:#4338ca; font-weight:700;">AI 검수 소견: ' + tbEsc_(it.aiReviewNote) + '</div>') : '') +
               (it.context ? ('<div>' + tbRenderMd_(it.context) + '</div>') : '') +
               figFull + subs + noCalcFull + proFull + solImgFull + licFull +
             '</div>';
@@ -22539,7 +22536,7 @@
               subEds +
               '<div style="display:flex; justify-content:flex-end; gap:6px;">' +
                 '<button type="button" class="tb-btn" style="height:28px;" onclick="tbToggleLibEdit(\'\')">취소</button>' +
-                '<button type="button" class="tb-btn tb-btn-emerald" style="height:28px;" onclick="tbSaveLibInlineEdit(\'' + it.id + '\')">💾 시트에 저장</button>' +
+                '<button type="button" class="tb-btn tb-btn-emerald" style="height:28px;" onclick="tbSaveLibInlineEdit(\'' + it.id + '\')">시트에 저장</button>' +
               '</div>' +
             '</div>';
           }
@@ -22562,11 +22559,11 @@
             '</div>' +
             '<div class="lib-card-foot">' +
               '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
-                '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibDetail(\'' + it.id + '\')">' + (isExp ? '▲ 전문 접기' : '👁 전문·풀이') + '</button>' +
-                '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="브릿지 AI로 수식·정답 검수 및 그림(SVG) 새로 그리기">🛡️ AI 검수·그림수정</button>' +
+                '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibDetail(\'' + it.id + '\')">' + (isExp ? '▲ 전문 접기' : '전문·풀이') + '</button>' +
+                '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#4338ca; border-color:#c7d2fe; background:#eef2ff;" onclick="openTbAiReviewModal(\'' + it.id + '\')" title="브릿지 AI로 수식·정답 검수 및 그림(SVG) 새로 그리기">AI 검수·그림수정</button>' +
                 '<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px; color:#b45309; border-color:#fcd34d; background:#fffbeb;" onclick="tbSendSingleItemToWtAuto_(\'' + it.id + '\')" title="이 문항을 AI 변형 WT 대기열로 보내 바로 변형 출제">AI 변형</button>' +
-                (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibEdit(\'' + it.id + '\')">' + (isEd ? '닫기' : '✏ 수정') + '</button>') : '') +
-                (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbDeleteCustomItem(event, \'' + it.id + '\')">🗑</button>') : '') +
+                (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 9px;" onclick="tbToggleLibEdit(\'' + it.id + '\')">' + (isEd ? '닫기' : '수정') + '</button>') : '') +
+                (it.isCustom ? ('<button type="button" class="tb-btn" style="height:27px; font-size:11px; padding:0 8px; color:#dc2626;" onclick="tbDeleteCustomItem(event, \'' + it.id + '\')">삭제</button>') : '') +
               '</div>' +
               '<button type="button" class="tb-btn ' + (isSel ? 'tb-btn-indigo' : 'tb-btn-soft') + '" style="height:28px; font-size:11.2px; padding:0 10px;" onclick="tbToggleSelectItem(\'' + it.id + '\'); tbRenderLibraryTab_();">' +
                 (isSel ? ('✓ 테스트 슬롯 #' + (selIdx + 1)) : '+ 테스트 슬롯 담기') +
@@ -23501,9 +23498,9 @@
     </div>
 
     <div class="sci-tc-seg" role="tablist">
-      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">💬 팀채팅</button>
+      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">팀채팅</button>
       <button type="button" class="sci-tc-seg-btn" id="sciTcTabTasks" onclick="window.SciTeamChat && window.SciTeamChat.setTab('tasks')">
-        <span>⚡ AI 작업함</span>
+        <span>AI 작업함</span>
         <span class="sci-tc-seg-cnt" id="sciTcTaskCnt">0</span>
       </button>
     </div>
@@ -23513,10 +23510,9 @@
 
   <div class="sci-tc-foot">
     <div class="sci-tc-opt-row">
-      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">
-        🤖 Antigravity 자동작업 ON
+      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">Antigravity 자동작업 ON
       </button>
-      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">📍 과학성적표</span>
+      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">과학성적표</span>
     </div>
 
     <div class="sci-tc-img-preview" id="sciTcImgPreview">
@@ -23529,7 +23525,7 @@
 
     <div class="sci-tc-composer">
       <input type="file" id="sciTcFileInput" accept="image/*" style="display:none;" onchange="window.SciTeamChat && window.SciTeamChat.onFileChange(event)" />
-      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" onclick="document.getElementById('sciTcFileInput').click()">📎</button>
+      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" aria-label="이미지 첨부" onclick="document.getElementById('sciTcFileInput').click()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
       <textarea class="sci-tc-input" id="sciTcInput" rows="1" placeholder="요청을 입력하면 내 Antigravity에 바로 전달됩니다 (캡처 Ctrl+V 가능)" onkeydown="window.SciTeamChat && window.SciTeamChat.onKeyDown(event)" oninput="window.SciTeamChat && window.SciTeamChat.autoResize()" onpaste="window.SciTeamChat && window.SciTeamChat.onPaste(event)"></textarea>
       <button type="button" class="sci-tc-send-btn" id="sciTcSendBtn" title="전송 (Enter)" onclick="window.SciTeamChat && window.SciTeamChat.send()">↑</button>
     </div>
@@ -23622,10 +23618,10 @@
   }
 
   function statusLabel_(st) {
-    if (st === "queued") return "⏳ 작업 대기";
-    if (st === "working") return "⚡ Antigravity 작업중";
-    if (st === "done") return "✅ 완료";
-    if (st === "failed") return "⚠️ 확인 필요";
+    if (st === "queued") return "작업 대기";
+    if (st === "working") return "Antigravity 작업중";
+    if (st === "done") return "완료";
+    if (st === "failed") return "확인 필요";
     return "";
   }
 
@@ -23649,7 +23645,7 @@
       document.querySelector(".header-top-row > div:last-child");
 
     var ctxEl = document.getElementById("sciTcCtxLabel");
-    if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+    if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
 
     if (host && host !== document.querySelector(".header-brand-wrap")) {
       var btn = document.createElement("button");
@@ -23752,7 +23748,7 @@
       if (!tasks.length) {
         body.innerHTML =
           '<div class="sci-tc-empty">' +
-            '<div class="sci-tc-empty-ico">⚡</div>' +
+            '<div class="sci-tc-empty-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>' +
             '<div class="sci-tc-empty-title">아직 등록된 AI 작업이 없습니다</div>' +
             '<div class="sci-tc-empty-desc">채팅창에 수정 요청을 올리면 티켓이 자동 생성되어<br>내 PC의 Antigravity로 즉시 전달됩니다.</div>' +
           '</div>';
@@ -23767,7 +23763,7 @@
               '<span class="sci-tc-pill ' + esc_(st) + '">' + esc_(statusLabel_(st) || st) + '</span>' +
             '</div>' +
             '<div class="sci-tc-task-title">' + esc_(t.title || t.detail) + '</div>' +
-            '<div style="font-size:11px;color:#6e6e73;">📍 ' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
+            '<div style="font-size:11px;color:#6e6e73;">' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
             (t.aiSummary ? ('<div class="sci-tc-task-summary">' + formatBubbleText_(t.aiSummary) + '</div>') : '') +
             '<div class="sci-tc-task-foot">' +
               '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
@@ -23791,9 +23787,9 @@
           '<div class="sci-tc-empty-title">Antigravity AI 팀채팅</div>' +
           '<div class="sci-tc-empty-desc">여기에 수정·디자인·데이터 요청을 올리면<br>내 PC의 Antigravity가 자동으로 수신해 작업하고 결과를 회신합니다.</div>' +
           '<div class="sci-tc-prompts">' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">📋 12월 출석부 반별 인원 점검 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">✨ 현재 화면 Apple 스타일 UI 개선 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">🧪 문제은행 신규 문항 출제 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">12월 출석부 반별 인원 점검 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">현재 화면 Apple 스타일 UI 개선 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">문제은행 신규 문항 출제 요청</button>' +
           '</div>' +
         '</div>';
       return;
@@ -23820,7 +23816,7 @@
           '</div>' +
           '<div class="sci-tc-msg-tags">' +
             (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
-            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
+            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">' + esc_(m.pageCtx) + '</span>') : '') +
             (!isAi ? ('<button type="button" class="sci-tc-del-btn" data-mid="' + esc_(m.id) + '" onclick="window.SciTeamChat.deleteMsg(this.getAttribute(\'data-mid\'))">삭제</button>') : '') +
           '</div>' +
         '</div>'
@@ -23943,7 +23939,7 @@
       }
       state.open = true;
       var ctxEl = document.getElementById("sciTcCtxLabel");
-      if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+      if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
       document.getElementById("sciTcBackdrop").classList.add("open");
       document.getElementById("sciTcDrawer").classList.add("open");
       markSeen_();
@@ -23972,7 +23968,7 @@
       var btn = document.getElementById("sciTcAutoAiBtn");
       if (btn) {
         btn.classList.toggle("off", !state.autoAi);
-        btn.textContent = state.autoAi ? "🤖 Antigravity 자동작업 ON" : "💬 일반 메모 모드 (AI 호출 안함)";
+        btn.textContent = state.autoAi ? "Antigravity 자동작업 ON" : "일반 메모 모드 (AI 호출 안함)";
       }
     },
     refresh: function (force) {

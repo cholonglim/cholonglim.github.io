@@ -9,9 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212154857"></script>
+    <script src="/sci-edge-shim.js?v=20261213032952"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -314,7 +318,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213032952">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -405,14 +409,13 @@
         <div class="meta-settings-bar" id="inputMetaBar">
           <div class="meta-bar-head" style="margin-bottom:0;">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="meta-bar-title">📌 현재 시험 분류</span>
+              <span class="meta-bar-title">현재 시험 분류</span>
               <span class="meta-bar-sub" id="inMetaPreviewChip" style="color:var(--navy-950); font-weight:800;">성적표 표기 미리보기</span>
             </div>
             <button type="button" id="btnToggleMetaEdit" class="btn-soft" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="toggleInputMetaEdit()">✎ 이 시험의 분기·회차 수정</button>
           </div>
           <div id="inMetaEditPanel" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-            <div style="font-size:11.5px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:6px 10px; margin-bottom:9px; font-weight:700;">
-              ⚠️ 아래 수정은 <strong>현재 열린 기존 시험의 분류명만 변경</strong>합니다. 새 분기·새 회차 시험을 만들려면 상단의 <strong>[+ 다음 회차 만들기]</strong> 또는 <strong>[+ 새 시험 추가]</strong> 버튼을 사용하세요.
+            <div style="font-size:11.5px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:6px 10px; margin-bottom:9px; font-weight:700;">아래 수정은 <strong>현재 열린 기존 시험의 분류명만 변경</strong>합니다. 새 분기·새 회차 시험을 만들려면 상단의 <strong>[+ 다음 회차 만들기]</strong> 또는 <strong>[+ 새 시험 추가]</strong> 버튼을 사용하세요.
             </div>
             <div class="meta-grid">
               <div class="meta-field" style="width:110px;">
@@ -485,7 +488,7 @@
             <button type="button" class="vtab-btn" id="bModeEdit" onclick="setBuilderMode('edit')">기존 과목 문항·배점 수정</button>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <a id="btnGoTestbankFromBuilder" class="btn-soft" style="height:31px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center;" href="javascript:void(0)">📝 테스트 · 문제은행에서 만들기 ↗</a>
+            <a id="btnGoTestbankFromBuilder" class="btn-soft" style="height:31px; font-size:12px; text-decoration:none; display:inline-flex; align-items:center;" href="javascript:void(0)">테스트 · 문제은행에서 만들기 ↗</a>
             <span class="pts-badge ok" id="builderTotalBadge">총 20문항 · 배점 합계 100점</span>
           </div>
         </div>
@@ -1252,7 +1255,7 @@
 <div class="sag-modal-bg" id="sagSetupModal" onclick="if(event.target===this) sagCloseSetupGuide_()">
   <div class="sag-modal-box" style="width:min(640px, 100%);">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:16px; font-weight:900; color:#09090b;">⚡ C:\SCAN 스캔 자동감시 원클릭 PC 설치</h3>
+      <h3 style="margin:0; font-size:16px; font-weight:900; color:#09090b;">C:\SCAN 스캔 자동감시 원클릭 PC 설치</h3>
       <button type="button" class="sag-mini-btn" onclick="sagCloseSetupGuide_()">닫기</button>
     </div>
     <div id="sagSetupBody"></div>
@@ -1475,7 +1478,7 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(function() { if (a.parentNode) a.parentNode.removeChild(a); }, 300);
-    sagLog_("⬇ 원클릭 설치 파일 다운로드 시작: " + item.name, "ok");
+    sagLog_("원클릭 설치 파일 다운로드 시작: " + item.name, "ok");
   };
 
   window.sagCopySetupCmd_ = function(kind, btnEl) {
@@ -1484,7 +1487,7 @@
       if (btnEl) {
         const prev = btnEl.getAttribute("data-orig") || btnEl.textContent;
         btnEl.setAttribute("data-orig", prev);
-        btnEl.textContent = "✅ 복사 완료!";
+        btnEl.textContent = "복사 완료!";
         setTimeout(function() { btnEl.textContent = prev; }, 2200);
       }
       if (window.__SCI_UI__ && window.__SCI_UI__.showToast) {
@@ -1524,16 +1527,16 @@
     const isOnline = Boolean(sagState.watcher.online);
 
     const tabsHtml = '<div class="sag-setup-os-tabs">' +
-      '<button type="button" class="sag-os-tab' + (osTab === "win" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'win\')">🪟 Windows PC</button>' +
-      '<button type="button" class="sag-os-tab' + (osTab === "mac" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'mac\')">🍎 Mac</button>' +
-      '<button type="button" class="sag-os-tab' + (osTab === "mobile" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'mobile\')">📱 모바일 안내</button>' +
+      '<button type="button" class="sag-os-tab' + (osTab === "win" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'win\')">Windows PC</button>' +
+      '<button type="button" class="sag-os-tab' + (osTab === "mac" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'mac\')">Mac</button>' +
+      '<button type="button" class="sag-os-tab' + (osTab === "mobile" ? " active" : "") + '" onclick="sagSwitchSetupOs_(\'mobile\')">모바일 안내</button>' +
     '</div>';
 
     if (isOnline) {
       body.innerHTML =
         '<div class="sag-setup-banner connected">' +
           '<span class="sag-dot online"></span>' +
-          '<div>🎉 이미 이 PC에 자동 연결되어 있습니다!<br><span style="font-weight:700;font-size:11.5px;">감시 폴더: ' + sagEsc_(sagState.watcher.watchDir || "C:\\SCAN") + ' · 재부팅 시에도 자동 실행됩니다.</span></div>' +
+          '<div>이미 이 PC에 자동 연결되어 있습니다!<br><span style="font-weight:700;font-size:11.5px;">감시 폴더: ' + sagEsc_(sagState.watcher.watchDir || "C:\\SCAN") + ' · 재부팅 시에도 자동 실행됩니다.</span></div>' +
         '</div>' +
         tabsHtml +
         '<div style="display:flex; flex-direction:column; gap:10px;">' +
@@ -1541,7 +1544,7 @@
             '<div class="sag-setup-step-hd"><span>최신 버전 업데이트 · 재설치 또는 해제</span></div>' +
             '<div class="sag-setup-step-desc">설치를 최신 상태로 다시 적용하거나, 이 PC의 백그라운드 폴더 감시를 깔끔하게 해제할 수 있습니다.</div>' +
             '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-              '<button type="button" class="sag-setup-btn-lg" onclick="sagTriggerInstallerDownload_(\'' + (osTab === "mac" ? "mac" : "win") + '\')">🔄 최신 설치 파일 받기</button>' +
+              '<button type="button" class="sag-setup-btn-lg" onclick="sagTriggerInstallerDownload_(\'' + (osTab === "mac" ? "mac" : "win") + '\')">최신 설치 파일 받기</button>' +
               '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'' + (osTab === "mac" ? "mac-uninstall" : "win-uninstall") + '\')">자동감시 해제 파일 받기</button>' +
             '</div>' +
           '</div>' +
@@ -1552,7 +1555,7 @@
     if (osTab === "mobile") {
       body.innerHTML =
         '<div class="sag-setup-banner mobile">' +
-          '<span style="font-size:18px;">📱</span>' +
+          '<span aria-hidden="true" style="display:inline-flex;align-items:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>' +
           '<div>현재 모바일에서 접속 중입니다.<br><span style="font-weight:700;font-size:11.5px;">C:\\SCAN 자동감시는 스캐너가 연결된 선생님 PC에서 1회만 실행하면 끝납니다.</span></div>' +
         '</div>' +
         tabsHtml +
@@ -1561,12 +1564,12 @@
             '<div class="sag-setup-step-hd"><span>1. 스캐너 PC로 원클릭 설치 주소 보내기</span></div>' +
             '<div class="sag-setup-step-desc">아래 주소를 카톡(나에게 보내기) 등으로 PC에 보내서 클릭하면, <strong>PC에서 즉시 자동 설치가 시작</strong>됩니다.</div>' +
             '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-              '<button type="button" class="sag-setup-btn-lg" onclick="sagSharePcSetupLink_(this)">📤 카톡 · 문자로 PC에 보내기</button>' +
-              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagCopySetupCmd_(\'url\', this)">📋 PC 설치 주소 복사</button>' +
+              '<button type="button" class="sag-setup-btn-lg" onclick="sagSharePcSetupLink_(this)">카톡 · 문자로 PC에 보내기</button>' +
+              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagCopySetupCmd_(\'url\', this)">PC 설치 주소 복사</button>' +
             '</div>' +
           '</div>' +
           '<div class="sag-setup-step">' +
-            '<div class="sag-setup-step-hd"><span>💡 모바일에서는 지금 바로 수동 채점 가능</span></div>' +
+            '<div class="sag-setup-step-hd"><span>모바일에서는 지금 바로 수동 채점 가능</span></div>' +
             '<div class="sag-setup-step-desc">PC 설치 전이라도 아래 <strong>[스캔 시험지 직접 올리기]</strong>를 눌러 시험지 사진이나 PDF를 올리면 즉시 채점·첨삭·오답노트가 생성됩니다.</div>' +
           '</div>' +
         '</div>';
@@ -1577,7 +1580,7 @@
       body.innerHTML =
         '<div class="sag-setup-banner waiting" id="sagSetupLiveBanner">' +
           '<span class="sag-dot busy"></span>' +
-          '<div>⏳ 설치 실행 대기 중... 아래 1줄 명령을 터미널에 붙여넣으면 <strong>실행 즉시 자동으로 초록색 연결</strong>됩니다!</div>' +
+          '<div>설치 실행 대기 중... 아래 1줄 명령을 터미널에 붙여넣으면 <strong>실행 즉시 자동으로 초록색 연결</strong>됩니다!</div>' +
         '</div>' +
         tabsHtml +
         '<div style="display:flex; flex-direction:column; gap:10px;">' +
@@ -1586,13 +1589,13 @@
             '<div class="sag-setup-step-desc"><strong>① [명령 복사]</strong> 클릭 → <strong>② Mac에서 <code>⌘+Space</code> 후 <code>터미널</code> 실행</strong> → <strong>③ 붙여넣기(<code>⌘+V</code>) + <code>Enter</code></strong><br>Node.js 자동 확인/설치 · <code>~/SCAN</code> 생성 · 재부팅 자동실행까지 모두 자동 처리됩니다.</div>' +
             '<div class="sag-cmd-row">' +
               '<input type="text" class="sag-cmd-input" readonly value="' + sagEsc_(SAG_MAC_SH_CMD) + '" onclick="this.select()">' +
-              '<button type="button" class="sag-setup-btn-lg" onclick="sagCopySetupCmd_(\'mac\', this)">📋 1줄 명령 복사</button>' +
+              '<button type="button" class="sag-setup-btn-lg" onclick="sagCopySetupCmd_(\'mac\', this)">1줄 명령 복사</button>' +
             '</div>' +
           '</div>' +
           '<div class="sag-setup-step">' +
             '<div class="sag-setup-step-hd"><span>방법 2 · 설치 파일로 받기</span></div>' +
             '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'mac\')">⬇ Mac 원클릭 설치 파일 (.command)</button>' +
+              '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'mac\')">Mac 원클릭 설치 파일 (.command)</button>' +
               '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'mac-uninstall\')">해제 파일</button>' +
             '</div>' +
           '</div>' +
@@ -1606,8 +1609,8 @@
         '<span class="sag-dot busy"></span>' +
         '<div>' +
           (autoDownloadedWin
-            ? '⬇ <strong>원클릭 설치 파일 다운로드가 자동으로 시작되었습니다!</strong><br><span style="font-weight:700;font-size:11.5px;">브라우저 상단/하단의 <code>CMS_물리_스캔자동감시_원클릭설치.cmd</code>를 한 번만 클릭하면 Node.js·C:\\SCAN·자동연결까지 모두 해결됩니다.</span>'
-            : '⏳ 설치 실행 대기 중... 아래 설치 파일을 한 번만 실행하면 <strong>실행 즉시 자동으로 연결</strong>됩니다!') +
+            ? '<strong>원클릭 설치 파일 다운로드가 자동으로 시작되었습니다!</strong><br><span style="font-weight:700;font-size:11.5px;">브라우저 상단/하단의 <code>CMS_물리_스캔자동감시_원클릭설치.cmd</code>를 한 번만 클릭하면 Node.js·C:\\SCAN·자동연결까지 모두 해결됩니다.</span>'
+            : '설치 실행 대기 중... 아래 설치 파일을 한 번만 실행하면 <strong>실행 즉시 자동으로 연결</strong>됩니다!') +
         '</div>' +
       '</div>' +
       tabsHtml +
@@ -1616,7 +1619,7 @@
           '<div class="sag-setup-step-hd"><span>방법 1 · 원클릭 설치 파일 실행 (Node.js 없어도 자동 설치)</span></div>' +
           '<div class="sag-setup-step-desc">관리자 권한·폴더 복사·크롬 확장·AI 로그인 모두 필요 없습니다.<br>※ 파란색 <strong>"Windows의 PC 보호"</strong> 창이 뜨면 <strong>[추가 정보] ➔ [실행]</strong>을 눌러주세요.</div>' +
           '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
-            '<button type="button" class="sag-setup-btn-lg" onclick="sagTriggerInstallerDownload_(\'win\')">⬇ 원클릭 설치 파일 ' + (autoDownloadedWin ? '다시 받기' : '다운로드') + ' (.cmd)</button>' +
+            '<button type="button" class="sag-setup-btn-lg" onclick="sagTriggerInstallerDownload_(\'win\')">원클릭 설치 파일 ' + (autoDownloadedWin ? '다시 받기' : '다운로드') + ' (.cmd)</button>' +
             '<button type="button" class="sag-setup-btn-lg ghost" onclick="sagTriggerInstallerDownload_(\'win-uninstall\')">감시 해제 파일</button>' +
           '</div>' +
         '</div>' +
@@ -1625,7 +1628,7 @@
           '<div class="sag-setup-step-desc"><strong>① [명령 복사]</strong> → <strong>② 키보드 <code>Win + R</code></strong> → <strong>③ 붙여넣기(<code>Ctrl + V</code>) + <code>Enter</code></strong></div>' +
           '<div class="sag-cmd-row">' +
             '<input type="text" class="sag-cmd-input" readonly value="' + sagEsc_(SAG_WIN_PS_CMD) + '" onclick="this.select()">' +
-            '<button type="button" class="sag-setup-btn-lg" onclick="sagCopySetupCmd_(\'win\', this)">📋 1줄 명령 복사</button>' +
+            '<button type="button" class="sag-setup-btn-lg" onclick="sagCopySetupCmd_(\'win\', this)">1줄 명령 복사</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1657,11 +1660,11 @@
         const st = await sagCheckWatcherStatus_(false);
         if (st && st.ok) {
           sagStopSetupPoll_();
-          sagLog_("🎉 원클릭 PC 자동 설치 및 로컬 폴더 감시 연결 완료! (" + (st.watchDir || "C:\\SCAN") + ")", "ok");
+          sagLog_("원클릭 PC 자동 설치 및 로컬 폴더 감시 연결 완료! (" + (st.watchDir || "C:\\SCAN") + ")", "ok");
           const b = document.getElementById("sagSetupLiveBanner");
           if (b) {
             b.className = "sag-setup-banner connected";
-            b.innerHTML = '<span class="sag-dot online"></span><div>🎉 자동 연결 완료! <strong>' + sagEsc_(st.watchDir || "C:\\SCAN") + '</strong> 스캔 자동감시가 활성화되었습니다!</div>';
+            b.innerHTML = '<span class="sag-dot online"></span><div>자동 연결 완료! <strong>' + sagEsc_(st.watchDir || "C:\\SCAN") + '</strong> 스캔 자동감시가 활성화되었습니다!</div>';
           } else {
             sagRenderSetupModal_(detectedOs, false);
           }
@@ -1754,15 +1757,15 @@
       if (students.length > 0) {
         html += students.map(function(s) {
           const detail = [s.ban || "", s.erp && s.erp !== "BLANK" ? ("ERP " + s.erp) : ""].filter(Boolean).join(" · ");
-          const icon = s.fromQr ? "📱 QR 확정:" : "👤 채점 중:";
+          const icon = s.fromQr ? "QR 확정:" : "채점 중:";
           return '<span class="sag-live-stu-pill detected">' + icon + ' ' + sagEsc_(s.name) +
             (detail ? (' <span style="font-weight:700; opacity:0.85;">(' + sagEsc_(detail) + ')</span>') : "") + '</span>';
         }).join("");
       } else {
-        html += '<span class="sag-live-stu-pill pending">👤 학생 이름 판독 중' + sagEsc_(pageTag) + ' · 아래 시험지 상단 확인</span>';
+        html += '<span class="sag-live-stu-pill pending">학생 이름 판독 중' + sagEsc_(pageTag) + ' · 아래 시험지 상단 확인</span>';
       }
       if (ctx.examLabel) {
-        html += '<span class="sag-live-exam-pill">📝 ' + sagEsc_(ctx.examLabel) + '</span>';
+        html += '<span class="sag-live-exam-pill">' + sagEsc_(ctx.examLabel) + '</span>';
       }
       stuRowEl.innerHTML = html;
     }
@@ -2591,8 +2594,7 @@
     if (typeof window.BarcodeDetector === "function") {
       try {
         const det = new window.BarcodeDetector({ formats: ["qr_code"] });
-        const hit = await Promise.race([
-          det.detect(cv).then(function(list) {
+        const hit = await Promise.race([det.detect(cv).then(function(list) {
             if (!Array.isArray(list)) return null;
             for (let i = 0; i < list.length; i++) {
               const p = sagParseSciQrPayload_(list[i] && list[i].rawValue);
@@ -2895,8 +2897,7 @@
       parsedAi.quarter || defQStr
     ) || Number(defQStr.replace(/\D/g, "")) || 4;
 
-    const hintJoined = [
-      qrInfo && qrInfo.examName,
+    const hintJoined = [qrInfo && qrInfo.examName,
       qrInfo && qrInfo.ban,
       parsedAi.subject,
       parsedAi.suggestedExamName,
@@ -3075,8 +3076,7 @@
     const isLargeQSet = (wtAnswerKey && Array.isArray(wtAnswerKey.problems) && wtAnswerKey.problems.length >= 7)
       || (lockedSpec && lockedSpec.questions.length >= 7)
       || (pageBatch && pageBatch.length >= 3);
-    const examTitleHint = [
-      lockedSpec && lockedSpec.examName,
+    const examTitleHint = [lockedSpec && lockedSpec.examName,
       wtAnswerKey && (wtAnswerKey.examName || wtAnswerKey.title),
       qrInfo && qrInfo.examName,
       fileName
@@ -3998,7 +3998,7 @@
         ? rec.pageImages[0].dataUrl
         : rec.annotatedImgDataUrl;
       const vecBadge = (Array.isArray(rec.pageImages) && rec.pageImages.length > 0)
-        ? '<span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">✨ 벡터 고선명 · ' + rec.pageImages.length + '쪽</span>'
+        ? '<span style="font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">벡터 고선명 · ' + rec.pageImages.length + '쪽</span>'
         : '';
       const weakTypesPreview = [];
       const errCntMap = {};
@@ -4480,8 +4480,7 @@
         });
         hb(2, pctBase, retryPrefix + (liveStudents.length ? ("[" + liveStudents.map(function(s) { return s.name; }).join(", ") + "] ") : "") + "하이드로젠·미디움 물리 판별·채점 중 (" + pageRangeLabel + ")...");
 
-        const wtAnswerKey = sagLookupWtAnswerKey_([
-          batchLockedExam && batchLockedExam.examName,
+        const wtAnswerKey = sagLookupWtAnswerKey_([batchLockedExam && batchLockedExam.examName,
           fileStickyExamName,
           batchQr && batchQr.examName,
           fileObj.fileName
@@ -4794,7 +4793,7 @@
           const hwLogPart = (sp.homework && sp.homework.score !== null)
             ? (" (테스트 " + sp.testScore + " + 숙제 " + (sp.homework.grade ? (sp.homework.grade + ":" + sp.homework.score) : sp.homework.score) + ")")
             : "";
-          sagLog_("✅ 채점 완료: " + sp.name + (sp.ban ? (" (" + sp.ban + ")") : "") + " · " + sp.totalScore + "/" + sp.maxTotalScore + "점" + hwLogPart + " [" + lastExamName + "]", "ok");
+          sagLog_("채점 완료: " + sp.name + (sp.ban ? (" (" + sp.ban + ")") : "") + " · " + sp.totalScore + "/" + sp.maxTotalScore + "점" + hwLogPart + " [" + lastExamName + "]", "ok");
         });
         if (sagState.results.length > 40) sagState.results.length = 40;
         sagRenderResults_();
@@ -4880,7 +4879,7 @@
             summary: msg
           });
         }
-        sagLog_("📁 " + fileObj.fileName + " ➔ 기타(스캔) 분류 (" + msg + ")", "warn");
+        sagLog_("" + fileObj.fileName + " ➔ 기타(스캔) 분류 (" + msg + ")", "warn");
       } else {
         const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
         const suggested = todayStr + "_" + lastExamName + "_" + (firstStudentName || (totalPhysicsStudents + "명"));
@@ -4897,7 +4896,7 @@
       }
     } catch (err) {
       const errMsg = err && err.message ? err.message : String(err);
-      sagLog_("❌ 오류 (" + fileObj.fileName + "): " + errMsg, "err");
+      sagLog_("오류 (" + fileObj.fileName + "): " + errMsg, "err");
       if (watcherJobId) {
         await sagWatcherFetch_("/complete/" + encodeURIComponent(watcherJobId), "POST", {
           status: "error",
@@ -5183,7 +5182,7 @@
     ev.preventDefault();
     ev.stopPropagation();
     window.open(href, "_blank", "noopener");
-    sagLog_("🔒 채점 중단 방지: '" + (a.textContent || "다른 화면").trim() + "' 메뉴를 새 탭에서 열었습니다.", "warn");
+    sagLog_("채점 중단 방지: '" + (a.textContent || "다른 화면").trim() + "' 메뉴를 새 탭에서 열었습니다.", "warn");
   }, true);
 
   // 부팅 직후 로컬 크롬 브릿지 자동 탐지
@@ -6530,7 +6529,7 @@
         const testedCnt = ex ? (Number(ex.testedCount) || 0) : 0;
 
         if (testedCnt > 0) {
-          if (!confirm("⚠️ 주의: '" + disp + "'에는 이미 " + testedCnt + "명의 채점 점수가 입력되어 있습니다!\n삭제하면 해당 회차 시트와 입력된 점수·총평이 모두 영구 삭제됩니다.\n\n정말 삭제할까요?")) return;
+          if (!confirm("주의: '" + disp + "'에는 이미 " + testedCnt + "명의 채점 점수가 입력되어 있습니다!\n삭제하면 해당 회차 시트와 입력된 점수·총평이 모두 영구 삭제됩니다.\n\n정말 삭제할까요?")) return;
           if (!confirm("한 번 더 확인합니다.\n'" + disp + "' (시트: " + cleanName + ") 회차를 영구 삭제할까요?")) return;
         } else {
           if (!confirm("'" + disp + "' (시트: " + cleanName + ") 회차를 삭제할까요?\n구글 시트와 시험목록에서 완전히 삭제됩니다.")) return;
@@ -7576,7 +7575,7 @@
           if (!res || !res.success) {
             if (res && res.authError) { doTeacherLogout(); return; }
             lastFailedScoreJob = job;
-            setScoreAutoSaveUi_("error", "⚠ 자동 저장 실패 · 클릭하여 재시도");
+            setScoreAutoSaveUi_("error", "자동 저장 실패 · 클릭하여 재시도");
             return;
           }
           clearBundleCache_();
@@ -7606,7 +7605,7 @@
         const onFail = function() {
           scoreSaveInFlight = false;
           lastFailedScoreJob = job;
-          setScoreAutoSaveUi_("error", "⚠ 연결 오류 · 클릭하여 재시도");
+          setScoreAutoSaveUi_("error", "연결 오류 · 클릭하여 재시도");
         };
 
         if (updatesArr.length > 0) {
@@ -10096,9 +10095,9 @@
     </div>
 
     <div class="sci-tc-seg" role="tablist">
-      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">💬 팀채팅</button>
+      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">팀채팅</button>
       <button type="button" class="sci-tc-seg-btn" id="sciTcTabTasks" onclick="window.SciTeamChat && window.SciTeamChat.setTab('tasks')">
-        <span>⚡ AI 작업함</span>
+        <span>AI 작업함</span>
         <span class="sci-tc-seg-cnt" id="sciTcTaskCnt">0</span>
       </button>
     </div>
@@ -10108,10 +10107,9 @@
 
   <div class="sci-tc-foot">
     <div class="sci-tc-opt-row">
-      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">
-        🤖 Antigravity 자동작업 ON
+      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">Antigravity 자동작업 ON
       </button>
-      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">📍 과학성적표</span>
+      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">과학성적표</span>
     </div>
 
     <div class="sci-tc-img-preview" id="sciTcImgPreview">
@@ -10124,7 +10122,7 @@
 
     <div class="sci-tc-composer">
       <input type="file" id="sciTcFileInput" accept="image/*" style="display:none;" onchange="window.SciTeamChat && window.SciTeamChat.onFileChange(event)" />
-      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" onclick="document.getElementById('sciTcFileInput').click()">📎</button>
+      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" aria-label="이미지 첨부" onclick="document.getElementById('sciTcFileInput').click()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
       <textarea class="sci-tc-input" id="sciTcInput" rows="1" placeholder="요청을 입력하면 내 Antigravity에 바로 전달됩니다 (캡처 Ctrl+V 가능)" onkeydown="window.SciTeamChat && window.SciTeamChat.onKeyDown(event)" oninput="window.SciTeamChat && window.SciTeamChat.autoResize()" onpaste="window.SciTeamChat && window.SciTeamChat.onPaste(event)"></textarea>
       <button type="button" class="sci-tc-send-btn" id="sciTcSendBtn" title="전송 (Enter)" onclick="window.SciTeamChat && window.SciTeamChat.send()">↑</button>
     </div>
@@ -10217,10 +10215,10 @@
   }
 
   function statusLabel_(st) {
-    if (st === "queued") return "⏳ 작업 대기";
-    if (st === "working") return "⚡ Antigravity 작업중";
-    if (st === "done") return "✅ 완료";
-    if (st === "failed") return "⚠️ 확인 필요";
+    if (st === "queued") return "작업 대기";
+    if (st === "working") return "Antigravity 작업중";
+    if (st === "done") return "완료";
+    if (st === "failed") return "확인 필요";
     return "";
   }
 
@@ -10244,7 +10242,7 @@
       document.querySelector(".header-top-row > div:last-child");
 
     var ctxEl = document.getElementById("sciTcCtxLabel");
-    if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+    if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
 
     if (host && host !== document.querySelector(".header-brand-wrap")) {
       var btn = document.createElement("button");
@@ -10347,7 +10345,7 @@
       if (!tasks.length) {
         body.innerHTML =
           '<div class="sci-tc-empty">' +
-            '<div class="sci-tc-empty-ico">⚡</div>' +
+            '<div class="sci-tc-empty-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>' +
             '<div class="sci-tc-empty-title">아직 등록된 AI 작업이 없습니다</div>' +
             '<div class="sci-tc-empty-desc">채팅창에 수정 요청을 올리면 티켓이 자동 생성되어<br>내 PC의 Antigravity로 즉시 전달됩니다.</div>' +
           '</div>';
@@ -10362,7 +10360,7 @@
               '<span class="sci-tc-pill ' + esc_(st) + '">' + esc_(statusLabel_(st) || st) + '</span>' +
             '</div>' +
             '<div class="sci-tc-task-title">' + esc_(t.title || t.detail) + '</div>' +
-            '<div style="font-size:11px;color:#6e6e73;">📍 ' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
+            '<div style="font-size:11px;color:#6e6e73;">' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
             (t.aiSummary ? ('<div class="sci-tc-task-summary">' + formatBubbleText_(t.aiSummary) + '</div>') : '') +
             '<div class="sci-tc-task-foot">' +
               '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
@@ -10386,9 +10384,9 @@
           '<div class="sci-tc-empty-title">Antigravity AI 팀채팅</div>' +
           '<div class="sci-tc-empty-desc">여기에 수정·디자인·데이터 요청을 올리면<br>내 PC의 Antigravity가 자동으로 수신해 작업하고 결과를 회신합니다.</div>' +
           '<div class="sci-tc-prompts">' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">📋 12월 출석부 반별 인원 점검 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">✨ 현재 화면 Apple 스타일 UI 개선 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">🧪 문제은행 신규 문항 출제 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">12월 출석부 반별 인원 점검 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">현재 화면 Apple 스타일 UI 개선 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">문제은행 신규 문항 출제 요청</button>' +
           '</div>' +
         '</div>';
       return;
@@ -10415,7 +10413,7 @@
           '</div>' +
           '<div class="sci-tc-msg-tags">' +
             (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
-            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
+            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">' + esc_(m.pageCtx) + '</span>') : '') +
             (!isAi ? ('<button type="button" class="sci-tc-del-btn" data-mid="' + esc_(m.id) + '" onclick="window.SciTeamChat.deleteMsg(this.getAttribute(\'data-mid\'))">삭제</button>') : '') +
           '</div>' +
         '</div>'
@@ -10538,7 +10536,7 @@
       }
       state.open = true;
       var ctxEl = document.getElementById("sciTcCtxLabel");
-      if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+      if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
       document.getElementById("sciTcBackdrop").classList.add("open");
       document.getElementById("sciTcDrawer").classList.add("open");
       markSeen_();
@@ -10567,7 +10565,7 @@
       var btn = document.getElementById("sciTcAutoAiBtn");
       if (btn) {
         btn.classList.toggle("off", !state.autoAi);
-        btn.textContent = state.autoAi ? "🤖 Antigravity 자동작업 ON" : "💬 일반 메모 모드 (AI 호출 안함)";
+        btn.textContent = state.autoAi ? "Antigravity 자동작업 ON" : "일반 메모 모드 (AI 호출 안함)";
       }
     },
     refresh: function (force) {

@@ -1,5 +1,6 @@
 /* 학부모·학생 포털 전용 Service Worker (HTML Network-First + CDN 라이브러리 캐시 · API 절대 미캐싱) */
-const CACHE_SHELL = "sci-parent-nf-20261212154857";
+const CACHE_SHELL = "sci-parent-nf-20261213032952";
+const CACHE_ART = "sci-parent-art-v1";
 const CACHE_CDN = "sci-parent-cdn-v1";
 
 self.addEventListener("install", (ev) => {
@@ -8,7 +9,7 @@ self.addEventListener("install", (ev) => {
 });
 
 self.addEventListener("activate", (ev) => {
-  const keep = new Set([CACHE_SHELL, CACHE_CDN]);
+  const keep = new Set([CACHE_SHELL, CACHE_ART, CACHE_CDN]);
   ev.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.map((k) => (keep.has(k) ? null : caches.delete(k))))
@@ -56,6 +57,10 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
   if (u.origin !== self.location.origin) return;
+  if (u.pathname.startsWith("/assets/art/") || u.pathname === "/icon-192.png" || u.pathname === "/icon-512.png") {
+    ev.respondWith(cacheFirst(req, CACHE_ART));
+    return;
+  }
   ev.respondWith(networkFirst(req, CACHE_SHELL));
 });
 
@@ -73,8 +78,8 @@ self.addEventListener("push", (ev) => {
   ev.waitUntil(
     self.registration.showNotification(title, {
       body: body,
-      icon: "/icon.svg",
-      badge: "/icon.svg",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
       tag: tag,
       renotify: true,
       data: { url: url, type: data.type || "notice", ts: data.ts || Date.now() }

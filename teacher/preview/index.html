@@ -9,9 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212154857"></script>
+    <script src="/sci-edge-shim.js?v=20261213032952"></script>
     <title>임초롱Tr. 물리 · 학부모 화면 미리보기</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1938,7 +1942,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213032952">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -2661,15 +2665,15 @@
         let shortTag = "";
         let tier = "normal";
         if (days >= 1) {
-          text = (days <= 3 ? "⏰ 마감 임박 · " : "⏳ 시청 가능 · ") + days + "일 " + hours + "시간 남음";
+          text = (days <= 3 ? "마감 임박 · " : "시청 가능 · ") + days + "일 " + hours + "시간 남음";
           shortTag = "D-" + days;
           tier = days <= 3 ? "soon" : "normal";
         } else if (hours >= 1) {
-          text = "🔥 오늘 마감 · " + hours + "시간 " + mins + "분 남음";
+          text = "오늘 마감 · " + hours + "시간 " + mins + "분 남음";
           shortTag = hours + "시간 남음";
           tier = "urgent";
         } else {
-          text = "🔥 곧 마감 · " + (mins > 0 ? (mins + "분 " + secs + "초") : (secs + "초")) + " 남음";
+          text = "곧 마감 · " + (mins > 0 ? (mins + "분 " + secs + "초") : (secs + "초")) + " 남음";
           shortTag = mins > 0 ? (mins + "분 남음") : (secs + "초 남음");
           tier = "urgent";
         }
@@ -3124,9 +3128,9 @@
         if (isOn) return total > 1 ? ("▲ 교안 " + (idx + 1) + " 접기") : "▲ 교안 접기";
         if (ho && ho.kind === "db" && ho.name) {
           const shortNm = ho.name.length > 22 ? (ho.name.slice(0, 20) + "…") : ho.name;
-          return "📄 " + shortNm;
+          return "" + shortNm;
         }
-        return total > 1 ? ("📄 교안 " + (idx + 1) + " 보기") : "📄 교안 · 자료 보기";
+        return total > 1 ? ("교안 " + (idx + 1) + " 보기") : "교안 · 자료 보기";
       }
 
       function downloadPreviewHandoutBlob_(docId) {
@@ -3355,7 +3359,7 @@
                 docBody = "<div class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' style='min-height:160px;display:flex;align-items:center;justify-content:center;color:#fca5a5;background:#0f172a;font-size:13px;font-weight:700;'>" + escHtml_(act.errorMsg) + "</div>";
               } else {
                 const safeId = String(act.docId || "").replace(/'/g, "");
-                extraBtns = "<button type='button' class='ip-btn primary' onclick=\"downloadPreviewHandoutBlob_('" + safeId + "')\">⬇ 저장</button>" + extraBtns;
+                extraBtns = "<button type='button' class='ip-btn primary' onclick=\"downloadPreviewHandoutBlob_('" + safeId + "')\">저장</button>" + extraBtns;
                 if (/^image\//i.test(act.mimeType || "")) {
                   docBody = "<div class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' style='background:#0b1120;padding:10px;text-align:center;'><img src='" + escHtml_(act.embedUrl) + "' style='max-width:100%;max-height:70vh;object-fit:contain;border-radius:8px;'></div>";
                 } else {
@@ -3370,7 +3374,7 @@
                 "<div class='ip-bar'>" +
                   "<div class='ip-info'>" +
                     "<span class='ip-live-dot handout'></span>" +
-                    "<span class='ip-title'>📄 " + escHtml_(act.fileName || "수업 교안 · 자료") + "</span>" +
+                    "<span class='ip-title'>" + escHtml_(act.fileName || "수업 교안 · 자료") + "</span>" +
                     "<span class='ip-sub'>· " + escHtml_(slot.title) + "</span>" +
                     hoParts +
                   "</div>" +
@@ -3658,7 +3662,7 @@
           selDetailHtml =
             "<div style=\"margin-top:10px; padding:10px 12px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe;\">" +
               "<div style=\"display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;\">" +
-                "<strong style=\"font-size:12.5px; color:#1e3a8a;\">📌 " + escHtml_(attCalSelectedDate) + " 수업 출결 (" + selRecs.length + "건)</strong>" +
+                "<strong style=\"font-size:12.5px; color:#1e3a8a;\">" + escHtml_(attCalSelectedDate) + " 수업 출결 (" + selRecs.length + "건)</strong>" +
                 "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">선택 해제 ✕</button>" +
               "</div>" +
               selRecs.map(function(r) {
@@ -3675,7 +3679,7 @@
         card.innerHTML =
           "<div class=\"att-cal-head\">" +
             "<div class=\"att-cal-nav-row\">" +
-              "<div class=\"att-cal-title\">📅 출결 달력</div>" +
+              "<div class=\"att-cal-title\">출결 달력</div>" +
               "<div class=\"att-cal-nav-grp\">" +
                 "<button type=\"button\" class=\"att-cal-nav-btn\" onclick=\"stepAttCalMonth(-1)\" title=\"이전 달\">◀</button>" +
                 "<span class=\"att-cal-ym-label\">" + attCalYear + "년 " + attCalMonth + "월</span>" +
@@ -3749,7 +3753,7 @@
               "<div class=\"empty-exam-box\" style=\"padding:24px 14px; background:#ffffff;\">아직 등록된 출석 기록이 없습니다.<br>선생님이 출석부에 출결 및 보강 영상을 등록하면 이곳에 자동으로 표시됩니다.</div>";
           } else {
             videoWrap.innerHTML =
-              "<div class=\"att-all-good\">🎉 결석 또는 영상 보강 대상 수업이 없습니다. 성실하게 출석하고 있어요!</div>";
+              "<div class=\"att-all-good\">결석 또는 영상 보강 대상 수업이 없습니다. 성실하게 출석하고 있어요!</div>";
           }
         } else {
           let cardsHtml = "";
@@ -3797,11 +3801,11 @@
                   "<button type=\"button\" class=\"btn-watch-video\" data-vid-idx=\"" + idx + "\" data-vid-total=\"" + safeVids.length + "\" onclick=\"toggleInlineVideo('" + slotId + "'," + idx + ",false)\">" + lbl + "</button>";
               });
             } else if (vState.expired) {
-              btnsHtml += "<span class=\"vid-expired-chip\">🔒 시청 기한 만료 (2주 경과 · 영상 링크 비공개" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
+              btnsHtml += "<span class=\"vid-expired-chip\">시청 기한 만료 (2주 경과 · 영상 링크 비공개" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
             } else if (vState.windowExpired) {
-              btnsHtml += "<span class=\"vid-expired-chip\">🔒 보강 영상 제공 기한 종료 (수업일로부터 2주 경과" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
+              btnsHtml += "<span class=\"vid-expired-chip\">보강 영상 제공 기한 종료 (수업일로부터 2주 경과" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
             } else {
-              btnsHtml += "<span class=\"vid-wait-chip\">⏳ 보강 영상 업로드 대기 중 (등록 시 자동 연결 · 2주간 시청 가능)</span>";
+              btnsHtml += "<span class=\"vid-wait-chip\">보강 영상 업로드 대기 중 (등록 시 자동 연결 · 2주간 시청 가능)</span>";
             }
             safeHandouts.forEach(function(ho, idx) {
               const hLbl = formatPreviewHoLabel_(ho, idx, safeHandouts.length, false);
@@ -3834,7 +3838,7 @@
         const filterWrapEl = document.getElementById("attCalDateFilterWrap");
         if (filterWrapEl) {
           filterWrapEl.innerHTML = attCalSelectedDate
-            ? ("<span class=\"att-cal-filter-badge\">📅 " + escHtml_(attCalSelectedDate) +
+            ? ("<span class=\"att-cal-filter-badge\">" + escHtml_(attCalSelectedDate) +
                " <button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">전체 보기 ✕</button></span>")
             : "";
         }
@@ -3868,7 +3872,7 @@
               }
               rightAction = "<span class=\"att-rec-right-wrap\">" + dTagHtml + "<button type=\"button\" class=\"btn-mini-vid\" onclick=\"toggleInlineVideo('" + linkedSlotId + "',0,true)\">▶ 보강 영상</button></span>";
             } else if (vState && (vState.expired || vState.windowExpired)) {
-              rightAction = "<span class=\"att-rec-exp-tag\">🔒 기한 만료 (2주)</span>";
+              rightAction = "<span class=\"att-rec-exp-tag\">기한 만료 (2주)</span>";
             } else {
               rightAction = "<span style=\"font-size:11.5px; color:var(--slate-400); font-weight:700;\">영상 대기</span>";
             }
@@ -4405,7 +4409,7 @@
           cmtBox.style.display = "block";
           cmtBox.innerHTML =
             "<div class=\"tcc-head\">" +
-              "<span class=\"tcc-title\">💬 담당 선생님 총평</span>" +
+              "<span class=\"tcc-title\">담당 선생님 총평</span>" +
               "<span class=\"tcc-author\">" + escHtml_(authorLabel) + "</span>" +
             "</div>" +
             "<div class=\"tcc-body\">" + escHtml_(cmtText) + "</div>";
@@ -5757,7 +5761,9 @@
         const nextTheme = isDark ? "light" : "dark";
         const themeBtnHtml =
           "<button type=\"button\" class=\"tr-tree-theme-icon no-print\" title=\"" + (isDark ? "화이트 바탕으로 전환" : "다크 바탕으로 전환") + "\" onclick=\"setParentTreeTheme('" + nextTheme + "')\">" +
-            (isDark ? "☀" : "☾") +
+            (isDark
+              ? "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/></svg>"
+              : "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg>") +
           "</button>";
 
         const canvasId = (targetCtx === "hub") ? "parentHubTreeCanvas" : "parentReportTreeCanvas";
@@ -6024,9 +6030,9 @@
         const metaEl = document.getElementById("hubSylMetaStrip");
         if (metaEl) {
           metaEl.innerHTML =
-            "<span class=\"tr-syl-meta-pill\">⏰ <strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
-            "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
-            "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
+            "<span class=\"tr-syl-meta-pill\"><strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
+            "<span class=\"tr-syl-meta-pill\"><strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
+            "<span class=\"tr-syl-meta-pill\"><strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
         }
         const bodyEl = document.getElementById("hubSylBody");
         if (bodyEl) bodyEl.innerHTML = buildSyllabusBodyHtml_(syl);
@@ -6120,9 +6126,9 @@
           "<span>" + escHtml_(syl.quarterTitle) + "</span>" +
           "<span class=\"tr-syl-st-badge\" style=\"" + badge.style + "\">" + escHtml_(badge.label) + "</span>";
         document.getElementById("trSylMetaStrip").innerHTML =
-          "<span class=\"tr-syl-meta-pill\">⏰ <strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
-          "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
-          "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
+          "<span class=\"tr-syl-meta-pill\"><strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\"><strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\"><strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
         document.getElementById("trSylBody").innerHTML = buildSyllabusBodyHtml_(syl);
 
         modal.classList.add("is-open");

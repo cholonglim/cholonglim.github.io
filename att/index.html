@@ -9,9 +9,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261212154857"></script>
+    <script src="/sci-edge-shim.js?v=20261213032952"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1242,7 +1246,7 @@
       html[data-sci-theme="dark"] .att-autonote-msg { color: #a1a1aa; }
       @media print { .att-autonote-toast { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213032952">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -1369,7 +1373,7 @@
                 <span>약점 워크북 일괄출력</span>
               </button>
               <button type="button" class="bd-btn" data-bd-act="open-date-move" title="잘못 입력한 출석 날짜를 다른 날짜로 일괄 이동">
-                <span>📅 날짜 변경</span>
+                <span>날짜 변경</span>
               </button>
 
               <button type="button" class="bd-btn" data-bd-act="open-absent-sms" title="결석 · 보강 대상 학생 전용 학부모 문자(ERP ID · 앱 주소 · 영상 링크 포함) 확인 및 복사">
@@ -1461,7 +1465,7 @@
         <div class="toolbar">
           <select id="selClass" onchange="onClassOrDateChange()" title="반 선택"></select>
           <input type="date" id="inpDate" onchange="onClassOrDateChange()" title="수업 날짜">
-          <button type="button" id="btnMoveAttDate" class="btn-date-move" onclick="openDateMoveModal_()" title="잘못 기록한 출석 날짜를 올바른 날짜로 한 번에 이동합니다 (출결·수업진도·보강영상·교안 함께 이동)">📅 날짜 변경</button>
+          <button type="button" id="btnMoveAttDate" class="btn-date-move" onclick="openDateMoveModal_()" title="잘못 기록한 출석 날짜를 올바른 날짜로 한 번에 이동합니다 (출결·수업진도·보강영상·교안 함께 이동)">날짜 변경</button>
           <button type="button" class="btn-soft" onclick="markAllStatus('출석')">✓ 전원 출석</button>
           <button type="button" class="btn-top" onclick="markAllStatus('')">초기화</button>
           <button type="button" class="arw-btn primary" onclick="openSciAttRemedialModal_('class')" title="이 반의 현재 출석 상태(출석·지각만 / 결석 제외) 기준으로 약점 보강 워크북을 일괄 인쇄합니다">
@@ -1483,7 +1487,7 @@
         <div class="video-disclosure" id="videoDisclosure">
           <button type="button" class="vp-summary-bar" onclick="toggleVideoPanel()">
             <div class="vp-sum-left">
-              <span class="vp-title">🎬 당일 수업 진도 · 결석 보강 영상</span>
+              <span class="vp-title">당일 수업 진도 · 결석 보강 영상</span>
               <span class="vp-status-chip" id="vpStatusChip">미등록</span>
             </div>
             <span class="vp-toggle-lbl" id="vpToggleLabel">펼쳐서 입력 ▾</span>
@@ -1513,7 +1517,7 @@
                 <label>수업 교안 / 자료 (파일 업로드 · 링크)</label>
                 <div class="ho-dropzone" id="hoDropZone" onclick="openSciHandoutPicker_()" ondragover="onSciHandoutDragOver_(event)" ondragleave="onSciHandoutDragLeave_(event)" ondrop="onSciHandoutDrop_(event)" title="PDF·이미지·HWP·문서를 클릭하거나 끌어다 놓아 업로드하세요">
                   <div class="ho-drop-left">
-                    <span>📎 파일 올리기</span>
+                    <span>파일 올리기</span>
                     <span class="ho-drop-sub">PDF·이미지·문서 (최대 15MB)</span>
                   </div>
                   <button type="button" class="ho-btn-pick" onclick="event.stopPropagation(); openSciHandoutPicker_()">파일 선택</button>
@@ -1541,7 +1545,7 @@
           <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--slate-600); cursor:pointer;">
             <input type="checkbox" id="chkOnlyMissingVid" onchange="renderAbsentsList()"> 영상 미등록 건만 보기
           </label>
-          <button type="button" id="btnAbsentsBatchSms" class="btn-absent-sms-batch" style="margin-left:auto; display:none;" onclick="openAbsentsTabSmsQueue_()">📩 결석자 전용 문자</button>
+          <button type="button" id="btnAbsentsBatchSms" class="btn-absent-sms-batch" style="margin-left:auto; display:none;" onclick="openAbsentsTabSmsQueue_()">결석자 전용 문자</button>
         </div>
         <div class="table-scroll" id="absentsTableWrap"></div>
       </div>
@@ -1562,9 +1566,9 @@
     <div class="ho-preview-bg" id="hoPreviewModal" onclick="if(event.target===this) closeSciHandoutPreview_()">
       <div class="ho-preview-box">
         <div class="ho-preview-hd">
-          <span class="ho-preview-title" id="hoPreviewTitle">📄 교안 미리보기</span>
+          <span class="ho-preview-title" id="hoPreviewTitle">교안 미리보기</span>
           <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" class="btn-soft" id="hoPreviewDlBtn" style="height:28px; padding:0 11px; font-size:11.5px;" onclick="downloadCurrentSciHandout_()">⬇ 다운로드</button>
+            <button type="button" class="btn-soft" id="hoPreviewDlBtn" style="height:28px; padding:0 11px; font-size:11.5px;" onclick="downloadCurrentSciHandout_()">다운로드</button>
             <button type="button" class="btn-top" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="closeSciHandoutPreview_()">닫기</button>
           </div>
         </div>
@@ -1602,7 +1606,7 @@
       <div class="dm-modal-box">
         <div class="dm-modal-hd">
           <div>
-            <h3 class="dm-modal-title">📅 출석 날짜 수정 (잘못 입력한 날짜 이동)</h3>
+            <h3 class="dm-modal-title">출석 날짜 수정 (잘못 입력한 날짜 이동)</h3>
             <div class="dm-modal-sub">출결 기록과 당일 수업 진도 · 보강 영상 · 업로드 교안을 올바른 날짜로 한 번에 옮깁니다.</div>
           </div>
           <button type="button" class="btn-top" style="height:28px; padding:0 10px; font-size:11.5px;" onclick="closeDateMoveModal_()">닫기</button>
@@ -1660,7 +1664,7 @@
 
         <div class="dm-modal-ft">
           <button type="button" class="btn-top" style="height:36px; padding:0 14px;" onclick="closeDateMoveModal_()">취소</button>
-          <button type="button" id="dmSubmitBtn" class="btn-soft" style="height:36px; padding:0 18px;" onclick="submitDateMove_()">📅 날짜 변경 적용</button>
+          <button type="button" id="dmSubmitBtn" class="btn-soft" style="height:36px; padding:0 18px;" onclick="submitDateMove_()">날짜 변경 적용</button>
         </div>
       </div>
     </div>
@@ -1874,7 +1878,7 @@
           const info = parseSciHandoutToken_(tok);
           if (!info) return "";
           return "<span class=\"ho-chip\" title=\"" + escHtml_(info.fileName) + "\">" +
-            "<span>📄</span>" +
+            "<span aria-hidden=\"true\" style=\"display:inline-flex;align-items:center;\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/></svg></span>" +
             "<span class=\"ho-chip-name\">" + escHtml_(info.fileName) + "</span>" +
             "<button type=\"button\" class=\"ho-chip-act\" onclick=\"previewSciHandoutByIdx_(" + idx + ")\">보기</button>" +
             "<button type=\"button\" class=\"ho-chip-del\" title=\"삭제\" onclick=\"deleteSciHandoutByIdx_(" + idx + ")\">✕</button>" +
@@ -1984,7 +1988,7 @@
           }
           const file = validFiles[idx];
           const labelPrefix = validFiles.length > 1 ? ("[" + (idx + 1) + "/" + validFiles.length + "] ") : "";
-          setHandoutUploadProg_("⏳ " + labelPrefix + file.name + " 읽는 중...");
+          setHandoutUploadProg_("" + labelPrefix + file.name + " 읽는 중...");
           showBoardToast_("교안 업로드 중: " + file.name);
 
           const reader = new FileReader();
@@ -1999,7 +2003,7 @@
 
               function sendPart_(partIdx) {
                 const pct = Math.min(98, Math.max(5, Math.round(((partIdx + 0.5) / totalParts) * 100)));
-                setHandoutUploadProg_("⬆ " + labelPrefix + file.name + " 업로드 중 (" + pct + "%)...");
+                setHandoutUploadProg_("" + labelPrefix + file.name + " 업로드 중 (" + pct + "%)...");
                 const slice = b64.slice(partIdx * CHUNK_LEN, (partIdx + 1) * CHUNK_LEN);
                 const isFinal = partIdx >= totalParts - 1;
                 const payload = {
@@ -2071,7 +2075,7 @@
                     renderAbsentsList();
                     updateHeaderStats_();
                     setAutoSaveUi_("saved", "교안 업로드됨 · " + formatTimeNow_());
-                    showBoardToast_("📄 교안 업로드 완료: " + (res.fileName || file.name));
+                    showBoardToast_("교안 업로드 완료: " + (res.fileName || file.name));
                     idx++;
                     nextFile_();
                   })
@@ -2108,7 +2112,7 @@
 
         const clsName = activeClassName || document.getElementById("selClass").value;
         const dateStr = activeDateStr || document.getElementById("inpDate").value || todayDateStr;
-        setHandoutUploadProg_("🗑 교안 파일 삭제 중...");
+        setHandoutUploadProg_("교안 파일 삭제 중...");
         google.script.run
           .withSuccessHandler(function(res) {
             setHandoutUploadProg_("");
@@ -2180,7 +2184,7 @@
         const bodyEl = document.getElementById("hoPreviewBody");
         if (!modal || !bodyEl) return;
         currentPreviewHandout_ = null;
-        if (titleEl) titleEl.textContent = "📄 " + info.fileName;
+        if (titleEl) titleEl.textContent = "" + info.fileName;
         bodyEl.innerHTML = "<div style=\"color:#e2e8f0; font-size:13.5px; font-weight:700;\">교안 파일을 불러오는 중...</div>";
         modal.classList.add("open");
 
@@ -2200,10 +2204,10 @@
               const kb = Math.max(1, Math.round((rec.byteSize || 0) / 1024));
               bodyEl.innerHTML =
                 "<div style=\"text-align:center; color:#f8fafc; padding:28px;\">" +
-                  "<div style=\"font-size:36px; margin-bottom:10px;\">📎</div>" +
+                  "<div aria-hidden=\"true\" style=\"margin-bottom:12px;color:#94a3b8;\"><svg width=\"34\" height=\"34\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/></svg></div>" +
                   "<div style=\"font-size:15px; font-weight:800; margin-bottom:6px;\">" + escHtml_(rec.fileName) + "</div>" +
                   "<div style=\"font-size:12.5px; color:#94a3b8; margin-bottom:18px;\">크기 약 " + kb.toLocaleString() + " KB · 브라우저 미리보기가 지원되지 않는 문서입니다.</div>" +
-                  "<button type=\"button\" class=\"btn-soft\" style=\"height:36px; padding:0 18px;\" onclick=\"downloadCurrentSciHandout_()\">⬇ 파일 다운로드</button>" +
+                  "<button type=\"button\" class=\"btn-soft\" style=\"height:36px; padding:0 18px;\" onclick=\"downloadCurrentSciHandout_()\">파일 다운로드</button>" +
                 "</div>";
             }
           },
@@ -2649,7 +2653,7 @@
         el.style.display = "flex";
         el.innerHTML =
           "<div class=\"preabs-banner-hd\">" +
-            "<span>📱 학부모 사전 결석 · 보강 동영상 자동 신청 (" + upcoming.length + "건)</span>" +
+            "<span>학부모 사전 결석 · 보강 동영상 자동 신청 (" + upcoming.length + "건)</span>" +
             "<span style=\"font-size:11px; font-weight:600; color:#6d28d9;\">클릭 시 해당 날짜 출석부로 이동 · 영상 업로드 시 학부모 화면에 자동 연결</span>" +
           "</div>" +
           "<div class=\"preabs-chips\">" +
@@ -2739,7 +2743,7 @@
               (vidTarget > 0 ? ("▶ 보강 영상 공개 대상 " + vidTarget + "명") : "보강 영상 공개 대상 없음") +
             "</span>" +
             (vidTarget > 0
-              ? ("<button type=\"button\" class=\"btn-absent-sms-batch\" onclick=\"openDailyAbsentSmsQueue_()\" title=\"결석·조퇴·영상보강 학생 전용 안내 문자(ERP ID·포털 주소·영상 링크 포함) 일괄 확인·복사\">📩 결석자 전용 문자 (" + vidTarget + "명)</button>")
+              ? ("<button type=\"button\" class=\"btn-absent-sms-batch\" onclick=\"openDailyAbsentSmsQueue_()\" title=\"결석·조퇴·영상보강 학생 전용 안내 문자(ERP ID·포털 주소·영상 링크 포함) 일괄 확인·복사\">결석자 전용 문자 (" + vidTarget + "명)</button>")
               : "") +
           "</div>";
       }
@@ -2768,12 +2772,12 @@
           }).join("");
 
           const smsBtnHtml = isVidEligible_(r.status)
-            ? ("<button type=\"button\" class=\"btn-daily-sms\" onclick=\"openDailyRowSms_(" + idx + ")\" title=\"" + escHtml_(r.name) + " 학생 결석 전용 문자(ERP ID · 영상 링크 포함) 복사\">📩 문자</button>")
+            ? ("<button type=\"button\" class=\"btn-daily-sms\" onclick=\"openDailyRowSms_(" + idx + ")\" title=\"" + escHtml_(r.name) + " 학생 결석 전용 문자(ERP ID · 영상 링크 포함) 복사\">문자</button>")
             : "<span style=\"color:var(--slate-400); font-size:11px;\">-</span>";
 
           html += "<tr class=\"" + rowCls + "\">" +
             "<td style=\"color:var(--slate-400); font-weight:600;\">" + (idx + 1) + "</td>" +
-            "<td class=\"sticky-col\"><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\" title=\"학부모가 달력에서 사전 결석·보강영상 신청함\">📱 사전신청</span>" : "") + "<span style=\"display:block; font-size:10.5px; font-weight:500; color:var(--slate-400);\">" + escHtml_(r.erp) + "</span></td>" +
+            "<td class=\"sticky-col\"><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\" title=\"학부모가 달력에서 사전 결석·보강영상 신청함\">사전신청</span>" : "") + "<span style=\"display:block; font-size:10.5px; font-weight:500; color:var(--slate-400);\">" + escHtml_(r.erp) + "</span></td>" +
             "<td style=\"color:var(--slate-500); font-weight:500;\">" + escHtml_((r.school || "-") + (r.grade ? (" " + r.grade) : "")) + "</td>" +
             "<td><div class=\"st-btn-group\">" + btns + "</div></td>" +
             "<td><input type=\"text\" class=\"cell-input\" value=\"" + escHtml_(r.note) + "\" placeholder=\"결석 사유 · 메모\"" + (isRO ? " readonly" : (" oninput=\"onDailyFieldChange(" + idx + ",'note',this.value)\" onblur=\"flushDirtyNow_()\"")) + "></td>" +
@@ -3201,7 +3205,7 @@
         if (remMs <= 0) {
           return {
             valid: true, expiresAtMs: expiresAtMs, expiresDate: expiresDate, expiresKo: expiresKo,
-            isExpired: true, remainDays: 0, badgeLabel: "🔒 2주 만료(학부모 숨김)", tier: "expired"
+            isExpired: true, remainDays: 0, badgeLabel: "2주 만료(학부모 숨김)", tier: "expired"
           };
         }
         const totalSec = Math.floor(remMs / 1000);
@@ -3210,10 +3214,10 @@
         let badgeLabel = "";
         let tier = "normal";
         if (days >= 1) {
-          badgeLabel = "⏳ D-" + days + " (" + emo + "/" + ed + " 마감)";
+          badgeLabel = "D-" + days + " (" + emo + "/" + ed + " 마감)";
           tier = days <= 3 ? "soon" : "normal";
         } else {
-          badgeLabel = "🔥 오늘 마감 (" + Math.max(1, hours) + "시간 남음)";
+          badgeLabel = "오늘 마감 (" + Math.max(1, hours) + "시간 남음)";
           tier = "urgent";
         }
         return {
@@ -3337,8 +3341,7 @@
           ? ("■ 시청 기한: " + vidExp.expiresKo + " 23:59까지 (수업일로부터 2주간 시청 가능 · 기한 경과 후 자동 비공개)")
           : "";
 
-        const infoBlock = [
-          topic ? ("■ 수업 진도: " + topic) : "",
+        const infoBlock = [topic ? ("■ 수업 진도: " + topic) : "",
           homework ? ("■ 과제 안내: " + homework) : "",
           videoLine,
           expiryLine,
@@ -3445,12 +3448,12 @@
         if (strip) {
           strip.style.display = "flex";
           strip.innerHTML =
-            "<span>👤 " + escHtml_(row.name || "학생") + "</span>" +
+            "<span>" + escHtml_(row.name || "학생") + "</span>" +
             "<span class=\"att-sms-info-pill\">ERP ID: " + escHtml_(erpStr || "미등록") + "</span>" +
             "<span class=\"att-sms-info-pill\">" + escHtml_(row.className || "") + " · " + escHtml_(row.status || "결석") + "</span>" +
             (urls.length > 0 && !(vidExp.valid && vidExp.isExpired)
-              ? ("<span class=\"att-sms-info-pill\">🎬 영상 링크 " + urls.length + "개 포함</span>")
-              : "<span class=\"att-sms-info-pill is-warn\">⏳ 영상 링크 미등록</span>");
+              ? ("<span class=\"att-sms-info-pill\">영상 링크 " + urls.length + "개 포함</span>")
+              : "<span class=\"att-sms-info-pill is-warn\">영상 링크 미등록</span>");
         }
         if (ta) ta.value = smsText;
         updateAttSmsCount_();
@@ -3650,7 +3653,7 @@
           const vidBadge = (mergedCnt > 0
             ? "<span class=\"vid-ok-badge\">영상 " + mergedCnt + "개</span>" + expChip
             : "<span class=\"vid-miss-badge\">영상 미등록</span>") +
-            (hoCnt > 0 ? "<span class=\"ho-ok-badge\">📄 교안 " + hoCnt + "개</span>" : "");
+            (hoCnt > 0 ? "<span class=\"ho-ok-badge\">교안 " + hoCnt + "개</span>" : "");
           const desc = [vRec.topic || "", r.note || ""].filter(Boolean).join(" / ") || "-";
 
           renderedAbsentRows.push({
@@ -3665,13 +3668,13 @@
           html += "<tr>" +
             "<td><button type=\"button\" class=\"abs-date-btn\" onclick=\"openDateMoveModal_({className:'" + safeClsAbs + "',fromDate:'" + safeDtAbs + "',erp:'" + safeErpAbs + "'})\" title=\"클릭하여 " + escHtml_(r.date) + " 출석 날짜 수정\">" + escHtml_(r.date) + " <span>✎</span></button></td>" +
             "<td style=\"font-weight:600;\">" + escHtml_(r.className) + "</td>" +
-            "<td><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\">📱 사전신청</span>" : "") + " <span style=\"color:var(--slate-400); font-size:11px;\">" + escHtml_(r.erp) + "</span></td>" +
+            "<td><strong>" + escHtml_(r.name) + "</strong>" + (isParentPreAbsRow_(r) ? "<span class=\"preabs-tag\">사전신청</span>" : "") + " <span style=\"color:var(--slate-400); font-size:11px;\">" + escHtml_(r.erp) + "</span></td>" +
             "<td><span class=\"status-pill sp-" + escHtml_(r.status) + "\">" + escHtml_(r.status) + "</span></td>" +
             "<td>" + vidBadge + "</td>" +
             "<td style=\"text-align:left; white-space:normal; min-width:180px; color:var(--slate-600);\">" + escHtml_(desc) + "</td>" +
             "<td style=\"white-space:nowrap;\">" +
               "<button type=\"button\" class=\"btn-soft\" style=\"height:28px; padding:0 10px; font-size:11.5px; margin-right:4px;\" onclick=\"jumpToAbsentIdx(" + idx + ")\">" + (mergedCnt > 0 ? "수정" : "영상 등록") + "</button>" +
-              "<button type=\"button\" class=\"btn-top\" style=\"height:28px; padding:0 9px; font-size:11.5px; margin-right:4px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;\" onclick=\"uploadHandoutForAbsentIdx(" + idx + ")\" title=\"결석 학생에게 줄 교안 PDF·이미지 직접 올리기\">📎 교안</button>" +
+              "<button type=\"button\" class=\"btn-top\" style=\"height:28px; padding:0 9px; font-size:11.5px; margin-right:4px; color:#047857; border-color:#a7f3d0; background:#ecfdf5;\" onclick=\"uploadHandoutForAbsentIdx(" + idx + ")\" title=\"결석 학생에게 줄 교안 PDF·이미지 직접 올리기\">교안</button>" +
               "<button type=\"button\" class=\"btn-top\" style=\"height:28px; padding:0 9px; font-size:11.5px;\" onclick=\"copyAbsenceSmsByIdx(" + idx + ")\">문자복사</button>" +
             "</td>" +
           "</tr>";
@@ -3680,7 +3683,7 @@
         document.getElementById("absentsTableWrap").innerHTML = html;
         if (batchBtn) {
           batchBtn.style.display = "inline-flex";
-          batchBtn.textContent = "📩 결석자 전용 문자 (" + renderedAbsentRows.length + "명)";
+          batchBtn.textContent = "결석자 전용 문자 (" + renderedAbsentRows.length + "명)";
         }
       }
 
@@ -4630,8 +4633,7 @@
         const ds = boardState.lastSummarySnap || computeBoardDataset_();
         const titleLine = "[" + (appConfig.centerName || "임초롱Tr. 물리") + " · 출석 현황 브리핑] " +
           (ds.isWeek ? (koFormatDateNatural_(ds.startDate) + " ~ " + koFormatDateNatural_(ds.targetDate) + " (최근 7일)") : formatKoreanDateLabel_(ds.targetDate));
-        const lines = [
-          titleLine,
+        const lines = [titleLine,
           "■ 전체 집계: 출석률 " + (ds.overallRate !== null ? (ds.overallRate + "%") : "체크 대기") +
             " (출석 " + ds.totalPresent + "명 · 지각 " + ds.totalLate + "명 · 조퇴 " + ds.totalEarly +
             "명 · 결석 " + ds.totalAbsent + "명 · 보강 " + ds.totalMakeup + "명" + (ds.isWeek ? "" : (" · 미체크 " + ds.totalUnchecked + "명")) + ")"
@@ -4829,7 +4831,7 @@
         const vidCnt = allVideos.filter(function(v) { return v.date === dateStr && normKey_(v.className) === cKey; }).length;
         const hasRec = (attCnt + vidCnt) > 0;
         btn.classList.toggle("has-records", hasRec);
-        btn.textContent = hasRec ? ("📅 날짜 변경 (" + (attCnt > 0 ? (attCnt + "명") : "영상") + ")") : "📅 날짜 변경";
+        btn.textContent = hasRec ? ("날짜 변경 (" + (attCnt > 0 ? (attCnt + "명") : "영상") + ")") : "날짜 변경";
       }
 
       function collectRecordedDatesForDateMove_(scope, clsName) {
@@ -5092,7 +5094,7 @@
           box.innerHTML =
             "<strong>" + escHtml_(formatKoreanDateLabel_(fromDt)) + " ➔ " + escHtml_(formatKoreanDateLabel_(toDt)) + "</strong><br>" +
             "대상: <strong>" + escHtml_(scopeLabel) + "</strong> · " + escHtml_(moveParts.join(" + ")) +
-            (hasConflict ? "" : "<br><span style=\"font-size:11.5px;\">✅ 새 날짜에 기존 기록이 없어 안전하게 그대로 이동됩니다. (보강영상 2주 시청기한도 새 날짜 기준으로 자동 재계산됩니다.)</span>");
+            (hasConflict ? "" : "<br><span style=\"font-size:11.5px;\">새 날짜에 기존 기록이 없어 안전하게 그대로 이동됩니다. (보강영상 2주 시청기한도 새 날짜 기준으로 자동 재계산됩니다.)</span>");
         }
 
         if (confBox && confMsg) {
@@ -5100,7 +5102,7 @@
             const cParts = [];
             if (dstAtt.length > 0) cParts.push("출결 " + dstAtt.length + "명");
             if (dstVid.length > 0) cParts.push("영상·진도 " + dstVid.length + "건");
-            confMsg.textContent = "⚠️ " + formatKoreanDateLabel_(toDt) + "에 이미 " + cParts.join(" · ") + " 기록이 있습니다. 병합 방식을 선택해 주세요.";
+            confMsg.textContent = "" + formatKoreanDateLabel_(toDt) + "에 이미 " + cParts.join(" · ") + " 기록이 있습니다. 병합 방식을 선택해 주세요.";
             confBox.classList.add("show");
           } else {
             confBox.classList.remove("show");
@@ -5108,7 +5110,7 @@
         }
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = "📅 " + fromDt.slice(5) + " → " + toDt.slice(5) + " 날짜 변경 적용";
+          submitBtn.textContent = "" + fromDt.slice(5) + " → " + toDt.slice(5) + " 날짜 변경 적용";
         }
       }
 
@@ -5138,7 +5140,7 @@
             if (!res || !res.success) {
               hideHud(false);
               if (res && res.authError) { closeDateMoveModal_(); doTeacherLogout(); return; }
-              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "📅 날짜 변경 적용"; }
+              if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "날짜 변경 적용"; }
               alert((res && res.msg) || "출석 날짜 변경에 실패했습니다.");
               return;
             }
@@ -5153,13 +5155,13 @@
             boardState.date = toDt;
             const bdInp = document.getElementById("bdDateInput");
             if (bdInp) bdInp.value = toDt;
-            showBoardToast_("✅ " + (res.msg || (fromDt + " → " + toDt + " 날짜가 변경되었습니다.")));
+            showBoardToast_("" + (res.msg || (fromDt + " → " + toDt + " 날짜가 변경되었습니다.")));
             loadAttendanceData(true);
           })
           .withFailureHandler(function(err) {
             dateMoveState_.submitting = false;
             hideHud(false);
-            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "📅 날짜 변경 적용"; }
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "날짜 변경 적용"; }
             alert("출석 날짜 변경 통신 오류: " + (err && err.message ? err.message : String(err)));
           })
           .moveScienceAttendanceDate(teacherPwSession, {
@@ -8025,9 +8027,9 @@
     </div>
 
     <div class="sci-tc-seg" role="tablist">
-      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">💬 팀채팅</button>
+      <button type="button" class="sci-tc-seg-btn active" id="sciTcTabChat" onclick="window.SciTeamChat && window.SciTeamChat.setTab('chat')">팀채팅</button>
       <button type="button" class="sci-tc-seg-btn" id="sciTcTabTasks" onclick="window.SciTeamChat && window.SciTeamChat.setTab('tasks')">
-        <span>⚡ AI 작업함</span>
+        <span>AI 작업함</span>
         <span class="sci-tc-seg-cnt" id="sciTcTaskCnt">0</span>
       </button>
     </div>
@@ -8037,10 +8039,9 @@
 
   <div class="sci-tc-foot">
     <div class="sci-tc-opt-row">
-      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">
-        🤖 Antigravity 자동작업 ON
+      <button type="button" class="sci-tc-ai-toggle" id="sciTcAutoAiBtn" onclick="window.SciTeamChat && window.SciTeamChat.toggleAutoAi()">Antigravity 자동작업 ON
       </button>
-      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">📍 과학성적표</span>
+      <span class="sci-tc-ctx-label" id="sciTcCtxLabel">과학성적표</span>
     </div>
 
     <div class="sci-tc-img-preview" id="sciTcImgPreview">
@@ -8053,7 +8054,7 @@
 
     <div class="sci-tc-composer">
       <input type="file" id="sciTcFileInput" accept="image/*" style="display:none;" onchange="window.SciTeamChat && window.SciTeamChat.onFileChange(event)" />
-      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" onclick="document.getElementById('sciTcFileInput').click()">📎</button>
+      <button type="button" class="sci-tc-attach-btn" title="캡처 이미지 첨부 (또는 Ctrl+V 붙여넣기)" aria-label="이미지 첨부" onclick="document.getElementById('sciTcFileInput').click()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
       <textarea class="sci-tc-input" id="sciTcInput" rows="1" placeholder="요청을 입력하면 내 Antigravity에 바로 전달됩니다 (캡처 Ctrl+V 가능)" onkeydown="window.SciTeamChat && window.SciTeamChat.onKeyDown(event)" oninput="window.SciTeamChat && window.SciTeamChat.autoResize()" onpaste="window.SciTeamChat && window.SciTeamChat.onPaste(event)"></textarea>
       <button type="button" class="sci-tc-send-btn" id="sciTcSendBtn" title="전송 (Enter)" onclick="window.SciTeamChat && window.SciTeamChat.send()">↑</button>
     </div>
@@ -8146,10 +8147,10 @@
   }
 
   function statusLabel_(st) {
-    if (st === "queued") return "⏳ 작업 대기";
-    if (st === "working") return "⚡ Antigravity 작업중";
-    if (st === "done") return "✅ 완료";
-    if (st === "failed") return "⚠️ 확인 필요";
+    if (st === "queued") return "작업 대기";
+    if (st === "working") return "Antigravity 작업중";
+    if (st === "done") return "완료";
+    if (st === "failed") return "확인 필요";
     return "";
   }
 
@@ -8173,7 +8174,7 @@
       document.querySelector(".header-top-row > div:last-child");
 
     var ctxEl = document.getElementById("sciTcCtxLabel");
-    if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+    if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
 
     if (host && host !== document.querySelector(".header-brand-wrap")) {
       var btn = document.createElement("button");
@@ -8276,7 +8277,7 @@
       if (!tasks.length) {
         body.innerHTML =
           '<div class="sci-tc-empty">' +
-            '<div class="sci-tc-empty-ico">⚡</div>' +
+            '<div class="sci-tc-empty-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>' +
             '<div class="sci-tc-empty-title">아직 등록된 AI 작업이 없습니다</div>' +
             '<div class="sci-tc-empty-desc">채팅창에 수정 요청을 올리면 티켓이 자동 생성되어<br>내 PC의 Antigravity로 즉시 전달됩니다.</div>' +
           '</div>';
@@ -8291,7 +8292,7 @@
               '<span class="sci-tc-pill ' + esc_(st) + '">' + esc_(statusLabel_(st) || st) + '</span>' +
             '</div>' +
             '<div class="sci-tc-task-title">' + esc_(t.title || t.detail) + '</div>' +
-            '<div style="font-size:11px;color:#6e6e73;">📍 ' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
+            '<div style="font-size:11px;color:#6e6e73;">' + esc_(t.pageCtx || "과학성적표") + ' · ' + esc_(t.author || "선생님") + '</div>' +
             (t.aiSummary ? ('<div class="sci-tc-task-summary">' + formatBubbleText_(t.aiSummary) + '</div>') : '') +
             '<div class="sci-tc-task-foot">' +
               '<span>' + esc_(shortTime_(t.updatedAt || t.createdAt)) + '</span>' +
@@ -8315,9 +8316,9 @@
           '<div class="sci-tc-empty-title">Antigravity AI 팀채팅</div>' +
           '<div class="sci-tc-empty-desc">여기에 수정·디자인·데이터 요청을 올리면<br>내 PC의 Antigravity가 자동으로 수신해 작업하고 결과를 회신합니다.</div>' +
           '<div class="sci-tc-prompts">' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">📋 12월 출석부 반별 인원 점검 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">✨ 현재 화면 Apple 스타일 UI 개선 요청</button>' +
-            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">🧪 문제은행 신규 문항 출제 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'12월 출석부 반별 인원이 구글시트 명단과 정확히 맞는지 확인해줘\')">12월 출석부 반별 인원 점검 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'현재 보고 있는 화면에서 가독성을 더 깔끔하게 다듬어줘\')">현재 화면 Apple 스타일 UI 개선 요청</button>' +
+            '<button type="button" class="sci-tc-prompt-chip" onclick="window.SciTeamChat.fillPrompt(\'문제은행에 새 창의물리 문항을 추가해줘\')">문제은행 신규 문항 출제 요청</button>' +
           '</div>' +
         '</div>';
       return;
@@ -8344,7 +8345,7 @@
           '</div>' +
           '<div class="sci-tc-msg-tags">' +
             (m.ticketId ? ('<span class="sci-tc-pill ' + esc_(liveSt || "") + '">' + esc_(m.ticketId) + (stLbl ? (" · " + esc_(stLbl)) : "") + '</span>') : '') +
-            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">📍 ' + esc_(m.pageCtx) + '</span>') : '') +
+            (m.pageCtx && !isAi ? ('<span class="sci-tc-pill">' + esc_(m.pageCtx) + '</span>') : '') +
             (!isAi ? ('<button type="button" class="sci-tc-del-btn" data-mid="' + esc_(m.id) + '" onclick="window.SciTeamChat.deleteMsg(this.getAttribute(\'data-mid\'))">삭제</button>') : '') +
           '</div>' +
         '</div>'
@@ -8467,7 +8468,7 @@
       }
       state.open = true;
       var ctxEl = document.getElementById("sciTcCtxLabel");
-      if (ctxEl) ctxEl.textContent = "📍 " + detectPageCtx_();
+      if (ctxEl) ctxEl.textContent = "" + detectPageCtx_();
       document.getElementById("sciTcBackdrop").classList.add("open");
       document.getElementById("sciTcDrawer").classList.add("open");
       markSeen_();
@@ -8496,7 +8497,7 @@
       var btn = document.getElementById("sciTcAutoAiBtn");
       if (btn) {
         btn.classList.toggle("off", !state.autoAi);
-        btn.textContent = state.autoAi ? "🤖 Antigravity 자동작업 ON" : "💬 일반 메모 모드 (AI 호출 안함)";
+        btn.textContent = state.autoAi ? "Antigravity 자동작업 ON" : "일반 메모 모드 (AI 호출 안함)";
       }
     },
     refresh: function (force) {

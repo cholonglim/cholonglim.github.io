@@ -543,6 +543,7 @@ function resolveAllowedCorsOrigin(req) {
   if (!origin) return "";
   if (
     origin === "https://cholonglim.github.io" ||
+    origin === "https://cms-pc-staff.cms-edge-api.workers.dev" ||
     origin === "https://cms-pc.github.io" ||
     origin === "https://script.google.com" ||
     /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(origin) ||

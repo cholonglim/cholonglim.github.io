@@ -8,9 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" media="print" onload="this.media='all'">
+    <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-parent-shim.js?v=20261212154857"></script>
+    <script src="/sci-parent-shim.js?v=20261213032952"></script>
     <title>임초롱Tr. 물리 · 학부모 · 학생 포털</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -2231,7 +2235,7 @@
       [data-sci-theme="dark"] .hub-push-btn-ghost { background: #0f172a; border-color: #475569; color: #e2e8f0; }
       @media print { .hub-push-card { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261212154857">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213032952">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -3025,15 +3029,15 @@
         let shortTag = "";
         let tier = "normal";
         if (days >= 1) {
-          text = (days <= 3 ? "⏰ 마감 임박 · " : "⏳ 시청 가능 · ") + days + "일 " + hours + "시간 남음";
+          text = (days <= 3 ? "마감 임박 · " : "시청 가능 · ") + days + "일 " + hours + "시간 남음";
           shortTag = "D-" + days;
           tier = days <= 3 ? "soon" : "normal";
         } else if (hours >= 1) {
-          text = "🔥 오늘 마감 · " + hours + "시간 " + mins + "분 남음";
+          text = "오늘 마감 · " + hours + "시간 " + mins + "분 남음";
           shortTag = hours + "시간 남음";
           tier = "urgent";
         } else {
-          text = "🔥 곧 마감 · " + (mins > 0 ? (mins + "분 " + secs + "초") : (secs + "초")) + " 남음";
+          text = "곧 마감 · " + (mins > 0 ? (mins + "분 " + secs + "초") : (secs + "초")) + " 남음";
           shortTag = mins > 0 ? (mins + "분 남음") : (secs + "초 남음");
           tier = "urgent";
         }
@@ -3827,9 +3831,9 @@
         if (isOn) return total > 1 ? ("▲ 교안 " + (idx + 1) + " 접기") : "▲ 교안 접기";
         if (ho && ho.kind === "db" && ho.name) {
           const shortNm = ho.name.length > 22 ? (ho.name.slice(0, 20) + "…") : ho.name;
-          return "📄 " + shortNm;
+          return "" + shortNm;
         }
-        return total > 1 ? ("📄 교안 " + (idx + 1) + " 보기") : "📄 교안 · 자료 보기";
+        return total > 1 ? ("교안 " + (idx + 1) + " 보기") : "교안 · 자료 보기";
       }
 
       function b64ToBytesParent_(b64) {
@@ -4101,7 +4105,7 @@
                 return "<button type='button' class='ip-part-btn" + (pIdx === act.idx ? " active" : "") + "' onclick=\"switchInlineMediaPart(" + pIdx + ")\">교안 " + (pIdx + 1) + "</button>";
               }).join("") + "</div>";
             }
-            const titleLabel = act.fileName ? ("📄 " + act.fileName) : "📄 수업 교안 · 자료";
+            const titleLabel = act.fileName ? ("" + act.fileName) : "수업 교안 · 자료";
             let actionExtraHtml = "";
             let docBodyHtml = "";
 
@@ -4119,7 +4123,7 @@
               } else {
                 const safeDocArg = String(act.docId || "").replace(/'/g, "");
                 actionExtraHtml =
-                  "<button type='button' class='ip-btn primary' onclick=\"downloadParentHandoutBlob_('" + safeDocArg + "')\">⬇ 저장</button>" +
+                  "<button type='button' class='ip-btn primary' onclick=\"downloadParentHandoutBlob_('" + safeDocArg + "')\">저장</button>" +
                   "<a class='ip-btn' href='" + escHtml_(act.rawUrl) + "' target='_blank' rel='noopener noreferrer'>새 창 ↗</a>";
                 if (/^image\//i.test(act.mimeType || "")) {
                   docBodyHtml =
@@ -4132,17 +4136,17 @@
                       "<iframe style='width:100%; height:min(72vh,640px); border:0; display:block; background:#ffffff;' src='" + escHtml_(act.embedUrl) + "' title='수업 교안 PDF 미리보기'></iframe>" +
                       "<div style='padding:9px 12px; background:#0f172a; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:11.5px; color:#94a3b8;'>" +
                         "<span>스마트폰에서 PDF가 잘 안 넘어가면 오른쪽 버튼으로 바로 열거나 저장해 보세요.</span>" +
-                        "<button type='button' class='ip-btn primary' onclick=\"downloadParentHandoutBlob_('" + safeDocArg + "')\">⬇ PDF 파일 저장</button>" +
+                        "<button type='button' class='ip-btn primary' onclick=\"downloadParentHandoutBlob_('" + safeDocArg + "')\">PDF 파일 저장</button>" +
                       "</div>" +
                     "</div>";
                 } else {
                   const kb = Math.max(1, Math.round((act.byteSize || 0) / 1024));
                   docBodyHtml =
                     "<div class='ip-active-frame' data-embed-key='" + escHtml_(embedKey) + "' style='padding:30px 18px; text-align:center; background:#0f172a; color:#f8fafc;'>" +
-                      "<div style='font-size:34px; margin-bottom:8px;'>📄</div>" +
+                      "<div aria-hidden='true' style='margin-bottom:10px;color:#94a3b8;'><svg width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><polyline points='14 2 14 8 20 8'/></svg></div>" +
                       "<div style='font-size:14.5px; font-weight:800; margin-bottom:5px;'>" + escHtml_(act.fileName || "수업 교안") + "</div>" +
                       "<div style='font-size:12px; color:#94a3b8; margin-bottom:14px;'>약 " + kb.toLocaleString() + " KB · 아래 버튼을 눌러 스마트폰·PC에 저장한 뒤 열어 주세요.</div>" +
-                      "<button type='button' class='ip-btn primary' style='height:36px; padding:0 16px; font-size:13px;' onclick=\"downloadParentHandoutBlob_('" + safeDocArg + "')\">⬇ 교안 파일 다운로드</button>" +
+                      "<button type='button' class='ip-btn primary' style='height:36px; padding:0 16px; font-size:13px;' onclick=\"downloadParentHandoutBlob_('" + safeDocArg + "')\">교안 파일 다운로드</button>" +
                     "</div>";
                 }
               }
@@ -4613,7 +4617,7 @@
             selDetailHtml =
               "<div style=\"margin-top:10px; padding:10px 12px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe;\">" +
                 "<div style=\"display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;\">" +
-                  "<strong style=\"font-size:12.5px; color:#1e3a8a;\">📌 " + escHtml_(selDateDisp) + " 수업 출결 (" + selRecs.length + "건)</strong>" +
+                  "<strong style=\"font-size:12.5px; color:#1e3a8a;\">" + escHtml_(selDateDisp) + " 수업 출결 (" + selRecs.length + "건)</strong>" +
                   "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">선택 해제 ✕</button>" +
                 "</div>" +
                 selRecs.map(function(r) {
@@ -4622,7 +4626,7 @@
                   const metaLine = [r.className, r.topic, cNote ? ("메모: " + cNote) : ""].filter(Boolean).join(" · ");
                   return "<div style=\"display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:12px; color:#0f172a; padding:3px 0;\">" +
                     "<span class=\"att-cal-chip st-" + info.key + "\">" + escHtml_(r.status || "출석") + "</span>" +
-                    (isParentPreAbsRecord_(r) ? "<span class=\"att-preabs-badge\">📱 사전신청</span>" : "") +
+                    (isParentPreAbsRecord_(r) ? "<span class=\"att-preabs-badge\">사전신청</span>" : "") +
                     "<span style=\"font-weight:700;\">" + escHtml_(metaLine || "과학 수업") + "</span>" +
                   "</div>";
                 }).join("") +
@@ -4642,7 +4646,7 @@
                 "<div class=\"att-preabs-card is-done\">" +
                   "<div class=\"att-preabs-head\">" +
                     "<div class=\"att-preabs-title\">" +
-                      "<span>✅ " + escHtml_(selDateDisp) + " 사전 결석 · 보강 동영상 신청 완료</span>" +
+                      "<span>" + escHtml_(selDateDisp) + " 사전 결석 · 보강 동영상 신청 완료</span>" +
                       "<span class=\"att-preabs-badge\">" + escHtml_(preAbsRec.className || "수강 반") + "</span>" +
                     "</div>" +
                     "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">닫기 ✕</button>" +
@@ -4650,7 +4654,7 @@
                   "<div style=\"font-size:12.2px; color:#0f172a; line-height:1.6;\">" +
                     "<div><strong>출결 반영:</strong> " + escHtml_(preAbsRec.status || "영상보강") + (isVidAuto ? " (보강 동영상 자동 신청됨)" : "") + "</div>" +
                     "<div><strong>사유:</strong> " + escHtml_(cleanReason) + "</div>" +
-                    "<div style=\"margin-top:4px; color:#0f766e; font-weight:700;\">🎬 선생님 출석부에 자동 반영되었습니다. 수업 후 보강 영상이 올라오면 위 [결석 · 보강 수업 영상 바로보기]에서 바로 시청하실 수 있습니다.</div>" +
+                    "<div style=\"margin-top:4px; color:#0f766e; font-weight:700;\">선생님 출석부에 자동 반영되었습니다. 수업 후 보강 영상이 올라오면 위 [결석 · 보강 수업 영상 바로보기]에서 바로 시청하실 수 있습니다.</div>" +
                   "</div>" +
                   flashHtml +
                   "<div class=\"att-preabs-actions\">" +
@@ -4675,7 +4679,7 @@
                 "<div class=\"att-preabs-card\">" +
                   "<div class=\"att-preabs-head\">" +
                     "<div class=\"att-preabs-title\">" +
-                      "<span>📝 " + escHtml_(selDateDisp) + " 결석 예정 미리 체크</span>" +
+                      "<span>" + escHtml_(selDateDisp) + " 결석 예정 미리 체크</span>" +
                       clsCtrlHtml +
                     "</div>" +
                     "<button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">닫기 ✕</button>" +
@@ -4693,7 +4697,7 @@
                   "<div class=\"att-preabs-row\" style=\"margin-bottom:0;\">" +
                     "<label class=\"att-preabs-chk\">" +
                       "<input type=\"checkbox\" id=\"preAbsAutoVidChk\"" + (defAutoVid ? " checked" : "") + ">" +
-                      "<span>🎬 결석 보강 동영상 자동 신청 (수업 후 영상 업로드 시 자동 연결)</span>" +
+                      "<span>결석 보강 동영상 자동 신청 (수업 후 영상 업로드 시 자동 연결)</span>" +
                     "</label>" +
                   "</div>" +
                   flashHtml +
@@ -4712,14 +4716,14 @@
 
         const guideBarHtml = stuSessionKey_
           ? "<div class=\"att-cal-guide-bar\">" +
-              "<span>📅 <strong>결석 예정일</strong>을 달력에서 누르면 <strong>사전 결석 체크 + 결석 보강 동영상 자동 신청</strong>이 선생님 출석부에 바로 반영됩니다.</span>" +
+              "<span><strong>결석 예정일</strong>을 달력에서 누르면 <strong>사전 결석 체크 + 결석 보강 동영상 자동 신청</strong>이 선생님 출석부에 바로 반영됩니다.</span>" +
             "</div>"
           : "";
 
         card.innerHTML =
           "<div class=\"att-cal-head\">" +
             "<div class=\"att-cal-nav-row\">" +
-              "<div class=\"att-cal-title\">📅 출결 달력</div>" +
+              "<div class=\"att-cal-title\">출결 달력</div>" +
               "<div class=\"att-cal-nav-grp\">" +
                 "<button type=\"button\" class=\"att-cal-nav-btn\" onclick=\"stepAttCalMonth(-1)\" title=\"이전 달\">◀</button>" +
                 "<span class=\"att-cal-ym-label\">" + attCalYear + "년 " + attCalMonth + "월</span>" +
@@ -4794,7 +4798,7 @@
               "<div class=\"empty-exam-box\" style=\"padding:24px 14px; background:#ffffff;\">아직 등록된 출석 기록이 없습니다.<br>선생님이 출석부에 출결 및 보강 영상을 등록하면 이곳에 자동으로 표시됩니다.</div>";
           } else {
             videoWrap.innerHTML =
-              "<div class=\"att-all-good\">🎉 결석 또는 영상 보강 대상 수업이 없습니다. 성실하게 출석하고 있어요!</div>";
+              "<div class=\"att-all-good\">결석 또는 영상 보강 대상 수업이 없습니다. 성실하게 출석하고 있어요!</div>";
           }
         } else {
           let cardsHtml = "";
@@ -4844,13 +4848,13 @@
                   "<button type=\"button\" class=\"btn-watch-video\" data-vid-idx=\"" + idx + "\" data-vid-total=\"" + safeVids.length + "\" onclick=\"toggleInlineVideo('" + slotId + "'," + idx + ",false)\">" + lbl + "</button>";
               });
             } else if (vState.expired) {
-              btnsHtml += "<span class=\"vid-expired-chip\">🔒 시청 기한 만료 (2주 경과 · 영상 링크 비공개" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
+              btnsHtml += "<span class=\"vid-expired-chip\">시청 기한 만료 (2주 경과 · 영상 링크 비공개" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
             } else if (vState.windowExpired) {
-              btnsHtml += "<span class=\"vid-expired-chip\">🔒 보강 영상 제공 기한 종료 (수업일로부터 2주 경과" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
+              btnsHtml += "<span class=\"vid-expired-chip\">보강 영상 제공 기한 종료 (수업일로부터 2주 경과" + (vState.expiresDate ? (" · " + escHtml_(vState.expiresDate) + " 마감") : "") + ")</span>";
             } else if (isPreAbsCard) {
-              btnsHtml += "<span class=\"vid-wait-chip\" style=\"background:#eef2ff; border-color:#c7d2fe; color:#3730a3;\">🎬 보강 동영상 자동 신청 완료 · 수업 후 영상 업로드 시 자동 연결 (2주간 시청)</span>";
+              btnsHtml += "<span class=\"vid-wait-chip\" style=\"background:#eef2ff; border-color:#c7d2fe; color:#3730a3;\">보강 동영상 자동 신청 완료 · 수업 후 영상 업로드 시 자동 연결 (2주간 시청)</span>";
             } else {
-              btnsHtml += "<span class=\"vid-wait-chip\">⏳ 보강 영상 업로드 대기 중 (등록 시 자동 연결 · 2주간 시청 가능)</span>";
+              btnsHtml += "<span class=\"vid-wait-chip\">보강 영상 업로드 대기 중 (등록 시 자동 연결 · 2주간 시청 가능)</span>";
             }
             safeHandouts.forEach(function(ho, idx) {
               const hLbl = formatHandoutBtnLabel_(ho, idx, safeHandouts.length, false);
@@ -4862,7 +4866,7 @@
               "<div class=\"vid-card" + (isCardExpired ? " is-expired" : "") + "\" data-vid-slot=\"" + slotId + "\">" +
                 "<div class=\"vid-card-top\">" +
                   "<span class=\"vid-card-meta\">" + escHtml_(r.date) + " · " + escHtml_(r.className || "과학 수업") +
-                    (isPreAbsCard ? " <span class=\"att-preabs-badge\" style=\"margin-left:4px;\">📱 사전신청</span>" : "") +
+                    (isPreAbsCard ? " <span class=\"att-preabs-badge\" style=\"margin-left:4px;\">사전신청</span>" : "") +
                   "</span>" +
                   "<span class=\"att-status-pill " + pillCls + "\">" + escHtml_(r.status) + "</span>" +
                 "</div>" +
@@ -4885,7 +4889,7 @@
         const filterWrapEl = document.getElementById("attCalDateFilterWrap");
         if (filterWrapEl) {
           filterWrapEl.innerHTML = attCalSelectedDate
-            ? ("<span class=\"att-cal-filter-badge\">📅 " + escHtml_(attCalSelectedDate) +
+            ? ("<span class=\"att-cal-filter-badge\">" + escHtml_(attCalSelectedDate) +
                " <button type=\"button\" class=\"att-cal-filter-clear\" onclick=\"clearAttCalDateFilter()\">전체 보기 ✕</button></span>")
             : "";
         }
@@ -4921,9 +4925,9 @@
               }
               rightAction = "<span class=\"att-rec-right-wrap\">" + dTagHtml + "<button type=\"button\" class=\"btn-mini-vid\" onclick=\"toggleInlineVideo('" + linkedSlotId + "',0,true)\">▶ 보강 영상</button></span>";
             } else if (vState && (vState.expired || vState.windowExpired)) {
-              rightAction = "<span class=\"att-rec-exp-tag\">🔒 기한 만료 (2주)</span>";
+              rightAction = "<span class=\"att-rec-exp-tag\">기한 만료 (2주)</span>";
             } else {
-              rightAction = "<span style=\"font-size:11.5px; color:" + (isPreRow ? "#4f46e5" : "var(--slate-400)") + "; font-weight:700;\">" + (isPreRow ? "🎬 영상 자동신청" : "영상 대기") + "</span>";
+              rightAction = "<span style=\"font-size:11.5px; color:" + (isPreRow ? "#4f46e5" : "var(--slate-400)") + "; font-weight:700;\">" + (isPreRow ? "영상 자동신청" : "영상 대기") + "</span>";
             }
           }
 
@@ -4933,7 +4937,7 @@
                 "<div class=\"att-rec-head\">" +
                   "<span>" + escHtml_(r.date) + "</span>" +
                   "<span class=\"att-status-pill " + pillCls + "\">" + escHtml_(r.status || "-") + "</span>" +
-                  (isPreRow ? "<span class=\"att-preabs-badge\">📱 사전신청</span>" : "") +
+                  (isPreRow ? "<span class=\"att-preabs-badge\">사전신청</span>" : "") +
                   "<span style=\"color:var(--slate-600); font-weight:700; font-size:calc(12.5px * var(--fs-scale));\">" + escHtml_(r.className || "") + "</span>" +
                 "</div>" +
                 (subPieces.length > 0 ? "<div class=\"att-rec-sub\">" + escHtml_(subPieces.join(" · ")) + "</div>" : "") +
@@ -5923,7 +5927,7 @@
           cmtBox.style.display = "block";
           cmtBox.innerHTML =
             "<div class=\"tcc-head\">" +
-              "<span class=\"tcc-title\">💬 담당 선생님 총평</span>" +
+              "<span class=\"tcc-title\">담당 선생님 총평</span>" +
               "<span class=\"tcc-author\">" + escHtml_(authorLabel) + "</span>" +
             "</div>" +
             "<div class=\"tcc-body\">" + escHtml_(cmtText) + "</div>";
@@ -7280,7 +7284,9 @@
         const nextTheme = isDark ? "light" : "dark";
         const themeBtnHtml =
           "<button type=\"button\" class=\"tr-tree-theme-icon no-print\" title=\"" + (isDark ? "화이트 바탕으로 전환" : "다크 바탕으로 전환") + "\" onclick=\"setParentTreeTheme('" + nextTheme + "')\">" +
-            (isDark ? "☀" : "☾") +
+            (isDark
+              ? "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/></svg>"
+              : "<svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg>") +
           "</button>";
 
         const canvasId = (targetCtx === "hub") ? "parentHubTreeCanvas" : "parentReportTreeCanvas";
@@ -7547,9 +7553,9 @@
         const metaEl = document.getElementById("hubSylMetaStrip");
         if (metaEl) {
           metaEl.innerHTML =
-            "<span class=\"tr-syl-meta-pill\">⏰ <strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
-            "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
-            "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
+            "<span class=\"tr-syl-meta-pill\"><strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
+            "<span class=\"tr-syl-meta-pill\"><strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
+            "<span class=\"tr-syl-meta-pill\"><strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
         }
         const bodyEl = document.getElementById("hubSylBody");
         if (bodyEl) bodyEl.innerHTML = buildSyllabusBodyHtml_(syl);
@@ -7643,9 +7649,9 @@
           "<span>" + escHtml_(syl.quarterTitle) + "</span>" +
           "<span class=\"tr-syl-st-badge\" style=\"" + badge.style + "\">" + escHtml_(badge.label) + "</span>";
         document.getElementById("trSylMetaStrip").innerHTML =
-          "<span class=\"tr-syl-meta-pill\">⏰ <strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
-          "<span class=\"tr-syl-meta-pill\">📘 <strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
-          "<span class=\"tr-syl-meta-pill\">👨‍🏫 <strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
+          "<span class=\"tr-syl-meta-pill\"><strong>시간</strong> " + escHtml_(syl.time) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\"><strong>교재</strong> " + escHtml_(syl.book) + "</span>" +
+          "<span class=\"tr-syl-meta-pill\"><strong>강사</strong> " + escHtml_(syl.teacher) + "</span>";
         document.getElementById("trSylBody").innerHTML = buildSyllabusBodyHtml_(syl);
 
         modal.classList.add("is-open");

@@ -1,5 +1,5 @@
 /* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
-const CACHE_SHELL = "sci-shell-nf-20261212154857";
+const CACHE_SHELL = "sci-shell-nf-20261213032952";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
@@ -76,8 +76,13 @@ self.addEventListener("fetch", (ev) => {
 
   if (u.origin !== self.location.origin) return;
 
-  // 2) 기출 문제/해설 WebP 이미지 (5,385장, 불변) -> Cache-First (2ms)
-  if (u.pathname.startsWith("/bank-data/figs/")) {
+  // 2) 나노바나나 에디토리얼 비주얼 · PWA 아이콘 · 기출 WebP 이미지 -> Cache-First (2ms)
+  if (
+    u.pathname.startsWith("/assets/art/") ||
+    u.pathname === "/icon-192.png" ||
+    u.pathname === "/icon-512.png" ||
+    u.pathname.startsWith("/bank-data/figs/")
+  ) {
     ev.respondWith(cacheFirst(req, CACHE_IMG));
     return;
   }
@@ -106,8 +111,8 @@ self.addEventListener("push", (ev) => {
   ev.waitUntil(
     self.registration.showNotification(title, {
       body: body,
-      icon: "/icon.svg",
-      badge: "/icon.svg",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
       tag: tag,
       renotify: true,
       data: { url: url, type: data.type || "notice", ts: data.ts || Date.now() }
