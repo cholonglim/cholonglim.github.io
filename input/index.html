@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213053741"></script>
+    <script src="/sci-edge-shim.js?v=20261213074931"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -318,7 +318,7 @@
         .two-col, .grid-4, .grid-5, .unit-add-grid, .builder-meta-grid { grid-template-columns: 1fr; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213053741">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213074931">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2613,17 +2613,19 @@
     const w = cv.width, h = cv.height;
     const cw = Math.round(w * 0.36), ch = Math.round(h * 0.32);
     const regions = [
-      { x: Math.round(w * 0.84), y: 0, w: Math.round(w * 0.16), h: Math.round(h * 0.12), maxW: 680 }, // 우상단 초밀착 (반복 헤더 미니 QR 3.5배 확대 판독)
-      { x: Math.round(w * 0.72), y: 0, w: Math.round(w * 0.28), h: Math.round(h * 0.18), maxW: 960 }, // 우상단 밀착 (1~3쪽 QR 고속 판독)
-      { x: w - cw, y: 0, w: cw, h: ch, maxW: 880 },                                                  // 우상단 (정방향 시험지)
-      { x: 0, y: 0, w: cw, h: ch, maxW: 880 },                                                       // 좌상단 (90° 회전 대응)
-      { x: 0, y: h - ch, w: cw, h: ch, maxW: 880 },                                                  // 좌하단 (180° 회전 대응)
-      { x: w - cw, y: h - ch, w: cw, h: ch, maxW: 880 },                                             // 우하단 (270° 회전 대응)
-      { x: 0, y: 0, w: w, h: Math.round(h * 0.36), maxW: 960 }                                       // 상단 전체 스트립
+      { x: Math.round(w * 0.82), y: Math.round(h * 0.06), w: Math.round(w * 0.18), h: Math.round(h * 0.14), maxW: 840 }, // 1쪽 우상단 정밀 밀착 (y=6~20% 절단 방지 · 고밀도 QR 4배 확대)
+      { x: Math.round(w * 0.84), y: 0, w: Math.round(w * 0.16), h: Math.round(h * 0.14), maxW: 760 },                    // 2~N쪽 우상단 미니 반복 헤더 QR 초밀착
+      { x: Math.round(w * 0.72), y: 0, w: Math.round(w * 0.28), h: Math.round(h * 0.22), maxW: 980 },                    // 우상단 넓은 밀착 (1~3쪽 QR 고속 판독)
+      { x: w - cw, y: 0, w: cw, h: ch, maxW: 920 },                                                                     // 우상단 (정방향 시험지)
+      { x: 0, y: 0, w: cw, h: ch, maxW: 880 },                                                                          // 좌상단 (90° 회전 대응)
+      { x: 0, y: h - ch, w: cw, h: ch, maxW: 880 },                                                                     // 좌하단 (180° 회전 대응)
+      { x: w - cw, y: h - ch, w: cw, h: ch, maxW: 880 },                                                                // 우하단 (270° 회전 대응)
+      { x: 0, y: 0, w: w, h: Math.round(h * 0.36), maxW: 960 }                                                          // 상단 전체 스트립
     ];
     for (let i = 0; i < regions.length; i++) {
       const r = regions[i];
       const hit = sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, false)
+        || sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, "stretch")
         || sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, "dark")
         || sagTryJsQrOnRegion_(cv, r.x, r.y, r.w, r.h, r.maxW || 880, "dark165");
       if (hit) return hit;
@@ -2801,7 +2803,71 @@
         merged.push(g);
       }
     });
-    return merged;
+    // ★ QR 미인식 학생 흡수 방지 하이브리드 보정:
+    //   일부 학생의 QR이 스캔 흐림·고밀도 등으로 누락되어 앞 학생 QR 그룹에 2배 이상 쪽수로 흡수된 경우,
+    //   1쪽 시각 레이아웃(CMS 로고·헤더 유사도) 및 동료 학생 표준 쪽수(peerStride)로 자동 재분할!
+    const finalGroups = [];
+    const firstProf = pages[0] && pages[0].canvas ? sagComputePageRowProfile_(pages[0].canvas) : null;
+    const strideFreq = {};
+    merged.forEach(function(g) {
+      if (g && g.qrInfo && g.pages && g.pages.length >= 2 && g.pages.length <= 6) {
+        strideFreq[g.pages.length] = (strideFreq[g.pages.length] || 0) + 1;
+      }
+    });
+    let peerStride = 0;
+    let bestFreq = 0;
+    Object.keys(strideFreq).forEach(function(k) {
+      const n = Number(k);
+      if (strideFreq[k] > bestFreq || (strideFreq[k] === bestFreq && n < peerStride)) {
+        bestFreq = strideFreq[k];
+        peerStride = n;
+      }
+    });
+    merged.forEach(function(g) {
+      if (!g || !Array.isArray(g.pages) || g.pages.length < 4 || !firstProf) {
+        finalGroups.push(g);
+        return;
+      }
+      const gKey = g.qrInfo ? String(g.qrInfo.erp || g.qrInfo.name || "").trim() : "";
+      const sims = g.pages.map(function(pg, idx) {
+        if (idx === 0) return 1;
+        const pr = pg && pg.canvas ? sagComputePageRowProfile_(pg.canvas) : null;
+        return pr ? sagShiftCosine_(firstProf, pr) : 0;
+      });
+      const cutIdxs = [0];
+      for (let i = 2; i < g.pages.length; i++) {
+        const pg = g.pages[i];
+        const q = pg && pg.qrInfo;
+        const pKey = q ? String(q.erp || q.name || "").trim() : "";
+        // 동일 학생의 QR이 이 페이지에 직접 확인되면 분할하지 않음
+        if (gKey && pKey && gKey === pKey) continue;
+        const sinceLast = i - cutIdxs[cutIdxs.length - 1];
+        if (sinceLast < 2) continue;
+        const sim = sims[i];
+        const prevSim = sims[i - 1];
+        const isVisualPage1 = (sim >= 0.77 && sim > prevSim + 0.08);
+        const isPeerStridePage1 = (peerStride >= 2 && sinceLast === peerStride && (g.pages.length - i) >= peerStride && sim >= 0.68);
+        if (isVisualPage1 || isPeerStridePage1) {
+          cutIdxs.push(i);
+        }
+      }
+      if (cutIdxs.length <= 1) {
+        finalGroups.push(g);
+        return;
+      }
+      for (let c = 0; c < cutIdxs.length; c++) {
+        const from = cutIdxs[c];
+        const to = (c + 1 < cutIdxs.length) ? cutIdxs[c + 1] : g.pages.length;
+        const subPages = g.pages.slice(from, to);
+        const subQr = (c === 0) ? g.qrInfo : null;
+        finalGroups.push({
+          pages: subPages,
+          qrInfo: subQr,
+          autoStepNote: c > 0 ? "QR 미인식 학생 1쪽 레이아웃 자동 분리" : g.autoStepNote
+        });
+      }
+    });
+    return finalGroups;
   }
 
   // =========================================================================
