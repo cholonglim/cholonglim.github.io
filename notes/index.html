@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213034156"></script>
+    <script src="/sci-edge-shim.js?v=20261213034753"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -490,10 +490,19 @@
         border-color: rgba(4, 108, 78, 0.18);
       }
 
-      /* Font Presets (고양체 기본) */
+      /* Font Presets (고양체 기본 · KaTeX 원형 보호) */
+      .stu-note-sheet .katex, .tch-note-sheet .katex { font-family: KaTeX_Main, 'Times New Roman', serif !important; font-size: 1.03em; }
+      .stu-note-sheet.font-goyang .katex .hangul_fallback, .stu-note-sheet.font-goyang .katex .mord.text,
+      .stu-note-sheet.font-goyang-ilsan .katex .hangul_fallback, .stu-note-sheet.font-goyang-ilsan .katex .mord.text {
+        font-family: 'Goyang', 'Pretendard Variable', sans-serif !important;
+      }
       .stu-note-sheet.font-goyang {
         font-family: 'Goyang', 'GoyangIlsan', 'Pretendard Variable', sans-serif;
         letter-spacing: 0.005em;
+      }
+      .stu-note-sheet.font-goyang .sn-title,
+      .stu-note-sheet.font-goyang .sn-sec-ttl {
+        font-family: 'GoyangDeogyang', 'Goyang', 'Pretendard Variable', sans-serif;
       }
       .stu-note-sheet.font-goyang-ilsan {
         font-family: 'GoyangIlsan', 'Goyang', 'Pretendard Variable', sans-serif;
@@ -874,9 +883,10 @@
           padding: 4mm 2mm !important; border-radius: 0 !important;
           -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
         }
+        .sn-quiz-card { min-height: 44mm; break-inside: avoid; page-break-inside: avoid; }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213034156">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213034753">
   </head>
   <body>
     <div id="loadingHud">
