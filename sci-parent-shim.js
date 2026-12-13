@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
-  var BUILD_TAG = "20261213032952";
+  var BUILD_TAG = "20261213034156";
   var THEME_LS_KEY = "sci_ui_theme_v1";
   var CONTRAST_LS_KEY = "sci_ui_contrast_v1";
   var FS_LS_KEY = "sci_parent_fs_v1";
@@ -312,30 +312,45 @@
         var artHd = document.createElement("div");
         artHd.className = "sci-login-art-hd no-print";
         artHd.setAttribute("aria-hidden", "true");
-        artHd.innerHTML = '<div class="sci-login-art-kicker">PHYSICS · PARENT PORTAL</div>';
+        artHd.innerHTML =
+          '<div class="sci-cms-lockup-pill">' +
+            '<span class="sci-cms-logo-box is-xs"></span>' +
+            '<span class="sci-cms-sep"></span>' +
+            '<span class="sci-cms-lockup-txt">주말과학</span>' +
+          '</div>';
 
         var emb = document.createElement("div");
         emb.className = "sci-login-emblem no-print";
         emb.setAttribute("aria-hidden", "true");
-        emb.innerHTML = '<img src="/assets/art/sci-emblem-physics.webp" alt="" width="56" height="56" decoding="async" />';
+        emb.innerHTML = '<img src="/assets/art/sci-emblem-cms.webp" alt="" width="58" height="58" decoding="async" />';
 
         loginBox.insertBefore(emb, loginBox.firstChild);
         loginBox.insertBefore(artHd, loginBox.firstChild);
 
         var foot = document.createElement("div");
         foot.className = "sci-login-foot no-print";
-        foot.innerHTML = '<span class="sci-edge-dot"></span><span>임초롱Tr. 물리 · 암호화 학부모 전용 포털</span>';
+        foot.innerHTML = '<span class="sci-edge-dot"></span><span>CMS 주말과학 · 임초롱Tr. 물리 학부모 전용 포털</span>';
         loginBox.appendChild(foot);
       }
 
       var hubBox = document.getElementById("hubHomeBox");
-      if (hubBox && !hubBox.querySelector(".sci-hub-art-crest")) {
+      if (hubBox && !hubBox.querySelector(".sci-hub-art-hd")) {
         hubBox.classList.add("has-sci-hub-art");
+        var hubHd = document.createElement("div");
+        hubHd.className = "sci-hub-art-hd no-print";
+        hubHd.setAttribute("aria-hidden", "true");
+        hubHd.innerHTML =
+          '<div class="sci-cms-lockup-pill">' +
+            '<span class="sci-cms-logo-box is-xs"></span>' +
+            '<span class="sci-cms-sep"></span>' +
+            '<span class="sci-cms-lockup-txt">주말과학</span>' +
+          '</div>';
         var crest = document.createElement("div");
         crest.className = "sci-hub-art-crest no-print";
         crest.setAttribute("aria-hidden", "true");
-        crest.innerHTML = '<img src="/assets/art/sci-emblem-physics.webp" alt="" width="34" height="34" decoding="async" />';
+        crest.innerHTML = '<img src="/assets/art/sci-emblem-cms.webp" alt="" width="48" height="48" decoding="async" />';
         hubBox.insertBefore(crest, hubBox.firstChild);
+        hubBox.insertBefore(hubHd, hubBox.firstChild);
       }
 
       var syncLoginStage = function () {

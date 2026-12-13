@@ -3104,15 +3104,416 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* =========================================================================
+     16. CMS 주말과학 공식 로고 락업 & 전 10페이지 풀-나노바나나 비주얼 시스템 (v6.0)
+     - 공식 CMS 최신 로고(cms-logo-light/dark.webp) + "주말과학" 전역 통일
+     - 학부모 홈 4대 카드 · 이용안내 4대 카드 · 학부모 4개 뷰 · 교사 8개 워크스페이스 전수 적용
+     ========================================================================= */
+
+  /* 16-1. Official CMS Latest Logo Lockup (라이트/다크 자동 전환 · 3x Retina 무손실) */
+  .sci-cms-logo-box {
+    display: inline-block;
+    width: 68px;
+    height: 18px;
+    background: url("/assets/art/cms-logo-light.webp") left center / contain no-repeat;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .sci-cms-logo-box.is-sm { width: 62px; height: 17px; }
+  .sci-cms-logo-box.is-xs { width: 54px; height: 15px; }
+  html[data-sci-theme="dark"] .sci-cms-logo-box {
+    background-image: url("/assets/art/cms-logo-dark.webp");
+  }
+  .sci-cms-sep {
+    display: inline-block;
+    width: 1px;
+    height: 13px;
+    background: var(--sci-hairline-strong);
+    flex-shrink: 0;
+  }
+  .sci-cms-lockup-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 11px;
+    border-radius: 999px;
+    background: rgba(253, 252, 248, 0.86);
+    backdrop-filter: saturate(170%) blur(12px);
+    -webkit-backdrop-filter: saturate(170%) blur(12px);
+    border: 1px solid rgba(20, 83, 77, 0.16);
+    box-shadow: 0 4px 14px rgba(24, 23, 21, 0.07);
+    line-height: 1;
+    user-select: none;
+  }
+  .sci-cms-lockup-txt {
+    font-family: var(--sci-font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sci-ink);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  html[data-sci-theme="dark"] .sci-cms-lockup-pill {
+    background: rgba(24, 23, 20, 0.80);
+    border-color: rgba(88, 184, 170, 0.28);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+  }
+  html[data-sci-theme="dark"] .sci-cms-lockup-txt {
+    color: var(--sci-ink);
+  }
+  .sci-gb-brand {
+    gap: 7px !important;
+  }
+  .sci-gb-brand-txt {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--sci-ink);
+    letter-spacing: -0.02em;
+  }
+  @media (max-width: 1080px) {
+    .sci-gb-brand .sci-cms-logo-box,
+    .sci-gb-brand .sci-cms-sep,
+    .sci-gb-brand .sci-gb-brand-txt {
+      display: none !important;
+    }
+  }
+
+  /* 16-2. Parent Hub Masthead & 4 Full-Bleed Nano Banana Showcase App Cards */
+  body .hub-home-container.has-sci-hub-art {
+    max-width: 580px;
+    padding: 0 24px 26px !important;
+    overflow: hidden;
+    border-radius: 22px;
+    background-image: none !important;
+  }
+  .sci-hub-art-hd {
+    position: relative;
+    width: calc(100% + 48px);
+    margin: 0 -24px 0;
+    height: 112px;
+    background-color: var(--sci-canvas-alt);
+    background-image:
+      linear-gradient(104deg, rgba(253, 252, 248, 0.72) 0%, rgba(253, 252, 248, 0.22) 52%, rgba(253, 252, 248, 0.04) 100%),
+      url("/assets/art/sci-hero-light.webp");
+    background-size: cover, cover;
+    background-position: center, right center;
+    background-repeat: no-repeat, no-repeat;
+    border-bottom: 1px solid var(--sci-hairline);
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 14px 20px;
+    box-sizing: border-box;
+  }
+  html[data-sci-theme="dark"] .sci-hub-art-hd {
+    background-color: #161513;
+    background-image:
+      linear-gradient(104deg, rgba(29, 27, 24, 0.76) 0%, rgba(29, 27, 24, 0.22) 52%, rgba(29, 27, 24, 0.04) 100%),
+      url("/assets/art/sci-orbit-dark.webp");
+  }
+  body .hub-home-container.has-sci-hub-art .sci-hub-art-crest {
+    position: relative;
+    z-index: 2;
+    width: 52px;
+    height: 52px;
+    margin: -26px auto 12px;
+    border-radius: 14px;
+    border: 3px solid var(--sci-surface);
+    background: #0d322e;
+    box-shadow: 0 10px 24px -6px rgba(14, 38, 36, 0.34), 0 0 0 1px var(--sci-hairline);
+  }
+  @media (max-width: 600px) {
+    body .hub-home-container.has-sci-hub-art {
+      padding: 0 16px 22px !important;
+    }
+    .sci-hub-art-hd {
+      width: calc(100% + 32px);
+      margin: 0 -16px 0;
+      height: 96px;
+      padding: 12px 14px;
+    }
+  }
+
+  /* Transform 4 Parent Hub tiles (.ios-app-item) into Full-Bleed Nano Banana Studio Cards */
+  body .hub-home-container .ios-app-grid {
+    gap: 14px !important;
+  }
+  body .hub-home-container .ios-app-item {
+    padding: 0 0 16px !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    background: var(--sci-surface) !important;
+    border: 1px solid var(--sci-hairline) !important;
+    box-shadow: var(--sci-shadow-xs) !important;
+    text-align: left !important;
+    align-items: stretch !important;
+    transition: transform 0.2s var(--sci-ease), box-shadow 0.2s var(--sci-ease), border-color 0.2s ease !important;
+  }
+  body .hub-home-container .ios-app-item:hover {
+    transform: translateY(-3px) !important;
+    border-color: rgba(20, 83, 77, 0.34) !important;
+    box-shadow: var(--sci-shadow-md) !important;
+  }
+  body .hub-home-container .ios-squircle-wrap {
+    position: relative !important;
+    width: 100% !important;
+    height: 112px !important;
+    margin: 0 0 12px !important;
+    overflow: hidden !important;
+    border-bottom: 1px solid var(--sci-hairline);
+    background-color: var(--sci-canvas-alt);
+  }
+  body .hub-home-container .ios-squircle {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background-size: cover !important;
+    background-position: right center !important;
+    background-repeat: no-repeat !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: flex-start !important;
+    padding: 10px 12px !important;
+    transition: transform 0.38s var(--sci-ease) !important;
+  }
+  body .hub-home-container .ios-app-item:hover .ios-squircle {
+    transform: scale(1.035);
+  }
+  body .hub-home-container .ios-squircle.att {
+    background-image:
+      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      url("/assets/art/sci-tile-attendance.webp") !important;
+  }
+  body .hub-home-container .ios-squircle.rep {
+    background-image:
+      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      url("/assets/art/sci-tile-report.webp") !important;
+  }
+  body .hub-home-container .ios-squircle.notes {
+    background-image:
+      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      url("/assets/art/sci-tile-notes.webp") !important;
+  }
+  body .hub-home-container .ios-squircle.rm {
+    background-image:
+      linear-gradient(180deg, rgba(246, 243, 236, 0.02) 45%, rgba(24, 23, 21, 0.14) 100%),
+      url("/assets/art/sci-hero-light.webp") !important;
+  }
+  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.att,
+  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.rep,
+  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.notes {
+    filter: brightness(0.76) contrast(1.08) saturate(0.92);
+  }
+  html[data-sci-theme="dark"] body .hub-home-container .ios-squircle.rm {
+    background-image:
+      linear-gradient(180deg, rgba(18, 17, 16, 0.08) 40%, rgba(18, 17, 16, 0.32) 100%),
+      url("/assets/art/sci-orbit-dark.webp") !important;
+  }
+  body .hub-home-container .ios-squircle svg {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 5px;
+    border-radius: 9px;
+    background: rgba(253, 252, 248, 0.88);
+    color: var(--sci-blue);
+    border: 1px solid rgba(20, 83, 77, 0.16);
+    box-shadow: 0 4px 12px rgba(24, 23, 21, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  body .hub-home-container .ios-app-badge {
+    top: 9px !important;
+    right: 9px !important;
+    background: rgba(20, 83, 77, 0.92) !important;
+    color: #fdfcf8 !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    box-shadow: 0 4px 12px rgba(20, 83, 77, 0.26) !important;
+    font-weight: 600 !important;
+  }
+  body .hub-home-container .ios-app-badge.indigo {
+    background: rgba(156, 90, 34, 0.92) !important;
+  }
+  body .hub-home-container .ios-app-label {
+    padding: 0 14px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--sci-ink) !important;
+    letter-spacing: -0.02em;
+  }
+  body .hub-home-container .ios-app-desc {
+    padding: 3px 14px 0 !important;
+    font-size: 12.5px !important;
+    color: var(--sci-ink-3) !important;
+    line-height: 1.5 !important;
+  }
+
+  /* 16-3. Parent Guide (/guide/) 4 Full-Bleed Nano Banana Showcase Cards */
+  body .pg-ov-card.has-sci-art {
+    padding: 0 0 16px !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    background: var(--sci-surface) !important;
+    border: 1px solid var(--sci-hairline) !important;
+    box-shadow: var(--sci-shadow-xs) !important;
+    gap: 0 !important;
+  }
+  body .pg-ov-card.has-sci-art:hover {
+    border-color: rgba(20, 83, 77, 0.34) !important;
+    box-shadow: var(--sci-shadow-md) !important;
+  }
+  body .pg-ov-card.has-sci-art .pg-ov-art {
+    width: 100%;
+    height: 98px;
+    background-color: var(--sci-canvas-alt);
+    background-size: cover;
+    background-position: right center;
+    background-repeat: no-repeat;
+    border-bottom: 1px solid var(--sci-hairline);
+    transition: transform 0.36s var(--sci-ease);
+  }
+  body .pg-ov-card.has-sci-art:hover .pg-ov-art {
+    transform: scale(1.035);
+  }
+  body .pg-ov-card.has-sci-art .pg-ov-art.att {
+    background-image: url("/assets/art/sci-tile-attendance.webp");
+  }
+  body .pg-ov-card.has-sci-art .pg-ov-art.rep {
+    background-image: url("/assets/art/sci-tile-report.webp");
+  }
+  body .pg-ov-card.has-sci-art .pg-ov-art.notes {
+    background-image: url("/assets/art/sci-tile-notes.webp");
+  }
+  body .pg-ov-card.has-sci-art .pg-ov-art.rm {
+    background-image: url("/assets/art/sci-hero-light.webp");
+  }
+  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.att,
+  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.rep,
+  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.notes {
+    filter: brightness(0.76) contrast(1.08) saturate(0.92);
+  }
+  html[data-sci-theme="dark"] body .pg-ov-card.has-sci-art .pg-ov-art.rm {
+    background-image: url("/assets/art/sci-orbit-dark.webp");
+  }
+  body .pg-ov-card.has-sci-art .pg-ov-top {
+    padding: 12px 15px 6px;
+  }
+  body .pg-ov-card.has-sci-art .pg-ov-desc {
+    padding: 0 15px;
+    margin: 0;
+  }
+  body .pg-footer-cta {
+    background-color: #103c37 !important;
+    background-image:
+      linear-gradient(102deg, rgba(11, 51, 46, 0.94) 0%, rgba(20, 83, 77, 0.84) 58%, rgba(16, 60, 55, 0.42) 100%),
+      url("/assets/art/sci-orbit-dark.webp") !important;
+    background-size: cover, cover !important;
+    background-position: center, right center !important;
+  }
+
+  /* 16-4. Parent Authenticated Sub-Views Dedicated Nano Banana Editorial Banners */
+  body .attendance-container > .att-header-bar,
+  body .attendance-container > .view-header-bar,
+  body .roadmap-view-container > .roadmap-hero-card,
+  body #parentNotesBox > .pnotes-hero {
+    background-color: var(--sci-surface);
+    background-size: cover, cover;
+    background-position: center, right center;
+    background-repeat: no-repeat, no-repeat;
+    border-radius: 16px;
+  }
+  body .attendance-container > .att-header-bar,
+  body .attendance-container > .view-header-bar {
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 60%, rgba(253, 252, 248, 0.45) 100%),
+      url("/assets/art/sci-tile-attendance.webp");
+  }
+  body .roadmap-view-container > .roadmap-hero-card {
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.36) 100%),
+      url("/assets/art/sci-hero-light.webp");
+  }
+  html[data-sci-theme="dark"] body .roadmap-view-container > .roadmap-hero-card {
+    background-image:
+      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.92) 58%, rgba(29, 27, 24, 0.38) 100%),
+      url("/assets/art/sci-orbit-dark.webp");
+  }
+
+  /* 16-5. Teacher 8 Workspaces Dedicated Per-Module Nano Banana Studio Headers */
+  html[data-sci-page="teacher"] body.has-sci-global-bar .dashboard-top-header {
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.93) 64%, rgba(253, 252, 248, 0.56) 86%, rgba(253, 252, 248, 0.28) 100%),
+      url("/assets/art/sci-tile-report.webp") !important;
+    background-size: cover, cover !important;
+    background-position: center, right center !important;
+  }
+  html[data-sci-theme="dark"][data-sci-page="teacher"] body.has-sci-global-bar .dashboard-top-header {
+    background-image:
+      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.94) 64%, rgba(29, 27, 24, 0.62) 86%, rgba(29, 27, 24, 0.30) 100%),
+      url("/assets/art/sci-orbit-dark.webp") !important;
+  }
+  html[data-sci-page="pivot"] body.has-sci-global-bar .header-box {
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 60%, rgba(253, 252, 248, 0.54) 84%, rgba(253, 252, 248, 0.22) 100%),
+      url("/assets/art/sci-tile-report.webp") !important;
+  }
+  html[data-sci-page="att"] body.has-sci-global-bar .att-hero-bar,
+  html[data-sci-page="board"] body.has-sci-global-bar .att-hero-bar {
+    padding: 16px 22px !important;
+    margin: 0 0 14px !important;
+    border-radius: 18px;
+    border: 1px solid var(--sci-hairline);
+    box-shadow: var(--sci-shadow-sm);
+    background-color: var(--sci-surface);
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.52) 82%, rgba(253, 252, 248, 0.20) 100%),
+      url("/assets/art/sci-tile-attendance.webp");
+    background-size: cover, cover;
+    background-position: center, right center;
+  }
+  html[data-sci-theme="dark"][data-sci-page="att"] body.has-sci-global-bar .att-hero-bar,
+  html[data-sci-theme="dark"][data-sci-page="board"] body.has-sci-global-bar .att-hero-bar {
+    background-color: var(--sci-surface);
+    background-image:
+      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.92) 58%, rgba(29, 27, 24, 0.60) 82%, rgba(29, 27, 24, 0.28) 100%),
+      url("/assets/art/sci-hero-dark.webp");
+  }
+  html[data-sci-page="manage"] body.has-sci-global-bar .header-box {
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 60%, rgba(253, 252, 248, 0.56) 84%, rgba(253, 252, 248, 0.24) 100%),
+      url("/assets/art/sci-empty-calm.webp") !important;
+  }
+  html[data-sci-page="input"] body.has-sci-global-bar .header-box,
+  html[data-sci-page="notes"] body.has-sci-global-bar .header-box {
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.52) 82%, rgba(253, 252, 248, 0.22) 100%),
+      url("/assets/art/sci-tile-notes.webp") !important;
+  }
+  html[data-sci-page="bank"] body.has-sci-global-bar .header-box,
+  html[data-sci-page="bank"] body .wt-hero {
+    background-image:
+      linear-gradient(98deg, rgba(253, 252, 248, 0.98) 0%, rgba(253, 252, 248, 0.92) 58%, rgba(253, 252, 248, 0.54) 82%, rgba(253, 252, 248, 0.22) 100%),
+      url("/assets/art/sci-hero-light.webp") !important;
+  }
+  html[data-sci-theme="dark"][data-sci-page="bank"] body.has-sci-global-bar .header-box,
+  html[data-sci-theme="dark"][data-sci-page="bank"] body .wt-hero,
+  html[data-sci-theme="dark"][data-sci-page="manage"] body.has-sci-global-bar .header-box {
+    background-image:
+      linear-gradient(98deg, rgba(29, 27, 24, 0.98) 0%, rgba(29, 27, 24, 0.93) 58%, rgba(29, 27, 24, 0.62) 82%, rgba(29, 27, 24, 0.26) 100%),
+      url("/assets/art/sci-orbit-dark.webp") !important;
+  }
 }
 
 @media print {
   .sci-global-bar,
   .sci-login-art-hd,
+  .sci-hub-art-hd,
   .sci-login-emblem,
   .sci-hub-art-crest,
   .sci-login-foot,
   .sci-login-set-btn,
+  .pg-ov-art,
   .empty-state::before,
   .sci-scan-alert,
   .sci-pp-backdrop,

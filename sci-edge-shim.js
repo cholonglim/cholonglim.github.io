@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261213032952";
+  var BUILD_TAG = "20261213034156";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -1482,10 +1482,12 @@
 
     bar.innerHTML = '' +
       '<div class="sci-gb-inner">' +
-        '<a class="sci-gb-brand" href="' + (isViewer ? "/teacher/preview/" : "/teacher/") + '" title="' + (isViewer ? "임초롱Tr. 물리 준관리자 열람 전용" : "임초롱Tr. 물리 교사용 포털") + '">' +
-          '<img class="sci-gb-emblem" src="/assets/art/sci-emblem-physics.webp" alt="" width="26" height="26" decoding="async" />' +
-          '<span>임초롱Tr. 물리</span>' +
-          (isViewer ? '<span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;">준관리자 · 열람 전용</span>' : '') +
+        '<a class="sci-gb-brand" href="' + (isViewer ? "/teacher/preview/" : "/teacher/") + '" title="' + (isViewer ? "CMS 주말과학 준관리자 열람 전용" : "CMS 주말과학 · 임초롱Tr. 물리 교사용 포털") + '">' +
+          '<img class="sci-gb-emblem" src="/assets/art/sci-emblem-cms.webp" alt="" width="28" height="28" decoding="async" />' +
+          '<span class="sci-cms-logo-box is-xs" role="img" aria-label="CMS"></span>' +
+          '<span class="sci-cms-sep" aria-hidden="true"></span>' +
+          '<span class="sci-gb-brand-txt">주말과학</span>' +
+          (isViewer ? '<span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(20,83,77,0.10);color:#14534d;border:1px solid rgba(20,83,77,0.24);">준관리자 · 열람 전용</span>' : '') +
         '</a>' +
         '<nav class="sci-gb-nav" aria-label="' + (isViewer ? "열람 메뉴" : "선생님 도구") + '">' + navHtml + '</nav>' +
         '<div class="sci-global-right" id="sciGlobalRight">' +
@@ -1673,26 +1675,38 @@
 
   function enhanceEnterpriseChrome_() {
     try {
-      // 1) 로그인 카드 상단 나노바나나 에디토리얼 배너 + 물리 프리즘 엠블럼 & 하단 신뢰 푸터
+      // 0) 페이지별 전용 나노바나나 모듈 아트워크 활성화 태그 주입
+      try {
+        var seg = detectActiveTeacherSeg_();
+        if (seg) document.documentElement.dataset.sciPage = seg;
+        else if (isTeacherPreviewPath_()) document.documentElement.dataset.sciPage = "preview";
+      } catch (_) {}
+
+      // 1) 로그인 카드 상단 나노바나나 에디토리얼 배너 + CMS 공식 로고(CMS 주말과학) & 하단 신뢰 푸터
       var loginBox = document.getElementById("loginBox");
       if (loginBox && !loginBox.querySelector(".sci-login-emblem")) {
         loginBox.classList.add("has-sci-art");
         var artHd = document.createElement("div");
         artHd.className = "sci-login-art-hd no-print";
         artHd.setAttribute("aria-hidden", "true");
-        artHd.innerHTML = '<div class="sci-login-art-kicker">PRINCIPIA ATELIER · PHYSICS</div>';
+        artHd.innerHTML =
+          '<div class="sci-cms-lockup-pill">' +
+            '<span class="sci-cms-logo-box is-xs"></span>' +
+            '<span class="sci-cms-sep"></span>' +
+            '<span class="sci-cms-lockup-txt">주말과학 · 교사용</span>' +
+          '</div>';
 
         var emb = document.createElement("div");
         emb.className = "sci-login-emblem no-print";
         emb.setAttribute("aria-hidden", "true");
-        emb.innerHTML = '<img src="/assets/art/sci-emblem-physics.webp" alt="" width="56" height="56" decoding="async" />';
+        emb.innerHTML = '<img src="/assets/art/sci-emblem-cms.webp" alt="" width="58" height="58" decoding="async" />';
 
         loginBox.insertBefore(emb, loginBox.firstChild);
         loginBox.insertBefore(artHd, loginBox.firstChild);
 
         var foot = document.createElement("div");
         foot.className = "sci-login-foot no-print";
-        foot.innerHTML = '<span class="sci-edge-dot"></span><span>Cloudflare Edge Accelerated · Secure Session</span>';
+        foot.innerHTML = '<span class="sci-edge-dot"></span><span>CMS 주말과학 · Cloudflare Edge Secure Session</span>';
         loginBox.appendChild(foot);
       }
       if (loginBox && document.body) {
