@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213034832"></script>
+    <script src="/sci-edge-shim.js?v=20261213053741"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,9 +37,9 @@
         --slate-600: #374151;
         --slate-500: #6b7280;
         --slate-400: #9ca3af;
-        --primary: #2563eb;
-        --primary-dark: #1d4ed8;
-        --primary-soft: #eff6ff;
+        --primary: #14534d;
+        --primary-dark: #0d3e3a;
+        --primary-soft: #ebf3f1;
         --rose: #dc2626;
         --emerald: #16a34a;
         --amber: #d97706;
@@ -319,21 +319,21 @@
         margin-top: 10px; background: #ffffff; border: 1px solid var(--border-subtle); border-left: 3.5px solid var(--primary);
         border-radius: 10px; padding: 11px 14px; display: flex; flex-direction: column; gap: 5px;
       }
-      .overall-signal-banner.tier-top { border-left-color: #2563eb; }
-      .overall-signal-banner.tier-good { border-left-color: #16a34a; }
-      .overall-signal-banner.tier-warn { border-left-color: #d97706; }
-      .overall-signal-banner.tier-danger { border-left-color: #dc2626; }
+      .overall-signal-banner.tier-top { border-left-color: #14534d; }
+      .overall-signal-banner.tier-good { border-left-color: #00845e; }
+      .overall-signal-banner.tier-warn { border-left-color: #9c5a22; }
+      .overall-signal-banner.tier-danger { border-left-color: #b42323; }
       .overall-signal-banner.tier-muted { border-left-color: #9ca3af; }
       .osb-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
       .osb-head-left { display: inline-flex; align-items: center; gap: 8px; }
-      .osb-eyebrow { font-size: 12px; font-weight: 800; color: var(--navy-950); }
-      .osb-meta { font-size: 11.5px; font-weight: 700; color: var(--slate-500); }
-      .osb-desc { font-size: 12.5px; color: var(--slate-600); line-height: 1.5; word-break: keep-all; }
-      .highlight { color: var(--primary-dark); font-weight: 800; }
+      .osb-eyebrow { font-size: 12px; font-weight: 600; color: var(--navy-950); }
+      .osb-meta { font-size: 11.5px; font-weight: 600; color: var(--slate-500); }
+      .osb-desc { font-size: 12.8px; color: var(--slate-600); line-height: 1.55; word-break: keep-all; }
+      .highlight { color: var(--primary-dark); font-weight: 600; }
 
-      .sig-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+      .sig-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
       .sig-dot { width: 6.5px; height: 6.5px; border-radius: 50%; }
-      .sig-top { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; } .sig-top .sig-dot { background: #2563eb; }
+      .sig-top { background: #ebf3f1; color: #14534d; border: 1px solid rgba(20, 83, 77, 0.24); } .sig-top .sig-dot { background: #14534d; }
       .sig-good { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; } .sig-good .sig-dot { background: #16a34a; }
       .sig-warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; } .sig-warn .sig-dot { background: #d97706; }
       .sig-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; } .sig-danger .sig-dot { background: #dc2626; }
@@ -950,60 +950,60 @@
         opacity: 0.72;
       }
 
-      /* 화이트 테마 (Ceramic Console — PS5 Alabaster / Precision Schematic) */
+      /* 화이트 테마 (Warm Alabaster Paper × CMS Emerald-Teal Precision Schematic) */
       .tr-tree-rail[data-theme="light"] {
-        --ct-bg: linear-gradient(168deg, #ffffff 0%, #f8fafc 58%, #f1f5f9 100%);
-        --ct-border: #cbd5e1;
-        --ct-border-strong: rgba(37, 99, 235, 0.44);
-        --ct-shadow: 0 14px 30px -16px rgba(15, 23, 42, 0.16), inset 0 1px 0 #ffffff;
-        --ct-divider: #e2e8f0;
-        --ct-text: #0f172a;
-        --ct-text-sub: #475569;
-        --ct-text-dim: #64748b;
-        --ct-accent: #2563eb;
-        --ct-accent-soft: rgba(37, 99, 235, 0.11);
-        --ct-pass: #059669;
-        --ct-pass-bg: #ecfdf5;
-        --ct-pass-bd: #6ee7b7;
-        --ct-retake: #d97706;
-        --ct-retake-bg: #fffbeb;
-        --ct-retake-bd: #fcd34d;
-        --ct-next: #2563eb;
-        --ct-next-bg: #eff6ff;
-        --ct-next-bd: #93c5fd;
-        --ct-muted-bg: #f1f5f9;
-        --ct-muted-bd: #cbd5e1;
-        --ct-ctrl-bg: #f1f5f9;
-        --ct-seg-bg: #e2e8f0;
-        --ct-seg-act-bg: #0f172a;
-        --ct-seg-act-fg: #ffffff;
-        --ct-canvas-bg: #ffffff;
-        --ct-canvas-glow: radial-gradient(ellipse at 50% 12%, rgba(37, 99, 235, 0.06), transparent 64%);
-        --ct-grid-line: rgba(15, 23, 42, 0.055);
-        --ct-node-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-        --ct-node-hover-bg: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
-        --ct-node-bd: #cbd5e1;
-        --ct-node-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.15), inset 0 1px 0 #ffffff;
-        --ct-hex-core: #ffffff;
-        --ct-hex-dim-bd: #cbd5e1;
-        --ct-hex-dim-fg: #94a3b8;
-        --ct-reticle: #1d4ed8;
-        --ct-detail-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-        --ct-chip-bg: #eff6ff;
-        --ct-chip-fg: #1d4ed8;
-        --ct-chip-bd: #bfdbfe;
-        --ct-gauge-track: #e2e8f0;
-        --ct-gauge-cut: #0f172a;
-        --ct-track-fg: #1d4ed8;
-        --ct-track-bg: #eff6ff;
-        --ct-track-bd: #bfdbfe;
-        --ct-track-box-bg: rgba(248, 250, 252, 0.88);
-        --ct-track-box-bd: #dbe4f0;
-        --ct-tbd-bg: #f1f5f9;
-        --ct-tbd-fg: #64748b;
-        --ct-tbd-bd: #cbd5e1;
-        --ct-tpl-bg: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
-        --ct-tpl-bd: #93c5fd;
+        --ct-bg: linear-gradient(168deg, #fdfcf8 0%, #f8f6f0 64%, #f3efe6 100%);
+        --ct-border: rgba(24, 23, 21, 0.10);
+        --ct-border-strong: rgba(20, 83, 77, 0.36);
+        --ct-shadow: 0 6px 20px rgba(24, 23, 21, 0.045), inset 0 1px 0 #fdfcf8;
+        --ct-divider: rgba(24, 23, 21, 0.08);
+        --ct-text: #181715;
+        --ct-text-sub: #47433c;
+        --ct-text-dim: #6d685e;
+        --ct-accent: #14534d;
+        --ct-accent-soft: rgba(20, 83, 77, 0.10);
+        --ct-pass: #00845e;
+        --ct-pass-bg: #ebf6f1;
+        --ct-pass-bd: rgba(0, 132, 94, 0.32);
+        --ct-retake: #9c5a22;
+        --ct-retake-bg: #faf2e8;
+        --ct-retake-bd: rgba(156, 90, 34, 0.32);
+        --ct-next: #14534d;
+        --ct-next-bg: #ebf3f1;
+        --ct-next-bd: rgba(20, 83, 77, 0.28);
+        --ct-muted-bg: #f3efe6;
+        --ct-muted-bd: rgba(24, 23, 21, 0.12);
+        --ct-ctrl-bg: #f3efe6;
+        --ct-seg-bg: #ebe5d9;
+        --ct-seg-act-bg: #14534d;
+        --ct-seg-act-fg: #fdfcf8;
+        --ct-canvas-bg: #fdfcf8;
+        --ct-canvas-glow: radial-gradient(ellipse at 50% 12%, rgba(20, 83, 77, 0.045), transparent 64%);
+        --ct-grid-line: rgba(24, 23, 21, 0.045);
+        --ct-node-bg: linear-gradient(180deg, #fdfcf8 0%, #f7f4ec 100%);
+        --ct-node-hover-bg: linear-gradient(180deg, #fdfcf8 0%, #ebf3f1 100%);
+        --ct-node-bd: rgba(24, 23, 21, 0.13);
+        --ct-node-shadow: 0 3px 10px rgba(24, 23, 21, 0.06), inset 0 1px 0 #fdfcf8;
+        --ct-hex-core: #fdfcf8;
+        --ct-hex-dim-bd: rgba(24, 23, 21, 0.16);
+        --ct-hex-dim-fg: #8c8579;
+        --ct-reticle: #14534d;
+        --ct-detail-bg: linear-gradient(180deg, #fdfcf8 0%, #f6f3ec 100%);
+        --ct-chip-bg: #ebf3f1;
+        --ct-chip-fg: #14534d;
+        --ct-chip-bd: rgba(20, 83, 77, 0.24);
+        --ct-gauge-track: #e8e2d6;
+        --ct-gauge-cut: #181715;
+        --ct-track-fg: #14534d;
+        --ct-track-bg: #ebf3f1;
+        --ct-track-bd: rgba(20, 83, 77, 0.22);
+        --ct-track-box-bg: rgba(246, 243, 236, 0.72);
+        --ct-track-box-bd: rgba(24, 23, 21, 0.09);
+        --ct-tbd-bg: #f3efe6;
+        --ct-tbd-fg: #6d685e;
+        --ct-tbd-bd: rgba(24, 23, 21, 0.12);
+        --ct-tpl-bg: linear-gradient(135deg, #f3f8f6 0%, #ebf3f1 100%);
+        --ct-tpl-bd: rgba(20, 83, 77, 0.28);
       }
 
       .tr-tree-rail-inner {
@@ -1735,73 +1735,79 @@
 
       /* 교사 전용: 세부 유형별 강점·약점 진단 & 보강 문제 출제 카드 (Calm Editorial · Zero Emoji) */
       .tr-weak-card {
-        margin-top: 12px; border-radius: 13px; border: 1px solid #d4d4d8;
-        background: #ffffff; overflow: hidden;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        margin-top: 14px; border-radius: 16px; border: 1px solid rgba(24, 23, 21, 0.09);
+        background: #fdfcf8; overflow: hidden;
+        box-shadow: 0 4px 16px rgba(24, 23, 21, 0.04);
       }
       .tr-weak-head {
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-        padding: 11px 15px; background: #f8fafc; border-bottom: 1px solid #e4e4e7;
+        padding: 12px 16px; background: #f8f6f0; border-bottom: 1px solid rgba(24, 23, 21, 0.08);
       }
       .tr-weak-head-l { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .tr-weak-title {
         display: inline-flex; align-items: center; gap: 6px;
-        font-size: 13.5px; font-weight: 700; color: #09090b; letter-spacing: -0.015em;
+        font-size: 13.5px; font-weight: 700; color: #181715; letter-spacing: -0.015em;
       }
       .tr-weak-priv-tag {
-        font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
-        background: #eef4fc; color: #004ea8; border: 1px solid rgba(0, 87, 194, 0.2);
+        font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+        background: #ebf3f1; color: #14534d; border: 1px solid rgba(20, 83, 77, 0.22);
       }
       .tr-weak-seg {
-        display: inline-flex; padding: 2px; border-radius: 8px; background: #e4e4e7; gap: 2px;
+        display: inline-flex; padding: 2px; border-radius: 8px; background: #ece7dc; gap: 2px;
       }
       .tr-weak-seg button {
-        border: none; background: transparent; color: #52525b; padding: 4px 10px;
+        border: none; background: transparent; color: #524e46; padding: 4px 10px;
         border-radius: 6px; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
       }
-      .tr-weak-seg button.active { background: #ffffff; color: #09090b; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
-      .tr-weak-body { padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+      .tr-weak-seg button.active { background: #fdfcf8; color: #181715; box-shadow: 0 1px 3px rgba(24, 23, 21, 0.08); }
+      .tr-weak-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
       .tr-weak-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       @media (max-width: 720px) { .tr-weak-grid { grid-template-columns: 1fr; } }
       .tr-weak-box {
-        border-radius: 10px; padding: 10px 12px; border: 1px solid #e4e4e7;
-        display: flex; flex-direction: column; gap: 7px;
+        border-radius: 12px; padding: 11px 13px; border: 1px solid rgba(24, 23, 21, 0.09);
+        display: flex; flex-direction: column; gap: 8px;
       }
-      .tr-weak-box.is-strong { background: #f2fbf6; border-color: rgba(4, 108, 78, 0.22); }
-      .tr-weak-box.is-weak { background: #fff8f1; border-color: rgba(194, 65, 12, 0.24); }
+      .tr-weak-box.is-strong { background: #f3faf7; border-color: rgba(0, 132, 94, 0.20); }
+      .tr-weak-box.is-weak { background: #fdf7f2; border-color: rgba(156, 90, 34, 0.24); }
+      .tr-weak-box.is-neutral { background: #f8f6f0; border-color: rgba(24, 23, 21, 0.10); }
       .tr-weak-box-hd {
         display: flex; align-items: center; justify-content: space-between;
-        font-size: 11.8px; font-weight: 700;
+        font-size: 12px; font-weight: 600;
       }
-      .tr-weak-box.is-strong .tr-weak-box-hd { color: #065f46; }
-      .tr-weak-box.is-weak .tr-weak-box-hd { color: #9a3412; }
+      .tr-weak-box.is-strong .tr-weak-box-hd { color: #0e5a42; }
+      .tr-weak-box.is-weak .tr-weak-box-hd { color: #9c5a22; }
+      .tr-weak-box.is-neutral .tr-weak-box-hd { color: #38352f; }
       .tr-weak-chips { display: flex; flex-wrap: wrap; gap: 6px; }
       .tr-weak-pill {
         display: inline-flex; align-items: center; gap: 5px;
-        padding: 4px 9px; border-radius: 999px; font-size: 11.6px; font-weight: 600;
+        padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
         font-variant-numeric: tabular-nums lining-nums;
       }
-      .tr-weak-pill.strong { background: #ffffff; color: #046c4e; border: 1px solid rgba(4, 108, 78, 0.28); }
+      .tr-weak-pill strong { font-weight: 600; }
+      .tr-weak-pill.strong { background: #fdfcf8; color: #0f5c43; border: 1px solid rgba(0, 132, 94, 0.26); }
       .tr-weak-pill.weak-chk {
-        background: #ffffff; color: #9a3412; border: 1px solid rgba(194, 65, 12, 0.30); cursor: pointer;
+        background: #fdfcf8; color: #8c4d19; border: 1px solid rgba(156, 90, 34, 0.28); cursor: pointer;
         user-select: none;
       }
-      .tr-weak-pill.weak-chk input { width: 13px; height: 13px; accent-color: #0057c2; margin: 0; cursor: pointer; }
+      .tr-weak-pill.weak-chk.is-opt {
+        color: #38352f; border-color: rgba(24, 23, 21, 0.16);
+      }
+      .tr-weak-pill.weak-chk input { width: 13px; height: 13px; accent-color: #14534d; margin: 0; cursor: pointer; }
       .tr-weak-bars { display: flex; flex-direction: column; gap: 6px; }
       .tr-weak-row {
         display: grid; grid-template-columns: minmax(120px, 1.35fr) 1fr 78px; align-items: center; gap: 10px;
-        padding: 6px 9px; border-radius: 8px; background: #fafafa; border: 1px solid #f1f5f9;
+        padding: 7px 10px; border-radius: 9px; background: #f8f6f0; border: 1px solid rgba(24, 23, 21, 0.06);
         cursor: pointer; transition: background 0.15s ease;
       }
-      .tr-weak-row:hover { background: #f1f5f9; }
-      .tr-weak-row-name { font-size: 12px; font-weight: 600; color: #18181b; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-      .tr-weak-row-major { font-size: 10.2px; font-weight: 600; color: #64748b; padding: 1px 6px; border-radius: 999px; background: #e2e8f0; }
-      .tr-weak-track { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+      .tr-weak-row:hover { background: #f1ede4; }
+      .tr-weak-row-name { font-size: 12.2px; font-weight: 500; color: #181715; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .tr-weak-row-major { font-size: 10.5px; font-weight: 500; color: #524e46; padding: 1px 7px; border-radius: 999px; background: #eae5da; }
+      .tr-weak-track { height: 7px; border-radius: 999px; background: #e8e3d8; overflow: hidden; }
       .tr-weak-fill { height: 100%; border-radius: 999px; }
-      .tr-weak-fill.strong { background: #046c4e; }
-      .tr-weak-fill.mid { background: #0057c2; }
-      .tr-weak-fill.weak { background: #c2410c; }
-      .tr-weak-stat { text-align: right; font-size: 11.8px; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; white-space: nowrap; }
+      .tr-weak-fill.strong { background: #14534d; }
+      .tr-weak-fill.mid { background: #2b7a72; }
+      .tr-weak-fill.weak { background: #b45309; }
+      .tr-weak-stat { text-align: right; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: #181715; white-space: nowrap; }
       .tr-weak-stat small { font-size: 10.4px; font-weight: 500; color: #64748b; margin-left: 3px; }
       .tr-weak-detail {
         display: none; grid-column: 1 / -1; margin-top: 4px; padding: 7px 10px;
@@ -1853,7 +1859,7 @@
       html[data-sci-theme="dark"] .tr-weak-sel,
       html[data-sci-theme="dark"] .tr-weak-btn-ghost { background: #2c2c2e; border-color: rgba(255,255,255,0.16); color: #f4f4f5; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213034832">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213053741">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2059,8 +2065,8 @@
       let trCmtActiveCtx = null; // { examName, stu }
 
       // 물리학 교육과정 이수 체계도 상태 (선생님용 시범 적용 · 기본 화이트 바탕 · 기준/판정은 시트 설정 연동)
-      const TR_TREE_THEME_LS_KEY_ = "sci_tr_tree_theme_v2";
-      let trTreeTheme = "light";
+      const TR_TREE_THEME_LS_KEY_ = "sci_tr_tree_theme_v3";
+      let trTreeTheme = (document.documentElement.dataset.sciTheme === "dark") ? "dark" : "light";
       let trTreeFocusedCourseId = "";
       try {
         const savedTheme = String(localStorage.getItem(TR_TREE_THEME_LS_KEY_) || "").trim();
@@ -2539,7 +2545,7 @@
       function applyBrand_(cfg) {
         if (cfg) appConfig = Object.assign(appConfig, cfg);
         document.getElementById("brandChip").textContent = appConfig.centerName + " · 선생님용";
-        document.getElementById("dashMainTitle").textContent = appConfig.centerName || "CMS 영재관";
+        document.getElementById("dashMainTitle").textContent = "학생별 성적조회";
       }
       applyBrand_(appConfig);
 
@@ -3156,11 +3162,22 @@
         const avg = Number(st.avg100) || 0;
         const diff = Number(stu.diffFromAvg) || 0;
         const pct = Number(stu.percentile) || 100;
-        const subs = (stu.subStats || []).slice().sort(function(a, b) { return b.myPct - a.myPct; });
-        const best = subs[0], weak = subs[subs.length - 1];
-        const uNote = (best && weak && best.name !== weak.name)
-          ? (" <span class=\"highlight\">" + escHtml_(best.name) + "</span>(" + best.myPct + "%) 강점 · <span class=\"highlight\">" + escHtml_(weak.name) + "</span>(" + weak.myPct + "%) 보완 필요.")
-          : "";
+        const rawSubs = (stu.subStats || []).slice();
+        const nonHwSubs = rawSubs.filter(function(s) { return !/숙제|과제|homework/i.test(String(s.name || "")); });
+        const evalSubs = (nonHwSubs.length ? nonHwSubs : rawSubs).sort(function(a, b) { return b.myPct - a.myPct; });
+        const best = evalSubs[0], weak = evalSubs[evalSubs.length - 1];
+        let uNote = "";
+        if (best && weak) {
+          if (weak.myPct >= 100 && best.myPct >= 100) {
+            uNote = " 전 단원 만점(100%)의 완벽한 성취입니다.";
+          } else if (weak.myPct >= 85) {
+            uNote = " 전 단원 85% 이상의 고른 우수 성취(<span class=\"highlight\">" + escHtml_(best.name) + "</span> " + best.myPct + "%)입니다.";
+          } else if (best.name !== weak.name) {
+            uNote = " <span class=\"highlight\">" + escHtml_(best.name) + "</span>(" + best.myPct + "%) 강점 · <span class=\"highlight\">" + escHtml_(weak.name) + "</span>(" + weak.myPct + "%) 보완 필요.";
+          } else {
+            uNote = " <span class=\"highlight\">" + escHtml_(weak.name) + "</span>(" + weak.myPct + "%) 집중 보완을 권장합니다.";
+          }
+        }
 
         if ((sc >= 90 && pct <= 20) || sc >= 95) {
           return { tier: "top", label: "최상위 안정", desc: "시험 평균(" + avg.toFixed(1) + "점) 대비 <span class=\"highlight\">+" + diff.toFixed(1) + "점</span>의 최상위 성취입니다." + uNote };
@@ -3692,9 +3709,9 @@
 
         const canvasIdAttr = isBatchPrint ? "" : " id='trTreeCanvas'";
         const svgIdAttr = isBatchPrint ? "" : " id='trTreeSvg'";
-        const legGreen = isDark ? "#34d399" : "#059669";
-        const legBlue = isDark ? "#38bdf8" : "#2563eb";
-        const legMuted = isDark ? "#64748b" : "#94a3b8";
+        const legGreen = isDark ? "#34d399" : "#00845e";
+        const legBlue = isDark ? "#58b8aa" : "#14534d";
+        const legMuted = isDark ? "#64748b" : "#9e978a";
 
         return "<div class=\"tr-tree-head\">" +
             "<div class=\"tr-tree-head-left\">" +
@@ -4018,7 +4035,7 @@
               "<div class=\"report-eyebrow\">Academic Performance Report</div>" +
               "<div class=\"title-row\">" +
                 "<div class=\"header-title\">" + escHtml_(appConfig.centerName) + "</div>" +
-                "<div class=\"header-subtitle\">" + escHtml_(dispName + " · " + appConfig.reportSubtitle) + "</div>" +
+                "<div class=\"header-subtitle\">" + escHtml_(dispName + " · " + String(appConfig.reportSubtitle || "CMS 주말과학").replace(/CMS분당\s*주말과학/g, "CMS 주말과학")) + "</div>" +
               "</div>" +
             "</div>" +
             "<div class=\"info-and-score-area\">" +
@@ -5058,7 +5075,7 @@
         if (!prof.hasData) {
           return "<div class=\"tr-weak-head\">" +
               "<div class=\"tr-weak-head-l\">" +
-                "<span class=\"tr-weak-title\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0057c2\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 4 4 5-6\"/></svg><span>세부 유형별 강점 · 약점 진단</span></span>" +
+                "<span class=\"tr-weak-title\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#14534d\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 4 4 5-6\"/></svg><span>세부 유형별 강점 · 약점 진단</span></span>" +
                 "<span class=\"tr-weak-priv-tag\">교사 전용</span>" +
               "</div>" +
             "</div>" +
@@ -5071,8 +5088,9 @@
             }).join("")
           : "<span style=\"font-size:11.6px; color:#64748b;\">85% 이상 강점 유형이 아직 없습니다.</span>";
 
-        const weakTargets = prof.weakTypes.length ? prof.weakTypes : prof.byType.slice(0, 3);
-        const weakHtml = weakTargets.length
+        const hasActualWeak = prof.weakTypes.length > 0;
+        const weakTargets = hasActualWeak ? prof.weakTypes : prof.byType.slice(0, 3);
+        const weakHtml = hasActualWeak
           ? weakTargets.slice(0, 6).map(function(t, idx) {
               const checked = (t.pct < 85 || idx < 2) ? " checked" : "";
               return "<label class=\"tr-weak-pill weak-chk\">" +
@@ -5080,7 +5098,13 @@
                 "<span>" + escHtml_(t.typeName) + "</span><strong>" + t.pct + "%</strong>" +
               "</label>";
             }).join("")
-          : "<span style=\"font-size:11.6px; color:#046c4e; font-weight:600;\">전 유형 100% 만점 달성! 심화 확장을 권장합니다.</span>";
+          : ("<div style=\"font-size:12px; color:#0e5a42; font-weight:500; margin-bottom:2px;\">취약 유형 없이 전 유형 85% 이상 달성했습니다. 심화 확장이 필요할 때만 유형을 선택하세요.</div>" +
+             weakTargets.map(function(t, idx) {
+               return "<label class=\"tr-weak-pill weak-chk is-opt\">" +
+                 "<input type=\"checkbox\" class=\"tr-weak-type-chk\" data-tidx=\"" + idx + "\" value=\"" + escHtml_(t.typeName) + "\" data-major=\"" + escHtml_(t.major) + "\" data-pct=\"" + t.pct + "\">" +
+                 "<span>" + escHtml_(t.typeName) + "</span><strong>" + t.pct + "%</strong>" +
+               "</label>";
+             }).join(""));
 
         const barsHtml = prof.byType.map(function(t, idx) {
           const missedHtml = t.missedExamples.length
@@ -5114,9 +5138,9 @@
 
         return "<div class=\"tr-weak-head\">" +
             "<div class=\"tr-weak-head-l\">" +
-              "<span class=\"tr-weak-title\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0057c2\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 4 4 5-6\"/></svg><span>세부 유형별 강점 · 약점 진단</span></span>" +
+              "<span class=\"tr-weak-title\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#14534d\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 15l4-4 4 4 5-6\"/></svg><span>세부 유형별 강점 · 약점 진단</span></span>" +
               "<span class=\"tr-weak-priv-tag\">교사 전용 · 학부모 미공개</span>" +
-              "<span style=\"font-size:11.3px; color:#64748b; font-weight:600;\">" + escHtml_(scopeLabel) + "</span>" +
+              "<span style=\"font-size:11.3px; color:#6d685e; font-weight:500;\">" + escHtml_(scopeLabel) + "</span>" +
             "</div>" +
             "<div class=\"tr-weak-seg\">" +
               "<button type=\"button\" class=\"" + (prof.scope === "current" ? "active" : "") + "\" onclick=\"trSwitchWeaknessScope_('current')\">이번 시험</button>" +
@@ -5129,8 +5153,8 @@
                 "<div class=\"tr-weak-box-hd\"><span>강점 유형 (85% 이상)</span><span>" + prof.strongTypes.length + "개</span></div>" +
                 "<div class=\"tr-weak-chips\">" + strongHtml + "</div>" +
               "</div>" +
-              "<div class=\"tr-weak-box is-weak\">" +
-                "<div class=\"tr-weak-box-hd\"><span>집중 보완 유형 (보강 출제 체크)</span><span>" + prof.weakTypes.length + "개</span></div>" +
+              "<div class=\"tr-weak-box " + (hasActualWeak ? "is-weak" : "is-neutral") + "\">" +
+                "<div class=\"tr-weak-box-hd\"><span>" + (hasActualWeak ? "집중 보완 유형 (보강 출제 체크)" : "심화 확장 선택 (취약 유형 없음)") + "</span><span>" + prof.weakTypes.length + "개</span></div>" +
                 "<div class=\"tr-weak-chips\">" + weakHtml + "</div>" +
               "</div>" +
             "</div>" +

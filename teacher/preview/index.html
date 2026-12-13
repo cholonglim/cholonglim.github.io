@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213034832"></script>
+    <script src="/sci-edge-shim.js?v=20261213053741"></script>
     <title>CMS 주말과학 · 학부모 화면 미리보기</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -1942,7 +1942,7 @@
         }
       }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213034832">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261213053741">
   </head>
   <body class="fs-md">
     <div id="loadingOverlay">
@@ -2422,8 +2422,8 @@
       let activeCharts = [];
 
       // 물리학 교육과정 로드맵 상태 (학부모 화면 · 기본 화이트 바탕)
-      const PARENT_TREE_THEME_LS_KEY_ = "sci_parent_tree_theme_v1";
-      let parentTreeTheme = "light";
+      const PARENT_TREE_THEME_LS_KEY_ = "sci_parent_tree_theme_v2";
+      let parentTreeTheme = (document.documentElement.dataset.sciTheme === "dark") ? "dark" : "light";
       let parentTreeFocusedCourseId = "";
       let hubTreeFocusedCourseId = "";
       try {
