@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261214053540"></script>
+    <script src="/sci-edge-shim.js?v=20261214063239"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2009,7 +2009,7 @@
       html[data-sci-theme="dark"] .tr-weak-sel,
       html[data-sci-theme="dark"] .tr-weak-btn-ghost { background: #2c2c2e; border-color: rgba(255,255,255,0.16); color: #f4f4f5; }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261214053540">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261214063239">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5654,6 +5654,7 @@
         if (!w) { alert("팝업 차단을 해제해 주세요."); return; }
         w.document.open();
         w.document.write("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + escHtml_(title) + "<\/title>" +
+          "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap\">" +
           "<style>body{font-family:'Pretendard Variable','Pretendard','Malgun Gothic',sans-serif;color:#09090b;margin:14px;line-height:1.52;}" +
           ".hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #09090b;padding-bottom:7px;margin-bottom:10px;}" +
           ".img-box{text-align:center;margin-bottom:12px;}.img-box img{max-width:100%;max-height:760px;border:1px solid #d4d4d8;border-radius:6px;}" +
@@ -7075,10 +7076,10 @@
       }
     </script>
     <!-- =========================================================================
-     ★ 교사 전용 시험지 내부 초간결 빨간펜 벡터 SVG 첨삭 채점지 공용 모듈 (SciAnnotVectorPartial.html)
-     - 번호 미주(①②③) · 우측 장문 해설 레일 전면 제거
-     - 시험지 내부 해당 풀이 위치에 직접 득점(+N · 체크) / 감점(-N · 사유 6~20자) 빨간펜 표기
-     - 하단에 1~2문장 간결한 선생님 총평만 배치 (무한 확대 벡터 SVG + 깔끔 인쇄)
+     ★ 교사 전용 시험지 내부 손글씨 필기체 빨간펜·파란펜 벡터 SVG 첨삭 채점지 공용 모듈 (SciAnnotVectorPartial.html)
+     - cms-pc 주간테스트와 동일한 선생님 손글씨(Nanum Pen Script · Gaegu) 빨간펜/파란펜 필기체 자동채점
+     - 손그림 O / △ / X + 이중 밑줄 필기체 점수 + 시험지 내부 반투명 종이워시 손글씨 첨삭 + 곡선 지시선
+     - 하단에 손글씨 빨간펜 선생님 총평 배치 (무한 확대 벡터 SVG + 고선명 인쇄)
      - ScoreInput.html(AI 자동채점함) · TeacherReport.html(선생님 성적표) 전용 (학부모 페이지 미포함)
      ========================================================================= -->
 <style>
@@ -7111,11 +7112,19 @@
   .sci-va-root.hide-overlay .sci-va-overlay-svg { opacity: 0; }
 
   .sci-va-note-banner {
-    background: #fff5f5; border: 1.4px solid rgba(220, 38, 38, 0.72); border-radius: 8px;
-    padding: 9px 13px; font-size: 12.5px; font-weight: 500; color: #7f1d1d;
-    line-height: 1.56; word-break: keep-all;
+    background: #fffdf6; border: 1px solid rgba(200, 30, 30, 0.22); border-left: 3.5px solid #c81e1e;
+    border-radius: 0 9px 9px 0; padding: 9px 14px 10px;
+    font-family: 'Nanum Pen Script', 'Gaegu', 'Apple SD Gothic Neo', cursive, sans-serif;
+    font-size: 22px; font-weight: 400; color: #b91c1c;
+    line-height: 1.38; letter-spacing: 0.01em; word-break: keep-all;
+    box-shadow: 0 1px 4px rgba(200, 30, 30, 0.06);
   }
-  .sci-va-note-banner strong { font-weight: 700; color: #b91c1c; margin-right: 5px; }
+  .sci-va-note-banner strong {
+    font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
+    font-size: 11px; font-weight: 700; color: #c81e1e;
+    background: rgba(200, 30, 30, 0.08); border: 1px solid rgba(200, 30, 30, 0.22);
+    padding: 2px 7px; border-radius: 999px; margin-right: 8px; vertical-align: 2px;
+  }
 
   /* 통합 고배율 벡터 라이트박스 */
   .sci-va-lb-bg {
@@ -7159,6 +7168,87 @@
   if (window.__SCI_VECTOR_ANNOT_READY__) return;
   window.__SCI_VECTOR_ANNOT_READY__ = true;
 
+  // ★ cms-pc 동일 손글씨 필기체 폰트 로더 (Nanum Pen Script · Gaegu)
+  const VA_HW_FONT_URL_ = "https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap";
+  const VA_HW_FONT_STACK_ = "'Nanum Pen Script', 'Gaegu', 'Apple SD Gothic Neo', cursive, sans-serif";
+  let VA_HW_FONT_PROMISE_ = null;
+
+  function sciEnsureHwFontsReady_() {
+    if (VA_HW_FONT_PROMISE_) return VA_HW_FONT_PROMISE_;
+    VA_HW_FONT_PROMISE_ = (async function() {
+      try {
+        if (document.head && !document.getElementById("sciHwFontLink")) {
+          const lnk = document.createElement("link");
+          lnk.id = "sciHwFontLink";
+          lnk.rel = "stylesheet";
+          lnk.href = VA_HW_FONT_URL_;
+          document.head.appendChild(lnk);
+          await new Promise(function(resolve) {
+            let done = false;
+            const fin = function() { if (!done) { done = true; resolve(); } };
+            lnk.addEventListener("load", fin, { once: true });
+            lnk.addEventListener("error", fin, { once: true });
+            setTimeout(fin, 1500);
+          });
+        }
+        if (document.fonts && typeof document.fonts.load === "function") {
+          await Promise.race([
+            Promise.all([
+              document.fonts.load('400 28px "Nanum Pen Script"'),
+              document.fonts.load('400 22px "Gaegu"'),
+              document.fonts.load('700 22px "Gaegu"')
+            ]),
+            new Promise(function(r) { setTimeout(r, 1200); })
+          ]);
+        }
+      } catch (_) {}
+    })();
+    return VA_HW_FONT_PROMISE_;
+  }
+  window.sciEnsureHwFontsReady_ = sciEnsureHwFontsReady_;
+  window.SCI_HW_FONT_STACK_ = VA_HW_FONT_STACK_;
+  window.SCI_HW_FONT_URL_ = VA_HW_FONT_URL_;
+  sciEnsureHwFontsReady_();
+
+  // LaTeX/물리 수식을 손글씨용 자연스러운 유니코드로 정리
+  function vaCleanMathText_(rawStr) {
+    let s = String(rawStr || "").trim();
+    if (!s) return "";
+    if (s.indexOf("\\") === -1 && s.indexOf("$") === -1 && s.indexOf("^") === -1 && s.indexOf("_") === -1) return s;
+    s = s.replace(/\$\$/g, "").replace(/\$/g, "");
+    for (let it = 0; it < 4; it++) {
+      s = s.replace(/\\sqrt\s*\{\s*([^{}]+)\s*\}/g, function(_, v) {
+        return /^[0-9a-zA-Z]+$/.test(v) ? ("√" + v) : ("√(" + v + ")");
+      });
+      s = s.replace(/\\(?:d|t)?frac\s*\{\s*([^{}]+)\s*\}\s*\{\s*([^{}]+)\s*\}/g, function(_, a, b) {
+        const na = /^[0-9a-zA-Z√]+$/.test(a) ? a : ("(" + a + ")");
+        const nb = /^[0-9a-zA-Z√]+$/.test(b) ? b : ("(" + b + ")");
+        return na + "/" + nb;
+      });
+    }
+    return s
+      .replace(/\\text\s*\{\s*([^{}]*)\s*\}/g, "$1")
+      .replace(/\\mathrm\s*\{\s*([^{}]*)\s*\}/g, "$1")
+      .replace(/\\times\b/g, "×").replace(/\\div\b/g, "÷").replace(/\\cdot\b/g, "·")
+      .replace(/\\pm\b/g, "±").replace(/\\le\b|\\leq\b/g, "≤").replace(/\\ge\b|\\geq\b/g, "≥")
+      .replace(/\\neq\b|\\ne\b/g, "≠").replace(/\\pi\b/g, "π").replace(/\\infty\b/g, "∞")
+      .replace(/\\theta\b/g, "θ").replace(/\\mu\b/g, "μ").replace(/\\Delta\b/g, "Δ")
+      .replace(/\\Sigma\b/g, "Σ").replace(/\\tau\b/g, "τ").replace(/\\Omega\b/g, "Ω")
+      .replace(/\\omega\b/g, "ω").replace(/\\alpha\b/g, "α").replace(/\\beta\b/g, "β")
+      .replace(/\\lambda\b/g, "λ").replace(/\\rho\b/g, "ρ").replace(/\\sigma\b/g, "σ")
+      .replace(/\\rightarrow\b|\\to\b/g, "→")
+      .replace(/\^\{\\circ\}|\^\\circ/g, "°")
+      .replace(/\^\{\s*2\s*\}|\^2(?![0-9])/g, "²")
+      .replace(/\^\{\s*3\s*\}|\^3(?![0-9])/g, "³")
+      .replace(/\^\{\s*([^{}]+)\s*\}/g, "^$1")
+      .replace(/_\{\s*([^{}]+)\s*\}/g, "$1")
+      .replace(/\\left|\\right/g, "")
+      .replace(/[{}]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  window.sciCleanMathText_ = vaCleanMathText_;
+
   function vaEsc_(s) {
     return String(s === undefined || s === null ? "" : s)
       .replace(/&/g, "&amp;")
@@ -7174,9 +7264,9 @@
     return s;
   }
 
-  // 기존 장문 첨삭 문구가 남아 있더라도 시험지 내부에 깔끔하게 들어가도록 자동 초간결화
+  // 기존 장문 첨삭 문구가 남아 있더라도 시험지 내부 손글씨 메모로 깔끔하게 정리
   function vaShortInlineReason_(raw, dv) {
-    let s = String(raw || "").replace(/\s+/g, " ").trim();
+    let s = vaCleanMathText_(String(raw || "").replace(/\s+/g, " ").trim());
     if (!s) return "";
     if (dv !== 0) {
       s = s.replace(/\s*\(\s*[+-]?\s*\d+(?:\.\d+)?\s*점\s*\)\s*/g, " ").trim();
@@ -7189,37 +7279,79 @@
       .replace(/(했습니다|하였습니다|되었습니다|됩니다|입니다|습니다|바랍니다|하세요)\.?$/g, "")
       .replace(/\s+/g, " ")
       .trim();
-    if (s.length > 22) {
+    if (s.length > 26) {
       const cut = s.split(/[.,;·—\-]/)[0].trim();
-      if (cut.length >= 4 && cut.length <= 22) s = cut;
-      else s = s.slice(0, 21).trim() + "…";
+      if (cut.length >= 4 && cut.length <= 26) s = cut;
+      else s = s.slice(0, 25).trim() + "…";
     }
     return s;
   }
 
+  let VA_MEASURE_CTX_ = null;
   function vaEstTextWidth_(str, fontSize) {
-    let units = 0;
     const s = String(str || "");
+    if (!s) return 0;
+    // Nanum Pen Script는 세로가 길고 자폭이 일반 고딕보다 좁아(한글 ~0.58em, 영숫자 ~0.42em) 실측 + 안전 계수 병행
+    let heur = 0;
     for (let i = 0; i < s.length; i++) {
       const c = s.charCodeAt(i);
-      if (c > 255) units += 0.96;
-      else if (c === 32) units += 0.34;
-      else units += 0.58;
+      if (c > 255) heur += 0.64;
+      else if (c === 32) heur += 0.26;
+      else heur += 0.44;
     }
-    return Math.ceil(units * fontSize);
+    const heurPx = Math.ceil(heur * fontSize);
+    try {
+      if (document.fonts && document.fonts.check && document.fonts.check('400 ' + fontSize + 'px "Nanum Pen Script"')) {
+        if (!VA_MEASURE_CTX_) {
+          const c = document.createElement("canvas");
+          VA_MEASURE_CTX_ = c.getContext("2d");
+        }
+        if (VA_MEASURE_CTX_) {
+          VA_MEASURE_CTX_.font = '400 ' + fontSize + 'px ' + VA_HW_FONT_STACK_;
+          return Math.ceil(Math.max(VA_MEASURE_CTX_.measureText(s).width, heurPx * 0.85));
+        }
+      }
+    } catch (_) {}
+    return heurPx;
   }
 
-  function vaHandOvalPath_(cx, cy, rx, ry) {
-    const steps = 24;
+  function vaWrapHwLines_(str, fontSize, maxW, maxLines) {
+    const s = String(str || "").trim();
+    if (!s) return [];
+    const lines = [];
+    let cur = "";
+    for (let i = 0; i < s.length; i++) {
+      const test = cur + s[i];
+      if (vaEstTextWidth_(test, fontSize) > maxW && cur.length > 0) {
+        if (lines.length >= (maxLines || 2) - 1) {
+          while (cur.length > 4 && vaEstTextWidth_(cur + "…", fontSize) > maxW) cur = cur.slice(0, -1);
+          cur += "…";
+          break;
+        }
+        lines.push(cur);
+        cur = s[i] === " " ? "" : s[i];
+      } else {
+        cur = test;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines.length ? lines : [s];
+  }
+
+  function vaHandOvalPath_(cx, cy, rx, ry, rotRad) {
+    const steps = 26;
+    const startA = -0.75;
+    const endA = Math.PI * 2 - 0.35;
+    const rot = (typeof rotRad === "number") ? rotRad : -0.10;
+    const cosR = Math.cos(rot);
+    const sinR = Math.sin(rot);
     let d = "";
-    const cosR = Math.cos(-0.07);
-    const sinR = Math.sin(-0.07);
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
-      const a = -0.75 + (Math.PI * 2 + 0.4) * t;
-      const wob = 1 + 0.04 * Math.sin(a * 2.4 + 0.5) - 0.025 * t;
+      const a = startA + (endA - startA) * t;
+      const wob = 1 + 0.045 * Math.sin(a * 2.3 + 0.6) - 0.03 * t;
       const lx = Math.cos(a) * rx * wob;
-      const ly = Math.sin(a) * ry * wob;
+      const ly = Math.sin(a) * ry * wob + (t > 0.88 ? (t - 0.88) * ry * 0.62 : 0);
       const px = cx + lx * cosR - ly * sinR;
       const py = cy + lx * sinR + ly * cosR;
       d += (s === 0 ? "M " : " L ") + px.toFixed(1) + " " + py.toFixed(1);
@@ -7227,8 +7359,8 @@
     return d;
   }
 
-  function vaHandWavyPath_(x1, x2, yBase, amp) {
-    const n = 5;
+  function vaHandWavyPath_(x1, x2, yBase, amp, segs) {
+    const n = Math.max(3, segs || 5);
     const step = (x2 - x1) / n;
     let d = "M " + x1.toFixed(1) + " " + yBase.toFixed(1);
     for (let i = 0; i < n; i++) {
@@ -7236,7 +7368,7 @@
       const ex = sx + step;
       const mx = (sx + ex) * 0.5;
       const dir = (i % 2 === 0) ? -1 : 1;
-      d += " Q " + mx.toFixed(1) + " " + (yBase + dir * amp).toFixed(1) + " " + ex.toFixed(1) + " " + yBase.toFixed(1);
+      d += " Q " + mx.toFixed(1) + " " + (yBase + dir * amp).toFixed(1) + " " + ex.toFixed(1) + " " + (yBase + (i === n - 1 ? -amp * 0.25 : 0)).toFixed(1);
     }
     return d;
   }
@@ -7266,14 +7398,17 @@
     return valid;
   }
 
-  // 시험지 내부 인라인 빨간펜 라벨 박스 충돌 회피 배치기
-  function vaResolveInlineLabelBoxes_(marks, stamps, W, H, isTwoCol) {
+  // 시험지 내부 인라인 손글씨 라벨 박스 충돌 회피 배치기
+  function vaResolveInlineLabelBoxes_(marks, stamps, W, H, isTwoCol, isFirstPage) {
     const placed = stamps.map(function(st) {
-      const lblW = Math.max(48, vaEstTextWidth_(st.label, st.pFont) + 14);
-      const x1 = Math.max(4, st.mx - Math.max(st.mr, lblW * 0.5) - 3);
-      const y1 = Math.max(4, st.my - st.mr - 3);
-      return { x1: x1, y1: y1, x2: x1 + Math.max(st.mr * 2, lblW) + 6, y2: st.my + st.mr + st.ph + 10 };
+      const lblW = Math.max(48, vaEstTextWidth_(st.label, st.pFont) + 18);
+      const x1 = Math.max(4, st.mx - Math.max(st.mr, lblW * 0.5) - 4);
+      const y1 = Math.max(4, st.my - st.mr - 4);
+      return { x1: x1, y1: y1, x2: x1 + Math.max(st.mr * 2, lblW) + 8, y2: st.my + st.mr + st.ph + 12 };
     });
+    if (isFirstPage) {
+      placed.push({ x1: Math.max(0, W - 240), y1: 0, x2: W, y2: 96 });
+    }
 
     const overlapsAny = function(x1, y1, x2, y2) {
       for (let i = 0; i < placed.length; i++) {
@@ -7449,10 +7584,10 @@
 
       const slotKey = qPg.idx + ":" + colSide;
 
-      const mr = isDenseSet ? 19 : 23;
-      const pFont = isDenseSet ? 14 : 16;
-      const ph = Math.round(pFont * 1.44);
-      const mx = Math.round(qPg.viewW * (colSide === "R" ? 0.516 : 0.052));
+      const mr = isDenseSet ? 20 : 25;
+      const pFont = isDenseSet ? 25 : 29;
+      const ph = Math.round(pFont * 1.18);
+      const mx = Math.round(qPg.viewW * (colSide === "R" ? 0.516 : 0.054));
       const prevBot = (prevStampBottomBySlot[slotKey] !== undefined) ? prevStampBottomBySlot[slotKey] : 18;
       const desiredMy = Math.round(qPg.viewH * baseYRatio);
       const my = Math.max(prevBot + mr + 8, Math.min(qPg.viewH - mr - ph - 12, desiredMy));
@@ -7506,8 +7641,8 @@
         const dv = Number(d.delta || 0);
         const mk = String(d.mark || (dv > 0 ? "plus" : (dv < 0 ? "circle" : "check"))).toLowerCase();
         const isPos = dv > 0 || (dv === 0 && (mk === "good" || mk === "plus" || mk === "check") && !isZero);
-        const penCol = isPos ? "#1d4ed8" : "#dc2626";
-        const bgCol = isPos ? "rgba(239,246,255,0.92)" : "rgba(254,242,242,0.93)";
+        const penCol = isPos ? "#1d4ed8" : "#c81e1e";
+        const bgCol = isPos ? "rgba(239,246,255,0.91)" : "rgba(255,248,246,0.91)";
         const dPg = resolvePage_(d.pageNo || q.pageNo, qNo, qi);
         const nx = (typeof d.x === "number" && d.x > 0.06 && d.x < 0.94) ? d.x : (colSide === "R" ? 0.64 : 0.24);
         const ny = (typeof d.y === "number" && d.y > 0.06 && d.y < 0.94) ? d.y : Math.min(0.88, baseYRatio + 0.03 + di * 0.06);
@@ -7515,11 +7650,18 @@
         const cy = Math.round(ny * dPg.viewH);
 
         const shortTxt = vaShortInlineReason_(d.reason, dv);
-        const ptsTxt = dv > 0 ? ("+" + dv) : (dv < 0 ? String(dv) : (isPos ? "✓" : "✕"));
+        const ptsTxt = dv > 0 ? ("+" + dv + "점") : (dv < 0 ? (dv + "점") : (isPos ? "✓" : "✕"));
         const inlineLabel = shortTxt ? (ptsTxt + " " + shortTxt) : ptsTxt;
-        const fontPx = isDenseSet ? 13 : 14;
-        const pillH = Math.round(fontPx * 1.66);
-        const pillW = Math.min(isTwoColPaper ? 360 : 440, Math.max(64, vaEstTextWidth_(inlineLabel, fontPx) + 18));
+        const fontPx = isDenseSet ? 22 : 25;
+        const maxTextW = isTwoColPaper ? 310 : 410;
+        const lines = vaWrapHwLines_(inlineLabel, fontPx, maxTextW, 2);
+        let tw = 40;
+        lines.forEach(function(ln) { const w = vaEstTextWidth_(ln, fontPx); if (w > tw) tw = w; });
+        const padX = Math.round(fontPx * 0.36);
+        const padY = Math.round(fontPx * 0.16);
+        const lnH = Math.round(fontPx * 1.04);
+        const pillH = lines.length * lnH + padY * 2 + 4;
+        const pillW = Math.min(isTwoColPaper ? 360 : 450, Math.max(66, tw + padX * 2));
 
         pageMarksByIdx[dPg.idx].push({
           qNum: qNo,
@@ -7531,6 +7673,11 @@
           ptsTxt: ptsTxt,
           shortTxt: shortTxt,
           inlineLabel: inlineLabel,
+          lines: lines,
+          tw: tw,
+          padX: padX,
+          padY: padY,
+          lnH: lnH,
           fontPx: fontPx,
           pillW: pillW,
           pillH: pillH,
@@ -7542,9 +7689,9 @@
       });
     });
 
-    // 각 페이지별 인라인 빨간펜 라벨 충돌 회피 계산
+    // 각 페이지별 인라인 손글씨 라벨 충돌 회피 계산
     pages.forEach(function(pg, idx) {
-      vaResolveInlineLabelBoxes_(pageMarksByIdx[idx], pageStampsByIdx[idx], pg.viewW, pg.viewH, isTwoColPaper);
+      vaResolveInlineLabelBoxes_(pageMarksByIdx[idx], pageStampsByIdx[idx], pg.viewW, pg.viewH, isTwoColPaper, idx === 0);
     });
 
     return {
@@ -7561,100 +7708,131 @@
   function vaBuildPageOverlaySvg_(page, stamps, marks, pageIdx, model) {
     const W = page.viewW;
     const H = page.viewH;
-    const fontFamily = "'Pretendard Variable','Pretendard','Malgun Gothic',sans-serif";
+    const hwFont = VA_HW_FONT_STACK_;
     const parts = [];
 
-    // 1) 1쪽 우상단 빨간펜 총점 스탬프 (실제 선생님이 시험지 우상단에 점수 적는 느낌)
+    // 1) 1쪽 우상단 빨간펜 필기체 총점 + 손그림 이중 밑줄 (cms-pc 동일 선생님 손글씨 느낌)
     if (pageIdx === 0 && model) {
       const scStr = String(model.totalScore) + " / " + String(model.maxTotalScore);
       const subStr = String(model.hwSubLine || "");
-      const boxW = Math.max(138, Math.max(vaEstTextWidth_(scStr, 25) + 26, subStr ? (vaEstTextWidth_(subStr, 11) + 22) : 0));
-      const boxH = subStr ? 64 : 50;
-      const bx = W - boxW - 14;
-      const by = 12;
+      const scFont = 46;
+      const subFont = 20;
+      const scW = vaEstTextWidth_(scStr, scFont);
+      const subW = subStr ? vaEstTextWidth_(subStr, subFont) : 0;
+      const boxW = Math.max(146, Math.max(scW + 34, subW + 26));
+      const boxH = subStr ? 76 : 58;
+      const bx = W - boxW - 16;
+      const by = 10;
+      const midX = bx + boxW * 0.5;
+      const midY = by + boxH * 0.5;
+      const ulHalf = Math.min(boxW * 0.44, Math.max(44, scW * 0.54));
       parts.push(
-        '<g class="sci-va-total-stamp">' +
-          '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH + '" rx="9" fill="rgba(255,255,255,0.92)" stroke="rgba(220,38,38,0.88)" stroke-width="2.2"/>' +
-          '<text x="' + (bx + boxW * 0.5).toFixed(1) + '" y="' + (by + 23).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="25" font-weight="800" fill="#dc2626">' + vaEsc_(scStr) + '</text>' +
-          '<path d="M ' + (bx + 18).toFixed(1) + ' ' + (by + 39).toFixed(1) + ' Q ' + (bx + boxW * 0.5).toFixed(1) + ' ' + (by + 42).toFixed(1) + ' ' + (bx + boxW - 18).toFixed(1) + ' ' + (by + 38).toFixed(1) +
-            ' M ' + (bx + 24).toFixed(1) + ' ' + (by + 44).toFixed(1) + ' Q ' + (bx + boxW * 0.5).toFixed(1) + ' ' + (by + 47).toFixed(1) + ' ' + (bx + boxW - 24).toFixed(1) + ' ' + (by + 43).toFixed(1) +
-            '" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>' +
+        '<g class="sci-va-total-stamp" transform="translate(' + midX.toFixed(1) + ',' + midY.toFixed(1) + ') rotate(-2.2)">' +
+          '<rect x="' + (-boxW * 0.5).toFixed(1) + '" y="' + (-boxH * 0.5).toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="' + boxH + '" rx="10" fill="rgba(255,253,246,0.86)"/>' +
+          '<text x="0" y="' + (subStr ? -11 : -4) + '" text-anchor="middle" dominant-baseline="central" font-family="' + hwFont + '" font-size="' + scFont + '" fill="#c81e1e" paint-order="stroke" stroke="rgba(255,253,246,0.96)" stroke-width="5.2" stroke-linejoin="round">' + vaEsc_(scStr) + '</text>' +
+          '<path d="M ' + (-ulHalf).toFixed(1) + ' ' + (subStr ? 10 : 17) + ' Q 0 ' + (subStr ? 14 : 21) + ' ' + (ulHalf * 1.04).toFixed(1) + ' ' + (subStr ? 7 : 14) +
+            ' M ' + (-ulHalf * 0.88).toFixed(1) + ' ' + (subStr ? 16 : 23) + ' Q ' + (ulHalf * 0.08).toFixed(1) + ' ' + (subStr ? 20 : 27) + ' ' + (ulHalf * 0.94).toFixed(1) + ' ' + (subStr ? 13 : 20) +
+            '" fill="none" stroke="rgba(200,30,30,0.90)" stroke-width="2.6" stroke-linecap="round"/>' +
           (subStr
-            ? ('<text x="' + (bx + boxW * 0.5).toFixed(1) + '" y="' + (by + 55).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="11" font-weight="700" fill="#991b1b">' + vaEsc_(subStr) + '</text>')
+            ? ('<text x="0" y="28" text-anchor="middle" dominant-baseline="central" font-family="' + hwFont + '" font-size="' + subFont + '" fill="#991b1b" paint-order="stroke" stroke="rgba(255,253,246,0.94)" stroke-width="3" stroke-linejoin="round">' + vaEsc_(subStr) + '</text>')
             : '') +
         '</g>'
       );
     }
 
-    // 2) 문항별 O / △ / X + 점수 스탬프
+    // 2) 문항별 손그림 O / △ / X + 필기체 빨간펜 이중 밑줄 점수 (cms-pc 동일!)
     stamps.forEach(function(st) {
-      const col = st.isFull ? "rgba(220,38,38,0.92)" : (st.isZero ? "rgba(220,38,38,0.95)" : "rgba(234,88,12,0.92)");
       if (st.isFull) {
-        parts.push('<path d="' + vaHandOvalPath_(st.mx, st.my, st.mr, st.mr * 0.92) + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
+        parts.push('<path d="' + vaHandOvalPath_(st.mx, st.my, st.mr * 1.04, st.mr * 0.94, -0.14) + '" fill="none" stroke="rgba(210,26,56,0.88)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>');
       } else if (st.isZero) {
-        const d = st.mr * 0.72;
+        const d = st.mr * 0.80;
         parts.push(
-          '<path d="M ' + (st.mx - d).toFixed(1) + ' ' + (st.my - d).toFixed(1) +
-          ' L ' + (st.mx + d).toFixed(1) + ' ' + (st.my + d).toFixed(1) +
-          ' M ' + (st.mx + d).toFixed(1) + ' ' + (st.my - d).toFixed(1) +
-          ' L ' + (st.mx - d).toFixed(1) + ' ' + (st.my + d).toFixed(1) +
-          '" fill="none" stroke="' + col + '" stroke-width="4.2" stroke-linecap="round"/>'
+          '<path d="M ' + (st.mx - d).toFixed(1) + ' ' + (st.my - d * 0.92).toFixed(1) +
+          ' Q ' + (st.mx - d * 0.05).toFixed(1) + ' ' + (st.my + d * 0.08).toFixed(1) + ' ' + (st.mx + d * 0.96).toFixed(1) + ' ' + (st.my + d).toFixed(1) +
+          ' M ' + (st.mx + d * 0.94).toFixed(1) + ' ' + (st.my - d).toFixed(1) +
+          ' Q ' + (st.mx + d * 0.06).toFixed(1) + ' ' + (st.my - d * 0.04).toFixed(1) + ' ' + (st.mx - d * 0.98).toFixed(1) + ' ' + (st.my + d * 0.94).toFixed(1) +
+          '" fill="none" stroke="rgba(210,26,56,0.90)" stroke-width="4.4" stroke-linecap="round"/>'
         );
       } else {
-        const topY = st.my - st.mr * 0.85;
-        const botY = st.my + st.mr * 0.72;
-        const dx = st.mr * 0.88;
+        // 손그림 세모 △ (자연스러운 3획 파란펜 필기 느낌 — cms-pc 동일)
+        const r = st.mr;
         parts.push(
-          '<polygon points="' + st.mx.toFixed(1) + ',' + topY.toFixed(1) + ' ' + (st.mx + dx).toFixed(1) + ',' + botY.toFixed(1) + ' ' + (st.mx - dx).toFixed(1) + ',' + botY.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="4" stroke-linejoin="round"/>'
+          '<path d="M ' + (st.mx - r * 0.04).toFixed(1) + ' ' + (st.my - r * 0.94).toFixed(1) +
+          ' Q ' + (st.mx + r * 0.52).toFixed(1) + ' ' + (st.my - r * 0.04).toFixed(1) + ' ' + (st.mx + r * 0.94).toFixed(1) + ' ' + (st.my + r * 0.78).toFixed(1) +
+          ' Q ' + st.mx.toFixed(1) + ' ' + (st.my + r * 0.86).toFixed(1) + ' ' + (st.mx - r * 0.94).toFixed(1) + ' ' + (st.my + r * 0.76).toFixed(1) +
+          ' Q ' + (st.mx - r * 0.48).toFixed(1) + ' ' + (st.my - r * 0.08).toFixed(1) + ' ' + (st.mx + r * 0.06).toFixed(1) + ' ' + (st.my - r * 0.88).toFixed(1) +
+          '" fill="none" stroke="rgba(37,99,235,0.88)" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>'
         );
       }
-      const lblW = Math.max(48, vaEstTextWidth_(st.label, st.pFont) + 14);
-      const boxX = Math.max(4, st.mx - lblW * 0.5);
-      const boxY = st.my + st.mr + 5;
-      const boxBg = st.isFull ? "rgba(254,242,242,0.94)" : "rgba(255,247,237,0.95)";
+      const tw = Math.max(36, vaEstTextWidth_(st.label, st.pFont));
+      const bw = tw + 18;
+      const bh = st.ph;
+      const cxSc = Math.max(bw * 0.5 + 4, st.mx);
+      const cySc = st.my + st.mr + bh * 0.52 + 3;
+      const scInk = st.isFull ? "#c81e1e" : (st.isZero ? "#c81e1e" : "#1d4ed8");
+      const ulCol = st.isFull ? "rgba(200,30,30,0.86)" : (st.isZero ? "rgba(200,30,30,0.86)" : "rgba(37,99,235,0.84)");
       parts.push(
-        '<rect x="' + boxX.toFixed(1) + '" y="' + boxY.toFixed(1) + '" width="' + lblW.toFixed(1) + '" height="' + st.ph + '" rx="4" fill="' + boxBg + '" stroke="#dc2626" stroke-width="1.5"/>' +
-        '<text x="' + (boxX + lblW * 0.5).toFixed(1) + '" y="' + (boxY + st.ph * 0.54).toFixed(1) + '" text-anchor="middle" dominant-baseline="central" font-family="' + fontFamily + '" font-size="' + st.pFont + '" font-weight="800" fill="#b91c1c">' + vaEsc_(st.label) + '</text>'
+        '<g transform="translate(' + cxSc.toFixed(1) + ',' + cySc.toFixed(1) + ') rotate(-1.8)">' +
+          '<rect x="' + (-bw * 0.5).toFixed(1) + '" y="' + (-bh * 0.5).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="7" fill="rgba(255,253,246,0.84)"/>' +
+          '<text x="0" y="-2" text-anchor="middle" dominant-baseline="central" font-family="' + hwFont + '" font-size="' + st.pFont + '" fill="' + scInk + '" paint-order="stroke" stroke="rgba(255,253,246,0.96)" stroke-width="3.6" stroke-linejoin="round">' + vaEsc_(st.label) + '</text>' +
+          '<path d="M ' + (-tw * 0.52).toFixed(1) + ' ' + (bh * 0.30).toFixed(1) + ' Q 0 ' + (bh * 0.38).toFixed(1) + ' ' + (tw * 0.54).toFixed(1) + ' ' + (bh * 0.24).toFixed(1) +
+            ' M ' + (-tw * 0.44).toFixed(1) + ' ' + (bh * 0.43).toFixed(1) + ' Q ' + (tw * 0.05).toFixed(1) + ' ' + (bh * 0.49).toFixed(1) + ' ' + (tw * 0.48).toFixed(1) + ' ' + (bh * 0.37).toFixed(1) +
+            '" fill="none" stroke="' + ulCol + '" stroke-width="1.9" stroke-linecap="round"/>' +
+        '</g>'
       );
     });
 
-    // 3) 시험지 내부 직접 빨간펜/파란펜 득점·감점 체크 + 초간결 인라인 메모 (번호 미주 0개!)
-    marks.forEach(function(m) {
-      const rx = 18;
-      const ry = 10;
+    // 3) 시험지 내부 직접 필기체 빨간펜/파란펜 첨삭 + 손그림 곡선 지시선 (테두리 박스 없음 · 반투명 종이워시!)
+    marks.forEach(function(m, mi) {
+      const rx = 20;
+      const ry = 11;
+      const strokeRgba = m.isPos ? "rgba(29,78,216,0.88)" : "rgba(200,30,30,0.90)";
+      const lineRgba = m.isPos ? "rgba(37,99,235,0.72)" : "rgba(200,30,30,0.76)";
+      const underRgba = m.isPos ? "rgba(37,99,235,0.62)" : "rgba(220,38,38,0.65)";
       let shapeSvg = "";
       if (m.mk === "underline") {
-        shapeSvg = '<path d="' + vaHandWavyPath_(m.cx - rx, m.cx + rx, m.cy + ry * 0.55, 2.8) + '" fill="none" stroke="' + m.penCol + '" stroke-width="2.6" stroke-linecap="round"/>';
-      } else if (m.isPos) {
-        shapeSvg = '<path d="M ' + (m.cx - 9).toFixed(1) + ' ' + (m.cy + 1).toFixed(1) +
-          ' L ' + (m.cx - 2).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
-          ' L ' + (m.cx + 11).toFixed(1) + ' ' + (m.cy - 8).toFixed(1) +
-          '" fill="none" stroke="' + m.penCol + '" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>';
+        shapeSvg = '<path d="' + vaHandWavyPath_(m.cx - rx, m.cx + rx, m.cy + ry * 0.52, 2.8, 5) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="2.8" stroke-linecap="round"/>';
+      } else if (m.isPos || m.mk === "check" || m.mk === "arrow") {
+        shapeSvg = '<path d="M ' + (m.cx - 10).toFixed(1) + ' ' + m.cy.toFixed(1) +
+          ' Q ' + (m.cx - 3).toFixed(1) + ' ' + (m.cy + 7.5).toFixed(1) + ' ' + (m.cx - 1).toFixed(1) + ' ' + (m.cy + 8.2).toFixed(1) +
+          ' Q ' + (m.cx + 5).toFixed(1) + ' ' + (m.cy - 2).toFixed(1) + ' ' + (m.cx + 13).toFixed(1) + ' ' + (m.cy - 10).toFixed(1) +
+          '" fill="none" stroke="' + strokeRgba + '" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>';
       } else if (m.mk === "wrong") {
         shapeSvg = '<path d="M ' + (m.cx - 8).toFixed(1) + ' ' + (m.cy - 8).toFixed(1) +
-          ' L ' + (m.cx + 8).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
+          ' Q ' + m.cx.toFixed(1) + ' ' + (m.cy + 1).toFixed(1) + ' ' + (m.cx + 8).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
           ' M ' + (m.cx + 8).toFixed(1) + ' ' + (m.cy - 8).toFixed(1) +
-          ' L ' + (m.cx - 8).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
-          '" fill="none" stroke="' + m.penCol + '" stroke-width="2.8" stroke-linecap="round"/>';
+          ' Q ' + (m.cx + 1).toFixed(1) + ' ' + m.cy.toFixed(1) + ' ' + (m.cx - 8).toFixed(1) + ' ' + (m.cy + 8).toFixed(1) +
+          '" fill="none" stroke="' + strokeRgba + '" stroke-width="2.9" stroke-linecap="round"/>';
       } else {
-        shapeSvg = '<path d="' + vaHandOvalPath_(m.cx, m.cy, rx, ry) + '" fill="none" stroke="' + m.penCol + '" stroke-width="2.5" stroke-linecap="round"/>';
+        shapeSvg = '<path d="' + vaHandOvalPath_(m.cx, m.cy, rx, ry, -0.07) + '" fill="none" stroke="' + strokeRgba + '" stroke-width="2.6" stroke-linecap="round"/>';
       }
 
-      // 마크에서 인라인 라벨까지의 짧은 지시선 (멀리 떨어져 있을 때만 은은하게)
       const midBoxX = m.boxX + m.pillW * 0.5;
       const midBoxY = m.boxY + m.pillH * 0.5;
       const dist = Math.hypot(midBoxX - m.cx, midBoxY - m.cy);
-      const anchorX = midBoxX >= m.cx ? m.boxX : (m.boxX + m.pillW);
-      const leaderSvg = (dist > 34)
-        ? ('<line x1="' + m.cx.toFixed(1) + '" y1="' + m.cy.toFixed(1) + '" x2="' + anchorX.toFixed(1) + '" y2="' + midBoxY.toFixed(1) + '" stroke="' + m.penCol + '" stroke-width="1.4" stroke-dasharray="3,2.5" opacity="0.7"/>')
+      const anchorX = midBoxX >= m.cx ? (m.boxX + 2) : (m.boxX + m.pillW - 2);
+      const leaderSvg = (dist > 28)
+        ? ('<path d="M ' + m.cx.toFixed(1) + ' ' + m.cy.toFixed(1) + ' Q ' + ((m.cx + anchorX) * 0.5).toFixed(1) + ' ' + ((m.cy + midBoxY) * 0.5 - 5).toFixed(1) + ' ' + anchorX.toFixed(1) + ' ' + midBoxY.toFixed(1) + '" fill="none" stroke="' + lineRgba + '" stroke-width="1.8" stroke-linecap="round"/>')
         : "";
+
+      const tiltDeg = (mi % 3 === 1) ? 0.5 : -0.9;
+      const linesArr = (Array.isArray(m.lines) && m.lines.length) ? m.lines : [m.inlineLabel];
+      const textsSvg = linesArr.map(function(ln, li) {
+        const tx = (-m.pillW * 0.5 + (m.padX || 8)).toFixed(1);
+        const ty = (-m.pillH * 0.5 + (m.padY || 4) + li * (m.lnH || m.fontPx) + m.fontPx * 0.80).toFixed(1);
+        return '<text x="' + tx + '" y="' + ty + '" font-family="' + hwFont + '" font-size="' + m.fontPx + '" fill="' + m.penCol + '" paint-order="stroke" stroke="rgba(255,253,248,0.95)" stroke-width="' + Math.max(2.6, m.fontPx * 0.13).toFixed(1) + '" stroke-linejoin="round">' + vaEsc_(ln) + '</text>';
+      }).join("");
+      const ulSpan = Math.min(m.pillW * 0.46, (m.tw || m.pillW * 0.8) * 0.48);
 
       parts.push(
         '<g class="sci-va-inline-mark">' +
           leaderSvg +
           shapeSvg +
-          '<rect x="' + m.boxX.toFixed(1) + '" y="' + m.boxY.toFixed(1) + '" width="' + m.pillW.toFixed(1) + '" height="' + m.pillH + '" rx="5" fill="' + m.bgCol + '" stroke="' + m.penCol + '" stroke-width="1.35"/>' +
-          '<text x="' + (m.boxX + 9).toFixed(1) + '" y="' + (m.boxY + m.pillH * 0.53).toFixed(1) + '" text-anchor="start" dominant-baseline="central" font-family="' + fontFamily + '" font-size="' + m.fontPx + '" font-weight="700" fill="' + m.penCol + '">' + vaEsc_(m.inlineLabel) + '</text>' +
+          '<g transform="translate(' + midBoxX.toFixed(1) + ',' + midBoxY.toFixed(1) + ') rotate(' + tiltDeg + ')">' +
+            '<rect x="' + (-m.pillW * 0.5).toFixed(1) + '" y="' + (-m.pillH * 0.5).toFixed(1) + '" width="' + m.pillW.toFixed(1) + '" height="' + m.pillH + '" rx="7" fill="' + m.bgCol + '"/>' +
+            textsSvg +
+            '<path d="M ' + (-ulSpan).toFixed(1) + ' ' + (m.pillH * 0.42).toFixed(1) + ' Q 0 ' + (m.pillH * 0.50).toFixed(1) + ' ' + ulSpan.toFixed(1) + ' ' + (m.pillH * 0.38).toFixed(1) + '" fill="none" stroke="' + underRgba + '" stroke-width="' + Math.max(1.2, m.fontPx * 0.055).toFixed(1) + '" stroke-linecap="round"/>' +
+          '</g>' +
         '</g>'
       );
     });
@@ -7685,8 +7863,9 @@
       return '<div class="sci-va-page-frame">' + tagHtml + '<img src="' + pg.dataUrl + '" alt="' + pg.pageNo + '쪽 시험지">' + svg + '</div>';
     }).join("");
 
+    sciEnsureHwFontsReady_();
     const noteHtml = (showNote && model.teacherFullNote)
-      ? ('<div class="sci-va-note-banner"><strong>선생님 총평</strong>' + vaEsc_(model.teacherFullNote) + '</div>')
+      ? ('<div class="sci-va-note-banner"><strong>선생님 총평</strong>' + vaEsc_(vaCleanMathText_(model.teacherFullNote)) + '</div>')
       : "";
 
     return '<div class="sci-va-root' + (showOverlay ? "" : " hide-overlay") + '" data-va-id="' + vaEsc_(interactiveId) + '">' +
@@ -7708,8 +7887,8 @@
       '</div>';
     }).join("");
     const noteHtml = model.teacherFullNote
-      ? ('<div style="margin-top:8px;padding:10px 13px;border:1.4px solid rgba(220,38,38,0.75);border-radius:7px;background:#fff5f5;color:#7f1d1d;font-size:13px;line-height:1.56;page-break-inside:avoid;word-break:keep-all;">' +
-          '<strong style="color:#b91c1c;margin-right:6px;">선생님 총평</strong>' + vaEsc_(model.teacherFullNote) +
+      ? ('<div style="margin-top:8px;padding:9px 14px 10px;border:1px solid rgba(200,30,30,0.24);border-left:3.5px solid #c81e1e;border-radius:0 9px 9px 0;background:#fffdf6;color:#b91c1c;font-family:' + VA_HW_FONT_STACK_ + ';font-size:22px;line-height:1.38;page-break-inside:avoid;word-break:keep-all;">' +
+          '<strong style="font-family:\'Pretendard Variable\',\'Pretendard\',sans-serif;font-size:11px;font-weight:700;color:#c81e1e;background:rgba(200,30,30,0.08);border:1px solid rgba(200,30,30,0.22);padding:2px 7px;border-radius:999px;margin-right:8px;vertical-align:2px;">선생님 총평</strong>' + vaEsc_(vaCleanMathText_(model.teacherFullNote)) +
         '</div>')
       : "";
     return '<div style="margin-bottom:12px;">' + pagesHtml + noteHtml + '</div>';
@@ -7882,6 +8061,7 @@
           w.document.open();
           w.document.write(
             '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + vaEsc_(title) + '<\/title>' +
+            '<link rel="stylesheet" href="' + VA_HW_FONT_URL_ + '">' +
             '<style>body{font-family:"Pretendard Variable","Pretendard","Malgun Gothic",sans-serif;margin:14px;color:#09090b;}@media print{.no-print{display:none!important;}}<\/style></head><body>' +
             '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #09090b;padding-bottom:7px;margin-bottom:10px;">' +
               '<strong style="font-size:15px;">' + vaEsc_(title) + '<\/strong>' +
@@ -8435,6 +8615,7 @@
       "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
       "<title>" + wnEsc_(docTitle || "물리 오답 클리닉 노트") + "<\/title>",
       "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard-dynamic-subset.min.css\">",
+      "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap\">",
       "<style>" + css + "<\/style>",
       "<\/head><body>",
       "<div class=\"wn-toolbar no-print\">",
