@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261214052213";
+  var BUILD_TAG = "20261214053540";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -1401,16 +1401,47 @@
     navParent: '<span class="sci-pill-3d-wrap" aria-hidden="true"><img class="sci-pill-3d" src="/assets/art/sci-ic-orbit.webp" alt="" width="18" height="18" decoding="async" /></span>'
   };
 
-  var TEACHER_NAV_ITEMS = [
-    { id: "teacher", label: "학생별 조회", href: "/teacher/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navTeacher },
-    { id: "pivot", label: "피벗·분석", href: "/pivot/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navPivot },
-    { id: "att", label: "출석부", href: "/att/", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navAttendance },
-    { id: "board", label: "전광판", href: "/att/?tab=board", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navBoard },
-    { id: "manage", label: "반·학생", href: "/manage/", rpc: "getScienceManageInit", icon: PILL_ICONS.navManage },
-    { id: "input", label: "성적 입력", href: "/input/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navInput },
-    { id: "bank", label: "문제은행", href: "/bank/", rpc: "getScienceCustomBank", icon: PILL_ICONS.navTestbank },
-    { id: "notes", label: "강의노트", href: "/notes/", rpc: "listScienceLectureNotes", icon: PILL_ICONS.navNotes },
-    { id: "counsel", label: "상담 관리", href: "/counsel/", rpc: "listScienceCounselingLogs", icon: PILL_ICONS.navCounsel }
+  var NAV_CHEVRON_SVG = '<svg class="sci-gb-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  var NAV_CHECK_SVG = '<svg class="sci-gb-dd-chk" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  var TEACHER_NAV_GROUPS = [
+    {
+      id: "grades",
+      label: "성적 · 분석",
+      shortLabel: "성적",
+      items: [
+        { id: "teacher", label: "학생별 조회", desc: "성적표 · 로드맵 · 총평 · 상담 초안", href: "/teacher/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navTeacher },
+        { id: "pivot", label: "피벗 · 문항분석", desc: "반/시험 통계 · 오답 워크북 · 엑셀", href: "/pivot/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navPivot },
+        { id: "input", label: "성적 입력 · 자동채점", desc: "점수 입력 · 스캔 AI 자동채점", href: "/input/", rpc: "getScienceTeacherBundle", icon: PILL_ICONS.navInput }
+      ]
+    },
+    {
+      id: "attendance",
+      label: "출결 · 전광판",
+      shortLabel: "출결",
+      items: [
+        { id: "att", label: "출석부 · 보강영상", desc: "일별 출결 · 결석 보강 · 약점 워크북", href: "/att/", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navAttendance },
+        { id: "board", label: "실시간 전광판", desc: "학원 모니터용 실시간 출결 현황", href: "/att/?tab=board", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navBoard }
+      ]
+    },
+    {
+      id: "students",
+      label: "학생 · 상담",
+      shortLabel: "학생",
+      items: [
+        { id: "manage", label: "반 · 학생 관리", desc: "반 편성 · 분기 진급 · 학생 명단", href: "/manage/", rpc: "getScienceManageInit", icon: PILL_ICONS.navManage },
+        { id: "counsel", label: "학생 상담 관리", desc: "맞춤 상담 초안 · 누적 이력 · 후속 일정", href: "/counsel/", rpc: "listScienceCounselingLogs", icon: PILL_ICONS.navCounsel }
+      ]
+    },
+    {
+      id: "content",
+      label: "문제 · 강의",
+      shortLabel: "수업",
+      items: [
+        { id: "bank", label: "문제은행 · WT 출제", desc: "기출 문제은행 · AI 변형 시험지 제작", href: "/bank/", rpc: "getScienceCustomBank", icon: PILL_ICONS.navTestbank },
+        { id: "notes", label: "강의노트 · 판서", desc: "교사용 판서 교안 · 결석생 요약노트", href: "/notes/", rpc: "listScienceLectureNotes", icon: PILL_ICONS.navNotes }
+      ]
+    }
   ];
 
   function detectActiveTeacherSeg_() {
@@ -1473,18 +1504,44 @@
     bar.dataset.viewerMode = isViewer ? "1" : "0";
     bar.setAttribute("aria-label", isViewer ? "준관리자 열람 전용 내비게이션" : "교사용 전역 내비게이션");
 
-    var navList = isViewer
-      ? [
-          { id: "preview", label: "학부모처럼 성적 보기", href: "/teacher/preview/", rpc: "getScienceParentPreviewForTeacher", icon: PILL_ICONS.navParent },
-          { id: "board", label: "전체 출결 현황", href: "/att/?tab=board", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navBoard }
-        ]
-      : TEACHER_NAV_ITEMS;
-
-    var navHtml = navList.map(function (it) {
-      var isAct = isViewer ? (it.id === "board" && (activeId === "board" || activeId === "att")) : (it.id === activeId);
-      var cls = "sci-gb-link" + (isAct ? " active" : "");
-      return '<a class="' + cls + '" href="' + it.href + '" data-gb-rpc="' + it.rpc + '">' + it.icon + '<span>' + it.label + '</span></a>';
-    }).join("");
+    var navHtml = "";
+    if (isViewer) {
+      var viewerList = [
+        { id: "preview", label: "학부모처럼 성적 보기", href: "/teacher/preview/", rpc: "getScienceParentPreviewForTeacher", icon: PILL_ICONS.navParent },
+        { id: "board", label: "전체 출결 현황", href: "/att/?tab=board", rpc: "getScienceAttendanceBundle", icon: PILL_ICONS.navBoard }
+      ];
+      navHtml = viewerList.map(function (it) {
+        var isAct = it.id === "board" && (activeId === "board" || activeId === "att");
+        var cls = "sci-gb-link" + (isAct ? " active" : "");
+        return '<a class="' + cls + '" href="' + it.href + '" data-gb-rpc="' + it.rpc + '">' + it.icon + '<span>' + it.label + '</span></a>';
+      }).join("");
+    } else {
+      navHtml = TEACHER_NAV_GROUPS.map(function (grp) {
+        var grpActive = grp.items.some(function (it) { return it.id === activeId; });
+        var itemsHtml = grp.items.map(function (it) {
+          var isAct = it.id === activeId;
+          return '<a class="sci-gb-dd-item' + (isAct ? ' active' : '') + '" role="menuitem" href="' + it.href + '" data-gb-id="' + it.id + '" data-gb-rpc="' + it.rpc + '">' +
+            '<span class="sci-gb-dd-ico" aria-hidden="true">' + it.icon + '</span>' +
+            '<span class="sci-gb-dd-txt">' +
+              '<span class="sci-gb-dd-title">' + it.label + '</span>' +
+              '<span class="sci-gb-dd-desc">' + it.desc + '</span>' +
+            '</span>' +
+            NAV_CHECK_SVG +
+          '</a>';
+        }).join("");
+        return '<div class="sci-gb-group" data-gb-group="' + grp.id + '">' +
+          '<button type="button" class="sci-gb-trigger' + (grpActive ? ' active' : '') + '" aria-haspopup="true" aria-expanded="false">' +
+            '<span class="sci-gb-lbl-full">' + grp.label + '</span>' +
+            '<span class="sci-gb-lbl-short">' + grp.shortLabel + '</span>' +
+            NAV_CHEVRON_SVG +
+          '</button>' +
+          '<div class="sci-gb-dropdown" role="menu" aria-label="' + grp.label + ' 메뉴">' +
+            '<div class="sci-gb-dd-head">' + grp.label + '</div>' +
+            itemsHtml +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
 
     bar.innerHTML = '' +
       '<div class="sci-gb-inner">' +
@@ -1494,16 +1551,16 @@
           '<span class="sci-gb-brand-txt">주말과학</span>' +
           (isViewer ? '<span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(20,83,77,0.10);color:#14534d;border:1px solid rgba(20,83,77,0.24);">준관리자 · 열람 전용</span>' : '') +
         '</a>' +
-        '<nav class="sci-gb-nav" aria-label="' + (isViewer ? "열람 메뉴" : "선생님 도구") + '">' + navHtml + '</nav>' +
+        '<nav class="sci-gb-nav' + (isViewer ? ' is-viewer-nav' : ' is-grouped-nav') + '" aria-label="' + (isViewer ? "열람 메뉴" : "선생님 도구") + '">' + navHtml + '</nav>' +
         '<div class="sci-global-right" id="sciGlobalRight">' +
           (isViewer ? '' : (
             '<a id="sciGbScanPill" class="sci-gb-tool-btn sci-gb-scan-pill" href="/input/?tab=autograde&watch=1" style="display:none;" title="C:\SCAN 폴더 실시간 자동채점 상태 확인">' +
               '<span class="sci-gb-scan-dot" aria-hidden="true"></span>' +
               '<span id="sciGbScanPillTxt">스캔 감시</span>' +
             '</a>' +
-            '<button type="button" id="sciGbParentPush" class="sci-gb-tool-btn" title="학부모 푸시 알림 현황 · 5종 기준표 · 직접 발송" aria-label="학부모 알림 센터">' +
+            '<button type="button" id="sciGbParentPush" class="sci-gb-tool-btn" title="학부모 알림 센터 · 5종 기준표 · 직접 발송" aria-label="학부모 알림 센터">' +
               '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
-              '<span>학부모 알림</span>' +
+              '<span>알림</span>' +
             '</button>'
           )) +
           '<button type="button" id="sciGbCmdK" class="sci-gb-tool-btn" title="빠른 화면 이동 (Ctrl+K / ⌘K)" aria-label="빠른 화면 이동">' +
@@ -1518,17 +1575,91 @@
 
     document.body.insertBefore(bar, document.body.firstChild);
 
-    bar.querySelectorAll(".sci-gb-link").forEach(function (a) {
+    var closeAllGroups_ = function () {
+      bar.querySelectorAll(".sci-gb-group.is-open").forEach(function (g) {
+        g.classList.remove("is-open");
+        var btn = g.querySelector(".sci-gb-trigger");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      });
+    };
+
+    var openGroup_ = function (grpEl) {
+      bar.querySelectorAll(".sci-gb-group.is-open").forEach(function (g) {
+        if (g !== grpEl) {
+          g.classList.remove("is-open");
+          var b = g.querySelector(".sci-gb-trigger");
+          if (b) b.setAttribute("aria-expanded", "false");
+        }
+      });
+      grpEl.classList.add("is-open");
+      var btn = grpEl.querySelector(".sci-gb-trigger");
+      if (btn) btn.setAttribute("aria-expanded", "true");
+    };
+
+    var hoverCloseTimer_ = null;
+    var lastHoverOpenTs_ = 0;
+    var isDesktopHover_ = function () {
+      try { return window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (_) { return false; }
+    };
+
+    bar.querySelectorAll(".sci-gb-group").forEach(function (grpEl) {
+      var trig = grpEl.querySelector(".sci-gb-trigger");
+      if (!trig) return;
+      grpEl.addEventListener("mouseenter", function () {
+        if (!isDesktopHover_()) return;
+        if (hoverCloseTimer_) { clearTimeout(hoverCloseTimer_); hoverCloseTimer_ = null; }
+        if (!grpEl.classList.contains("is-open")) {
+          lastHoverOpenTs_ = Date.now();
+          openGroup_(grpEl);
+        }
+      });
+      grpEl.addEventListener("mouseleave", function () {
+        if (!isDesktopHover_()) return;
+        if (hoverCloseTimer_) clearTimeout(hoverCloseTimer_);
+        hoverCloseTimer_ = setTimeout(function () {
+          hoverCloseTimer_ = null;
+          grpEl.classList.remove("is-open");
+          trig.setAttribute("aria-expanded", "false");
+        }, 140);
+      });
+      trig.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var wasOpen = grpEl.classList.contains("is-open");
+        if (wasOpen && (Date.now() - lastHoverOpenTs_) < 380) return;
+        if (wasOpen) {
+          closeAllGroups_();
+        } else {
+          openGroup_(grpEl);
+        }
+      });
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (!bar.contains(ev.target)) closeAllGroups_();
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") closeAllGroups_();
+    });
+
+    bar.querySelectorAll(".sci-gb-link, .sci-gb-dd-item").forEach(function (a) {
       var href = a.getAttribute("href") || "";
       var rpc = a.getAttribute("data-gb-rpc") || "";
       var warm = function () { warmNavTarget(href, rpc); };
       a.addEventListener("mouseenter", warm, { passive: true });
       a.addEventListener("touchstart", warm, { passive: true, once: true });
       a.addEventListener("click", function (ev) {
+        closeAllGroups_();
         var curPath = (window.location.pathname || "").toLowerCase();
         if (curPath.indexOf("/att") === 0 && (href === "/att/" || href === "/att/?tab=board") && typeof window.switchSubTab === "function") {
           ev.preventDefault();
-          window.switchSubTab(href.indexOf("tab=board") !== -1 ? "board" : "daily");
+          var targetTab = href.indexOf("tab=board") !== -1 ? "board" : "daily";
+          window.switchSubTab(targetTab);
+          var activeSeg = targetTab === "board" ? "board" : "att";
+          bar.querySelectorAll(".sci-gb-dd-item").forEach(function (item) {
+            var match = item.getAttribute("data-gb-id") === activeSeg;
+            item.classList.toggle("active", match);
+          });
         }
       });
     });
