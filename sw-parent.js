@@ -1,5 +1,5 @@
 /* 학부모·학생 포털 전용 Service Worker (HTML Network-First + CDN 라이브러리 캐시 · API 절대 미캐싱) */
-const CACHE_SHELL = "sci-parent-nf-20261214050420";
+const CACHE_SHELL = "sci-parent-nf-20261214052213";
 const CACHE_ART = "sci-parent-art-v1";
 const CACHE_CDN = "sci-parent-cdn-v1";
 
@@ -23,7 +23,7 @@ async function networkFirst(req, cacheName) {
   try {
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     if (ctrl) timer = setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 8000);
-    const resp = await fetch(req, ctrl ? { cache: "no-cache", signal: ctrl.signal } : { cache: "no-cache" });
+    const resp = await fetch(req, ctrl ? { cache: "reload", signal: ctrl.signal } : { cache: "reload" });
     if (timer) clearTimeout(timer);
     if (resp && resp.ok && resp.type === "basic") {
       cache.put(req, resp.clone()).catch(() => {});

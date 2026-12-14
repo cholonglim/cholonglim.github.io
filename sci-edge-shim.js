@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261214050420";
+  var BUILD_TAG = "20261214052213";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -1790,6 +1790,23 @@
           });
         }).catch(function () {});
       } catch (_) {}
+      var hadController = Boolean(navigator.serviceWorker.controller);
+      var reloadedForSw = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController || reloadedForSw) return;
+        try {
+          if (document.body && document.body.classList.contains("arw-printing")) return;
+          var ae = document.activeElement;
+          var tag = ae && ae.tagName ? ae.tagName.toUpperCase() : "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || (ae && ae.isContentEditable)) return;
+          var lastKey = "sci_sw_reload_ts";
+          var lastTs = Number(sessionStorage.getItem(lastKey) || "0");
+          if (Date.now() - lastTs < 15000) return;
+          sessionStorage.setItem(lastKey, String(Date.now()));
+          reloadedForSw = true;
+          window.location.reload();
+        } catch (_) {}
+      });
       navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
         .then(function (reg) { if (reg && typeof reg.update === "function") return reg.update().catch(function () {}); })
         .catch(function () {});

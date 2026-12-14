@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261214050420"></script>
+    <script src="/sci-edge-shim.js?v=20261214052213"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1246,7 +1246,7 @@
       html[data-sci-theme="dark"] .att-autonote-msg { color: #a1a1aa; }
       @media print { .att-autonote-toast { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261214050420">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261214052213">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5367,20 +5367,22 @@
     font-size: 11px; font-weight: 600; color: #94a3b8;
   }
   .arw-rep-tbl {
-    width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important;
-    text-align: left !important; white-space: normal !important; font-size: 12px !important;
+    width: 100% !important; max-width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important;
+    text-align: left !important; white-space: normal !important; font-size: 11.5px !important; box-sizing: border-box !important;
   }
   .arw-rep-tbl th, .arw-rep-tbl td {
     border: none !important; padding: 0 !important; background: transparent !important;
     text-align: left !important; white-space: normal !important; vertical-align: top !important;
+    width: 100% !important; max-width: 100% !important; overflow-wrap: anywhere !important;
   }
   .arw-rep-thead { display: table-header-group; }
   .arw-rep-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 0 0 6px; margin-bottom: 9px; border-bottom: 1.8px solid #0f172a;
-    font-size: 11.2px; font-weight: 600; color: #0f172a;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; max-width: 100%;
+    padding: 0 0 4px; margin-bottom: 6px; border-bottom: 1.6px solid #0f172a;
+    font-size: 10.8px; font-weight: 600; color: #0f172a; box-sizing: border-box;
   }
-  .arw-rep-left { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .arw-rep-left { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; flex: 1 1 auto; }
+  .arw-rep-right { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; white-space: nowrap; }
   .arw-staple-tick {
     display: inline-block; width: 10px; height: 10px;
     border-top: 2px solid #0f172a; border-left: 2px solid #0f172a;
@@ -5389,26 +5391,28 @@
   .arw-staple-pill {
     display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
     border: 1px solid #94a3b8; background: #f8fafc; color: #0f172a;
-    font-size: 10.2px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+    font-size: 10px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
   }
-  .arw-rep-qr svg { width: 34px; height: 34px; display: block; }
+  .arw-rep-qr svg { width: 30px; height: 30px; display: block; flex-shrink: 0; }
 
   .arw-p-hero {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
-    padding-bottom: 9px; border-bottom: 2px solid #0f172a; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100%; max-width: 100%;
+    padding-bottom: 6px; border-bottom: 1.8px solid #0f172a; margin-bottom: 7px; box-sizing: border-box;
   }
-  .arw-p-kicker { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.5px; font-weight: 600; color: #14534d; letter-spacing: 0.01em; margin-bottom: 3px; text-align: left; }
-  .arw-p-title { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 18.5px; font-weight: 700; color: #0f172a; margin: 0 0 3px; letter-spacing: -0.025em; word-break: keep-all; text-align: left; }
+  .arw-p-hero-main { min-width: 0; flex: 1 1 auto; }
+  .arw-p-hero-meta { font-size: 10.6px; text-align: right; color: #475569; white-space: nowrap; flex-shrink: 0; line-height: 1.45; }
+  .arw-p-kicker { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.2px; font-weight: 600; color: #14534d; letter-spacing: 0.01em; margin-bottom: 2px; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+  .arw-p-title { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 2px; letter-spacing: -0.025em; word-break: keep-all; text-align: left; }
   .arw-p-big {
-    padding: 8px 12px; border-radius: 0 5px 5px 0; background: #f8fafc; border: 1px solid #cbd5e1;
-    border-left: 3.5px solid #14534d; font-size: 12px; font-weight: 600; color: #0f172a;
-    margin-bottom: 10px; line-height: 1.56; word-break: keep-all; text-align: left; white-space: normal;
+    padding: 6px 10px; border-radius: 0 5px 5px 0; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-left: 3.5px solid #14534d; font-size: 11.4px; font-weight: 600; color: #0f172a;
+    margin-bottom: 7px; line-height: 1.48; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: normal;
   }
   .arw-p-sec-ttl {
     font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
-    font-size: 13.5px; font-weight: 700; color: #0f172a; margin: 11px 0 8px;
-    padding-left: 9px; border-left: 3.5px solid #14534d;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
+    font-size: 12.8px; font-weight: 700; color: #0f172a; margin: 8px 0 6px;
+    padding-left: 8px; border-left: 3.5px solid #14534d;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; text-align: left; max-width: 100%;
   }
   .arw-p-sec-ttl.is-wrong {
     border-left-color: #b91c1c; color: #b91c1c; margin-top: 2px;
@@ -5417,120 +5421,153 @@
     break-before: page; page-break-before: always; padding-top: 2px;
   }
   .arw-p-part2-banner {
-    padding: 7px 11px; border-radius: 5px; background: #fef2f2; border: 1px solid #fecaca;
-    border-left: 3.5px solid #b91c1c; font-size: 11.6px; font-weight: 600; color: #7f1d1d;
-    margin-bottom: 10px; line-height: 1.52; word-break: keep-all;
+    padding: 6px 10px; border-radius: 5px; background: #fef2f2; border: 1px solid #fecaca;
+    border-left: 3.5px solid #b91c1c; font-size: 11.2px; font-weight: 600; color: #7f1d1d;
+    margin-bottom: 8px; line-height: 1.48; word-break: keep-all; overflow-wrap: anywhere;
   }
 
-  .arw-p-concepts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 9px; }
+  .arw-p-concepts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 7px; width: 100%; max-width: 100%; box-sizing: border-box; }
   .arw-p-ccard {
-    border: 1px solid #cbd5e1; border-top: 2.2px solid #0f172a; border-radius: 5px; padding: 9px 11px; background: #ffffff;
-    break-inside: avoid; page-break-inside: avoid; min-width: 0; text-align: left; white-space: normal;
+    border: 1px solid #cbd5e1; border-top: 2px solid #0f172a; border-radius: 5px; padding: 7px 9px; background: #ffffff;
+    break-inside: avoid; page-break-inside: avoid; min-width: 0; overflow: hidden; text-align: left; white-space: normal;
   }
   .arw-p-ccard.full { grid-column: 1 / -1; }
-  .arw-p-cttl { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 12.4px; font-weight: 700; color: #14534d; margin-bottom: 5px; text-align: left; white-space: normal; }
-  .arw-p-ctxt { font-size: 11.6px; font-weight: 450; line-height: 1.62; color: #1e293b; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: normal; }
+  .arw-p-cttl { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 11.8px; font-weight: 700; color: #14534d; margin-bottom: 4px; text-align: left; white-space: normal; word-break: keep-all; }
+  .arw-p-ctxt { font-size: 11px; font-weight: 450; line-height: 1.54; color: #1e293b; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: normal; }
   .arw-p-ctip {
-    margin-top: 6px; padding: 5px 9px; border-radius: 0 4px 4px 0; background: #f8fafc;
+    margin-top: 5px; padding: 4px 8px; border-radius: 0 4px 4px 0; background: #f8fafc;
     border: 1px solid #e2e8f0; border-left: 3px solid #14534d;
-    font-size: 11px; color: #334155; line-height: 1.52; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+    font-size: 10.4px; color: #334155; line-height: 1.46; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
   }
-  .arw-p-formulas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 9px; }
+  .arw-p-formulas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 7px; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .arw-p-formulas.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .arw-p-fcard {
-    border: 1px solid #cbd5e1; border-top: 2px solid #14534d; border-radius: 5px; padding: 8px 10px; background: #f8fafc;
-    break-inside: avoid; page-break-inside: avoid; min-width: 0; text-align: left; white-space: normal;
+    border: 1px solid #cbd5e1; border-top: 2px solid #14534d; border-radius: 5px; padding: 6px 8px; background: #f8fafc;
+    break-inside: avoid; page-break-inside: avoid; min-width: 0; overflow: hidden; text-align: left; white-space: normal;
   }
-  .arw-p-fcard:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .arw-p-fname { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.8px; font-weight: 700; color: #14534d; margin-bottom: 4px; text-align: left; }
+  .arw-p-formulas:not(.cols-3) .arw-p-fcard:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .arw-p-fname { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.4px; font-weight: 700; color: #14534d; margin-bottom: 3px; text-align: left; word-break: keep-all; }
   .arw-p-feq {
     font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
     font-variant-numeric: tabular-nums lining-nums;
-    font-size: 13.6px; font-weight: 700; color: #0f172a;
-    padding: 5px 10px; border-radius: 0 5px 5px 0; background: #ffffff;
+    font-size: 12.2px; font-weight: 700; color: #0f172a;
+    padding: 4px 8px; border-radius: 0 5px 5px 0; background: #ffffff;
     border: 1px solid rgba(20, 83, 77, 0.16); border-left: 3px solid #14534d;
-    margin-bottom: 4px; word-break: keep-all; text-align: left; white-space: normal;
+    margin-bottom: 3px; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: normal;
   }
-  .arw-p-fdesc { font-size: 10.8px; color: #334155; line-height: 1.48; text-align: left; white-space: normal; word-break: keep-all; }
+  .arw-p-fdesc { font-size: 10.2px; color: #334155; line-height: 1.42; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
   .arw-p-alerts {
-    padding: 8px 12px; border-radius: 7px; background: #fffbeb; border: 1px solid #fde68a;
-    font-size: 11.2px; color: #713f12; line-height: 1.56; margin-bottom: 9px; text-align: left; white-space: normal; word-break: keep-all;
+    padding: 6px 10px; border-radius: 6px; background: #fffbeb; border: 1px solid #fde68a;
+    font-size: 10.6px; color: #713f12; line-height: 1.48; margin-bottom: 7px; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
   }
   .arw-p-notice {
-    padding: 7px 11px; border-radius: 7px; background: #f8fafc; border: 1px solid #cbd5e1;
-    font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 9px; text-align: left; white-space: normal; word-break: keep-all;
+    padding: 5px 10px; border-radius: 6px; background: #f8fafc; border: 1px solid #cbd5e1;
+    font-size: 10.4px; font-weight: 600; color: #334155; margin-bottom: 7px; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
   }
 
   .arw-p-prob {
-    border: 1.1px solid #94a3b8; border-radius: 5px; padding: 10px 12px;
-    margin-bottom: 11px; background: #ffffff; break-inside: avoid; page-break-inside: avoid;
-    text-align: left; white-space: normal;
+    border: 1.1px solid #94a3b8; border-radius: 5px; padding: 8px 11px;
+    margin-bottom: 9px; background: #ffffff; break-inside: avoid; page-break-inside: avoid;
+    text-align: left; white-space: normal; width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden;
   }
   .arw-p-prob.is-wrong-q {
     border-color: #cbd5e1; border-left: 3.5px solid #b91c1c; background: #ffffff;
   }
   .arw-p-prob-hd {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 100%;
+    margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+  }
+  .arw-p-prob-ttl-wrap {
+    display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 220px; flex-wrap: wrap;
+  }
+  .arw-p-prob-ttl-wrap strong {
+    font-size: 12.2px; color: #0f172a; word-break: keep-all; overflow-wrap: anywhere;
   }
   .arw-p-num {
-    padding: 2px 8px; border-radius: 4px; background: #0f172a; color: #ffffff;
-    font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.8px; font-weight: 700; white-space: nowrap;
+    padding: 2px 7px; border-radius: 4px; background: #0f172a; color: #ffffff; flex-shrink: 0;
+    font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.4px; font-weight: 700; white-space: nowrap;
   }
   .arw-p-num.is-wrong { background: #b91c1c; }
   .arw-p-sub {
-    padding: 2px 8px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe;
-    color: #1d4ed8; font-size: 10.6px; font-weight: 600; white-space: nowrap;
+    padding: 2px 7px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; flex-shrink: 0;
+    color: #1d4ed8; font-size: 10.2px; font-weight: 600; white-space: nowrap;
   }
   .arw-p-score-chip {
-    padding: 2px 8px; border-radius: 999px; background: #fef2f2; border: 1px solid #fecaca;
-    color: #b91c1c; font-size: 10.8px; font-weight: 700; white-space: nowrap;
+    padding: 2px 7px; border-radius: 999px; background: #fef2f2; border: 1px solid #fecaca; flex-shrink: 0;
+    color: #b91c1c; font-size: 10.4px; font-weight: 700; white-space: nowrap;
   }
-  .arw-p-stem { font-size: 12.2px; font-weight: 450; line-height: 1.64; color: #0f172a; margin: 0 0 7px; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: pre-line; }
-  .arw-p-svg { text-align: center; margin: 6px 0 8px; }
-  .arw-p-svg svg { max-width: 440px; max-height: 165px; width: 100%; height: auto; display: block; margin: 0 auto; }
+  .arw-p-stem { font-size: 11.8px; font-weight: 450; line-height: 1.56; color: #0f172a; margin: 0 0 6px; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: pre-line; }
+  .arw-p-svg { text-align: center; margin: 5px 0 6px; width: 100%; max-width: 100%; overflow: hidden; }
+  .arw-p-svg svg { max-width: 100%; width: auto; max-height: 140px; height: auto; display: block; margin: 0 auto; }
   .arw-p-fb-note {
-    margin: 0 0 8px; padding: 6px 10px; border-radius: 0 6px 6px 0;
+    margin: 0 0 7px; padding: 5px 9px; border-radius: 0 6px 6px 0;
     background: #fff7ed; border: 1px solid #fed7aa; border-left: 3px solid #ea580c;
-    font-size: 11.3px; line-height: 1.52; color: #7c2d12; word-break: keep-all; text-align: left; white-space: normal;
+    font-size: 11px; line-height: 1.48; color: #7c2d12; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: normal;
   }
   .arw-p-ws {
-    border: 1px dashed #cbd5e1; border-radius: 4px; min-height: 158px; padding: 7px 11px;
+    border: 1px dashed #cbd5e1; border-radius: 4px; min-height: 118px; padding: 6px 10px;
     display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; text-align: left; white-space: normal;
   }
-  .arw-p-ws.is-wrong { min-height: 210px; border-color: #fca5a5; background: #ffffff; }
+  .arw-p-ws.is-wrong { min-height: 185px; border-color: #fca5a5; background: #ffffff; }
   .arw-p-ans-line {
     display: flex; justify-content: flex-end; align-items: baseline; gap: 8px;
-    font-size: 12.2px; font-weight: 700; color: #0f172a;
+    font-size: 11.8px; font-weight: 700; color: #0f172a;
   }
-  .arw-p-ans-blank { display: inline-block; width: 138px; border-bottom: 1.6px solid #0f172a; height: 16px; }
+  .arw-p-ans-blank { display: inline-block; width: 134px; border-bottom: 1.5px solid #0f172a; height: 15px; }
   .arw-p-selfchk {
-    margin-top: 6px; display: flex; justify-content: flex-end; gap: 16px;
-    font-size: 10.8px; font-weight: 600; color: #475569;
+    margin-top: 5px; display: flex; justify-content: flex-end; gap: 14px;
+    font-size: 10.4px; font-weight: 600; color: #475569;
   }
   .arw-mark { background: #fef08a; padding: 0 2px; font-weight: 700; }
 
   @media print {
-    @page { size: A4 portrait; margin: 12mm 14mm 14mm 14mm; }
+    @page { size: A4 portrait; margin: 10mm 11mm 11mm 11mm; }
+    html,
     body.arw-printing {
       display: block !important;
       padding: 0 !important;
       margin: 0 !important;
       background: #ffffff !important;
       min-height: 0 !important;
+      min-width: 0 !important;
       width: 100% !important;
+      max-width: 100% !important;
+      overflow: visible !important;
     }
     body.arw-printing > *:not(#arwPrintStage) { display: none !important; }
     body.arw-printing #arwPrintStage {
       display: block !important;
       width: 100% !important;
       max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow-x: clip !important;
+      box-sizing: border-box !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
+    body.arw-printing #arwPrintStage *,
+    body.arw-printing #arwPrintStage *::before,
+    body.arw-printing #arwPrintStage *::after {
+      box-sizing: border-box !important;
+    }
+    body.arw-printing .arw-sheet-wrap,
     body.arw-printing .arw-rep-tbl,
-    body.arw-printing .arw-p-prob,
+    body.arw-printing .arw-rep-tbl tr,
+    body.arw-printing .arw-rep-tbl td,
+    body.arw-printing .arw-p-prob {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
     body.arw-printing .arw-p-svg svg,
-    body.arw-printing .arw-p-svg img { max-width: 100% !important; box-sizing: border-box !important; }
+    body.arw-printing .arw-p-svg img {
+      max-width: 100% !important;
+      width: auto !important;
+      height: auto !important;
+      max-height: 140px !important;
+    }
+    body.arw-printing .katex { white-space: normal !important; max-width: 100% !important; }
   }
 </style>
 
@@ -6406,7 +6443,7 @@
             '<div class="arw-p-compact-concept"><strong>간단 개념:</strong> ' + arwEsc_(fallbackBrief) + '</div>'));
 
     const formulasHtml = formulas.length
-      ? ('<div class="arw-p-formulas">' + formulas.map(function (f) {
+      ? ('<div class="arw-p-formulas' + (formulas.length === 3 ? ' cols-3' : '') + '">' + formulas.map(function (f) {
           return '<div class="arw-p-fcard">' +
             '<div class="arw-p-fname">' + arwEsc_(f.name || "") + '</div>' +
             '<div class="arw-p-feq">' + arwFormatText_(f.eq || "") + '</div>' +
@@ -6424,9 +6461,9 @@
       probs.map(function (pr, idx) {
         return '<div class="arw-p-prob">' +
           '<div class="arw-p-prob-hd">' +
-            '<div style="display:flex;align-items:center;gap:7px;">' +
+            '<div class="arw-p-prob-ttl-wrap">' +
               '<span class="arw-p-num">확인 ' + (idx + 1) + '</span>' +
-              '<strong style="font-size:12.8px;">' + arwEsc_(pr.title || "") + '</strong>' +
+              '<strong>' + arwEsc_(pr.title || "") + '</strong>' +
             '</div>' +
             '<span class="arw-p-sub">' + arwEsc_(pr.subtype || "핵심 보강") + '</span>' +
           '</div>' +
@@ -6453,9 +6490,9 @@
             const fbLine = fbParts.join(" · ");
             return '<div class="arw-p-prob is-wrong-q">' +
               '<div class="arw-p-prob-hd">' +
-                '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">' +
+                '<div class="arw-p-prob-ttl-wrap">' +
                   '<span class="arw-p-num is-wrong">오답 ' + (idx + 1) + '</span>' +
-                  '<strong style="font-size:12.6px;color:#0f172a;">[' + arwEsc_(w.examName || "시험") + '] ' + arwEsc_(w.qNum) + '번 · ' + arwEsc_(w.problemType || w.major || "핵심 유형") + '</strong>' +
+                  '<strong>[' + arwEsc_(w.examName || "시험") + '] ' + arwEsc_(w.qNum) + '번 · ' + arwEsc_(w.problemType || w.major || "핵심 유형") + '</strong>' +
                 '</div>' +
                 '<span class="arw-p-score-chip">내 점수 ' + arwEsc_(w.score) + ' / ' + arwEsc_(w.maxPts) + '점</span>' +
               '</div>' +
@@ -6478,7 +6515,7 @@
         '<thead class="arw-rep-thead"><tr><td>' +
           '<div class="arw-rep-bar">' +
             '<span class="arw-rep-left">' + batchBadgeHtml + '<span>임초롱Tr. 물리 · 오답 · 약점 보강 워크북 (' + arwEsc_(dateIso || "") + ')</span></span>' +
-            '<span style="display:inline-flex;align-items:center;gap:8px;">' +
+            '<span class="arw-rep-right">' +
               '<span>이름: <strong>' + arwEsc_(wb.studentName || "") + '</strong> (' + arwEsc_(wb.className || "") + ' · ' + arwEsc_(wb.erp || "") + ')</span>' +
               '<span class="arw-rep-qr">' + qrSvg + '</span>' +
             '</span>' +
@@ -6487,11 +6524,11 @@
         '<tbody><tr><td>' +
           '<div class="arw-part-seg" data-part="1">' +
             '<div class="arw-p-hero">' +
-              '<div>' +
+              '<div class="arw-p-hero-main">' +
                 '<div class="arw-p-kicker">CMS 물리 오답 · 약점 보강 · 집중 유형: ' + arwEsc_(weakTags) + '</div>' +
                 '<h2 class="arw-p-title">' + arwEsc_(wb.title || (wb.studentName + " 오답 · 약점 보강 워크북")) + '<span class="arw-p-diff-pill ' + arwEsc_(diffInfo.key) + '">' + arwEsc_(diffInfo.label) + '</span></h2>' +
               '</div>' +
-              '<div style="font-size:11.2px;text-align:right;color:#475569;white-space:nowrap;">구성: <strong>' + arwEsc_(totalItemLabel) + '</strong><br>생성: ' + arwEsc_(wb.generatedAt || "") + '</div>' +
+              '<div class="arw-p-hero-meta">구성: <strong>' + arwEsc_(totalItemLabel) + '</strong><br>생성: ' + arwEsc_(wb.generatedAt || "") + '</div>' +
             '</div>' +
             (pl.bigIdea ? ('<div class="arw-p-big">오늘 꼭 잡을 한 줄: ' + arwFormatText_(pl.bigIdea) + '</div>') : '') +
             conceptsHtml + formulasHtml + alertsHtml + probsHtml +
@@ -6506,11 +6543,11 @@
     return '<section class="arw-sheet-wrap" data-answer-key="1">' +
       '<div class="arw-part-seg" data-part="key">' +
         '<div class="arw-p-hero">' +
-          '<div>' +
+          '<div class="arw-p-hero-main">' +
             '<div class="arw-p-kicker">TEACHER ANSWER KEY · 교사 보관용</div>' +
             '<h2 class="arw-p-title">오답 · 약점 워크북 학생별 정답 · 해설 모음 (' + arwEsc_(dateIso || "") + ')</h2>' +
           '</div>' +
-          '<div style="font-size:12px;font-weight:700;color:#004ea8;">총 ' + workbooks.length + '명</div>' +
+          '<div class="arw-p-hero-meta" style="font-size:11.6px;font-weight:700;color:#004ea8;">총 ' + workbooks.length + '명</div>' +
         '</div>' +
         workbooks.map(function (wb) {
           const pl = wb.payload || {};
@@ -6523,8 +6560,12 @@
             '</div>' +
             '<div style="font-size:11px;font-weight:700;color:#004ea8;margin:4px 0 3px;">[PART 1 · 개념 확인 ' + probs.length + '문항]</div>' +
             probs.map(function (pr, i) {
-              return '<div style="font-size:11.6px;line-height:1.52;margin-bottom:2px;">' +
-                '<strong>확인 ' + (i + 1) + ' [' + arwEsc_(pr.subtype || "") + ']</strong> 정답: <strong style="color:#0057c2;">' + arwEsc_(pr.answer || "-") + '</strong>' +
+              const rawSteps = Array.isArray(pr.solutionSteps) ? pr.solutionSteps.filter(Boolean) : [];
+              const ansHtml = pr.answer
+                ? ('정답: <strong style="color:#0057c2;">' + arwFormatText_(pr.answer) + '</strong>')
+                : (rawSteps.length ? ('풀이: <span style="color:#0f172a;">' + arwFormatText_(rawSteps.join(" / ")) + '</span>') : '정답: <strong style="color:#0057c2;">서술형(아래 핵심 원리 참고)</strong>');
+              return '<div style="font-size:11.4px;line-height:1.52;margin-bottom:3px;word-break:keep-all;overflow-wrap:anywhere;">' +
+                '<strong>확인 ' + (i + 1) + ' [' + arwEsc_(pr.subtype || "") + ']</strong> ' + ansHtml +
                 (pr.keyTip ? (' — <span style="color:#475569;">' + arwFormatText_(pr.keyTip) + '</span>') : '') +
               '</div>';
             }).join("") +
