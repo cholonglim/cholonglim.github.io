@@ -15,7 +15,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261213161149"></script>
+    <script src="/sci-edge-shim.js?v=20261214050420"></script>
     <base target="_top">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -327,14 +327,14 @@
       .table-scroll {
         width: 100%; overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 14px; background: #ffffff;
       }
-      table { width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; white-space: nowrap; }
-      th, td { border-bottom: 1px solid rgba(0, 0, 0, 0.055); padding: 10px 10px; }
-      tbody tr:last-child td { border-bottom: none; }
-      th {
+      .table-scroll table { width: 100%; border-collapse: collapse; text-align: center; font-size: 13px; white-space: nowrap; }
+      .table-scroll th, .table-scroll td { border-bottom: 1px solid rgba(0, 0, 0, 0.055); padding: 10px 10px; }
+      .table-scroll tbody tr:last-child td { border-bottom: none; }
+      .table-scroll th {
         background: #fbfbfd; color: var(--slate-500); font-size: 11.5px; font-weight: 600;
         position: sticky; top: 0; z-index: 2; padding: 10px 10px;
       }
-      tbody tr:hover td { background: rgba(0, 0, 0, 0.015); }
+      .table-scroll tbody tr:hover td { background: rgba(0, 0, 0, 0.015); }
       tr.row-absent td { background: rgba(217, 48, 37, 0.035); }
       tr.row-makeup td { background: rgba(0, 113, 227, 0.035); }
       tr.row-late td { background: rgba(245, 158, 11, 0.045); }
@@ -1246,7 +1246,7 @@
       html[data-sci-theme="dark"] .att-autonote-msg { color: #a1a1aa; }
       @media print { .att-autonote-toast { display: none !important; } }
     </style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261213161149">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261214050420">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -5328,25 +5328,16 @@
   #arwPrintStage { display: none; }
 </style>
 
-<!-- 인쇄 + 오프라인 HTML 다운로드 공용 A4 스타일 (100% 동일 레이아웃 유지) -->
+<!-- 인쇄 + 오프라인 HTML 다운로드 공용 A4 스타일 (100% 동일 레이아웃 유지 · Pretendard 고가독성 고딕) -->
 <style id="arwWorkbookPrintCss">
-  @font-face {
-    font-family: 'Goyang';
-    src: local('Goyang'), local('고양체'), url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/Goyang.woff') format('woff');
-    font-weight: 400; font-style: normal; font-display: swap;
-  }
-  @font-face {
-    font-family: 'GoyangDeogyang';
-    src: local('GoyangDeogyang'), local('고양덕양 B'), url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GoyangDeogyang.woff') format('woff');
-    font-weight: 700; font-style: normal; font-display: swap;
-  }
   .arw-sheet-wrap {
     page-break-after: always; break-after: page; color: #0f172a; max-width: 100%; box-sizing: border-box;
-    font-family: 'Goyang', 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     font-variant-numeric: tabular-nums lining-nums; word-break: keep-all; overflow-wrap: anywhere;
+    text-align: left; white-space: normal;
   }
   .arw-sheet-wrap .katex { font-family: KaTeX_Main, 'Times New Roman', serif !important; font-size: 1.03em; }
-  .arw-sheet-wrap .katex .hangul_fallback, .arw-sheet-wrap .katex .mord.text { font-family: 'Goyang', 'Pretendard Variable', sans-serif !important; }
+  .arw-sheet-wrap .katex .hangul_fallback, .arw-sheet-wrap .katex .mord.text { font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important; }
   .arw-sheet-wrap:last-child { page-break-after: auto; break-after: auto; }
   /* Chromium 네이티브 양면 짝수쪽 맞춤 (break-before: right -> 오차 0%, 홀수쪽 끝일 때만 자동 빈 뒷면 삽입) */
   .arw-duplex-native-right .arw-sheet-wrap { page-break-after: auto !important; break-after: auto !important; }
@@ -5375,7 +5366,14 @@
     border: 1px dashed #e2e8f0; border-radius: 10px; padding: 14px 22px;
     font-size: 11px; font-weight: 600; color: #94a3b8;
   }
-  .arw-rep-tbl { width: 100%; border-collapse: collapse; }
+  .arw-rep-tbl {
+    width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important;
+    text-align: left !important; white-space: normal !important; font-size: 12px !important;
+  }
+  .arw-rep-tbl th, .arw-rep-tbl td {
+    border: none !important; padding: 0 !important; background: transparent !important;
+    text-align: left !important; white-space: normal !important; vertical-align: top !important;
+  }
   .arw-rep-thead { display: table-header-group; }
   .arw-rep-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -5399,18 +5397,18 @@
     display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
     padding-bottom: 9px; border-bottom: 2px solid #0f172a; margin-bottom: 10px;
   }
-  .arw-p-kicker { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.5px; font-weight: 700; color: #1e3a8a; letter-spacing: 0.02em; margin-bottom: 3px; }
-  .arw-p-title { font-family: 'GoyangDeogyang', 'Goyang', 'Pretendard Variable', sans-serif; font-size: 18.5px; font-weight: 700; color: #0f172a; margin: 0 0 3px; word-break: keep-all; }
+  .arw-p-kicker { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.5px; font-weight: 600; color: #14534d; letter-spacing: 0.01em; margin-bottom: 3px; text-align: left; }
+  .arw-p-title { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 18.5px; font-weight: 700; color: #0f172a; margin: 0 0 3px; letter-spacing: -0.025em; word-break: keep-all; text-align: left; }
   .arw-p-big {
-    padding: 7px 11px; border-radius: 5px; background: #f8fafc; border: 1px solid #cbd5e1;
-    border-left: 3.5px solid #1e3a8a; font-size: 12.2px; font-weight: 600; color: #0f172a;
-    margin-bottom: 10px; line-height: 1.56; word-break: keep-all;
+    padding: 8px 12px; border-radius: 0 5px 5px 0; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-left: 3.5px solid #14534d; font-size: 12px; font-weight: 600; color: #0f172a;
+    margin-bottom: 10px; line-height: 1.56; word-break: keep-all; text-align: left; white-space: normal;
   }
   .arw-p-sec-ttl {
-    font-family: 'GoyangDeogyang', 'Goyang', 'Pretendard Variable', sans-serif;
-    font-size: 13.8px; font-weight: 700; color: #0f172a; margin: 11px 0 8px;
-    padding-left: 9px; border-left: 3.5px solid #1e3a8a;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
+    font-size: 13.5px; font-weight: 700; color: #0f172a; margin: 11px 0 8px;
+    padding-left: 9px; border-left: 3.5px solid #14534d;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
   }
   .arw-p-sec-ttl.is-wrong {
     border-left-color: #b91c1c; color: #b91c1c; margin-top: 2px;
@@ -5426,43 +5424,46 @@
 
   .arw-p-concepts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 9px; }
   .arw-p-ccard {
-    border: 1px solid #cbd5e1; border-top: 2.2px solid #0f172a; border-radius: 5px; padding: 8px 11px; background: #ffffff;
-    break-inside: avoid; page-break-inside: avoid;
+    border: 1px solid #cbd5e1; border-top: 2.2px solid #0f172a; border-radius: 5px; padding: 9px 11px; background: #ffffff;
+    break-inside: avoid; page-break-inside: avoid; min-width: 0; text-align: left; white-space: normal;
   }
   .arw-p-ccard.full { grid-column: 1 / -1; }
-  .arw-p-cttl { font-family: 'GoyangDeogyang', 'Goyang', 'Pretendard Variable', sans-serif; font-size: 12.6px; font-weight: 700; color: #1e3a8a; margin-bottom: 4px; }
-  .arw-p-ctxt { font-size: 11.8px; line-height: 1.58; color: #1e293b; word-break: keep-all; }
+  .arw-p-cttl { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 12.4px; font-weight: 700; color: #14534d; margin-bottom: 5px; text-align: left; white-space: normal; }
+  .arw-p-ctxt { font-size: 11.6px; font-weight: 450; line-height: 1.62; color: #1e293b; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: normal; }
   .arw-p-ctip {
-    margin-top: 5px; padding: 4px 8px; border-radius: 4px; background: #f8fafc;
-    border-left: 2.5px solid #1e3a8a; font-size: 11px; color: #334155; line-height: 1.48;
+    margin-top: 6px; padding: 5px 9px; border-radius: 0 4px 4px 0; background: #f8fafc;
+    border: 1px solid #e2e8f0; border-left: 3px solid #14534d;
+    font-size: 11px; color: #334155; line-height: 1.52; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
   }
   .arw-p-formulas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 9px; }
   .arw-p-fcard {
-    border: 1px solid #cbd5e1; border-top: 2px solid #1e3a8a; border-radius: 5px; padding: 7px 10px; background: #f8fafc;
-    break-inside: avoid; page-break-inside: avoid;
+    border: 1px solid #cbd5e1; border-top: 2px solid #14534d; border-radius: 5px; padding: 8px 10px; background: #f8fafc;
+    break-inside: avoid; page-break-inside: avoid; min-width: 0; text-align: left; white-space: normal;
   }
-  .arw-p-fname { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.6px; font-weight: 700; color: #1e3a8a; margin-bottom: 3px; }
+  .arw-p-fcard:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .arw-p-fname { font-family: 'Pretendard Variable', 'Pretendard', sans-serif; font-size: 10.8px; font-weight: 700; color: #14534d; margin-bottom: 4px; text-align: left; }
   .arw-p-feq {
     font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
     font-variant-numeric: tabular-nums lining-nums;
-    font-size: 13.8px; font-weight: 700; color: #0f172a;
-    padding: 4px 8px; border-radius: 6px; background: #ffffff;
-    border: 1px solid rgba(0, 87, 194, 0.16); border-left: 3px solid #0057c2;
-    margin-bottom: 3px; word-break: keep-all;
+    font-size: 13.6px; font-weight: 700; color: #0f172a;
+    padding: 5px 10px; border-radius: 0 5px 5px 0; background: #ffffff;
+    border: 1px solid rgba(20, 83, 77, 0.16); border-left: 3px solid #14534d;
+    margin-bottom: 4px; word-break: keep-all; text-align: left; white-space: normal;
   }
-  .arw-p-fdesc { font-size: 10.8px; color: #334155; line-height: 1.45; }
+  .arw-p-fdesc { font-size: 10.8px; color: #334155; line-height: 1.48; text-align: left; white-space: normal; word-break: keep-all; }
   .arw-p-alerts {
-    padding: 7px 11px; border-radius: 9px; background: #fffbeb; border: 1px solid #fde68a;
-    font-size: 11.3px; color: #713f12; line-height: 1.52; margin-bottom: 10px;
+    padding: 8px 12px; border-radius: 7px; background: #fffbeb; border: 1px solid #fde68a;
+    font-size: 11.2px; color: #713f12; line-height: 1.56; margin-bottom: 9px; text-align: left; white-space: normal; word-break: keep-all;
   }
   .arw-p-notice {
-    padding: 6px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1;
-    font-size: 11.2px; font-weight: 600; color: #334155; margin-bottom: 9px;
+    padding: 7px 11px; border-radius: 7px; background: #f8fafc; border: 1px solid #cbd5e1;
+    font-size: 11px; font-weight: 600; color: #334155; margin-bottom: 9px; text-align: left; white-space: normal; word-break: keep-all;
   }
 
   .arw-p-prob {
     border: 1.1px solid #94a3b8; border-radius: 5px; padding: 10px 12px;
     margin-bottom: 11px; background: #ffffff; break-inside: avoid; page-break-inside: avoid;
+    text-align: left; white-space: normal;
   }
   .arw-p-prob.is-wrong-q {
     border-color: #cbd5e1; border-left: 3.5px solid #b91c1c; background: #ffffff;
@@ -5484,17 +5485,17 @@
     padding: 2px 8px; border-radius: 999px; background: #fef2f2; border: 1px solid #fecaca;
     color: #b91c1c; font-size: 10.8px; font-weight: 700; white-space: nowrap;
   }
-  .arw-p-stem { font-size: 12.4px; line-height: 1.62; color: #0f172a; margin: 0 0 7px; word-break: keep-all; }
+  .arw-p-stem { font-size: 12.2px; font-weight: 450; line-height: 1.64; color: #0f172a; margin: 0 0 7px; word-break: keep-all; overflow-wrap: anywhere; text-align: left; white-space: pre-line; }
   .arw-p-svg { text-align: center; margin: 6px 0 8px; }
   .arw-p-svg svg { max-width: 440px; max-height: 165px; width: 100%; height: auto; display: block; margin: 0 auto; }
   .arw-p-fb-note {
-    margin: 0 0 8px; padding: 6px 10px; border-radius: 7px;
+    margin: 0 0 8px; padding: 6px 10px; border-radius: 0 6px 6px 0;
     background: #fff7ed; border: 1px solid #fed7aa; border-left: 3px solid #ea580c;
-    font-size: 11.3px; line-height: 1.5; color: #7c2d12; word-break: keep-all;
+    font-size: 11.3px; line-height: 1.52; color: #7c2d12; word-break: keep-all; text-align: left; white-space: normal;
   }
   .arw-p-ws {
     border: 1px dashed #cbd5e1; border-radius: 4px; min-height: 158px; padding: 7px 11px;
-    display: flex; flex-direction: column; justify-content: space-between; background: #ffffff;
+    display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; text-align: left; white-space: normal;
   }
   .arw-p-ws.is-wrong { min-height: 210px; border-color: #fca5a5; background: #ffffff; }
   .arw-p-ans-line {
@@ -5989,6 +5990,7 @@
       ? getExamDisplayName_(examObj)
       : arwState_.modalExamName;
     arwState_.modalClass = (examObj.meta && examObj.meta.subject) ? String(examObj.meta.subject) : "";
+    const examTopicsList = arwExtractExamTopics_(examObj);
     const list = Array.isArray(studentList) ? studentList : (examObj.students || []);
     arwState_.modalStudents = list.map(function (stu) {
       const wrongs = arwExtractPivotStudentWrongMeta_(examObj, stu);
@@ -6004,7 +6006,8 @@
         rawScore: Number(stu.rawScore || 0),
         maxScore: Number(examObj.totalMaxScore || 100),
         wrongCount: wrongs.length,
-        pivotWrongs: wrongs
+        pivotWrongs: wrongs,
+        examTopics: examTopicsList
       };
     });
 
@@ -6194,34 +6197,101 @@
     return { key: "easy", label: "쉬운 난이도" };
   }
 
+  function arwExtractExamTopics_(ex) {
+    if (!ex || !Array.isArray(ex.questions)) return [];
+    const seen = {};
+    const out = [];
+    ex.questions.forEach(function (q) {
+      if (!q) return;
+      if (q.isHomework || /^(숙제|과제|homework|hw)$/i.test(String(q.num || q.sub || q.major || "").trim())) return;
+      const lbl = String(q.sub || q.major || "").trim();
+      if (!lbl || seen[lbl]) return;
+      seen[lbl] = true;
+      out.push({ typeName: lbl, major: String(q.major || "물리").trim() });
+    });
+    return out;
+  }
+
+  function arwCourseDefaultTopicStr_(cls) {
+    const s = String(cls || "").replace(/\s+/g, "").toLowerCase();
+    if (/창의물리.*(전자기|파동|전기|회로)/.test(s)) return "등전위 합성저항 저항연결 키르히호프 전자기유도";
+    if (/창의물리.*역학/.test(s)) return "돌림힘 지레 힘의평형 운동방정식 충돌 역학적에너지";
+    if (/step|스텝/.test(s)) return "돌림힘 지레 축바퀴 힘의평형 역학적평형 힘의합성";
+    if (/물리학?\(하\)|물리하/.test(s)) return "전기력 저항연결 직류회로 자기장 전자기유도 파동";
+    if (/물리학?\(상\)|물리상|물리학?ft|ft/.test(s)) return "운동방정식 힘의평형 돌림힘 운동량 일과에너지";
+    return "돌림힘 힘의평형 운동방정식 일과에너지";
+  }
+
+  function arwDetectDomainSet_(raw) {
+    const s = String(raw || "").replace(/\s+/g, "").toLowerCase();
+    const out = {};
+    if (/돌림힘|토크|지레|축바퀴|무게중심|시소|사다리|힘의평형|힘과평형|역학적평형|힘의합성|운동방정식|도르래|장력|마찰|관성|작용반작용|등가속도|포물선|낙하|운동량|충격량|충돌|일과에너지|역학적에너지|용수철|탄성력|유체|부력|압력|역학/.test(s)) out.mechanics = true;
+    if (/등전위|합성저항|저항연결|휘트스톤|브리지|키르히호프|직류회로|회로|소비전력|전구|전압분배|전류분배|옴의법칙|내부저항/.test(s)) out.circuits = true;
+    if (/전기력|전기장|쿨롱|축전기|정전기|마찰전기|검전기|대전열|접지|정전기유도|전하/.test(s)) out.electrostatics = true;
+    if (/자기장|자기력|로런츠|전자기유도|패러데이|렌츠|변압기|솔레노이드/.test(s)) out.magnetism = true;
+    if (/열역학|열평형|열량|비열|이상기체|열기관/.test(s)) out.thermo = true;
+    if (/광학|거울|렌즈|굴절|전반사|파동|정상파|도플러|공명|소리/.test(s)) out.optics_wave = true;
+    return out;
+  }
+
+  function arwHasDomainOverlap_(aSet, bSet) {
+    const aKeys = Object.keys(aSet || {});
+    const bKeys = Object.keys(bSet || {});
+    if (!aKeys.length || !bKeys.length) return true;
+    return aKeys.some(function (k) { return Boolean(bSet[k]); });
+  }
+
   function arwPickThemeProblemsByDiff_(stu, bankData, wrongs, difficulty, count) {
     const items = (bankData && Array.isArray(bankData.items)) ? bankData.items : [];
     if (!items.length) return [];
     const diff = arwNormDiff_(difficulty);
-    const filtered = items.filter(function (it) {
-      const st = Number(it.stars) || 2;
-      if (diff === "easy") return st <= 2;
-      if (diff === "medium") return st === 3 || st === 2;
-      return st >= 4;
+    const seedParts = [];
+    const kws = [];
+    (wrongs || []).forEach(function (w) {
+      const t = (w.problemType || "") + " " + (w.major || "");
+      seedParts.push(t);
+      t.split(/[\s·,/()\-]+/).forEach(function (tok) {
+        const clean = tok.trim().toLowerCase();
+        if (clean.length >= 2 && clean !== "평형" && clean !== "물리") kws.push({ kw: clean, w: 12 });
+      });
     });
-    const pool = filtered.length >= 3 ? filtered : items;
-    const topicText = (wrongs || []).map(function (w) { return (w.major || "") + " " + (w.problemType || ""); }).join(" ").toLowerCase();
-    const scoredPool = pool.map(function (it, idx) {
+    if (!kws.length && stu && Array.isArray(stu.examTopics) && stu.examTopics.length) {
+      stu.examTopics.forEach(function (t) {
+        const str = (t.typeName || "") + " " + (t.major || "");
+        seedParts.push(str);
+        str.split(/[\s·,/()\-]+/).forEach(function (tok) {
+          const clean = tok.trim().toLowerCase();
+          if (clean.length >= 2 && clean !== "평형" && clean !== "물리") kws.push({ kw: clean, w: 10 });
+        });
+      });
+    }
+    if (!kws.length) {
+      const defStr = arwCourseDefaultTopicStr_(stu && stu.className);
+      seedParts.push(defStr);
+      defStr.split(/\s+/).forEach(function (tok) {
+        if (tok.length >= 2) kws.push({ kw: tok.toLowerCase(), w: 8 });
+      });
+    }
+    const targetDomains = arwDetectDomainSet_(seedParts.join(" "));
+    const scoredPool = items.map(function (it, idx) {
       let sc = 0;
       const st = Number(it.stars) || 2;
-      if (diff === "easy") sc += (st <= 2 ? 12 : (st === 3 ? 2 : -10));
+      if (diff === "easy") sc += (st <= 2 ? 12 : (st === 3 ? 2 : -12));
       else if (diff === "medium") sc += (st === 3 ? 12 : (st === 2 || st === 4 ? 4 : -6));
       else sc += (st >= 4 ? 12 : (st === 3 ? 3 : -10));
-      const hay = ((it.themeTitle || "") + " " + (it.subtype || "") + " " + (it.majorCat || "") + " " + (it.title || "")).toLowerCase();
-      (wrongs || []).forEach(function (w) {
-        const kw = String(w.problemType || w.major || "").replace(/\s+/g, "").slice(0, 4).toLowerCase();
-        if (kw.length >= 2 && hay.indexOf(kw) >= 0) sc += 10;
+      const hay = ((it.themeTitle || "") + " " + (it.subtype || "") + " " + (it.majorCat || "") + " " + (it.title || "") + " " + (it.context || "").slice(0, 120)).toLowerCase();
+      kws.forEach(function (k) {
+        if (hay.indexOf(k.kw) >= 0) sc += k.w;
       });
-      if (topicText && hay && topicText.indexOf(String(it.majorCat || "").toLowerCase()) >= 0) sc += 4;
+      const itemDomains = arwDetectDomainSet_(hay);
+      if (Object.keys(targetDomains).length && Object.keys(itemDomains).length) {
+        if (arwHasDomainOverlap_(targetDomains, itemDomains)) sc += 24;
+        else sc -= 65;
+      }
       return { it: it, sc: sc, idx: idx };
     });
     let seed = 0;
-    const s = String(stu.erp || stu.name || "1") + "_" + diff;
+    const s = String((stu && (stu.erp || stu.name)) || "1") + "_" + diff;
     for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) % 997;
     scoredPool.sort(function (a, b) {
       if (b.sc !== a.sc) return b.sc - a.sc;
@@ -6247,6 +6317,13 @@
     const diff = arwNormDiff_(difficulty);
     const wrongs = Array.isArray(existingWrongs) ? existingWrongs : (Array.isArray(stu.pivotWrongs) ? stu.pivotWrongs : []);
     const picked = arwPickThemeProblemsByDiff_(stu, bankData, wrongs, diff, 3);
+    const weakList = wrongs.length
+      ? wrongs.slice(0, 3).map(function (w) {
+          return { typeName: w.problemType || w.major || "오답 유형", pct: w.maxPts > 0 ? Math.round((w.score / w.maxPts) * 100) : 0 };
+        })
+      : (Array.isArray(stu.examTopics) && stu.examTopics.length
+          ? stu.examTopics.slice(0, 3).map(function (t) { return { typeName: t.typeName, pct: 100 }; })
+          : []);
     return {
       wbId: "INSTANT_" + stu.erp,
       erp: stu.erp,
@@ -6254,9 +6331,7 @@
       className: stu.className || "물리",
       school: stu.school || "",
       title: stu.name + " · 물리 오답 · 약점 보강 워크북",
-      weakTypes: wrongs.slice(0, 3).map(function (w) {
-        return { typeName: w.problemType || w.major || "오답 유형", pct: w.maxPts > 0 ? Math.round((w.score / w.maxPts) * 100) : 0 };
-      }),
+      weakTypes: weakList,
       generatedAt: "즉시 자동조합",
       payload: {
         difficulty: diff,
@@ -6494,7 +6569,22 @@
       const d1Wrongs = (hit && hit.payload && Array.isArray(hit.payload.examWrongItems)) ? hit.payload.examWrongItems : [];
       const effectiveWrongs = d1Wrongs.length ? d1Wrongs : (Array.isArray(st.pivotWrongs) ? st.pivotWrongs : []);
 
-      if (hit && hit.payload && Array.isArray(hit.payload.problems) && hit.payload.problems.length) {
+      let useHit = Boolean(hit && hit.payload && Array.isArray(hit.payload.problems) && hit.payload.problems.length);
+      // 영역 정합성 자동 검증: 캐시된 D1 워크북이 현재 시험 단원(예: 역학/돌림힘)과 완전히 다른 영역(예: 전기 회로)이면 즉시 정확한 단원으로 재생성!
+      if (useHit && st && ((Array.isArray(st.examTopics) && st.examTopics.length) || effectiveWrongs.length)) {
+        const expectTxt = (effectiveWrongs.length
+          ? effectiveWrongs.map(function (w) { return (w.problemType || "") + " " + (w.major || ""); })
+          : st.examTopics.map(function (t) { return (t.typeName || "") + " " + (t.major || ""); })
+        ).join(" ");
+        const expectDomains = arwDetectDomainSet_(expectTxt);
+        const hitTxt = (hit.payload.problems || []).map(function (p) { return (p.title || "") + " " + (p.subtype || ""); }).join(" ");
+        const hitDomains = arwDetectDomainSet_(hitTxt);
+        if (Object.keys(expectDomains).length && Object.keys(hitDomains).length && !arwHasDomainOverlap_(expectDomains, hitDomains)) {
+          useHit = false;
+        }
+      }
+
+      if (useHit) {
         const storedDiff = arwNormDiff_(hit.payload.difficulty || "easy");
         let effProbs = hit.payload.problems;
         if (storedDiff !== wantDiff) {
@@ -7172,13 +7262,15 @@
     if (!stu) return;
     const examLabel = (typeof getExamDisplayName_ === "function") ? getExamDisplayName_(ex) : ex.examName;
     const wrongs = arwExtractPivotStudentWrongMeta_(ex, stu);
+    const examTopicsList = arwExtractExamTopics_(ex);
     const target = [{
       erp: String(stu.erp || "").trim(),
       name: String(stu.name || "").trim(),
       school: String(stu.school || "").trim(),
       grade: String(stu.grade || "").trim(),
       className: String(stu.ban || (ex.meta && ex.meta.subject) || "물리").trim(),
-      pivotWrongs: wrongs
+      pivotWrongs: wrongs,
+      examTopics: examTopicsList
     }];
     await arwRunWorkbooksOutput_(target, arwTodayIso_(), {
       p1Count: "auto",
