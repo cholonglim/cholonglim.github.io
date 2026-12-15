@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261214063239";
+  var BUILD_TAG = "20261215050701";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -64,6 +64,7 @@
     getScienceCustomBank: 1,
     getScienceBuiltinBanks: 1,
     getScienceParentPreviewForTeacher: 1,
+    listScienceLectureNotes: 1,
     listScienceCounselingLogs: 1
   };
   var WRITE_RE = /^(save|add|delete|update|sync|change|clear|create|move|rename|reset|import|revoke|upload)/i;
@@ -107,6 +108,28 @@
       try {
         var tx = db.transaction(IDB_STORE, "readwrite");
         tx.objectStore(IDB_STORE).put({ ts: Date.now(), val: val }, key);
+      } catch (_) {}
+    });
+  }
+
+  function idbDeletePrefix(prefix) {
+    Object.keys(ramCache).forEach(function (k) {
+      if (k.indexOf(prefix) === 0) delete ramCache[k];
+    });
+    return openDb().then(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        var st = tx.objectStore(IDB_STORE);
+        if (typeof st.openKeyCursor === "function") {
+          var req = st.openKeyCursor();
+          req.onsuccess = function () {
+            var cur = req.result;
+            if (!cur) return;
+            if (String(cur.key || "").indexOf(prefix) === 0) st.delete(cur.key);
+            cur.continue();
+          };
+        }
       } catch (_) {}
     });
   }
@@ -234,7 +257,7 @@
   // 전 메서드 Cloudflare 서울 엣지 / APAC D1 직결 완료 (GAS 직결 강제 우회 0건!)
   var DIRECT_GAS_METHODS = {};
 
-  // Cloudflare D1 전용 쓰기: 구글 시트 성적·출석·문제은행 캐시를 불필요하게 무효화하지 않음
+  // Cloudflare D1 / 격리 시트 전용 쓰기: 구글 시트 성적·출석·문제은행 캐시를 불필요하게 무효화하지 않음
   var D1_ONLY_WRITE_METHODS = {
     saveScienceExamPaper: 1,
     updateScienceExamPaperMeta: 1,
@@ -247,7 +270,9 @@
     deleteScienceLectureNote: 1,
     sendSciTeamChatMessage: 1,
     updateSciTeamChatTask: 1,
-    deleteSciTeamChatMessage: 1
+    deleteSciTeamChatMessage: 1,
+    saveScienceCounselingLog: 1,
+    deleteScienceCounselingLog: 1
   };
 
   function fetchEdgeSci(method, args, swrKey) {
@@ -310,6 +335,10 @@
       } else if (swrKey && result !== undefined && !(result && result.success === false)) {
         ramCache[swrKey] = { ts: Date.now(), val: result };
         idbSet(swrKey, result);
+      } else if ((method === "saveScienceCounselingLog" || method === "deleteScienceCounselingLog") && result && result.success !== false) {
+        idbDeletePrefix("sci|listScienceCounselingLogs|");
+      } else if ((method === "saveScienceLectureNote" || method === "deleteScienceLectureNote") && result && result.success !== false) {
+        idbDeletePrefix("sci|listScienceLectureNotes|");
       } else if (WRITE_RE.test(method) && method.indexOf("SciTeamChat") < 0 && !D1_ONLY_WRITE_METHODS[method] && result && result.success !== false) {
         markRecentSciWrite_();
         idbClearAll();
@@ -408,6 +437,11 @@
         var canGzBoot = (typeof DecompressionStream !== "undefined");
         jobs.push(["getScienceBuiltinBanks", [pw, canGzBoot, true, "cp90_svg2"]]);
         jobs.push(["getScienceCustomBank", [pw]]);
+      } else if (p.indexOf("/notes") === 0) {
+        jobs.push(["listScienceLectureNotes", [pw]]);
+      } else if (p.indexOf("/counsel") === 0) {
+        jobs.push(["listScienceCounselingLogs", [pw, "", false]]);
+        jobs.push(["getScienceTeacherBundle", [pw, false]]);
       }
       jobs.forEach(function (j) {
         var k = makeSwrKey(j[0], j[1]);
@@ -423,7 +457,7 @@
   })();
 
   // 내부 탭 이동(CMS_SCI_SHELL_NAV) 수신 시 동일 출처 + 허용 내부 경로만 전환 (오픈 리다이렉트 원천 차단)
-  var SAFE_NAV_RE = /^\/(?:(?:teacher(?:\/preview)?|pivot|att|manage|input|bank|notes)\/?)?(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]*)?$/;
+  var SAFE_NAV_RE = /^\/(?:(?:teacher(?:\/preview)?|pivot|att|manage|input|bank|notes|counsel)\/?)?(?:\?[a-zA-Z0-9_=&%-]*)?(?:#[a-zA-Z0-9_-]*)?$/;
   window.addEventListener("message", function (ev) {
     if (ev.origin !== window.location.origin) return;
     var d = ev && ev.data;
