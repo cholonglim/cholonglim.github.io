@@ -14,7 +14,8 @@ PLIST_DIR="$HOME/Library/LaunchAgents"
 PLIST_PATH="$PLIST_DIR/com.cms.sci.scanwatcher.plist"
 LABEL='com.cms.sci.scanwatcher'
 
-mkdir -p "$INSTALL_DIR" "$SCAN_DIR/채점완료" "$SCAN_DIR/기타(스캔)" "$PLIST_DIR"
+mkdir -p "$INSTALL_DIR" "$SCAN_DIR/채점완료" "$SCAN_DIR/기타" "$SCAN_DIR/확인필요" "$PLIST_DIR"
+if [ -d "$SCAN_DIR/기타(스캔)" ] && [ -z "$(ls -A "$SCAN_DIR/기타(스캔)" 2>/dev/null)" ]; then rmdir "$SCAN_DIR/기타(스캔)" 2>/dev/null || true; fi
 
 is_good_node() {
   local bin="$1"

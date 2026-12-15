@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.1.0
+ * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.2.0
  *
  * - 의존성 0개 (순수 Node.js 18+ 내장 모듈만 사용 · 외부 패키지 불필요)
- * - 선생님 PC의 C:\SCAN 폴더(기본값, --dir 옵션으로 변경 가능) 및 하위 폴더(최대 3단계)의 PDF/이미지 스캔 자동 감지
+ * - 선생님 PC의 C:\SCAN 폴더(기본값, --dir 옵션으로 변경 가능) 및 하위 폴더(최대 3단계)의 기존·신규 스캔 파일 자동 감지
  * - 바이너리 완성도(%PDF-/%%EOF 64KB 탐색 + 15초 안정화 폴백, JPEG EOI, PNG IEND, WEBP) + SHA-256 중복 차단
  * - 로컬 포트 http://127.0.0.1:43822 에서 cholonglim.github.io/input/?tab=autograde 와 CORS 직결
  *   · /file-raw/:jobId 고속 바이너리 스트리밍(대용량 다페이지 PDF 30ms 전송) + /file/:jobId 하위호환
  *   · ~/.cms-sci-scan-watcher/watcher.log 영구 로그 기록 + /logs · /clear-hash · /requeue 진단/복구 API
  *   · Windows rundll32.exe 기반 안전한 브라우저 자동 오픈(& 쿼리 잘림 완전 해결)
  * - 결과 분류:
- *     · 물리학 시험지 채점 완료 -> C:\SCAN\채점완료\<날짜_시험명_학생명>.pdf 자동 이름변경·이동
- *     · 물리학 시험지 비대상     -> C:\SCAN\기타(스캔)\<원본명> 자동 이동
- *     · 3회 연속 오류           -> C:\SCAN\확인필요\<원본명> 안전 격리
+ *     · 물리학 시험지 채점 완료(및 기존 기채점 보존) -> C:\SCAN\채점완료\<날짜_시험명_학생명>.pdf 자동 이름변경·이동
+ *     · 물리학 시험지 비대상·채점불가·미지원 형식    -> C:\SCAN\기타\<원본명> 자동 이동
+ *     · 3회 연속 일시/네트워크 오류                  -> C:\SCAN\확인필요\<원본명> 안전 격리
  */
 import http from "node:http";
 import fs from "node:fs";
@@ -21,7 +21,7 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const args = process.argv.slice(2);
 function getArg(flag, fallback) {
   const idx = args.indexOf(flag);
@@ -42,9 +42,11 @@ const PORTAL_URL = String(getArg("--url", process.env.SCI_AUTOGRADE_URL || "http
 const AUTO_OPEN_BROWSER = !hasFlag("--no-auto-open");
 
 const DIR_GRADED = path.join(WATCH_DIR, "채점완료");
-const DIR_OTHER = path.join(WATCH_DIR, "기타(스캔)");
+const DIR_OTHER = path.join(WATCH_DIR, "기타");
+const DIR_LEGACY_OTHER = path.join(WATCH_DIR, "기타(스캔)");
 const DIR_ERROR = path.join(WATCH_DIR, "확인필요");
-const EXCLUDED_SUBDIRS = new Set(["채점완료", "기타(스캔)", "확인필요"]);
+const EXCLUDED_SUBDIRS = new Set(["채점완료", "기타", "기타(스캔)", "확인필요"]);
+const UNREADABLE_GRACE_MS = 20000;
 
 const STATE_DIR = path.join(os.homedir(), ".cms-sci-scan-watcher");
 const STATE_FILE = path.join(STATE_DIR, "state.json");
@@ -129,7 +131,7 @@ function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
 
     const e = String(ext || "").toLowerCase();
     if (e === ".pdf") {
-      if (headBuf.indexOf("%PDF-") < 0) return { ok: false, reason: "%PDF- 헤더 없음" };
+      if (headBuf.indexOf("%PDF-") < 0) return { ok: false, fatal: true, reason: "%PDF- 헤더 없음 (손상 또는 비PDF)" };
       // 스캐너별 트레일러 패딩 대응: 끝 64KB까지 %%EOF 탐색
       const tailLen = Math.min(65536, st.size);
       const tailBuf = Buffer.alloc(tailLen);
@@ -142,7 +144,7 @@ function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
       return { ok: false, reason: "%%EOF 트레일러 대기 (스캔/복사 중)" };
     }
     if (e === ".jpg" || e === ".jpeg") {
-      if (headBuf[0] !== 0xff || headBuf[1] !== 0xd8) return { ok: false, reason: "JPEG 헤더 불완전" };
+      if (headBuf[0] !== 0xff || headBuf[1] !== 0xd8) return { ok: false, fatal: true, reason: "JPEG 헤더 불완전 (손상 파일)" };
       const tailLen = Math.min(256, st.size);
       const tailBuf = Buffer.alloc(tailLen);
       fs.readSync(fd, tailBuf, 0, tailLen, st.size - tailLen);
@@ -157,7 +159,7 @@ function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
     }
     if (e === ".png") {
       if (headBuf[0] !== 0x89 || headBuf[1] !== 0x50 || headBuf[2] !== 0x4e || headBuf[3] !== 0x47) {
-        return { ok: false, reason: "PNG 헤더 불완전" };
+        return { ok: false, fatal: true, reason: "PNG 헤더 불완전 (손상 파일)" };
       }
       const tailLen = Math.min(256, st.size);
       const tailBuf = Buffer.alloc(tailLen);
@@ -169,7 +171,7 @@ function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
     }
     if (e === ".webp") {
       if (headBuf.toString("ascii", 0, 4) !== "RIFF" || headBuf.toString("ascii", 8, 12) !== "WEBP") {
-        return { ok: false, reason: "WEBP 헤더 불완전" };
+        return { ok: false, fatal: true, reason: "WEBP 헤더 불완전 (손상 파일)" };
       }
       const declaredSize = headBuf.readUInt32LE(4) + 8;
       if (st.size < declaredSize) return { ok: false, reason: "WEBP 파일 크기 미완성" };
@@ -308,6 +310,52 @@ function openAutoGradePageInBrowser() {
   }
 }
 
+function moveUnusableToOther(absPath, fItem, ext, reasonMsg) {
+  try {
+    const origBase = path.basename(fItem.name, ext) || fItem.name;
+    const dest = resolveUniqueDest(DIR_OTHER, origBase, ext);
+    let sha = "";
+    try { sha = hashFileSha256(absPath); } catch (_) {}
+    moveFileSafe(absPath, dest);
+    stabilityMap.delete(absPath);
+    const finalName = path.basename(dest);
+    const summary = `${reasonMsg} ➔ 기타/${finalName}`;
+    log(`채점 불가 자동 이동: ${fItem.relPath} (${summary})`);
+    if (sha) {
+      STATE.seenHashes[sha] = {
+        fileName: fItem.name,
+        finalName,
+        targetSubdir: "기타",
+        status: "non_target",
+        summary,
+        studentCount: 0,
+        processedAt: nowIsoKst()
+      };
+    }
+    STATE.history.unshift({
+      ts: nowIsoKst(),
+      status: "non_target",
+      fileName: fItem.name,
+      finalName,
+      targetSubdir: "기타",
+      sha256: sha,
+      summary
+    });
+    saveState();
+  } catch (e) {
+    log(`기타 폴더 이동 오류(${fItem.relPath}):`, e.message);
+  }
+}
+
+function cleanupEmptyLegacyOtherDir() {
+  try {
+    if (fs.existsSync(DIR_LEGACY_OTHER)) {
+      const ents = fs.readdirSync(DIR_LEGACY_OTHER);
+      if (ents.length === 0) fs.rmdirSync(DIR_LEGACY_OTHER);
+    }
+  } catch (_) {}
+}
+
 function scanWatchFolder() {
   try {
     ensureDir(WATCH_DIR);
@@ -329,17 +377,38 @@ function scanWatchFolder() {
       let st;
       try { st = fs.statSync(absPath); } catch (_) { continue; }
       if (!st || st.size <= 0) {
-        waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: 0, reason: "빈 파일 (쓰기 대기)" });
+        const prev0 = stabilityMap.get(absPath);
+        if (!prev0 || prev0.size !== 0 || prev0.mtimeMs !== st.mtimeMs) {
+          stabilityMap.set(absPath, { size: 0, mtimeMs: st.mtimeMs, firstSeenAt: prev0 ? prev0.firstSeenAt : now, stableSince: now });
+          waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: 0, reason: "빈 파일 (쓰기 대기)" });
+        } else if (now - prev0.stableSince >= UNREADABLE_GRACE_MS) {
+          moveUnusableToOther(absPath, fItem, ext, "빈 파일(0바이트)");
+        } else {
+          waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: 0, reason: "빈 파일 확인 중" });
+        }
         continue;
       }
 
       if (!ALLOWED_EXTS.has(ext)) {
-        waitingNow.push({
-          fileName: fItem.name,
-          relPath: fItem.relPath,
-          size: st.size,
-          reason: `미지원 확장자(${ext || "없음"} · PDF/JPG/PNG/WEBP만 자동채점 지원)`
-        });
+        const prevU = stabilityMap.get(absPath);
+        if (!prevU || prevU.size !== st.size || prevU.mtimeMs !== st.mtimeMs) {
+          stabilityMap.set(absPath, { size: st.size, mtimeMs: st.mtimeMs, firstSeenAt: prevU ? prevU.firstSeenAt : now, stableSince: now });
+          waitingNow.push({
+            fileName: fItem.name,
+            relPath: fItem.relPath,
+            size: st.size,
+            reason: `미지원 형식(${ext || "없음"}) — 잠시 후 기타 폴더로 자동 이동`
+          });
+        } else if (now - prevU.stableSince >= STABLE_MIN_MS) {
+          moveUnusableToOther(absPath, fItem, ext, `채점 미지원 파일 형식(${ext || "확장자 없음"})`);
+        } else {
+          waitingNow.push({
+            fileName: fItem.name,
+            relPath: fItem.relPath,
+            size: st.size,
+            reason: `미지원 형식(${ext || "없음"}) 기타 이동 대기`
+          });
+        }
         continue;
       }
 
@@ -386,7 +455,11 @@ function scanWatchFolder() {
 
       const compChk = isScanFileComplete(absPath, ext, stableElapsedMs);
       if (!compChk.ok) {
-        waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: st.size, reason: compChk.reason });
+        if (compChk.fatal && stableElapsedMs >= UNREADABLE_GRACE_MS) {
+          moveUnusableToOther(absPath, fItem, ext, `채점 불가 파일(${compChk.reason})`);
+        } else {
+          waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: st.size, reason: compChk.reason });
+        }
         continue;
       }
       if (compChk.paddedFallback) {
@@ -404,7 +477,7 @@ function scanWatchFolder() {
 
       if (STATE.seenHashes[sha256]) {
         const prevRec = STATE.seenHashes[sha256];
-        const targetDir = prevRec.status === "graded" ? DIR_GRADED : DIR_OTHER;
+        const targetDir = (prevRec.status === "graded" || prevRec.status === "already_graded") ? DIR_GRADED : DIR_OTHER;
         const origBase = path.basename(fItem.name, ext);
         const dest = resolveUniqueDest(targetDir, origBase + "_중복", ext);
         try {
@@ -633,7 +706,7 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       service: "sci-scan-watcher",
       version: VERSION,
-      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs"],
+      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs", "auto-sort-other", "already-graded"],
       host: os.hostname(),
       watchDir: WATCH_DIR,
       gradedDir: DIR_GRADED,
@@ -714,7 +787,11 @@ const server = http.createServer(async (req, res) => {
     }
     const baseDir = subdir === "확인필요"
       ? DIR_ERROR
-      : (subdir === "기타(스캔)" ? DIR_OTHER : (subdir === "채점완료" ? DIR_GRADED : ""));
+      : (subdir === "기타"
+        ? DIR_OTHER
+        : (subdir === "기타(스캔)"
+          ? DIR_LEGACY_OTHER
+          : (subdir === "채점완료" ? DIR_GRADED : "")));
     if (!baseDir) {
       sendJson(res, 400, { ok: false, error: "허용되지 않은 폴더입니다." });
       return;
@@ -932,9 +1009,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const isGraded = st === "graded";
+    const isGraded = (st === "graded" || st === "already_graded");
     const targetDir = isGraded ? DIR_GRADED : DIR_OTHER;
-    const subdirName = isGraded ? "채점완료" : "기타(스캔)";
+    const subdirName = isGraded ? "채점완료" : "기타";
     const origBase = path.basename(job.fileName, job.ext);
     const desiredBase = (isGraded && body && body.suggestedName)
       ? sanitizeFileBase(body.suggestedName)
@@ -969,7 +1046,7 @@ const server = http.createServer(async (req, res) => {
       finalName,
       targetSubdir: subdirName,
       sha256: job.sha256 || "",
-      summary: summary || (isGraded ? "물리학 자동채점·첨삭지 저장 완료" : "물리학 시험지 비대상 스캔"),
+      summary: summary || (st === "already_graded" ? "기존 채점 시험지 확인 · 채점완료 폴더 이동" : (isGraded ? "물리학 자동채점·첨삭지 저장 완료" : "채점 불가·물리 시험지 비대상 ➔ 기타 이동")),
       studentCount: Number((body && body.studentCount) || 0)
     });
     saveState();
@@ -977,7 +1054,7 @@ const server = http.createServer(async (req, res) => {
     jobsMap.delete(job.jobId);
     pathToJobId.delete(job.absPath);
 
-    log(`${isGraded ? "물리 채점·이동 완료" : "비대상 분류"}: ${job.fileName} ➔ ${subdirName}/${finalName} (${summary})`);
+    log(`${st === "already_graded" ? "기채점 시험지 정리" : (isGraded ? "물리 채점·이동 완료" : "채점 불가 기타 분류")}: ${job.fileName} ➔ ${subdirName}/${finalName} (${summary})`);
     sendJson(res, 200, { ok: true, targetSubdir: subdirName, finalName });
     return;
   }
@@ -995,8 +1072,10 @@ server.on("error", (err) => {
 });
 
 server.listen(PORT, HOST, () => {
+  cleanupEmptyLegacyOtherDir();
   log(`임초롱Tr. 물리 C:\\SCAN 스캔 폴더 자동감시 데몬 시작 (v${VERSION})`);
-  log(`  · 감시 폴더  : ${WATCH_DIR} (하위 폴더 최대 ${MAX_SCAN_DEPTH}단계 포함)`);
+  log(`  · 감시 폴더  : ${WATCH_DIR} (기존 예전 파일 및 하위 폴더 최대 ${MAX_SCAN_DEPTH}단계 포함)`);
+  log(`  · 분류 폴더  : 채점가능 ➔ ${DIR_GRADED} | 채점불가 ➔ ${DIR_OTHER}`);
   log(`  · 로컬 브릿지: http://${HOST}:${PORT}`);
   log(`  · 자동채점 웹: ${PORTAL_URL}`);
   log(`  · 상태/로그  : ${STATE_FILE} / ${LOG_FILE}`);
