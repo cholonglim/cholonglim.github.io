@@ -1,5 +1,5 @@
 /* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
-const CACHE_SHELL = "sci-shell-nf-20261219123448";
+const CACHE_SHELL = "sci-shell-nf-20261219124851";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
@@ -97,9 +97,9 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
 
-  // 3.5) 빌드 태그 버전 고정 정적 번들 (?v=20261219123448) -> Cache-First (2ms 즉시 로드 · 재배포 시 자동 갱신!)
+  // 3.5) 빌드 태그 버전 고정 정적 번들 (?v=20261219124851) -> Cache-First (2ms 즉시 로드 · 재배포 시 자동 갱신!)
   if (
-    u.searchParams.get("v") === "20261219123448" &&
+    u.searchParams.get("v") === "20261219124851" &&
     (u.pathname.startsWith("/assets/js/") || u.pathname === "/sci-design-system.css" || u.pathname === "/sci-edge-shim.js")
   ) {
     ev.respondWith(cacheFirst(req, CACHE_SHELL));

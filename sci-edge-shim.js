@@ -3,7 +3,7 @@
   "use strict";
   var EDGE_API_URL = "https://cms-edge-api.cms-edge-api.workers.dev";
   var SCIENCE_GAS_URL = "https://script.google.com/macros/s/AKfycbxyDBQfgcOKqV-NHoKqIY1NzweWWwl6Z6BZTd7Q_Gl978iutti10gN7aQVCm-T5kTv-EA/exec";
-  var BUILD_TAG = "20261219123448";
+  var BUILD_TAG = "20261219124851";
   var IDB_NAME = "CMS_SCI_EDGE_SWR_V1";
   var IDB_STORE = "kv";
   var IDB_TTL_MS = 5 * 60 * 1000;
@@ -254,8 +254,10 @@
     return IDB_TTL_MS;
   }
 
-  // 전 메서드 Cloudflare 서울 엣지 / APAC D1 직결 완료 (GAS 직결 강제 우회 0건!)
-  var DIRECT_GAS_METHODS = {};
+  // getScienceWtAnswerKeyMeta는 cms-edge-api 워커 허용목록 반영 전까지 GAS 직결(sci_teamchat_web, STOK_ 필수)
+  var DIRECT_GAS_METHODS = {
+    getScienceWtAnswerKeyMeta: 1
+  };
 
   // Cloudflare D1 / 격리 시트 전용 쓰기: 구글 시트 성적·출석·문제은행 캐시를 불필요하게 무효화하지 않음
   var D1_ONLY_WRITE_METHODS = {
