@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261219063822"></script>
+    <script src="/sci-edge-shim.js?v=20261219065119"></script>
     <title>CMS 주말과학 · 성적 입력 · 자동채점</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -26,7 +26,7 @@
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
     <style>:root{--bg-page:#f4f5f7;--bg-card:#ffffff;--bg-subtle:#f9fafb;--border-subtle:#eaecf0;--border-strong:#d0d5dd;--navy-950:#111827;--slate-600:#374151;--slate-500:#6b7280;--slate-400:#9ca3af;--accent:#2563eb;--accent-dark:#1d4ed8;--accent-soft:#eff6ff;--rose:#dc2626;--emerald:#16a34a}*{box-sizing:border-box}body{font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg-page);color:var(--navy-950);margin:0;padding:16px 20px 36px;display:flex;flex-direction:column;align-items:center;min-height:100vh;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}#loadingOverlay{display:none;position:fixed;inset:0;background:transparent;pointer-events:none;z-index:9999;flex-direction:column;justify-content:flex-start;align-items:center;padding:14px 16px 20px}@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}.cms-hud-card{width:min(448px,calc(100vw - 28px));padding:11.5px 16px 10.5px;border-radius:15px;background:linear-gradient(180deg,#0c192c 0%,#081220 100%);border:1px solid rgba(56,189,248,0.44);box-shadow:0 16px 36px -6px rgba(2,8,23,0.50);color:#f8fafc}.cms-hud-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.cms-hud-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.cms-hud-ring{width:16.5px;height:16.5px;flex-shrink:0;animation:spin 0.84s linear infinite}.cms-hud-badge{padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#0284c7,#10b981);color:#ffffff;font-size:11px;font-weight:800}.loading-text{font-size:13px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.progress-container{width:100%;height:6px;background:#1e2d42;border-radius:999px;overflow:hidden}.progress-fill{width:0%;height:100%;background:linear-gradient(90deg,#93c5fd,#38bdf8,#10b981);border-radius:999px;transition:width 0.08s linear}.progress-text{font-size:14px;font-weight:800;color:#38bdf8;min-width:35px;text-align:right}.login-container{display:none;background:var(--bg-card);padding:36px 30px;border-radius:14px;border:1px solid var(--border-subtle);box-shadow:0 4px 16px rgba(17,24,39,0.06);width:100%;max-width:390px;text-align:center;margin:auto;margin-top:7vh}.boot-card{display:none;background:var(--bg-card);padding:28px 26px;border-radius:14px;border:1px solid var(--border-subtle);box-shadow:0 2px 10px rgba(17,24,39,0.05);width:100%;max-width:360px;text-align:center;margin:auto;margin-top:12vh;color:var(--slate-600);font-size:13.5px;font-weight:700}.brand-chip{display:inline-flex;background:var(--accent-soft);color:var(--accent-dark);border:1px solid #dbeafe;font-size:11px;font-weight:800;padding:4px 10px;border-radius:6px;margin-bottom:12px}.login-title{font-size:21px;font-weight:800;color:var(--navy-950);margin-bottom:6px}.login-subtitle{font-size:13px;color:var(--slate-500);margin-bottom:22px}.input-group{margin-bottom:14px;text-align:left}.input-group label{display:block;font-size:12px;font-weight:700;color:var(--slate-600);margin-bottom:6px}.input-group input{width:100%;padding:11px 13px;border:1px solid var(--border-strong);border-radius:8px;font-size:14.5px;font-family:inherit}.btn-login{width:100%;padding:12.5px;background:var(--accent);color:#ffffff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}.login-err{display:none;margin-bottom:12px;padding:9px 11px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:var(--rose);font-size:12.5px;font-weight:700;text-align:left}.shell{width:100%;max-width:1480px;display:none}.header-box{background:var(--bg-card);padding:16px 22px 16px;border-radius:12px;border:1px solid var(--border-subtle);margin-bottom:14px}.header-top-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border-subtle)}.header-brand-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.page-h1{font-size:18px;font-weight:800;color:var(--navy-950);margin:0;letter-spacing:-0.03em}.mode-nav-pills{display:inline-flex;align-items:center;gap:4px;background:var(--bg-subtle);border:1px solid var(--border-subtle);padding:3px;border-radius:8px}.mode-pill{text-decoration:none;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:700;color:var(--slate-600)}.mode-pill:hover{background:#ffffff;color:var(--navy-950)}.mode-pill.active{background:var(--navy-950);color:#ffffff}.btn-top{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:#ffffff;color:var(--slate-600);font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}.btn-top:hover{background:var(--bg-subtle);color:var(--navy-950)}.btn-save{height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--accent-dark);background:var(--accent);color:#ffffff;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}.btn-save:hover{background:var(--accent-dark)}.btn-save:disabled,.btn-emerald:disabled,.btn-soft:disabled{opacity:0.58;cursor:not-allowed}.btn-emerald{height:38px;padding:0 14px;border-radius:8px;border:1px solid #0f766e;background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%);color:#ffffff;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}.btn-emerald:hover{filter:brightness(1.06)}.btn-soft{height:36px;padding:0 12px;border-radius:8px;border:1px solid #bfdbfe;background:var(--accent-soft);color:var(--accent-dark);font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer}.btn-soft:hover{background:#dbeafe}@keyframes asPulse{0%,100%{opacity:1}50%{opacity:0.35}}.autosave-pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:-0.01em;border:1px solid var(--border-subtle);background:var(--bg-subtle);color:var(--slate-500);transition:all 0.16s ease;user-select:none;cursor:pointer}.autosave-pill .as-dot{width:7px;height:7px;border-radius:50%;background:var(--slate-400);flex-shrink:0}.autosave-pill.is-pending{background:#fffbeb;border-color:#fde68a;color:#b45309}.autosave-pill.is-pending .as-dot{background:#f59e0b}.autosave-pill.is-saving{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}.autosave-pill.is-saving .as-dot{background:#2563eb;animation:asPulse 0.85s ease-in-out infinite}.autosave-pill.is-saved{background:#ecfdf5;border-color:#a7f3d0;color:#047857}.autosave-pill.is-saved .as-dot{background:#10b981}.autosave-pill.is-error{background:#fef2f2;border-color:#fecaca;color:#dc2626}.autosave-pill.is-error .as-dot{background:#dc2626}.meta-settings-bar{background:#f8fafc;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px 12px;margin-bottom:12px}.meta-bar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.meta-bar-title{font-size:12px;font-weight:800;color:var(--accent-dark)}.meta-bar-sub{font-size:11px;font-weight:700;color:var(--slate-500)}.meta-grid{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.meta-field{display:flex;flex-direction:column;gap:4px}.meta-field label{font-size:11px;font-weight:700;color:var(--slate-600)}.meta-field select,.meta-field input{height:34px;padding:0 9px;border:1px solid var(--border-strong);border-radius:7px;background:#ffffff;font-size:12.5px;font-weight:700;color:var(--navy-950);font-family:inherit}.meta-field select:focus,.meta-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.builder-meta-grid{display:grid;grid-template-columns:0.72fr 0.82fr 1.4fr 0.92fr 1.05fr;gap:10px;align-items:end;background:#ffffff;border:1px solid #dbeafe;border-radius:9px;padding:11px 12px;margin-bottom:12px}.sub-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.view-tabs{display:inline-flex;background:#e5e7eb;padding:3px;border-radius:9px;gap:3px;flex-wrap:wrap}.vtab-btn{border:none;background:transparent;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--slate-600);cursor:pointer;font-family:inherit}.vtab-btn.active{background:#ffffff;color:var(--accent-dark);box-shadow:0 1px 3px rgba(15,23,42,0.12)}.card{background:var(--bg-card);padding:18px 22px 24px;border-radius:12px;border:1px solid var(--border-subtle)}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar select{height:38px;padding:0 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;font-weight:800;color:var(--navy-950);background:#ffffff;font-family:inherit;min-width:220px}.tip-banner{font-size:12px;color:var(--slate-600);background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.5}.table-scroll{width:100%;overflow-x:auto;border:1px solid var(--border-subtle);border-radius:9px}table{width:100%;border-collapse:collapse;text-align:center;font-size:12px;white-space:nowrap}th,td{border-bottom:1px solid #f1f3f5;border-right:1px solid #f1f3f5;padding:6px 5px}th{background:var(--bg-subtle);color:var(--slate-600);font-weight:800;position:sticky;top:0;z-index:2}.sticky-name{position:sticky;left:0;background:#ffffff;z-index:1;text-align:left;padding-left:10px;min-width:132px}th.sticky-name{background:var(--bg-subtle);z-index:3}.sc-input{width:46px;height:30px;text-align:center;font-size:12.5px;font-weight:700;border:1px solid #d0d5dd;border-radius:6px;font-family:inherit;color:var(--navy-950);background:#ffffff}.sc-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.16)}.sc-input.is-full{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.sc-input.is-zero{background:#fef2f2;border-color:#fca5a5;color:#dc2626}.sc-input.is-partial{background:#fffbeb;border-color:#fcd34d;color:#b45309}.sc-input:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}.row-action-btn{border:1px solid var(--border-strong);background:#ffffff;border-radius:5px;padding:3px 6px;font-size:10.5px;font-weight:700;color:var(--slate-600);cursor:pointer;font-family:inherit}.row-action-btn:hover{background:var(--accent-soft);color:var(--accent-dark);border-color:#93c5fd}.dirty-badge{display:none;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:#fffbeb;color:#b45309;border:1px solid #fde68a}.dirty-badge.show{display:inline-flex;align-items:center}.builder-mode-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle)}.builder-section{border:1px solid var(--border-subtle);border-radius:10px;padding:15px 18px;background:var(--bg-subtle);margin-bottom:14px}.builder-step-title{font-size:14px;font-weight:800;color:var(--navy-950);margin:0 0 11px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.step-num{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:var(--navy-950);color:#ffffff;font-size:11.5px;font-weight:800;margin-right:6px}.grid-4{display:grid;grid-template-columns:1.8fr 1fr 1fr 1.2fr;gap:10px;align-items:end}.grid-5{display:grid;grid-template-columns:0.7fr 0.7fr 1.2fr 1.4fr 0.8fr auto;gap:8px;align-items:end}.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.preset-chip{padding:4px 10px;border-radius:6px;border:1px solid var(--border-strong);background:#ffffff;font-size:11.5px;font-weight:700;color:var(--slate-600);cursor:pointer;font-family:inherit}.preset-chip:hover{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-soft)}.q-edit-input{width:100%;height:31px;padding:0 8px;border:1px solid #d0d5dd;border-radius:6px;font-size:12.5px;font-weight:600;font-family:inherit;background:#ffffff;color:var(--navy-950)}.q-edit-input:focus{outline:none;border-color:var(--accent)}.cmt-grid-input{width:240px;min-height:36px;padding:6px 8px;border:1px solid #d0d5dd;border-radius:6px;font-size:12px;line-height:1.45;font-family:inherit;background:#ffffff;color:var(--navy-950);resize:vertical;vertical-align:middle}.cmt-grid-input:focus{outline:none;border-color:var(--accent);background:#f8fbff;box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.jdg-select{width:96px;height:32px;padding:0 6px;border:1px solid #d0d5dd;border-radius:6px;font-size:11.5px;font-weight:800;font-family:inherit;background:#ffffff;color:var(--slate-600);cursor:pointer;text-align:center}.jdg-select.is-pass{background:#ecfdf5;border-color:#6ee7b7;color:#047857}.jdg-select.is-retake{background:#fffbeb;border-color:#fcd34d;color:#b45309}.jdg-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.q-edit-select{width:100%;height:31px;padding:0 8px;border:1px solid #d0d5dd;border-radius:6px;font-size:12.5px;font-weight:700;font-family:inherit;background:#ffffff;color:var(--navy-950);cursor:pointer}.q-edit-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.q-custom-wrap{display:flex;align-items:center;gap:4px}.q-custom-wrap .q-edit-input{flex:1;min-width:90px;border-color:var(--accent);background:#f8fbff}.q-mini-ok{height:31px;padding:0 9px;border:none;border-radius:6px;background:var(--accent);color:#ffffff;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}.q-mini-cancel{height:31px;padding:0 7px;border:1px solid var(--border-strong);border-radius:6px;background:#ffffff;color:var(--slate-500);font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}.rng-custom-input{margin-top:5px;width:100%;height:33px !important;padding:0 9px !important;border:1.5px solid var(--accent) !important;background:#f8fbff !important;font-size:12.5px !important}.unit-add-box{background:#ffffff;border:1px dashed #93c5fd;border-radius:8px;padding:10px 12px;margin-bottom:10px}.unit-add-grid{display:grid;grid-template-columns:1fr 1.8fr auto;gap:8px;align-items:end}.q-edit-num{text-align:center;font-weight:800;width:64px}.pts-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}.pts-badge.ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}.pts-badge.warn{background:#fffbeb;color:#b45309;border:1px solid #fde68a}.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.form-panel{border:1px solid var(--border-subtle);border-radius:10px;padding:18px 20px;background:var(--bg-subtle)}.form-panel h3{margin:0 0 12px 0;font-size:15px;font-weight:800;color:var(--navy-950)}.f-row{margin-bottom:10px}.f-row label{display:block;font-size:12px;font-weight:700;color:var(--slate-600);margin-bottom:5px}.f-row input,.f-row select,.f-row textarea{width:100%;padding:8px 11px;border:1px solid var(--border-strong);border-radius:8px;background:#ffffff;font-size:13px;font-family:inherit;color:var(--navy-950)}.f-row input,.f-row select{height:37px}.f-row textarea{min-height:110px;resize:vertical;line-height:1.5}.f-help{font-size:11px;color:var(--slate-500);margin-top:4px;line-height:1.45}@media screen and (max-width:960px){.two-col,.grid-4,.grid-5,.unit-add-grid,.builder-meta-grid{grid-template-columns:1fr}}</style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261219063822">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261219065119">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2490,35 +2490,206 @@
     return m ? Number(m[1]) : 0;
   }
 
+  function sagCanonicalSubjFromFamily_(fam, fallbackSubj) {
+    if (fam === "step") return "STEP물리";
+    if (fam === "phys_high") return "물리학(상)";
+    if (fam === "phys_low") return "물리학(하)";
+    if (fam === "phys_ft") return "물리학FT";
+    if (fam === "phys_adv") return "물리심화";
+    if (fam === "creative" || fam === "creative_em" || fam === "creative_mech") return "창의물리";
+    if (fam === "tpl") return "TPL물리";
+    return String(fallbackSubj || "물리학").trim() || "물리학";
+  }
+
+  function sagExamHasGradedStudents_(ex) {
+    if (!ex) return false;
+    if (Number(ex.testedCount || 0) > 0) return true;
+    const list = Array.isArray(ex.students) ? ex.students : [];
+    return list.some(function(st) {
+      return st && !st.isAbsent && st.score100 !== null && st.score100 !== undefined && st.score100 !== "" && isFinite(Number(st.score100));
+    });
+  }
+
+  function sagExtractTopicTokens_(qs) {
+    const stop = {
+      "물리학": 1, "물리": 1, "힘과운동": 1, "역학": 1, "전자기": 1, "자기장": 1, "단답형": 1, "서술형": 1,
+      "객관식": 1, "문제": 1, "문항": 1, "숙제": 1, "개념": 1, "계산": 1, "적용": 1, "분석": 1, "해석": 1,
+      "비교": 1, "이해": 1, "판별": 1, "크기": 1, "방향": 1, "성질": 1, "종류": 1, "원리": 1, "활용": 1
+    };
+    const tokSet = {};
+    (Array.isArray(qs) ? qs : []).forEach(function(q) {
+      if (!q || q.isHomework || (typeof sagIsHomeworkQ_ === "function" && sagIsHomeworkQ_(q))) return;
+      const raw = [q.sub, q.problemType, q.title].filter(Boolean).join(" ");
+      const parts = raw.split(/[^가-힣a-zA-Z0-9]+/).map(function(s) { return s.trim().toLowerCase(); }).filter(function(s) {
+        return s.length >= 2 && !stop[s] && !/^\d+$/.test(s);
+      });
+      parts.forEach(function(p) { tokSet[p] = true; });
+    });
+    return Object.keys(tokSet);
+  }
+
+  // ★ 기존 채점 완료 시트 vs 신규 스캔 시험지 구조(문항 수·배점 분포·주차/단원) 충돌 정밀 감지
+  //   회차/시험명을 잘못 적어 이전 주 시트(예: 2회)와 이름이 겹쳐도, 배점·문항이 다르면 절대 오매칭·건너뛰기 차단!
+  function sagCheckExamStructureMismatch_(existingExam, incomingQs, wtAnswerKey) {
+    if (!existingExam || !sagExamHasGradedStudents_(existingExam)) {
+      return { isMismatch: false, reason: "" };
+    }
+    const exQs = (Array.isArray(existingExam.questions) ? existingExam.questions : []).filter(function(q) {
+      return q && !q.isHomework && !(typeof sagIsHomeworkQ_ === "function" && sagIsHomeworkQ_(q));
+    });
+    if (!exQs.length) return { isMismatch: false, reason: "" };
+
+    const wtProbs = (wtAnswerKey && Array.isArray(wtAnswerKey.problems))
+      ? wtAnswerKey.problems.filter(function(p) { return p && !(typeof sagIsHomeworkQ_ === "function" && sagIsHomeworkQ_(p)); })
+      : [];
+    const aiProbs = (Array.isArray(incomingQs) ? incomingQs : []).filter(function(q) {
+      return q && !q.isHomework && !(typeof sagIsHomeworkQ_ === "function" && sagIsHomeworkQ_(q));
+    });
+    const useWt = wtProbs.length >= 3;
+    const inQs = useWt ? wtProbs : aiProbs;
+    if (inQs.length < 3) return { isMismatch: false, reason: "" };
+
+    // 1) 문항 수 불일치 (공식 WT 정답표 기준 >= 1문항, AI 판독 기준 >= 2문항 차이)
+    const cntDiff = Math.abs(exQs.length - inQs.length);
+    if ((useWt && cntDiff >= 1) || (!useWt && cntDiff >= 2)) {
+      return {
+        isMismatch: true,
+        reason: "문항 수 불일치(기존 " + exQs.length + "문항 vs 현재 " + inQs.length + "문항)"
+      };
+    }
+
+    // 2) 문항별 배점(maxPts) 분포 불일치
+    const cmpLen = Math.min(exQs.length, inQs.length);
+    let diffGe2 = 0;
+    let diffGe1 = 0;
+    for (let i = 0; i < cmpLen; i++) {
+      const ep = Number(exQs[i].maxPts || 0);
+      const ip = Number((inQs[i].maxPts !== undefined ? inQs[i].maxPts : inQs[i].pts) || 0);
+      if (ep > 0 && ip > 0) {
+        const d = Math.abs(ep - ip);
+        if (d >= 2) diffGe2++;
+        if (d >= 1) diffGe1++;
+      }
+    }
+    if (cmpLen >= 3 && ((diffGe2 >= 2 && (diffGe2 / cmpLen) >= 0.30) || (diffGe1 >= 3 && (diffGe1 / cmpLen) >= 0.50))) {
+      return {
+        isMismatch: true,
+        reason: "문항별 배점 구조 불일치(" + cmpLen + "문항 중 " + Math.max(diffGe2, diffGe1) + "문항 배점 상이)"
+      };
+    }
+
+    // 3) 이전 주(4일 이상 경과) 시트 + 단원/주제 토큰이 완전히 다른 별도 시험지인 경우
+    const exDateStr = String((existingExam.meta && existingExam.meta.examDate) || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(exDateStr)) {
+      const exTs = Date.parse(exDateStr + "T00:00:00+09:00");
+      const ageDays = isFinite(exTs) ? ((Date.now() - exTs) / 86400000) : 0;
+      if (ageDays >= 4) {
+        const exToks = sagExtractTopicTokens_(exQs);
+        const inToks = sagExtractTopicTokens_(inQs);
+        if (exToks.length >= 4 && inToks.length >= 4) {
+          const exMap = {};
+          exToks.forEach(function(t) { exMap[t] = true; });
+          let overlap = 0;
+          inToks.forEach(function(t) { if (exMap[t]) overlap++; });
+          const sim = overlap / Math.min(exToks.length, inToks.length);
+          if (sim < 0.15) {
+            return {
+              isMismatch: true,
+              reason: "이전 주 시험(" + exDateStr + ")과 출제 단원 불일치(유사도 " + Math.round(sim * 100) + "%)"
+            };
+          }
+        }
+      }
+    }
+    return { isMismatch: false, reason: "" };
+  }
+
+  function sagSuggestNextUnusedRoundName_(wantQNum, wantFam, fallbackSubj, exams) {
+    const qNum = Number(wantQNum) || Number(sagGetDefaultQuarter_().replace(/\D/g, "")) || 4;
+    const list = Array.isArray(exams) ? exams : [];
+    const usedRounds = {};
+    let maxRound = 0;
+    const subjNorm = String(fallbackSubj || "").replace(/[\[\]()\s·\-_]/g, "").toLowerCase();
+    list.forEach(function(ex) {
+      if (!ex || !ex.examName) return;
+      const exQ = sagExtractQuarterNum_(ex.examName, ex.meta && ex.meta.quarter);
+      if (exQ > 0 && exQ !== qNum) return;
+      const exFull = ex.examName + " " + String((ex.meta && ex.meta.subject) || "") + " " + String((ex.meta && ex.meta.round) || "");
+      const exFam = sagDetectCourseFamily_(exFull);
+      const famMatch = wantFam && exFam
+        ? (wantFam === exFam || (wantFam.indexOf("creative") === 0 && exFam.indexOf("creative") === 0))
+        : (subjNorm && exFull.replace(/[\[\]()\s·\-_]/g, "").toLowerCase().indexOf(subjNorm) !== -1);
+      if (!famMatch) return;
+      const r = sagExtractRoundNum_(exFull);
+      if (r > 0) {
+        usedRounds[r] = true;
+        if (r > maxRound) maxRound = r;
+      }
+    });
+    let nextR = Math.max(maxRound + 1, 1);
+    while (usedRounds[nextR] && nextR < 30) nextR++;
+    const canonSubj = sagCanonicalSubjFromFamily_(wantFam, fallbackSubj);
+    return (qNum + "분기 " + nextR + "회 " + canonSubj).slice(0, 76);
+  }
+
   function sagResolveBestExamMatch_(opts) {
     const exams = (typeof allExams !== "undefined" && Array.isArray(allExams)) ? allExams : [];
     const lockedExam = opts.lockedExam || null;
+    const isManualLocked = Boolean(opts.manualLockedExam);
+    const wtAnswerKey = opts.wtAnswerKey || null;
+    const parsedAi = opts.parsedAi || {};
+    const incomingQs = Array.isArray(parsedAi.examQuestions) ? parsedAi.examQuestions : [];
     if (lockedExam && lockedExam.examName) {
-      return { examName: lockedExam.examName, matchedExisting: true, examObj: lockedExam, matchNote: "교사 지정 시험" };
+      if (isManualLocked) {
+        return { examName: lockedExam.examName, matchedExisting: true, examObj: lockedExam, matchNote: "교사 지정 시험" };
+      }
+      const lockMis = sagCheckExamStructureMismatch_(lockedExam, incomingQs, wtAnswerKey);
+      if (!lockMis.isMismatch) {
+        return { examName: lockedExam.examName, matchedExisting: true, examObj: lockedExam, matchNote: "교사·QR 지정 시험" };
+      }
     }
     const qrInfo = opts.qrInfo || null;
-    const parsedAi = opts.parsedAi || {};
     const matchedStudents = Array.isArray(opts.matchedStudents) ? opts.matchedStudents : [];
     const fileName = String(opts.fileName || "");
     const stickyExamName = String(opts.stickyExamName || "").trim();
 
     const norm_ = function(x) { return String(x || "").replace(/[\[\]()\s·\-_]/g, "").toLowerCase(); };
+    let collidedExisting = null;
+    let collidedReason = "";
 
-    // 0) 동일 PDF 앞 배치에서 이미 확정된 시험명이 있고 현재 배치 QR 시험명이 없거나 동일하면 그대로 고정 (뒷쪽 페이지 타 시험 오매칭 0%!)
+    const recordCollision_ = function(ex, reason) {
+      if (!collidedExisting) {
+        collidedExisting = ex;
+        collidedReason = reason;
+      }
+    };
+
+    // 0) 동일 PDF 앞 배치에서 이미 확정된 시험명이 있고 현재 배치 QR 시험명이 없거나 동일하면 그대로 고정
+    //    (단, 기존 채점 시트와 문항·배점 구조가 명확히 다르면 고정하지 않고 충돌 차단!)
     if (stickyExamName && (!(qrInfo && qrInfo.examName) || norm_(qrInfo.examName) === norm_(stickyExamName))) {
       const sNorm = norm_(stickyExamName);
       const sHit = exams.find(function(ex) { return ex.examName === stickyExamName || norm_(ex.examName) === sNorm; }) || null;
-      return { examName: sHit ? sHit.examName : stickyExamName, matchedExisting: Boolean(sHit), examObj: sHit, matchNote: "동일 파일 시험 통일" };
+      const sMis = sHit ? sagCheckExamStructureMismatch_(sHit, incomingQs, wtAnswerKey) : { isMismatch: false };
+      if (!sMis.isMismatch) {
+        return { examName: sHit ? sHit.examName : stickyExamName, matchedExisting: Boolean(sHit), examObj: sHit, matchNote: "동일 파일 시험 통일" };
+      }
+      recordCollision_(sHit, sMis.reason);
     }
 
-    // 1) QR 시험명 우선 정확 매칭
+    // 1) QR 시험명 우선 정확 매칭 (문항·배점 구조 일치 검증 포함)
     if (qrInfo && qrInfo.examName) {
       const qNorm = norm_(qrInfo.examName);
       const qrHit = exams.find(function(ex) { return norm_(ex.examName) === qNorm; });
-      if (qrHit) return { examName: qrHit.examName, matchedExisting: true, examObj: qrHit, matchNote: "QR 정확 매칭" };
+      if (qrHit) {
+        const qMis = sagCheckExamStructureMismatch_(qrHit, incomingQs, wtAnswerKey);
+        if (!qMis.isMismatch) {
+          return { examName: qrHit.examName, matchedExisting: true, examObj: qrHit, matchNote: "QR 정확 매칭" };
+        }
+        recordCollision_(qrHit, qMis.reason);
+      }
     }
 
-    // 2) AI가 기존 examName을 골랐더라도 회차(WT2 vs 1회)·분기가 다르면 절대 오매칭 차단!
+    // 2) AI가 기존 examName을 골랐더라도 회차(WT2 vs 1회)·분기·배점 구조가 다르면 절대 오매칭 차단!
     const defQStrPre = sagGetDefaultQuarter_();
     const wantRoundPre = sagExtractRoundNum_(
       [qrInfo && qrInfo.examName, parsedAi.round, parsedAi.suggestedExamName, fileName].filter(Boolean).join(" ")
@@ -2536,9 +2707,11 @@
         const hitQ = sagExtractQuarterNum_(exactHit.examName, exactHit.meta && exactHit.meta.quarter);
         const roundConflict = wantRoundPre > 0 && hitRound > 0 && wantRoundPre !== hitRound;
         const qConflict = wantQPre > 0 && hitQ > 0 && wantQPre !== hitQ;
-        if (!roundConflict && !qConflict) {
+        const structMis = sagCheckExamStructureMismatch_(exactHit, incomingQs, wtAnswerKey);
+        if (!roundConflict && !qConflict && !structMis.isMismatch) {
           return { examName: exactHit.examName, matchedExisting: true, examObj: exactHit, matchNote: "기존 시험 정확 매칭" };
         }
+        if (structMis.isMismatch) recordCollision_(exactHit, structMis.reason);
       }
     }
 
@@ -2590,6 +2763,13 @@
         else return; // 다른 회차(예: WT2 vs 1회) 덮어쓰기 절대 차단!
       }
 
+      // 기존 채점 완료 시트와 문항 수·배점 구조·출제 단원이 명확히 다르면 중복 오매칭 절대 차단!
+      const sMis = sagCheckExamStructureMismatch_(ex, incomingQs, wtAnswerKey);
+      if (sMis.isMismatch) {
+        recordCollision_(ex, sMis.reason);
+        return;
+      }
+
       // 이 기존 시험 시트에 방금 채점한 학생이 이미 등록돼 있으면 초대형 가점!
       let stuHits = 0;
       (ex.students || []).forEach(function(es) {
@@ -2599,7 +2779,7 @@
       });
       if (stuHits > 0) sc += 32;
 
-      const aiQCount = Array.isArray(parsedAi.examQuestions) ? parsedAi.examQuestions.length : 0;
+      const aiQCount = incomingQs.length;
       const exQCount = (ex.questions || []).length;
       if (aiQCount > 0 && exQCount > 0 && Math.abs(aiQCount - exQCount) <= 2) sc += 8;
 
@@ -2613,12 +2793,11 @@
       return { examName: bestEx.examName, matchedExisting: true, examObj: bestEx, matchNote: "4분기 자동 매칭(" + bestScore + "점)" };
     }
 
-    // 4) 일치하는 기존 시트가 정말 없을 때만 구글 시트 허용 문자 + 표준 시험명("4분기 3회 STEP물리" 등)으로 생성
+    // 4) 일치하는 기존 시트가 없거나 기존 시트와 문항·배점 충돌이 감지된 경우 → 중복 없는 다음 회차 표준 시험명 자동 생성!
     const rawNew = (qrInfo && qrInfo.examName)
       || String(parsedAi.suggestedExamName || "").trim()
       || (wantQNum + "분기 " + (wantRound > 0 ? (wantRound + "회 ") : "") + String(parsedAi.subject || "물리학"));
     let cleanNew = rawNew.replace(/[\[\]]/g, "").replace(/[\\/?*:]/g, " ").replace(/\s{2,}/g, " ").trim();
-    // 과정명 표준화 및 중복 WT 번호 정리 ("스텝물리WT3" -> "STEP물리", "창의물리(전자기/파동)" -> "창의물리")
     let cleanSubj = cleanNew
       .replace(/20\d{2}\s*(?:학년도|년)?/g, " ")
       .replace(/\d+\s*분기/g, " ")
@@ -2632,6 +2811,19 @@
       .replace(/창의\s*물리(?:\s*\([^)]*\))?/g, "창의물리")
       .replace(/\s+/g, " ")
       .trim();
+
+    if (collidedExisting) {
+      const separatedName = sagSuggestNextUnusedRoundName_(wantQNum, wantFam, cleanSubj || parsedAi.subject, exams);
+      return {
+        examName: separatedName,
+        matchedExisting: false,
+        examObj: null,
+        collisionSeparated: true,
+        collidedExamName: collidedExisting.examName,
+        matchNote: "기존 '" + collidedExisting.examName + "'와 " + collidedReason + " -> 중복 차단 · 새 회차 자동 분리"
+      };
+    }
+
     if (cleanSubj) {
       cleanNew = wantQNum + "분기 " + (wantRound > 0 ? (wantRound + "회 ") : "") + cleanSubj;
     } else if (cleanNew.indexOf("분기") === -1) {
@@ -3976,12 +4168,15 @@
     if (anyHwInPayload && specQs.length > 0 && !specQs.some(sagIsHomeworkQ_)) {
       specQs.push({ num: "숙제", major: "숙제", sub: "숙제", maxPts: 10 });
     }
+    const todayKstStr = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    const nameRoundMatch = String(examName || "").match(/(\d{1,2})\s*회/);
+    const nameQuarterMatch = String(examName || "").match(/(\d)\s*분기/);
     const examSpecObj = specQs.length > 0 ? {
       meta: {
-        quarter: parsedAi.quarter || "",
-        round: parsedAi.round || "",
+        quarter: (nameQuarterMatch ? (nameQuarterMatch[1] + "분기") : "") || parsedAi.quarter || "",
+        round: (nameRoundMatch ? (nameRoundMatch[1] + "회") : "") || parsedAi.round || "",
         subject: parsedAi.subject || "",
-        examDate: parsedAi.examDate || ""
+        examDate: parsedAi.examDate || todayKstStr
       },
       questions: specQs
     } : null;
@@ -3992,6 +4187,7 @@
           examName: curExamName,
           writeScoresToSheet: opts.writeScores,
           createExamIfMissing: createFlag,
+          allowStructureOverwrite: Boolean(opts && opts.manualLockedExam),
           examSpec: examSpecObj,
           students: stuChunk
         };
@@ -4089,13 +4285,16 @@
     if (!examObj || !Array.isArray(examObj.students)) return { graded: false };
     const wantErp = String(erp || "").trim();
     const wantName = String(name || "").replace(/\s+/g, "").toLowerCase();
-    const stu = examObj.students.find(function(s) {
+    const matchedRows = examObj.students.filter(function(s) {
       if (!s) return false;
       if (wantErp && String(s.erp || "").trim() === wantErp) return true;
       if (!wantErp && wantName && String(s.name || "").replace(/\s+/g, "").toLowerCase() === wantName) return true;
       return false;
     });
-    if (stu && stu.score100 !== null && stu.score100 !== undefined && stu.score100 !== "" && isFinite(Number(stu.score100))) {
+    const stu = matchedRows.find(function(s) {
+      return !s.isAbsent && s.score100 !== null && s.score100 !== undefined && s.score100 !== "" && isFinite(Number(s.score100));
+    }) || matchedRows[0];
+    if (stu && !stu.isAbsent && stu.score100 !== null && stu.score100 !== undefined && stu.score100 !== "" && isFinite(Number(stu.score100))) {
       return { graded: true, score100: Number(stu.score100), examName: examObj.examName };
     }
     return { graded: false };
@@ -4490,13 +4689,28 @@
             sagLog_("QR 인식 완료: " + batchLockedStudent.name + " (" + batchLockedStudent.erp + (batchLockedStudent.ban ? (" · " + batchLockedStudent.ban) : "") + ")" + (batchQr.examName ? (" · 시험 [" + batchQr.examName + "]") : ""), "ok");
           }
         }
+        const isManualLockedExam = Boolean(lockedExam && lockedExam.examName);
         let batchLockedExam = lockedExam;
+        const preWtAnswerKey = sagLookupWtAnswerKey_([
+          batchQr && batchQr.examName,
+          lockedExam && lockedExam.examName,
+          fileStickyExamName,
+          fileObj.fileName
+        ]);
         if (!batchLockedExam && batchQr && batchQr.examName && typeof allExams !== "undefined" && Array.isArray(allExams)) {
           const qn = String(batchQr.examName).replace(/[\[\]()\s·\-_]/g, "").toLowerCase();
-          batchLockedExam = allExams.find(function(e) { return String(e.examName || "").replace(/[\[\]()\s·\-_]/g, "").toLowerCase() === qn; }) || null;
+          const qrCandExam = allExams.find(function(e) { return String(e.examName || "").replace(/[\[\]()\s·\-_]/g, "").toLowerCase() === qn; }) || null;
+          if (qrCandExam) {
+            const qrStructMis = sagCheckExamStructureMismatch_(qrCandExam, null, preWtAnswerKey);
+            if (qrStructMis.isMismatch) {
+              sagLog_("시험 회차 중복 감지(QR 보호): '" + qrCandExam.examName + "'와 " + qrStructMis.reason + " -> 기존 시트 건너뛰기/덮어쓰기를 차단하고 새 회차로 채점합니다.", "warn");
+            } else {
+              batchLockedExam = qrCandExam;
+            }
+          }
         }
 
-        // ★ 기존 C:\SCAN 예전 시험지 고속 보호: QR로 확인된 학생·시험이 이미 채점되어 있으면 성적 덮어쓰기 없이 즉시 [채점완료] 대상으로 분류
+        // ★ 기존 C:\SCAN 예전 시험지 고속 보호: QR로 확인된 학생·시험이 이미 채점되어 있고, 문항·배점 구조도 일치할 때만 성적 보존 후 [채점완료] 이동
         if (skipAlreadyGraded && batchLockedExam && batchLockedStudent) {
           const qrDoneChk = sagIsStudentAlreadyGradedInExam_(batchLockedExam.examName, batchLockedStudent.erp, batchLockedStudent.name);
           if (qrDoneChk.graded) {
@@ -4535,7 +4749,7 @@
         });
         hb(2, pctBase, retryPrefix + (liveStudents.length ? ("[" + liveStudents.map(function(s) { return s.name; }).join(", ") + "] ") : "") + "하이드로젠·미디움 물리 판별·채점 중 (" + pageRangeLabel + ")...");
 
-        const wtAnswerKey = sagLookupWtAnswerKey_([batchLockedExam && batchLockedExam.examName,
+        const wtAnswerKey = preWtAnswerKey || sagLookupWtAnswerKey_([batchLockedExam && batchLockedExam.examName,
           fileStickyExamName,
           batchQr && batchQr.examName,
           fileObj.fileName
@@ -4608,21 +4822,25 @@
           return batchLockedStudent || sagMatchStudentFromDir_(st, rosterDir);
         });
 
-        // 과목+이름만 있는 비QR 시험지도 기존 4분기 시트에 정밀 자동 매칭 (동일 PDF 시험명 고정 + 회차 충돌 원천 차단!)
+        // 과목+이름만 있는 비QR 시험지도 기존 4분기 시트에 정밀 자동 매칭 (동일 PDF 시험명 고정 + 회차·배점 충돌 원천 차단!)
         const examMatch = sagResolveBestExamMatch_({
           lockedExam: batchLockedExam,
+          manualLockedExam: isManualLockedExam,
           qrInfo: batchQr,
           parsedAi: parsedAi,
+          wtAnswerKey: wtAnswerKey,
           matchedStudents: matchedPreviewList,
           fileName: fileObj.fileName,
           stickyExamName: fileStickyExamName
         });
         const resolvedExamName = examMatch.examName;
-        if (!fileStickyExamName && resolvedExamName) {
+        if (examMatch.collisionSeparated) {
+          fileStickyExamName = resolvedExamName;
+        } else if (!fileStickyExamName && resolvedExamName) {
           fileStickyExamName = resolvedExamName;
         }
         if (examMatch.matchNote) {
-          sagLog_("시험 시트 연결: " + resolvedExamName + " (" + examMatch.matchNote + ")", "ok");
+          sagLog_("시험 시트 연결: " + resolvedExamName + " (" + examMatch.matchNote + ")", examMatch.collisionSeparated ? "warn" : "ok");
         }
 
         sagUpdateLiveTargetUi_({
@@ -4777,10 +4995,14 @@
         hb(4, 92, "[" + saveWhoLabel + "] 교사 전용 첨삭답안지 및 점수 시트 저장 중...");
         const saveRes = await sagSaveGradedBatchToServer_(resolvedExamName, parsedAi, toSavePayloads, {
           writeScores: writeScores,
-          createExamIfMissing: autoCreate
+          createExamIfMissing: autoCreate,
+          manualLockedExam: isManualLockedExam
         });
         if (saveRes && saveRes.msg) {
-          sagLog_("시트 즉시 저장: " + saveRes.msg, (writeScores && Number(saveRes.scoredCount || 0) === 0) ? "warn" : "ok");
+          sagLog_("시트 즉시 저장: " + saveRes.msg, (writeScores && Number(saveRes.scoredCount || 0) === 0) ? "warn" : (saveRes.collisionSeparated ? "warn" : "ok"));
+        }
+        if (saveRes && saveRes.examName && saveRes.examName !== resolvedExamName) {
+          fileStickyExamName = saveRes.examName;
         }
         if (saveRes && Number(saveRes.autoWorkbookQueued || 0) > 0) {
           sagLog_("오답·약점 워크북 병렬 고속 작성 시작 (" + saveWhoLabel + " · 채점과 동시 진행)", "ok");
@@ -4939,7 +5161,7 @@
             summary: (lastExamName || "물리시험") + " " + preservedAlreadyGradedStudents + "명 기채점 확인(성적 보존) ➔ 채점완료 이동"
           });
         }
-        sagLog_("" + fileObj.fileName + " ➔ 채점완료 폴더 이동 (기존 성적 보존 · " + preservedAlreadyGradedStudents + "명)", "ok");
+        sagLog_("" + fileObj.fileName + " ➔ 채점완료 폴더 이동 (기존 '" + (lastExamName || "물리시험") + "' 성적 보존 · " + preservedAlreadyGradedStudents + "명). 만약 새 회차 시험이라면 시험지 회차명이 이전 시험과 중복되었는지 확인해 주세요.", "warn");
       } else {
         const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
         const suggested = todayStr + "_" + lastExamName + "_" + (firstStudentName || (totalPhysicsStudents + "명"));
@@ -7858,7 +8080,7 @@
      ========================================================================= -->
 <style>.sci-va-root{display:flex;flex-direction:column;gap:10px;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}.sci-va-paper-pane{background:#f4f4f5;border:1px solid #d4d4d8;border-radius:10px;padding:10px;overflow:auto;position:relative}.sci-va-paper-pane.is-compact{max-height:680px}.sci-va-paper-pane.is-panning{cursor:grabbing;user-select:none}.sci-va-paper-zoom{margin:0 auto;transition:width 0.12s ease}.sci-va-page-frame{position:relative;width:100%;background:#ffffff;border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,0.06)}.sci-va-page-frame + .sci-va-page-frame{margin-top:12px}.sci-va-page-frame img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}.sci-va-page-tag{position:absolute;bottom:8px;right:8px;z-index:2;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,0.65);color:#ffffff;pointer-events:none;font-variant-numeric:tabular-nums lining-nums}.sci-va-overlay-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity 0.15s ease}.sci-va-root.hide-overlay .sci-va-overlay-svg{opacity:0}.sci-va-note-banner{background:#fffdf6;border:1px solid rgba(200,30,30,0.22);border-left:3.5px solid #c81e1e;border-radius:0 9px 9px 0;padding:9px 14px 10px;font-family:'Nanum Pen Script','Gaegu','Apple SD Gothic Neo',cursive,sans-serif;font-size:22px;font-weight:400;color:#b91c1c;line-height:1.38;letter-spacing:0.01em;word-break:keep-all;box-shadow:0 1px 4px rgba(200,30,30,0.06)}.sci-va-note-banner strong{font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:11px;font-weight:700;color:#c81e1e;background:rgba(200,30,30,0.08);border:1px solid rgba(200,30,30,0.22);padding:2px 7px;border-radius:999px;margin-right:8px;vertical-align:2px}.sci-va-lb-bg{display:none;position:fixed;inset:0;z-index:10060;background:rgba(9,9,11,0.78);backdrop-filter:blur(3px);padding:14px;align-items:center;justify-content:center}.sci-va-lb-bg.open{display:flex}.sci-va-lb-card{background:#ffffff;border:1px solid #d4d4d8;border-radius:12px;width:min(1160px,98vw);height:min(92vh,960px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.35)}.sci-va-lb-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 13px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0}.sci-va-lb-title{font-size:13.5px;font-weight:700;color:#09090b;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums lining-nums}.sci-va-lb-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}.sci-va-lb-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.sci-va-tbtn{height:28px;padding:0 9px;border-radius:7px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-family:inherit}.sci-va-tbtn:hover{background:#f1f5f9}.sci-va-tbtn.active{background:#18181b;color:#ffffff;border-color:#18181b}.sci-va-tbtn.red-on{background:#fef2f2;color:#dc2626;border-color:#fca5a5}.sci-va-tsep{width:1px;height:18px;background:#cbd5e1;margin:0 2px}.sci-va-lb-body{flex:1;min-height:0;padding:10px;overflow:hidden;display:flex;flex-direction:column}.sci-va-lb-body .sci-va-root{flex:1;min-height:0}.sci-va-lb-body .sci-va-paper-pane{flex:1;min-height:0;height:100%;max-height:none;cursor:grab}</style>
 
-<script src="/assets/js/sci-annot-vector.min.js?v=20261219063822"></script>
+<script src="/assets/js/sci-annot-vector.min.js?v=20261219065119"></script>
 
     <!-- =========================================================================
      ★ 교사 전용 학생용 물리 오답 클리닉 노트 생성기 (단건 · 일괄 A4 인쇄)
@@ -7869,7 +8091,7 @@
        3) 선택 첨부: 빨간펜 첨삭 채점지 (원할 때만 맨 뒤 첨부)
      - 학부모 공개 페이지(Index.html)에는 절대 포함하지 않음
      ========================================================================= -->
-<script src="/assets/js/sci-wrong-note.min.js?v=20261219063822"></script>
+<script src="/assets/js/sci-wrong-note.min.js?v=20261219065119"></script>
 
     <!-- =========================================================================
      임초롱Tr. 물리 · Apple.co.kr 통합 디자인 최적화 + AI 팀채팅 (Antigravity 실시간 연동)
@@ -7950,7 +8172,7 @@
   <img id="sciTcLightboxImg" src="" alt="확대 이미지" />
 </div>
 
-<script src="/assets/js/sci-team-chat.min.js?v=20261219063822"></script>
+<script src="/assets/js/sci-team-chat.min.js?v=20261219065119"></script>
 
   </body>
 </html>
