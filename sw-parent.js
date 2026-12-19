@@ -1,5 +1,5 @@
 /* 학부모·학생 포털 전용 Service Worker (HTML Network-First + CDN 라이브러리 캐시 · API 절대 미캐싱) */
-const CACHE_SHELL = "sci-parent-nf-20261219071521";
+const CACHE_SHELL = "sci-parent-nf-20261219105700";
 const CACHE_ART = "sci-parent-art-v1";
 const CACHE_CDN = "sci-parent-cdn-v1";
 
@@ -61,7 +61,7 @@ self.addEventListener("fetch", (ev) => {
     ev.respondWith(cacheFirst(req, CACHE_ART));
     return;
   }
-  if (u.searchParams.get("v") === "20261219071521" && (u.pathname === "/sci-design-system.css" || u.pathname === "/sci-parent-shim.js")) {
+  if (u.searchParams.get("v") === "20261219105700" && (u.pathname === "/sci-design-system.css" || u.pathname === "/sci-parent-shim.js")) {
     ev.respondWith(cacheFirst(req, CACHE_SHELL));
     return;
   }

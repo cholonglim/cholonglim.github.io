@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="/icon.svg">
     <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/sci-edge-shim.js?v=20261219071521"></script>
+    <script src="/sci-edge-shim.js?v=20261219105700"></script>
     <title>CMS 주말과학 · 성적 입력 · 자동채점</title>
     <base target="_top">
     <meta charset="UTF-8">
@@ -26,7 +26,7 @@
     <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" /></noscript>
     <style>:root{--bg-page:#f4f5f7;--bg-card:#ffffff;--bg-subtle:#f9fafb;--border-subtle:#eaecf0;--border-strong:#d0d5dd;--navy-950:#111827;--slate-600:#374151;--slate-500:#6b7280;--slate-400:#9ca3af;--accent:#2563eb;--accent-dark:#1d4ed8;--accent-soft:#eff6ff;--rose:#dc2626;--emerald:#16a34a}*{box-sizing:border-box}body{font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg-page);color:var(--navy-950);margin:0;padding:16px 20px 36px;display:flex;flex-direction:column;align-items:center;min-height:100vh;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}#loadingOverlay{display:none;position:fixed;inset:0;background:transparent;pointer-events:none;z-index:9999;flex-direction:column;justify-content:flex-start;align-items:center;padding:14px 16px 20px}@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}.cms-hud-card{width:min(448px,calc(100vw - 28px));padding:11.5px 16px 10.5px;border-radius:15px;background:linear-gradient(180deg,#0c192c 0%,#081220 100%);border:1px solid rgba(56,189,248,0.44);box-shadow:0 16px 36px -6px rgba(2,8,23,0.50);color:#f8fafc}.cms-hud-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.cms-hud-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.cms-hud-ring{width:16.5px;height:16.5px;flex-shrink:0;animation:spin 0.84s linear infinite}.cms-hud-badge{padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#0284c7,#10b981);color:#ffffff;font-size:11px;font-weight:800}.loading-text{font-size:13px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.progress-container{width:100%;height:6px;background:#1e2d42;border-radius:999px;overflow:hidden}.progress-fill{width:0%;height:100%;background:linear-gradient(90deg,#93c5fd,#38bdf8,#10b981);border-radius:999px;transition:width 0.08s linear}.progress-text{font-size:14px;font-weight:800;color:#38bdf8;min-width:35px;text-align:right}.login-container{display:none;background:var(--bg-card);padding:36px 30px;border-radius:14px;border:1px solid var(--border-subtle);box-shadow:0 4px 16px rgba(17,24,39,0.06);width:100%;max-width:390px;text-align:center;margin:auto;margin-top:7vh}.boot-card{display:none;background:var(--bg-card);padding:28px 26px;border-radius:14px;border:1px solid var(--border-subtle);box-shadow:0 2px 10px rgba(17,24,39,0.05);width:100%;max-width:360px;text-align:center;margin:auto;margin-top:12vh;color:var(--slate-600);font-size:13.5px;font-weight:700}.brand-chip{display:inline-flex;background:var(--accent-soft);color:var(--accent-dark);border:1px solid #dbeafe;font-size:11px;font-weight:800;padding:4px 10px;border-radius:6px;margin-bottom:12px}.login-title{font-size:21px;font-weight:800;color:var(--navy-950);margin-bottom:6px}.login-subtitle{font-size:13px;color:var(--slate-500);margin-bottom:22px}.input-group{margin-bottom:14px;text-align:left}.input-group label{display:block;font-size:12px;font-weight:700;color:var(--slate-600);margin-bottom:6px}.input-group input{width:100%;padding:11px 13px;border:1px solid var(--border-strong);border-radius:8px;font-size:14.5px;font-family:inherit}.btn-login{width:100%;padding:12.5px;background:var(--accent);color:#ffffff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}.login-err{display:none;margin-bottom:12px;padding:9px 11px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:var(--rose);font-size:12.5px;font-weight:700;text-align:left}.shell{width:100%;max-width:1480px;display:none}.header-box{background:var(--bg-card);padding:16px 22px 16px;border-radius:12px;border:1px solid var(--border-subtle);margin-bottom:14px}.header-top-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border-subtle)}.header-brand-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.page-h1{font-size:18px;font-weight:800;color:var(--navy-950);margin:0;letter-spacing:-0.03em}.mode-nav-pills{display:inline-flex;align-items:center;gap:4px;background:var(--bg-subtle);border:1px solid var(--border-subtle);padding:3px;border-radius:8px}.mode-pill{text-decoration:none;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:700;color:var(--slate-600)}.mode-pill:hover{background:#ffffff;color:var(--navy-950)}.mode-pill.active{background:var(--navy-950);color:#ffffff}.btn-top{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--border-strong);background:#ffffff;color:var(--slate-600);font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}.btn-top:hover{background:var(--bg-subtle);color:var(--navy-950)}.btn-save{height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--accent-dark);background:var(--accent);color:#ffffff;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}.btn-save:hover{background:var(--accent-dark)}.btn-save:disabled,.btn-emerald:disabled,.btn-soft:disabled{opacity:0.58;cursor:not-allowed}.btn-emerald{height:38px;padding:0 14px;border-radius:8px;border:1px solid #0f766e;background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%);color:#ffffff;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}.btn-emerald:hover{filter:brightness(1.06)}.btn-soft{height:36px;padding:0 12px;border-radius:8px;border:1px solid #bfdbfe;background:var(--accent-soft);color:var(--accent-dark);font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer}.btn-soft:hover{background:#dbeafe}@keyframes asPulse{0%,100%{opacity:1}50%{opacity:0.35}}.autosave-pill{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:-0.01em;border:1px solid var(--border-subtle);background:var(--bg-subtle);color:var(--slate-500);transition:all 0.16s ease;user-select:none;cursor:pointer}.autosave-pill .as-dot{width:7px;height:7px;border-radius:50%;background:var(--slate-400);flex-shrink:0}.autosave-pill.is-pending{background:#fffbeb;border-color:#fde68a;color:#b45309}.autosave-pill.is-pending .as-dot{background:#f59e0b}.autosave-pill.is-saving{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}.autosave-pill.is-saving .as-dot{background:#2563eb;animation:asPulse 0.85s ease-in-out infinite}.autosave-pill.is-saved{background:#ecfdf5;border-color:#a7f3d0;color:#047857}.autosave-pill.is-saved .as-dot{background:#10b981}.autosave-pill.is-error{background:#fef2f2;border-color:#fecaca;color:#dc2626}.autosave-pill.is-error .as-dot{background:#dc2626}.meta-settings-bar{background:#f8fafc;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px 12px;margin-bottom:12px}.meta-bar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.meta-bar-title{font-size:12px;font-weight:800;color:var(--accent-dark)}.meta-bar-sub{font-size:11px;font-weight:700;color:var(--slate-500)}.meta-grid{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.meta-field{display:flex;flex-direction:column;gap:4px}.meta-field label{font-size:11px;font-weight:700;color:var(--slate-600)}.meta-field select,.meta-field input{height:34px;padding:0 9px;border:1px solid var(--border-strong);border-radius:7px;background:#ffffff;font-size:12.5px;font-weight:700;color:var(--navy-950);font-family:inherit}.meta-field select:focus,.meta-field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.builder-meta-grid{display:grid;grid-template-columns:0.72fr 0.82fr 1.4fr 0.92fr 1.05fr;gap:10px;align-items:end;background:#ffffff;border:1px solid #dbeafe;border-radius:9px;padding:11px 12px;margin-bottom:12px}.sub-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.view-tabs{display:inline-flex;background:#e5e7eb;padding:3px;border-radius:9px;gap:3px;flex-wrap:wrap}.vtab-btn{border:none;background:transparent;padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--slate-600);cursor:pointer;font-family:inherit}.vtab-btn.active{background:#ffffff;color:var(--accent-dark);box-shadow:0 1px 3px rgba(15,23,42,0.12)}.card{background:var(--bg-card);padding:18px 22px 24px;border-radius:12px;border:1px solid var(--border-subtle)}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar select{height:38px;padding:0 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13.5px;font-weight:800;color:var(--navy-950);background:#ffffff;font-family:inherit;min-width:220px}.tip-banner{font-size:12px;color:var(--slate-600);background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.5}.table-scroll{width:100%;overflow-x:auto;border:1px solid var(--border-subtle);border-radius:9px}table{width:100%;border-collapse:collapse;text-align:center;font-size:12px;white-space:nowrap}th,td{border-bottom:1px solid #f1f3f5;border-right:1px solid #f1f3f5;padding:6px 5px}th{background:var(--bg-subtle);color:var(--slate-600);font-weight:800;position:sticky;top:0;z-index:2}.sticky-name{position:sticky;left:0;background:#ffffff;z-index:1;text-align:left;padding-left:10px;min-width:132px}th.sticky-name{background:var(--bg-subtle);z-index:3}.sc-input{width:46px;height:30px;text-align:center;font-size:12.5px;font-weight:700;border:1px solid #d0d5dd;border-radius:6px;font-family:inherit;color:var(--navy-950);background:#ffffff}.sc-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.16)}.sc-input.is-full{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.sc-input.is-zero{background:#fef2f2;border-color:#fca5a5;color:#dc2626}.sc-input.is-partial{background:#fffbeb;border-color:#fcd34d;color:#b45309}.sc-input:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}.row-action-btn{border:1px solid var(--border-strong);background:#ffffff;border-radius:5px;padding:3px 6px;font-size:10.5px;font-weight:700;color:var(--slate-600);cursor:pointer;font-family:inherit}.row-action-btn:hover{background:var(--accent-soft);color:var(--accent-dark);border-color:#93c5fd}.dirty-badge{display:none;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;background:#fffbeb;color:#b45309;border:1px solid #fde68a}.dirty-badge.show{display:inline-flex;align-items:center}.builder-mode-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle)}.builder-section{border:1px solid var(--border-subtle);border-radius:10px;padding:15px 18px;background:var(--bg-subtle);margin-bottom:14px}.builder-step-title{font-size:14px;font-weight:800;color:var(--navy-950);margin:0 0 11px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.step-num{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:var(--navy-950);color:#ffffff;font-size:11.5px;font-weight:800;margin-right:6px}.grid-4{display:grid;grid-template-columns:1.8fr 1fr 1fr 1.2fr;gap:10px;align-items:end}.grid-5{display:grid;grid-template-columns:0.7fr 0.7fr 1.2fr 1.4fr 0.8fr auto;gap:8px;align-items:end}.preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.preset-chip{padding:4px 10px;border-radius:6px;border:1px solid var(--border-strong);background:#ffffff;font-size:11.5px;font-weight:700;color:var(--slate-600);cursor:pointer;font-family:inherit}.preset-chip:hover{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-soft)}.q-edit-input{width:100%;height:31px;padding:0 8px;border:1px solid #d0d5dd;border-radius:6px;font-size:12.5px;font-weight:600;font-family:inherit;background:#ffffff;color:var(--navy-950)}.q-edit-input:focus{outline:none;border-color:var(--accent)}.cmt-grid-input{width:240px;min-height:36px;padding:6px 8px;border:1px solid #d0d5dd;border-radius:6px;font-size:12px;line-height:1.45;font-family:inherit;background:#ffffff;color:var(--navy-950);resize:vertical;vertical-align:middle}.cmt-grid-input:focus{outline:none;border-color:var(--accent);background:#f8fbff;box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.jdg-select{width:96px;height:32px;padding:0 6px;border:1px solid #d0d5dd;border-radius:6px;font-size:11.5px;font-weight:800;font-family:inherit;background:#ffffff;color:var(--slate-600);cursor:pointer;text-align:center}.jdg-select.is-pass{background:#ecfdf5;border-color:#6ee7b7;color:#047857}.jdg-select.is-retake{background:#fffbeb;border-color:#fcd34d;color:#b45309}.jdg-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.q-edit-select{width:100%;height:31px;padding:0 8px;border:1px solid #d0d5dd;border-radius:6px;font-size:12.5px;font-weight:700;font-family:inherit;background:#ffffff;color:var(--navy-950);cursor:pointer}.q-edit-select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(37,99,235,0.12)}.q-custom-wrap{display:flex;align-items:center;gap:4px}.q-custom-wrap .q-edit-input{flex:1;min-width:90px;border-color:var(--accent);background:#f8fbff}.q-mini-ok{height:31px;padding:0 9px;border:none;border-radius:6px;background:var(--accent);color:#ffffff;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}.q-mini-cancel{height:31px;padding:0 7px;border:1px solid var(--border-strong);border-radius:6px;background:#ffffff;color:var(--slate-500);font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}.rng-custom-input{margin-top:5px;width:100%;height:33px !important;padding:0 9px !important;border:1.5px solid var(--accent) !important;background:#f8fbff !important;font-size:12.5px !important}.unit-add-box{background:#ffffff;border:1px dashed #93c5fd;border-radius:8px;padding:10px 12px;margin-bottom:10px}.unit-add-grid{display:grid;grid-template-columns:1fr 1.8fr auto;gap:8px;align-items:end}.q-edit-num{text-align:center;font-weight:800;width:64px}.pts-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}.pts-badge.ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}.pts-badge.warn{background:#fffbeb;color:#b45309;border:1px solid #fde68a}.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.form-panel{border:1px solid var(--border-subtle);border-radius:10px;padding:18px 20px;background:var(--bg-subtle)}.form-panel h3{margin:0 0 12px 0;font-size:15px;font-weight:800;color:var(--navy-950)}.f-row{margin-bottom:10px}.f-row label{display:block;font-size:12px;font-weight:700;color:var(--slate-600);margin-bottom:5px}.f-row input,.f-row select,.f-row textarea{width:100%;padding:8px 11px;border:1px solid var(--border-strong);border-radius:8px;background:#ffffff;font-size:13px;font-family:inherit;color:var(--navy-950)}.f-row input,.f-row select{height:37px}.f-row textarea{min-height:110px;resize:vertical;line-height:1.5}.f-help{font-size:11px;color:var(--slate-500);margin-top:4px;line-height:1.45}@media screen and (max-width:960px){.two-col,.grid-4,.grid-5,.unit-add-grid,.builder-meta-grid{grid-template-columns:1fr}}</style>
-      <link rel="stylesheet" href="/sci-design-system.css?v=20261219071521">
+      <link rel="stylesheet" href="/sci-design-system.css?v=20261219105700">
   </head>
   <body>
     <div id="loadingOverlay">
@@ -2470,13 +2470,76 @@
     if (/창의물리.*역학|창물.*역학/.test(t)) return "creative_mech";
     if (/창의물리.*(전자기|파동|전기|광학)|창물.*(전자기|파동|전기)/.test(t)) return "creative_em";
     if (/창의물리|창물/.test(t)) return "creative";
-    if (/물리학?\(하\)|물리하|물1하|고등물리하/.test(t)) return "phys_low";
-    if (/물리학?\(상\)|물리상|물1상|고등물리상/.test(t)) return "phys_high";
+    if (/(?:22개정|2022개정|개정)?(?:고등)?물리학?\(하\)|물리학하|물리하|물1하|고등물리하/.test(t)) return "phys_low";
+    if (/(?:22개정|2022개정|개정)?(?:고등)?물리학?\(상\)|물리학상|물리상|물1상|고등물리상/.test(t)) return "phys_high";
     if (/물리학?ft|물리ft|\bft\b/.test(t)) return "phys_ft";
     if (/물리심화|심화물리/.test(t)) return "phys_adv";
     if (/step|스텝/.test(t)) return "step";
     if (/tpl/.test(t)) return "tpl";
     return "";
+  }
+
+  // 교과서·교육과정 머리말('개정 고등학교 물리학', '2022 개정 물리학' 등 상/하 구분 없는 범용 명칭) 판별
+  function sagIsGenericPhysicsTitle_(text) {
+    const c = String(text || "")
+      .replace(/\[[^\]]*\]/g, "")
+      .replace(/20\d{2}\s*(?:학년도|년)?/g, "")
+      .replace(/\d+\s*(?:분기|회|차|주차)/g, "")
+      .replace(/(?:wt|w)\s*[-_.]?\s*0?\d+/gi, "")
+      .replace(/[\s·\-_()]/g, "")
+      .toLowerCase();
+    if (!c) return true;
+    return /^(?:22)?(?:개정)?(?:교육과정)?(?:고등학교|고등|고교)?물리학?(?:[12ⅰⅱi]+)?$/.test(c);
+  }
+
+  function sagSanitizeMajorUnit_(rawMajor, subText) {
+    const raw = String(rawMajor || "").trim();
+    const hint = String(subText || "").replace(/\s+/g, "").toLowerCase();
+    if (!hint) return raw || "물리학";
+    if (/숙제|과제|homework/.test(hint)) return "숙제";
+    let inferred = "";
+    if (/자성체|자기화|상자성|반자성|강자성|솔레노이드|전자기유도|유도전류|렌츠|패러데이|로렌츠|자기장|자기력|코일|전자석/.test(hint)) {
+      inferred = "Ⅱ-3. 전류의 자기작용 · 전자기 유도";
+    } else if (/전기력|전기장|쿨롱|축전기|정전기|마찰전기|검전기|전위|가우스|얼음통/.test(hint)) {
+      inferred = "Ⅱ-1. 전기력과 전기장 · 축전기";
+    } else if (/전류|저항|옴의법칙|키르히호프|휘트스톤|회로|소비전력|반도체|다이오드|에너지띠|p-?n접합/.test(hint)) {
+      inferred = "Ⅱ-2. 전류·저항·회로 · 에너지띠·반도체";
+    } else if (/열역학|이상기체|열기관|열효율|내부에너지|등압|등적|등온|단열|엔트로피|열량|비열/.test(hint)) {
+      inferred = "Ⅰ-2. 열과 에너지 · 열역학 법칙";
+    } else if (/전반사|볼록렌즈|오목렌즈|렌즈|거울|광학|굴절률|스넬/.test(hint)) {
+      inferred = "Ⅲ-3. 전반사 · 거울과 볼록 렌즈";
+    } else if (/도플러|정상파|간섭|회절|편광|파동|파장|진동수|소리|음파|전자기파/.test(hint)) {
+      inferred = "Ⅲ-1. 파동의 진행 · 굴절 · 간섭";
+    } else if (/상대성|시간팽창|길이수축|광전효과|물질파|드브로이|스펙트럼|보어|핵분열|핵융합|질량결손|방사선/.test(hint)) {
+      inferred = "Ⅲ-4. 특수 상대성 · 광전효과 · 물질파·핵";
+    }
+    if (!inferred) return raw || "물리학";
+    if (!raw || /^(?:물리학|물리|공통|기타)$/.test(raw)) return inferred;
+    // 역학 기본값('Ⅰ-1. 힘과 운동...')이 전자기/열/파동/현대물리 문항에 잘못 들어온 명백한 모순만 교정
+    const rawIsMech = /힘과\s*운동|역학|평형/.test(raw) && !/전자기|자기|전기|열|파동|광학|상대성|현대/.test(raw);
+    if (rawIsMech && inferred.indexOf("Ⅰ-1.") !== 0) return inferred;
+    return raw;
+  }
+
+  function sagCalcTopicOverlapSim_(qsA, qsB) {
+    const toksA = sagExtractTopicTokens_(qsA);
+    const toksB = sagExtractTopicTokens_(qsB);
+    if (toksA.length < 3 || toksB.length < 3) return 0;
+    const mapA = {};
+    toksA.forEach(function(t) { mapA[t] = true; });
+    let hit = 0;
+    toksB.forEach(function(t) { if (mapA[t]) hit++; });
+    return hit / Math.min(toksA.length, toksB.length);
+  }
+
+  function sagGetExamMetaFam_(ex) {
+    if (!ex) return "";
+    return sagDetectCourseFamily_(ex.meta && ex.meta.subject) || sagDetectCourseFamily_(ex.examName);
+  }
+
+  function sagGetExamMetaRound_(ex) {
+    if (!ex) return 0;
+    return sagExtractRoundNum_(ex.meta && ex.meta.round) || sagExtractRoundNum_(ex.examName);
   }
 
   function sagExtractRoundNum_(text) {
@@ -2614,13 +2677,13 @@
       if (!ex || !ex.examName) return;
       const exQ = sagExtractQuarterNum_(ex.examName, ex.meta && ex.meta.quarter);
       if (exQ > 0 && exQ !== qNum) return;
-      const exFull = ex.examName + " " + String((ex.meta && ex.meta.subject) || "") + " " + String((ex.meta && ex.meta.round) || "");
-      const exFam = sagDetectCourseFamily_(exFull);
+      const exFull = String((ex.meta && ex.meta.subject) || "") + " " + ex.examName + " " + String((ex.meta && ex.meta.round) || "");
+      const exFam = sagGetExamMetaFam_(ex);
       const famMatch = wantFam && exFam
         ? (wantFam === exFam || (wantFam.indexOf("creative") === 0 && exFam.indexOf("creative") === 0))
         : (subjNorm && exFull.replace(/[\[\]()\s·\-_]/g, "").toLowerCase().indexOf(subjNorm) !== -1);
       if (!famMatch) return;
-      const r = sagExtractRoundNum_(exFull);
+      const r = sagGetExamMetaRound_(ex);
       if (r > 0) {
         usedRounds[r] = true;
         if (r > maxRound) maxRound = r;
@@ -2703,9 +2766,11 @@
       const mNorm = norm_(aiMatched);
       const exactHit = exams.find(function(ex) { return ex.examName === aiMatched || norm_(ex.examName) === mNorm; });
       if (exactHit) {
-        const hitRound = sagExtractRoundNum_(exactHit.examName + " " + String((exactHit.meta && exactHit.meta.round) || ""));
+        const hitRound = sagGetExamMetaRound_(exactHit);
         const hitQ = sagExtractQuarterNum_(exactHit.examName, exactHit.meta && exactHit.meta.quarter);
-        const roundConflict = wantRoundPre > 0 && hitRound > 0 && wantRoundPre !== hitRound;
+        const explicitRoundPre = sagExtractRoundNum_([qrInfo && qrInfo.examName, fileName].filter(Boolean).join(" "));
+        const topicSimPre = sagCalcTopicOverlapSim_(exactHit.questions, incomingQs);
+        const roundConflict = wantRoundPre > 0 && hitRound > 0 && wantRoundPre !== hitRound && !(explicitRoundPre === 0 && topicSimPre >= 0.45);
         const qConflict = wantQPre > 0 && hitQ > 0 && wantQPre !== hitQ;
         const structMis = sagCheckExamStructureMismatch_(exactHit, incomingQs, wtAnswerKey);
         if (!roundConflict && !qConflict && !structMis.isMismatch) {
@@ -2722,14 +2787,19 @@
       parsedAi.quarter || defQStr
     ) || Number(defQStr.replace(/\D/g, "")) || 4;
 
-    const hintJoined = [qrInfo && qrInfo.examName,
-      qrInfo && qrInfo.ban,
+    // 명시된 시험지 과목이 우선하되, '개정 고등학교 물리학'처럼 상/하 구분 없는 교과서 머리말이면 학생명부 반을 최우선 반영!
+    const explicitExamFam = sagDetectCourseFamily_([
+      qrInfo && qrInfo.examName,
       parsedAi.subject,
       parsedAi.suggestedExamName,
-      fileName,
+      fileName
+    ].filter(Boolean).join(" "));
+    const studentBanFam = sagDetectCourseFamily_([
+      qrInfo && qrInfo.ban,
       matchedStudents.map(function(s) { return s.ban || ""; }).join(" ")
-    ].filter(Boolean).join(" ");
-    const wantFam = sagDetectCourseFamily_(hintJoined);
+    ].filter(Boolean).join(" "));
+    const wantFam = explicitExamFam || studentBanFam;
+    const explicitRound = sagExtractRoundNum_([qrInfo && qrInfo.examName, fileName].filter(Boolean).join(" "));
     const wantRound = sagExtractRoundNum_(
       [qrInfo && qrInfo.examName, parsedAi.round, parsedAi.suggestedExamName, fileName].filter(Boolean).join(" ")
     );
@@ -2745,29 +2815,35 @@
     exams.forEach(function(ex) {
       if (!ex || !ex.examName) return;
       let sc = 0;
-      const exFull = ex.examName + " " + String((ex.meta && ex.meta.subject) || "") + " " + String((ex.meta && ex.meta.round) || "");
       const exQNum = sagExtractQuarterNum_(ex.examName, ex.meta && ex.meta.quarter);
       if (wantQNum > 0 && exQNum > 0 && exQNum !== wantQNum) return; // 다른 분기 시트 덮어쓰기 절대 차단
       if (exQNum === wantQNum) sc += 30;
 
-      const exFam = sagDetectCourseFamily_(exFull);
+      const exFam = sagGetExamMetaFam_(ex);
       if (wantFam && exFam) {
         if (wantFam === exFam) sc += 38;
         else if ((wantFam === "creative" && exFam.indexOf("creative") === 0) || (exFam === "creative" && wantFam.indexOf("creative") === 0)) sc += 32;
         else return; // 다른 과목 시트 오매칭 차단
       }
 
-      const exRound = sagExtractRoundNum_(exFull);
-      if (wantRound > 0 && exRound > 0) {
-        if (wantRound === exRound) sc += 34;
-        else return; // 다른 회차(예: WT2 vs 1회) 덮어쓰기 절대 차단!
-      }
-
       // 기존 채점 완료 시트와 문항 수·배점 구조·출제 단원이 명확히 다르면 중복 오매칭 절대 차단!
       const sMis = sagCheckExamStructureMismatch_(ex, incomingQs, wtAnswerKey);
       if (sMis.isMismatch) {
-        recordCollision_(ex, sMis.reason);
+        const exRoundForCol = sagGetExamMetaRound_(ex);
+        if (!wantRound || !exRoundForCol || wantRound === exRoundForCol) {
+          recordCollision_(ex, sMis.reason);
+        }
         return;
+      }
+
+      const exRound = sagGetExamMetaRound_(ex);
+      const topicSim = sagCalcTopicOverlapSim_(ex.questions, incomingQs);
+      if (wantRound > 0 && exRound > 0) {
+        if (wantRound === exRound) sc += 34;
+        else if (explicitRound === 0 && topicSim >= 0.45) sc += 26; // 시험지 회차 미인쇄로 AI가 1회로 추정했으나 문항 주제가 동일 시험지
+        else return; // 다른 회차(예: WT2 vs 1회) 덮어쓰기 절대 차단!
+      } else if (topicSim >= 0.45) {
+        sc += 24;
       }
 
       // 이 기존 시험 시트에 방금 채점한 학생이 이미 등록돼 있으면 초대형 가점!
@@ -2806,11 +2882,24 @@
       .replace(/(?:wt|w)\s*0?\d+$/gi, " ")
       .replace(/스텝\s*물리/gi, "STEP물리")
       .replace(/step\s*물리/gi, "STEP물리")
-      .replace(/물리학\s*\(\s*상\s*\)/g, "물리학(상)")
-      .replace(/물리학\s*\(\s*하\s*\)/g, "물리학(하)")
+      .replace(/(?:22\s*개정|2022\s*개정|개정)?\s*(?:고등)?물리학\s*\(\s*상\s*\)/g, "물리학(상)")
+      .replace(/(?:22\s*개정|2022\s*개정|개정)?\s*(?:고등)?물리학\s*\(\s*하\s*\)/g, "물리학(하)")
       .replace(/창의\s*물리(?:\s*\([^)]*\))?/g, "창의물리")
       .replace(/\s+/g, " ")
       .trim();
+
+    // 학생명부 반·QR 등에서 정규 과정(wantFam)이 판별되었고 과목명이 비어있거나 '개정 고등학교 물리학' 같은 교과서 머리말이면 공식 과목명으로 강제 표준화!
+    const qualifiersKeep = [];
+    ["약점보강", "보강", "재시험", "초급", "심화", "모의고사"].forEach(function(q) {
+      if (cleanNew.indexOf(q) !== -1 && qualifiersKeep.indexOf(q) === -1) {
+        if (q === "보강" && cleanNew.indexOf("약점보강") !== -1) return;
+        qualifiersKeep.push(q);
+      }
+    });
+    if (wantFam && (!cleanSubj || sagIsGenericPhysicsTitle_(cleanSubj) || sagDetectCourseFamily_(cleanSubj) !== wantFam)) {
+      const canonBase = sagCanonicalSubjFromFamily_(wantFam, cleanSubj);
+      cleanSubj = [canonBase].concat(qualifiersKeep.filter(function(q) { return canonBase.indexOf(q) === -1; })).join(" ").trim();
+    }
 
     if (collidedExisting) {
       const separatedName = sagSuggestNextUnusedRoundName_(wantQNum, wantFam, cleanSubj || parsedAi.subject, exams);
@@ -2982,7 +3071,9 @@
       "[2단계 · 시험지 메타 & 학생 명단 매칭 (현재 분기: " + defQ + ")]",
       lockedSpec
         ? ("- 대상 시험이 확정되어 있습니다: `" + lockedSpec.examName + "` (문항 구조: " + JSON.stringify(lockedSpec.questions) + "). 이 문항 번호와 배점(`maxPts`)에 정확히 맞추어 채점하세요.")
-        : ("- 아래 [기존 등록된 시험 목록] 중 특히 **" + defQ + "** 시험에서 같은 과목·회차(예: `1주차`=`1회`, `창의물리`=`창의물리(전자기·파동)`/`창의물리 역학`)가 있으면 새 시험을 만들지 말고 **반드시 기존 `examName` 그대로** `matchedExamName`에 적으세요. 정말 일치하는 기존 시험이 없을 때만 `matchedExamName`을 빈 문자열로 두고 대괄호(`[]`) 없이 `suggestedExamName`(예: `" + defQ + " 1회 창의물리`)과 `examQuestions` 배열을 채우세요. (배점 기본 기준: " + defaultPtsPref + ")"),
+        : ("- 아래 [기존 등록된 시험 목록] 중 특히 **" + defQ + "** 시험에서 같은 과목·회차(예: `1주차`=`1회`, `창의물리`=`창의물리(전자기·파동)`/`창의물리 역학`) 또는 **동일한 문항 주제·배점 구조**의 시험이 있으면 새 시험을 만들지 말고 **반드시 기존 `examName` 그대로** `matchedExamName`에 적으세요. 정말 일치하는 기존 시험이 없을 때만 `matchedExamName`을 빈 문자열로 두고 대괄호(`[]`) 없이 `suggestedExamName`(예: `" + defQ + " 3회 물리학(하)`)과 `examQuestions` 배열을 채우세요. (배점 기본 기준: " + defaultPtsPref + ")"),
+      "- **[공식 학원 과목명·회차 절대 규칙]**: 시험지 머리말에 `2022 개정 교육과정 고등학교 물리학`, `개정 고등학교 물리학`, `고등학교 물리학` 같은 교과서·교육과정 명칭이 인쇄되어 있더라도 이를 `subject`나 `suggestedExamName`에 그대로 쓰지 마세요! 반드시 아래 [학원 학생 명부]에서 해당 학생의 수강 반(`STEP물리`, `물리학(상)`, `물리학(하)`, `물리학FT`, `창의물리` 중 하나)을 확인해 공식 학원 과목명으로 기재하고, 회차(`round`)는 시험지 표기 및 [기존 등록된 시험 목록]의 직전 회차 다음 번호(예: 2회 다음 새 진도 시험이면 `3회`)와 일관되게 기재하세요.",
+      "- **[대단원(`major`) 정확성 규칙]**: 문항별 `major`에는 반드시 해당 문항의 실제 물리 영역(예: 자기장·자성체·전자기 유도 → `Ⅱ-3. 전류의 자기작용 · 전자기 유도`, 힘·운동·에너지 → `Ⅰ-1. 힘과 운동 · 역학적 에너지 · 평형`)을 정확히 기재하고, 전자기·열·파동 문항에 역학 대단원을 복사하지 마세요.",
       (qrInfo && qrInfo.examName && !lockedSpec)
         ? ("- 시험지 QR 코드에 인쇄된 시험명: `" + qrInfo.examName + "`")
         : "",
@@ -4155,27 +4246,37 @@
     const anyHwInPayload = (Array.isArray(studentPayloads) ? studentPayloads : []).some(function(sp) {
       return Boolean(sp && sp.homework && (sp.homework.present || (sp.homework.score !== null && sp.homework.score !== undefined)));
     });
-    const specQs = (Array.isArray(parsedAi.examQuestions) && parsedAi.examQuestions.length > 0)
-      ? parsedAi.examQuestions.map(function(q, qi) {
-          return {
-            num: sagIsHomeworkQ_(q) ? "숙제" : Number(q.qNum || (qi + 1)),
-            major: String(q.major || (sagIsHomeworkQ_(q) ? "숙제" : "물리학")),
-            sub: String(q.problemType || q.sub || (sagIsHomeworkQ_(q) ? "숙제" : ("문항" + (qi + 1)))),
-            maxPts: Number(q.maxPts || 10)
-          };
-        })
-      : [];
+    const rawSpecSource = (Array.isArray(parsedAi.examQuestions) && parsedAi.examQuestions.length > 0)
+      ? parsedAi.examQuestions
+      : ((Array.isArray(studentPayloads) && studentPayloads[0] && Array.isArray(studentPayloads[0].questions) && studentPayloads[0].questions.length > 0)
+          ? studentPayloads[0].questions
+          : []);
+    const specQs = rawSpecSource.map(function(q, qi) {
+      const isHw = sagIsHomeworkQ_(q);
+      const subLabel = String(q.problemType || q.sub || (isHw ? "숙제" : ("문항" + (qi + 1))));
+      return {
+        num: isHw ? "숙제" : Number(q.qNum || q.num || (qi + 1)),
+        major: isHw ? "숙제" : sagSanitizeMajorUnit_(q.major, subLabel + " " + String(q.sub || "") + " " + String(q.stem || "")),
+        sub: subLabel,
+        maxPts: Number(q.maxPts || 10)
+      };
+    });
     if (anyHwInPayload && specQs.length > 0 && !specQs.some(sagIsHomeworkQ_)) {
       specQs.push({ num: "숙제", major: "숙제", sub: "숙제", maxPts: 10 });
     }
     const todayKstStr = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
     const nameRoundMatch = String(examName || "").match(/(\d{1,2})\s*회/);
     const nameQuarterMatch = String(examName || "").match(/(\d)\s*분기/);
+    const batchStuBans = (Array.isArray(studentPayloads) ? studentPayloads : []).map(function(sp) { return (sp && sp.ban) || ""; }).join(" ");
+    const resolvedFamForMeta = sagDetectCourseFamily_(examName) || sagDetectCourseFamily_(parsedAi.subject) || sagDetectCourseFamily_(batchStuBans);
+    const safeMetaSubject = (resolvedFamForMeta && (!parsedAi.subject || sagIsGenericPhysicsTitle_(parsedAi.subject) || sagDetectCourseFamily_(parsedAi.subject) !== resolvedFamForMeta))
+      ? sagCanonicalSubjFromFamily_(resolvedFamForMeta, parsedAi.subject)
+      : (parsedAi.subject || "");
     const examSpecObj = specQs.length > 0 ? {
       meta: {
         quarter: (nameQuarterMatch ? (nameQuarterMatch[1] + "분기") : "") || parsedAi.quarter || "",
         round: (nameRoundMatch ? (nameRoundMatch[1] + "회") : "") || parsedAi.round || "",
-        subject: parsedAi.subject || "",
+        subject: safeMetaSubject,
         examDate: parsedAi.examDate || todayKstStr
       },
       questions: specQs
@@ -4253,7 +4354,7 @@
     let totalAutoWbSkipped = 0;
     let lastRes = null;
     for (let i = 0; i < list.length; i++) {
-      const res = await invokeOneWithRetry_(curTargetExam, list[i], i === 0 ? opts.createExamIfMissing : false);
+      const res = await invokeOneWithRetry_(curTargetExam, list[i], Boolean(opts.createExamIfMissing));
       lastRes = res;
       if (res && res.examName) curTargetExam = res.examName;
       totalSaved += Number((res && res.savedAnnotCount) || 0);
@@ -5881,16 +5982,16 @@
         const c = s.replace(/\s+/g, "").toLowerCase();
         let base = s;
         if (/^(?:step물리|스텝물리|step|스텝)$/i.test(c)) base = "STEP물리";
-        else if (/^(?:물리학\(상\)|물리학상|물리상)$/i.test(c)) base = "물리학(상)";
-        else if (/^(?:물리학\(하\)|물리학하|물리하)$/i.test(c)) base = "물리학(하)";
+        else if (/^(?:(?:22개정|2022개정|개정)?(?:고등)?물리학\(상\)|(?:고등)?물리학상|(?:고등)?물리상)$/i.test(c)) base = "물리학(상)";
+        else if (/^(?:(?:22개정|2022개정|개정)?(?:고등)?물리학\(하\)|(?:고등)?물리학하|(?:고등)?물리하)$/i.test(c)) base = "물리학(하)";
         else if (/^(?:물리학ft|물리ft)$/i.test(c)) base = "물리학FT";
         else if (/^(?:창의물리(?:\([^)]*\))?|창물)$/i.test(c)) base = "창의물리";
         else {
           base = base
             .replace(/스텝\s*물리/gi, "STEP물리")
             .replace(/step\s*물리/gi, "STEP물리")
-            .replace(/물리학\s*\(\s*상\s*\)/g, "물리학(상)")
-            .replace(/물리학\s*\(\s*하\s*\)/g, "물리학(하)")
+            .replace(/(?:22\s*개정|2022\s*개정|개정)?\s*(?:고등)?물리학\s*\(\s*상\s*\)/g, "물리학(상)")
+            .replace(/(?:22\s*개정|2022\s*개정|개정)?\s*(?:고등)?물리학\s*\(\s*하\s*\)/g, "물리학(하)")
             .replace(/창의\s*물리(?:\s*\([^)]*\))?/g, "창의물리")
             .replace(/\s+/g, " ")
             .trim();
@@ -8080,7 +8181,7 @@
      ========================================================================= -->
 <style>.sci-va-root{display:flex;flex-direction:column;gap:10px;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}.sci-va-paper-pane{background:#f4f4f5;border:1px solid #d4d4d8;border-radius:10px;padding:10px;overflow:auto;position:relative}.sci-va-paper-pane.is-compact{max-height:680px}.sci-va-paper-pane.is-panning{cursor:grabbing;user-select:none}.sci-va-paper-zoom{margin:0 auto;transition:width 0.12s ease}.sci-va-page-frame{position:relative;width:100%;background:#ffffff;border:1px solid #d4d4d8;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,0.06)}.sci-va-page-frame + .sci-va-page-frame{margin-top:12px}.sci-va-page-frame img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}.sci-va-page-tag{position:absolute;bottom:8px;right:8px;z-index:2;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,0.65);color:#ffffff;pointer-events:none;font-variant-numeric:tabular-nums lining-nums}.sci-va-overlay-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transition:opacity 0.15s ease}.sci-va-root.hide-overlay .sci-va-overlay-svg{opacity:0}.sci-va-note-banner{background:#fffdf6;border:1px solid rgba(200,30,30,0.22);border-left:3.5px solid #c81e1e;border-radius:0 9px 9px 0;padding:9px 14px 10px;font-family:'Nanum Pen Script','Gaegu','Apple SD Gothic Neo',cursive,sans-serif;font-size:22px;font-weight:400;color:#b91c1c;line-height:1.38;letter-spacing:0.01em;word-break:keep-all;box-shadow:0 1px 4px rgba(200,30,30,0.06)}.sci-va-note-banner strong{font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:11px;font-weight:700;color:#c81e1e;background:rgba(200,30,30,0.08);border:1px solid rgba(200,30,30,0.22);padding:2px 7px;border-radius:999px;margin-right:8px;vertical-align:2px}.sci-va-lb-bg{display:none;position:fixed;inset:0;z-index:10060;background:rgba(9,9,11,0.78);backdrop-filter:blur(3px);padding:14px;align-items:center;justify-content:center}.sci-va-lb-bg.open{display:flex}.sci-va-lb-card{background:#ffffff;border:1px solid #d4d4d8;border-radius:12px;width:min(1160px,98vw);height:min(92vh,960px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.35)}.sci-va-lb-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 13px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-shrink:0}.sci-va-lb-title{font-size:13.5px;font-weight:700;color:#09090b;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums lining-nums}.sci-va-lb-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}.sci-va-lb-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.sci-va-tbtn{height:28px;padding:0 9px;border-radius:7px;border:1px solid #cbd5e1;background:#ffffff;color:#1e293b;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-family:inherit}.sci-va-tbtn:hover{background:#f1f5f9}.sci-va-tbtn.active{background:#18181b;color:#ffffff;border-color:#18181b}.sci-va-tbtn.red-on{background:#fef2f2;color:#dc2626;border-color:#fca5a5}.sci-va-tsep{width:1px;height:18px;background:#cbd5e1;margin:0 2px}.sci-va-lb-body{flex:1;min-height:0;padding:10px;overflow:hidden;display:flex;flex-direction:column}.sci-va-lb-body .sci-va-root{flex:1;min-height:0}.sci-va-lb-body .sci-va-paper-pane{flex:1;min-height:0;height:100%;max-height:none;cursor:grab}</style>
 
-<script src="/assets/js/sci-annot-vector.min.js?v=20261219071521"></script>
+<script src="/assets/js/sci-annot-vector.min.js?v=20261219105700"></script>
 
     <!-- =========================================================================
      ★ 교사 전용 학생용 물리 오답 클리닉 노트 생성기 (단건 · 일괄 A4 인쇄)
@@ -8091,7 +8192,7 @@
        3) 선택 첨부: 빨간펜 첨삭 채점지 (원할 때만 맨 뒤 첨부)
      - 학부모 공개 페이지(Index.html)에는 절대 포함하지 않음
      ========================================================================= -->
-<script src="/assets/js/sci-wrong-note.min.js?v=20261219071521"></script>
+<script src="/assets/js/sci-wrong-note.min.js?v=20261219105700"></script>
 
     <!-- =========================================================================
      임초롱Tr. 물리 · Apple.co.kr 통합 디자인 최적화 + AI 팀채팅 (Antigravity 실시간 연동)
@@ -8172,7 +8273,7 @@
   <img id="sciTcLightboxImg" src="" alt="확대 이미지" />
 </div>
 
-<script src="/assets/js/sci-team-chat.min.js?v=20261219071521"></script>
+<script src="/assets/js/sci-team-chat.min.js?v=20261219105700"></script>
 
   </body>
 </html>
