@@ -1,27 +1,69 @@
 {
-  "version": "2.0",
-  "builtAt": "2026-12-01 14:49:20",
+  "version": "3.0_8d0317b6bc07",
+  "builtAt": "2026-12-19 16:15:21",
   "packs": [
+    {
+      "id": "creative",
+      "sourceGroup": "BUILTIN",
+      "label": "창의물리 (전자기·파동 탐구형)",
+      "url": "https://cholonglim.github.io/bank-data/creative-full.json",
+      "count": 90,
+      "bytes": 1535159,
+      "sha256": "4acd435cadbc"
+    },
+    {
+      "id": "theme_drill",
+      "sourceGroup": "THEME_DRILL",
+      "label": "테마 유형 집중연습 (12테마)",
+      "url": "https://cholonglim.github.io/bank-data/theme-drills.json",
+      "count": 100,
+      "bytes": 878657,
+      "sha256": "19a202286d93"
+    },
+    {
+      "id": "concept",
+      "sourceGroup": "CONCEPT",
+      "label": "고등·일반물리 개념·증명",
+      "url": "https://cholonglim.github.io/bank-data/concept-full.json",
+      "count": 216,
+      "bytes": 1984973,
+      "sha256": "c6ac5fc4115f"
+    },
+    {
+      "id": "drill",
+      "sourceGroup": "DRILL",
+      "label": "고등·일반물리 개념연습",
+      "url": "https://cholonglim.github.io/bank-data/drill-full.json",
+      "count": 216,
+      "bytes": 890333,
+      "sha256": "5b17ba2e5385"
+    },
     {
       "id": "kice",
       "sourceGroup": "KICE",
       "label": "평가원 수능·모평 (2016~2027 전량)",
       "url": "https://cholonglim.github.io/bank-data/kice-full.json",
-      "count": 1404
+      "count": 1404,
+      "bytes": 3731189,
+      "sha256": "1bf304bfb819"
     },
     {
       "id": "hak",
       "sourceGroup": "HAKPYEONG",
       "label": "교육청 학평 (2018~2026 전량)",
       "url": "https://cholonglim.github.io/bank-data/hakpyeong-full.json",
-      "count": 1843
+      "count": 1843,
+      "bytes": 5915014,
+      "sha256": "7643b1f2c7c5"
     },
     {
       "id": "sshs",
       "sourceGroup": "SSHS",
       "label": "서울과고 물리 내신 (2011~2026 전량)",
       "url": "https://cholonglim.github.io/bank-data/sshs-full.json",
-      "count": 1451
+      "count": 1451,
+      "bytes": 3706223,
+      "sha256": "a1f1b78fd0b6"
     },
     {
       "id": "openstax_v1",
@@ -29,6 +71,8 @@
       "label": "일반물리 OpenStax Vol.1 (역학·파동·소리, CC BY 4.0)",
       "url": "https://cholonglim.github.io/bank-data/openstax-vol1.json",
       "count": 2218,
+      "bytes": 7586991,
+      "sha256": "6d2069fa15d1",
       "license": "CC BY 4.0"
     },
     {
@@ -37,6 +81,8 @@
       "label": "일반물리 OpenStax Vol.2 (열역학·전자기학, CC BY 4.0)",
       "url": "https://cholonglim.github.io/bank-data/openstax-vol2.json",
       "count": 1868,
+      "bytes": 6366254,
+      "sha256": "9957f28bd5c8",
       "license": "CC BY 4.0"
     },
     {
@@ -45,6 +91,8 @@
       "label": "일반물리 OpenStax Vol.3 (광학·현대물리, CC BY 4.0)",
       "url": "https://cholonglim.github.io/bank-data/openstax-vol3.json",
       "count": 1402,
+      "bytes": 4540183,
+      "sha256": "07bf60bf7045",
       "license": "CC BY 4.0"
     }
   ],
@@ -53,7 +101,8 @@
     "hak_extra": 1843,
     "sshs_extra": 1451,
     "grand_extra": 4698,
-    "openstax_total": 5488
+    "openstax_total": 5488,
+    "manifest_packs_total": 10808
   },
   "ebsEnrichedAt": "2026-12-09 00:33:25",
   "ebsMatched": {
@@ -62,5 +111,6 @@
     "curatedKice": 36,
     "total": 3263
   },
-  "openstaxBuiltAt": "2026-12-09 22:46:34"
+  "openstaxBuiltAt": "2026-12-09 22:46:34",
+  "buildTag": "20261219071521"
 }

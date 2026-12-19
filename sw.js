@@ -1,5 +1,5 @@
 /* cholonglim.github.io Service Worker v2 (HTML Network-First 최신 보장 + 기출 JSON SWR + WebP/CDN 2ms Cache-First) */
-const CACHE_SHELL = "sci-shell-nf-20261219065119";
+const CACHE_SHELL = "sci-shell-nf-20261219071521";
 const CACHE_DATA = "sci-bank-data-v1";
 const CACHE_IMG = "sci-bank-figs-v1";
 const CACHE_CDN = "sci-cdn-v1";
@@ -87,15 +87,19 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
 
-  // 3) 기출 아카이브 JSON (버전 쿼리 불변) -> Cache-First (재방문 시 0바이트 · 4ms 로컬 복원!)
+  // 3) 문제은행 manifest.json은 항상 Network-First로 최신 버전 감지, 개별 버전 고정 팩 JSON(?v=<sha>)은 4ms Cache-First
+  if (u.pathname === "/bank-data/manifest.json") {
+    ev.respondWith(networkFirst(req, CACHE_DATA));
+    return;
+  }
   if (u.pathname.startsWith("/bank-data/")) {
     ev.respondWith(cacheFirst(req, CACHE_DATA));
     return;
   }
 
-  // 3.5) 빌드 태그 버전 고정 정적 번들 (?v=20261219065119) -> Cache-First (2ms 즉시 로드 · 재배포 시 자동 갱신!)
+  // 3.5) 빌드 태그 버전 고정 정적 번들 (?v=20261219071521) -> Cache-First (2ms 즉시 로드 · 재배포 시 자동 갱신!)
   if (
-    u.searchParams.get("v") === "20261219065119" &&
+    u.searchParams.get("v") === "20261219071521" &&
     (u.pathname.startsWith("/assets/js/") || u.pathname === "/sci-design-system.css" || u.pathname === "/sci-edge-shim.js")
   ) {
     ev.respondWith(cacheFirst(req, CACHE_SHELL));
