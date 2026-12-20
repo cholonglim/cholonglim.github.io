@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <rect x="4" y="4" width="56" height="56" rx="10" fill="#111B1A" stroke="rgba(216,168,90,0.24)" stroke-width="1"/>
-  <path d="M9 14V9h5M55 14V9h-5M9 50v5h5M55 50v5h-5" stroke="rgba(88,184,170,0.34)" stroke-width="1" stroke-linecap="square"/>
-  
   <path d="M13 36l13-4.5" stroke="#D8A85A" stroke-width="1.7" stroke-linecap="round"/>
   <polygon points="32,16 19,44 45,44" fill="#58B8AA" fill-opacity="0.16" stroke="#58B8AA" stroke-width="1.7" stroke-linejoin="round"/>
   <path d="M32 16l-3.5 28" stroke="#58B8AA" stroke-width="1.05" stroke-opacity="0.45"/>

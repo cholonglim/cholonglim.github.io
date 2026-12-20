@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
- * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.2.0
+ * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.3.0
  *
  * - 의존성 0개 (순수 Node.js 18+ 내장 모듈만 사용 · 외부 패키지 불필요)
  * - 선생님 PC의 C:\SCAN 폴더(기본값, --dir 옵션으로 변경 가능) 및 하위 폴더(최대 3단계)의 기존·신규 스캔 파일 자동 감지
  * - 바이너리 완성도(%PDF-/%%EOF 64KB 탐색 + 15초 안정화 폴백, JPEG EOI, PNG IEND, WEBP) + SHA-256 중복 차단
  * - 로컬 포트 http://127.0.0.1:43822 에서 cholonglim.github.io/input/?tab=autograde 와 CORS 직결
  *   · /file-raw/:jobId 고속 바이너리 스트리밍(대용량 다페이지 PDF 30ms 전송) + /file/:jobId 하위호환
+ *   · /alive 초경량 생존 핑 · claimToken 기반 원자적 소유권 검증(409 충돌 차단) · 사용자 중지(paused) 보류
+ *   · 중복 탭 폭탄 원천 차단 (90초 유예 · 180초 쿨다운 · 파일당 10분 내 최대 1회 자동 오픈)
  *   · ~/.cms-sci-scan-watcher/watcher.log 영구 로그 기록 + /logs · /clear-hash · /requeue 진단/복구 API
  *   · Windows rundll32.exe 기반 안전한 브라우저 자동 오픈(& 쿼리 잘림 완전 해결)
  * - 결과 분류:
@@ -21,7 +23,7 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const args = process.argv.slice(2);
 function getArg(flag, fallback) {
   const idx = args.indexOf(flag);
@@ -50,6 +52,7 @@ const UNREADABLE_GRACE_MS = 20000;
 
 const STATE_DIR = path.join(os.homedir(), ".cms-sci-scan-watcher");
 const STATE_FILE = path.join(STATE_DIR, "state.json");
+const PENDING_RECOVERY_FILE = path.join(STATE_DIR, "pending-recovery.json");
 const LOG_FILE = path.join(STATE_DIR, "watcher.log");
 const ALLOWED_EXTS = new Set([".pdf", ".jpg", ".jpeg", ".png", ".webp"]);
 const POLL_MS = 3000;
@@ -94,19 +97,36 @@ function log(...parts) {
 
 function loadState() {
   ensureDir(STATE_DIR);
+  let base = { version: 1, seenHashes: {}, pausedHashes: {}, pendingMoves: {}, history: [] };
   try {
     if (fs.existsSync(STATE_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
       if (parsed && typeof parsed === "object") {
         parsed.seenHashes = parsed.seenHashes || {};
+        parsed.pausedHashes = parsed.pausedHashes || {};
+        parsed.pendingMoves = (parsed.pendingMoves && typeof parsed.pendingMoves === "object") ? parsed.pendingMoves : {};
         parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
-        return parsed;
+        base = parsed;
       }
     }
   } catch (e) {
     log("상태 파일 로드 경고:", e.message);
   }
-  return { version: 1, seenHashes: {}, history: [] };
+  try {
+    if (fs.existsSync(PENDING_RECOVERY_FILE)) {
+      const recObj = JSON.parse(fs.readFileSync(PENDING_RECOVERY_FILE, "utf8"));
+      if (recObj && typeof recObj === "object") {
+        for (const [k, v] of Object.entries(recObj)) {
+          if (v && typeof v === "object" && !base.pendingMoves[k]) {
+            base.pendingMoves[k] = v;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    log("복구 저널 로드 경고:", e.message);
+  }
+  return base;
 }
 
 let STATE = loadState();
@@ -117,6 +137,94 @@ function saveState() {
   const tmp = STATE_FILE + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(STATE, null, 2), "utf8");
   fs.renameSync(tmp, STATE_FILE);
+}
+
+function writePendingRecoveryFallback(rec) {
+  if (!rec || !rec.jobId) return;
+  try {
+    ensureDir(STATE_DIR);
+    let cur = {};
+    if (fs.existsSync(PENDING_RECOVERY_FILE)) {
+      try { cur = JSON.parse(fs.readFileSync(PENDING_RECOVERY_FILE, "utf8")) || {}; } catch (_) { cur = {}; }
+    }
+    cur[rec.jobId] = rec;
+    fs.writeFileSync(PENDING_RECOVERY_FILE, JSON.stringify(cur, null, 2), "utf8");
+  } catch (e) {
+    log("복구 저널 보조 기록 실패:", e.message);
+  }
+}
+
+function finalizePendingMoveRecord(rec) {
+  if (!rec || !rec.status) return;
+  const st = String(rec.status || "error");
+  const isPartial = st === "partial";
+  const isError = st === "error";
+  if (!isPartial && !isError && rec.sha256) {
+    STATE.seenHashes[rec.sha256] = {
+      fileName: rec.fileName || "",
+      finalName: rec.finalName || rec.fileName || "",
+      targetSubdir: rec.targetSubdir || "채점완료",
+      status: st,
+      summary: rec.summary || "",
+      studentCount: Number(rec.studentCount || 0),
+      processedAt: rec.ts || nowIsoKst()
+    };
+  }
+  const dupHist = STATE.history.some((h) => h && h.jobId && rec.jobId && h.jobId === rec.jobId);
+  if (!dupHist) {
+    STATE.history.unshift({
+      jobId: rec.jobId || "",
+      ts: rec.ts || nowIsoKst(),
+      status: st,
+      fileName: rec.fileName || "",
+      finalName: rec.finalName || rec.fileName || "",
+      targetSubdir: rec.targetSubdir || "채점완료",
+      sha256: rec.sha256 || "",
+      summary: rec.summary || "재시작 복구 완료",
+      studentCount: Number(rec.studentCount || 0),
+      failedCount: Number(rec.failedCount || 0)
+    });
+  }
+}
+
+function recoverPendingMovesOnStartup() {
+  const map = STATE.pendingMoves && typeof STATE.pendingMoves === "object" ? STATE.pendingMoves : {};
+  const entries = Object.entries(map);
+  if (!entries.length) return;
+  let dirty = false;
+  for (const [jid, rec] of entries) {
+    if (!rec || typeof rec !== "object") {
+      delete map[jid];
+      dirty = true;
+      continue;
+    }
+    const srcExists = Boolean(rec.src && fs.existsSync(rec.src));
+    const destExists = Boolean(rec.dest && fs.existsSync(rec.dest));
+    if (!srcExists && destExists) {
+      finalizePendingMoveRecord(rec);
+      delete map[jid];
+      dirty = true;
+      log(`미반영 이동 상태 자동 복구 완료: ${rec.fileName} ➔ ${rec.targetSubdir}/${rec.finalName}`);
+    } else if (srcExists) {
+      delete map[jid];
+      dirty = true;
+      log(`미완료 이동 예약 정리(원본 유지): ${rec.fileName}`);
+    } else {
+      delete map[jid];
+      dirty = true;
+      log(`이동 복구 예약 정리(원본·대상 없음): ${rec.fileName}`);
+    }
+  }
+  if (dirty) {
+    try {
+      saveState();
+      if (fs.existsSync(PENDING_RECOVERY_FILE)) {
+        try { fs.unlinkSync(PENDING_RECOVERY_FILE); } catch (_) {}
+      }
+    } catch (e) {
+      log("복구 상태 저장 경고:", e.message);
+    }
+  }
 }
 
 function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
@@ -187,10 +295,38 @@ function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
   }
 }
 
-function hashFileSha256(filePath) {
-  const hash = crypto.createHash("sha256");
-  hash.update(fs.readFileSync(filePath));
-  return hash.digest("hex");
+function hashFileSha256Async(filePath) {
+  return new Promise((resolve, reject) => {
+    let stBefore;
+    try {
+      stBefore = fs.statSync(filePath);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+    const hash = crypto.createHash("sha256");
+    const rs = fs.createReadStream(filePath, { highWaterMark: 256 * 1024 });
+    rs.on("data", (chunk) => hash.update(chunk));
+    rs.on("error", (err) => reject(err));
+    rs.on("end", () => {
+      try {
+        const stAfter = fs.statSync(filePath);
+        if (stAfter.size !== stBefore.size || stAfter.mtimeMs !== stBefore.mtimeMs) {
+          const chErr = new Error("해싱 도중 파일 변경 감지");
+          chErr.code = "EFILECHANGED";
+          reject(chErr);
+          return;
+        }
+        resolve({
+          sha256: hash.digest("hex"),
+          size: stAfter.size,
+          mtimeMs: stAfter.mtimeMs
+        });
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
 }
 
 function mimeForExt(ext) {
@@ -273,21 +409,90 @@ function collectWatchFiles(dir, depth, out) {
 const stabilityMap = new Map();
 const jobsMap = new Map();
 const pathToJobId = new Map();
+const hashingPaths = new Set();
+const pendingHashQueue = [];
+const MAX_CONCURRENT_HASHES = 2;
+let activeHashCount = 0;
 let waitingFilesSnapshot = [];
 let lastActiveGraderPollAt = 0;
 let lastAnyClientSeenAt = 0;
 let lastAutoOpenAt = 0;
 
-function openAutoGradePageInBrowser() {
-  if (!AUTO_OPEN_BROWSER || !PORTAL_URL) return;
+const AUTO_OPEN_GRACE_MS = 90000;
+const AUTO_OPEN_COOLDOWN_MS = 180000;
+const AUTO_OPEN_PER_JOB_RETRY_MS = 10 * 60 * 1000;
+const AUTO_OPEN_MAX_PER_JOB = 2;
+const CLAIM_HEARTBEAT_STALE_MS = 45 * 1000;
+const PREP_STAGE_STUCK_MS = 5 * 60 * 1000;
+
+function resetJobClaim(job, opts = {}) {
+  if (!job) return;
   const now = Date.now();
-  // 최근 12초 내 자동채점 탭(/input/)이 실제 폴링 중이면 이미 열려 있으므로 새 탭 열지 않음
-  if (now - lastActiveGraderPollAt < 12000) return;
-  // 최소 75초 쿨다운
-  if (now - lastAutoOpenAt < 75000) return;
+  const isPaused = Boolean(opts.paused);
+  const delayMs = Number(opts.delayMs || 0);
+  job.status = "pending";
+  job.leaseUntil = 0;
+  job.claimToken = "";
+  job.ownerTabId = "";
+  if (opts.paused !== undefined) {
+    job.pausedByUser = isPaused;
+    if (job.sha256) {
+      STATE.pausedHashes = STATE.pausedHashes || {};
+      if (isPaused) {
+        STATE.pausedHashes[job.sha256] = { fileName: job.fileName, pausedAt: nowIsoKst() };
+      } else {
+        delete STATE.pausedHashes[job.sha256];
+      }
+      saveState();
+    }
+  }
+  job.nextEligibleAt = isPaused ? 0 : (delayMs > 0 ? (now + delayMs) : 0);
+}
+
+function markGraderAlive(nowMs = Date.now()) {
+  lastActiveGraderPollAt = nowMs;
+  for (const j of jobsMap.values()) {
+    if (j.status === "pending") {
+      j.sawConnectedGrader = true;
+    }
+  }
+}
+
+function openAutoGradePageInBrowser(pendingList) {
+  if (!AUTO_OPEN_BROWSER || !PORTAL_URL) return;
+  if (getActiveJobSummary()) return;
+  const now = Date.now();
+  // 최근 90초 내 자동채점 탭(/input/)이 폴링·생존핑 중이면 이미 열려 있으므로 새 탭 절대 열지 않음 (크롬 60초 백그라운드 스로틀링 흡수)
+  if (now - lastActiveGraderPollAt < AUTO_OPEN_GRACE_MS) return;
+  // 최소 180초 전역 쿨다운
+  if (now - lastAutoOpenAt < AUTO_OPEN_COOLDOWN_MS) return;
+
+  const list = Array.isArray(pendingList) ? pendingList : getPendingJobs(false);
+  const eligible = list.filter((p) => {
+    const j = jobsMap.get(p.jobId);
+    if (!j || j.pausedByUser) return false;
+    const cnt = Number(j.autoOpenCount || 0);
+    if (cnt >= AUTO_OPEN_MAX_PER_JOB) return false;
+    // 최초 1회 자동 오픈 후에는 실제로 채점 탭이 연결되었다가 끊겼고(브라우저 종료 등) 10분 이상 지난 경우에만 1회 한정 복구 재오픈 허용
+    if (cnt >= 1) {
+      if (!j.sawConnectedGrader) return false;
+      if ((now - (j.lastAutoOpenAt || 0)) < AUTO_OPEN_PER_JOB_RETRY_MS) return false;
+    }
+    return true;
+  });
+  if (!eligible.length) return;
+
   lastAutoOpenAt = now;
+  for (const p of eligible) {
+    const j = jobsMap.get(p.jobId);
+    if (j) {
+      j.autoOpenCount = (j.autoOpenCount || 0) + 1;
+      j.lastAutoOpenAt = now;
+      j.sawConnectedGrader = false;
+    }
+  }
   try {
-    log(`자동채점 브라우저 탭 자동 실행: ${PORTAL_URL}`);
+    log(`자동채점 브라우저 탭 자동 실행 (대기 ${eligible.length}건): ${PORTAL_URL}`);
     if (process.platform === "win32") {
       // cmd /c start 는 URL 내 '&'(&watch=1)를 명령 구분자로 잘라먹으므로 rundll32 url.dll 사용!
       try {
@@ -311,40 +516,51 @@ function openAutoGradePageInBrowser() {
 }
 
 function moveUnusableToOther(absPath, fItem, ext, reasonMsg) {
-  try {
-    const origBase = path.basename(fItem.name, ext) || fItem.name;
-    const dest = resolveUniqueDest(DIR_OTHER, origBase, ext);
-    let sha = "";
-    try { sha = hashFileSha256(absPath); } catch (_) {}
-    moveFileSafe(absPath, dest);
-    stabilityMap.delete(absPath);
-    const finalName = path.basename(dest);
-    const summary = `${reasonMsg} ➔ 기타/${finalName}`;
-    log(`채점 불가 자동 이동: ${fItem.relPath} (${summary})`);
-    if (sha) {
-      STATE.seenHashes[sha] = {
+  if (hashingPaths.has(absPath)) return;
+  hashingPaths.add(absPath);
+  (async () => {
+    try {
+      if (!fs.existsSync(absPath)) return;
+      const origBase = path.basename(fItem.name, ext) || fItem.name;
+      const dest = resolveUniqueDest(DIR_OTHER, origBase, ext);
+      let sha = "";
+      try {
+        const hRes = await hashFileSha256Async(absPath);
+        sha = hRes.sha256;
+      } catch (_) {}
+      if (!fs.existsSync(absPath)) return;
+      moveFileSafe(absPath, dest);
+      stabilityMap.delete(absPath);
+      const finalName = path.basename(dest);
+      const summary = `${reasonMsg} ➔ 기타/${finalName}`;
+      log(`채점 불가 자동 이동: ${fItem.relPath} (${summary})`);
+      if (sha) {
+        STATE.seenHashes[sha] = {
+          fileName: fItem.name,
+          finalName,
+          targetSubdir: "기타",
+          status: "non_target",
+          summary,
+          studentCount: 0,
+          processedAt: nowIsoKst()
+        };
+      }
+      STATE.history.unshift({
+        ts: nowIsoKst(),
+        status: "non_target",
         fileName: fItem.name,
         finalName,
         targetSubdir: "기타",
-        status: "non_target",
-        summary,
-        studentCount: 0,
-        processedAt: nowIsoKst()
-      };
+        sha256: sha,
+        summary
+      });
+      try { saveState(); } catch (stErr) { log("기타 이동 상태 저장 경고:", stErr.message); }
+    } catch (e) {
+      log(`기타 폴더 이동 오류(${fItem.relPath}):`, e.message);
+    } finally {
+      hashingPaths.delete(absPath);
     }
-    STATE.history.unshift({
-      ts: nowIsoKst(),
-      status: "non_target",
-      fileName: fItem.name,
-      finalName,
-      targetSubdir: "기타",
-      sha256: sha,
-      summary
-    });
-    saveState();
-  } catch (e) {
-    log(`기타 폴더 이동 오류(${fItem.relPath}):`, e.message);
-  }
+  })();
 }
 
 function cleanupEmptyLegacyOtherDir() {
@@ -416,15 +632,20 @@ function scanWatchFolder() {
       if (existingId && jobsMap.has(existingId)) {
         const job = jobsMap.get(existingId);
         if (job.status === "claimed") {
+          const hbAnchor = job.updatedAt || job.claimedAt || now;
           const stageAnchor = job.stageChangedAt || job.claimedAt || now;
+          const hbIdleMs = now - hbAnchor;
           const stageIdleMs = now - stageAnchor;
-          const prepStuck = Number(job.step || 1) <= 1 && stageIdleMs > 90 * 1000;
+          // 생존 하트비트 무응답(45초 · 탭 닫힘/크래시/완전동결)과 실제 단계 정체(1단계 5분 / 전체 15분)를 분리 감시
+          const hbDead = hbIdleMs > CLAIM_HEARTBEAT_STALE_MS;
+          const prepStuck = Number(job.step || 1) <= 1 && stageIdleMs > PREP_STAGE_STUCK_MS;
           const globalStuck = stageIdleMs > 15 * 60 * 1000;
-          if ((job.leaseUntil && now > job.leaseUntil) || prepStuck || globalStuck) {
-            log(`작업 시간 만료로 재대기 전환: ${job.fileName}`);
-            job.status = "pending";
-            job.leaseUntil = 0;
-            job.nextEligibleAt = now + 5000;
+          if ((job.leaseUntil && now > job.leaseUntil) || hbDead || prepStuck || globalStuck) {
+            const reason = hbDead
+              ? `탭 생존신고 무응답(${Math.round(hbIdleMs / 1000)}초)`
+              : (prepStuck ? `준비 단계 정체(${Math.round(stageIdleMs / 1000)}초)` : "전체 처리 시간 초과");
+            log(`작업 시간 만료로 재대기 전환(${reason}): ${job.fileName}`);
+            resetJobClaim(job, { delayMs: 5000 });
           }
         }
         continue;
@@ -466,69 +687,19 @@ function scanWatchFolder() {
         log(`안정화 폴백 허용(패딩 PDF): ${fItem.relPath}`);
       }
 
-      let sha256 = "";
-      try {
-        sha256 = hashFileSha256(absPath);
-      } catch (e) {
-        log(`읽기 대기(잠금 중): ${fItem.relPath} (${e.message})`);
-        waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: st.size, reason: "파일 잠금 대기 중" });
+      if (hashingPaths.has(absPath)) {
+        waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: st.size, reason: "해시 계산 및 중복 확인 중" });
         continue;
       }
 
-      if (STATE.seenHashes[sha256]) {
-        const prevRec = STATE.seenHashes[sha256];
-        const targetDir = (prevRec.status === "graded" || prevRec.status === "already_graded") ? DIR_GRADED : DIR_OTHER;
-        const origBase = path.basename(fItem.name, ext);
-        const dest = resolveUniqueDest(targetDir, origBase + "_중복", ext);
-        try {
-          moveFileSafe(absPath, dest);
-          stabilityMap.delete(absPath);
-          const msg = `중복 스캔 감지(기존: ${prevRec.finalName || prevRec.fileName}) ➔ ${path.basename(targetDir)}/${path.basename(dest)}`;
-          log(`중복 스킵 · ${fItem.relPath}: ${msg}`);
-          STATE.history.unshift({
-            ts: nowIsoKst(),
-            status: "duplicate_skipped",
-            fileName: fItem.name,
-            finalName: path.basename(dest),
-            targetSubdir: path.basename(targetDir),
-            sha256,
-            summary: msg
-          });
-          saveState();
-        } catch (mvErr) {
-          log(`중복 파일 이동 오류(${fItem.relPath}):`, mvErr.message);
-        }
-        continue;
-      }
-
-      const jobId = "SCISCAN_" + Date.now().toString(36).toUpperCase() + "_" + sha256.slice(0, 6).toUpperCase();
-      const job = {
-        jobId,
-        absPath,
-        fileName: fItem.name,
-        relPath: fItem.relPath,
-        ext,
-        mimeType: mimeForExt(ext),
-        size: st.size,
-        mtimeMs: st.mtimeMs,
-        sha256,
-        detectedAt: now,
-        status: "pending",
-        retryCount: 0,
-        leaseUntil: 0,
-        nextEligibleAt: 0,
-        lastError: ""
-      };
-      jobsMap.set(jobId, job);
-      pathToJobId.set(absPath, jobId);
-      stabilityMap.delete(absPath);
-      log(`새 스캔 파일 감지(대기열 등록): ${fItem.relPath} (${(st.size / 1024).toFixed(1)} KB, id=${jobId})`);
+      enqueueAsyncHashRegistration(absPath, fItem, ext, st, now);
+      waitingNow.push({ fileName: fItem.name, relPath: fItem.relPath, size: st.size, reason: "해시 계산 및 대기열 등록 중" });
     }
 
     waitingFilesSnapshot = waitingNow.slice(0, 20);
 
     for (const p of Array.from(stabilityMap.keys())) {
-      if (!presentPaths.has(p)) stabilityMap.delete(p);
+      if (!presentPaths.has(p) && !hashingPaths.has(p)) stabilityMap.delete(p);
     }
     for (const [p, jid] of Array.from(pathToJobId.entries())) {
       if (!presentPaths.has(p)) {
@@ -537,12 +708,12 @@ function scanWatchFolder() {
       }
     }
 
-    // 대기 중인 파일이 있고 자동채점 페이지(/input/)가 12초 이상 미연결 상태면 자동 오픈
-    const pendingNow = getPendingJobs();
+    // 대기 중인 파일이 있고 자동채점 페이지(/input/)가 90초 이상 미연결 상태면 파일당 1회만 안전 자동 오픈
+    const pendingNow = getPendingJobs(false);
     if (pendingNow.length > 0 && !getActiveJobSummary()) {
       const oldestAge = now - Number(pendingNow[0].detectedAt || now);
       if (oldestAge >= 6000) {
-        openAutoGradePageInBrowser();
+        openAutoGradePageInBrowser(pendingNow);
       }
     }
   } catch (err) {
@@ -550,11 +721,105 @@ function scanWatchFolder() {
   }
 }
 
-function getPendingJobs() {
+function enqueueAsyncHashRegistration(absPath, fItem, ext, st, detectedAt) {
+  if (hashingPaths.has(absPath) || pathToJobId.has(absPath)) return;
+  hashingPaths.add(absPath);
+  pendingHashQueue.push({ absPath, fItem, ext, st, detectedAt });
+  drainHashQueue();
+}
+
+function drainHashQueue() {
+  while (activeHashCount < MAX_CONCURRENT_HASHES && pendingHashQueue.length > 0) {
+    const item = pendingHashQueue.shift();
+    activeHashCount++;
+    processAsyncHashedFile(item)
+      .catch((err) => {
+        log(`비동기 해싱 처리 예외(${item.fItem && item.fItem.relPath}):`, err && err.message ? err.message : String(err));
+      })
+      .finally(() => {
+        hashingPaths.delete(item.absPath);
+        activeHashCount--;
+        drainHashQueue();
+      });
+  }
+}
+
+async function processAsyncHashedFile(item) {
+  const { absPath, fItem, ext, detectedAt } = item;
+  if (pathToJobId.has(absPath) || !fs.existsSync(absPath)) return;
+  let hashed;
+  try {
+    hashed = await hashFileSha256Async(absPath);
+  } catch (e) {
+    log(`비동기 해시 대기(${e && e.code === "EFILECHANGED" ? "변경 감지" : "잠금"}): ${fItem.relPath} (${e.message})`);
+    return;
+  }
+  if (pathToJobId.has(absPath) || !fs.existsSync(absPath)) return;
+  const compChk = isScanFileComplete(absPath, ext, PDF_PADDED_FALLBACK_MS);
+  if (!compChk.ok) return;
+
+  const sha256 = hashed.sha256;
+  if (STATE.seenHashes[sha256]) {
+    const prevRec = STATE.seenHashes[sha256];
+    const targetDir = (prevRec.status === "graded" || prevRec.status === "already_graded") ? DIR_GRADED : DIR_OTHER;
+    const origBase = path.basename(fItem.name, ext);
+    const dest = resolveUniqueDest(targetDir, origBase + "_중복", ext);
+    try {
+      moveFileSafe(absPath, dest);
+      stabilityMap.delete(absPath);
+      const msg = `중복 스캔 감지(기존: ${prevRec.finalName || prevRec.fileName}) ➔ ${path.basename(targetDir)}/${path.basename(dest)}`;
+      log(`중복 스킵 · ${fItem.relPath}: ${msg}`);
+      STATE.history.unshift({
+        ts: nowIsoKst(),
+        status: "duplicate_skipped",
+        fileName: fItem.name,
+        finalName: path.basename(dest),
+        targetSubdir: path.basename(targetDir),
+        sha256,
+        summary: msg
+      });
+      try { saveState(); } catch (stErr) { log("중복 스킵 상태 저장 경고:", stErr.message); }
+    } catch (mvErr) {
+      log(`중복 파일 이동 오류(${fItem.relPath}):`, mvErr.message);
+    }
+    return;
+  }
+
+  const jobId = "SCISCAN_" + Date.now().toString(36).toUpperCase() + "_" + sha256.slice(0, 6).toUpperCase();
+  const job = {
+    jobId,
+    absPath,
+    fileName: fItem.name,
+    relPath: fItem.relPath,
+    ext,
+    mimeType: mimeForExt(ext),
+    size: hashed.size,
+    mtimeMs: hashed.mtimeMs,
+    sha256,
+    detectedAt: detectedAt || Date.now(),
+    status: "pending",
+    retryCount: 0,
+    leaseUntil: 0,
+    nextEligibleAt: 0,
+    claimToken: "",
+    ownerTabId: "",
+    pausedByUser: Boolean(STATE.pausedHashes && STATE.pausedHashes[sha256]),
+    autoOpenCount: 0,
+    lastAutoOpenAt: 0,
+    sawConnectedGrader: false,
+    lastError: ""
+  };
+  jobsMap.set(jobId, job);
+  pathToJobId.set(absPath, jobId);
+  stabilityMap.delete(absPath);
+  log(`새 스캔 파일 감지(대기열 등록): ${fItem.relPath} (${(hashed.size / 1024).toFixed(1)} KB, id=${jobId})`);
+}
+
+function getPendingJobs(includePaused = false) {
   const now = Date.now();
   const list = [];
   for (const j of jobsMap.values()) {
-    if (j.status === "pending" && (!j.nextEligibleAt || now >= j.nextEligibleAt)) {
+    if (j.status === "pending" && (includePaused || !j.pausedByUser) && (!j.nextEligibleAt || now >= j.nextEligibleAt)) {
       list.push({
         jobId: j.jobId,
         fileName: j.fileName,
@@ -565,6 +830,7 @@ function getPendingJobs() {
         sha256: j.sha256,
         detectedAt: j.detectedAt,
         retryCount: j.retryCount,
+        pausedByUser: Boolean(j.pausedByUser),
         lastError: j.lastError || ""
       });
     }
@@ -582,6 +848,7 @@ function getAllQueuedJobs() {
       relPath: j.relPath || j.fileName,
       size: j.size,
       status: j.status,
+      pausedByUser: Boolean(j.pausedByUser),
       retryCount: j.retryCount || 0,
       nextEligibleAt: j.nextEligibleAt || 0,
       detectedAt: j.detectedAt || 0,
@@ -590,6 +857,36 @@ function getAllQueuedJobs() {
   }
   list.sort((a, b) => a.detectedAt - b.detectedAt);
   return list;
+}
+
+function verifyClaimOwnership(job, body, opts = {}) {
+  if (!job) return { ok: false, status: 404, error: "작업을 찾을 수 없습니다." };
+  if (job.status !== "claimed") {
+    return { ok: false, status: 409, error: "이미 해제되었거나 점유 상태가 아닌 작업입니다." };
+  }
+  const reqToken = String((body && body.claimToken) || "").trim();
+  const requireToken = Boolean(opts && opts.requireToken);
+  if (requireToken) {
+    // 답안 원본 다운로드(/file-raw, /file)는 클라이언트 버전(ownerTabId 유무)과 무관하게 유효한 점유 토큰 필수!
+    if (!job.claimToken || !reqToken || reqToken !== job.claimToken) {
+      return { ok: false, status: 409, error: "답안 원본 접근에는 유효한 작업 점유 토큰이 필요합니다. 자동채점 웹 페이지를 새로고침(최신 버전)해 주세요." };
+    }
+    return { ok: true };
+  }
+  if (job.claimToken) {
+    // v1.3.0 클라이언트(ownerTabId 존재)가 점유한 작업은 토큰 누락·불일치 모두 엄격 차단 (동일 탭 재점유 구요청 방어!)
+    if (job.ownerTabId) {
+      if (!reqToken || reqToken !== job.claimToken) {
+        return { ok: false, status: 409, error: "작업 소유권 토큰이 만료되었거나 다른 탭으로 이전되었습니다." };
+      }
+      return { ok: true };
+    }
+    // 구버전(v1.2.0 웹) 클라이언트가 tabId 없이 점유한 경우에도 토큰을 보냈다면 일치 검증
+    if (reqToken && reqToken !== job.claimToken) {
+      return { ok: false, status: 409, error: "작업 소유권 토큰 불일치입니다." };
+    }
+  }
+  return { ok: true };
 }
 
 function getActiveJobSummary() {
@@ -614,13 +911,11 @@ function getActiveJobSummary() {
 function resolveAllowedCorsOrigin(req) {
   const origin = String((req && req.headers && req.headers.origin) || "").trim();
   if (!origin) return "";
+  // 분당 물리(cholonglim.github.io) 전용 워처: 타 캠퍼스(평촌) 출처 절대 차단
   if (
     origin === "https://cholonglim.github.io" ||
-    origin === "https://cms-pc-staff.cms-edge-api.workers.dev" ||
-    origin === "https://cms-pc.github.io" ||
     origin === "https://script.google.com" ||
     /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(origin) ||
-    /^chrome-extension:\/\/[a-z]{32}$/i.test(origin) ||
     /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
   ) {
     return origin;
@@ -679,7 +974,15 @@ function readJsonBody(req, maxBytes = 5 * 1024 * 1024) {
 
 const server = http.createServer(async (req, res) => {
   res._cmsReq = req;
+  const rawOrigin = String((req && req.headers && req.headers.origin) || "").trim();
+  const allowedOrigin = resolveAllowedCorsOrigin(req);
+
   if (req.method === "OPTIONS") {
+    if (rawOrigin && !allowedOrigin) {
+      res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: false, error: "허용되지 않은 출처(Origin)입니다." }));
+      return;
+    }
     const headers = buildCorsHeaders(req, { "Access-Control-Max-Age": "600" });
     res.writeHead(204, headers);
     res.end();
@@ -694,19 +997,25 @@ const server = http.createServer(async (req, res) => {
   } catch (_) {
     urlObj = { searchParams: new URLSearchParams() };
   }
+  // 브라우저 요청(Origin 헤더 존재)이 분당 물리 허용 출처 외(예: 평촌 캠퍼스·외부 사이트)에서 들어오면 서버 측에서 즉시 403 차단!
+  if (rawOrigin && !allowedOrigin) {
+    res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ ok: false, error: "허용되지 않은 출처(Origin)의 요청이 차단되었습니다." }));
+    return;
+  }
   const isPassive = urlObj.searchParams.get("passive") === "1";
 
   if (req.method === "GET" && (pathname === "/" || pathname === "/status")) {
     lastAnyClientSeenAt = Date.now();
     // /status 조회는 설정 모달·로그인 화면·타 페이지 상태바에서도 호출되므로 lastActiveGraderPollAt 을 갱신하지 않음!
-    const pending = getPendingJobs();
+    const pending = getPendingJobs(true);
     const allQueued = getAllQueuedJobs();
     const active = getActiveJobSummary();
     sendJson(res, 200, {
       ok: true,
       service: "sci-scan-watcher",
       version: VERSION,
-      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs", "auto-sort-other", "already-graded"],
+      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs", "auto-sort-other", "already-graded", "alive", "claim-token", "paused-release"],
       host: os.hostname(),
       watchDir: WATCH_DIR,
       gradedDir: DIR_GRADED,
@@ -720,9 +1029,23 @@ const server = http.createServer(async (req, res) => {
       pendingJobs: pending.slice(0, 15),
       queuedJobs: allQueued.slice(0, 15),
       waitingFiles: waitingFilesSnapshot,
-      graderConnected: (Date.now() - lastActiveGraderPollAt) < 15000,
+      graderConnected: (Date.now() - lastActiveGraderPollAt) < AUTO_OPEN_GRACE_MS,
       history: (STATE.history || []).slice(0, 30),
       serverTime: nowIsoKst()
+    });
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/alive") {
+    lastAnyClientSeenAt = Date.now();
+    if (!isPassive) markGraderAlive(lastAnyClientSeenAt);
+    const active = getActiveJobSummary();
+    sendJson(res, 200, {
+      ok: true,
+      version: VERSION,
+      busy: Boolean(active),
+      activeJob: active,
+      pendingCount: getPendingJobs(false).length
     });
     return;
   }
@@ -742,15 +1065,17 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === "GET" && pathname === "/pending") {
     lastAnyClientSeenAt = Date.now();
-    if (!isPassive) lastActiveGraderPollAt = Date.now();
-    scanWatchFolder();
+    if (!isPassive) markGraderAlive(lastAnyClientSeenAt);
+    const isPeek = urlObj.searchParams.get("peek") === "1";
+    const includePaused = urlObj.searchParams.get("includePaused") === "1";
+    if (!isPeek) scanWatchFolder();
     const active = getActiveJobSummary();
     sendJson(res, 200, {
       ok: true,
       version: VERSION,
       busy: Boolean(active),
       activeJob: active,
-      jobs: active ? [] : getPendingJobs(),
+      jobs: (active || isPeek) ? [] : getPendingJobs(includePaused),
       waitingFiles: waitingFilesSnapshot
     });
     return;
@@ -762,8 +1087,10 @@ const server = http.createServer(async (req, res) => {
     if (body && body.all) {
       cleared = Object.keys(STATE.seenHashes || {}).length;
       STATE.seenHashes = {};
+      STATE.pausedHashes = {};
+      for (const j of jobsMap.values()) j.pausedByUser = false;
       saveState();
-      log(`중복 차단 해시 이력 전체 초기화 (${cleared}건)`);
+      log(`중복 차단 해시 및 보류 이력 전체 초기화 (${cleared}건)`);
     } else if (body && body.sha256) {
       const k = String(body.sha256).trim();
       if (STATE.seenHashes && STATE.seenHashes[k]) {
@@ -802,11 +1129,18 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     try {
-      const h = hashFileSha256(srcPath);
+      const hRes = await hashFileSha256Async(srcPath);
+      const h = hRes.sha256;
+      let changedState = false;
       if (STATE.seenHashes && STATE.seenHashes[h]) {
         delete STATE.seenHashes[h];
-        saveState();
+        changedState = true;
       }
+      if (STATE.pausedHashes && STATE.pausedHashes[h]) {
+        delete STATE.pausedHashes[h];
+        changedState = true;
+      }
+      if (changedState) saveState();
       const ext = path.extname(fileName);
       const cleanBase = path.basename(fileName, ext).replace(/_중복(_\d+)?$/i, "");
       const dest = resolveUniqueDest(WATCH_DIR, cleanBase || "requeue", ext);
@@ -822,7 +1156,8 @@ const server = http.createServer(async (req, res) => {
 
   const claimM = pathname.match(/^\/claim\/([A-Za-z0-9_-]+)$/);
   if (req.method === "POST" && claimM) {
-    lastActiveGraderPollAt = Date.now();
+    const body = await readJsonBody(req);
+    markGraderAlive();
     const job = jobsMap.get(claimM[1]);
     if (!job || !fs.existsSync(job.absPath)) {
       sendJson(res, 404, { ok: false, error: "존재하지 않는 작업입니다." });
@@ -837,7 +1172,20 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 409, { ok: false, error: "이미 점유된 작업입니다." });
       return;
     }
+    const isManualForce = Boolean(body && body.manualForce);
+    if (job.pausedByUser && !isManualForce) {
+      sendJson(res, 409, { ok: false, error: "사용자가 중지해 둔 파일입니다. [지금 채점] 버튼으로 재개해 주세요." });
+      return;
+    }
     job.status = "claimed";
+    if (job.pausedByUser && job.sha256 && STATE.pausedHashes && STATE.pausedHashes[job.sha256]) {
+      delete STATE.pausedHashes[job.sha256];
+      saveState();
+    }
+    job.pausedByUser = false;
+    job.autoOpenCount = 0;
+    job.claimToken = crypto.randomBytes(12).toString("hex");
+    job.ownerTabId = String((body && body.tabId) || "").trim().slice(0, 64);
     job.claimedAt = Date.now();
     job.updatedAt = job.claimedAt;
     job.stageChangedAt = job.claimedAt;
@@ -845,17 +1193,28 @@ const server = http.createServer(async (req, res) => {
     job.step = 1;
     job.pct = 8;
     job.stageText = "물리 시험지 스캔 판별 및 페이지 변환 중...";
-    log(`작업 점유 시작: ${job.relPath || job.fileName} (${job.jobId})`);
-    sendJson(res, 200, { ok: true, jobId: job.jobId, fileName: job.fileName, size: job.size, mimeType: job.mimeType });
+    log(`작업 점유 시작: ${job.relPath || job.fileName} (${job.jobId}${job.ownerTabId ? (", tab=" + job.ownerTabId) : ""})`);
+    sendJson(res, 200, {
+      ok: true,
+      jobId: job.jobId,
+      claimToken: job.claimToken,
+      fileName: job.fileName,
+      size: job.size,
+      mimeType: job.mimeType
+    });
     return;
   }
 
   const hbM = pathname.match(/^\/heartbeat\/([A-Za-z0-9_-]+)$/);
   if (req.method === "POST" && hbM) {
-    lastActiveGraderPollAt = Date.now();
-    const job = jobsMap.get(hbM[1]);
-    if (!job) { sendJson(res, 404, { ok: false }); return; }
     const body = await readJsonBody(req);
+    markGraderAlive();
+    const job = jobsMap.get(hbM[1]);
+    const chk = verifyClaimOwnership(job, body);
+    if (!chk.ok) {
+      sendJson(res, chk.status, { ok: false, error: chk.error });
+      return;
+    }
     const nowHb = Date.now();
     const prevStep = Number(job.step || 1);
     const prevPct = Number(job.pct || 0);
@@ -874,53 +1233,85 @@ const server = http.createServer(async (req, res) => {
 
   const relM = pathname.match(/^\/release\/([A-Za-z0-9_-]+)$/);
   if (req.method === "POST" && relM) {
-    lastActiveGraderPollAt = Date.now();
-    const job = jobsMap.get(relM[1]);
-    if (!job) { sendJson(res, 404, { ok: false }); return; }
     const body = await readJsonBody(req);
-    const delaySec = Math.min(60, Math.max(3, Number(body && body.delaySec) || 10));
-    job.status = "pending";
-    job.leaseUntil = 0;
-    job.nextEligibleAt = Date.now() + delaySec * 1000;
-    log(`작업 잠시 보류(${delaySec}초 후 재시도): ${job.fileName} (${(body && body.reason) || "대기"})`);
-    sendJson(res, 200, { ok: true });
+    markGraderAlive();
+    const job = jobsMap.get(relM[1]);
+    const chk = verifyClaimOwnership(job, body);
+    if (!chk.ok) {
+      sendJson(res, chk.status, { ok: false, error: chk.error });
+      return;
+    }
+    const isPaused = Boolean(body && body.paused);
+    const delaySec = Math.min(300, Math.max(3, Number(body && body.delaySec) || 10));
+    resetJobClaim(job, { paused: isPaused, delayMs: delaySec * 1000 });
+    log(
+      isPaused
+        ? `작업 사용자 일시중지 보류([지금 채점] 클릭 전 자동 재실행 안 함): ${job.fileName}`
+        : `작업 잠시 보류(${delaySec}초 후 재시도): ${job.fileName} (${(body && body.reason) || "대기"})`
+    );
+    sendJson(res, 200, { ok: true, paused: isPaused });
     return;
   }
 
-  // 고속 원시 바이너리 전송 엔드포인트 (대용량 다페이지 PDF Base64/JSON 오버헤드 0%)
+  // 고속 원시 바이너리 스트리밍 전송 엔드포인트 (대용량 PDF 메인스레드 무차단 + 소유권 토큰 필수 검증)
   const rawFileM = pathname.match(/^\/file-raw\/([A-Za-z0-9_-]+)$/);
   if (req.method === "GET" && rawFileM) {
-    lastActiveGraderPollAt = Date.now();
+    markGraderAlive();
     const job = jobsMap.get(rawFileM[1]);
     if (!job || !fs.existsSync(job.absPath)) {
       sendJson(res, 404, { ok: false, error: "파일을 찾을 수 없습니다." });
       return;
     }
+    const reqTok = String(urlObj.searchParams.get("claimToken") || "").trim();
+    const ownChk = verifyClaimOwnership(job, { claimToken: reqTok }, { requireToken: true });
+    if (!ownChk.ok) {
+      sendJson(res, ownChk.status, { ok: false, error: ownChk.error });
+      return;
+    }
     try {
       const compChk = isScanFileComplete(job.absPath, job.ext, PDF_PADDED_FALLBACK_MS);
       if (!compChk.ok) {
-        job.status = "pending";
-        job.leaseUntil = 0;
-        job.nextEligibleAt = Date.now() + 5000;
+        resetJobClaim(job, { delayMs: 5000 });
         log(`바이너리 전송 보류(${compChk.reason}): ${job.fileName}`);
         sendJson(res, 409, { ok: false, error: "파일 쓰기 진행 중: " + compChk.reason });
         return;
       }
-      const buf = fs.readFileSync(job.absPath);
-      job.size = buf.length;
-      job.sha256 = crypto.createHash("sha256").update(buf).digest("hex");
+      const stNow = fs.statSync(job.absPath);
+      if (!job.sha256 || stNow.size !== job.size || stNow.mtimeMs !== job.mtimeMs) {
+        const hRes = await hashFileSha256Async(job.absPath);
+        const reChk = verifyClaimOwnership(jobsMap.get(rawFileM[1]), { claimToken: reqTok }, { requireToken: true });
+        if (!reChk.ok) {
+          sendJson(res, reChk.status, { ok: false, error: reChk.error });
+          return;
+        }
+        job.size = hRes.size;
+        job.mtimeMs = hRes.mtimeMs;
+        job.sha256 = hRes.sha256;
+      }
+      const stStream = fs.statSync(job.absPath);
+      job.updatedAt = Date.now();
       const headers = buildCorsHeaders(req, {
         "Content-Type": job.mimeType || "application/octet-stream",
-        "Content-Length": String(buf.length),
+        "Content-Length": String(stStream.size),
         "X-Job-Id": job.jobId,
         "X-File-Name": encodeURIComponent(job.fileName),
         "X-Mime-Type": job.mimeType || "application/pdf",
-        "X-File-Size": String(buf.length),
+        "X-File-Size": String(stStream.size),
         "X-Sha256": job.sha256
       });
       res.writeHead(200, headers);
-      res.end(buf);
+      const rs = fs.createReadStream(job.absPath);
+      rs.on("error", (err) => {
+        log(`바이너리 스트림 오류(${job.fileName}):`, err.message);
+        try { if (!res.writableEnded) res.destroy(err); } catch (_) {}
+      });
+      rs.pipe(res);
     } catch (e) {
+      if (e && e.code === "EFILECHANGED") {
+        resetJobClaim(job, { delayMs: 5000 });
+        sendJson(res, 409, { ok: false, error: "파일 변경 감지 — 잠시 후 다시 전송합니다." });
+        return;
+      }
       sendJson(res, 500, { ok: false, error: e.message });
     }
     return;
@@ -928,25 +1319,40 @@ const server = http.createServer(async (req, res) => {
 
   const fileM = pathname.match(/^\/file\/([A-Za-z0-9_-]+)$/);
   if (req.method === "GET" && fileM) {
-    lastActiveGraderPollAt = Date.now();
+    markGraderAlive();
     const job = jobsMap.get(fileM[1]);
     if (!job || !fs.existsSync(job.absPath)) {
       sendJson(res, 404, { ok: false, error: "파일을 찾을 수 없습니다." });
       return;
     }
+    const reqTok = String(urlObj.searchParams.get("claimToken") || "").trim();
+    const ownChk = verifyClaimOwnership(job, { claimToken: reqTok }, { requireToken: true });
+    if (!ownChk.ok) {
+      sendJson(res, ownChk.status, { ok: false, error: ownChk.error });
+      return;
+    }
     try {
       const compChk = isScanFileComplete(job.absPath, job.ext, PDF_PADDED_FALLBACK_MS);
       if (!compChk.ok) {
-        job.status = "pending";
-        job.leaseUntil = 0;
-        job.nextEligibleAt = Date.now() + 5000;
+        resetJobClaim(job, { delayMs: 5000 });
         log(`파일 전송 보류(${compChk.reason}): ${job.fileName}`);
         sendJson(res, 409, { ok: false, error: "파일 쓰기 진행 중: " + compChk.reason });
         return;
       }
-      const buf = fs.readFileSync(job.absPath);
-      job.size = buf.length;
-      job.sha256 = crypto.createHash("sha256").update(buf).digest("hex");
+      const stNow = fs.statSync(job.absPath);
+      if (!job.sha256 || stNow.size !== job.size || stNow.mtimeMs !== job.mtimeMs) {
+        const hRes = await hashFileSha256Async(job.absPath);
+        const reChk = verifyClaimOwnership(jobsMap.get(fileM[1]), { claimToken: reqTok }, { requireToken: true });
+        if (!reChk.ok) {
+          sendJson(res, reChk.status, { ok: false, error: reChk.error });
+          return;
+        }
+        job.size = hRes.size;
+        job.mtimeMs = hRes.mtimeMs;
+        job.sha256 = hRes.sha256;
+      }
+      const buf = await fs.promises.readFile(job.absPath);
+      job.updatedAt = Date.now();
       sendJson(res, 200, {
         ok: true,
         jobId: job.jobId,
@@ -956,6 +1362,11 @@ const server = http.createServer(async (req, res) => {
         base64: buf.toString("base64")
       });
     } catch (e) {
+      if (e && e.code === "EFILECHANGED") {
+        resetJobClaim(job, { delayMs: 5000 });
+        sendJson(res, 409, { ok: false, error: "파일 변경 감지 — 잠시 후 다시 전송합니다." });
+        return;
+      }
       sendJson(res, 500, { ok: false, error: e.message });
     }
     return;
@@ -963,10 +1374,14 @@ const server = http.createServer(async (req, res) => {
 
   const compM = pathname.match(/^\/complete\/([A-Za-z0-9_-]+)$/);
   if (req.method === "POST" && compM) {
-    lastActiveGraderPollAt = Date.now();
-    const job = jobsMap.get(compM[1]);
-    if (!job) { sendJson(res, 404, { ok: false, error: "작업을 찾을 수 없습니다." }); return; }
     const body = await readJsonBody(req);
+    markGraderAlive();
+    const job = jobsMap.get(compM[1]);
+    const chk = verifyClaimOwnership(job, body);
+    if (!chk.ok) {
+      sendJson(res, chk.status, { ok: false, error: chk.error });
+      return;
+    }
     const st = String((body && body.status) || "error");
     const summary = String((body && body.summary) || "").slice(0, 300);
 
@@ -974,87 +1389,163 @@ const server = http.createServer(async (req, res) => {
       job.retryCount = (job.retryCount || 0) + 1;
       job.lastError = summary || "알 수 없는 오류";
       if (job.retryCount < 3) {
-        job.status = "pending";
-        job.leaseUntil = 0;
-        job.nextEligibleAt = Date.now() + 25000;
+        resetJobClaim(job, { delayMs: 25000 });
         log(`처리 실패 (${job.retryCount}/3 · 25초 후 재시도): ${job.fileName} — ${job.lastError}`);
         sendJson(res, 200, { ok: true, retried: true, retryCount: job.retryCount });
         return;
       }
-      let movedTo = "";
-      try {
-        if (fs.existsSync(job.absPath)) {
-          const origBase = path.basename(job.fileName, job.ext);
-          const dest = resolveUniqueDest(DIR_ERROR, origBase, job.ext);
-          moveFileSafe(job.absPath, dest);
-          movedTo = path.basename(dest);
-        }
-      } catch (mvErr) {
-        log("확인필요 이동 오류:", mvErr.message);
+      if (!fs.existsSync(job.absPath)) {
+        jobsMap.delete(job.jobId);
+        pathToJobId.delete(job.absPath);
+        log(`3회 실패 정리 실패(원본 없음): ${job.fileName}`);
+        sendJson(res, 409, { ok: false, missingSource: true, error: "원본 스캔 파일을 찾을 수 없어 확인필요 폴더로 이동하지 못했습니다." });
+        return;
       }
-      STATE.history.unshift({
-        ts: nowIsoKst(),
-        status: "error",
+      const origBase = path.basename(job.fileName, job.ext);
+      const dest = resolveUniqueDest(DIR_ERROR, origBase, job.ext);
+      const movedTo = path.basename(dest);
+      const moveRec = {
+        jobId: job.jobId,
+        src: job.absPath,
+        dest,
         fileName: job.fileName,
-        finalName: movedTo || job.fileName,
+        finalName: movedTo,
         targetSubdir: "확인필요",
+        status: "error",
         sha256: job.sha256 || "",
-        summary: job.lastError
-      });
-      saveState();
+        summary: job.lastError,
+        studentCount: 0,
+        failedCount: 0,
+        ts: nowIsoKst()
+      };
+      STATE.pendingMoves = STATE.pendingMoves || {};
+      STATE.pendingMoves[job.jobId] = moveRec;
+      try {
+        saveState();
+      } catch (preErr) {
+        delete STATE.pendingMoves[job.jobId];
+        log(`확인필요 사전 상태 저장 실패(${job.fileName}):`, preErr.message);
+        sendJson(res, 500, { ok: false, moved: false, stateSaveFailed: true, error: "상태 저장 실패(원본 유지): " + preErr.message });
+        return;
+      }
+      try {
+        moveFileSafe(job.absPath, dest);
+      } catch (mvErr) {
+        delete STATE.pendingMoves[job.jobId];
+        try { saveState(); } catch (_) {}
+        log("확인필요 이동 오류:", mvErr.message);
+        sendJson(res, 500, { ok: false, moved: false, error: "확인필요 이동 실패: " + mvErr.message });
+        return;
+      }
+      finalizePendingMoveRecord(moveRec);
+      delete STATE.pendingMoves[job.jobId];
       jobsMap.delete(job.jobId);
       pathToJobId.delete(job.absPath);
+      try {
+        saveState();
+      } catch (postErr) {
+        STATE.pendingMoves[job.jobId] = moveRec;
+        writePendingRecoveryFallback(moveRec);
+        log(`확인필요 이동 후 상태 저장 실패(${job.fileName}):`, postErr.message);
+        sendJson(res, 500, { ok: false, moved: true, stateSaveFailed: true, movedTo, targetSubdir: "확인필요", error: "파일은 확인필요 폴더로 이동되었으나 상태 파일 저장에 실패했습니다: " + postErr.message });
+        return;
+      }
       log(`3회 실패 ➔ 확인필요/${movedTo}: ${job.lastError}`);
       sendJson(res, 200, { ok: true, movedTo, targetSubdir: "확인필요" });
       return;
     }
 
-    const isGraded = (st === "graded" || st === "already_graded");
-    const targetDir = isGraded ? DIR_GRADED : DIR_OTHER;
-    const subdirName = isGraded ? "채점완료" : "기타";
+    const isPartial = st === "partial";
+    const isGraded = (st === "graded" || st === "already_graded" || isPartial);
+    const targetDir = isPartial ? DIR_ERROR : (isGraded ? DIR_GRADED : DIR_OTHER);
+    const subdirName = isPartial ? "확인필요" : (isGraded ? "채점완료" : "기타");
     const origBase = path.basename(job.fileName, job.ext);
     const desiredBase = (isGraded && body && body.suggestedName)
       ? sanitizeFileBase(body.suggestedName)
       : origBase;
+    const summaryText = summary || (isPartial ? "일부 학생 미완료 ➔ 확인필요 보관 ([다시 채점] 가능)" : (st === "already_graded" ? "기존 채점 시험지 확인 · 채점완료 폴더 이동" : (isGraded ? "물리학 자동채점·첨삭지 저장 완료" : "채점 불가·물리 시험지 비대상 ➔ 기타 이동")));
 
-    let finalName = job.fileName;
-    try {
-      if (fs.existsSync(job.absPath)) {
-        const dest = resolveUniqueDest(targetDir, desiredBase || origBase, job.ext);
-        moveFileSafe(job.absPath, dest);
-        finalName = path.basename(dest);
+    if (!fs.existsSync(job.absPath)) {
+      const priorRec = STATE.pendingMoves && STATE.pendingMoves[job.jobId];
+      if (priorRec && priorRec.dest && fs.existsSync(priorRec.dest)) {
+        finalizePendingMoveRecord(priorRec);
+        delete STATE.pendingMoves[job.jobId];
+        jobsMap.delete(job.jobId);
+        pathToJobId.delete(job.absPath);
+        try { saveState(); } catch (_) {}
+        sendJson(res, 200, { ok: true, recovered: true, targetSubdir: priorRec.targetSubdir, finalName: priorRec.finalName });
+        return;
       }
-    } catch (mvErr) {
-      log(`파일 이동 오류(${job.fileName}):`, mvErr.message);
-      sendJson(res, 500, { ok: false, error: "파일 이동 실패: " + mvErr.message });
+      jobsMap.delete(job.jobId);
+      pathToJobId.delete(job.absPath);
+      log(`완료 처리 중단(원본 스캔 파일 없음): ${job.fileName}`);
+      sendJson(res, 409, { ok: false, missingSource: true, error: "원본 스캔 파일을 찾을 수 없어 폴더 이동을 완료하지 못했습니다." });
       return;
     }
 
-    STATE.seenHashes[job.sha256] = {
+    const dest = resolveUniqueDest(targetDir, desiredBase || origBase, job.ext);
+    const finalName = path.basename(dest);
+    const moveRec = {
+      jobId: job.jobId,
+      src: job.absPath,
+      dest,
       fileName: job.fileName,
       finalName,
       targetSubdir: subdirName,
       status: st,
-      summary,
-      studentCount: Number((body && body.studentCount) || 0),
-      processedAt: nowIsoKst()
-    };
-    STATE.history.unshift({
-      ts: nowIsoKst(),
-      status: st,
-      fileName: job.fileName,
-      finalName,
-      targetSubdir: subdirName,
       sha256: job.sha256 || "",
-      summary: summary || (st === "already_graded" ? "기존 채점 시험지 확인 · 채점완료 폴더 이동" : (isGraded ? "물리학 자동채점·첨삭지 저장 완료" : "채점 불가·물리 시험지 비대상 ➔ 기타 이동")),
-      studentCount: Number((body && body.studentCount) || 0)
-    });
-    saveState();
+      summary: summaryText,
+      studentCount: Number((body && body.studentCount) || 0),
+      failedCount: Number((body && body.failedCount) || 0),
+      ts: nowIsoKst()
+    };
 
+    STATE.pendingMoves = STATE.pendingMoves || {};
+    STATE.pendingMoves[job.jobId] = moveRec;
+    try {
+      saveState();
+    } catch (preErr) {
+      delete STATE.pendingMoves[job.jobId];
+      log(`이동 전 복구 상태 저장 실패(${job.fileName}):`, preErr.message);
+      sendJson(res, 500, { ok: false, moved: false, stateSaveFailed: true, error: "이동 전 상태 저장 실패(원본 유지): " + preErr.message });
+      return;
+    }
+
+    try {
+      moveFileSafe(job.absPath, dest);
+    } catch (mvErr) {
+      delete STATE.pendingMoves[job.jobId];
+      try { saveState(); } catch (_) {}
+      log(`파일 이동 오류(${job.fileName}):`, mvErr.message);
+      sendJson(res, 500, { ok: false, moved: false, error: "파일 이동 실패: " + mvErr.message });
+      return;
+    }
+
+    // 이동 직후 즉시 메모리 큐에서 제거하여 파일 정리 후 동일 파일 자동 재채점 원천 차단!
+    // 부분 실패(partial)는 전체 완료 해시로 잠그지 않아 새로고침 후 [다시 채점] 또는 재스캔으로 미완료 학생 복구 가능!
+    finalizePendingMoveRecord(moveRec);
+    delete STATE.pendingMoves[job.jobId];
     jobsMap.delete(job.jobId);
     pathToJobId.delete(job.absPath);
 
-    log(`${st === "already_graded" ? "기채점 시험지 정리" : (isGraded ? "물리 채점·이동 완료" : "채점 불가 기타 분류")}: ${job.fileName} ➔ ${subdirName}/${finalName} (${summary})`);
+    try {
+      saveState();
+    } catch (postErr) {
+      STATE.pendingMoves[job.jobId] = moveRec;
+      writePendingRecoveryFallback(moveRec);
+      log(`파일 이동 후 상태 저장 실패(${job.fileName} ➔ ${subdirName}/${finalName}):`, postErr.message);
+      sendJson(res, 500, {
+        ok: false,
+        moved: true,
+        stateSaveFailed: true,
+        targetSubdir: subdirName,
+        finalName,
+        error: "파일 이동은 완료되었으나 상태 파일 저장에 실패했습니다(재시작 시 자동 복구): " + postErr.message
+      });
+      return;
+    }
+
+    log(`${st === "already_graded" ? "기채점 시험지 정리" : (isGraded ? "물리 채점·이동 완료" : "채점 불가 기타 분류")}: ${job.fileName} ➔ ${subdirName}/${finalName} (${summaryText})`);
     sendJson(res, 200, { ok: true, targetSubdir: subdirName, finalName });
     return;
   }
@@ -1073,6 +1564,7 @@ server.on("error", (err) => {
 
 server.listen(PORT, HOST, () => {
   cleanupEmptyLegacyOtherDir();
+  recoverPendingMovesOnStartup();
   log(`임초롱Tr. 물리 C:\\SCAN 스캔 폴더 자동감시 데몬 시작 (v${VERSION})`);
   log(`  · 감시 폴더  : ${WATCH_DIR} (기존 예전 파일 및 하위 폴더 최대 ${MAX_SCAN_DEPTH}단계 포함)`);
   log(`  · 분류 폴더  : 채점가능 ➔ ${DIR_GRADED} | 채점불가 ➔ ${DIR_OTHER}`);
