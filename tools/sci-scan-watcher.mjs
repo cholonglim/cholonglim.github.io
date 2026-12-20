@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.3.2
+ * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.3.3
  *
  * - 의존성 0개 (순수 Node.js 18+ 내장 모듈만 사용 · 외부 패키지 불필요)
  * - 선생님 PC의 C:\SCAN 폴더(기본값, --dir 옵션으로 변경 가능) 및 하위 폴더(최대 3단계)의 기존·신규 스캔 파일 자동 감지
- * - 바이너리 완성도(%PDF-/%%EOF 64KB 탐색 + 15초 안정화 폴백, JPEG EOI, PNG IEND, WEBP) + SHA-256 중복 차단
+ * - 바이너리 완성도(%PDF- 1024B 탐색 / %%EOF 64KB 탐색 + 15초 안정화 폴백, JPEG/JFIF EOI, PNG IEND, WEBP) + 채점완료 SHA-256 중복 차단
  * - 로컬 포트 http://127.0.0.1:43822 에서 cholonglim.github.io/input/?tab=autograde 와 CORS 직결
  *   · /file-raw/:jobId 고속 바이너리 스트리밍(대용량 다페이지 PDF 30ms 전송) + /file/:jobId 하위호환
  *   · /alive 초경량 생존 핑 · claimToken 기반 원자적 소유권 검증(409 충돌 차단) · 사용자 중지(paused) 보류
  *   · 단말기 브라우저 새 창/새 탭 무단 팝업 기본 OFF(원천 차단 · 명시적 --auto-open 시에만 허용)
- *   · ~/.cms-sci-scan-watcher/watcher.log 영구 로그 기록 + /logs · /clear-hash · /requeue 진단/복구 API
+ *   · 기타 폴더 이동 파일 해시 영구 잠금 해제(재투입 시 즉시 재채점) + 확인필요/기타 폴더 목록 및 원클릭 복원 API
+ *   · ~/.cms-sci-scan-watcher/watcher.log 영구 로그 기록 + /logs · /clear-hash · /requeue · /requeue-all-errors · /requeue-all-other
  * - 결과 분류:
  *     · 물리학 시험지 채점 완료(및 기존 기채점 보존) -> C:\SCAN\채점완료\<날짜_시험명_학생명>.pdf 자동 이름변경·이동
  *     · 물리학 시험지 비대상·채점불가·미지원 형식    -> C:\SCAN\기타\<원본명> 자동 이동
@@ -22,7 +23,7 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 
-const VERSION = "1.3.2";
+const VERSION = "1.3.3";
 const args = process.argv.slice(2);
 function getArg(flag, fallback) {
   const idx = args.indexOf(flag);
@@ -48,13 +49,13 @@ const DIR_OTHER = path.join(WATCH_DIR, "기타");
 const DIR_LEGACY_OTHER = path.join(WATCH_DIR, "기타(스캔)");
 const DIR_ERROR = path.join(WATCH_DIR, "확인필요");
 const EXCLUDED_SUBDIRS = new Set(["채점완료", "기타", "기타(스캔)", "확인필요"]);
-const UNREADABLE_GRACE_MS = 20000;
+const UNREADABLE_GRACE_MS = 90000;
 
 const STATE_DIR = path.join(os.homedir(), ".cms-sci-scan-watcher");
 const STATE_FILE = path.join(STATE_DIR, "state.json");
 const PENDING_RECOVERY_FILE = path.join(STATE_DIR, "pending-recovery.json");
 const LOG_FILE = path.join(STATE_DIR, "watcher.log");
-const ALLOWED_EXTS = new Set([".pdf", ".jpg", ".jpeg", ".png", ".webp"]);
+const ALLOWED_EXTS = new Set([".pdf", ".jpg", ".jpeg", ".jfif", ".png", ".webp"]);
 const POLL_MS = 3000;
 const STABLE_MIN_MS = 4500;
 const PDF_PADDED_FALLBACK_MS = 15000;
@@ -157,9 +158,10 @@ function writePendingRecoveryFallback(rec) {
 function finalizePendingMoveRecord(rec) {
   if (!rec || !rec.status) return;
   const st = String(rec.status || "error");
-  const isPartial = st === "partial";
-  const isError = st === "error";
-  if (!isPartial && !isError && rec.sha256) {
+  const isGradedFinal = (st === "graded" || st === "already_graded");
+  // 오직 채점이 정상 완료(graded/already_graded)된 파일만 중복 스캔 차단 해시에 등록한다.
+  // non_target(기타)·partial·error 파일은 해시 잠금하지 않아 사용자가 다시 C:\SCAN에 넣으면 즉시 재채점 가능!
+  if (isGradedFinal && rec.sha256) {
     STATE.seenHashes[rec.sha256] = {
       fileName: rec.fileName || "",
       finalName: rec.finalName || rec.fileName || "",
@@ -233,7 +235,8 @@ function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
     const st = fs.statSync(filePath);
     if (!st || st.size < 32) return { ok: false, reason: "파일 크기 부족 (복사/스캔 시작)" };
     fd = fs.openSync(filePath, "r");
-    const headLen = Math.min(32, st.size);
+    // ISO 32000-1 PDF 표준상 %PDF- 헤더는 첫 1024바이트 내 위치 허용 (스캐너 BOM/PJL 패딩 보호)
+    const headLen = Math.min(1024, st.size);
     const headBuf = Buffer.alloc(headLen);
     fs.readSync(fd, headBuf, 0, headLen, 0);
 
@@ -251,7 +254,7 @@ function isScanFileComplete(filePath, ext, stableElapsedMs = 0) {
       }
       return { ok: false, reason: "%%EOF 트레일러 대기 (스캔/복사 중)" };
     }
-    if (e === ".jpg" || e === ".jpeg") {
+    if (e === ".jpg" || e === ".jpeg" || e === ".jfif") {
       if (headBuf[0] !== 0xff || headBuf[1] !== 0xd8) return { ok: false, fatal: true, reason: "JPEG 헤더 불완전 (손상 파일)" };
       const tailLen = Math.min(256, st.size);
       const tailBuf = Buffer.alloc(tailLen);
@@ -534,17 +537,7 @@ function moveUnusableToOther(absPath, fItem, ext, reasonMsg) {
       const finalName = path.basename(dest);
       const summary = `${reasonMsg} ➔ 기타/${finalName}`;
       log(`채점 불가 자동 이동: ${fItem.relPath} (${summary})`);
-      if (sha) {
-        STATE.seenHashes[sha] = {
-          fileName: fItem.name,
-          finalName,
-          targetSubdir: "기타",
-          status: "non_target",
-          summary,
-          studentCount: 0,
-          processedAt: nowIsoKst()
-        };
-      }
+      // 기타 폴더 이동 파일은 seenHashes에 영구 잠금하지 않아 사용자가 다시 넣거나 재스캔하면 정상 처리됨
       STATE.history.unshift({
         ts: nowIsoKst(),
         status: "non_target",
@@ -761,28 +754,36 @@ async function processAsyncHashedFile(item) {
   const sha256 = hashed.sha256;
   if (STATE.seenHashes[sha256]) {
     const prevRec = STATE.seenHashes[sha256];
-    const targetDir = (prevRec.status === "graded" || prevRec.status === "already_graded") ? DIR_GRADED : DIR_OTHER;
-    const origBase = path.basename(fItem.name, ext);
-    const dest = resolveUniqueDest(targetDir, origBase + "_중복", ext);
-    try {
-      moveFileSafe(absPath, dest);
-      stabilityMap.delete(absPath);
-      const msg = `중복 스캔 감지(기존: ${prevRec.finalName || prevRec.fileName}) ➔ ${path.basename(targetDir)}/${path.basename(dest)}`;
-      log(`중복 스킵 · ${fItem.relPath}: ${msg}`);
-      STATE.history.unshift({
-        ts: nowIsoKst(),
-        status: "duplicate_skipped",
-        fileName: fItem.name,
-        finalName: path.basename(dest),
-        targetSubdir: path.basename(targetDir),
-        sha256,
-        summary: msg
-      });
-      try { saveState(); } catch (stErr) { log("중복 스킵 상태 저장 경고:", stErr.message); }
-    } catch (mvErr) {
-      log(`중복 파일 이동 오류(${fItem.relPath}):`, mvErr.message);
+    const isPrevGraded = (prevRec && (prevRec.status === "graded" || prevRec.status === "already_graded"));
+    if (!isPrevGraded) {
+      // 구버전(v1.3.2 이하)이 기타(non_target)로 잠가 둔 해시는 자동 해제해 수동 재투입 시 정상 재채점 허용!
+      delete STATE.seenHashes[sha256];
+      try { saveState(); } catch (_) {}
+      log(`기타 분류 해시 잠금 자동 해제(재채점 허용): ${fItem.relPath}`);
+    } else {
+      const targetDir = DIR_GRADED;
+      const origBase = path.basename(fItem.name, ext);
+      const dest = resolveUniqueDest(targetDir, origBase + "_중복", ext);
+      try {
+        moveFileSafe(absPath, dest);
+        stabilityMap.delete(absPath);
+        const msg = `중복 스캔 감지(기존: ${prevRec.finalName || prevRec.fileName}) ➔ ${path.basename(targetDir)}/${path.basename(dest)}`;
+        log(`중복 스킵 · ${fItem.relPath}: ${msg}`);
+        STATE.history.unshift({
+          ts: nowIsoKst(),
+          status: "duplicate_skipped",
+          fileName: fItem.name,
+          finalName: path.basename(dest),
+          targetSubdir: path.basename(targetDir),
+          sha256,
+          summary: msg
+        });
+        try { saveState(); } catch (stErr) { log("중복 스킵 상태 저장 경고:", stErr.message); }
+      } catch (mvErr) {
+        log(`중복 파일 이동 오류(${fItem.relPath}):`, mvErr.message);
+      }
+      return;
     }
-    return;
   }
 
   const jobId = "SCISCAN_" + Date.now().toString(36).toUpperCase() + "_" + sha256.slice(0, 6).toUpperCase();
@@ -908,23 +909,23 @@ function getActiveJobSummary() {
   return null;
 }
 
-function listErrorDirFiles() {
+function listSubdirAllowedFiles(dirPath, subdirLabel) {
   try {
-    if (!fs.existsSync(DIR_ERROR)) return [];
-    const entries = fs.readdirSync(DIR_ERROR, { withFileTypes: true });
+    if (!fs.existsSync(dirPath)) return [];
+    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
     const out = [];
     for (const ent of entries) {
       if (!ent.isFile()) continue;
       if (ent.name.startsWith(".") || ent.name.startsWith("~$")) continue;
       const ext = path.extname(ent.name).toLowerCase();
       if (!ALLOWED_EXTS.has(ext)) continue;
-      const abs = path.join(DIR_ERROR, ent.name);
+      const abs = path.join(dirPath, ent.name);
       let st;
       try { st = fs.statSync(abs); } catch (_) { continue; }
       if (!st || st.size <= 0) continue;
       out.push({
         fileName: ent.name,
-        subdir: "확인필요",
+        subdir: subdirLabel,
         size: st.size,
         mtimeMs: st.mtimeMs
       });
@@ -934,6 +935,14 @@ function listErrorDirFiles() {
   } catch (_) {
     return [];
   }
+}
+
+function listErrorDirFiles() {
+  return listSubdirAllowedFiles(DIR_ERROR, "확인필요");
+}
+
+function listOtherDirFiles() {
+  return listSubdirAllowedFiles(DIR_OTHER, "기타");
 }
 
 function resolveAllowedCorsOrigin(req) {
@@ -1040,12 +1049,13 @@ const server = http.createServer(async (req, res) => {
     const allQueued = getAllQueuedJobs();
     const active = getActiveJobSummary();
     const errorFiles = listErrorDirFiles();
+    const otherFiles = listOtherDirFiles();
     const pausedCount = pending.filter((j) => Boolean(j && j.pausedByUser)).length;
     sendJson(res, 200, {
       ok: true,
       service: "sci-scan-watcher",
       version: VERSION,
-      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs", "auto-sort-other", "already-graded", "alive", "claim-token", "paused-release", "error-files"],
+      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs", "auto-sort-other", "already-graded", "alive", "claim-token", "paused-release", "error-files", "other-files"],
       host: os.hostname(),
       watchDir: WATCH_DIR,
       gradedDir: DIR_GRADED,
@@ -1062,6 +1072,8 @@ const server = http.createServer(async (req, res) => {
       waitingFiles: waitingFilesSnapshot,
       errorFiles,
       errorCount: errorFiles.length,
+      otherFiles,
+      otherCount: otherFiles.length,
       graderConnected: (Date.now() - lastActiveGraderPollAt) < AUTO_OPEN_GRACE_MS,
       autoOpenBrowser: AUTO_OPEN_BROWSER,
       history: (STATE.history || []).slice(0, 30),
@@ -1214,6 +1226,42 @@ const server = http.createServer(async (req, res) => {
         log(`확인필요 일괄 복원: 확인필요/${item.fileName} ➔ ${path.basename(dest)}`);
       } catch (e) {
         log(`확인필요 일괄 복원 경고(${item.fileName}):`, e.message);
+      }
+    }
+    if (changedState) {
+      try { saveState(); } catch (_) {}
+    }
+    scanWatchFolder();
+    sendJson(res, 200, { ok: true, restoredCount: restored.length, restoredNames: restored });
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/requeue-all-other") {
+    const otherList = listOtherDirFiles();
+    const restored = [];
+    let changedState = false;
+    for (const item of otherList) {
+      const srcPath = path.join(DIR_OTHER, item.fileName);
+      if (!fs.existsSync(srcPath)) continue;
+      try {
+        const hRes = await hashFileSha256Async(srcPath);
+        const h = hRes.sha256;
+        if (STATE.seenHashes && STATE.seenHashes[h]) {
+          delete STATE.seenHashes[h];
+          changedState = true;
+        }
+        if (STATE.pausedHashes && STATE.pausedHashes[h]) {
+          delete STATE.pausedHashes[h];
+          changedState = true;
+        }
+        const ext = path.extname(item.fileName);
+        const cleanBase = path.basename(item.fileName, ext).replace(/_중복(_\d+)?$/i, "");
+        const dest = resolveUniqueDest(WATCH_DIR, cleanBase || "requeue", ext);
+        moveFileSafe(srcPath, dest);
+        restored.push(path.basename(dest));
+        log(`기타 일괄 복원: 기타/${item.fileName} ➔ ${path.basename(dest)}`);
+      } catch (e) {
+        log(`기타 일괄 복원 경고(${item.fileName}):`, e.message);
       }
     }
     if (changedState) {
