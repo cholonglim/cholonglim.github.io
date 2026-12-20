@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1B162B"/><stop offset="100%" stop-color="#3E2F6B"/></linearGradient></defs>
-  <rect width="128" height="128" rx="28" fill="url(#g)"/>
-  <ellipse cx="64" cy="64" rx="38" ry="15" fill="none" stroke="#A994E6" stroke-width="4.5" transform="rotate(-30 64 64)"/>
-  <ellipse cx="64" cy="64" rx="38" ry="15" fill="none" stroke="#C89B54" stroke-width="4.5" transform="rotate(30 64 64)"/>
-  <ellipse cx="64" cy="64" rx="38" ry="15" fill="none" stroke="#D7CCF7" stroke-width="4.5" transform="rotate(90 64 64)"/>
-  <circle cx="64" cy="64" r="9" fill="#FFFFFF"/>
+  <rect width="128" height="128" rx="28" fill="#1B162B"/>
+  <rect x="10" y="10" width="108" height="108" rx="22" fill="none" stroke="#C89B54" stroke-width="2" stroke-opacity="0.45"/>
+  <ellipse cx="64" cy="64" rx="38" ry="15" fill="none" stroke="#A994E6" stroke-width="4.2" transform="rotate(-30 64 64)"/>
+  <ellipse cx="64" cy="64" rx="38" ry="15" fill="none" stroke="#C89B54" stroke-width="4.2" transform="rotate(30 64 64)"/>
+  <ellipse cx="64" cy="64" rx="38" ry="15" fill="none" stroke="#6D56A4" stroke-width="4.2" transform="rotate(90 64 64)"/>
+  <circle cx="64" cy="64" r="8.5" fill="#FFFFFF"/>
 </svg>
