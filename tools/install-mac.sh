@@ -81,6 +81,7 @@ cat > "$PLIST_PATH" <<EOF
     <string>${SCAN_DIR}</string>
     <string>--port</string>
     <string>43822</string>
+    <string>--no-auto-open</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>

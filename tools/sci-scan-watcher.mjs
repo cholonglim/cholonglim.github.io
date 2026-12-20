@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.3.0
+ * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.3.1
  *
  * - 의존성 0개 (순수 Node.js 18+ 내장 모듈만 사용 · 외부 패키지 불필요)
  * - 선생님 PC의 C:\SCAN 폴더(기본값, --dir 옵션으로 변경 가능) 및 하위 폴더(최대 3단계)의 기존·신규 스캔 파일 자동 감지
@@ -8,9 +8,8 @@
  * - 로컬 포트 http://127.0.0.1:43822 에서 cholonglim.github.io/input/?tab=autograde 와 CORS 직결
  *   · /file-raw/:jobId 고속 바이너리 스트리밍(대용량 다페이지 PDF 30ms 전송) + /file/:jobId 하위호환
  *   · /alive 초경량 생존 핑 · claimToken 기반 원자적 소유권 검증(409 충돌 차단) · 사용자 중지(paused) 보류
- *   · 중복 탭 폭탄 원천 차단 (90초 유예 · 180초 쿨다운 · 파일당 10분 내 최대 1회 자동 오픈)
+ *   · 단말기 브라우저 새 창/새 탭 무단 팝업 기본 OFF(원천 차단 · 명시적 --auto-open 시에만 허용)
  *   · ~/.cms-sci-scan-watcher/watcher.log 영구 로그 기록 + /logs · /clear-hash · /requeue 진단/복구 API
- *   · Windows rundll32.exe 기반 안전한 브라우저 자동 오픈(& 쿼리 잘림 완전 해결)
  * - 결과 분류:
  *     · 물리학 시험지 채점 완료(및 기존 기채점 보존) -> C:\SCAN\채점완료\<날짜_시험명_학생명>.pdf 자동 이름변경·이동
  *     · 물리학 시험지 비대상·채점불가·미지원 형식    -> C:\SCAN\기타\<원본명> 자동 이동
@@ -23,7 +22,7 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 const args = process.argv.slice(2);
 function getArg(flag, fallback) {
   const idx = args.indexOf(flag);
@@ -41,7 +40,8 @@ const PORT = Number(getArg("--port", process.env.SCI_SCAN_WATCHER_PORT || "43822
 const HOST = "127.0.0.1";
 const WATCH_DIR = path.resolve(getArg("--dir", process.env.SCI_SCAN_DIR || DEFAULT_SCAN_DIR));
 const PORTAL_URL = String(getArg("--url", process.env.SCI_AUTOGRADE_URL || "https://cholonglim.github.io/input/?tab=autograde&watch=1")).trim();
-const AUTO_OPEN_BROWSER = !hasFlag("--no-auto-open");
+// v1.3.1: 선생님 단말기에서 Chrome 새 창/새 탭이 바이러스처럼 무단 팝업되는 현상을 원천 차단하기 위해 기본값 false!
+const AUTO_OPEN_BROWSER = hasFlag("--auto-open") && !hasFlag("--no-auto-open");
 
 const DIR_GRADED = path.join(WATCH_DIR, "채점완료");
 const DIR_OTHER = path.join(WATCH_DIR, "기타");
@@ -1030,6 +1030,7 @@ const server = http.createServer(async (req, res) => {
       queuedJobs: allQueued.slice(0, 15),
       waitingFiles: waitingFilesSnapshot,
       graderConnected: (Date.now() - lastActiveGraderPollAt) < AUTO_OPEN_GRACE_MS,
+      autoOpenBrowser: AUTO_OPEN_BROWSER,
       history: (STATE.history || []).slice(0, 30),
       serverTime: nowIsoKst()
     });

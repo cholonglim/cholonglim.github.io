@@ -101,7 +101,7 @@ try {
 } catch {}
 Start-Sleep -Milliseconds 500
 
-$vbsCmd = '"""' + $nodeExe.Replace('"', '""') + '"" ""' + $watcherDst.Replace('"', '""') + '"" --dir ""' + $scanDir.Replace('"', '""') + '"" --port 43822"'
+$vbsCmd = '"""' + $nodeExe.Replace('"', '""') + '"" ""' + $watcherDst.Replace('"', '""') + '"" --dir ""' + $scanDir.Replace('"', '""') + '"" --port 43822 --no-auto-open"'
 $vbsLines = @(
   'Set WshShell = CreateObject("WScript.Shell")',
   ('WshShell.Run ' + $vbsCmd + ', 0, False')
@@ -140,7 +140,7 @@ for ($i = 0; $i -lt 18; $i++) {
     $fallbackLaunched = $true
     Write-Host '      [안내] Node 백그라운드 직접 실행으로 전환 중...' -ForegroundColor Yellow
     try {
-      $nodeArgs = '"' + $watcherDst + '" --dir "' + $scanDir + '" --port 43822'
+      $nodeArgs = '"' + $watcherDst + '" --dir "' + $scanDir + '" --port 43822 --no-auto-open'
       Start-Process -FilePath $nodeExe -ArgumentList $nodeArgs -WindowStyle Hidden
     } catch {}
   }
