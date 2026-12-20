@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.3.1
+ * 임초롱Tr. 물리(cholonglim.github.io / 과학성적표) · C:\SCAN 자동감시 로컬 브릿지 데몬 v1.3.2
  *
  * - 의존성 0개 (순수 Node.js 18+ 내장 모듈만 사용 · 외부 패키지 불필요)
  * - 선생님 PC의 C:\SCAN 폴더(기본값, --dir 옵션으로 변경 가능) 및 하위 폴더(최대 3단계)의 기존·신규 스캔 파일 자동 감지
@@ -22,7 +22,7 @@ import os from "node:os";
 import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 
-const VERSION = "1.3.1";
+const VERSION = "1.3.2";
 const args = process.argv.slice(2);
 function getArg(flag, fallback) {
   const idx = args.indexOf(flag);
@@ -908,6 +908,34 @@ function getActiveJobSummary() {
   return null;
 }
 
+function listErrorDirFiles() {
+  try {
+    if (!fs.existsSync(DIR_ERROR)) return [];
+    const entries = fs.readdirSync(DIR_ERROR, { withFileTypes: true });
+    const out = [];
+    for (const ent of entries) {
+      if (!ent.isFile()) continue;
+      if (ent.name.startsWith(".") || ent.name.startsWith("~$")) continue;
+      const ext = path.extname(ent.name).toLowerCase();
+      if (!ALLOWED_EXTS.has(ext)) continue;
+      const abs = path.join(DIR_ERROR, ent.name);
+      let st;
+      try { st = fs.statSync(abs); } catch (_) { continue; }
+      if (!st || st.size <= 0) continue;
+      out.push({
+        fileName: ent.name,
+        subdir: "확인필요",
+        size: st.size,
+        mtimeMs: st.mtimeMs
+      });
+    }
+    out.sort((a, b) => b.mtimeMs - a.mtimeMs);
+    return out.slice(0, 20);
+  } catch (_) {
+    return [];
+  }
+}
+
 function resolveAllowedCorsOrigin(req) {
   const origin = String((req && req.headers && req.headers.origin) || "").trim();
   if (!origin) return "";
@@ -1011,11 +1039,13 @@ const server = http.createServer(async (req, res) => {
     const pending = getPendingJobs(true);
     const allQueued = getAllQueuedJobs();
     const active = getActiveJobSummary();
+    const errorFiles = listErrorDirFiles();
+    const pausedCount = pending.filter((j) => Boolean(j && j.pausedByUser)).length;
     sendJson(res, 200, {
       ok: true,
       service: "sci-scan-watcher",
       version: VERSION,
-      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs", "auto-sort-other", "already-graded", "alive", "claim-token", "paused-release"],
+      capabilities: ["file-raw", "recursive-scan", "requeue", "clear-hash", "logs", "auto-sort-other", "already-graded", "alive", "claim-token", "paused-release", "error-files"],
       host: os.hostname(),
       watchDir: WATCH_DIR,
       gradedDir: DIR_GRADED,
@@ -1024,11 +1054,14 @@ const server = http.createServer(async (req, res) => {
       logFile: LOG_FILE,
       port: PORT,
       pendingCount: pending.length,
+      pausedCount,
       queuedCount: allQueued.length,
       activeJob: active,
       pendingJobs: pending.slice(0, 15),
       queuedJobs: allQueued.slice(0, 15),
       waitingFiles: waitingFilesSnapshot,
+      errorFiles,
+      errorCount: errorFiles.length,
       graderConnected: (Date.now() - lastActiveGraderPollAt) < AUTO_OPEN_GRACE_MS,
       autoOpenBrowser: AUTO_OPEN_BROWSER,
       history: (STATE.history || []).slice(0, 30),
@@ -1152,6 +1185,42 @@ const server = http.createServer(async (req, res) => {
     } catch (e) {
       sendJson(res, 500, { ok: false, error: "복원 실패: " + e.message });
     }
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/requeue-all-errors") {
+    const errList = listErrorDirFiles();
+    const restored = [];
+    let changedState = false;
+    for (const item of errList) {
+      const srcPath = path.join(DIR_ERROR, item.fileName);
+      if (!fs.existsSync(srcPath)) continue;
+      try {
+        const hRes = await hashFileSha256Async(srcPath);
+        const h = hRes.sha256;
+        if (STATE.seenHashes && STATE.seenHashes[h]) {
+          delete STATE.seenHashes[h];
+          changedState = true;
+        }
+        if (STATE.pausedHashes && STATE.pausedHashes[h]) {
+          delete STATE.pausedHashes[h];
+          changedState = true;
+        }
+        const ext = path.extname(item.fileName);
+        const cleanBase = path.basename(item.fileName, ext).replace(/_중복(_\d+)?$/i, "");
+        const dest = resolveUniqueDest(WATCH_DIR, cleanBase || "requeue", ext);
+        moveFileSafe(srcPath, dest);
+        restored.push(path.basename(dest));
+        log(`확인필요 일괄 복원: 확인필요/${item.fileName} ➔ ${path.basename(dest)}`);
+      } catch (e) {
+        log(`확인필요 일괄 복원 경고(${item.fileName}):`, e.message);
+      }
+    }
+    if (changedState) {
+      try { saveState(); } catch (_) {}
+    }
+    scanWatchFolder();
+    sendJson(res, 200, { ok: true, restoredCount: restored.length, restoredNames: restored });
     return;
   }
 
