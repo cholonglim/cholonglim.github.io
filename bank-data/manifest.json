@@ -1,6 +1,6 @@
 {
-  "version": "3.0_8d0317b6bc07",
-  "builtAt": "2026-12-28 17:16:32",
+  "version": "3.0_20129808156f",
+  "builtAt": "2026-12-29 01:47:18",
   "packs": [
     {
       "id": "creative",
@@ -9,7 +9,8 @@
       "url": "https://cholonglim.github.io/bank-data/creative-full.json",
       "count": 90,
       "bytes": 1535159,
-      "sha256": "4acd435cadbc"
+      "sha256": "4acd435cadbc",
+      "sha256_full": "4acd435cadbc718dbc9a3d52ec546d44d064b32c4f40c20659bf367d8a9f37ce"
     },
     {
       "id": "theme_drill",
@@ -18,7 +19,8 @@
       "url": "https://cholonglim.github.io/bank-data/theme-drills.json",
       "count": 100,
       "bytes": 878657,
-      "sha256": "19a202286d93"
+      "sha256": "19a202286d93",
+      "sha256_full": "19a202286d93a7a8c2971a506a2754689a90dd1b6fb2515c345a3c81bb766847"
     },
     {
       "id": "concept",
@@ -27,7 +29,8 @@
       "url": "https://cholonglim.github.io/bank-data/concept-full.json",
       "count": 216,
       "bytes": 1984973,
-      "sha256": "c6ac5fc4115f"
+      "sha256": "7e027d06f48f",
+      "sha256_full": "7e027d06f48f3a8cf310e32a205cf5571217e482f5244b21a093dfbe47710721"
     },
     {
       "id": "drill",
@@ -36,7 +39,48 @@
       "url": "https://cholonglim.github.io/bank-data/drill-full.json",
       "count": 216,
       "bytes": 890333,
-      "sha256": "5b17ba2e5385"
+      "sha256": "5b17ba2e5385",
+      "sha256_full": "5b17ba2e53856f3a36d2791b0f519472663a6b7b16a3d741ad07dd0ef0b67c0d"
+    },
+    {
+      "id": "worktree_wb",
+      "sourceGroup": "WT_WB",
+      "label": "워크트리 핵심개념 노트 · O/X 드릴",
+      "url": "https://cholonglim.github.io/bank-data/worktree-wb.json",
+      "count": 163,
+      "bytes": 526525,
+      "sha256": "97f2cfda6ada",
+      "sha256_full": "97f2cfda6ada93692d79bab70840fe673dfbad573f896425bf9ec0a5150f1a89"
+    },
+    {
+      "id": "worktree_hs",
+      "sourceGroup": "WT_HS",
+      "label": "22개정 · 고교 물리 마스터 (완자·수특·기출)",
+      "url": "https://cholonglim.github.io/bank-data/worktree-hs.json",
+      "count": 4236,
+      "bytes": 18839427,
+      "sha256": "ddabc7ed0829",
+      "sha256_full": "ddabc7ed08299663f65055530a419911561a3fe8c90ae2d67821d6b5fdf4e33d"
+    },
+    {
+      "id": "worktree_yg",
+      "sourceGroup": "WT_YG",
+      "label": "영과고 · 경시 물리 (세페이드·I&I·TPL·기출)",
+      "url": "https://cholonglim.github.io/bank-data/worktree-yg.json",
+      "count": 1779,
+      "bytes": 10642602,
+      "sha256": "8a516bd56420",
+      "sha256_full": "8a516bd564205b7bde8a333d0aec18a836fdd2b32ddf1b676c264f4162bbac9e"
+    },
+    {
+      "id": "worktree_gp",
+      "sourceGroup": "WT_GP",
+      "label": "일반물리 Halliday · TPL 고급 연계",
+      "url": "https://cholonglim.github.io/bank-data/worktree-gp.json",
+      "count": 870,
+      "bytes": 4766316,
+      "sha256": "4f96aee9a6be",
+      "sha256_full": "4f96aee9a6beabb73742053f1e37a4ffdbacec327111c384553c9844d9e37971"
     },
     {
       "id": "kice",
@@ -44,8 +88,9 @@
       "label": "평가원 수능·모평 (2016~2027 전량)",
       "url": "https://cholonglim.github.io/bank-data/kice-full.json",
       "count": 1404,
-      "bytes": 3731189,
-      "sha256": "1bf304bfb819"
+      "bytes": 3719957,
+      "sha256": "7e5ed3f25f20",
+      "sha256_full": "7e5ed3f25f2013c1c78dc8dc7d2adec5b593eb10c5fffe63f66c62c9f7c3d191"
     },
     {
       "id": "hak",
@@ -53,8 +98,9 @@
       "label": "교육청 학평 (2018~2026 전량)",
       "url": "https://cholonglim.github.io/bank-data/hakpyeong-full.json",
       "count": 1843,
-      "bytes": 5915014,
-      "sha256": "7643b1f2c7c5"
+      "bytes": 5905799,
+      "sha256": "8163c7fd1162",
+      "sha256_full": "8163c7fd11627abee84202bede7cb4db0c32f2dcf0664bf7cea614d958cc4f88"
     },
     {
       "id": "sshs",
@@ -62,8 +108,9 @@
       "label": "서울과고 물리 내신 (2011~2026 전량)",
       "url": "https://cholonglim.github.io/bank-data/sshs-full.json",
       "count": 1451,
-      "bytes": 3706223,
-      "sha256": "a1f1b78fd0b6"
+      "bytes": 3694615,
+      "sha256": "92c275fb9c7b",
+      "sha256_full": "92c275fb9c7b2a487d23688acd4efa0269d3a77833ca1501e75eb329dd187745"
     },
     {
       "id": "openstax_v1",
@@ -73,6 +120,7 @@
       "count": 2218,
       "bytes": 7586991,
       "sha256": "6d2069fa15d1",
+      "sha256_full": "6d2069fa15d13b5ebecab9eac701155d0018fc381e20c5729621539166f13195",
       "license": "CC BY 4.0"
     },
     {
@@ -83,6 +131,7 @@
       "count": 1868,
       "bytes": 6366254,
       "sha256": "9957f28bd5c8",
+      "sha256_full": "9957f28bd5c8d318e10bd31bce5de68ec73eab524f92555aad9766286e4d7d60",
       "license": "CC BY 4.0"
     },
     {
@@ -93,6 +142,7 @@
       "count": 1402,
       "bytes": 4540183,
       "sha256": "07bf60bf7045",
+      "sha256_full": "07bf60bf7045ab75364bdf03f5a91e56308c29d84f39fc592203afabef079859",
       "license": "CC BY 4.0"
     }
   ],
@@ -102,7 +152,7 @@
     "sshs_extra": 1451,
     "grand_extra": 4698,
     "openstax_total": 5488,
-    "manifest_packs_total": 10808
+    "manifest_packs_total": 17856
   },
   "ebsEnrichedAt": "2026-12-09 00:33:25",
   "ebsMatched": {
@@ -112,5 +162,5 @@
     "total": 3263
   },
   "openstaxBuiltAt": "2026-12-09 22:46:34",
-  "buildTag": "20261228081632"
+  "buildTag": "20261228164718"
 }
