@@ -425,8 +425,9 @@ const AUTO_OPEN_GRACE_MS = 90000;
 const AUTO_OPEN_COOLDOWN_MS = 180000;
 const AUTO_OPEN_PER_JOB_RETRY_MS = 10 * 60 * 1000;
 const AUTO_OPEN_MAX_PER_JOB = 2;
-const CLAIM_HEARTBEAT_STALE_MS = 45 * 1000;
-const PREP_STAGE_STUCK_MS = 5 * 60 * 1000;
+const CLAIM_HEARTBEAT_STALE_MS = 120 * 1000;
+const PREP_STAGE_STUCK_MS = 6 * 60 * 1000;
+const GLOBAL_STUCK_MS = 25 * 60 * 1000;
 
 function resetJobClaim(job, opts = {}) {
   if (!job) return;
@@ -629,10 +630,10 @@ function scanWatchFolder() {
           const stageAnchor = job.stageChangedAt || job.claimedAt || now;
           const hbIdleMs = now - hbAnchor;
           const stageIdleMs = now - stageAnchor;
-          // 생존 하트비트 무응답(45초 · 탭 닫힘/크래시/완전동결)과 실제 단계 정체(1단계 5분 / 전체 15분)를 분리 감시
+          // 생존 하트비트 무응답(120초 · 탭 닫힘/크래시/완전동결)과 실제 단계 정체(1단계 6분 / 전체 25분)를 분리 감시
           const hbDead = hbIdleMs > CLAIM_HEARTBEAT_STALE_MS;
           const prepStuck = Number(job.step || 1) <= 1 && stageIdleMs > PREP_STAGE_STUCK_MS;
-          const globalStuck = stageIdleMs > 15 * 60 * 1000;
+          const globalStuck = stageIdleMs > GLOBAL_STUCK_MS;
           if ((job.leaseUntil && now > job.leaseUntil) || hbDead || prepStuck || globalStuck) {
             const reason = hbDead
               ? `탭 생존신고 무응답(${Math.round(hbIdleMs / 1000)}초)`
@@ -808,6 +809,7 @@ async function processAsyncHashedFile(item) {
     autoOpenCount: 0,
     lastAutoOpenAt: 0,
     sawConnectedGrader: false,
+    savedBatches: {},
     lastError: ""
   };
   jobsMap.set(jobId, job);
@@ -1318,7 +1320,9 @@ const server = http.createServer(async (req, res) => {
       claimToken: job.claimToken,
       fileName: job.fileName,
       size: job.size,
-      mimeType: job.mimeType
+      mimeType: job.mimeType,
+      sha256: job.sha256 || "",
+      savedBatches: (job.savedBatches && typeof job.savedBatches === "object") ? job.savedBatches : {}
     });
     return;
   }
@@ -1340,6 +1344,23 @@ const server = http.createServer(async (req, res) => {
     if (body && body.stageText) job.stageText = String(body.stageText).slice(0, 140);
     if (body && Number.isFinite(Number(body.step))) job.step = Math.max(1, Math.min(4, Number(body.step)));
     if (body && Number.isFinite(Number(body.pct))) job.pct = Math.max(1, Math.min(99, Math.round(Number(body.pct))));
+    if (body && body.savedBatch && typeof body.savedBatch === "object") {
+      const sb = body.savedBatch;
+      const bKey = String(sb.batchKey !== undefined ? sb.batchKey : (sb.bIdx !== undefined ? sb.bIdx : "")).trim();
+      if (bKey) {
+        job.savedBatches = (job.savedBatches && typeof job.savedBatches === "object") ? job.savedBatches : {};
+        job.savedBatches[bKey] = {
+          batchKey: bKey,
+          label: String(sb.label || "").slice(0, 40),
+          examName: String(sb.examName || "").slice(0, 90),
+          erp: String(sb.erp || "").slice(0, 32),
+          name: String(sb.name || "").slice(0, 40),
+          score100: (sb.score100 !== null && sb.score100 !== undefined && isFinite(Number(sb.score100))) ? Number(sb.score100) : null,
+          savedAt: nowHb
+        };
+        job.stageChangedAt = nowHb;
+      }
+    }
     if (job.step !== prevStep || job.pct !== prevPct || job.stageText !== prevTxt) {
       job.stageChangedAt = nowHb;
     }
