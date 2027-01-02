@@ -551,14 +551,14 @@ function moveUnusableToOther(absPath, fItem, ext, reasonMsg) {
     try {
       if (!fs.existsSync(absPath)) return;
       const origBase = path.basename(fItem.name, ext) || fItem.name;
-      const dest = resolveUniqueDest(DIR_OTHER, origBase, ext);
       let sha = "";
       try {
         const hRes = await hashFileSha256Async(absPath);
         sha = hRes.sha256;
       } catch (_) {}
       if (!fs.existsSync(absPath)) return;
-      moveFileSafe(absPath, dest);
+      const dest = resolveUniqueDest(DIR_OTHER, origBase, ext);
+      await moveFileSafeWithRetry(absPath, dest);
       stabilityMap.delete(absPath);
       const finalName = path.basename(dest);
       const summary = `${reasonMsg} ➔ 기타/${finalName}`;
