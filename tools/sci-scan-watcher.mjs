@@ -376,6 +376,31 @@ function moveFileSafe(src, dest) {
   }
 }
 
+async function moveFileSafeWithRetry(src, dest) {
+  const delaysMs = [300, 700, 1500, 2500];
+  let lastErr = null;
+  for (let attempt = 0; attempt <= delaysMs.length; attempt++) {
+    try {
+      moveFileSafe(src, dest);
+      return;
+    } catch (err) {
+      lastErr = err;
+      const code = String((err && err.code) || "");
+      const isLockErr = code === "EBUSY" || code === "EPERM" || code === "EACCES";
+      if (!isLockErr || attempt >= delaysMs.length) {
+        if (isLockErr && err && err.message && err.message.indexOf("Windows 탐색기 미리보기") === -1) {
+          const wrapped = new Error("파일이 PDF 뷰어 또는 Windows 탐색기 미리보기에 열려 있어 이동 실패: " + err.message);
+          wrapped.code = code;
+          throw wrapped;
+        }
+        throw err;
+      }
+      await new Promise((r) => setTimeout(r, delaysMs[attempt]));
+    }
+  }
+  throw lastErr;
+}
+
 function isIgnoredName(name) {
   if (!name) return true;
   if (name.startsWith(".") || name.startsWith("~$") || name.startsWith("._")) return true;
@@ -1568,7 +1593,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
       try {
-        moveFileSafe(job.absPath, dest);
+        await moveFileSafeWithRetry(job.absPath, dest);
       } catch (mvErr) {
         delete STATE.pendingMoves[job.jobId];
         try { saveState(); } catch (_) {}
@@ -1651,7 +1676,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     try {
-      moveFileSafe(job.absPath, dest);
+      await moveFileSafeWithRetry(job.absPath, dest);
     } catch (mvErr) {
       delete STATE.pendingMoves[job.jobId];
       try { saveState(); } catch (_) {}
