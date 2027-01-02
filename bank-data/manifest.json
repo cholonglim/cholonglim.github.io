@@ -1,6 +1,6 @@
 {
-  "version": "3.0_20129808156f",
-  "builtAt": "2027-01-02 15:43:50",
+  "version": "3.0_7d1522485a56",
+  "builtAt": "2027-01-02 18:44:53",
   "packs": [
     {
       "id": "creative",
@@ -28,9 +28,9 @@
       "label": "고등·일반물리 개념·증명",
       "url": "https://cholonglim.github.io/bank-data/concept-full.json",
       "count": 216,
-      "bytes": 1984973,
-      "sha256": "7e027d06f48f",
-      "sha256_full": "7e027d06f48f3a8cf310e32a205cf5571217e482f5244b21a093dfbe47710721"
+      "bytes": 1984974,
+      "sha256": "c8f8f6eb4e79",
+      "sha256_full": "c8f8f6eb4e79ab4a09625ee648002a3accb8a1bbb11ffe17136e42fb1ae08b83"
     },
     {
       "id": "drill",
@@ -58,9 +58,9 @@
       "label": "22개정 · 고교 물리 마스터 (완자·수특·기출)",
       "url": "https://cholonglim.github.io/bank-data/worktree-hs.json",
       "count": 4236,
-      "bytes": 18839427,
-      "sha256": "ddabc7ed0829",
-      "sha256_full": "ddabc7ed08299663f65055530a419911561a3fe8c90ae2d67821d6b5fdf4e33d"
+      "bytes": 18839611,
+      "sha256": "23421d794a72",
+      "sha256_full": "23421d794a721547904b9edcd94075416f4e8c60d3e00a54e9a8e3571633ccfb"
     },
     {
       "id": "worktree_yg",
@@ -68,9 +68,9 @@
       "label": "영과고 · 경시 물리 (세페이드·I&I·TPL·기출)",
       "url": "https://cholonglim.github.io/bank-data/worktree-yg.json",
       "count": 1779,
-      "bytes": 10642602,
-      "sha256": "8a516bd56420",
-      "sha256_full": "8a516bd564205b7bde8a333d0aec18a836fdd2b32ddf1b676c264f4162bbac9e"
+      "bytes": 10642594,
+      "sha256": "21e60ad6978e",
+      "sha256_full": "21e60ad6978e45cd719e541220941d5a77e7a4d69c692b659cbe421875388974"
     },
     {
       "id": "worktree_gp",
@@ -78,9 +78,9 @@
       "label": "일반물리 Halliday · TPL 고급 연계",
       "url": "https://cholonglim.github.io/bank-data/worktree-gp.json",
       "count": 870,
-      "bytes": 4766316,
-      "sha256": "4f96aee9a6be",
-      "sha256_full": "4f96aee9a6beabb73742053f1e37a4ffdbacec327111c384553c9844d9e37971"
+      "bytes": 4767881,
+      "sha256": "01fc5deb1a15",
+      "sha256_full": "01fc5deb1a15a32717bbb6ec30b8a852898d1137a8f88e436748dac10a3aff68"
     },
     {
       "id": "kice",
@@ -162,5 +162,5 @@
     "total": 3263
   },
   "openstaxBuiltAt": "2026-12-09 22:46:34",
-  "buildTag": "20270102064350"
+  "buildTag": "20270102094452"
 }
